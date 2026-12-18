@@ -38,7 +38,14 @@
                 catalogue would put nine weddings that never happened on a page
                 whose whole job is to show what is actually on offer.
               -->
-              <img v-if="design.thumbnailImage" :src="design.thumbnailImage" :alt="design.name" />
+              <!-- A thumbnail whose file is gone falls back to the tinted card
+                   instead of a broken image with its alt text showing. -->
+              <img
+                v-if="design.thumbnailImage && !brokenThumbs[design.thumbnailImage]"
+                :src="design.thumbnailImage"
+                :alt="design.name"
+                @error="brokenThumbs[design.thumbnailImage] = true"
+              />
               <template v-else>
                 <small>{{ categoryLabel(design.eventCategory) }}</small>
                 <strong>{{ design.name }}</strong>
@@ -123,6 +130,9 @@ const designs = ref([])
 const category = ref(route.query.category || ALL)
 const loading = ref(true)
 const error = ref('')
+// Thumbnail addresses that failed to load. Keyed by address, not template, so
+// a template that gets a new picture is tried again.
+const brokenThumbs = ref({})
 
 /** Only the categories that actually have a template behind them. */
 const filters = computed(() => {

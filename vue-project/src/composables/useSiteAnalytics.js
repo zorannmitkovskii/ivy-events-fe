@@ -21,6 +21,11 @@ import { baseUrl } from '@/services/baseUrl'
  */
 
 const CONSENT_KEY = 'cookie_consent'
+// The banner's text changed (version 2 names Google Analytics; the first said
+// nothing went to third parties). An answer given to the old text is not an
+// answer to the new one, so it is asked again. Keep index.html in step.
+const CONSENT_VERSION_KEY = 'cookie_consent_version'
+export const CONSENT_VERSION = '2'
 const SESSION_KEY = 'ivy_site_session'
 
 /** Send when this many pile up, so a long visit does not hold a full batch. */
@@ -46,7 +51,10 @@ function endpoint() {
 
 export function consentState() {
   try {
-    return localStorage.getItem(CONSENT_KEY)
+    const answer = localStorage.getItem(CONSENT_KEY)
+    // Only a yes needs asking again: a no given to the older text is still a no.
+    if (answer !== 'accepted') return answer
+    return localStorage.getItem(CONSENT_VERSION_KEY) === CONSENT_VERSION ? answer : null
   } catch {
     // A browser that refuses storage is a browser that never consented.
     return null
@@ -66,6 +74,7 @@ export function hasConsent() {
 export function setConsent(accepted) {
   try {
     localStorage.setItem(CONSENT_KEY, accepted ? 'accepted' : 'rejected')
+    localStorage.setItem(CONSENT_VERSION_KEY, CONSENT_VERSION)
   } catch {
     // Without storage the answer cannot be remembered and the visitor will be
     // asked again. That is the safe way round.
@@ -73,8 +82,12 @@ export function setConsent(accepted) {
   if (accepted) {
     beginTiming()
     trackPageView(currentPath())
+    // Google Analytics waits in index.html for the same answer.
+    if (typeof window !== 'undefined' && typeof window.ivyLoadAnalytics === 'function') window.ivyLoadAnalytics()
   } else {
     queue = []
+    // Withdrawing stops Google Analytics too, at once, if it was already loaded.
+    if (typeof window !== 'undefined' && typeof window.ivyDisableAnalytics === 'function') window.ivyDisableAnalytics()
   }
 }
 

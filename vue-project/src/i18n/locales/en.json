@@ -82,6 +82,13 @@
     "TagPage": {
       "title": "Topic",
       "description": "Articles and vendors on one topic."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "Which personal data Ivy Events collects, why, how long it is kept and what your rights are."
+    },
+    "notFound": {
+      "title": "Page not found"
     }
   },
   "homepageFaqs": [
@@ -2126,7 +2133,8 @@
       "guestList": "Guest list and overview",
       "menu": "Menu choice and personalisation",
       "printed": "Printed invitations",
-      "prioritySupport": "Priority support"
+      "prioritySupport": "Priority support",
+      "emailOnly": "email only"
     },
     "noteGallery": "The photo gallery is a separate plan: 1 GB, 3 GB or 10 GB.",
     "notePayment": "Pay by card (cPay) or against an invoice.",
@@ -2168,7 +2176,9 @@
     "statTeam": "team and support, local",
     "talkTitle": "Talk to us",
     "talkBody": "An agency, a restaurant, or several events a year? We have terms for you.",
-    "talkCta": "Get in touch"
+    "talkCta": "Get in touch",
+    "statCity": "Skopje",
+    "statLanguages": "Macedonian, English and Albanian"
   },
   "terms": {
     "title": "Terms & Conditions",
@@ -2205,7 +2215,7 @@
       },
       "contact": {
         "title": "8. Contact",
-        "text": "For questions about these terms, please contact us at support{'@'}ivyevents.com."
+        "text": "For questions about these terms, please contact us at hello{'@'}ivyevents.mk."
       }
     },
     "eyebrow": "Legal",
@@ -2440,7 +2450,9 @@
     "theProposalDefault": "Under the stars, a question was asked and a promise was made.",
     "rsvpMessage": "Please respond by {date}. We can't wait to celebrate with you!",
     "contactQuestion": "For questions or additional information, please contact us at",
-    "rsvpTooMany": "Too many attempts from this network. Wait a few minutes and try again."
+    "rsvpTooMany": "Too many attempts from this network. Wait a few minutes and try again.",
+    "countdownPassed": "The big day has passed. Thank you for being part of it!",
+    "countdownToday": "Today is the big day!"
   },
   "editCollage": {
     "title": "Collage Photos",
@@ -4649,7 +4661,7 @@
   },
   "cookieConsent": {
     "title": "Analytics cookies",
-    "text": "We count visits and clicks to learn what is useful on the site. No name, no email, nothing shared with third parties.",
+    "text": "We count visits and clicks to learn what is useful on the site. If you accept, we also use Google Analytics. No name, no email.",
     "accept": "Accept",
     "decline": "Decline"
   },
@@ -5995,5 +6007,62 @@
       "design": "Design",
       "rsvpDeadline": "RSVP deadline"
     }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "This policy explains which personal data Ivy Events processes, why, how long we keep it and what rights you have under the Law on Personal Data Protection.",
+    "lastUpdated": "Last updated: December 2026",
+    "sections": {
+      "controller": {
+        "title": "1. Who processes the data",
+        "text": "The data controller is Ivy Events, Skopje, North Macedonia. For anything related to privacy you can reach us at the address at the end of this page."
+      },
+      "data": {
+        "title": "2. What we collect",
+        "text": "Account data (first and last name, email, a password stored only in encrypted form), event data (date, venues, programme, story and the photos you upload), your guest list and their replies, payment and invoice data, and the technical data needed to run the site securely."
+      },
+      "purpose": {
+        "title": "3. Why we use it",
+        "text": "To let you create and send invitations, track replies, plan seating, run a gallery and the other features; to charge for packages; to send notifications about your event; and to improve the service. The legal basis is our contract with you, our legal obligations and, for statistics, your consent."
+      },
+      "guests": {
+        "title": "4. Your guests' data",
+        "text": "When you add guests, you collect their data and we process it on your behalf, only for your event. Guests give their replies (attendance, menu, allergies, message) voluntarily. We do not use guest data for marketing and we do not sell it."
+      },
+      "sharing": {
+        "title": "5. Who we share it with",
+        "text": "Only with providers the platform needs to work: server hosting, sending email and SMS, card payment processing (cPay), Google sign-in if you choose it and Google Analytics if you accept statistics. They process data only for that purpose. We do not sell personal data."
+      },
+      "cookies": {
+        "title": "6. Cookies",
+        "text": "We use cookies that sign-in and the site need to work. Statistics cookies (ours and Google Analytics) are used only if you accept them in the banner; they contain no name or email. Google processes the Google Analytics visit data. You can change your choice by clearing cookies in your browser."
+      },
+      "retention": {
+        "title": "7. How long we keep it",
+        "text": "We keep account and event data while your account is active. When you ask for deletion we delete it within 30 days, except data the law requires us to keep longer, such as invoices."
+      },
+      "rights": {
+        "title": "8. Your rights",
+        "text": "You have the right to access, correct, delete, restrict and port your data, to object, and to withdraw consent at any time. If you believe your data is not processed lawfully, you can file a complaint with the Personal Data Protection Agency."
+      },
+      "security": {
+        "title": "9. Security",
+        "text": "Data travels over an encrypted connection (HTTPS), passwords are stored encrypted, and access to data is limited to the people who need it for their work."
+      },
+      "changes": {
+        "title": "10. Changes",
+        "text": "We may update this policy. We will tell you about significant changes by email or on the site."
+      },
+      "contact": {
+        "title": "11. Contact",
+        "text": "For questions and requests about your personal data, write to us at:"
+      }
+    }
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "lead": "The link may be mistyped or the page has moved. Check the address or start again from the home page.",
+    "home": "Go to the home page",
+    "designs": "See the designs"
   }
 }

@@ -56,19 +56,22 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
 import Breadcrumb from '@/components/ui/Breadcrumb.vue'
 
 const route = useRoute()
+const { t } = useI18n()
 const lang = computed(() => route.params.lang || 'mk')
 
-/* Figures, not translations: a year and a city read the same in every locale,
-   and only the line under each one changes. */
-const stats = [
+/* The year and the language codes read the same in every locale; the city's
+   name does not (Skopje, Shkup), so it is translated like the lines under them.
+   The site has three languages, so the figure says three. */
+const stats = computed(() => [
   { value: '2024', labelKey: 'about.statFirstInvitation' },
-  { value: 'MK / EN', labelKey: 'about.statBilingual' },
-  { value: 'Скопје', labelKey: 'about.statTeam' },
-]
+  { value: 'MK / EN / SQ', labelKey: 'about.statLanguages' },
+  { value: t('about.statCity'), labelKey: 'about.statTeam' },
+])
 
 const values = [
   { titleKey: 'about.valueSimplicity', textKey: 'about.valueSimplicityDesc' },

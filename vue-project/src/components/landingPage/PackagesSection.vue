@@ -1,8 +1,13 @@
 <template>
-  <section class="section" id="pricing" aria-labelledby="price-title">
+  <section
+    class="section"
+    id="pricing"
+    :aria-labelledby="props.hideHeading ? null : 'price-title'"
+    :aria-label="props.hideHeading ? $t('packages.title') : null"
+  >
     <div class="wrap">
       <div class="cats-head">
-        <div class="section-head" style="margin: 0">
+        <div v-if="!props.hideHeading" class="section-head" style="margin: 0">
           <h2 id="price-title">{{ $t('packages.title') }}</h2>
           <p>{{ $t('packages.subtitle') }}</p>
         </div>
@@ -82,6 +87,12 @@ import { packageService } from '@/services/package.service'
 import PricingFeature from '@/components/cards/PricingFeature.vue'
 import { isAuthenticated } from '@/services/auth.service'
 import { setSelectedPackageType } from '@/store/onboarding.store'
+
+const props = defineProps({
+  // The packages page already says this in its own hero; repeating it right
+  // underneath read as a layout bug.
+  hideHeading: { type: Boolean, default: false },
+})
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -172,6 +183,7 @@ onMounted(fetchPackages)
 .pkg-tabs {
   display: inline-flex;
   flex: none;
+  max-width: 100%;
   gap: 4px;
   padding: 3px;
   border: 1px solid var(--line);

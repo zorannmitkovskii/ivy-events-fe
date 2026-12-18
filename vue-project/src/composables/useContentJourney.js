@@ -1,7 +1,7 @@
 import { contentService } from '@/services/content.service'
+import { consentState } from '@/composables/useSiteAnalytics'
 
 const SESSION_KEY = 'ivy_content_session'
-const CONSENT_KEY = 'cookie_consent'
 
 /**
  * The content-to-conversion trail (IVY-905).
@@ -17,13 +17,10 @@ const CONSENT_KEY = 'cookie_consent'
  * built from these can be shown to anyone: there is no guest in it to expose.
  */
 
+// One reading of the visitor's answer, the same one the banner and the site
+// analytics use, so a stale answer to an older banner counts as none here too.
 export function hasConsent() {
-  try {
-    return localStorage.getItem(CONSENT_KEY) === 'accepted'
-  } catch {
-    // A browser that refuses storage is a browser that never consented.
-    return false
-  }
+  return consentState() === 'accepted'
 }
 
 /**

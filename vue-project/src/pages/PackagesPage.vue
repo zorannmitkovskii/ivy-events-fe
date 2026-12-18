@@ -17,7 +17,7 @@
       implementations of one thing — same API call, same card, different markup
       — and only one of them ever got fixed.
     -->
-    <PackagesSection id="invitation-plans" />
+    <PackagesSection id="invitation-plans" hide-heading />
 
     <section class="section band" id="gallery-plans">
       <div class="wrap">
@@ -72,11 +72,13 @@
               <tr v-for="row in compareRows" :key="row.labelKey">
                 <td>{{ $t(row.labelKey) }}</td>
                 <td v-for="(has, i) in row.plans" :key="i" :class="{ no: !has }">
-                  <svg v-if="has" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <!-- A string is a partial feature: its note says which part. -->
+                  <small v-if="typeof has === 'string'" class="compare-partial">{{ $t(has) }}</small>
+                  <svg v-else-if="has" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                     <path d="m5 12.5 4.5 4.5L19 7.5" />
                   </svg>
                   <span v-else aria-hidden="true">—</span>
-                  <span class="sr-only">{{ has ? $t('packages.compare.included') : $t('packages.compare.notIncluded') }}</span>
+                  <span v-if="typeof has !== 'string'" class="sr-only">{{ has ? $t('packages.compare.included') : $t('packages.compare.notIncluded') }}</span>
                 </td>
               </tr>
             </tbody>
@@ -143,7 +145,9 @@ const compareRows = [
   { labelKey: 'packages.compare.menu', plans: [false, true, true] },
   { labelKey: 'packages.compare.printed', plans: [false, true, true] },
   { labelKey: 'packages.compare.advancedTasks', plans: [false, false, true] },
-  { labelKey: 'packages.compare.notifications', plans: [false, false, true] },
+  // Pro sends the "where you sit" email; SMS is Premium's. The table said Pro
+  // had no notifications at all while the Pro card listed the email one.
+  { labelKey: 'packages.compare.notifications', plans: [false, 'packages.compare.emailOnly', true] },
   { labelKey: 'packages.compare.prioritySupport', plans: [false, false, true] },
 ]
 
@@ -156,6 +160,11 @@ const faqs = [
 </script>
 
 <style scoped>
+.compare-partial {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
 /* A cell says "included" or "not included" to a screen reader; the tick and
    the dash say it to everyone else. The design has only the glyphs, which
    read as nothing at all out loud. */

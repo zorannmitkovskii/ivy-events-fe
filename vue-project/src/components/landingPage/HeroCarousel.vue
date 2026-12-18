@@ -137,8 +137,19 @@ const index = ref(0)
 const paused = ref(false)
 const current = computed(() => SLIDES[index.value])
 
+/*
+  The design each category's "open invitation" shows. Only weddings have a
+  design today; `demo-birthday` and the rest were never presets, and the
+  invitation page used to answer them all with the same wedding couple. A
+  category without its own design opens the catalogue instead, until it has one.
+*/
+const DEMO_DESIGN = { wedding: 'elegant-chateau' }
+
 const designsTo = computed(() => ({ name: 'designs', params: { lang: lang.value } }))
-const demoTo = (kind) => `/${lang.value}/invitations/demo-${kind}`
+const demoTo = (kind) => {
+  const design = DEMO_DESIGN[kind]
+  return design ? `/${lang.value}/invitations/${design}` : designsTo.value
+}
 
 const padded = (n) => String(n).padStart(2, '0')
 

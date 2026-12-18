@@ -26,8 +26,11 @@ beforeEach(() => {
   recordEvent.mockResolvedValue({})
 })
 
+// The answer is stored with the banner version it was given to (see
+// useSiteAnalytics): an answer to an older banner counts as none.
 function accept() {
   localStorage.setItem('cookie_consent', 'accepted')
+  localStorage.setItem('cookie_consent_version', '2')
 }
 
 describe('consent', () => {

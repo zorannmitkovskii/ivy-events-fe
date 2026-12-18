@@ -39,6 +39,7 @@
         <span>© {{ year }} Ivy Events</span>
         <span>
           <router-link :to="`/${lang}/terms`">{{ $t('footer.links.terms') }}</router-link>
+          <router-link :to="`/${lang}/privacy`">{{ $t('footer.links.privacy') }}</router-link>
           <router-link :to="`/${lang}/faq`">{{ $t('footer.links.faq') }}</router-link>
           <ThemeToggle class="theme-slot" />
         </span>
@@ -79,7 +80,10 @@ const columns = computed(() => [
       { labelKey: 'footer.links.blog', to: `/${lang.value}/blog` },
       { labelKey: 'footer.links.faq', to: `/${lang.value}/faq` },
       { labelKey: 'footer.links.about', to: `/${lang.value}/about` },
-      { labelKey: 'footer.links.feedback', to: `/${lang.value}/feedback` },
+      // Not /feedback: that page only works from the link a guest gets after
+      // the event (it needs the event in the query), and from the footer it
+      // was a dead end.
+      { labelKey: 'footer.links.privacy', to: `/${lang.value}/privacy` },
     ],
   },
   {

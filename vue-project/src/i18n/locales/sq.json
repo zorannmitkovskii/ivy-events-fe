@@ -82,6 +82,13 @@
     "TagPage": {
       "title": "Temë",
       "description": "Artikuj dhe furnitorë për një temë."
+    },
+    "privacy": {
+      "title": "Politika e privatësisë",
+      "description": "Cilat të dhëna personale mbledh Ivy Events, pse, sa kohë i ruan dhe cilat janë të drejtat tuaja."
+    },
+    "notFound": {
+      "title": "Faqja nuk u gjet"
     }
   },
   "comingSoon": {
@@ -2031,7 +2038,8 @@
       "guestList": "Lista dhe pamja e mysafirëve",
       "menu": "Zgjedhje menuje dhe personalizim",
       "printed": "Ftesa të shtypura",
-      "prioritySupport": "Mbështetje me përparësi"
+      "prioritySupport": "Mbështetje me përparësi",
+      "emailOnly": "vetëm email"
     },
     "noteGallery": "Galeria e fotove është paketë e veçantë: 1 GB, 3 GB ose 10 GB.",
     "notePayment": "Pagesë me kartë (cPay) ose me faturë.",
@@ -2073,7 +2081,9 @@
     "statTeam": "ekip dhe mbështetje, lokale",
     "talkTitle": "Flisni me ne",
     "talkBody": "Jeni agjenci, restorant ose organizoni disa ngjarje në vit? Kemi kushte për ju.",
-    "talkCta": "Na kontaktoni"
+    "talkCta": "Na kontaktoni",
+    "statCity": "Shkup",
+    "statLanguages": "maqedonisht, anglisht dhe shqip"
   },
   "terms": {
     "title": "Kushtet dhe Rregullat",
@@ -2110,7 +2120,7 @@
       },
       "contact": {
         "title": "8. Kontakti",
-        "text": "Për pyetje rreth këtyre kushteve, na kontaktoni në support{'@'}ivyevents.com."
+        "text": "Për pyetje rreth këtyre kushteve, na kontaktoni në hello{'@'}ivyevents.mk."
       }
     },
     "eyebrow": "Ligjore",
@@ -2345,7 +2355,9 @@
     "howWeMetDefault": "Një takim i rastësishëm në një kafene që ndryshoi gjithçka.",
     "firstDateDefault": "Një piknik në perëndim dielli buzë liqenit, një bisedë që zgjati me orë.",
     "theProposalDefault": "Nën yje u bë një pyetje dhe u dha një premtim.",
-    "rsvpTooMany": "Shumë përpjekje nga ky rrjet. Prisni disa minuta dhe provoni përsëri."
+    "rsvpTooMany": "Shumë përpjekje nga ky rrjet. Prisni disa minuta dhe provoni përsëri.",
+    "countdownPassed": "Dita e madhe kaloi. Faleminderit që ishit pjesë e saj!",
+    "countdownToday": "Sot është dita e madhe!"
   },
   "editCollage": {
     "title": "Fotot e kolazhit",
@@ -4653,7 +4665,7 @@
   },
   "cookieConsent": {
     "title": "Cookie për statistika",
-    "text": "Numërojmë vizitat dhe klikimet për të kuptuar çfarë është e dobishme në faqe. Pa emër, pa email, asgjë e ndarë me palë të treta.",
+    "text": "Numërojmë vizitat dhe klikimet për të kuptuar çfarë është e dobishme në faqe. Nëse pranoni, përdorim edhe Google Analytics. Pa emër, pa email.",
     "accept": "Pranoj",
     "decline": "Refuzoj"
   },
@@ -5999,5 +6011,62 @@
       "design": "Dizajni",
       "rsvpDeadline": "Afati për RSVP"
     }
+  },
+  "privacy": {
+    "title": "Politika e privatësisë",
+    "intro": "Kjo politikë shpjegon cilat të dhëna personale përpunon Ivy Events, pse, sa kohë i ruajmë dhe cilat të drejta keni sipas Ligjit për mbrojtjen e të dhënave personale.",
+    "lastUpdated": "Ndryshimi i fundit: Dhjetor 2026",
+    "sections": {
+      "controller": {
+        "title": "1. Kush i përpunon të dhënat",
+        "text": "Kontrollues i të dhënave është Ivy Events, Shkup, Maqedoni e Veriut. Për çdo çështje privatësie mund të na kontaktoni në adresën në fund të kësaj faqeje."
+      },
+      "data": {
+        "title": "2. Çfarë mbledhim",
+        "text": "Të dhënat e llogarisë (emri, mbiemri, emaili, fjalëkalimi i ruajtur vetëm i enkriptuar), të dhënat e eventit (data, vendet, programi, historia dhe fotot që ngarkoni), lista e të ftuarve dhe përgjigjet e tyre, të dhënat e pagesave dhe faturave, si dhe të dhënat teknike të nevojshme për funksionimin e sigurt të faqes."
+      },
+      "purpose": {
+        "title": "3. Pse i përdorim",
+        "text": "Për t'ju mundësuar krijimin dhe dërgimin e ftesave, ndjekjen e përgjigjeve, renditjen në tavolina, galerinë dhe veçoritë e tjera; për pagesën e paketave; për njoftime rreth eventit tuaj; dhe për përmirësimin e shërbimit. Baza ligjore është kontrata me ju, detyrimet tona ligjore dhe, për statistikat, pëlqimi juaj."
+      },
+      "guests": {
+        "title": "4. Të dhënat e të ftuarve tuaj",
+        "text": "Kur shtoni të ftuar, ju i mblidhni të dhënat e tyre dhe ne i përpunojmë në emrin tuaj, vetëm për eventin tuaj. Të ftuarit i japin përgjigjet (pjesëmarrja, menyja, alergjitë, mesazhi) vullnetarisht. Nuk i përdorim të dhënat e të ftuarve për marketing dhe nuk i shesim."
+      },
+      "sharing": {
+        "title": "5. Me kë i ndajmë",
+        "text": "Vetëm me ofruesit që i nevojiten platformës: hostimi i serverëve, dërgimi i emaileve dhe SMS-ve, përpunimi i pagesave me kartë (cPay), hyrja me Google nëse e zgjidhni dhe Google Analytics nëse pranoni statistikat. Ata i përpunojnë të dhënat vetëm për atë qëllim. Nuk shesim të dhëna personale."
+      },
+      "cookies": {
+        "title": "6. Cookies",
+        "text": "Përdorim cookies të nevojshme për hyrjen dhe funksionimin e faqes. Cookies statistikore (tonat dhe Google Analytics) përdoren vetëm nëse i pranoni në banner; ato nuk përmbajnë emër ose email. Të dhënat e vizitave të Google Analytics i përpunon Google. Zgjedhjen mund ta ndryshoni duke fshirë cookies në shfletues."
+      },
+      "retention": {
+        "title": "7. Sa kohë i ruajmë",
+        "text": "Të dhënat e llogarisë dhe të eventit i ruajmë sa kohë që llogaria është aktive. Kur kërkoni fshirje, i fshijmë brenda 30 ditëve, përveç të dhënave që ligji kërkon t'i ruajmë më gjatë, si faturat."
+      },
+      "rights": {
+        "title": "8. Të drejtat tuaja",
+        "text": "Keni të drejtë për qasje, korrigjim, fshirje, kufizim dhe bartje të të dhënave, të drejtë kundërshtimi dhe të drejtë të tërhiqni pëlqimin në çdo kohë. Nëse mendoni se të dhënat nuk përpunohen ligjërisht, mund të paraqisni ankesë në Agjencinë për mbrojtjen e të dhënave personale."
+      },
+      "security": {
+        "title": "9. Siguria",
+        "text": "Të dhënat transmetohen përmes lidhjes së enkriptuar (HTTPS), fjalëkalimet ruhen të enkriptuara dhe qasja në të dhëna kufizohet vetëm te personat që u nevojitet për punë."
+      },
+      "changes": {
+        "title": "10. Ndryshime",
+        "text": "Mund ta përditësojmë këtë politikë. Për ndryshime të rëndësishme do t'ju njoftojmë me email ose në faqe."
+      },
+      "contact": {
+        "title": "11. Kontakt",
+        "text": "Për pyetje dhe kërkesa rreth të dhënave tuaja personale, na shkruani në:"
+      }
+    }
+  },
+  "notFound": {
+    "title": "Kjo faqe nuk ekziston",
+    "lead": "Lidhja mund të jetë shkruar gabim ose faqja është zhvendosur. Kontrolloni adresën ose filloni nga faqja kryesore.",
+    "home": "Te faqja kryesore",
+    "designs": "Shiko dizajnet"
   }
 }

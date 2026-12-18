@@ -1,7 +1,11 @@
 <template>
   <div class="countdown-timer" :style="wrapperVars">
-    <p v-if="label" class="countdown-label">{{ label }}</p>
-    <div class="countdown-units">
+    <p v-if="label && phase === 'upcoming'" class="countdown-label">{{ label }}</p>
+    <!-- Once it starts, zeros read as broken; say what is happening instead:
+         on the day itself it is today, after that it is over. -->
+    <p v-if="phase === 'today'" class="countdown-passed" data-testid="countdown-today">{{ t('invitation.countdownToday') }}</p>
+    <p v-else-if="phase === 'passed'" class="countdown-passed" data-testid="countdown-passed">{{ t('invitation.countdownPassed') }}</p>
+    <div v-else class="countdown-units">
       <template v-for="(unit, idx) in displayUnits" :key="unit.label">
         <span v-if="idx > 0 && separator" class="countdown-sep">{{ separator }}</span>
         <div class="countdown-unit">
@@ -14,7 +18,7 @@
 </template>
 
 <script setup>
-import { reactive, computed, onMounted, onUnmounted, watch } from 'vue';
+import { reactive, ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -37,10 +41,20 @@ const props = defineProps({
 });
 
 const countdown = reactive({ days: 0, hours: 0, mins: 0, secs: 0 });
+// 'upcoming' (or no usable date), 'today' (started less than a day ago), 'passed'.
+const phase = ref('upcoming');
+const DAY_MS = 86400000;
 let timer = null;
 
 function update() {
-  const diff = Math.max(0, new Date(props.targetDate) - new Date());
+  // No date, or one that does not parse, is not "over": keep the zeros rather
+  // than claim it. (new Date(null) is 1970, so a missing one is checked first.)
+  const target = props.targetDate ? new Date(props.targetDate) : null;
+  const remaining = target ? target - new Date() : NaN;
+  if (Number.isNaN(remaining) || remaining > 0) phase.value = 'upcoming';
+  else if (remaining > -DAY_MS) phase.value = 'today';
+  else phase.value = 'passed';
+  const diff = Math.max(0, remaining || 0);
   countdown.days = Math.floor(diff / 86400000);
   countdown.hours = Math.floor((diff / 3600000) % 24);
   countdown.mins = Math.floor((diff / 60000) % 60);
@@ -100,6 +114,15 @@ onUnmounted(() => {
   justify-content: center;
   align-items: flex-start;
   flex-wrap: wrap;
+  /* Without a gap the letter-spaced labels ran into one word (ДЕНОВИЧАСОВИ…). */
+  gap: 24px;
+}
+
+.countdown-passed {
+  font-family: var(--ct-heading-font);
+  font-size: 28px;
+  color: var(--ct-label-color);
+  margin: 0;
 }
 
 .countdown-unit {

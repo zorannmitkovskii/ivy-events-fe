@@ -99,19 +99,38 @@
     <meta name="twitter:description" content="Create beautiful digital invitations, manage guests, track RSVPs, and plan your perfect event.">
     <meta name="twitter:image" content="https://ivyevents.mk/logo.svg">
 
-    <!-- Google Analytics — production only (ivyevents.mk) -->
+    <!-- Google Analytics — production only (ivyevents.mk), and only after the
+         visitor accepts statistics in the cookie banner. It used to load on
+         every visit, including for people who clicked "Decline".
+         useSiteAnalytics.setConsent calls window.ivyLoadAnalytics on accept. -->
     <script>
         (function() {
-            var host = window.location.hostname.toLowerCase();
-            if (host !== 'ivyevents.mk') return;
-            var s = document.createElement('script');
-            s.async = true;
-            s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RCSM0NSYSC';
-            document.head.appendChild(s);
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-RCSM0NSYSC');
+            var GA_ID = 'G-RCSM0NSYSC';
+            var loaded = false;
+            window.ivyLoadAnalytics = function() {
+                if (window.location.hostname.toLowerCase() !== 'ivyevents.mk') return;
+                window['ga-disable-' + GA_ID] = false;
+                if (loaded) return;
+                loaded = true;
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+                document.head.appendChild(s);
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', GA_ID);
+            };
+            // Withdrawing consent: GA's own switch stops it sending anything more.
+            window.ivyDisableAnalytics = function() {
+                window['ga-disable-' + GA_ID] = true;
+            };
+            try {
+                // Version 2 is the banner that names Google Analytics; an answer to
+                // the older text is asked again (see useSiteAnalytics).
+                if (localStorage.getItem('cookie_consent') === 'accepted' &&
+                    localStorage.getItem('cookie_consent_version') === '2') window.ivyLoadAnalytics();
+            } catch (e) { /* no storage, no consent */ }
         })();
     </script>
 </head>

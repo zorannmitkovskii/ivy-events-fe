@@ -22,6 +22,8 @@
         :value="modelValue"
         @input="$emit('update:modelValue', $event.target.value)"
         :autocomplete="autocomplete"
+        :aria-invalid="invalid ? 'true' : null"
+        :aria-describedby="describedBy || null"
       />
     </div>
   </label>
@@ -37,7 +39,10 @@ defineProps({
   placeholder: { type: String, default: "" },
   type: { type: String, default: "text" },
   modelValue: { type: [String, Number], default: "" },
-  autocomplete: { type: String, default: "off" }
+  autocomplete: { type: String, default: "off" },
+  // Ties an error line under the field to the input, for screen readers.
+  invalid: { type: Boolean, default: false },
+  describedBy: { type: String, default: "" }
 });
 </script>
 

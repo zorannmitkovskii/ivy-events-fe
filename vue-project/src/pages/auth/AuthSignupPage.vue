@@ -81,7 +81,15 @@
         </template>
       </AuthInput>
 
-      <AuthInput v-model="email" :label="t('register.email')" type="email" required>
+      <AuthInput
+        v-model="email"
+        :label="t('register.email')"
+        type="email"
+        required
+        :invalid="showEmailError"
+        :described-by="showEmailError ? 'signup-email-error' : ''"
+        @focusout="emailTouched = true"
+      >
         <template #icon>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -89,6 +97,10 @@
           </svg>
         </template>
       </AuthInput>
+
+      <p v-if="showEmailError" id="signup-email-error" class="warning" data-testid="signup-email-error" role="alert">
+        {{ t('register.error.invalidEmail') }}
+      </p>
 
       <AuthInput
         v-model="password"
@@ -151,7 +163,7 @@
         {{ t('register.agreeText') }}
         <RouterLink :to="{ name: 'terms', params: { lang } }" target="_blank">{{ t('register.terms') }}</RouterLink>
         {{ t('register.and') }}
-        <RouterLink :to="{ name: 'terms', params: { lang } }" target="_blank">{{ t('register.privacy') }}</RouterLink>
+        <RouterLink :to="{ name: 'privacy', params: { lang } }" target="_blank">{{ t('register.privacy') }}</RouterLink>
       </AuthCheckbox>
 
       <!-- Error message -->
@@ -174,9 +186,9 @@
       </p>
 
       <div class="bottom-links">
-        <a href="/help">{{ t('register.help') }}</a>
+        <RouterLink :to="{ name: 'faq', params: { lang } }">{{ t('register.help') }}</RouterLink>
         <span>•</span>
-        <a href="/contact">{{ t('register.contact') }}</a>
+        <RouterLink :to="{ name: 'contact', params: { lang } }">{{ t('register.contact') }}</RouterLink>
       </div>
     </form>
   </AuthShell>
@@ -225,6 +237,13 @@ const email = ref("");
 const password = ref("");
 const confirmPassword = ref("");
 const agree = ref(false);
+const emailTouched = ref(false);
+
+// something@domain.tld: no spaces, no empty label (name@domain..com), and a
+// top-level part of two letters or more. The server still has the last word.
+const EMAIL_PATTERN = /^[^\s@]+@(?!.*\.\.)[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/;
+const isEmailValid = computed(() => EMAIL_PATTERN.test(email.value.trim()));
+const showEmailError = computed(() => emailTouched.value && email.value.trim().length > 0 && !isEmailValid.value);
 
 const isLoading = ref(false);
 const formError = ref("");
@@ -273,6 +292,7 @@ const translations = {
     'register.promoItem5': 'Find and book trusted professionals',
     'register.error.network': 'Network error. Please try again.',
     'register.error.termsRequired': 'You must accept the Terms and Privacy Policy.',
+    'register.error.invalidEmail': 'Enter a valid email address, e.g. name@gmail.com.',
     'register.error.passwordMismatch': 'Passwords do not match.',
     'register.error.invalidPassword': 'Please fix password requirements before continuing.',
     'register.error.alreadyExists': 'An account with this email already exists.',
@@ -319,6 +339,7 @@ const translations = {
     'register.promoItem5': 'Најдете и резервирајте доверливи професионалци',
     'register.error.network': 'Грешка во мрежата. Ве молиме обидете се повторно.',
     'register.error.termsRequired': 'Мора да ги прифатите Условите и Политиката за приватност.',
+    'register.error.invalidEmail': 'Внесете важечка е-пошта, на пр. ime@gmail.com.',
     'register.error.passwordMismatch': 'Лозинките не се совпаѓаат.',
     'register.error.invalidPassword': 'Ве молиме поправете ги барањата за лозинка пред да продолжите.',
     'register.error.alreadyExists': 'Веќе постои сметка со оваа е-пошта.',
@@ -327,12 +348,44 @@ const translations = {
 };
 
 translations.sq = {
+  'register.title': 'Krijoni llogarinë tuaj',
+  'register.subtitle': 'Filloni planifikimin e festës suaj të paharrueshme.',
+  'register.googleButton': 'Vazhdo me Google',
+  'register.divider': 'Ose vazhdo me email',
   'register.accountType': 'Çfarë lloj llogarie ju nevojitet?',
   'register.personal': 'Personale',
   'register.personalHint': 'Po planifikoj eventin tim',
   'register.organizer': 'Agjenci',
   'register.organizerHint': 'Planifikoj evente për klientë',
   'register.organizationName': 'Emri i agjencisë',
+  'register.firstName': 'Emri',
+  'register.lastName': 'Mbiemri',
+  'register.email': 'Email',
+  'register.password': 'Fjalëkalimi',
+  'register.confirmPassword': 'Konfirmo fjalëkalimin',
+  'register.passwordRequirements': 'Fjalëkalimi duhet të përmbajë:',
+  'register.passwordLength': 'Të paktën 8 karaktere',
+  'register.passwordUppercase': 'Një shkronjë të madhe',
+  'register.passwordLowercase': 'Një shkronjë të vogël',
+  'register.passwordDigit': 'Një numër',
+  'register.passwordSpecial': 'Një karakter special (!@#$%^&*)',
+  'register.passwordMismatch': 'Fjalëkalimet nuk përputhen',
+  'register.agreeText': 'Pajtohem me',
+  'register.terms': 'Kushtet e përdorimit',
+  'register.and': 'dhe',
+  'register.privacy': 'Politikën e privatësisë',
+  'register.createAccount': 'Krijo llogarinë',
+  'register.haveAccount': 'Keni tashmë llogari?',
+  'register.signIn': 'Hyr',
+  'register.help': 'Ndihmë',
+  'register.contact': 'Kontakt',
+  'register.error.network': 'Gabim në rrjet. Ju lutemi provoni përsëri.',
+  'register.error.termsRequired': 'Duhet të pranoni Kushtet dhe Politikën e privatësisë.',
+  'register.error.invalidEmail': 'Shkruani një email të vlefshëm, p.sh. emri@gmail.com.',
+  'register.error.passwordMismatch': 'Fjalëkalimet nuk përputhen.',
+  'register.error.invalidPassword': 'Ju lutemi plotësoni kërkesat e fjalëkalimit para se të vazhdoni.',
+  'register.error.alreadyExists': 'Ekziston tashmë një llogari me këtë email.',
+  'register.error.default': 'Regjistrimi dështoi. Ju lutemi provoni përsëri.',
 };
 
 const t = (key) => {
@@ -395,7 +448,7 @@ const canSubmit = computed(() => {
   return (
     organizationNamed &&
     firstName.value.trim().length > 0 &&
-    email.value.trim().length > 3 &&
+    isEmailValid.value &&
     password.value.length >= 8 &&
     isPasswordValid.value &&
     confirmPassword.value.length >= 8 &&

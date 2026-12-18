@@ -19,10 +19,16 @@ export function useInvitationData() {
     return i18nObj[lang.value] || i18nObj.en || fallback || "";
   }
 
+  // The guest reads the invitation in the page's language, so its date and
+  // time do too: "4 октомври 2026", 18:00 — not "October 4, 2026", 6:00 PM.
+  const DATE_LOCALES = { mk: "mk-MK", sq: "sq-AL", en: "en-US" };
+  const dateLocale = computed(() => DATE_LOCALES[lang.value] || DATE_LOCALES.en);
+
   function formatDate(iso) {
     if (!iso) return "";
     const d = new Date(iso);
-    return d.toLocaleDateString("en-US", {
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString(dateLocale.value, {
       month: "long",
       day: "numeric",
       year: "numeric",
@@ -32,10 +38,11 @@ export function useInvitationData() {
   function formatTime(iso) {
     if (!iso) return "";
     const d = new Date(iso);
-    return d.toLocaleTimeString("en-US", {
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString(dateLocale.value, {
       hour: "numeric",
       minute: "2-digit",
-      hour12: true,
+      hour12: lang.value === "en",
     });
   }
 

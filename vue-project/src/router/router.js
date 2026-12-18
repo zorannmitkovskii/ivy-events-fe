@@ -14,6 +14,38 @@ import { linkedEventId, selectEventFromLink, refuseEventLink, settleEventLinkNot
 
 // Marketing (keep eager for above-the-fold)
 import HomePage from "@/pages/marketing/HomePage.vue";
+import { isKnownDesign } from "@/router/knownDesigns";
+
+const NotFoundPage = () => import("@/pages/NotFoundPage.vue");
+const DEFAULT_LANG = "mk";
+
+/**
+ * An invitation address names a design. One that names no design used to show
+ * Coastal Breeze's demo couple instead, so a mistyped or invented link looked
+ * like somebody's real invitation. It gets the 404 page, at the same address.
+ */
+function refuseUnknownDesign(to) {
+  if (isKnownDesign(to.params.design)) return true;
+  return {
+    name: "notFound",
+    params: { lang: to.params.lang, pathMatch: to.path.split("/").filter(Boolean).slice(1).map(safeDecode) },
+    query: to.query,
+    hash: to.hash,
+    replace: true,
+  };
+}
+
+// The address is already encoded; the router encodes params again, so a
+// segment is decoded first or "%20" would come back as "%2520".
+function safeDecode(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+const DESIGN_ROUTES = new Set(["weddingInvitation", "weddingInvitationPrivate"]);
 
 // Lazy-loaded pages
 const FeaturesPage = () => import("@/pages/marketing/FeaturesPage.vue");
@@ -82,6 +114,10 @@ const routes = [
       { path: "packages", name: "packages", component: () => import("@/pages/PackagesPage.vue") },
       { path: "about", name: "about", component: () => import("@/pages/AboutUsPage.vue") },
       { path: "terms", name: "terms", component: () => import("@/pages/TermsAndConditionsPage.vue") },
+      { path: "privacy", name: "privacy", component: () => import("@/pages/PrivacyPolicyPage.vue") },
+      // Anything under a language that no route claims. The router ranks this
+      // last, so it never shadows a real page; noindex so a typo is not indexed.
+      { path: ":pathMatch(.*)*", name: "notFound", component: NotFoundPage, meta: { seo: "private" } },
       { path: "contact", name: "contact", component: () => import("@/pages/ContactPage.vue") },
       { path: "feedback", name: "feedback", component: () => import("@/pages/FeedbackPage.vue") },
       { path: "faq", name: "faq", component: () => import("@/pages/FaqPage.vue") },
@@ -432,8 +468,9 @@ const routes = [
     redirect: (to) => `/${to.params.lang}/dashboard/events/overview`
   },
 
-  // catch-all
-  { path: "/:pathMatch(.*)*", redirect: "/mk" }
+  // catch-all for an address without a language (/contact, /help): give it the
+  // default language and let the localized routes, or their 404, answer.
+  { path: "/:pathMatch(.*)*", redirect: (to) => `/${DEFAULT_LANG}${to.path === "/" ? "" : to.path}` }
 ];
 
 const router = createRouter({
@@ -449,6 +486,12 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
+  // Here, not in beforeEnter: that one does not run when only :design changes
+  // (one invitation to another), so an unknown design could slip through.
+  if (DESIGN_ROUTES.has(to.name)) {
+    const refused = refuseUnknownDesign(to);
+    if (refused !== true) return refused;
+  }
   startLoading();
   const lang = to.params.lang || "mk";
   setLocale(lang);
