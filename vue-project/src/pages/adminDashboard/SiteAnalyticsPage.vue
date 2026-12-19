@@ -81,8 +81,72 @@
                   :empty="t('siteAnalytics.noReferrers')" />
       </section>
 
-      <p class="privacy">{{ t('siteAnalytics.privacy') }}</p>
+      <!-- Errors visitors ran into: the first place to look when a page loses people. -->
+      <dl class="tiles errors" data-testid="traffic-errors">
+        <div>
+          <dt>{{ t('siteAnalytics.errors') }}</dt>
+          <dd :class="{ bad: report.errors > 0 }">{{ (report.errors ?? 0).toLocaleString() }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('siteAnalytics.errorVisitors') }}</dt>
+          <dd>{{ (report.errorVisitors ?? 0).toLocaleString() }}</dd>
+        </div>
+      </dl>
+      <section class="tables">
+        <TopTable :title="t('siteAnalytics.topErrors')" :rows="report.topErrors"
+                  :empty="t('siteAnalytics.noErrors')" />
+        <TopTable :title="t('siteAnalytics.topErrorPages')" :rows="report.topErrorPages"
+                  :empty="t('siteAnalytics.noErrors')" />
+      </section>
     </template>
+
+    <section v-if="funnel" class="funnel" data-testid="traffic-funnel">
+      <h2>{{ t('siteAnalytics.funnel.title') }}</h2>
+      <p class="muted hint">{{ t('siteAnalytics.funnel.hint') }}</p>
+      <p v-if="!funnelStarted" class="muted">{{ t('siteAnalytics.funnel.empty') }}</p>
+      <ol v-else>
+        <li v-for="(step, index) in funnel.steps" :key="step.step" :style="{ '--share': step.ofCreated + '%' }">
+          <span class="step-name">{{ t('siteAnalytics.funnel.steps.' + step.step) }}</span>
+          <strong class="step-count">{{ step.reached.toLocaleString() }}</strong>
+          <span class="muted step-share">
+            {{ t('siteAnalytics.funnel.ofCreated', { pct: step.ofCreated }) }}
+            <template v-if="index > 0">· {{ t('siteAnalytics.funnel.ofPrevious', { pct: step.ofPrevious }) }}</template>
+          </span>
+        </li>
+      </ol>
+    </section>
+
+    <section v-if="sessions" class="sessions" data-testid="traffic-sessions">
+      <h2>{{ t('siteAnalytics.sessions.title') }}</h2>
+      <p class="muted hint">{{ t('siteAnalytics.sessions.hint') }}</p>
+      <p v-if="!sessions.length" class="muted">{{ t('siteAnalytics.sessions.empty') }}</p>
+      <!--
+        Native details/summary: keyboard and screen readers get an expandable
+        row for free, and the list stays readable with everything closed.
+      -->
+      <details v-for="visit in sessions" :key="visit.id" class="visit">
+        <summary>
+          <span class="when">{{ time(visit.startedAt) }}</span>
+          <span class="entry">{{ visit.entryPath || '—' }}</span>
+          <span class="counts">
+            {{ t('siteAnalytics.sessions.pages') }} {{ visit.pageViews }} ·
+            {{ t('siteAnalytics.sessions.clicks') }} {{ visit.clicks }}
+            <span v-if="visit.errors" class="bad"> · {{ t('siteAnalytics.sessions.errors') }} {{ visit.errors }}</span>
+            <span v-if="visit.purchased" class="good"> · {{ t('siteAnalytics.sessions.paid') }}</span>
+          </span>
+        </summary>
+        <ol class="steps">
+          <li v-for="(step, index) in visit.steps" :key="index" :class="'step-' + step.type.toLowerCase()">
+            <span class="when">{{ clock(step.at) }}</span>
+            <span class="kind">{{ t('siteAnalytics.sessions.types.' + step.type) }}</span>
+            <span class="what">{{ step.type === 'PAGE_VIEW' ? step.path : step.label }}</span>
+            <span v-if="step.type !== 'PAGE_VIEW' && step.path" class="muted where">{{ step.path }}</span>
+          </li>
+        </ol>
+      </details>
+    </section>
+
+    <p v-if="report" class="privacy">{{ t('siteAnalytics.privacy') }}</p>
   </div>
 </template>
 
@@ -150,13 +214,36 @@ function duration(ms) {
   return minutes ? `${minutes}m ${seconds}s` : `${seconds}s`
 }
 
+const funnel = ref(null)
+const sessions = ref(null)
+
+const funnelStarted = computed(() => (funnel.value?.steps?.[0]?.reached ?? 0) > 0)
+
+function time(iso) {
+  return new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
+}
+
+function clock(iso) {
+  return new Intl.DateTimeFormat(locale.value, { timeStyle: 'medium' }).format(new Date(iso))
+}
+
 onMounted(load)
 watch(period, load)
 
 async function load() {
   loading.value = true
   try {
-    report.value = unwrap(await siteAnalyticsService.stats(period.value))
+    // The three load together but fail apart: a slow visit list must not
+    // blank the totals, which are what most readers came for.
+    const [stats, steps, visits] = await Promise.allSettled([
+      siteAnalyticsService.stats(period.value),
+      siteAnalyticsService.funnel(period.value),
+      siteAnalyticsService.sessions(period.value),
+    ])
+    if (stats.status === 'rejected') throw stats.reason
+    report.value = unwrap(stats.value)
+    funnel.value = steps.status === 'fulfilled' ? unwrap(steps.value) : null
+    sessions.value = visits.status === 'fulfilled' ? unwrap(visits.value) || [] : null
     error.value = ''
   } catch (failure) {
     error.value = getErrorMessage(failure)
@@ -251,6 +338,114 @@ async function load() {
 }
 
 .error {
+  color: #b3261e;
+}
+
+.tiles.errors {
+  margin-top: 2rem;
+}
+
+.bad {
+  color: #b3261e;
+}
+
+.good {
+  color: var(--ivy, #1e3d30);
+}
+
+.funnel,
+.sessions {
+  margin-top: 2rem;
+}
+
+.funnel h2,
+.sessions h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.25rem;
+}
+
+.hint {
+  font-size: 0.85rem;
+  margin: 0 0 0.75rem;
+}
+
+.funnel ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+/* The bar is the share of created events, so every step reads on one scale. */
+.funnel li {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) auto;
+  gap: 0.15rem 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(30, 61, 48, 0.14) var(--share), transparent var(--share));
+  border: 1px solid var(--line, #ddd);
+}
+
+.step-count {
+  text-align: right;
+}
+
+.step-share {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+}
+
+.visit {
+  border: 1px solid var(--line, #ddd);
+  border-radius: 6px;
+  margin-bottom: 0.4rem;
+  background: var(--card, #fff);
+}
+
+.visit summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.visit .entry {
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.visit .counts {
+  margin-left: auto;
+}
+
+.steps {
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.75rem 2rem;
+  font-size: 0.85rem;
+}
+
+.steps li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  padding: 0.15rem 0;
+}
+
+.steps .kind {
+  min-width: 4.5rem;
+  color: var(--ink-3, #777);
+}
+
+.steps .what {
+  overflow-wrap: anywhere;
+}
+
+.step-error .what,
+.step-error .kind {
   color: #b3261e;
 }
 

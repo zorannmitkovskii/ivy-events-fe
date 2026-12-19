@@ -4701,7 +4701,44 @@
     "noReferrers": "Every visit was direct.",
     "noData": "No data",
     "loading": "Loading…",
-    "privacy": "Only visitors who accepted cookies are counted. No names, no email addresses, no IP addresses. Revenue is read from payments, not from the counter."
+    "privacy": "Only visitors who accepted cookies are counted. No names, no email addresses, no IP addresses. Revenue is read from payments, not from the counter.",
+    "errors": "Errors",
+    "errorVisitors": "Visits with an error",
+    "topErrors": "Most frequent errors",
+    "topErrorPages": "Pages with errors",
+    "noErrors": "No errors in this period.",
+    "funnel": {
+      "title": "Funnel: how far events get",
+      "hint": "Of the events created in the period, how many reached each step. Counted from the database, whatever the cookie answer.",
+      "steps": {
+        "EVENT_CREATED": "Event created",
+        "DESIGN_CHOSEN": "Design chosen",
+        "GUEST_ADDED": "Guest added",
+        "CHECKOUT_STARTED": "Checkout started",
+        "PAID": "Paid"
+      },
+      "ofCreated": "{pct}% of created",
+      "ofPrevious": "{pct}% of the step before",
+      "empty": "No events were created in this period."
+    },
+    "sessions": {
+      "title": "Latest visits",
+      "hint": "What each anonymous visit did, in order. No account, email or IP.",
+      "started": "Started",
+      "entry": "Entry",
+      "pages": "Pages",
+      "clicks": "Clicks",
+      "errors": "Errors",
+      "paid": "Paid",
+      "steps": "Steps",
+      "empty": "No visits in this period.",
+      "types": {
+        "PAGE_VIEW": "Page",
+        "CLICK": "Click",
+        "ERROR": "Error",
+        "PURCHASE": "Payment"
+      }
+    }
   },
   "eventSite": {
     "notFound": "This invitation is not here.",

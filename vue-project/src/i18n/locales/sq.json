@@ -4705,7 +4705,44 @@
     "noReferrers": "Të gjitha vizitat ishin direkte.",
     "noData": "Pa të dhëna",
     "loading": "Po ngarkohet…",
-    "privacy": "Numërohen vetëm vizitorët që pranuan cookie. Pa emra, pa email, pa adresa IP. Të ardhurat lexohen nga pagesat, jo nga numëruesi."
+    "privacy": "Numërohen vetëm vizitorët që pranuan cookie. Pa emra, pa email, pa adresa IP. Të ardhurat lexohen nga pagesat, jo nga numëruesi.",
+    "errors": "Gabime",
+    "errorVisitors": "Vizita me gabim",
+    "topErrors": "Gabimet më të shpeshta",
+    "topErrorPages": "Faqe me gabime",
+    "noErrors": "Asnjë gabim në këtë periudhë.",
+    "funnel": {
+      "title": "Hinka: deri ku arrijnë ngjarjet",
+      "hint": "Nga ngjarjet e krijuara në periudhë, sa arritën në çdo hap. Numërohet nga baza e të dhënave, pavarësisht pëlqimit për cookies.",
+      "steps": {
+        "EVENT_CREATED": "Ngjarje e krijuar",
+        "DESIGN_CHOSEN": "Dizajn i zgjedhur",
+        "GUEST_ADDED": "Mysafir i shtuar",
+        "CHECKOUT_STARTED": "Pagesa e nisur",
+        "PAID": "E paguar"
+      },
+      "ofCreated": "{pct}% e të krijuarave",
+      "ofPrevious": "{pct}% e hapit të mëparshëm",
+      "empty": "Asnjë ngjarje e krijuar në këtë periudhë."
+    },
+    "sessions": {
+      "title": "Vizitat e fundit",
+      "hint": "Çfarë bëri çdo vizitë anonime, me radhë. Pa llogari, email apo IP.",
+      "started": "Fillimi",
+      "entry": "Hyrja",
+      "pages": "Faqe",
+      "clicks": "Klikime",
+      "errors": "Gabime",
+      "paid": "E paguar",
+      "steps": "Hapat",
+      "empty": "Asnjë vizitë në këtë periudhë.",
+      "types": {
+        "PAGE_VIEW": "Faqe",
+        "CLICK": "Klikim",
+        "ERROR": "Gabim",
+        "PURCHASE": "Pagesë"
+      }
+    }
   },
   "eventSite": {
     "notFound": "Kjo ftesë nuk është këtu.",

@@ -6,7 +6,7 @@ import i18n from '@/i18n'
 import './services/auth.service'
 import './services/events.service'
 import { registerServiceWorker, showUpdatePrompt } from '@/services/pwa'
-import { installSiteAnalytics } from '@/composables/useSiteAnalytics'
+import { installSiteAnalytics, trackClientError } from '@/composables/useSiteAnalytics'
 
 import './assets/styles/colors.css'
 import './assets/styles/styles.css'
@@ -66,6 +66,12 @@ async function bootstrap() {
   app.use(router);
   app.use(i18n);
   app.config.globalProperties.$keycloak = keycloak;
+  // A component that throws is an error a visitor saw. Counted for the traffic
+  // dashboard (only with consent), and still logged as Vue would have.
+  app.config.errorHandler = (err) => {
+    trackClientError(err);
+    console.error(err);
+  };
   app.mount('#app');
 
   // Site traffic (IVY-906). After mount so a counter never delays first paint,

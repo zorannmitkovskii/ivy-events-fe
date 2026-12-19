@@ -13,6 +13,14 @@ export const siteAnalyticsService = {
   stats(period) {
     return api.get("/site-analytics/stats", { params: { period } });
   },
+  /** Of the events created in the period, how many reached each step. */
+  funnel(period) {
+    return api.get("/site-analytics/funnel", { params: { period } });
+  },
+  /** The latest anonymous visits, each with its steps in order. */
+  sessions(period, limit = 30) {
+    return api.get("/site-analytics/sessions", { params: { period, limit } });
+  },
 };
 
 export default siteAnalyticsService;

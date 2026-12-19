@@ -2,6 +2,7 @@ import axios from "axios";
 import { decodeJwtPayload } from "@/services/jwt";
 import { baseUrl } from "./baseUrl";
 import { refreshTokens, SessionExpiredError } from "./tokenRefresh";
+import { trackApiError } from "@/composables/useSiteAnalytics";
 
 function getToken() {
   return localStorage.getItem("access_token");
@@ -52,6 +53,9 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    // Counted for the traffic dashboard (only with consent). 401 and 404 are
+    // routine and skipped there, so a refresh that succeeds counts nothing.
+    trackApiError(error);
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;

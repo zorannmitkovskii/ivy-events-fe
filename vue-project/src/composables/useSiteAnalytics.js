@@ -211,6 +211,80 @@ export function trackPurchase(valueAmount, label = null) {
  * <p>After the first navigation document.referrer is our own last page, which
  * would report every visitor as having arrived from us.
  */
+// ── errors the visitor ran into ───────────────────────────────────────────
+
+/**
+ * Statuses worth counting. 401 is the token refresh doing its job and 404 is a
+ * lookup that is allowed to find nothing; both are routine. Everything else —
+ * a refused request, a rejected body, a server that fell over — is something
+ * a person saw go wrong.
+ */
+const ROUTINE_STATUSES = new Set([401, 404])
+
+/** One broken page must not fill the table: enough to see it, not to flood. */
+const MAX_ERRORS_PER_PAGE_LOAD = 20
+let errorsSent = 0
+
+const UUID_LIKE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
+const EMAIL_LIKE = /[^\s@/]+@[^\s@/]+\.[^\s@/]+/g
+const LONG_NUMBER = /\d{4,}/g
+
+/** Removes anything that could name a record or a person. The server does it again. */
+export function maskIdentifiers(text) {
+  return String(text ?? '')
+    .replace(UUID_LIKE, '{id}')
+    .replace(EMAIL_LIKE, '{email}')
+    .replace(LONG_NUMBER, '{n}')
+}
+
+/**
+ * "PUT /guests/{id} 500": the request's shape, never its body or query.
+ *
+ * @returns the label, or null for a routine status that is not worth a row
+ */
+export function apiErrorLabel(method, url, status) {
+  if (status && ROUTINE_STATUSES.has(status)) return null
+  let path = String(url ?? '')
+  try {
+    path = new URL(path, 'http://x').pathname
+  } catch {
+    path = path.split('?')[0]
+  }
+  path = maskIdentifiers(path.replace(/^\/v1\/api(?=\/)/, '')).replace(/\/\d+(?=\/|$)/g, '/{n}')
+  const verb = String(method || 'GET').toUpperCase()
+  return `${verb} ${path} ${status || 'NETWORK'}`.slice(0, MAX_LABEL)
+}
+
+export function trackError(label) {
+  if (!label || errorsSent >= MAX_ERRORS_PER_PAGE_LOAD) return
+  errorsSent += 1
+  enqueue({ type: 'ERROR', label: String(label).slice(0, MAX_LABEL), path: currentPath(), locale: currentLocale() })
+}
+
+/** For the HTTP client: one failed call, described by its shape. */
+export function trackApiError(error) {
+  try {
+    const config = error?.config || {}
+    const label = apiErrorLabel(config.method, config.url, error?.response?.status)
+    if (label) trackError(label)
+  } catch {
+    // A counter must never turn one error into two.
+  }
+}
+
+/** For a script that threw: its type and message, with identifiers masked. */
+export function trackClientError(error) {
+  try {
+    // A failed API call already counted itself, with a better label.
+    if (error && (error.status || error.response || error.name === 'ApiError')) return
+    const name = error?.name || 'Error'
+    const message = maskIdentifiers(error?.message || String(error ?? '')).replace(/\s+/g, ' ').trim()
+    trackError(`JS ${name}: ${message}`)
+  } catch {
+    // Deliberately silent.
+  }
+}
+
 function referrerOnce() {
   if (referrerUsed) return null
   referrerUsed = true
@@ -325,6 +399,10 @@ export function installSiteAnalytics(router) {
   })
 
   window.addEventListener('pagehide', endVisit)
+
+  // Scripts that throw outside Vue, and promises nobody caught.
+  window.addEventListener('error', (event) => trackClientError(event?.error || event?.message))
+  window.addEventListener('unhandledrejection', (event) => trackClientError(event?.reason))
 }
 
 /** Test seam: forgets everything this module remembers between cases. */
@@ -335,6 +413,7 @@ export function resetSiteAnalyticsForTest() {
   accumulatedMs = 0
   started = false
   referrerUsed = false
+  errorsSent = 0
 }
 
 export default function useSiteAnalytics() {
