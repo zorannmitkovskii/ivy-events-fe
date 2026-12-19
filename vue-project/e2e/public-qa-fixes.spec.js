@@ -83,7 +83,8 @@ test('sign-up is in Albanian on the Albanian site', async ({ page }) => {
 test('the privacy policy exists in every language and the footer links it', async ({ page }) => {
   for (const [lang, title] of [['mk', 'Политика за приватност'], ['en', 'Privacy Policy'], ['sq', 'Politika e privatësisë']]) {
     await page.goto(`/${lang}/privacy`)
-    await expect(page.getByTestId('privacy-policy').locator('h1')).toHaveText(title)
+    await expect(page.locator('h1')).toHaveText(title)
+    await expect(page.getByTestId('privacy-policy')).toBeVisible()
   }
 
   await page.goto('/mk')
@@ -101,7 +102,21 @@ test('the home page opens a real wedding design and sends other categories to th
   expect(hrefs.filter((h) => h.includes('/invitations/demo-'))).toEqual([])
 })
 
-for (const path of ['/mk', '/mk/packages']) {
+for (const path of ['/mk/privacy', '/mk/terms']) {
+  test(`${path} sits in the site's container like the other pages`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(path)
+
+    // Breadcrumb and hero, as on FAQ and About.
+    await expect(page.locator('.page-hero .wrap h1')).toBeVisible()
+    const text = await page.locator('.wrap .prose').boundingBox()
+    // A reading column with a margin, not a line from one edge to the other.
+    expect(text.x).toBeGreaterThan(40)
+    expect(text.width).toBeLessThan(900)
+  })
+}
+
+for (const path of ['/mk', '/mk/packages', '/mk/privacy', '/mk/terms']) {
   test(`${path} does not scroll sideways on a phone`, async ({ page }) => {
     // Two plan tabs with their real labels are what made the row too wide.
     await page.route('**/packages**', (route) => route.fulfill({ json: { success: true, data: [] } }))
