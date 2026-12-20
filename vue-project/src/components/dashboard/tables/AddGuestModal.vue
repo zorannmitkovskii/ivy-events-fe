@@ -8,7 +8,7 @@
           v-model="name"
           :placeholder="t('tables.form.namePh')"
         />
-        <div v-if="errors.name" class="err">{{ errors.name }}</div>
+        <div v-if="errors.name" class="err" role="alert">{{ errors.name }}</div>
       </div>
 
       <div class="two">
@@ -25,9 +25,12 @@
           <label>{{ t("tables.form.email") }}</label>
           <input
             class="input"
+            type="email"
             v-model="email"
             :placeholder="t('tables.form.emailPh')"
+            :aria-invalid="!!errors.email"
           />
+          <div v-if="errors.email" class="err" role="alert">{{ errors.email }}</div>
         </div>
       </div>
 
@@ -80,6 +83,8 @@
           rows="2"
         />
       </div>
+      <!-- A save the server refused stays visible here, beside the fields. -->
+      <p v-if="error" class="err" role="alert">{{ error }}</p>
     </form>
 
     <template #footer>
@@ -104,7 +109,9 @@ const { t } = useI18n();
 
 const props = defineProps({
   open: { type: Boolean, default: false },
-  guest: { type: Object, default: null }
+  guest: { type: Object, default: null },
+  /** Why the last save failed, from the page that sent it. */
+  error: { type: String, default: "" }
 });
 
 const emit = defineEmits(["close", "submit"]);
@@ -120,7 +127,12 @@ const dietaryDescription = ref("");
 const isChild = ref(false);
 const note = ref("");
 
-const errors = ref({ name: "" });
+const errors = ref({ name: "", email: "" });
+
+// The server answers "VEGAN"; an RSVP reply stores "vegan". The select's
+// values are the upper-case codes.
+const DIETARY_CODES = ["VEGETARIAN", "VEGAN", "GLUTEN_FREE", "FISH", "CHICKEN", "OTHER"];
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 watch(
   () => props.open,
@@ -130,14 +142,15 @@ watch(
         // Edit mode: prefill from guest (raw DTO stored on _raw or flat props)
         const raw = props.guest._raw || props.guest;
         name.value = raw.name || "";
-        phone.value = raw.phone || "";
+        phone.value = raw.phoneNumber || raw.phone || "";
         email.value = raw.email || "";
         status.value = (raw.inviteStatus || raw.status || "PENDING").toUpperCase();
         note.value = raw.note || "";
         isChild.value = !!raw.isChild;
         const dp = raw.dietaryPreferences;
-        if (dp && dp.value) {
-          dietaryValue.value = dp.value;
+        const code = String(dp?.name || dp?.value || "").toUpperCase();
+        if (DIETARY_CODES.includes(code)) {
+          dietaryValue.value = code;
           dietaryDescription.value = dp.description || "";
         } else {
           dietaryValue.value = "";
@@ -154,19 +167,22 @@ watch(
         isChild.value = false;
         note.value = "";
       }
-      errors.value = { name: "" };
+      errors.value = { name: "", email: "" };
     }
   }
 );
 
 function validate() {
   errors.value.name = name.value.trim() ? "" : t("tables.errors.nameRequired");
-  return !errors.value.name;
+  const address = email.value.trim();
+  errors.value.email = !address || EMAIL.test(address) ? "" : t("guests.emailInvalid");
+  return !errors.value.name && !errors.value.email;
 }
 
 function submit() {
   if (!validate()) return;
 
+  // The form's own shape; guests.service turns it into what the server reads.
   const payload = {
     name: name.value.trim(),
     phone: phone.value.trim() || null,
@@ -174,8 +190,8 @@ function submit() {
     inviteStatus: status.value,
     isChild: isChild.value,
     note: note.value.trim() || null,
-    dietaryPreferences: dietaryValue.value
-      ? { value: dietaryValue.value, description: dietaryValue.value === "OTHER" ? dietaryDescription.value.trim() : null }
+    dietary: dietaryValue.value
+      ? { name: dietaryValue.value, description: dietaryValue.value === "OTHER" ? dietaryDescription.value.trim() || null : null }
       : null
   };
 

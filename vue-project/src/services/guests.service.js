@@ -1,5 +1,48 @@
 import { api } from "@/services/api";
 
+/**
+ * What the guest form holds, in the shape the server reads.
+ *
+ * <p>The form speaks one shape; the server two. Create takes a list of people
+ * and `dietaryPreferences`; update takes `names` and `dieatary` (sic). Both
+ * want `phoneNumber` and a dietary choice as `{ name, description }`. Sending
+ * the form as it was lost the phone and the dietary choice on every save, and
+ * a rename on every edit (QA 19.12.2026).
+ *
+ * @param {{name: string, phone?: string|null, email?: string|null, note?: string|null,
+ *          inviteStatus?: string, isChild?: boolean,
+ *          dietary?: {name: string, description?: string|null}|null}} form
+ */
+export function guestCreateBody(form, eventId) {
+  return {
+    eventId,
+    guests: [{ name: form.name, isChild: form.isChild ?? false }],
+    phoneNumber: form.phone || null,
+    email: form.email || null,
+    note: form.note || null,
+    inviteStatus: form.inviteStatus,
+    isChild: form.isChild ?? false,
+    dietaryPreferences: form.dietary?.name ? form.dietary : null,
+  };
+}
+
+/**
+ * The same form as an edit. An emptied field goes as "" so the server clears
+ * it (null would leave the old value), and "no restrictions" goes as a choice
+ * with no name, which clears the dietary choice.
+ */
+export function guestUpdateBody(form) {
+  return {
+    names: [form.name],
+    phoneNumber: form.phone || "",
+    email: form.email || "",
+    note: form.note || "",
+    inviteStatus: form.inviteStatus,
+    isChild: form.isChild ?? false,
+    dieatary: form.dietary?.name ? form.dietary : { name: null, description: null },
+  };
+}
+
 export const guestsService = {
   list(eventId, tableId) {
     const params = {};

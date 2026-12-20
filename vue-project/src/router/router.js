@@ -198,6 +198,10 @@ const routes = [
       { path: "invitations/:design", name: "weddingInvitation", component: () => import("@/pages/invitaitons/wedding/UnifiedWeddingInvitation.vue") },
       { path: "invitations/:design/private", name: "weddingInvitationPrivate", component: () => import("@/pages/invitaitons/wedding/UnifiedWeddingInvitation.vue"), meta: { seo: "private" } },
 
+      // Short addresses people type or old links use; the real pages live under /auth.
+      { path: "login", redirect: (to) => ({ name: "login", params: to.params, query: to.query }) },
+      { path: "signup", redirect: (to) => ({ name: "signup", params: to.params, query: to.query }) },
+
       // AUTH
       {
         path: "auth",

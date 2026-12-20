@@ -1,8 +1,9 @@
 <template>
   <tr class="clickable-row" @click="$emit('edit', item)">
     <td>
-      <div class="item-title">{{ item.title }}</div>
-      <div v-if="item.description" class="item-desc">{{ item.description }}</div>
+      <!-- Items made from the agenda form have a type and no title of their own. -->
+      <div class="item-title">{{ item.title || item.description || t(`agenda.types.${item.type}`) }}</div>
+      <div v-if="item.title && item.description" class="item-desc">{{ item.description }}</div>
     </td>
 
     <td>
@@ -18,7 +19,7 @@
     </td>
 
     <td>
-      <span class="visibility-badge">{{ t(`agenda.visibility.${item.visibility}`) }}</span>
+      <span class="visibility-badge">{{ visibilityLabel }}</span>
     </td>
 
     <td>
@@ -42,7 +43,16 @@ const props = defineProps({
 
 defineEmits(["edit", "delete"]);
 
+// The server says PUBLIC; the labels predate it and say EVERYONE.
+const visibilityLabel = computed(() => {
+  const value = props.item.visibility === "PUBLIC" ? "EVERYONE" : props.item.visibility;
+  return value ? t(`agenda.visibility.${value}`) : "—";
+});
+
+// The server keeps a start time ("14:00") for each item; only older items
+// carry a full dateTime. Reading dateTime alone showed "—" for every item.
 const formattedDateTime = computed(() => {
+  if (props.item.time) return String(props.item.time).slice(0, 5);
   if (!props.item.dateTime) return "—";
   const d = new Date(props.item.dateTime);
   if (isNaN(d)) return props.item.dateTime;

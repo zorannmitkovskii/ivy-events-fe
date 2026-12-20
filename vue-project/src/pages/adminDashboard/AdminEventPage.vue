@@ -657,7 +657,7 @@ function formatDateTime(dt) {
 const deleteError = ref("");
 
 async function remove(ev) {
-  if (!confirm(`Delete event "${ev.name}"?`)) return;
+  if (!confirm(t("adminCommon.confirmDeleteEvent", { name: ev.name }))) return;
   deleteError.value = "";
   try {
     await eventsService.remove(ev.id);

@@ -3,8 +3,6 @@
     <BudgetStatCard
       :label="t('budget.totalBudget')"
       :value="money(totalBudget)"
-      :pillLeft="t('budget.monthly')"
-      :pillRight="t('budget.fixedAndVariable')"
       variant="light"
     />
 
@@ -29,7 +27,7 @@
 import { useI18n } from "vue-i18n";
 import BudgetStatCard from "./BudgetStatCard.vue";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const props = defineProps({
   currency: { type: String, default: "EUR" },
@@ -40,7 +38,7 @@ const props = defineProps({
 });
 
 function money(v){
-  try { return new Intl.NumberFormat(undefined,{style:"currency",currency:props.currency}).format(v||0); }
+  try { return new Intl.NumberFormat(locale.value,{style:"currency",currency:props.currency,maximumFractionDigits:0}).format(v||0); }
   catch { return `${v||0} ${props.currency}`; }
 }
 </script>

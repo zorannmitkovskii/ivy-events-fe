@@ -12,7 +12,7 @@
           <select class="select" v-model="draft.category" required>
             <option value="" disabled>{{ t("budget.expense.categoryPh") }}</option>
             <option v-for="cat in categories" :key="cat.id" :value="cat.id">
-              {{ cat.name }}
+              {{ t(`budget.categoryNames.${cat.code}`) }}
             </option>
           </select>
         </div>

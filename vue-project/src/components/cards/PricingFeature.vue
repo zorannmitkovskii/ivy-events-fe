@@ -32,6 +32,25 @@ const isIncluded = computed(() => props.included !== false)
 
 <style scoped>
 /*
+  The row's own size, so it holds outside `.plan` too. The dashboard's
+  package cards are not `.plan`, and there an unsized svg filled the card
+  with one giant tick and pushed the feature text out of sight.
+*/
+.feature {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.feature svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--moss, #4f6b4a);
+}
+
+/*
   `.plan li` in `ivy/site.css` already sets the row: the flex, the gap, the
   18px moss tick. What stays here is only the excluded state, which the design
   has no version of — its plans list what you get and say nothing about what

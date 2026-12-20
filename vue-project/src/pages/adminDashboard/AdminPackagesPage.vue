@@ -5,7 +5,7 @@
       <template #actions>
         <button class="btn-create" @click="openCreate">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-        Create Package
+        {{ t('adminPackages.create') }}
         </button>
       </template>
     </PageHeader>
@@ -15,7 +15,7 @@
       <template #filters>
         <select v-model="selectedCategory" class="filter-select">
         <option value="">{{ t('adminPackages.allCategories') }}</option>
-        <option v-for="cat in packageCategoryOptions" :key="cat" :value="cat">{{ cat }}</option>
+        <option v-for="cat in packageCategoryOptions" :key="cat" :value="cat">{{ categoryLabel(cat) }}</option>
         </select>
       </template>
     </Toolbar>
@@ -41,11 +41,11 @@
       </template>
 
       <template #cell-category="{ row }">
-        <StatusPill tone="info">{{ row.packageCategory || '—' }}</StatusPill>
+        <StatusPill tone="info">{{ row.packageCategory ? categoryLabel(row.packageCategory) : '—' }}</StatusPill>
       </template>
 
       <template #cell-type="{ row }">
-        <StatusPill tone="neutral">{{ row.packageType || '—' }}</StatusPill>
+        <StatusPill tone="neutral">{{ row.packageType ? typeLabel(row.packageType) : '—' }}</StatusPill>
       </template>
 
       <template #cell-price="{ row }">
@@ -78,7 +78,7 @@
     <div v-if="dialogOpen" class="dialog-overlay" @click.self="closeDialog">
       <div class="dialog">
         <div class="dialog-header">
-          <h3>{{ editingId ? 'Edit Package' : 'Create Package' }}</h3>
+          <h3>{{ editingId ? t('adminPackages.editTitle') : t('adminPackages.createTitle') }}</h3>
           <button class="dialog-close" @click="closeDialog">&times;</button>
         </div>
 
@@ -126,7 +126,7 @@
               <label>{{ t('adminPackages.packageCategory') }} <span class="req">*</span></label>
               <select v-model="form.packageCategory" class="form-input">
                 <option value="" disabled>{{ t('adminPackages.selectCategory') }}</option>
-                <option v-for="cat in packageCategoryOptions" :key="cat" :value="cat">{{ cat }}</option>
+                <option v-for="cat in packageCategoryOptions" :key="cat" :value="cat">{{ categoryLabel(cat) }}</option>
               </select>
             </div>
 
@@ -134,7 +134,7 @@
               <label>{{ t('adminPackages.packageType') }} <span class="req">*</span></label>
               <select v-model="form.packageType" class="form-input">
                 <option value="" disabled>{{ t('adminPackages.selectType') }}</option>
-                <option v-for="pt in packageTypeOptions" :key="pt" :value="pt">{{ pt }}</option>
+                <option v-for="pt in packageTypeOptions" :key="pt" :value="pt">{{ typeLabel(pt) }}</option>
               </select>
             </div>
 
@@ -153,14 +153,14 @@
             </div>
 
             <div class="form-group">
-              <label>Discount (%)</label>
+              <label>{{ t('adminPackages.discountPercent') }}</label>
               <input v-model.number="form.discount" type="number" step="0.01" min="0" max="100" placeholder="0" class="form-input" />
             </div>
 
             <div class="form-group form-group--check">
               <label class="check-label">
                 <input v-model="form.activeDiscount" type="checkbox" />
-                Active Discount
+                {{ t('adminPackages.activeDiscount') }}
               </label>
             </div>
           </div>
@@ -227,7 +227,7 @@
         <div class="dialog-footer">
           <button class="btn-cancel" @click="closeDialog">{{ t('adminPackages.cancel') }}</button>
           <button class="btn-save" :disabled="saving" @click="save">
-            {{ saving ? 'Saving...' : (editingId ? 'Update' : 'Create') }}
+            {{ saving ? t('adminPackages.saving') : (editingId ? t('adminPackages.update') : t('adminPackages.createAction')) }}
           </button>
         </div>
       </div>
@@ -262,6 +262,11 @@ import { PackageTypeEnum } from "@/enums/PackageType";
 
 const packageCategoryOptions = Object.values(PackageCategoryEnum);
 const packageTypeOptions = Object.values(PackageTypeEnum);
+
+// Codes in the page's language; a code with no name yet shows as it is.
+const { te } = useI18n();
+const categoryLabel = (code) => (te(`adminPackages.categories.${code}`) ? t(`adminPackages.categories.${code}`) : code);
+const typeLabel = (code) => (te(`adminRevenue.packages.${code}`) ? t(`adminRevenue.packages.${code}`) : code);
 
 const packages = ref([]);
 const loading = ref(true);
@@ -448,7 +453,7 @@ async function save() {
 
 /* ---- delete ---- */
 async function remove(pkg) {
-  if (!confirm(`Delete package "${pkg.name}"?`)) return;
+  if (!confirm(t("adminPackages.confirmDelete", { name: pkg.name }))) return;
   try {
     await packageService.remove(pkg.id);
     packages.value = packages.value.filter(p => p.id !== pkg.id);

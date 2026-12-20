@@ -17,7 +17,7 @@
       <div class="wrap">
         <div class="split">
           <div class="section-head" style="margin: 0">
-            <h2>{{ $t(`faq.groups.${group.key}`) }}</h2>
+            <h2>{{ groupTitle(group.key) }}</h2>
           </div>
           <div>
             <!--
@@ -29,7 +29,7 @@
             -->
             <details
               v-for="(item, idx) in group.items"
-              :key="item.question"
+              :key="item.id || item.question"
               :open="group.key === firstGroupKey && idx === 0"
             >
               <summary>{{ item.question }}</summary>
@@ -55,21 +55,48 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
 import Breadcrumb from '@/components/ui/Breadcrumb.vue'
+import { faqService } from '@/services/faq.service'
 
 /** The order the design lists them in; anything else follows, in place. */
 const GROUP_ORDER = ['invitations', 'pricing', 'guests']
 
-const { tm } = useI18n()
+const { tm, t, te } = useI18n()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 
+/*
+  The questions written in the admin's FAQ (for this language or for every
+  language) follow the built-in ones, each in the section the admin chose.
+  Until now the admin's list was saved and shown nowhere. If the call fails
+  the page still has its built-in questions, so a failure stays quiet.
+*/
+const adminItems = ref([])
+
+async function loadAdminItems() {
+  try {
+    const data = await faqService.listActive(lang.value)
+    adminItems.value = (Array.isArray(data) ? data : [])
+      .filter((item) => item?.question && item?.answer)
+      .map((item) => ({ id: item.id, question: item.question, answer: item.answer, group: item.groupKey || undefined }))
+  } catch {
+    adminItems.value = []
+  }
+}
+
+onMounted(loadAdminItems)
+watch(lang, loadAdminItems)
+
+function groupTitle(key) {
+  return te(`faq.groups.${key}`) ? t(`faq.groups.${key}`) : t('faq.groups.other')
+}
+
 const groups = computed(() => {
-  const all = tm('faqPageFaqs') || []
+  const all = [...(tm('faqPageFaqs') || []), ...adminItems.value]
   const byKey = new Map()
 
   for (const item of all) {

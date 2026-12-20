@@ -262,10 +262,11 @@ async function validateDiscount() {
     discountResult.value = res.data;
     if (res.data?.valid) appliedDiscountCode.value = code;
     if (!res.data.valid) {
-      discountError.value = res.data.message || t("packages.invalidCode");
+      // The server's reason is in English; the page names it in its own language.
+      discountError.value = t("packages.invalidCode");
     }
-  } catch (e) {
-    discountError.value = e?.response?.data?.message || t("packages.invalidCode");
+  } catch {
+    discountError.value = t("packages.invalidCode");
   } finally {
     discountLoading.value = false;
   }
@@ -314,7 +315,7 @@ async function fetchPackages() {
     const category = TAB_CATEGORY_MAP[activeTab.value];
     const res = await packageService.listByCategory(category);
     packages.value = Array.isArray(res) ? res : (res.data ?? []);
-  } catch (e) {
+  } catch {
     error.value = t("packages.loadError");
     packages.value = [];
   } finally {
@@ -353,7 +354,7 @@ onMounted(() => {
   <div class="dash-page">
     <div class="dash-page-header">
       <div class="header-text">
-        <div class="page-eyebrow">{{ t("sidebar.navigation") }}</div>
+        <div class="page-eyebrow">{{ t("sidebar.packages") }}</div>
         <h1 class="dash-page-title">{{ t("packages.title") }}</h1>
         <p class="dash-page-subtitle">{{ t("packages.subtitle") }}</p>
       </div>
@@ -380,7 +381,7 @@ onMounted(() => {
           <div v-for="item in cartLines" :key="item.id" class="cart-item">
             <div class="cart-item-info">
               <span class="cart-item-name">{{ item.name }}</span>
-              <span class="cart-item-type">{{ item.packageType }}</span>
+              <span class="cart-item-type">{{ t(`adminRevenue.packages.${item.packageType}`) }}</span>
             </div>
             <span class="cart-item-price">{{ formatPrice(item.price, item.currency) }}</span>
             <button class="cart-item-remove" @click="removeFromCart(item.id)" :title="t('packages.removeFromCart')">

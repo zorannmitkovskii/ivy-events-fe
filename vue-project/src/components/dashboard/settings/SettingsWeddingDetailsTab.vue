@@ -328,7 +328,7 @@ async function saveForm() {
 }
 
 async function onDelete(item) {
-  if (!window.confirm(`Delete "${t('detailTypes.' + item.type)}"?`)) return;
+  if (!window.confirm(t('weddingDetails.confirmDelete', { name: t('detailTypes.' + item.type) }))) return;
   try {
     await eventDetailsService.remove(item.id);
     await fetchData();

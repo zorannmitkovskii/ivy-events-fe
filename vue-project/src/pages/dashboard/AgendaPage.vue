@@ -50,6 +50,7 @@ async function onSave(payload) {
 }
 
 async function onDelete(id) {
+  if (!window.confirm(t("agenda.confirmDelete"))) return;
   await deleteItem(id);
   closeModal();
 }

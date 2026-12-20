@@ -300,7 +300,7 @@ async function saveForm() {
 
 /* ---- delete ---- */
 async function confirmDelete(row) {
-  if (!window.confirm(`Delete "${row.name}"?`)) return;
+  if (!window.confirm(tt("adminCommon.confirmDelete", { name: row.name }))) return;
   try {
     await invitationTemplateService.remove(row.id);
     await fetchData();

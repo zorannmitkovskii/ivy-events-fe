@@ -1,7 +1,9 @@
 <template>
   <div class="card" :class="variant">
     <div class="label">{{ label }}</div>
-    <div class="value">{{ value }}</div>
+    <!-- Not "value": site.css boxes every .value on the site (a white card),
+         which hid the white amount on the dark card. -->
+    <div class="stat-value">{{ value }}</div>
 
     <div v-if="pillLeft || pillRight" class="pills">
       <span v-if="pillLeft" class="pill">{{ pillLeft }}</span>
@@ -62,8 +64,9 @@ function clamp(p){ return Math.max(0, Math.min(100, Number(p||0))); }
   color: rgba(255,255,255,0.45);
 }
 
-.value{
+.stat-value{
   margin-top: 10px;
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-size: 32px;
   font-weight: 400;
@@ -71,7 +74,7 @@ function clamp(p){ return Math.max(0, Math.min(100, Number(p||0))); }
   color: var(--dash-charcoal);
 }
 
-.card.dark .value{
+.card.dark .stat-value{
   color: #fff;
 }
 

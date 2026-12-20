@@ -1185,7 +1185,9 @@
       "noMatch": "Asnjë mysafir nuk përputhet me filtrat e zgjedhur.",
       "noReplies": "Askush nuk është përgjigjur ende përmes ftesës. Mysafirët e shtuar manualisht mbeten \"Në pritje\" derisa të përgjigjen.",
       "who": "Të dhënat e mysafirëve i shihni vetëm ju, anëtarët e ekipit të cilëve u keni dhënë qasje te mysafirët dhe, nëse ngjarjen e drejton një agjenci, administratorët e saj (dhe administratorët e Ivy Events gjatë mbështetjes). Mysafirët nuk e shohin listën — secili dërgon vetëm përgjigjen e vet."
-    }
+    },
+    "emailInvalid": "Shkruani një adresë email të vlefshme.",
+    "confirmRemove": "Të hiqet {name} nga lista e të ftuarve?"
   },
   "notifications": {
     "subtitle": "Dërgoni përditësime dhe RSVP mysafirëve tuaj",
@@ -1273,7 +1275,8 @@
       "FIRST_DANCE": "Valli e Parë",
       "START_GROOM": "Fillim Dhëndërri",
       "START_BRIDE": "Fillim Nusja"
-    }
+    },
+    "confirmDelete": "Të fshihet ky artikull nga agjenda?"
   },
   "storyTypes": {
     "HOW_WE_MET": "Si u Njohem",
@@ -1375,7 +1378,8 @@
     "heroImageDesc": "Kjo foto shfaqet në krye të ftesës suaj",
     "uploadHeroImage": "Ngarko Foto",
     "changeHeroImage": "Ndrysho Foton",
-    "heroUploading": "Duke ngarkuar..."
+    "heroUploading": "Duke ngarkuar...",
+    "confirmDelete": "Të fshihet „{name}“?"
   },
   "sidebar": {
     "overview": "Përmbledhje",
@@ -1503,7 +1507,10 @@
       "thActive": "Statusi",
       "thActions": "Veprimet",
       "statusActive": "Aktiv",
-      "statusInactive": "Joaktiv"
+      "statusInactive": "Joaktiv",
+      "lang": "Gjuha",
+      "langAll": "Të gjitha gjuhët",
+      "group": "Seksioni i faqes"
     },
     "invitationTemplates": {
       "title": "Shabllonet e Ftesave",
@@ -1796,6 +1803,22 @@
       "notePh": "Shënim opsional",
       "merchantRequired": "Tregtari është i detyrueshëm",
       "amountRequired": "Shuma duhet të jetë më e madhe se 0"
+    },
+    "subtitle": "Buxheti dhe shpenzimet për eventin.",
+    "noExpenses": "Ende nuk ka shpenzime.",
+    "hideExpenses": "Fshih shpenzimet",
+    "confirmDeleteExpense": "Të fshihet shpenzimi „{name}“?",
+    "categoryNames": {
+      "VENUE": "Salla",
+      "CATERING": "Katering",
+      "DECORATION": "Dekorimi",
+      "PHOTOGRAPHY": "Fotografia",
+      "ENTERTAINMENT": "Argëtimi",
+      "MUSIC": "Muzika",
+      "FLOWERS": "Lulet",
+      "ATTIRE": "Veshja",
+      "TRANSPORTATION": "Transporti",
+      "OTHER": "Tjetër"
     }
   },
   "gallery": {
@@ -1941,13 +1964,13 @@
       "invitationLinks": "Lidhjet e ftesës",
       "paidTitle": "Pagesa e suksesshme",
       "paidDesc": "Pagesa juaj është përpunuar.",
-      "failedTitle": "Ftesa nuk është publikuar",
+      "failedTitle": "Pagesa nuk u krye",
       "failedReason": {
         "FAILED": "Pagesa nuk kaloi.",
         "CANCELED": "Pagesa u anulua.",
         "EXPIRED": "Sesioni i pagesës skadoi."
       },
-      "failedDesc": "Ftesa është ruajtur pikërisht siç e latë. Mund të provoni të paguani përsëri ose të vazhdoni redaktimin.",
+      "failedDesc": "Asgjë nuk ka humbur: eventi dhe gjithçka që keni bërë janë ruajtur. Mund të paguani përsëri kur të doni.",
       "retryPayment": "Provo të paguash përsëri",
       "errorTitle": "Nuk arritëm ta kontrollojmë pagesën",
       "errorDesc": "Kjo nuk do të thotë se pagesa dështoi. Kontrolloni lidhjen dhe provoni përsëri.",
@@ -1977,7 +2000,8 @@
         "where": "Kur mysafirët i përgjigjen formularit RSVP në ftesë, përgjigjet e tyre (vijnë apo jo, numri i mysafirëve, ushqimi) shfaqen në listën e mysafirëve të kësaj ngjarjeje — Paneli → Mysafirët.",
         "empty": "Derisa askush të mos jetë përgjigjur, lista është bosh. Kjo është e pritshme dhe nuk është gabim.",
         "openGuests": "Hap listën e mysafirëve"
-      }
+      },
+      "canceledTitle": "Pagesa u anulua"
     }
   },
   "packages": {
@@ -3728,7 +3752,9 @@
       "DRAFT": "Skicë",
       "PENDING": "Në pritje",
       "ACTIVE": "Aktive",
-      "ARCHIVED": "Arkivuar"
+      "ARCHIVED": "Arkivuar",
+      "COMPLETED": "Të përfunduara",
+      "SUSPENDED": "Të pezulluara"
     },
     "reason": {
       "OVERDUE_TASKS": "E vonuar",
@@ -3983,7 +4009,26 @@
     "descriptionOptional": "Përshkrimi (opsional)",
     "featureName": "Emri i veçorisë",
     "englishName": "Emri në anglisht",
-    "englishDescription": "Përshkrimi në anglisht"
+    "englishDescription": "Përshkrimi në anglisht",
+    "createTitle": "Paketë e re",
+    "editTitle": "Ndrysho paketën",
+    "discountPercent": "Zbritje (%)",
+    "activeDiscount": "Zbritja është aktive",
+    "saving": "Po ruhet…",
+    "update": "Ruaj",
+    "createAction": "Krijo",
+    "categories": {
+      "WEDDING": "Dasmë",
+      "BIRTHDAY": "Ditëlindje",
+      "ENGAGEMENT": "Fejesë",
+      "CORPORATE": "Korporativ",
+      "BABY_SHOWER": "Baby shower",
+      "OTHER": "Tjetër",
+      "GALLERY": "Galeri",
+      "ORGANIZER": "Organizator",
+      "VENDOR": "Profesionist"
+    },
+    "confirmDelete": "Të fshihet paketa „{name}“?"
   },
   "adminEvents": {
     "title": "Ngjarjet",
@@ -4096,7 +4141,8 @@
     "groups": {
       "invitations": "Ftesat",
       "pricing": "Paketat dhe pagesa",
-      "guests": "Mysafirët, tavolinat dhe galeria"
+      "guests": "Mysafirët, tavolinat dhe galeria",
+      "other": "Të tjera"
     },
     "noAnswerTitle": "Nuk e gjetët përgjigjen?",
     "noAnswerBody": "Përgjigjemi të njëjtën ditë pune.",
@@ -6105,5 +6151,12 @@
     "lead": "Lidhja mund të jetë shkruar gabim ose faqja është zhvendosur. Kontrolloni adresën ose filloni nga faqja kryesore.",
     "home": "Te faqja kryesore",
     "designs": "Shiko dizajnet"
+  },
+  "adminFaq": {
+    "confirmDelete": "Të fshihet „{name}“?"
+  },
+  "adminCommon": {
+    "confirmDelete": "Të fshihet „{name}“?",
+    "confirmDeleteEvent": "Të fshihet eventi „{name}“? Kjo nuk mund të kthehet."
   }
 }

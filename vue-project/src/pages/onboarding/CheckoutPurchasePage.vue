@@ -30,11 +30,14 @@
 </template>
 <script setup>
 import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import PaymentInformationCard from "@/components/cards/PaymentInformationCard.vue";
 import OrderSummaryCard from "@/components/cards/OrderSummaryCard.vue";
 import CardHeader from "@/components/generic/CardHeader.vue";
 
 // EXAMPLE: replace with your auth store
+const { t } = useI18n();
+
 const userEmail = computed(() => "zoran@example.com");
 
 const email = ref(userEmail.value);   // email is taken from login user
@@ -88,11 +91,11 @@ async function validateCoupon({ email, coupon }) {
       couponStatus.value = { type: "ok", message: data.message || "Coupon applied." };
     } else {
       discountAmount.value = 0;
-      couponStatus.value = { type: "err", message: data.message || "Invalid coupon." };
+      couponStatus.value = { type: "err", message: t("packages.invalidCode") };
     }
-  } catch (e) {
+  } catch {
     discountAmount.value = 0;
-    couponStatus.value = { type: "err", message: "Invalid or expired coupon." };
+    couponStatus.value = { type: "err", message: t("packages.invalidCode") };
   } finally {
     couponLoading.value = false;
   }

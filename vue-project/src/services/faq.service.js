@@ -28,8 +28,9 @@ export const faqService = {
   },
 
   /** List active FAQs (public, no auth required) */
-  async listActive() {
-    const response = await publicApi.get("/public/faq");
+  async listActive(lang) {
+    const query = lang ? `?lang=${encodeURIComponent(lang)}` : "";
+    const response = await publicApi.get(`/public/faq${query}`);
     return response.data;
   },
 };

@@ -25,6 +25,7 @@
         :viewAllLabel="t('common.viewAll')"
         :currency="currency"
         :categories="categories"
+        @delete-expense="onDeleteExpense"
       />
     </section>
 
@@ -78,15 +79,21 @@ const { t } = useI18n();
 const addDialogOpen = ref(false);
 const budgetDialogOpen = ref(false);
 
-const subtitle = computed(() => t("budget.overviewSubtitle", { monthLabel: "October 2023" }));
+// The budget covers the whole event, not a month; the subtitle used to name a
+// fixed "October 2023".
+const subtitle = computed(() => t("budget.subtitle"));
 
-const { currency, summary, categories, allCategories, hasBudget, loadBudget, createBudget, createExpense } = useBudget();
+const { currency, summary, categories, allCategories, hasBudget, loadBudget, createBudget, createExpense, deleteExpense } = useBudget();
 
 onMounted(loadBudget);
 
 function onOpenAdd() {
-  console.log("ADD clicked");
   addDialogOpen.value = true;
+}
+
+async function onDeleteExpense(expense) {
+  if (!window.confirm(t("budget.confirmDeleteExpense", { name: expense.name }))) return;
+  await deleteExpense(expense.id);
 }
 
 async function onCreateBudget(payload) {
@@ -100,9 +107,8 @@ async function onCreateExpense(payload) {
 }
 
 function onExport() {
-  console.log("EXPORT clicked");
   exportBudgetToCsv({
-    month: "2023-10",
+    month: new Date().toISOString().slice(0, 7),
     currency: currency.value,
     summary: summary.value,
     categories: categories.value

@@ -118,9 +118,9 @@ test.describe('INV-701 publish success screen', () => {
 
     await page.goto(`/mk/dashboard/events/overview?ref=${REF}`)
     await expect(page).toHaveURL(new RegExp(`/mk/payment/result\\?ref=${REF}$`))
-    await expect(page.getByTestId('payment-result-title')).toHaveText('Поканата не е објавена')
-    await expect(page.getByTestId('payment-result-desc')).toContainText('Плаќањето не помина. Поканата е зачувана')
-    await expect(page.getByTestId('payment-result-desc')).toContainText('зачувана')
+    await expect(page.getByTestId('payment-result-title')).toHaveText('Плаќањето не е завршено')
+    await expect(page.getByTestId('payment-result-desc')).toContainText('Плаќањето не помина. Ништо не е изгубено')
+    await expect(page.getByTestId('payment-result-desc')).toContainText('зачувани')
     await expect(page.getByTestId('publish-success')).toHaveCount(0)
     await expect(page.getByTestId('failed-continue-editing')).toHaveAttribute('href', `/mk/invitations/coastal-breeze?edit=true&eventId=${EVENT}`)
     expect(await noHorizontalScroll(page)).toBe(true)

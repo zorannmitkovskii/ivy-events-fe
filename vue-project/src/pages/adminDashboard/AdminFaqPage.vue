@@ -29,6 +29,8 @@
         <div class="text-sub text-sub--wide">{{ truncate(row.answer, 80) }}</div>
       </template>
 
+      <template #cell-lang="{ row }">{{ row.lang ? row.lang.toUpperCase() : $t('admin.faq.langAll') }}</template>
+
       <template #cell-displayOrder="{ row }">{{ row.displayOrder ?? '—' }}</template>
 
       <template #cell-active="{ row }">
@@ -69,6 +71,21 @@
             <label class="form-label">{{ $t('admin.faq.displayOrder') }}</label>
             <input type="number" v-model.number="form.displayOrder" class="form-input" min="0" />
           </div>
+          <div class="form-group">
+            <label class="form-label" for="faq-lang">{{ $t('admin.faq.lang') }}</label>
+            <select id="faq-lang" v-model="form.lang" class="form-input">
+              <option value="">{{ $t('admin.faq.langAll') }}</option>
+              <option value="mk">Македонски</option>
+              <option value="en">English</option>
+              <option value="sq">Shqip</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="faq-group">{{ $t('admin.faq.group') }}</label>
+            <select id="faq-group" v-model="form.groupKey" class="form-input">
+              <option v-for="key in FAQ_GROUPS" :key="key" :value="key">{{ $t(`faq.groups.${key}`) }}</option>
+            </select>
+          </div>
           <div class="form-group form-check-group">
             <label class="form-check">
               <input type="checkbox" v-model="form.active" />
@@ -103,6 +120,7 @@ const { t: tt } = useI18n();
 const columns = computed(() => [
   { key: 'question', label: tt('admin.faq.thQuestion') },
   { key: 'answer', label: tt('admin.faq.thAnswer') },
+  { key: 'lang', label: tt('admin.faq.lang') },
   { key: 'displayOrder', label: tt('admin.faq.thOrder'), align: 'right' },
   { key: 'active', label: tt('admin.faq.thActive') },
   { key: 'actions', label: tt('admin.faq.thActions'), align: 'right' },
@@ -162,12 +180,15 @@ const isEditing = ref(false);
 const editingId = ref(null);
 const saving = ref(false);
 
-const form = ref({ question: "", answer: "", displayOrder: 0, active: true });
+// The sections of the public FAQ page; "other" is listed after them.
+const FAQ_GROUPS = ["invitations", "pricing", "guests", "other"];
+const emptyForm = () => ({ question: "", answer: "", displayOrder: 0, active: true, lang: "", groupKey: "other" });
+const form = ref(emptyForm());
 
 function openCreate() {
   isEditing.value = false;
   editingId.value = null;
-  form.value = { question: "", answer: "", displayOrder: 0, active: true };
+  form.value = emptyForm();
   modalOpen.value = true;
 }
 
@@ -179,6 +200,8 @@ function openEdit(row) {
     answer: row.answer || "",
     displayOrder: row.displayOrder ?? 0,
     active: row.active ?? true,
+    lang: row.lang || "",
+    groupKey: row.groupKey || "other",
   };
   modalOpen.value = true;
 }
@@ -203,7 +226,7 @@ async function saveForm() {
 
 /* ---- delete ---- */
 async function confirmDelete(row) {
-  if (!window.confirm(`Delete "${row.question}"?`)) return;
+  if (!window.confirm(tt("adminFaq.confirmDelete", { name: row.question }))) return;
   try {
     await faqService.remove(row.id);
     await fetchData();

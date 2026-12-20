@@ -14,7 +14,7 @@ export function exportBudgetToCsv({ month, currency, summary, categories }) {
 
   lines.push(["Categories", "Spent", "Budget", "Percent"].join(","));
   for (const c of categories || []) {
-    lines.push([csv(c.name), c.spent, c.budget, c.percent].join(","));
+    lines.push([csv(c.code ?? c.name), c.spent, c.budget, c.percent].join(","));
   }
 
   const csvText = lines.join("\n");

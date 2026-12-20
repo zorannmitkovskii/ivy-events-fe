@@ -37,7 +37,8 @@
 
         <div class="detail-row">
           <label class="detail-label" for="s-category">{{ t("settings.eventCategory") }}</label>
-          <input id="s-category" v-model="form.category" type="text" class="detail-input" readonly />
+          <!-- Read-only, so it shows the category's name, not its code ("WEDDING"). -->
+          <input id="s-category" :value="categoryLabel" type="text" class="detail-input" readonly />
         </div>
 
         <div class="detail-row">
@@ -45,6 +46,7 @@
           <select id="s-lang" v-model="form.lang" class="detail-input detail-select">
             <option value="mk">Македонски</option>
             <option value="en">English</option>
+            <option value="sq">Shqip</option>
           </select>
         </div>
       </div>
@@ -92,20 +94,26 @@
 </template>
 
 <script setup>
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import DateInput from "@/components/generic/DateInput.vue";
 import AuthLocationInput from "@/components/auth/AuthLocationInput.vue";
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 
-defineProps({
+const props = defineProps({
   form: { type: Object, default: null },
   isGallery: { type: Boolean, default: false },
   saving: { type: Boolean, default: false },
 });
 
 defineEmits(["save", "archive", "go-invitations", "go-packages"]);
+
+const categoryLabel = computed(() => {
+  const code = String(props.form?.category || "").toUpperCase();
+  return code && te(`eventTypes.${code}`) ? t(`eventTypes.${code}`) : props.form?.category || "";
+});
 </script>
 
 <style scoped>

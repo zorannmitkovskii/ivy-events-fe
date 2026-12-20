@@ -1,5 +1,5 @@
 import { ref, computed, watchEffect } from "vue";
-import { guestsService } from "@/services/guests.service";
+import { guestsService, guestCreateBody, guestUpdateBody } from "@/services/guests.service";
 import { tablesService } from "@/services/tables.service";
 import { getDemoGuests } from "@/demo/guests.demo";
 import { onboardingStore } from "@/store/onboarding.store";
@@ -22,6 +22,7 @@ function mapGuest(dto) {
     plus: dto.plus ?? 0,
     tableId: dto.tableNumber ?? null,
     dietary: formatDietary(dto.dietaryPreferences),
+    phone: dto.phoneNumber ?? null,
     note: dto.note ?? "",
     isChild: dto.isChild ?? false,
     isVip: dto.isVip ?? false,
@@ -30,16 +31,16 @@ function mapGuest(dto) {
   };
 }
 
+/**
+ * The dietary choice as a code the row can translate, plus the guest's own
+ * words for "other". The server answers `{ name, description }`; an RSVP
+ * reply stores the code in lower case ("gluten_free").
+ */
 function formatDietary(dp) {
-  if (!dp) return "";
-  // BE may return a plain string (e.g. "VEGAN") or an object { value, description }
-  if (typeof dp === "string") {
-    const label = dp.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
-    return label === "No restrictions" ? "" : label;
-  }
-  const label = (dp.value || "").replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
-  if (dp.description) return `${label} — ${dp.description}`;
-  return label === "No restrictions" ? "" : label;
+  if (!dp) return null;
+  const code = String(typeof dp === "string" ? dp : dp.name || dp.value || "").toUpperCase();
+  if (!code || code === "NO_RESTRICTIONS") return null;
+  return { code, description: typeof dp === "string" ? null : dp.description || null };
 }
 
 export function useGuests() {
@@ -168,8 +169,7 @@ export function useGuests() {
       rawList.value = [guest, ...rawList.value];
       return;
     }
-    const { name, isChild, ...rest } = payload;
-    await guestsService.create({ ...rest, guests: [{ name, isChild: isChild ?? false }], eventId: eventId.value });
+    await guestsService.create(guestCreateBody(payload, eventId.value));
     await run();
   };
 
@@ -179,7 +179,7 @@ export function useGuests() {
       if (g) Object.assign(g, { name: payload.name, email: payload.email, note: payload.note });
       return;
     }
-    await guestsService.update(guestId, payload);
+    await guestsService.update(guestId, guestUpdateBody(payload));
     await run();
   };
 

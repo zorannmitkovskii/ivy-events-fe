@@ -110,7 +110,10 @@
           <strong class="step-count">{{ step.reached.toLocaleString() }}</strong>
           <span class="muted step-share">
             {{ t('siteAnalytics.funnel.ofCreated', { pct: step.ofCreated }) }}
-            <template v-if="index > 0">· {{ t('siteAnalytics.funnel.ofPrevious', { pct: step.ofPrevious }) }}</template>
+            <!-- A share of nobody is not 0%: when the step before reached no one,
+                 there is no share to show. -->
+            <template v-if="index > 0 && funnel.steps[index - 1].reached > 0">· {{ t('siteAnalytics.funnel.ofPrevious', { pct: step.ofPrevious }) }}</template>
+            <template v-else-if="index > 0">· —</template>
           </span>
         </li>
       </ol>

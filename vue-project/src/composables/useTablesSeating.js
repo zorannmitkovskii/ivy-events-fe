@@ -1,6 +1,6 @@
 import { computed, ref, watch } from "vue";
 import { tablesService } from "@/services/tables.service";
-import { guestsService } from "@/services/guests.service";
+import { guestsService, guestCreateBody, guestUpdateBody } from "@/services/guests.service";
 import { getDemoTablesSeating } from "@/demo/tables.demo";
 import { onboardingStore } from "@/store/onboarding.store";
 import { getErrorMessage } from "@/services/apiError";
@@ -65,7 +65,7 @@ export function useTablesSeating() {
     guests.value = list.map(dto => ({
       id: dto.id,
       name: dto.name,
-      phone: dto.phone ?? null,
+      phone: dto.phoneNumber ?? null,
       email: dto.email ?? null,
       tableId: dto.tableNumber ?? null,
       status: (dto.inviteStatus || "PENDING").toLowerCase(),
@@ -108,8 +108,7 @@ export function useTablesSeating() {
       tables.value = recomputeAssignedCounts(tables.value, guests.value);
       return;
     }
-    const { name, isChild, ...rest } = payload;
-    await guestsService.create({ ...rest, guests: [{ name, isChild: isChild ?? false }], eventId: eventId.value });
+    await guestsService.create(guestCreateBody(payload, eventId.value));
     await load();
   }
 
@@ -129,7 +128,7 @@ export function useTablesSeating() {
       if (g) Object.assign(g, { name: payload.name, email: payload.email, note: payload.note });
       return;
     }
-    await guestsService.update(guestId, payload);
+    await guestsService.update(guestId, guestUpdateBody(payload));
     await load();
   }
 

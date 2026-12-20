@@ -42,7 +42,7 @@ export function useBudget() {
         const spent = Number(cat.totalAmount || 0);
         return {
           id: cat.category,
-          name: formatCategory(cat.category),
+          code: cat.category,
           spent,
           expenses: cat.expenses || [],
         };
@@ -73,6 +73,11 @@ export function useBudget() {
     await loadBudget();
   }
 
+  async function deleteExpense(expenseId) {
+    await budgetsService.removeExpense(expenseId);
+    await loadBudget();
+  }
+
   const hasBudget = computed(() => !!budgetId.value);
 
   async function createBudget(payload) {
@@ -88,12 +93,9 @@ export function useBudget() {
     await loadBudget();
   }
 
-  const allCategories = BUDGET_CATEGORIES.map(c => ({ id: c, name: formatCategory(c) }));
+  // Codes only: the view names them in the page's language
+  // (budget.categoryNames). They used to reach the page as English words.
+  const allCategories = BUDGET_CATEGORIES.map(c => ({ id: c, code: c }));
 
-  return { currency, summary, categories, allCategories, budgetId, hasBudget, loadBudget, createBudget, createExpense };
-}
-
-function formatCategory(raw) {
-  if (!raw) return "";
-  return raw.replace(/_/g, " ").toLowerCase().replace(/^\w/, c => c.toUpperCase());
+  return { currency, summary, categories, allCategories, budgetId, hasBudget, loadBudget, createBudget, createExpense, deleteExpense };
 }

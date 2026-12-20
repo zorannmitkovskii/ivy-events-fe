@@ -21,5 +21,9 @@ export const budgetsService = {
 
   createExpense(payload) {
     return api.post("/expenses", payload);
+  },
+
+  removeExpense(expenseId) {
+    return api.del(`/expenses/${encodeURIComponent(expenseId)}`);
   }
 };

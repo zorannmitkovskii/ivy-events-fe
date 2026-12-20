@@ -90,7 +90,10 @@ async function reload() {
   } catch (e) {
     // The backend says "no venue booked" with a 400; anything else is a fault
     // worth showing rather than dressing up as an empty screen.
-    if (e?.response?.status === 400) {
+    // The api client throws an ApiError with the status on the error itself;
+    // reading only e.response.status missed it and showed the server's
+    // English sentence instead of this page's own text.
+    if ((e?.status ?? e?.response?.status) === 400) {
       noVenue.value = true;
     } else {
       error.value = message(e);

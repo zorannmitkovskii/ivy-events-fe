@@ -189,11 +189,17 @@ const DESCRIPTIONS = {
   signedOut: "cpay.publish.signedOutDesc",
 };
 
-const title = computed(() => t(TITLES[phase.value] || TITLES.loading));
+// A payment the buyer cancelled is not a failure, and a gallery is not an
+// invitation: the title used to say "the invitation is not published" for both.
+const canceled = computed(() => String(data.value?.paymentStatus || "").toUpperCase() === "CANCELED");
+const title = computed(() => (phase.value === "failed" && canceled.value
+  ? t("cpay.publish.canceledTitle")
+  : t(TITLES[phase.value] || TITLES.loading)));
 const description = computed(() => {
   const text = DESCRIPTIONS[phase.value] ? t(DESCRIPTIONS[phase.value]) : "";
-  // A failure says why first (failed / canceled / expired), then that nothing is lost.
-  return phase.value === "failed" && failedReason.value ? `${failedReason.value} ${text}` : text;
+  // A failure says why first (failed / expired), then that nothing is lost.
+  // A cancel already says why in its title.
+  return phase.value === "failed" && failedReason.value && !canceled.value ? `${failedReason.value} ${text}` : text;
 });
 const failedReason = computed(() => {
   const status = String(data.value?.paymentStatus || "").toUpperCase();

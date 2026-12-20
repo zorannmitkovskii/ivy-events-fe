@@ -110,6 +110,7 @@
       :open="modalOpen"
       :guest="editingGuest"
       @close="closeModal"
+      :error="guestSaveError"
       @submit="handleSubmit"
     />
   </div>
@@ -127,12 +128,14 @@ import { onboardingStore } from "@/store/onboarding.store";
 import GuestsToolbar from "@/components/dashboard/guests/GuestsToolbar.vue";
 import GuestsTable from "@/components/dashboard/guests/GuestsTable.vue";
 import AddGuestModal from "@/components/dashboard/tables/AddGuestModal.vue";
+import { getErrorMessage } from "@/services/apiError";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const modalOpen = ref(false);
+const guestSaveError = ref("");
 const editingGuest = ref(null);
 const sending = ref(false);
 const exporting = ref(false);
@@ -181,18 +184,26 @@ function openEditModal(guest) {
 }
 
 function closeModal() {
+  guestSaveError.value = "";
   modalOpen.value = false;
   editingGuest.value = null;
 }
 
 async function handleSubmit(payload) {
-  if (payload.id) {
-    const { id, ...body } = payload;
-    await updateGuest(id, body);
-  } else {
-    await addGuest(payload);
+  // A refused save keeps the form open with the reason in it; closing it
+  // looked like success and the change was simply gone.
+  guestSaveError.value = "";
+  try {
+    if (payload.id) {
+      const { id, ...body } = payload;
+      await updateGuest(id, body);
+    } else {
+      await addGuest(payload);
+    }
+    closeModal();
+  } catch (failure) {
+    guestSaveError.value = getErrorMessage(failure);
   }
-  closeModal();
 }
 
 function onImport() {
@@ -238,6 +249,9 @@ async function onChangeStatus({ guestId, status }) {
 }
 
 async function onRemove(guestId) {
+  // One click used to delete a guest outright, RSVP and all.
+  const guest = items.value.find((g) => g.id === guestId);
+  if (!window.confirm(t("guests.confirmRemove", { name: guest?.name || "" }))) return;
   await removeGuest(guestId);
 }
 </script>

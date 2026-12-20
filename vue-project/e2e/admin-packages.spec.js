@@ -81,3 +81,28 @@ test('deleting a package asks first, then removes it from the list', async ({ pa
   await expect(page.locator('tbody tr', { hasText: 'Basic' })).toHaveCount(0)
   await expect(page.locator('tbody tr', { hasText: 'Premium' })).toHaveCount(1)
 })
+
+test('the package list and form speak Macedonian: names for codes, no English labels', async ({ page }) => {
+  await stubApi(page)
+  await page.goto('/mk/admin/packages')
+
+  const premiumRow = page.locator('tbody tr', { hasText: 'Premium' })
+  await expect(premiumRow).toContainText('Свадба')
+  await expect(premiumRow).toContainText('Покана Premium')
+  await expect(premiumRow).not.toContainText('WEDDING')
+
+  await expect(page.getByRole('button', { name: 'Нов пакет' })).toBeVisible()
+  await premiumRow.locator('.action-btn--edit').click()
+  const dialog = page.locator('.dialog')
+  await expect(dialog.locator('h3')).toHaveText('Измени пакет')
+  await expect(dialog).toContainText('Попуст (%)')
+  await expect(dialog).toContainText('Попустот е активен')
+  await expect(dialog.locator('.btn-save')).toHaveText('Зачувај')
+  await expect(dialog).not.toContainText('Discount')
+
+  let asked = ''
+  page.once('dialog', (confirm) => { asked = confirm.message(); confirm.dismiss() })
+  await dialog.locator('.btn-cancel').click()
+  await page.locator('tbody tr', { hasText: 'Basic' }).locator('.action-btn--danger').click()
+  await expect.poll(() => asked).toBe('Да се избрише пакетот „Basic“?')
+})

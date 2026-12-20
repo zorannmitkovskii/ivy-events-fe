@@ -1280,7 +1280,9 @@
       "noMatch": "No guests match the selected filters.",
       "noReplies": "Nobody has replied through the invitation yet. Guests you added by hand stay \"Pending\" until they reply.",
       "who": "Guest data is visible only to you, team members you gave access to guests and, if an agency runs the event, its administrators (and Ivy Events administrators when providing support). Guests never see the list — each one only sends their own reply."
-    }
+    },
+    "emailInvalid": "Enter a valid email address.",
+    "confirmRemove": "Remove {name} from the guest list?"
   },
   "notifications": {
     "subtitle": "Send updates and RSVPs to your guests",
@@ -1368,7 +1370,8 @@
       "FIRST_DANCE": "First Dance",
       "START_GROOM": "Start Groom",
       "START_BRIDE": "Start Bride"
-    }
+    },
+    "confirmDelete": "Delete this agenda item?"
   },
   "storyTypes": {
     "HOW_WE_MET": "How We Met",
@@ -1470,7 +1473,8 @@
     "heroImageDesc": "This image appears at the top of your invitation",
     "uploadHeroImage": "Upload Image",
     "changeHeroImage": "Change Image",
-    "heroUploading": "Uploading..."
+    "heroUploading": "Uploading...",
+    "confirmDelete": "Delete \"{name}\"?"
   },
   "sidebar": {
     "overview": "Overview",
@@ -1598,7 +1602,10 @@
       "thActive": "Status",
       "thActions": "Actions",
       "statusActive": "Active",
-      "statusInactive": "Inactive"
+      "statusInactive": "Inactive",
+      "lang": "Language",
+      "langAll": "All languages",
+      "group": "Page section"
     },
     "invitationTemplates": {
       "title": "Invitation Templates",
@@ -1891,6 +1898,22 @@
       "notePh": "Optional note",
       "merchantRequired": "Merchant is required",
       "amountRequired": "Amount must be greater than 0"
+    },
+    "subtitle": "The budget and expenses for the event.",
+    "noExpenses": "No expenses yet.",
+    "hideExpenses": "Hide expenses",
+    "confirmDeleteExpense": "Delete the expense \"{name}\"?",
+    "categoryNames": {
+      "VENUE": "Venue",
+      "CATERING": "Catering",
+      "DECORATION": "Decoration",
+      "PHOTOGRAPHY": "Photography",
+      "ENTERTAINMENT": "Entertainment",
+      "MUSIC": "Music",
+      "FLOWERS": "Flowers",
+      "ATTIRE": "Attire",
+      "TRANSPORTATION": "Transportation",
+      "OTHER": "Other"
     }
   },
   "gallery": {
@@ -2036,13 +2059,13 @@
       "invitationLinks": "Invitation links",
       "paidTitle": "Payment successful",
       "paidDesc": "Your payment has been processed.",
-      "failedTitle": "Invitation not published",
+      "failedTitle": "The payment did not go through",
       "failedReason": {
         "FAILED": "The payment didn't go through.",
         "CANCELED": "The payment was canceled.",
         "EXPIRED": "The payment session expired."
       },
-      "failedDesc": "Your invitation is saved exactly as you left it. You can try paying again or keep editing.",
+      "failedDesc": "Nothing is lost: your event and everything you made are saved. You can pay again whenever you like.",
       "retryPayment": "Try paying again",
       "errorTitle": "We couldn't check the payment",
       "errorDesc": "This doesn't mean the payment failed. Check your connection and try again.",
@@ -2072,7 +2095,8 @@
         "where": "When guests answer the RSVP form in the invitation, their replies (attending or not, number of guests, dietary needs) appear in this event's guest list — Dashboard → Guests.",
         "empty": "Until someone replies, the list is empty. That is expected and not an error.",
         "openGuests": "Open the guest list"
-      }
+      },
+      "canceledTitle": "The payment was cancelled"
     }
   },
   "packages": {
@@ -3724,7 +3748,9 @@
       "DRAFT": "Draft",
       "PENDING": "Pending",
       "ACTIVE": "Active",
-      "ARCHIVED": "Archived"
+      "ARCHIVED": "Archived",
+      "COMPLETED": "Completed",
+      "SUSPENDED": "Suspended"
     },
     "reason": {
       "OVERDUE_TASKS": "Overdue",
@@ -3979,7 +4005,26 @@
     "descriptionOptional": "Description (optional)",
     "featureName": "Feature name",
     "englishName": "English name",
-    "englishDescription": "English description"
+    "englishDescription": "English description",
+    "createTitle": "New package",
+    "editTitle": "Edit package",
+    "discountPercent": "Discount (%)",
+    "activeDiscount": "Discount is active",
+    "saving": "Saving…",
+    "update": "Save",
+    "createAction": "Create",
+    "categories": {
+      "WEDDING": "Wedding",
+      "BIRTHDAY": "Birthday",
+      "ENGAGEMENT": "Engagement",
+      "CORPORATE": "Corporate",
+      "BABY_SHOWER": "Baby shower",
+      "OTHER": "Other",
+      "GALLERY": "Gallery",
+      "ORGANIZER": "Organizer",
+      "VENDOR": "Vendor"
+    },
+    "confirmDelete": "Delete package \"{name}\"?"
   },
   "adminEvents": {
     "title": "Events",
@@ -4092,7 +4137,8 @@
     "groups": {
       "invitations": "Invitations",
       "pricing": "Plans and payment",
-      "guests": "Guests, tables and gallery"
+      "guests": "Guests, tables and gallery",
+      "other": "Other"
     },
     "noAnswerTitle": "Not found your answer?",
     "noAnswerBody": "We reply the same working day.",
@@ -6101,5 +6147,12 @@
     "lead": "The link may be mistyped or the page has moved. Check the address or start again from the home page.",
     "home": "Go to the home page",
     "designs": "See the designs"
+  },
+  "adminFaq": {
+    "confirmDelete": "Delete \"{name}\"?"
+  },
+  "adminCommon": {
+    "confirmDelete": "Delete \"{name}\"?",
+    "confirmDeleteEvent": "Delete event \"{name}\"? This cannot be undone."
   }
 }

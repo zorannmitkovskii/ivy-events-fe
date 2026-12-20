@@ -53,7 +53,7 @@
           :tables="tables"
           @add-guest="guestModalOpen = true"
           @change-table="changeTable"
-          @remove="removeGuest"
+          @remove="onRemoveGuest"
           @edit="openEditGuest"
         />
       </template>
@@ -72,6 +72,7 @@
       :open="guestModalOpen"
       :guest="editingGuest"
       @close="closeGuestModal"
+      :error="guestSaveError"
       @submit="handleAddGuest"
     />
   </div>
@@ -80,6 +81,7 @@
 <script setup>
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, onMounted, ref } from "vue";
+import { getErrorMessage } from "@/services/apiError";
 import { useI18n } from "vue-i18n";
 import { useTablesSeating } from "@/composables/useTablesSeating";
 
@@ -113,6 +115,14 @@ const {
 
 onMounted(load);
 
+const guestSaveError = ref("");
+
+async function onRemoveGuest(guestId) {
+  const guest = guests.value.find((g) => g.id === guestId);
+  if (!window.confirm(t("guests.confirmRemove", { name: guest?.name || "" }))) return;
+  await removeGuest(guestId);
+}
+
 const nextTableNumber = computed(() => tables.value.length + 1);
 
 const tablesForList = computed(() => {
@@ -135,13 +145,20 @@ async function handleAddTable(payload) {
 }
 
 async function handleAddGuest(payload) {
-  if (payload.id) {
-    const { id, ...body } = payload;
-    await updateGuest(id, body);
-  } else {
-    await addGuest(payload);
+  // A refused save keeps the form open with the reason in it; closing it
+  // looked like success and the change was simply gone.
+  guestSaveError.value = "";
+  try {
+    if (payload.id) {
+      const { id, ...body } = payload;
+      await updateGuest(id, body);
+    } else {
+      await addGuest(payload);
+    }
+    closeGuestModal();
+  } catch (failure) {
+    guestSaveError.value = getErrorMessage(failure);
   }
-  closeGuestModal();
 }
 
 function openEditGuest(guest) {
@@ -150,6 +167,7 @@ function openEditGuest(guest) {
 }
 
 function closeGuestModal() {
+  guestSaveError.value = "";
   guestModalOpen.value = false;
   editingGuest.value = null;
 }

@@ -4,7 +4,7 @@
       <div class="cat-cell">
         <div class="cat-icon">{{ iconChar }}</div>
         <div class="cat-info">
-          <div class="cat-name">{{ name }}</div>
+          <div class="cat-name">{{ t(`budget.categoryNames.${code}`) }}</div>
           <div v-if="description" class="cat-desc">{{ description }}</div>
         </div>
       </div>
@@ -28,10 +28,13 @@
 
 <script setup>
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+
+const { t, locale } = useI18n();
 
 const props = defineProps({
   currency: { type: String, default: "EUR" },
-  name: { type: String, required: true },
+  code: { type: String, required: true },
   description: { type: String, default: "" },
   spent: { type: Number, default: 0 },
   budget: { type: Number, default: 0 },
@@ -41,21 +44,15 @@ const props = defineProps({
 
 const safePercent = computed(() => Math.max(0, Math.min(100, Math.round(props.percent || 0))));
 
-const iconChar = computed(() => {
-  const n = (props.name || "").toLowerCase();
-  if (n.includes("housing") || n.includes("venue")) return "⌂";
-  if (n.includes("food") || n.includes("cater")) return "🍴";
-  if (n.includes("transport")) return "🚗";
-  if (n.includes("entertain") || n.includes("music")) return "🎟";
-  if (n.includes("shop") || n.includes("decor")) return "🛍";
-  if (n.includes("photo")) return "📷";
-  if (n.includes("flower") || n.includes("floral")) return "🌸";
-  return "●";
-});
+const ICONS = {
+  VENUE: "⌂", CATERING: "🍴", TRANSPORTATION: "🚗", ENTERTAINMENT: "🎟", MUSIC: "🎟",
+  DECORATION: "🛍", PHOTOGRAPHY: "📷", FLOWERS: "🌸",
+};
+const iconChar = computed(() => ICONS[props.code] || "●");
 
 function formatMoney(v) {
   try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency: props.currency }).format(v || 0);
+    return new Intl.NumberFormat(locale.value, { style: "currency", currency: props.currency, maximumFractionDigits: 0 }).format(v || 0);
   } catch {
     return `${v || 0} ${props.currency}`;
   }

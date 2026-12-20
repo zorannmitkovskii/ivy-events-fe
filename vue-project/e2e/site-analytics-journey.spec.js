@@ -73,6 +73,40 @@ test('the traffic page shows errors, the funnel and the latest visits', async ({
   await expect(visits.locator('.step-error')).toContainText('PUT /guests/{id} 500')
 })
 
+test('a step after one nobody reached shows a dash, not "0% of the previous step"', async ({ page }) => {
+  const steps = [
+    { step: 'EVENT_CREATED', reached: 3, ofCreated: 100, ofPrevious: 100 },
+    { step: 'DESIGN_CHOSEN', reached: 0, ofCreated: 0, ofPrevious: 0 },
+    { step: 'GUEST_ADDED', reached: 0, ofCreated: 0, ofPrevious: 0 },
+    { step: 'CHECKOUT_STARTED', reached: 1, ofCreated: 33.3, ofPrevious: 0 },
+    { step: 'PAID', reached: 0, ofCreated: 0, ofPrevious: 0 },
+  ]
+  await page.route('**/v1/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname
+    const ok = (data) => route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, message: null, data }),
+    })
+    if (path.endsWith('/site-analytics/stats')) return ok(REPORT)
+    if (path.endsWith('/site-analytics/funnel')) return ok({ ...FUNNEL, steps })
+    if (path.endsWith('/site-analytics/sessions')) return ok([])
+    if (path.startsWith('/v1/api/events') || path.startsWith('/v1/api/admin/users')) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+    }
+    return ok(null)
+  })
+  await signIn(page, { userId: ADMIN_ID, eventId: 'none', roles: ['ADMIN', 'USER'] })
+  await page.goto('/mk/admin/site-analytics')
+
+  const rows = page.getByTestId('traffic-funnel').locator('li')
+  await expect(rows).toHaveCount(5)
+  // Design chosen: the step before reached 3, so 0% of it is a real share.
+  await expect(rows.nth(1)).toContainText('0% од претходниот чекор')
+  // Guest added and checkout: the step before reached nobody.
+  await expect(rows.nth(2)).not.toContainText('од претходниот чекор')
+  await expect(rows.nth(2).locator('.step-share')).toContainText('—')
+  await expect(rows.nth(3)).not.toContainText('од претходниот чекор')
+})
+
 test('a failed save is reported as an error, with the id masked', async ({ page }) => {
   const reported = []
   await page.route('**/v1/api/**', (route) => {
