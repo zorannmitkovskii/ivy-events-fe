@@ -14,7 +14,7 @@
             </router-link>
           </div>
           <div class="bl-featured-photo bl-media" :class="leadTint">
-            <img v-if="lead.coverImage" :src="lead.coverImage" :alt="lead.title" />
+            <img v-if="lead.coverImage" :src="publicImageUrl(lead.coverImage)" :alt="lead.title" />
             <PostGlyph v-else :seed="leadSeed" />
           </div>
         </div>
@@ -85,6 +85,7 @@
 </template>
 
 <script setup>
+import { publicImageUrl } from '@/utils/publicImage'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'

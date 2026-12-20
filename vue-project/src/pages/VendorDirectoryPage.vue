@@ -96,7 +96,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { vendorDirectoryService } from '@/services/vendorDirectory.service'
 import { tagsService } from '@/services/tags.service'
-import { baseUrl } from '@/services/baseUrl'
+import { publicImageUrl } from '@/utils/publicImage'
 import { useVendorTypes } from '@/composables/usePublicCatalog'
 
 /** Every trade the backend lists, so a vendor in any of them can be filtered for. */
@@ -208,7 +208,7 @@ function profileLink(vendor) {
 }
 
 function mediaSrc(key) {
-  return `${baseUrl}/v1/api/public/images/${encodeURIComponent(key)}`
+  return publicImageUrl(key)
 }
 
 function readable(type) {

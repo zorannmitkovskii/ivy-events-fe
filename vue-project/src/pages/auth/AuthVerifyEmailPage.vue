@@ -32,6 +32,7 @@
         <AuthInput v-model="code" @complete="onVerify"  label=""/>
 
         <p v-if="error" class="error">{{ error }}</p>
+        <p v-if="resendInfo" class="resend-info" role="status" data-testid="verify-resend-info">{{ resendInfo }}</p>
 
         <ButtonMain
           :label="$t('auth.verify.cta')"
@@ -44,8 +45,14 @@
       </form>
 
       <div class="auth-links">
-        <button class="link" type="button" @click="onResend">
-          {{ $t('auth.verify.resend') }}
+        <button
+          class="link"
+          type="button"
+          data-testid="verify-resend"
+          :disabled="resending || resendCooldown > 0 || !email"
+          @click="onResend"
+        >
+          {{ resendCooldown > 0 ? $t('auth.verify.resendIn', { s: resendCooldown }) : $t('auth.verify.resend') }}
         </button>
 
         <button class="link" type="button" @click="onChangeEmail">
@@ -57,7 +64,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { decodeJwtPayload } from "@/services/jwt";
 import { useRouter, useRoute } from "vue-router";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
@@ -67,7 +74,8 @@ import AuthCard from "@/components/auth/AuthCard.vue";
 import AuthBrand from "@/components/auth/AuthBrand.vue";
 import AuthInput from "@/components/auth/AuthInput.vue";
 import { onboardingStore, setEmailVerified, getTempPassword, clearTempCredentials } from "@/store/onboarding.store";
-import { verifyEmail, exchangeOAuthCode, assignRole, refreshAccessToken, loginWithCredentials, isAuthenticated } from "@/services/auth.service";
+import { useI18n } from "vue-i18n";
+import { resendVerificationCode, verifyEmail, exchangeOAuthCode, assignRole, refreshAccessToken, loginWithCredentials, isAuthenticated } from "@/services/auth.service";
 import { landingAfterAuth } from "@/router/landing";
 import { takeGoogleIntent } from "@/services/googleOAuth";
 import { resumeDraftAfterAuth } from "@/composables/useDraftSync";
@@ -205,9 +213,45 @@ async function onVerify() {
   }
 }
 
-function onResend() {
-  // optionally call resend endpoint if available
-  // toast or message
+/*
+ * "Send the code again". It used to be an empty function: a signup whose code
+ * had expired (10 minutes) had no way to get another. The server answers the
+ * same whether or not the address has an account; a short wait between sends
+ * keeps the button from flooding the inbox.
+ */
+const { t } = useI18n();
+const resending = ref(false);
+const resendInfo = ref("");
+const resendCooldown = ref(0);
+const RESEND_WAIT_S = 30;
+let cooldownTimer = null;
+
+function startCooldown() {
+  resendCooldown.value = RESEND_WAIT_S;
+  clearInterval(cooldownTimer);
+  cooldownTimer = setInterval(() => {
+    resendCooldown.value -= 1;
+    if (resendCooldown.value <= 0) clearInterval(cooldownTimer);
+  }, 1000);
+}
+
+onUnmounted(() => clearInterval(cooldownTimer));
+
+async function onResend() {
+  if (!email.value || resending.value || resendCooldown.value > 0) return;
+  error.value = "";
+  resendInfo.value = "";
+  resending.value = true;
+  try {
+    await resendVerificationCode(email.value.trim());
+    resendInfo.value = t("auth.verify.resent", { email: email.value });
+    code.value = "";
+    startCooldown();
+  } catch (e) {
+    error.value = e?.response?.status === 429 ? t("auth.verify.resendTooMany") : t("auth.verify.resendFailed");
+  } finally {
+    resending.value = false;
+  }
 }
 
 function onChangeEmail() {
@@ -251,6 +295,12 @@ function onChangeEmail() {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+.resend-info {
+  color: var(--ink-2, #4a4a4a);
+  font-size: 14px;
+  margin: 0;
 }
 
 .oauth-error {

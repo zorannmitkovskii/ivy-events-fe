@@ -35,7 +35,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const props = defineProps({
   item: { type: Object, required: true }
@@ -56,7 +56,7 @@ const formattedDateTime = computed(() => {
   if (!props.item.dateTime) return "—";
   const d = new Date(props.item.dateTime);
   if (isNaN(d)) return props.item.dateTime;
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(locale.value, {
     year: "numeric",
     month: "short",
     day: "numeric",

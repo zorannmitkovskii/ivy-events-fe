@@ -63,7 +63,8 @@ const GRADIENTS = [
 const displayTables = computed(() => {
   if (props.tables?.length) {
     return props.tables.slice(0, 6).map((tbl, i) => ({
-      name: tbl.name || `Table ${i + 1}`,
+      // The server calls it `title`; "Table 1" was printed for every table.
+      name: tbl.title || tbl.name || t("overview.tableNum", { n: i + 1 }),
       assigned: tbl.assignedGuests || 0,
       max: tbl.maxGuest || 10,
       pct: tbl.maxGuest ? Math.round((tbl.assignedGuests / tbl.maxGuest) * 100) : 0,

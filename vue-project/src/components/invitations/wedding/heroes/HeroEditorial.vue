@@ -33,6 +33,12 @@
 
 <script setup>
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import i18n from '@/i18n';
+
+// The month in the guest's language, as the rest of the invitation is.
+const route = useRoute();
+const monthLocale = computed(() => route?.params?.lang || i18n.global.locale.value || 'mk');
 
 const props = defineProps({
   brideName: { type: String, required: true },
@@ -80,7 +86,7 @@ const parsedDate = computed(() => {
   }
   return {
     day: String(d.getDate()).padStart(2, '0'),
-    month: d.toLocaleString('en-US', { month: 'long' }).toUpperCase(),
+    month: d.toLocaleDateString(monthLocale.value, { month: 'long' }).toLocaleUpperCase(),
     year: String(d.getFullYear()),
   };
 });

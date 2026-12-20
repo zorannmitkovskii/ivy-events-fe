@@ -52,8 +52,9 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { formatMoney, DEFAULT_CURRENCY } from "@/utils/agencyFormat";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 const lang = computed(() => route.params.lang || "mk");
 const budgetLink = computed(() => `/${lang.value}/dashboard/events/budget`);
@@ -65,16 +66,7 @@ const COLORS = ["#b8954e", "#c4968e", "#5a7a52", "#7a9db8", "#d4a373"];
 function catColor(i) { return COLORS[i % COLORS.length]; }
 
 function fmt(value) {
-  try {
-    return new Intl.NumberFormat(undefined, {
-      style: "currency",
-      currency: props.budget?.currency || "EUR",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(value || 0);
-  } catch {
-    return `${value || 0}`;
-  }
+  return formatMoney(value || 0, props.budget?.currency || DEFAULT_CURRENCY, locale.value);
 }
 
 function barWidth(item) {

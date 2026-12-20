@@ -28,9 +28,9 @@
           :class="{ unread: !n.isRead }"
           @click="onNotifClick(n)"
         >
-          <span class="ok-dot" :class="{ 'warn-dot': n.inviteStatus !== 'CONFIRMED' }"></span>
+          <span class="ok-dot" :class="{ 'warn-dot': n.inviteStatus === 'DECLINED' }"></span>
           <div>
-            <p>{{ n.message }}</p>
+            <p data-testid="notification-text">{{ wording(n) }}</p>
             <small>{{ formatTime(n.createdAt) }}</small>
           </div>
         </li>
@@ -64,7 +64,7 @@ const MINUTE_MS = 60000
 const HOUR_MIN = 60
 const DAY_HOURS = 24
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const root = ref(null)
 const open = ref(false)
@@ -87,6 +87,17 @@ function onMarkAllRead() {
   if (eventId.value) markAllAsRead(eventId.value)
 }
 
+/**
+ * A guest's reply in the reader's language. The server's line is English and
+ * the fallback for other kinds; a reply that is neither yes nor no is
+ * "replied", never "declined" (production, 20.12).
+ */
+function wording(n) {
+  if (n?.type !== 'RSVP_RESPONSE' || !n.guestName) return n?.message || ''
+  const key = n.inviteStatus === 'CONFIRMED' ? 'confirmed' : n.inviteStatus === 'DECLINED' ? 'declined' : 'replied'
+  return t(`notifications.rsvp.${key}`, { name: n.guestName })
+}
+
 /** A relative time, coarse: this is a glance, not a log. */
 function formatTime(dateStr) {
   if (!dateStr) return ''
@@ -95,7 +106,7 @@ function formatTime(dateStr) {
   if (minutes < HOUR_MIN) return `${minutes}m`
   const hours = Math.floor(minutes / HOUR_MIN)
   if (hours < DAY_HOURS) return `${hours}h`
-  return new Date(dateStr).toLocaleDateString()
+  return new Date(dateStr).toLocaleDateString(locale.value)
 }
 
 function onClickOutside(e) {

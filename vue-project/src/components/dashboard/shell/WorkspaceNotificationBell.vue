@@ -50,7 +50,7 @@ const POLL_MS = 60000
 /** The templates that mean something went wrong, drawn with the warning dot. */
 const WARNINGS = ['BOOKING_CANCELLED_CRITICAL_', 'AGENCY_TASKS_OVERDUE', 'AGENCY_EVENT_DEADLINE']
 
-const { t, te } = useI18n()
+const { t, te, locale } = useI18n()
 
 const root = ref(null)
 const open = ref(false)
@@ -124,7 +124,7 @@ function formatTime(dateStr) {
   if (minutes < HOUR_MIN) return `${minutes}m`
   const hours = Math.floor(minutes / HOUR_MIN)
   if (hours < DAY_HOURS) return `${hours}h`
-  return new Date(dateStr).toLocaleDateString()
+  return new Date(dateStr).toLocaleDateString(locale.value)
 }
 
 function onClickOutside(event) {

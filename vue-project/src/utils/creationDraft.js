@@ -17,6 +17,7 @@
  */
 import { normalizeBasics, basicsDisplayName } from "@/utils/eventBasics";
 import { isExampleItem } from "@/utils/creationSteps";
+import { formatLocalDate } from "@/utils/localeDate";
 import {
   clearDraft, clearDraftNotice, draftExpiresAt, getDraftNotice, getUnsyncedSnapshot, DRAFT_NOTICE,
 } from "@/store/invitationDraft.store";
@@ -211,8 +212,7 @@ export function setStartChoice(choice) {
 export function formatCalendarDate(date, locale) {
   if (!date) return "";
   try {
-    return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-      .format(new Date(`${date}T00:00:00Z`));
+    return formatLocalDate(`${date}T00:00:00Z`, locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) || date;
   } catch {
     return date;
   }
@@ -223,7 +223,7 @@ export function formatInstant(iso, locale, withTime = true) {
   const when = iso ? new Date(iso) : null;
   if (!when || Number.isNaN(when.getTime())) return "";
   try {
-    return new Intl.DateTimeFormat(locale, withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }).format(when);
+    return formatLocalDate(when, locale, withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" });
   } catch {
     return when.toISOString();
   }

@@ -2,7 +2,10 @@
   <div class="dash-page">
     <PageHeader :title="t('budget.title')" :subtitle="subtitle" />
 
+    <!-- No toolbar before there is a budget: it had no buttons then and showed
+         as an empty white bar above the empty state. -->
     <BudgetHeader
+      v-if="hasBudget"
       :exportLabel="t('budget.export')"
       :addExpenseLabel="t('budget.addExpense')"
       :createBudgetLabel="t('budget.createBudget')"
@@ -32,7 +35,8 @@
     <div v-else class="empty-card">
       <div class="empty-icon">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          <!-- A wallet, not a dollar sign: budgets here are in denars. -->
+          <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3" /><path d="M21 9h-5a3 3 0 0 0 0 6h5V9z" /><circle cx="16" cy="12" r="0.5" />
         </svg>
       </div>
       <h3 class="empty-title">{{ t('budget.emptyTitle') }}</h3>

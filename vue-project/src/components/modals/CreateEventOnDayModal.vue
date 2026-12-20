@@ -132,7 +132,7 @@ const prettyDay = computed(() => {
   if (!props.day) return ''
   const date = new Date(`${props.day}T00:00:00`)
   if (Number.isNaN(date.getTime())) return props.day
-  return date.toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'mk-MK', {
+  return date.toLocaleDateString(locale.value === 'en' ? 'en-GB' : locale.value, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

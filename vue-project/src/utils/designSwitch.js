@@ -14,6 +14,7 @@
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
 import { presetIdOf, templateTraits } from '@/utils/templateCatalog';
 import { isExampleItem } from '@/utils/creationSteps';
+import { publicImageUrl } from '@/utils/publicImage';
 
 /** The builder ("build your own"): a design whose style is the person's own. */
 export const BUILDER_DESIGN_ID = 'my-wedding';
@@ -121,7 +122,7 @@ export function switchableDesigns(templates = []) {
       templateId: tpl.id || presetId,
       name: tpl.name || DESIGN_PRESETS[presetId].name,
       descriptionKey: templateTraits(tpl.path)?.descriptionKey || '',
-      thumbnailUrl: tpl.thumbnailImage || `/thumbnails/${presetId}.svg`,
+      thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || `/thumbnails/${presetId}.svg`,
     });
   }
   return out;

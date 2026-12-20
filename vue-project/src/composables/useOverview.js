@@ -8,11 +8,15 @@ import { tablesService } from "@/services/tables.service";
 import { mediaService } from "@/services/media.service";
 import { onboardingStore, setSelectedCategory, setEventStatus, setInvitationName } from "@/store/onboarding.store";
 import { EventCategoryEnum } from "@/enums/EventCategory";
+import i18n from "@/i18n";
 
 export function useOverview() {
   const eventId = computed(() => onboardingStore.eventId);
 
-  const data = getDemoOverview(eventId.value);
+  // The demo figures are for a screen with no event yet. A real event starts
+  // from zero and fills in from the server: a new event once showed the
+  // demo's "85%" and "Next milestone is final fitting" as its own.
+  const data = eventId.value ? emptyOverview() : getDemoOverview(eventId.value);
 
   const event = ref(data.event);
   const overview = ref(data.overview);
@@ -39,7 +43,7 @@ export function useOverview() {
         const dateStr = ev.date || ev.eventDate;
         event.value.rawDate = dateStr;
         const d = new Date(dateStr);
-        event.value.date = d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+        event.value.date = d.toLocaleDateString(i18n.global.locale.value, { year: "numeric", month: "long", day: "numeric" });
 
         const now = new Date();
         now.setHours(0, 0, 0, 0);
@@ -67,9 +71,13 @@ export function useOverview() {
         }));
       }
 
-      if (completion && typeof completion.completionPercent === "number") {
-        overview.value.progress = completion.completionPercent;
-        overview.value.progressMessage = `You have completed ${completion.completionPercent}% of your tasks.`;
+      // The server calls it `percent`; `completionPercent` is read too in
+      // case an older build still sends that name.
+      const raw = completion?.percent ?? completion?.completionPercent;
+      if (typeof raw === "number" && Number.isFinite(raw)) {
+        const percent = Math.round(raw);
+        overview.value.progress = percent;
+        overview.value.progressMessage = tr("overview.progressMessage", { percent });
       }
     } catch {
       // keep demo data as fallback
@@ -103,8 +111,8 @@ export function useOverview() {
       const children = Number(data.children || 0);
       overview.value.totalGuests = total;
       overview.value.guestsMeta = [
-        { label: "Adults", value: adults },
-        { label: "Children", value: children }
+        { label: tr("overview.adults"), value: adults },
+        { label: tr("overview.children"), value: children }
       ];
     } catch {
       // keep demo data as fallback
@@ -116,14 +124,14 @@ export function useOverview() {
       const list = await budgetsService.list(eventId.value);
       const data = Array.isArray(list) ? list[0] : list;
       if (!data) {
-        overview.value.budget = { currency: "EUR", total: 0, used: 0, remaining: 0, items: [] };
+        overview.value.budget = { currency: DEFAULT_CURRENCY, total: 0, used: 0, remaining: 0, items: [] };
         return;
       }
       const amount = Number(data.amount || 0);
       const remainAmount = Number(data.remainAmount || 0);
       const used = amount - remainAmount;
       overview.value.budget = {
-        currency: data.currency || "EUR",
+        currency: data.currency || DEFAULT_CURRENCY,
         total: amount,
         used,
         remaining: remainAmount,
@@ -187,17 +195,42 @@ export function useOverview() {
   };
 }
 
-function formatDue(raw) {
+const tr = (key, params) => i18n.global.t(key, params);
+
+/** Budgets are kept in denars unless the event says otherwise. */
+const DEFAULT_CURRENCY = "MKD";
+
+/** A real event before the server has answered: nothing done, nothing spent. */
+function emptyOverview() {
+  return {
+    event: { name: "", date: "", rawDate: "", daysLeft: 0, status: "" },
+    overview: {
+      totalGuests: 0,
+      guestsMeta: [
+        { label: tr("overview.adults"), value: 0 },
+        { label: tr("overview.children"), value: 0 },
+      ],
+      tablesAssigned: 0,
+      tablesTotal: 0,
+      assignedGuests: 0,
+      totalGuestsForTables: 0,
+      budget: { currency: DEFAULT_CURRENCY, total: 0, used: 0, remaining: 0, items: [] },
+      rsvp: { total: 0, confirmed: 0, awaitingReply: 0, declined: 0, notInvited: 0 },
+      tasks: [],
+      galleryImages: [],
+      progress: 0,
+      progressMessage: tr("overview.progressMessage", { percent: 0 }),
+    },
+  };
+}
+
+export function formatDue(raw) {
   if (!raw) return "";
-  try {
-    const d = new Date(raw);
-    const now = new Date();
-    const diff = Math.ceil((d - now) / (1000 * 60 * 60 * 24));
-    if (diff === 0) return "Due Today";
-    if (diff === 1) return "Due Tomorrow";
-    if (diff < 0) return "Overdue";
-    return `Due in ${diff} days`;
-  } catch {
-    return raw;
-  }
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return String(raw);
+  const diff = Math.ceil((d - new Date()) / (1000 * 60 * 60 * 24));
+  if (diff === 0) return tr("overview.dueToday");
+  if (diff === 1) return tr("overview.dueTomorrow");
+  if (diff < 0) return tr("overview.dueOverdue");
+  return tr("overview.dueInDays", { n: diff });
 }

@@ -101,7 +101,7 @@
       <!-- Contact Info -->
       <div v-if="notificationType === 'email'" class="field-group">
         <label class="field-label">{{ resolvedEmailLabel }}</label>
-        <input v-model="contactEmail" type="email" class="field-input" :placeholder="emailPlaceholder" />
+        <input v-model="contactEmail" type="email" class="field-input" :placeholder="emailPlaceholder || t('auth.fields.emailPlaceholder')" />
       </div>
       <div v-else-if="notificationType === 'sms'" class="field-group">
         <label class="field-label">{{ resolvedPhoneLabel }}</label>
@@ -133,6 +133,12 @@
           :placeholder="messagePlaceholder"
         ></textarea>
       </div>
+
+      <!-- The couple's invitation does not take replies yet: said before the
+           guest fills anything in, not as a "connection" error afterwards. -->
+      <p v-if="eventInactive" class="submit-message submit-message--closed" data-testid="rsvp-closed" role="status">
+        {{ t('invitation.rsvpClosed') }}
+      </p>
 
       <p v-if="submitMessage" class="submit-message" :class="{ 'submit-message--error': !isSuccess }">
         {{ submitMessage }}
@@ -184,7 +190,8 @@ const props = defineProps({
   emailOptionLabel: { type: String, default: '' },
   smsOptionLabel: { type: String, default: '' },
   emailLabel: { type: String, default: '' },
-  emailPlaceholder: { type: String, default: 'your@email.com' },
+  // Empty means the page's own language (it used to be English on every page).
+  emailPlaceholder: { type: String, default: '' },
   phoneLabel: { type: String, default: '' },
   phonePlaceholder: { type: String, default: '+389 7X XXX XXX' },
   dietaryLabel: { type: String, default: '' },
@@ -279,7 +286,10 @@ async function onSubmit() {
     // The answers stay in the form, so trying again is one click.
     isSuccess.value = false;
     const status = e?.status ?? e?.response?.status;
-    submitMessage.value = t(status === 429 ? 'invitation.rsvpTooMany' : 'invitation.rsvpError');
+    // 422: the invitation does not take replies (not bought) — not a
+    // connection problem, and trying again would not help.
+    submitMessage.value = t(status === 429 ? 'invitation.rsvpTooMany'
+      : status === 422 ? 'invitation.rsvpClosed' : 'invitation.rsvpError');
   } finally {
     isSubmitting.value = false;
   }
@@ -638,6 +648,11 @@ async function onSubmit() {
   font-size: 14px;
   background: #e8f5e9;
   color: #2e7d32;
+}
+
+.submit-message--closed {
+  color: inherit;
+  opacity: 0.85;
 }
 
 .submit-message--error {

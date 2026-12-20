@@ -15,7 +15,7 @@
       <StatCard
         :title="t('overview.budgetRemaining')"
         :value="budgetDisplay"
-        icon="&euro;"
+        icon="&#128176;"
         accent="gold"
         :badge="budgetBadge"
         badge-type="warn"
@@ -70,6 +70,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useOverview } from "@/composables/useOverview";
+import { formatMoney, DEFAULT_CURRENCY } from "@/utils/agencyFormat";
 
 import OverviewHeader from "@/components/dashboard/overview/OverviewHeader.vue";
 import StatCard from "@/components/dashboard/overview/StatCard.vue";
@@ -80,19 +81,14 @@ import TablesAssignedCard from "@/components/dashboard/overview/TablesAssignedCa
 import GalleryPreviewCard from "@/components/dashboard/overview/GalleryPreviewCard.vue";
 import OnTrackBanner from "@/components/dashboard/overview/OnTrackBanner.vue";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { event, overview } = useOverview();
 
 const budgetDisplay = computed(() => {
   const b = overview.value.budget;
   if (!b) return "0";
-  const currency = b.currency || "EUR";
-  try {
-    return new Intl.NumberFormat(undefined, {
-      style: "currency", currency, maximumFractionDigits: 0, minimumFractionDigits: 0,
-      notation: b.remaining >= 1000 ? "compact" : "standard"
-    }).format(b.remaining || 0);
-  } catch { return `${b.remaining || 0}`; }
+  // In the event's own currency (denars by default), in the page's language.
+  return formatMoney(b.remaining || 0, b.currency || DEFAULT_CURRENCY, locale.value);
 });
 
 const budgetBadge = computed(() => {

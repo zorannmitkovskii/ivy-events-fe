@@ -448,7 +448,7 @@ export function useWeddingInvitation(preset) {
 
     storyTitle: t('invitation.ourStory'),
     stories: dc.stories || [
-      { imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&h=400&fit=crop', date: '2018', title: t('invitation.howWeMet'), text: t('invitation.howWeMetDefault') || 'Случајна средба во кафуле што го промени се.', description: t('invitation.howWeMetDefault') || 'Случајна средба во кафуле што го промени се.' },
+      { imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&h=400&fit=crop', date: '2018', title: t('invitation.howWeMet'), text: t('invitation.howWeMetDefault') || 'Случајна средба во кафуле што го промени сè.', description: t('invitation.howWeMetDefault') || 'Случајна средба во кафуле што го промени сè.' },
       { imageUrl: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&h=400&fit=crop', date: '2019', title: t('invitation.firstDate'), text: t('invitation.firstDateDefault') || 'Пикник на заход на сонцето покрај езерото, разговор што траеше со часови.', description: t('invitation.firstDateDefault') || 'Пикник на заход на сонцето покрај езерото, разговор што траеше со часови.' },
       { imageUrl: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&h=400&fit=crop', date: '2024', title: t('invitation.theProposal'), text: t('invitation.theProposalDefault') || 'Под ѕвездите, прашање беше поставено и ветување дадено.', description: t('invitation.theProposalDefault') || 'Под ѕвездите, прашање беше поставено и ветување дадено.' },
     ],
@@ -1377,7 +1377,7 @@ export function useWeddingInvitation(preset) {
   function entriesField(section, listRef) {
     return {
       read: () => listRef.value,
-      content: (list) => (list || []).map(({ id, _localId, ...rest }) => rest),
+      content: (list) => (list || []).map(({ id, _localId, _example, ...rest }) => rest),
       write: (list) => {
         if (serverBacked()) {
           // The id the entry has now (a save since may have given it a new one).

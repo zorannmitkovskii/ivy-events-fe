@@ -59,9 +59,10 @@ async function onDelete(id) {
 <template>
   <div class="dash-page">
     <div class="dash-page-header">
-      <div class="page-eyebrow">{{ t("sidebar.navigation") }}</div>
+      <!-- No "НАВИГАЦИЈА" eyebrow, and no subtitle with empty blanks: it
+           read "Управувај со распоредот за •" on production. -->
       <h1 class="dash-page-title">{{ t('agenda.title') }}</h1>
-      <p class="dash-page-subtitle">{{ t('agenda.subtitle', { event: '', dateRange: '' }) }}</p>
+      <p class="dash-page-subtitle" data-testid="agenda-subtitle">{{ t('agenda.pageSubtitle') }}</p>
     </div>
 
     <AgendaHeader

@@ -2,7 +2,7 @@
   <div class="ov-banner">
     <div class="bicon">&#128276;</div>
     <div>
-      <div style="font-weight:600; font-size:15px;">{{ t("overview.onTrackTitle") }}</div>
+      <div style="font-weight:600; font-size:15px;">{{ percent >= 50 ? t("overview.onTrackTitle") : t("overview.getStartedTitle") }}</div>
       <div style="color: rgba(255,255,255,0.7); margin-top:4px; font-size:13px;">
         {{ message }}
       </div>

@@ -1,7 +1,7 @@
 <template>
   <router-link class="bl-card" :to="to" data-track="blog-card">
     <div class="bl-media" :class="tint">
-      <img v-if="post.coverImage" :src="post.coverImage" :alt="post.title" loading="lazy" />
+      <img v-if="post.coverImage" :src="publicImageUrl(post.coverImage)" :alt="post.title" loading="lazy" />
       <PostGlyph v-else :seed="seed" />
     </div>
     <div class="bl-card-body">
@@ -14,6 +14,7 @@
 </template>
 
 <script setup>
+import { publicImageUrl } from '@/utils/publicImage'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'

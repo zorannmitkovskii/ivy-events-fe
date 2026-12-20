@@ -76,3 +76,30 @@ describe('an existing event with empty sections', () => {
     expect(edit.ourStory.items.value.map((x) => x.id)).toEqual([undefined, 's1'])
   })
 })
+
+describe('a new invitation from its draft', () => {
+  /*
+   * Production, 20.12: a new event's draft examples (they carry a `_localId`)
+   * were saved with it. Its guests got an invented story, a church at 16:00
+   * for a 17:00 wedding and six empty programme rows.
+   */
+  it('sends none of the design examples the person did not touch', () => {
+    // As ensureDefaults writes them: a local id, and the mark of where they came from.
+    const drafted = (items) => items.map((x, i) => ({ ...x, _localId: `_local_${i}`, id: `_local_${i}`, _example: true }))
+    expect(withoutUnsavedExamples(drafted(EXAMPLES.agenda), 'agenda')).toEqual([])
+    expect(withoutUnsavedExamples(drafted(EXAMPLES.ourStory), 'ourStory')).toEqual([])
+    expect(withoutUnsavedExamples(drafted(EXAMPLES.eventDetails || []), 'eventDetails')).toEqual([])
+  })
+
+  it('keeps an example the person changed, and their own entries', () => {
+    const changed = { ...EXAMPLES.agenda[0], _localId: '_local_a', _example: true, time: '17:00' }
+    const own = { _localId: '_local_b', type: 'CEREMONY', time: '17:30' }
+    expect(withoutUnsavedExamples([changed, own], 'agenda')).toEqual([changed, own])
+  })
+
+  it('keeps an entry the person added even when it reads like an example', () => {
+    // "Church, 16:00" is also a design's example; only the mark tells them apart.
+    const own = { _localId: '_local_c', id: '_local_c', type: 'CHURCH', time: '16:00', eventDate: '' }
+    expect(withoutUnsavedExamples([own], 'eventDetails')).toEqual([own])
+  })
+})

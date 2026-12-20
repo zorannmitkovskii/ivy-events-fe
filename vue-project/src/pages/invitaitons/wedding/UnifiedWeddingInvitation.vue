@@ -986,6 +986,9 @@ onMounted(() => {
 
 // Event not active → disable RSVP submit
 const eventNotActive = computed(() => {
+  // rsvpOpen: the server's own check for a guest's reply (an invitation was
+  // bought). Absent from older servers — then only the status decides.
+  if (backendData.value?.event?.rsvpOpen === false) return true;
   const s = backendData.value?.event?.status;
   return s && s !== 'ACTIVE';
 });

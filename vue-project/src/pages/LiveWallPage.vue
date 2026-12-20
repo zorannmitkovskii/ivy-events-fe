@@ -20,7 +20,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { contributionsService } from '@/services/contributions.service'
-import { baseUrl } from '@/services/baseUrl'
+import { publicImageUrl } from '@/utils/publicImage'
 
 /**
  * How often the wall asks for new items.
@@ -62,7 +62,7 @@ function isImage(item) {
 }
 
 function mediaSrc(item) {
-  return `${baseUrl}/v1/api/public/images/${encodeURIComponent(item.mediaKey)}`
+  return publicImageUrl(item.mediaKey)
 }
 
 /** Photos get more room than a one-line song request. */

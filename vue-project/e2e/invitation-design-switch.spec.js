@@ -130,6 +130,20 @@ test.describe('desktop', () => {
     await expect(sidebar.locator('[data-rsvp-field="deadline"] input[type="date"]')).toHaveValue('2099-05-30')
   })
 
+  test('the design block is inset like the fields under it', async ({ page }) => {
+    await asGuestInEditor(page)
+    const sidebar = page.locator('aside.edit-sidebar')
+    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Info' }).click()
+    const sw = sidebar.getByTestId('design-switch')
+    await expect(sw).toBeVisible()
+    // Production: "DESIGN / Persian Wedding" sat flush against the left edge.
+    const [switchLeft, panelLeft] = await Promise.all([
+      sw.getByTestId('design-switch-current').evaluate((el) => el.getBoundingClientRect().left),
+      sidebar.locator('.info-panel .field label').first().evaluate((el) => el.getBoundingClientRect().left),
+    ])
+    expect(Math.abs(switchLeft - panelLeft)).toBeLessThanOrEqual(1)
+  })
+
   test('keyboard only', async ({ page }) => {
     await asGuestInEditor(page, 'coastal-breeze')
     const sw = page.locator('aside.edit-sidebar').getByTestId('design-switch')

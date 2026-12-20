@@ -53,6 +53,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatLocalDate } from "@/utils/localeDate";
 import DashboardTable from "@/components/dashboard/DashboardTable.vue";
 import BudgetCategoryRow from "./BudgetCategoryRow.vue";
 
@@ -78,7 +79,7 @@ function money(v) {
 }
 
 function date(iso) {
-  try { return new Intl.DateTimeFormat(locale.value, { dateStyle: "medium" }).format(new Date(iso)); }
+  try { return formatLocalDate(iso, locale.value, { dateStyle: "medium" }); }
   catch { return ""; }
 }
 </script>

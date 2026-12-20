@@ -159,7 +159,7 @@ export function focusInfoField(field, root = typeof document !== "undefined" ? d
 // story entries (useInvitationEditMode.ensureDefaults) and writes them to the
 // draft. Those do not make the Details step done; an entry the person added
 // or changed does.
-const META_KEYS = new Set(["id", "_localId", "sortOrder", "eventId", "createdAt", "updatedAt"]);
+const META_KEYS = new Set(["id", "_localId", "_example", "sortOrder", "eventId", "createdAt", "updatedAt"]);
 
 const isEmpty = (v) =>
   v === null || v === undefined || v === "" ||
@@ -180,16 +180,27 @@ export function isExampleItem(item, section) {
 }
 
 /**
- * INV-401: an example that is only on screen. An existing event with an empty
- * section shows the design's examples in memory (useInvitationEditMode
- * `ensureDefaultsInMemory`) — they have neither a server id nor a draft id.
- * Those are never sent as the person's content. An example the person changed
- * is no longer an example; one already saved (it has an id) is the event's
- * content and stays. Draft examples (`_localId`) are a new invitation's
- * starter entries and travel with the draft as before.
+ * INV-401: an example that is not on the server yet, and so is never sent as
+ * the person's content.
+ *
+ * - An existing event with an empty section shows the design's examples in
+ *   memory (useInvitationEditMode `ensureDefaultsInMemory`): no id of any kind.
+ * - A new invitation's draft gets them from `ensureDefaults`, marked
+ *   `_example`. Production (20.12) saved those with the event, and its guests
+ *   got an invented story, a church at 16:00 for a 17:00 wedding and six empty
+ *   programme rows.
+ *
+ * A draft entry the person added is never an example, even when it reads like
+ * one ("Church, 16:00"): only the mark says where it came from. An example the
+ * person changed is no longer one, and one with a server id is the event's
+ * content.
  */
+const isLocalId = (v) => typeof v === "string" && v.startsWith("_local");
+
 export function isUnsavedExample(item, section) {
-  if (!item || item.id || item._localId) return false;
+  if (!item) return false;
+  if (item.id && !isLocalId(item.id)) return false;
+  if ((item._localId || isLocalId(item.id)) && !item._example) return false;
   return isExampleItem(item, section);
 }
 

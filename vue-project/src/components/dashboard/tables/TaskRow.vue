@@ -84,7 +84,7 @@ const priorityClass = computed(() => {
 function formatDate(raw) {
   if (!raw) return '';
   try {
-    return new Date(raw).toLocaleDateString(locale.value === 'mk' ? 'mk-MK' : 'en-US', {
+    return new Date(raw).toLocaleDateString(locale.value === 'en' ? 'en-US' : locale.value, {
       month: 'short', day: 'numeric', year: 'numeric'
     });
   } catch {

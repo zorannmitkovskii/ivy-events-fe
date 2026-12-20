@@ -156,6 +156,8 @@ import { hasOwnDetails } from '@/utils/creationSteps';
 import { draftStore } from '@/store/invitationDraft.store';
 import TemplatePreviewDialog from '@/components/onboarding/TemplatePreviewDialog.vue';
 import { useI18n } from 'vue-i18n';
+import { formatLocalDate } from '@/utils/localeDate';
+import { publicImageUrl } from '@/utils/publicImage';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -217,8 +219,7 @@ const personalization = computed(() => {
   let date = b.date;
   try {
     // A calendar date, not an instant: formatted as is, in no zone.
-    date = new Intl.DateTimeFormat(lang.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-      .format(new Date(`${b.date}T00:00:00Z`));
+    date = formatLocalDate(`${b.date}T00:00:00Z`, lang.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) || b.date;
   } catch { /* unsupported locale — the ISO date */ }
   return {
     names: basicsDisplayName(b, category),
@@ -250,7 +251,7 @@ const filteredInvitations = computed(() => {
       name: tpl.name,
       subtitle: known ? t(known.descriptionKey) : (tpl.description || ''),
       traits: known ? known.traits : [],
-      thumbnailUrl: tpl.thumbnailImage || (tpl.path ? `/thumbnails/${tpl.path.split('/').pop()}.svg` : ''),
+      thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || (tpl.path ? `/thumbnails/${tpl.path.split('/').pop()}.svg` : ''),
     };
   }).reverse();
   // Put the selected invitation first

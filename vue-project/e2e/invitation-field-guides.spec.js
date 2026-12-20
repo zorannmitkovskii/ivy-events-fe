@@ -71,8 +71,10 @@ test.describe('desktop', () => {
     await labels.filter({ hasText: 'Programme' }).click()
     await expect(sidebar.getByTestId('field-guide').first()).toContainText('Optional section')
     await expect(sidebar.getByTestId('field-guide').first()).toContainText('16:00 Ceremony')
-    // The new invitation's starter entries are in the draft: no "not saved" badge.
-    await expect(sidebar.getByTestId('example-badge')).toHaveCount(0)
+    // The new invitation's untouched starter entries are examples (INV-401,
+    // production 20.12: they used to be saved, and guests got an invented
+    // programme), so each says so.
+    await expect(sidebar.getByTestId('example-badge').first()).toBeVisible()
 
     await labels.filter({ hasText: 'Our story' }).click()
     await expect(sidebar.getByTestId('field-guide').first()).toContainText('We met on the shore of Lake Ohrid')

@@ -32,7 +32,7 @@
       <template #cell-thumbnail="{ row }">
         <img
         v-if="row.thumbnailImage"
-        :src="row.thumbnailImage"
+        :src="publicImageUrl(row.thumbnailImage)"
         :alt="row.name"
         class="thumbnail"
         />
@@ -134,6 +134,7 @@ import { useRoute } from "vue-router";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import { invitationTemplateService } from "@/services/invitationTemplate.service";
 import { EventCategoryEnum } from "@/enums/EventCategory";
+import { publicImageUrl } from "@/utils/publicImage";
 
 const { t: tt } = useI18n()
 
@@ -224,7 +225,7 @@ const fileInput = ref(null);
 
 const thumbnailPreview = computed(() => {
   if (thumbnailFile.value) return URL.createObjectURL(thumbnailFile.value);
-  return form.value.thumbnailImage || "";
+  return publicImageUrl(form.value.thumbnailImage);
 });
 
 function triggerFileInput() {

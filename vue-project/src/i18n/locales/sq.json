@@ -409,24 +409,35 @@
       "subtitle": "Kemi dërguar një kod verifikimi në {email}. Ju lutem shkruajeni më poshtë për të vazhduar.",
       "cta": "Verifiko email-in",
       "resend": "Ridërgo kodin",
-      "changeEmail": "Ndrysho adresën e email-it"
+      "changeEmail": "Ndrysho adresën e email-it",
+      "resent": "Dërguam një kod të ri te {email}. Kodi i mëparshëm nuk vlen më.",
+      "resendIn": "Dërgo përsëri pas {s} s",
+      "resendFailed": "Kodi nuk mund të dërgohet tani. Provoni përsëri.",
+      "resendTooMany": "Shumë kërkesa. Prisni një minutë dhe provoni përsëri."
     },
     "forgot": {
       "title": "Keni harruar fjalëkalimin?",
-      "subtitle": "Shkruani adresën tuaj të email-it dhe do t’ju dërgojmë një link rivendosjeje.",
-      "sentSubtitle": "Kontrolloni kutinë tuaj postare për linkun e rivendosjes.",
-      "sentMessage": "Nëse ekziston një llogari me atë email, kemi dërguar një link për rivendosjen e fjalëkalimit. Ju lutem kontrolloni kutinë postare dhe dosjen e spam-it.",
+      "subtitle": "Shkruani email-in dhe do t’ju dërgojmë një kod për fjalëkalim të ri.",
+      "sentSubtitle": "Nëse ekziston një llogari me atë email, ju dërguam një kod. Kontrolloni kutinë postare dhe dosjen e spam-it.",
+      "sentMessage": "Nëse ekziston një llogari me atë email, ju dërguam një kod për fjalëkalim të ri. Kontrolloni kutinë postare dhe dosjen e spam-it.",
       "error": "Diçka shkoi keq. Ju lutem provoni përsëri.",
-      "cta": "Dërgo linkun e rivendosjes",
+      "cta": "Dërgo kodin",
       "backToLogin": "Kthehu te hyrja",
-      "resend": "Dërgo përsëri lidhjen"
+      "resend": "Dërgo një kod të ri",
+      "codeTitle": "Shkruani kodin",
+      "codeLabel": "Kodi nga email-i",
+      "invalidCode": "Kodi është i gabuar ose ka skaduar. Kërkoni një të ri."
     },
     "reset": {
       "title": "Krijoni një fjalëkalim të ri",
       "subtitle": "Ju lutem zgjidhni një fjalëkalim të sigurt për llogarinë tuaj.",
       "cta": "Rivendos fjalëkalimin",
       "backToLogin": "Kthehu te hyrja",
-      "successMessage": "Fjalëkalimi u ndryshua me sukses. Tani mund të hyni."
+      "successMessage": "Fjalëkalimi u ndryshua me sukses. Tani mund të hyni.",
+      "successTitle": "Fjalëkalimi u ndryshua",
+      "successSubtitle": "Tani mund të hyni me fjalëkalimin e ri.",
+      "minLength": "Fjalëkalimi duhet të ketë të paktën 8 karaktere.",
+      "mismatch": "Fjalëkalimet nuk përputhen."
     },
     "google": {
       "failedTitle": "Hyrja me Google dështoi",
@@ -1195,7 +1206,12 @@
     "title": "Njoftimet",
     "markAllRead": "Shëno të gjitha si të lexuara",
     "empty": "Nuk ka njoftime",
-    "justNow": "Tani"
+    "justNow": "Tani",
+    "rsvp": {
+      "confirmed": "{name} e pranoi ftesën",
+      "declined": "{name} e refuzoi ftesën",
+      "replied": "{name} iu përgjigj ftesës"
+    }
   },
   "team": {
     "title": "Ekipi & Bashkë-organizatorët",
@@ -1276,7 +1292,8 @@
       "START_GROOM": "Fillim Dhëndërri",
       "START_BRIDE": "Fillim Nusja"
     },
-    "confirmDelete": "Të fshihet ky artikull nga agjenda?"
+    "confirmDelete": "Të fshihet ky artikull nga agjenda?",
+    "pageSubtitle": "Programi i ditës: çfarë ndodh dhe kur."
   },
   "storyTypes": {
     "HOW_WE_MET": "Si u Njohem",
@@ -1652,7 +1669,15 @@
     "tables": "Tavolina",
     "tableNum": "Tavolina {n}",
     "awaitingReply": "Në pritje të përgjigjes",
-    "notInvited": "I paftuar"
+    "notInvited": "I paftuar",
+    "adults": "të rritur",
+    "children": "fëmijë",
+    "progressMessage": "Keni përfunduar {percent}% të detyrave.",
+    "dueToday": "Afati: sot",
+    "dueTomorrow": "Afati: nesër",
+    "dueOverdue": "Me vonesë",
+    "dueInDays": "Afati për {n} ditë",
+    "getStartedTitle": "Planifikimi sapo ka filluar"
   },
   "common": {
     "edit": "Redakto",
@@ -2381,7 +2406,8 @@
     "theProposalDefault": "Nën yje u bë një pyetje dhe u dha një premtim.",
     "rsvpTooMany": "Shumë përpjekje nga ky rrjet. Prisni disa minuta dhe provoni përsëri.",
     "countdownPassed": "Dita e madhe kaloi. Faleminderit që ishit pjesë e saj!",
-    "countdownToday": "Sot është dita e madhe!"
+    "countdownToday": "Sot është dita e madhe!",
+    "rsvpClosed": "Kjo ftesë nuk pranon ende përgjigje. Provoni më vonë ose njoftoni drejtpërdrejt nikoqirët."
   },
   "editCollage": {
     "title": "Fotot e kolazhit",
@@ -3754,7 +3780,8 @@
       "ACTIVE": "Aktive",
       "ARCHIVED": "Arkivuar",
       "COMPLETED": "Të përfunduara",
-      "SUSPENDED": "Të pezulluara"
+      "SUSPENDED": "Të pezulluara",
+      "PLANNING": "Planifikim"
     },
     "reason": {
       "OVERDUE_TASKS": "E vonuar",

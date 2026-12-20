@@ -1,7 +1,7 @@
 <template>
   <router-link class="post" :class="{ featured, row }" :to="to">
     <div class="cover" :class="tint">
-      <img v-if="post.coverImage" :src="post.coverImage" :alt="post.title" />
+      <img v-if="post.coverImage" :src="publicImageUrl(post.coverImage)" :alt="post.title" />
       <div v-else class="art"><PostGlyph :seed="index" /></div>
     </div>
 
@@ -25,6 +25,7 @@
 </template>
 
 <script setup>
+import { publicImageUrl } from '@/utils/publicImage'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'

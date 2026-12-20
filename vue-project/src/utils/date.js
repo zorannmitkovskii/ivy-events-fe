@@ -1,8 +1,10 @@
+import { formatLocalDate } from './localeDate.js'
+
 export function formatDate(dateStr, locale = 'en-US', options) {
   try {
     const d = typeof dateStr === 'string' ? new Date(dateStr) : dateStr
     if (Number.isNaN(d?.getTime?.())) return ''
-    return new Intl.DateTimeFormat(locale, options || { year: 'numeric', month: 'short', day: '2-digit' }).format(d)
+    return formatLocalDate(d, locale, options || { year: 'numeric', month: 'short', day: '2-digit' })
   } catch (_) { return '' }
 }
 

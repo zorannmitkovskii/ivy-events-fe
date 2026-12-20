@@ -7,6 +7,10 @@ import './services/auth.service'
 import './services/events.service'
 import { registerServiceWorker, showUpdatePrompt } from '@/services/pwa'
 import { installSiteAnalytics, trackClientError } from '@/composables/useSiteAnalytics'
+import { installLocaleDateFallback } from '@/utils/localeDate'
+
+// Chrome has no Intl data for mk / sq: without this every date reads in English.
+installLocaleDateFallback()
 
 import './assets/styles/colors.css'
 import './assets/styles/styles.css'

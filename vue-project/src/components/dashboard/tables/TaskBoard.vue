@@ -233,7 +233,7 @@ function priorityKey(task) {
 function formatDate(value) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'mk-MK', {
+  return date.toLocaleDateString(locale.value === 'en' ? 'en-GB' : locale.value, {
     day: 'numeric',
     month: 'short',
   })

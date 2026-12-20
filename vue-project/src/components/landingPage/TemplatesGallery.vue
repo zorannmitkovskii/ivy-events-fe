@@ -52,6 +52,7 @@
 import { ref, computed, onMounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { publicImageUrl } from "@/utils/publicImage";
 import { invitationTemplateService } from "@/services/invitationTemplate.service";
 import { EventCategoryEnum } from "@/enums/EventCategory";
 import { observeReveals, useReveal } from "@/composables/useReveal";
@@ -98,7 +99,7 @@ const SAMPLE_NAME_KEYS = [
 const cards = computed(() =>
   templates.value.slice(-3).reverse().map((tpl, i) => {
     const thumbnailUrl =
-      tpl.thumbnailImage || (tpl.path ? `/thumbnails/${tpl.path.split("/").pop()}.svg` : "");
+      publicImageUrl(tpl.thumbnailImage) || (tpl.path ? `/thumbnails/${tpl.path.split("/").pop()}.svg` : "");
     return {
       id: tpl.id,
       name: tpl.name,

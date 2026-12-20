@@ -9,6 +9,7 @@ import { eventDetailsService } from "@/services/eventDetails.service";
 import { agendaApi } from "@/services/agenda.service";
 import { ourStoryApi } from "@/services/ourStory.service";
 import { decodeJwtPayload } from "@/services/jwt";
+import { isUnsavedExample } from "@/utils/creationSteps";
 
 /**
  * Syncs localStorage draft to the backend after login/verification.
@@ -50,8 +51,9 @@ export async function syncDraftToBackend() {
 
 async function sendItems(section, send) {
   for (const item of [...getDraftItems(section)]) {
-    const { _localId, id, ...payload } = item;
-    await send(payload);
+    const { _localId, id, _example, ...payload } = item;
+    // A design's untouched example is not the person's content (INV-401).
+    if (!isUnsavedExample(item, section)) await send(payload);
     draftStore[section] = draftStore[section].filter((it) => it !== item);
     saveDraft();
   }

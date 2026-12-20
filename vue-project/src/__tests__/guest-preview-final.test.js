@@ -451,14 +451,15 @@ describe('the preview draws what guests get', () => {
     wrapper.unmount()
   })
 
-  it('a new invitation\'s starter entries are its content: drawn in the preview too', async () => {
+  it('a new invitation\'s untouched starter entries are left out of the preview, as guests never get them', async () => {
+    // Production 20.12: they were saved with the event, and guests got an
+    // invented programme. They are examples now (INV-401): in the editor only.
     authed = false
     const { inv, wrapper } = await mountInvitation('/en/invitations/coastal-breeze?edit=true&new=1')
-    const n = inv.config.scheduleEvents.length
-    expect(n).toBeGreaterThan(0)
+    expect(inv.config.scheduleEvents.length).toBeGreaterThan(0)
     await inv.openGuestPreview()
     await flushPromises()
-    expect(inv.config.scheduleEvents.length).toBe(n)
+    expect(inv.config.scheduleEvents.length).toBe(0)
     wrapper.unmount()
   })
 

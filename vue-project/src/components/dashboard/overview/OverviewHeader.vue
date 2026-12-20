@@ -9,7 +9,7 @@
         <div class="hero-meta-dot">&middot;</div>
         <div class="hero-meta-item">{{ event.daysLeft }} {{ t("overview.daysToGo") }}</div>
         <div class="hero-meta-dot">&middot;</div>
-        <span class="pill-status">{{ event.status }}</span>
+        <span v-if="event.status" class="pill-status">{{ statusLabel }}</span>
       </div>
     </div>
     <div class="hero-right">
@@ -51,7 +51,13 @@
 import { computed, reactive, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 
-const { t } = useI18n();
+const { t, te } = useI18n();
+
+/** "Нацрт", not the server's DRAFT. */
+const statusLabel = computed(() => {
+  const s = String(props.event.status || "").toUpperCase();
+  return te(`adminOverview.status.${s}`) ? t(`adminOverview.status.${s}`) : props.event.status;
+});
 
 const props = defineProps({
   event: { type: Object, default: () => ({}) },

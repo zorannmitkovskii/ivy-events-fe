@@ -255,7 +255,7 @@ export function useInvitationEditMode() {
    */
   function editExample(section, original, payload, ...extra) {
     const key = toRaw(original);
-    const { id, _localId, ...fields } = payload;
+    const { id, _localId, _example, ...fields } = payload;
     const createInstead = async () => {
       const row = await section.createItem(fields, ...extra);
       placeInstead(section.items, original, row);
@@ -590,7 +590,7 @@ export function useInvitationEditMode() {
       { type: 'FIRST_DANCE', time: '20:00' },
     ],
     ourStory: [
-      { type: 'HOW_WE_MET', description: 'Случајна средба во кафуле што го промени се.', storyDate: '', imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&h=400&fit=crop' },
+      { type: 'HOW_WE_MET', description: 'Случајна средба во кафуле што го промени сè.', storyDate: '', imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&h=400&fit=crop' },
       { type: 'FIRST_DATE', description: 'Пикник на заход на сонцето покрај езерото, разговор што траеше со часови.', storyDate: '', imageUrl: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&h=400&fit=crop' },
       { type: 'PROPOSAL', description: 'Под ѕвездите, прашање беше поставено и ветување дадено.', storyDate: '', imageUrl: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&h=400&fit=crop' },
     ],
@@ -631,7 +631,7 @@ export function useInvitationEditMode() {
     if (fill("eventDetails") && defaults.eventDetails?.length) {
       const items = defaults.eventDetails.map(item => {
         const localId = generateLocalId();
-        return { ...item, _localId: localId, id: localId };
+        return { ...item, _localId: localId, id: localId, _example: true };
       });
       eventDetails.items.value = items;
       items.forEach(full => addDraftItem('eventDetails', full));
@@ -639,7 +639,7 @@ export function useInvitationEditMode() {
     if (fill("agenda") && defaults.agenda?.length) {
       const items = defaults.agenda.map(item => {
         const localId = generateLocalId();
-        return { ...item, _localId: localId, id: localId };
+        return { ...item, _localId: localId, id: localId, _example: true };
       });
       agenda.items.value = items;
       items.forEach(full => addDraftItem('agenda', full));
@@ -647,7 +647,7 @@ export function useInvitationEditMode() {
     if (fill("ourStory") && defaults.ourStory?.length) {
       const items = defaults.ourStory.map(item => {
         const localId = generateLocalId();
-        return { ...item, description: item.description || '', storyDate: item.storyDate || '', _localId: localId, id: localId };
+        return { ...item, description: item.description || '', storyDate: item.storyDate || '', _localId: localId, id: localId, _example: true };
       });
       ourStory.items.value = items;
       items.forEach(full => addDraftItem('ourStory', full));

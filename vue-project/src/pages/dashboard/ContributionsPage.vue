@@ -106,6 +106,7 @@ import { useI18n } from 'vue-i18n'
 import { contributionsService } from '@/services/contributions.service'
 import { useAuthUser } from '@/composables/useAuthUser'
 import { baseUrl } from '@/services/baseUrl'
+import { publicImageUrl } from '@/utils/publicImage'
 
 const TYPES = ['MUSIC_REQUEST', 'MESSAGE', 'PHOTO', 'VIDEO']
 const TABS = ['PENDING', 'APPROVED', 'REJECTED']
@@ -204,7 +205,7 @@ function isImage(item) {
 /** Served through the image proxy, so the storage key never becomes a URL a
  *  guest could share around the moderation queue. */
 function mediaSrc(item) {
-  return `${baseUrl}/v1/api/public/images/${encodeURIComponent(item.mediaKey)}`
+  return publicImageUrl(item.mediaKey)
 }
 </script>
 

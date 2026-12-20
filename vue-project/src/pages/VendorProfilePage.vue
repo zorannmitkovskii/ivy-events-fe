@@ -148,7 +148,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { vendorDirectoryService, vendorReviewService } from '@/services/vendorDirectory.service'
 import { inquiriesService } from '@/services/inquiries.service'
-import { baseUrl } from '@/services/baseUrl'
+import { publicImageUrl } from '@/utils/publicImage'
 import { applySeo } from '@/composables/useDocumentSeo'
 
 const { t } = useI18n()
@@ -284,7 +284,7 @@ async function report(review) {
 }
 
 function mediaSrc(key) {
-  return `${baseUrl}/v1/api/public/images/${encodeURIComponent(key)}`
+  return publicImageUrl(key)
 }
 
 function readable(value) {

@@ -204,7 +204,7 @@ onMounted(async () => {
     eventName.value = ev.name || ev.title || ''
     if (ev.date || ev.eventDate) {
       const d = new Date(ev.date || ev.eventDate)
-      eventDate.value = d.toLocaleDateString(locale.value === 'mk' ? 'mk-MK' : 'en-US', {
+      eventDate.value = d.toLocaleDateString(locale.value, {
         day: 'numeric',
         month: 'short',
         year: 'numeric',

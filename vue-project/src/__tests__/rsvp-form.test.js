@@ -112,3 +112,27 @@ describe('the RSVP request', () => {
       .rejects.toMatchObject({ status: 500 })
   })
 })
+
+describe('an invitation that does not take replies (production, 20.12)', () => {
+  it('says so up front and offers no send', () => {
+    const wrapper = mount(RsvpForm, { props: { send: vi.fn(), eventInactive: true }, global: { plugins: [i18n] } })
+    expect(wrapper.find('[data-testid="rsvp-closed"]').text()).toBe(en.invitation.rsvpClosed)
+    expect(wrapper.find('button[type="submit"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('a 422 from the server is "not taking replies", not "check your connection"', async () => {
+    const wrapper = render(vi.fn().mockRejectedValue({ status: 422 }))
+    await answer(wrapper)
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain(en.invitation.rsvpClosed)
+    expect(wrapper.text()).not.toContain(en.invitation.rsvpError)
+  })
+
+  it('the e-mail example is in the page language', async () => {
+    const mkI18n = createI18n({ legacy: false, locale: 'mk', messages: { mk: (await import('@/i18n/locales/mk.json')).default } })
+    const wrapper = mount(RsvpForm, { props: { send: vi.fn() }, global: { plugins: [mkI18n] } })
+    await wrapper.find('input[type="radio"][value="email"]').setValue(true)
+    expect(wrapper.find('input[type="email"]').attributes('placeholder')).toBe('ваш@email.com')
+  })
+})

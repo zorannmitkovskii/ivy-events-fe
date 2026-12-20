@@ -42,7 +42,7 @@
                    instead of a broken image with its alt text showing. -->
               <img
                 v-if="design.thumbnailImage && !brokenThumbs[design.thumbnailImage]"
-                :src="design.thumbnailImage"
+                :src="publicImageUrl(design.thumbnailImage)"
                 :alt="design.name"
                 @error="brokenThumbs[design.thumbnailImage] = true"
               />
@@ -89,6 +89,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { publicImageUrl } from '@/utils/publicImage'
 import SitePage from '@/layouts/SitePage.vue'
 import { invitationTemplateService } from '@/services/invitationTemplate.service'
 import { getErrorMessage } from '@/services/apiError'

@@ -258,7 +258,7 @@
 :is(.ivy-site, .ivy-dash) .post .cover .art {position:absolute;inset:0;display:grid;place-items:center}
 :is(.ivy-site, .ivy-dash) .post .cover .art svg {width:38%;max-width:170px;opacity:.9}
 :is(.ivy-site, .ivy-dash) .post .body {padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
-:is(.ivy-site, .ivy-dash) .post .meta {display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--ink-3)}
+:is(.ivy-site, .ivy-dash) .post .meta {display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-width:0;font-size:13.5px;color:var(--ink-3)}
 :is(.ivy-site, .ivy-dash) .post .meta .tag {font-weight:600;color:var(--ivy);background:var(--mist);padding:3px 9px;border-radius:999px;font-size:12.5px}
 :is(.ivy-site, .ivy-dash) .post h3 {font-size:22px}
 :is(.ivy-site, .ivy-dash) .post.featured h3 {font-size:clamp(26px,2.6vw,34px)}

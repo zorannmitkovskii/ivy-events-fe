@@ -124,6 +124,13 @@ export async function verifyEmail(code, email) {
   return res?.data || res;
 }
 
+// A fresh verification code for a signup not yet verified. Always 200 from the
+// server, whether or not the address has an account.
+export async function resendVerificationCode(email) {
+  const res = await iamApi.post("/public/auth/verify-email/resend", { email });
+  return res?.data || res;
+}
+
 // Login via BE – BE calls Keycloak token endpoint on our behalf
 export async function loginWithCredentials(email, password) {
   const res = await iamApi.post("/public/users/login", { username: email, password });

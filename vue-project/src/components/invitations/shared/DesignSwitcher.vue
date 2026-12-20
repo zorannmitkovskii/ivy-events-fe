@@ -183,12 +183,13 @@ function hiddenText(h) {
 </script>
 
 <style scoped>
+/* The same 20px inset as the info panel under it: the slot has no padding of
+   its own, and the block sat flush against the sidebar's left edge. */
 .design-switch {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-bottom: 14px;
-  margin-bottom: 14px;
+  padding: 20px 20px 14px;
   border-bottom: 1px solid var(--line);
 }
 

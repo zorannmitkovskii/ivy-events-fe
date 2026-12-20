@@ -508,24 +508,35 @@
       "subtitle": "We’ve sent a verification code to {email}. Please enter it below to continue.",
       "cta": "Verify email",
       "resend": "Resend code",
-      "changeEmail": "Change email address"
+      "changeEmail": "Change email address",
+      "resent": "We sent a new code to {email}. The previous code no longer works.",
+      "resendIn": "Resend in {s}s",
+      "resendFailed": "The code could not be sent right now. Please try again.",
+      "resendTooMany": "Too many requests. Wait a minute and try again."
     },
     "forgot": {
       "title": "Forgot your password?",
-      "subtitle": "Enter your email address and we’ll send you a reset link.",
-      "sentSubtitle": "Check your inbox for a reset link.",
-      "sentMessage": "If an account exists with that email, we’ve sent a password reset link. Please check your inbox and spam folder.",
+      "subtitle": "Enter your email and we’ll send you a code to set a new password.",
+      "sentSubtitle": "If an account exists with that email, we’ve sent a code. Check your inbox and spam folder.",
+      "sentMessage": "If an account exists with that email, we’ve sent a code to set a new password. Please check your inbox and spam folder.",
       "error": "Something went wrong. Please try again.",
-      "cta": "Send reset link",
-      "resend": "Resend link",
-      "backToLogin": "Back to login"
+      "cta": "Send code",
+      "resend": "Send a new code",
+      "backToLogin": "Back to login",
+      "codeTitle": "Enter the code",
+      "codeLabel": "Code from the email",
+      "invalidCode": "The code is wrong or has expired. Ask for a new one."
     },
     "reset": {
       "title": "Create a new password",
       "subtitle": "Please choose a secure password for your account.",
       "cta": "Reset password",
       "successMessage": "Your password has been reset successfully. You can now sign in.",
-      "backToLogin": "Back to login"
+      "backToLogin": "Back to login",
+      "successTitle": "Password changed",
+      "successSubtitle": "You can now log in with your new password.",
+      "minLength": "The password needs at least 8 characters.",
+      "mismatch": "The passwords do not match."
     },
     "google": {
       "failedTitle": "Google sign-in failed",
@@ -1290,7 +1301,12 @@
     "title": "Notifications",
     "markAllRead": "Mark all as read",
     "empty": "No notifications yet",
-    "justNow": "Just now"
+    "justNow": "Just now",
+    "rsvp": {
+      "confirmed": "{name} accepted the invitation",
+      "declined": "{name} declined the invitation",
+      "replied": "{name} replied to the invitation"
+    }
   },
   "team": {
     "title": "Team & Co-hosts",
@@ -1371,7 +1387,8 @@
       "START_GROOM": "Start Groom",
       "START_BRIDE": "Start Bride"
     },
-    "confirmDelete": "Delete this agenda item?"
+    "confirmDelete": "Delete this agenda item?",
+    "pageSubtitle": "The day's programme: what happens when."
   },
   "storyTypes": {
     "HOW_WE_MET": "How We Met",
@@ -1747,7 +1764,15 @@
     "tables": "Tables",
     "tableNum": "Table {n}",
     "awaitingReply": "Awaiting reply",
-    "notInvited": "Not invited"
+    "notInvited": "Not invited",
+    "adults": "adults",
+    "children": "children",
+    "progressMessage": "You have completed {percent}% of your tasks.",
+    "dueToday": "Due today",
+    "dueTomorrow": "Due tomorrow",
+    "dueOverdue": "Overdue",
+    "dueInDays": "Due in {n} days",
+    "getStartedTitle": "Planning has just begun"
   },
   "common": {
     "edit": "Edit",
@@ -1799,7 +1824,7 @@
       "phone": "Phone",
       "phonePh": "+389…",
       "email": "Email",
-      "emailPh": "nameemail.com",
+      "emailPh": "name{'@'}email.com",
       "status": "Status"
     },
     "errors": {
@@ -2476,7 +2501,8 @@
     "contactQuestion": "For questions or additional information, please contact us at",
     "rsvpTooMany": "Too many attempts from this network. Wait a few minutes and try again.",
     "countdownPassed": "The big day has passed. Thank you for being part of it!",
-    "countdownToday": "Today is the big day!"
+    "countdownToday": "Today is the big day!",
+    "rsvpClosed": "This invitation is not taking replies yet. Please try later or let the hosts know directly."
   },
   "editCollage": {
     "title": "Collage Photos",
@@ -3750,7 +3776,8 @@
       "ACTIVE": "Active",
       "ARCHIVED": "Archived",
       "COMPLETED": "Completed",
-      "SUSPENDED": "Suspended"
+      "SUSPENDED": "Suspended",
+      "PLANNING": "Planning"
     },
     "reason": {
       "OVERDUE_TASKS": "Overdue",

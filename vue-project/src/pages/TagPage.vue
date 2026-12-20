@@ -16,7 +16,7 @@
                 <RouterLink class="tag-post" :to="{ name: 'BlogPost', params: { lang, slug: post.slug } }">
                   <span
                     class="tag-post-cover"
-                    :style="post.coverImage ? { backgroundImage: `url(${post.coverImage})` } : null"
+                    :style="post.coverImage ? { backgroundImage: `url(${publicImageUrl(post.coverImage)})` } : null"
                     aria-hidden="true"
                   />
                   <span class="tag-post-title">{{ post.title }}</span>
@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+import { publicImageUrl } from '@/utils/publicImage'
 /**
  * One shared tag and everything filed under it: the articles, and the vendors
  * who picked it. The page that makes a tag worth clicking — from an article to

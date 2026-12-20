@@ -67,6 +67,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { formatLocalDate } from '@/utils/localeDate'
 
 /**
  * The agency's events as one sortable list.
@@ -146,10 +147,7 @@ function dateLabel(event) {
   if (time === null) return t('organizerOverview.noDate')
 
   const date = new Date(time)
-  if (!Intl.DateTimeFormat.supportedLocalesOf([locale.value]).length) {
-    return date.toISOString().slice(0, 10)
-  }
-  return date.toLocaleDateString(locale.value, { day: 'numeric', month: 'short', year: 'numeric' })
+  return formatLocalDate(date, locale.value, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 function placeOf(event) {
