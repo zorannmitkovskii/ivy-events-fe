@@ -1,5 +1,8 @@
 <template>
   <div class="page">
+    <!-- The next step while the invitation is still a draft -->
+    <PublishCallout v-if="event.canPublish" />
+
     <!-- Hero Banner with countdown -->
     <OverviewHeader :event="event" :progress="overview.progress" />
 
@@ -73,6 +76,7 @@ import { useOverview } from "@/composables/useOverview";
 import { formatMoney, DEFAULT_CURRENCY } from "@/utils/agencyFormat";
 
 import OverviewHeader from "@/components/dashboard/overview/OverviewHeader.vue";
+import PublishCallout from "@/components/dashboard/overview/PublishCallout.vue";
 import StatCard from "@/components/dashboard/overview/StatCard.vue";
 import BudgetStatusCard from "@/components/dashboard/overview/BudgetStatusCard.vue";
 import RsvpSummaryCard from "@/components/dashboard/overview/RsvpSummaryCard.vue";

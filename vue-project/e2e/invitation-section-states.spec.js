@@ -206,7 +206,6 @@ test.describe('phone', () => {
     })
     await stubApi(page)
     await page.goto('/mk/invitations/coastal-breeze?new=1&edit=true')
-    await page.getByText('Допрете за отворање').click({ force: true })
     await page.getByRole('button', { name: 'Прилагоди' }).click()
     const sheet = page.locator('.mobile-sheet')
     await sheet.locator('.mobile-tab-btn').filter({ hasText: 'Содржина' }).click()

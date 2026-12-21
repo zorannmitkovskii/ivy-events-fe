@@ -14,7 +14,10 @@
           <p class="header-subtitle">{{ $t('onboarding.invitations.subtitle') }}</p>
         </div>
 
+        <!-- A new invitation: "Use this design" opens the editor itself; this is
+             for coming back with a design already chosen. -->
         <ButtonMain
+          v-if="fromDashboard || onboardingStore.invitationName"
           :label="$t('onboarding.invitations.continue')"
           variant="main"
           :disabled="!onboardingStore.invitationName || loading"
@@ -109,7 +112,7 @@
         :selected-id="onboardingStore.invitationName"
         :empty-message="$t('onboarding.invitations.emptyState')"
         :personalization="fromDashboard ? null : personalization"
-        @select="onSelectInvitation"
+        @select="onUseDesign"
         @preview="onPreview"
       />
       </template>
@@ -320,6 +323,16 @@ function onSelectInvitation(id) {
   if (!fromDashboard.value && path) setInvitationPath(path);
 }
 
+/**
+ * "Use this design". A new invitation opens in the editor with it, in one
+ * click; the design can be changed there. In the dashboard it is only marked:
+ * applying it to a saved event stays behind "Continue".
+ */
+function onUseDesign(id) {
+  onSelectInvitation(id);
+  if (!fromDashboard.value) return onContinue();
+}
+
 // The stepper (INV-102) — only when making a new invitation.
 const { steps, go: goToStep } = useCreationSteps({
   current: 'design',
@@ -375,8 +388,9 @@ function closePreview() {
 
 function onUseFromPreview() {
   if (!previewId.value) return;
-  onSelectInvitation(previewId.value);
+  const id = previewId.value;
   closePreview();
+  onUseDesign(id);
 }
 
 const currentInvitationPath = computed(() => {

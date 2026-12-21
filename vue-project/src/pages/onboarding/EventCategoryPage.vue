@@ -193,6 +193,7 @@
           v-model="selectedCategoryId"
           bg-class="bg-transparent"
           :show-header="false"
+          :action-label="$t('eventCategories.choose')"
           :disable-navigation="true"
         />
       </div>
@@ -249,7 +250,7 @@ import { isAuthenticated, getUsername } from '@/services/auth.service';
 import EventCategories from "@/components/landingPage/EventCategories.vue";
 import { categoryIdToEnum, categoryLabelKey, enumToCategoryId } from "@/helper/CategoryMapping.helper.js";
 import { EventCategoryEnum } from '@/enums/EventCategory';
-import { useEventCategories } from '@/composables/usePublicCatalog';
+import { onlyCategory, useEventCategories } from '@/composables/usePublicCatalog';
 import { draftStore, DRAFT_NOTICE, DRAFT_TTL_MS } from '@/store/invitationDraft.store';
 import {
   findResumableDraft, getStartChoice, setStartChoice, START_CHOICE, startNewEvent,
@@ -360,7 +361,19 @@ const showStartChoice = computed(() => !startChoice.value && (!!resumable.value 
 // Without a local draft the page waits for the account's answer before
 // showing the categories, so the question does not jump in afterwards.
 const checkingServer = computed(() => !startChoice.value && !resumable.value && serverState.value === 'loading');
-const showPicker = computed(() => !showStartChoice.value && !checkingServer.value);
+const showPicker = computed(() => !showStartChoice.value && !checkingServer.value && !skipCategory.value);
+
+/*
+  With one category open there is nothing to choose: straight to the basics.
+  Not past anything this page has to say or ask — an unfinished draft, a notice,
+  a remembered category that is no longer offered — nor while a draft is being
+  continued, which goes to its own step.
+*/
+const resuming = ref(false);
+const skipCategory = computed(() =>
+  !!onlyCategory.value && !resuming.value && !isGallery.value && !selectionUnavailable.value &&
+  !showStartChoice.value && !checkingServer.value && serverState.value !== 'failed' && !topNotice.value
+);
 
 /* ---- Expired / unreadable / partly read (INV-302) ------------------ */
 
@@ -470,8 +483,21 @@ function onConfirmDiscard() {
   }
 }
 
+// Replaced, not pushed: the browser's Back must not land here and be sent on again.
+watch(skipCategory, (skip) => {
+  if (!skip) return;
+  if (onboardingStore.selectedCategory !== onlyCategory.value) {
+    setSelectedCategory(onlyCategory.value);
+    setSelectedTypeCode('');
+    setInvitationName('');
+    setInvitationPath('');
+  }
+  router.replace({ name: 'EventBasicsPage', params: { lang: lang.value } });
+}, { immediate: true });
+
 /** "Continue" on a draft in the account: its editor, or its dashboard when it has no design yet. */
 function onResumeServer(d) {
+  resuming.value = true;
   settleNotice();
   startChoice.value = START_CHOICE.RESUME;
   setStartChoice(START_CHOICE.RESUME);
@@ -489,6 +515,8 @@ function onResumeServer(d) {
  * the editor with the draft.
  */
 function onResume() {
+  // A draft without a type takes the only one there is, when there is one.
+  resuming.value = !!onboardingStore.selectedCategory;
   settleNotice();
   startChoice.value = START_CHOICE.RESUME;
   setStartChoice(START_CHOICE.RESUME);

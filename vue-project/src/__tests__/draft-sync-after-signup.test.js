@@ -124,7 +124,7 @@ describe('idempotent sync after registration', () => {
     const second = await resumeDraftAfterAuth('en')
 
     expect(getAll).toHaveBeenCalledTimes(1)
-    expect(second).toEqual({ path: '/en/invitations/coastal-breeze', query: { edit: 'true', eventId: 'ev-1' } })
+    expect(second).toEqual({ path: '/en/invitations/coastal-breeze', query: { edit: 'true', eventId: 'ev-1', saved: '1' } })
     expect(createFull.mock.calls.map((c) => c[0].clientRequestId)).toEqual([key, key])
     expect(onboardingStore.eventId).toBe('ev-1')
     // Confirmed: only now the local copy goes.
@@ -257,7 +257,7 @@ describe('the verify-email page', () => {
 
     expect(createFull).toHaveBeenCalledTimes(1)
     expect(createFull.mock.calls[0][0].clientRequestId).toBe(key)
-    expect(push).toHaveBeenCalledWith({ path: '/en/invitations/coastal-breeze', query: { edit: 'true', eventId: 'ev-new' } })
+    expect(push).toHaveBeenCalledWith({ path: '/en/invitations/coastal-breeze', query: { edit: 'true', eventId: 'ev-new', saved: '1' } })
     expect(draft.hasDraft()).toBe(false)
   })
 
@@ -306,7 +306,7 @@ describe('the verify-email page', () => {
     await flushPromises()
 
     expect(createFull).toHaveBeenCalledTimes(1)
-    expect(replace).toHaveBeenCalledWith({ path: '/en/invitations/coastal-breeze', query: { edit: 'true', eventId: 'ev-g' } })
+    expect(replace).toHaveBeenCalledWith({ path: '/en/invitations/coastal-breeze', query: { edit: 'true', eventId: 'ev-g', saved: '1' } })
   })
 })
 

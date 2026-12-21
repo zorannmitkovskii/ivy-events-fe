@@ -99,6 +99,8 @@
       </div>
     </section>
 
+    <AgencyInvitesPanel v-if="isOwner" kind="CLIENT" />
+
     <!-- A loss with no reason teaches nobody anything, so the reason is asked
          for rather than assumed. -->
     <form v-if="losing" class="lose-form card" @submit.prevent="confirmLoss">
@@ -155,6 +157,8 @@
  * loss reasons are the pipeline's own, driven by {@link useLeadPipeline}.
  */
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import AgencyInvitesPanel from '@/components/agency/AgencyInvitesPanel.vue'
+import { hasRole } from '@/services/auth.service'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import useLeadPipeline, { LEAD_STAGES } from '@/composables/useLeadPipeline'
@@ -168,6 +172,9 @@ const MOVABLE = ['INQUIRY', 'CONSULTATION', 'PROPOSAL']
 const LOST_REASONS = ['PRICE', 'AVAILABILITY', 'COMPETITOR', 'CANCELLED', 'NO_RESPONSE', 'OTHER']
 
 const { t, locale } = useI18n()
+
+// Inviting is the owner's; the server refuses a member too.
+const isOwner = hasRole('AGENCY')
 
 /** A lead's fee is drawn in the agency's own currency, from its settings. */
 const { currency, load: loadPreferences } = useAgencyPreferences()

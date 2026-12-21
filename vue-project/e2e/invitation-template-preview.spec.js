@@ -60,7 +60,12 @@ test.describe('desktop', () => {
     await page.goto('/en/event-invitations')
     await expect(page.getByTestId('invitation-card')).toHaveCount(6)
 
+    // Chosen (its editor opens), then back to look at the others.
     await card(page, 'Persian Wedding').getByTestId('invitation-card-use').click()
+    await expect(page).toHaveURL(/invitations\/persian-wedding\?/)
+    await expect(page.locator('.unified-invitation')).toBeAttached()
+    await page.goBack()
+    await expect(page.getByTestId('invitation-card')).toHaveCount(6)
     const coastal = card(page, 'Coastal Breeze')
     await coastal.scrollIntoViewIfNeeded()
     await page.evaluate(() => window.scrollBy(0, 200))

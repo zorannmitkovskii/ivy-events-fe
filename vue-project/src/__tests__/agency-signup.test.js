@@ -139,6 +139,21 @@ describe('the account type on the signup form', () => {
   })
 })
 
+describe('the last name', () => {
+  it('is needed for either kind of account: Keycloak refuses the sign-in without one', async () => {
+    for (const details of [{ accountType: 'PERSONAL' }, { accountType: 'ORGANIZER', organizationName: 'Ивена Агенција' }]) {
+      const wrapper = mount(AuthSignupPage, { global: { plugins: [i18n], stubs } })
+      await fill(wrapper, details)
+      const submit = wrapper.find('button[type="submit"]')
+      const lastName = wrapper.findAll('input').find((input) => input.element.value === 'Ристеска')
+      expect(submit.element.disabled).toBe(false)
+
+      await lastName.setValue('   ')
+      expect(submit.element.disabled).toBe(true)
+    }
+  })
+})
+
 describe('landing after the email is verified', () => {
   it('goes where the role belongs — an agency to its workspace', async () => {
     onboarding.setEmail('ana@agencija.mk')

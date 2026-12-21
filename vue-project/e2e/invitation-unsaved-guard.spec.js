@@ -193,7 +193,6 @@ test.describe('phone', () => {
   test('Macedonian dialog fits the screen; Discard leaves', async ({ page }) => {
     await setup(page, { lang: 'mk', failSaves: 99 })
     await page.goto(`/mk${EDITOR}`)
-    await page.getByText(/Допрете|Tap to open/).first().click({ force: true })
     await page.getByRole('button', { name: 'Прилагоди' }).click()
     const sheet = page.locator('.mobile-sheet')
     await sheet.locator('.mobile-tab-btn').filter({ hasText: 'Содржина' }).click()

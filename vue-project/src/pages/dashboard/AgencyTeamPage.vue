@@ -69,6 +69,8 @@
     </section>
     <p v-else class="quiet-note">{{ t('agencyScreens.team.noWorkload') }}</p>
 
+    <AgencyInvitesPanel ref="invites" kind="TEAM" />
+
     <!--
       The accounts themselves: the same table and the same endpoints as the
       platform administrator's users screen, narrowed by the server to the
@@ -101,13 +103,15 @@
  *
  * <p>Two halves. Above, who is carrying the agency's events and how late their
  * work is — the workload the agency home already computes. Below, the
- * accounts, where the owner adds, edits and removes people; the header's
- * "invite" opens that same form.
+ * accounts, where the owner adds, edits and removes people. Between them the
+ * invitations by email, which is where the header's "invite" goes: the person
+ * keeps their own account and password.
  */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import AgencyInvitesPanel from '@/components/agency/AgencyInvitesPanel.vue'
 import UserDirectory from '@/components/users/UserDirectory.vue'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 
@@ -123,6 +127,7 @@ const dashboardLink = computed(() => `/${lang.value}/agency/dashboard`)
 const privilegesLink = computed(() => `/${lang.value}/agency/privileges`)
 
 const directory = ref(null)
+const invites = ref(null)
 const home = ref(null)
 
 const members = computed(() => home.value?.team?.members ?? [])
@@ -147,7 +152,7 @@ function roleOf(member) {
 }
 
 function invite() {
-  directory.value?.openCreate()
+  invites.value?.focus()
 }
 
 onMounted(async () => {

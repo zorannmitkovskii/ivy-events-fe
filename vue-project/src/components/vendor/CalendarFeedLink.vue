@@ -4,16 +4,16 @@
     <p class="feed-desc">{{ t('vendorPortal.feed.description') }}</p>
 
     <p v-if="loading" class="muted">{{ t('vendorPortal.feed.loading') }}</p>
-    <p v-else-if="error" class="error" role="alert">{{ error }}</p>
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-    <div v-else-if="url" class="url-row">
-      <input class="field url" :value="url" readonly :aria-label="t('vendorPortal.feed.title')" @focus="$event.target.select()" />
-      <button class="btn-secondary" type="button" @click="copy">
+    <div v-if="url" class="url-row">
+      <input class="url" :value="url" readonly :aria-label="t('vendorPortal.feed.title')" @focus="$event.target.select()" />
+      <ButtonMain class="copy-btn" variant="secondary" @click="copy">
         {{ copied ? t('vendorPortal.feed.copied') : t('vendorPortal.feed.copy') }}
-      </button>
-      <button class="link-btn" type="button" :disabled="rotating" @click="rotate">
+      </ButtonMain>
+      <ButtonMain class="rotate-btn" variant="outline" :disabled="rotating" @click="rotate">
         {{ t('vendorPortal.feed.rotate') }}
-      </button>
+      </ButtonMain>
     </div>
     <p v-if="url" class="hint">{{ t('vendorPortal.feed.privateHint') }}</p>
   </section>
@@ -22,6 +22,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import ButtonMain from "@/components/generic/ButtonMain.vue";
 import { baseUrl } from "@/services/baseUrl";
 import { vendorAvailabilityService } from "@/services/vendorPortal.service";
 
@@ -54,6 +55,7 @@ async function copy() {
   try {
     await navigator.clipboard.writeText(url.value);
     copied.value = true;
+    error.value = "";
     setTimeout(() => { copied.value = false; }, 2000);
   } catch {
     error.value = t('vendorPortal.feed.copyFailed');
@@ -63,6 +65,7 @@ async function copy() {
 async function rotate() {
   if (!window.confirm(t('vendorPortal.feed.rotateConfirm'))) return;
   rotating.value = true;
+  error.value = "";
   try {
     url.value = toUrl(await vendorAvailabilityService.rotateFeedLink());
     copied.value = false;
@@ -108,6 +111,11 @@ onMounted(load);
   min-width: 0;
   font-family: ui-monospace, monospace;
   font-size: 0.8rem;
+  padding: 10px 14px;
+  border: 1px solid var(--dash-cream-border);
+  border-radius: 9px;
+  background: var(--dash-cream);
+  color: var(--dash-ink);
 }
 .error {
   color: var(--danger, #b42318);

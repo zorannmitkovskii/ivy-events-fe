@@ -5,7 +5,7 @@
         <h2>{{ $t('home.finalCta.title') }}</h2>
         <p>{{ $t('home.finalCta.subtitle') }}</p>
       </div>
-      <router-link :to="{ name: 'signup', params: { lang } }" class="btn btn-primary">
+      <router-link :to="createTo" class="btn btn-primary">
         {{ $t('home.finalCta.primaryCta') }}
       </router-link>
     </div>
@@ -13,9 +13,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 
-const route = useRoute()
-const lang = computed(() => route.params.lang || 'mk')
+const createTo = useCreateInvitationLink()
 </script>

@@ -2,6 +2,9 @@
   <DashboardToolbar>
     <template v-if="hasGuests" #actions>
       <ButtonMain variant="main" @click="$emit('add')">{{ t("guests.addGuest") }}</ButtonMain>
+      <ButtonMain v-if="canImport" variant="outline" data-testid="guests-import" @click="$emit('import')">
+        {{ t("guests.importGuests") }}
+      </ButtonMain>
       <ButtonMain variant="outline" :disabled="sending" @click="$emit('remind')">
         {{ sending ? t("overview.sending") : t("guests.sendReminder") }}
       </ButtonMain>
@@ -51,7 +54,9 @@ const props = defineProps({
   tables: { type: Array, default: () => [] },
   sending: { type: Boolean, default: false },
   exporting: { type: Boolean, default: false },
-  hasGuests: { type: Boolean, default: false }
+  hasGuests: { type: Boolean, default: false },
+  /** There is an event to import into; the demo list has none. */
+  canImport: { type: Boolean, default: false }
 });
 const emit = defineEmits(["update:modelValue", "add", "import", "remind", "export", "apply"]);
 

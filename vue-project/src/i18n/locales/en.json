@@ -447,6 +447,7 @@
     },
     "comingSoon": "Coming Soon",
     "allDesigns": "All designs",
+    "choose": "Choose",
     "openExample": "Open the example",
     "mostPopular": "Most popular"
   },
@@ -2047,6 +2048,18 @@
     "hint": "Type at least {n} letters of your name.",
     "tooMany": "Too many attempts. Please wait a moment and try again.",
     "noTable": "No table assigned yet"
+  },
+  "publishStep": {
+    "title": "Your invitation is not published yet",
+    "savedTitle": "Your invitation is saved",
+    "body": "Guests can open it and reply once you publish it. Choose a package to publish.",
+    "from": "Packages from {price}",
+    "cta": "Publish",
+    "preview": "Preview as a guest",
+    "edit": "Keep editing",
+    "later": "Later, go to the event overview",
+    "savedNotice": "The invitation is saved in your account. Next step: publish it for your guests.",
+    "keepEditing": "Keep editing"
   },
   "cpay": {
     "pay": "Pay with cPay",
@@ -6300,5 +6313,131 @@
       "XK": "Kosovo",
       "OTHER": "Other"
     }
+  },
+  "guestImport": {
+    "title": "Import guests",
+    "steps": {
+      "file": "File",
+      "preview": "Preview",
+      "import": "Import"
+    },
+    "choose": "Choose a file or drop it here",
+    "hint": "Excel (.xlsx) or CSV, up to 5,000 guests and 5 MB",
+    "reading": "Reading the file...",
+    "template": "Download a sample spreadsheet",
+    "templateFile": "guests-sample",
+    "safe": "The import only adds guests and fills in blanks. Nothing is deleted and no messages are sent to guests.",
+    "summary": "{created} new · {existing} already listed · {errors} with errors",
+    "filter": "Filter by status",
+    "all": "All",
+    "status": {
+      "NEW": "New",
+      "EXISTS": "Already listed",
+      "ERROR": "Error"
+    },
+    "col": {
+      "row": "Row",
+      "name": "Name",
+      "contact": "Contact",
+      "table": "Table",
+      "status": "Status"
+    },
+    "issues": {
+      "NAME_MISSING": "Name is missing",
+      "NAME_TOO_LONG": "Name is too long",
+      "EMAIL_INVALID": "Email is not valid",
+      "EMAIL_TOO_LONG": "Email is too long",
+      "PHONE_TOO_LONG": "Phone is longer than 50 characters",
+      "HOUSEHOLD_TOO_LONG": "Household name is too long",
+      "SAME_AS_ROW": "Same guest as row {row}",
+      "SHARED_CONTACT": "Same contact as {name}",
+      "SHARED_CONTACT_ROW": "Same contact as {name} (row {row})",
+      "TABLE_NOT_FOUND": "There is no table “{name}”; will stay unassigned",
+      "TABLE_FULL": "Table “{name}” is full; will stay unassigned",
+      "TABLE_NO_ACCESS": "You have no access to seating; will stay unassigned",
+      "DIETARY_AS_OTHER": "Diet is saved as “Other”: {value}"
+    },
+    "errors": {
+      "EMPTY": "The file is empty.",
+      "TOO_LARGE": "The file is larger than the 5 MB allowed.",
+      "TYPE_UNSUPPORTED": "Choose an .xlsx or .csv file. Save an old Excel file (.xls) as .xlsx first.",
+      "UNREADABLE": "The file cannot be read. Open it in Excel and save it again.",
+      "NO_HEADER": "The file is empty.",
+      "NO_NAME_COLUMN": "The first row must have a “Full name” column. See the sample spreadsheet.",
+      "TOO_MANY_ROWS": "The file has more than 5,000 guests. Split it into parts.",
+      "NO_ROWS": "The file has only headers and no guests.",
+      "FAILED": "The preview failed. Please try again.",
+      "IMPORT_FAILED": "The import was not confirmed. Please try again: guests will not be added twice.",
+      "DOWNLOAD_FAILED": "The download failed. Please try again."
+    },
+    "downloadErrors": "Download the rows with errors",
+    "errorsFile": "guests-with-errors",
+    "otherFile": "Another file",
+    "confirm": "Import {n} guest | Import {n} guests",
+    "importing": "Importing...",
+    "done": "Imported {created} new, completed {filled}."
+  },
+  "agencyInvites": {
+    "email": "Email",
+    "emailPlaceholder": "name{'@'}example.com",
+    "send": "Send invitation",
+    "sent": "The invitation was sent to {email}.",
+    "notSent": "The invitation for {email} is ready, but the email did not go out. Send the link yourself.",
+    "link": "Invitation link",
+    "linkHint": "You can also send the link over Viber. It only works for an account with the email {email}.",
+    "until": "valid until {date}",
+    "resend": "Send again",
+    "withdraw": "Withdraw",
+    "status": {
+      "PENDING": "Waiting for an answer",
+      "ACCEPTED": "Accepted",
+      "EXPIRED": "Expired"
+    },
+    "team": {
+      "title": "Invite to the team",
+      "hint": "Your colleague gets an email, signs in with their own account and joins the agency. You then assign their events. The invitation is valid for 7 days."
+    },
+    "client": {
+      "title": "Connect a couple who already have a wedding on Ivy",
+      "hint": "The couple choose which wedding to connect. It stays theirs, and you get access to plan it. The invitation is valid for 7 days."
+    }
+  },
+  "agencyInvite": {
+    "eyebrow": "Invitation from an agency",
+    "deadTitle": "This invitation cannot be opened",
+    "dead": {
+      "ACCEPTED": "The invitation has already been used.",
+      "EXPIRED": "The invitation has expired. Ask the agency for a new one.",
+      "REVOKED": "The agency withdrew the invitation.",
+      "UNKNOWN": "The link is not right. Check that it was copied whole.",
+      "FAILED": "We cannot open it right now. Please try again a little later."
+    },
+    "home": "Go to the home page",
+    "signInWith": "The invitation is for {email}. Sign in or create an account with that email.",
+    "signIn": "Sign in",
+    "signUp": "Create an account",
+    "wrongAccount": "The invitation is for {email}, and you are signed in as {current}.",
+    "switchAccount": "Sign in with another account",
+    "noEvents": "You have no wedding of your own to connect. Create it first, then open the link again.",
+    "createEvent": "Create a wedding",
+    "chooseEvent": "Which wedding are you connecting?",
+    "later": "Not now",
+    "team": {
+      "title": "{name} invites you to its team",
+      "body": "Your account becomes a work account of the agency, and you will see the events assigned to you.",
+      "accept": "Join the team"
+    },
+    "client": {
+      "title": "{name} will help with your wedding",
+      "body": "The agency will be able to see and change the guests, tasks, budget and the rest. The wedding stays yours, and you can disconnect the agency at any time.",
+      "accept": "Connect the wedding"
+    }
+  },
+  "eventAgency": {
+    "title": "{name} is planning this wedding",
+    "body": "The agency has access to the event. The wedding is yours.",
+    "disconnect": "Disconnect the agency",
+    "confirm": "The agency and the people it invited lose access at once. All the data stays with you.",
+    "confirmAction": "Yes, disconnect"
   }
 }

@@ -6,6 +6,13 @@
         {{ t('editSection.saveStatus.retry') }}
       </button>
     </div>
+    <div v-if="saved" class="draft-notice" role="status" data-testid="draft-notice-saved">
+      <p>{{ t('publishStep.savedNotice') }}</p>
+      <router-link class="draft-notice__btn" :to="nextTo" data-testid="draft-notice-publish">{{ t('publishStep.cta') }}</router-link>
+      <button type="button" class="draft-notice__btn" data-testid="draft-notice-saved-dismiss" @click="emit('dismiss-saved')">
+        {{ t('publishStep.keepEditing') }}
+      </button>
+    </div>
     <div v-if="photos > 0" class="draft-notice" role="status" data-testid="draft-notice-photos">
       <p>{{ t('editSection.resume.photos', { count: photos }, photos) }}</p>
       <button type="button" class="draft-notice__btn" @click="emit('dismiss-photos')">
@@ -26,12 +33,15 @@ import { useI18n } from "vue-i18n";
  */
 defineProps({
   failed: { type: Boolean, default: false },
+  // The draft was just saved in the new account; `nextTo` is the publish step.
+  saved: { type: Boolean, default: false },
+  nextTo: { type: Object, default: () => ({}) },
   photos: { type: Number, default: 0 },
   busy: { type: Boolean, default: false },
   editor: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(["retry", "dismiss-photos"]);
+const emit = defineEmits(["retry", "dismiss-photos", "dismiss-saved"]);
 const { t } = useI18n();
 </script>
 
@@ -85,6 +95,8 @@ const { t } = useI18n();
   color: var(--ink, #101828);
   font: inherit;
   font-weight: 600;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 

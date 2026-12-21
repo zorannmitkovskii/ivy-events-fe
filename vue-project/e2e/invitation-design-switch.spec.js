@@ -202,7 +202,6 @@ test.describe('phone', () => {
 
   test('the switch in the Customize sheet; no horizontal scroll', async ({ page }) => {
     await asGuestInEditor(page, 'coastal-breeze')
-    await page.getByText('Tap to open').click({ force: true })
     await page.getByRole('button', { name: 'Customize' }).click()
     const sheet = page.locator('.mobile-sheet')
     const sw = sheet.getByTestId('design-switch')

@@ -89,10 +89,9 @@ test.describe('desktop', () => {
     await expect(personal.first()).toContainText('Ана & Марко')
     await expect(personal.first()).toContainText('Охрид')
 
-    // Pick a design with the keyboard and continue: no sign-up yet.
+    // Pick a design with the keyboard: it opens in the editor, no sign-up yet.
     await page.getByTestId('invitation-card-use').last().focus()
     await page.keyboard.press('Enter')
-    await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL(/\/en\/invitations\/coastal-breeze\?.*new=1/)
 
     // The invitation shows them, not the demo couple.
@@ -170,11 +169,8 @@ test.describe('phone', () => {
     await enterBasics(page)
 
     await page.getByTestId('invitation-card-use').first().click()
-    await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL(/\/en\/invitations\/persian-wedding\?.*edit=true/)
 
-    // The entry overlay opens first; the invitation is behind it.
-    await page.getByText('Tap to open').click({ force: true })
     await page.getByTestId('preview-as-guest').click()
     await expect(page).toHaveURL(/preview=1/)
     await expect(page).not.toHaveURL(/edit=true/)

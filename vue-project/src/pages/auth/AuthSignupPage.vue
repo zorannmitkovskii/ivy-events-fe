@@ -112,7 +112,7 @@
         </template>
       </AuthInput>
 
-      <AuthInput v-model="lastName" :label="t('register.lastName')">
+      <AuthInput v-model="lastName" :label="t('register.lastName')" required>
         <template #icon>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -531,6 +531,8 @@ const canSubmit = computed(() => {
   return (
     organizationNamed &&
     firstName.value.trim().length > 0 &&
+    // Keycloak refuses the sign-in of an account without a last name.
+    lastName.value.trim().length > 0 &&
     isEmailValid.value &&
     password.value.length >= 8 &&
     isPasswordValid.value &&

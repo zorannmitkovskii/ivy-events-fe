@@ -31,8 +31,10 @@ vi.mock('@/services/events.service', () => ({
 }))
 
 const WEDDING_CARD = { category: 'WEDDING', order: 1, available: true, featured: true, tint: '', sample: { en: 'Elena & Nikola' }, types: ['WEDDING'] }
+// A second open category: with one, the list is skipped (invitation-single-category).
+const BIRTHDAY_CARD = { category: 'BIRTHDAY', order: 2, available: true, featured: false, tint: 'rose', sample: { en: 'Mia turns 8' }, types: ['BIRTHDAY_ADULT', 'BIRTHDAY_CHILD'] }
 vi.mock('@/services/publicCatalog.service', () => ({
-  publicCatalogService: { eventCategories: async () => ({ data: [WEDDING_CARD] }), vendorTypes: () => Promise.resolve({ data: [] }) },
+  publicCatalogService: { eventCategories: async () => ({ data: [WEDDING_CARD, BIRTHDAY_CARD] }), vendorTypes: () => Promise.resolve({ data: [] }) },
 }))
 
 const {

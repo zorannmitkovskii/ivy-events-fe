@@ -141,6 +141,14 @@ const routes = [
         component: () => import("@/pages/auth/AcceptInvitePage.vue"),
         meta: { requiresAuth: true },
       },
+      // An agency's invitation by email. Open without signing in: the page says
+      // who invites and with which address, then sends to sign-in or sign-up.
+      {
+        path: "agency-invite",
+        name: "AgencyInvite",
+        component: () => import("@/pages/auth/AgencyInvitePage.vue"),
+        meta: { seo: "private" },
+      },
       { path: "event-invitations", name: "EventInvitationsPage", component: EventInvitationsPage },
       { path: "invitation-builder", name: "InvitationBuilderPage", redirect: to => ({ path: `/${to.params.lang}/invitations/my-wedding`, query: { edit: 'true' } }) },
       { path: "checkout", name: "checkout", component: CheckoutPurchasePage, meta: { requiresAuth: true } },
@@ -316,6 +324,7 @@ const routes = [
           // and losing the sidebar mid-task left them with the back button.
           { path: "events/invitations", name: "dashboard.invitations", component: EventInvitationsPage },
           { path: "events/support", name: "dashboard.support", component: () => import("@/pages/dashboard/SupportPage.vue") },
+          { path: "events/invitation-saved", name: "dashboard.invitation-saved", component: () => import("@/pages/dashboard/InvitationSavedPage.vue") },
           { path: "events/packages", name: "dashboard.packages", component: () => import("@/pages/dashboard/DashboardPackagesPage.vue") },
 
           // THE AGENCY SIDE (EPIC-10)

@@ -109,7 +109,6 @@ test.describe('phone', () => {
 
   test('the sheet has the same groups, labels and order; Preview as guest is in it', async ({ page }) => {
     await asGuestInEditor(page, 'mk')
-    await page.getByText(/Допрете|Tap to open/).first().click({ force: true })
     await page.getByRole('button', { name: 'Прилагоди' }).click()
     const sheet = page.locator('.mobile-sheet')
     const tabs = sheet.locator('.mobile-tab-btn')

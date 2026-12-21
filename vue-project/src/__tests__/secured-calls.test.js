@@ -43,7 +43,7 @@ describe('calls that need the signed-in user', () => {
   it('deletes an invitation image with the token', async () => {
     await invitationImagesService.deleteOurStoryImage('e-1', 'https://cdn/e-1/pokana/a.jpg')
 
-    expect(client.api.del).toHaveBeenCalledWith('http://api.test/public/media',
-      { params: { path: 'https://cdn/e-1/pokana/a.jpg' } })
+    expect(client.api.del).toHaveBeenCalledWith('/invitation-images/our-story/e-1',
+      { params: { url: 'https://cdn/e-1/pokana/a.jpg' } })
   })
 })

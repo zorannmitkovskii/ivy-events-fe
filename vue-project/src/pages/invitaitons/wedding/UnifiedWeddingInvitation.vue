@@ -46,11 +46,14 @@
   <!-- INV-104: what happened to the draft -->
   <DraftNotice
     :failed="resumeMode === 'failed'"
+    :saved="isEditMode && savedNotice"
+    :next-to="{ name: 'dashboard.invitation-saved', params: { lang: route.params.lang || 'mk' } }"
     :photos="isEditMode ? photosToReAdd : 0"
     :busy="saveStatus === 'saving'"
     :editor="isEditMode"
     @retry="saveDraftAsNewEvent"
     @dismiss-photos="dismissPhotosNotice"
+    @dismiss-saved="dismissSavedNotice"
   />
   <InvitationAuthDialog
     :open="authGateOpen || resumeMode === 'choose'"
@@ -717,6 +720,7 @@ const {
   closeModal, selectSection,
   dirty, previewMode, markDirty, clearDirty, saving,
   saveStatus, saveStatusDetail, lastSyncedAt, retrySave,
+  savedNotice, dismissSavedNotice,
   authGateOpen, closeAuthGate, continueToAuth, unsavedPhotoCount,
   resumeMode, resumeConflict, photosToReAdd, saveDraftAsNewEvent, keepDraftForLater, discardDraft, dismissPhotosNotice,
   openGuestPreview, backToEditor, isDraftPreview, isNewUnsaved, flushBeforeLeaving, basicsKnown,
@@ -1101,6 +1105,12 @@ watch(entryActive, (active) => {
     document.body.style.overflow = '';
   }
 }, { immediate: true });
+// Left with the overlay still closed (Back to the designs): the lock is this
+// page's, and the next one could not be scrolled with it.
+onBeforeUnmount(() => {
+  document.documentElement.style.overflow = '';
+  document.body.style.overflow = '';
+});
 
 // Max story images per family
 const STORY_IMAGE_LIMITS = { parisian: 1, coastal: 0, persian: 4, collage: 4, chateau: 0 };

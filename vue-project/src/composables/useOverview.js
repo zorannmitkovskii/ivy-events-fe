@@ -8,6 +8,7 @@ import { tablesService } from "@/services/tables.service";
 import { mediaService } from "@/services/media.service";
 import { onboardingStore, setSelectedCategory, setEventStatus, setInvitationName } from "@/store/onboarding.store";
 import { EventCategoryEnum } from "@/enums/EventCategory";
+import { canOfferPublish } from "@/utils/publishStep";
 import i18n from "@/i18n";
 
 export function useOverview() {
@@ -38,6 +39,7 @@ export function useOverview() {
       // Store invitation name for preselection
       const invName = ev.invitation?.invitationName;
       if (invName) setInvitationName(invName);
+      event.value.canPublish = canOfferPublish({ status: ev.status, category: cat.toUpperCase(), hasInvitation: !!invName });
 
       if (ev.date || ev.eventDate) {
         const dateStr = ev.date || ev.eventDate;

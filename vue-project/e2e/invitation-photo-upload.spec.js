@@ -146,7 +146,6 @@ test.describe('phone', () => {
 
   test('the story photo slots fit a phone without sideways scrolling', async ({ page }) => {
     await openExistingEvent(page)
-    await page.getByText('Tap to open').click({ force: true })
     await page.getByRole('button', { name: 'Customize' }).click()
     const panelHost = page.locator('.mobile-sheet')
     await panelHost.locator('.mobile-tab-btn').filter({ hasText: 'Content' }).click()

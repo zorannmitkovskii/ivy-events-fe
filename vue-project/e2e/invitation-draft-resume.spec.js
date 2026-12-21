@@ -10,6 +10,8 @@ import { signIn } from './support/session.js'
 
 const CARDS = [
   { category: 'WEDDING', order: 1, available: true, featured: true, tint: '', sample: { en: 'Elena & Nikola' }, types: ['WEDDING'] },
+  // A second open one: with one, the list is skipped.
+  { category: 'BIRTHDAY', order: 2, available: true, featured: false, tint: 'rose', sample: { en: 'Mia turns 8' }, types: ['BIRTHDAY_ADULT', 'BIRTHDAY_CHILD'] },
 ]
 
 const ONBOARDING = {
@@ -115,7 +117,7 @@ test.describe('desktop', () => {
     await expect(notice).toContainText('deleted automatically because it was not changed for 30 days')
     await expect(notice).toContainText('cannot be restored')
     await expect(page.getByTestId('start-choice')).toHaveCount(0)
-    await expect(page.locator('#category-picker button.cat')).toHaveCount(1)
+    await expect(page.locator('#category-picker button.cat')).toHaveCount(2)
     await notice.getByRole('button', { name: 'OK' }).click()
     await expect(page.getByTestId('draft-notice')).toHaveCount(0)
     await page.reload()

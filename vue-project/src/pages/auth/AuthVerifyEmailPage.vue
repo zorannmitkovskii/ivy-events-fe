@@ -77,6 +77,7 @@ import { onboardingStore, setEmailVerified, getTempPassword, clearTempCredential
 import { useI18n } from "vue-i18n";
 import { resendVerificationCode, verifyEmail, exchangeOAuthCode, assignRole, refreshAccessToken, loginWithCredentials, isAuthenticated } from "@/services/auth.service";
 import { landingAfterAuth } from "@/router/landing";
+import { pendingInvitePath } from "@/services/agencyInvite.service";
 import { takeGoogleIntent } from "@/services/googleOAuth";
 import { resumeDraftAfterAuth } from "@/composables/useDraftSync";
 
@@ -139,7 +140,8 @@ onMounted(async () => {
     } else if (intent === "login") {
       await router.replace(await landingAfterAuth(lang.value));
     } else {
-      await router.replace({ name: "EventCategoryPage", params: { lang: lang.value } });
+      await router.replace(pendingInvitePath(lang.value)
+        ?? { name: "EventCategoryPage", params: { lang: lang.value } });
     }
   } catch (e) {
     error.value = e?.message || "Google sign-in failed. Please try again.";

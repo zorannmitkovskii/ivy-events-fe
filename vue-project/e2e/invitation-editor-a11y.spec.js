@@ -174,7 +174,6 @@ test.describe('phone', () => {
 
   test('the sheet and a section dialog close with Escape; focus goes back to Customize (INV-103 Escape bug)', async ({ page }) => {
     await asGuestInEditor(page, 'mk')
-    await page.getByText(/Допрете|Tap to open/).first().click({ force: true })
     const customize = page.getByTestId('mobile-customize')
     await customize.focus()
     await page.keyboard.press('Enter')

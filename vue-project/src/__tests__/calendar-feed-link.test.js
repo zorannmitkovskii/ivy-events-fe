@@ -40,13 +40,25 @@ describe('CalendarFeedLink', () => {
     const wrapper = mountLink()
     await flushPromises()
 
-    await wrapper.find('.link-btn').trigger('click')
+    await wrapper.find('.rotate-btn').trigger('click')
     expect(service.rotateFeedLink).not.toHaveBeenCalled()
 
-    await wrapper.find('.link-btn').trigger('click')
+    await wrapper.find('.rotate-btn').trigger('click')
     await flushPromises()
     expect(confirm).toHaveBeenCalledTimes(2)
     expect(wrapper.find('input').element.value).toBe('https://api.test/v1/api/public/calendars/vendor/xyz.ics')
+  })
+
+  it('keeps the link on screen when making a new one fails', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    service.rotateFeedLink.mockRejectedValueOnce(new Error('500'))
+    const wrapper = mountLink()
+    await flushPromises()
+    await wrapper.find('.rotate-btn').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[role="alert"]').text()).toBe(en.vendorPortal.feed.rotateFailed)
+    expect(wrapper.find('input').element.value).toContain('abc.ics')
   })
 
   it('says so when the link cannot be loaded', async () => {

@@ -61,14 +61,17 @@ test.describe('desktop', () => {
     await expect(persian.getByTestId('invitation-card-traits')).toContainText('curtain animation')
     await expect(card(page, 'Coastal Breeze').getByTestId('invitation-card-traits')).toContainText('envelope animation')
 
-    // Keyboard: Tab from Preview reaches Use on the same card; Enter picks.
+    // Keyboard: Tab from Preview reaches Use on the same card; Enter opens its
+    // editor. Coming back, it is the chosen one.
     await persian.getByTestId('invitation-card-preview').focus()
     await page.keyboard.press('Tab')
     await expect(persian.getByTestId('invitation-card-use')).toBeFocused()
     await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/invitations\/persian-wedding\?/)
+    await expect(page.locator('.unified-invitation')).toBeAttached()
+    await page.goBack()
     await expect(persian.getByTestId('invitation-card-use')).toHaveAttribute('aria-pressed', 'true')
     await expect(persian.getByTestId('invitation-card-selected')).toHaveText(/Selected/)
-    await expect(page.getByTestId('invitation-selected-status')).toHaveText(/Selected design: Persian Wedding/)
     const before = await stored(page)
     expect(before.onboarding.invitationPath).toBe('invitations/persian-wedding')
 
@@ -96,7 +99,7 @@ test.describe('desktop', () => {
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-  test('cards fit, both actions are visible and a tap on Use picks the design', async ({ page }) => {
+  test('cards fit, both actions are visible and a tap on Use opens the design', async ({ page }) => {
     await asGuestWithBasics(page)
     await stubTemplates(page)
     await page.goto('/en/event-invitations')
@@ -106,7 +109,9 @@ test.describe('phone', () => {
     await expect(coastal.getByTestId('invitation-card-preview')).toBeVisible()
     await expect(coastal.getByTestId('invitation-card-use')).toBeVisible()
     await coastal.getByTestId('invitation-card-use').tap()
-    await expect(coastal.getByTestId('invitation-card-use')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page).toHaveURL(/invitations\/coastal-breeze\?/)
+    await expect(page.locator('.unified-invitation')).toBeAttached()
+    await page.goBack()
     await expect(coastal.getByTestId('invitation-card-selected')).toBeVisible()
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

@@ -40,7 +40,7 @@
 
           <span class="type">{{ cat.title }}</span>
           <span class="title">{{ cat.sample }}</span>
-          <span class="open">{{ cat.disabled ? $t('eventCategories.comingSoon') : $t('eventCategories.openExample') }}</span>
+          <span class="open">{{ cat.disabled ? $t('eventCategories.comingSoon') : (actionLabel || $t('eventCategories.openExample')) }}</span>
 
           <svg class="leaf" viewBox="0 0 32 32" aria-hidden="true">
             <path
@@ -64,6 +64,8 @@ import { ENUM_TO_CATEGORY_ID, categoryLabelKey } from '@/helper/CategoryMapping.
 const props = defineProps({
   modelValue: { type: [String, Number, null], default: null },
   showHeader: { type: Boolean, default: true },
+  // What choosing a card does here; by default it opens an example.
+  actionLabel: { type: String, default: '' },
 })
 
 const emit = defineEmits(['update:modelValue'])

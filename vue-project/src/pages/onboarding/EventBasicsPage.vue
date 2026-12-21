@@ -1,6 +1,6 @@
 <template>
   <main class="basics-page">
-    <header class="sticky-header">
+    <header ref="headerRef" class="sticky-header">
       <div class="header-inner">
         <button type="button" class="back-btn" :aria-label="$t('onboarding.eventBasics.back')" @click="onBack">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -15,6 +15,10 @@
         <CreationStepper :steps="steps" @go="goToStep" />
       </div>
     </header>
+
+    <!-- Where an agency signup stands: the category page says it too, but is
+         skipped while only one category is open. -->
+    <AgencyApplicationBanner v-if="loggedIn" class="agency-slot" />
 
     <form class="content" novalidate data-testid="event-basics-form" @submit.prevent="onContinue">
       <p class="lead">{{ $t('onboarding.eventBasics.lead') }}</p>
@@ -126,6 +130,8 @@
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import OnboardingFooterLinks from '@/components/onboarding/OnboardingFooterLinks.vue';
+import AgencyApplicationBanner from '@/components/agency/AgencyApplicationBanner.vue';
+import { onlyCategory, useEventCategories } from '@/composables/usePublicCatalog';
 import CreationStepper from '@/components/onboarding/CreationStepper.vue';
 import { useCreationSteps } from '@/composables/useCreationSteps';
 import { onboardingStore, setEventDetails } from '@/store/onboarding.store';
@@ -159,6 +165,7 @@ const tzOptions = computed(() => timezoneOptions(form.timezone));
 
 // Errors appear after the first attempt to continue, then follow the typing.
 const attempted = ref(false);
+const headerRef = ref(null);
 const errors = computed(() => validateBasics(form, category.value));
 const shown = computed(() => (attempted.value ? errors.value : {}));
 
@@ -176,7 +183,14 @@ const FIELD_IDS = {
 async function focusField(field) {
   attempted.value = true;
   await nextTick();
-  document.getElementById(FIELD_IDS[field])?.focus();
+  const input = document.getElementById(FIELD_IDS[field]);
+  if (!input) return;
+  // The header stays over the top of the page: the field, its label included,
+  // is brought to view below it rather than behind it.
+  const block = input.closest('.field') || input;
+  block.style.scrollMarginTop = `${(headerRef.value?.offsetHeight || 0) + 16}px`;
+  input.focus({ preventScroll: true });
+  block.scrollIntoView?.({ block: 'nearest' });
 }
 
 /**
@@ -195,7 +209,8 @@ watch(form, persistBasics, { deep: true });
 // The stepper (INV-102): this page's live answers decide the Event step.
 const { steps, go: goToStep } = useCreationSteps({
   current: 'event',
-  context: () => ({ basics: form }),
+  // What is missing is named once "Continue" was tried, not on arrival.
+  context: () => ({ basics: form, attempted: attempted.value }),
   handlers: {
     fix: (step, problem) => {
       if (step !== 'event' || !FIELD_IDS[problem.field]) return false;
@@ -208,7 +223,11 @@ const { steps, go: goToStep } = useCreationSteps({
 });
 
 // Sent here by the stepper to fix one field: show the errors and go to it.
+// Whether Back has a category to go to.
+const { load: loadCategories } = useEventCategories();
+
 onMounted(() => {
+  loadCategories();
   const field = route.query?.focus;
   if (field && FIELD_IDS[field]) focusField(field);
 });
@@ -232,11 +251,19 @@ async function onContinue() {
 function onBack() {
   // Kept as typed, valid or not — going back is not discarding.
   setEventDetails(normalizeBasics(form));
-  router.push({ name: 'EventCategoryPage', params: { lang: lang.value } });
+  // The category page is skipped when it has one choice, and would send the
+  // person straight back here.
+  router.push({ name: onlyCategory.value ? 'home' : 'EventCategoryPage', params: { lang: lang.value } });
 }
 </script>
 
 <style scoped>
+.agency-slot {
+  width: calc(100% - 48px);
+  max-width: 672px;
+  margin: 16px auto 0;
+}
+
 .basics-page {
   min-height: 100vh;
   background: var(--bg-main, var(--sunken));

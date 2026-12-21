@@ -1,4 +1,4 @@
-import { computed, toValue } from "vue";
+import { computed, ref, toValue } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { onboardingStore } from "@/store/onboarding.store";
 import { draftStore } from "@/store/invitationDraft.store";
@@ -33,7 +33,11 @@ export function useCreationSteps({ current, context = () => ({}), handlers = {} 
   const router = useRouter();
   const lang = () => route.params?.lang || "mk";
 
+  // Asked for a later step while this one was not done.
+  const blocked = ref(false);
+
   const steps = computed(() => {
+    const extra = context();
     return computeCreationSteps({
       current: toValue(current),
       category: onboardingStore.selectedCategory,
@@ -42,7 +46,8 @@ export function useCreationSteps({ current, context = () => ({}), handlers = {} 
       hasDesign: !!(onboardingStore.invitationName || onboardingStore.invitationPath),
       hasDetails: hasOwnDetails(draftStore),
       rsvpDeadline: draftStore.theme?.rsvpConfig?.deadline || "",
-      ...context(),
+      ...extra,
+      attempted: blocked.value || !!extra.attempted,
     });
   });
 
@@ -92,6 +97,7 @@ export function useCreationSteps({ current, context = () => ({}), handlers = {} 
   function go(key) {
     const target = blockingStep(steps.value, key);
     if (!target) return;
+    if (target.key !== key && target.current) blocked.value = true;
     if (target.problems.length) return fix(target, target.problems[0]);
     return open(target.key);
   }

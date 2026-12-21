@@ -116,7 +116,6 @@ test.describe('phone', () => {
 
   test('same grouping in the sheet; sections open, styles stay when going back to quick start', async ({ page }) => {
     await asGuestInEditor(page)
-    await page.getByText('Tap to open').click({ force: true })
     await page.getByRole('button', { name: 'Customize' }).click()
 
     const sheet = page.locator('.mobile-sheet')

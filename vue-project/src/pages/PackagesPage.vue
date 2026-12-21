@@ -109,7 +109,7 @@
           <h2>{{ $t('packages.finalTitle') }}</h2>
           <p>{{ $t('packages.finalBody') }}</p>
         </div>
-        <router-link class="btn btn-primary" :to="{ name: 'signup', params: { lang } }">
+        <router-link class="btn btn-primary" :to="createTo">
           {{ $t('header.actions.createInvitation') }}
         </router-link>
       </div>
@@ -122,9 +122,11 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import SitePage from '@/layouts/SitePage.vue'
 import PackagesSection from '@/components/landingPage/PackagesSection.vue'
+import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
+const createTo = useCreateInvitationLink()
 
 /*
   Sizes and names are the product's, not a translator's — "3 GB" and "Gallery

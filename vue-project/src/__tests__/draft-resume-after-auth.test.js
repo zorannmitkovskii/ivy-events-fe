@@ -62,7 +62,7 @@ describe('resuming a guest draft after sign-up / sign-in', () => {
 
     expect(createFull).toHaveBeenCalledTimes(1)
     expect(createFull.mock.calls[0][0]).toMatchObject({ ...payload, clientRequestId: key })
-    expect(target).toEqual({ path: '/mk/invitations/coastal-breeze', query: { edit: 'true', eventId: 'ev-9' } })
+    expect(target).toEqual({ path: '/mk/invitations/coastal-breeze', query: { edit: 'true', eventId: 'ev-9', saved: '1' } })
     expect(onboardingStore.eventId).toBe('ev-9')
     // Cleared only after the server answered with the event.
     expect(hasPendingDraft()).toBe(false)
@@ -116,7 +116,7 @@ describe('resuming a guest draft after sign-up / sign-in', () => {
 
     const target = await resumeDraftAfterAuth('mk')
 
-    expect(target.query).toEqual({ edit: 'true', photos: '3', eventId: 'ev-2' })
+    expect(target.query).toEqual({ edit: 'true', photos: '3', eventId: 'ev-2', saved: '1' })
   })
 
   it('reopens the builder for an unknown design name', () => {

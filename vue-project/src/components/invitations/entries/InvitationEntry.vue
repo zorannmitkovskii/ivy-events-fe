@@ -1,5 +1,8 @@
 <template>
+  <!-- Drawn only while it shows: the overlay covers the invitation otherwise, and
+       shown again (editor to guest preview) it starts closed. -->
   <component
+    v-if="visible"
     :is="entryComponent"
     ref="innerRef"
     v-bind="$attrs"

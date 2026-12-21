@@ -197,10 +197,13 @@ test('an agency owner is offered neither ADMIN nor a second owner role', async (
 
   const labels = await page.locator('.dialog .check-label span').allInnerTexts()
 
-  expect(labels).toContain('AGENCY_MEMBER')
-  expect(labels).toContain('USER')
-  expect(labels).not.toContain('ADMIN')
-  expect(labels).not.toContain('AGENCY')
+  // In words on screen; the role itself is the option's title.
+  expect(labels).toContain('Agency member')
+  const roles = await page.locator('.dialog .check-label[title]').evaluateAll((els) => els.map((el) => el.title))
+  expect(roles).toContain('AGENCY_MEMBER')
+  expect(roles).toContain('USER')
+  expect(roles).not.toContain('ADMIN')
+  expect(roles).not.toContain('AGENCY')
 })
 
 test('a refused list is stated, not rendered as an empty team', async ({ page }) => {

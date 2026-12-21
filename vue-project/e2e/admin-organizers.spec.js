@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
 
 /**
- * IVY-1102 — the organizer directory.
+ * IVY-1102 — the organizer directory: the "People" view of the Agencies screen.
  *
  * <p>Three things a unit test cannot show: that the sidebar actually reaches
  * the screen, that a column header sends the sort to the server rather than
@@ -87,7 +87,14 @@ async function stubApi(page, { statusFails = false } = {}) {
 async function openDirectory(page) {
   await signIn(page, { userId: ADMIN, eventId: 'none', lang: 'en', roles: ['ADMIN'] })
   await page.goto('/en/admin/organizers')
-  await expect(page.getByRole('heading', { name: 'Organizers' })).toBeVisible()
+  await openPeople(page)
+}
+
+/** The screen opens on the agencies; the people in them are its second view. */
+async function openPeople(page) {
+  await expect(page.getByRole('heading', { name: 'Agencies' })).toBeVisible()
+  await page.getByTestId('view-people').click()
+  await expect(page.getByPlaceholder('Search by name or email...')).toBeVisible()
 }
 
 test('the sidebar reaches the directory and the rows carry their workload', async ({ page }) => {
@@ -101,6 +108,7 @@ test('the sidebar reaches the directory and the rows carry their workload', asyn
   await page.locator('header.top .roles a').filter({ hasText: 'Users' }).click()
   await page.locator('nav.snav a[href="/en/admin/organizers"]').click()
   await expect(page).toHaveURL(/\/en\/admin\/organizers$/)
+  await openPeople(page)
 
   const firstRow = page.locator('tbody tr').first()
   await expect(firstRow).toContainText('Ana')

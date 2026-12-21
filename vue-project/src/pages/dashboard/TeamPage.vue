@@ -2,6 +2,8 @@
   <div class="dash-page">
     <PageHeader :title="t('team.title')" :subtitle="t('team.subtitle')" />
 
+    <EventAgencyCard v-if="eventId" :event-id="eventId" />
+
     <div v-if="eventId" class="d-card">
       <CollaboratorsPanel :event-id="eventId" />
     </div>
@@ -15,6 +17,7 @@
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import EventAgencyCard from "@/components/collaborators/EventAgencyCard.vue";
 import CollaboratorsPanel from "@/components/collaborators/CollaboratorsPanel.vue";
 import { onboardingStore } from "@/store/onboarding.store";
 

@@ -212,7 +212,6 @@ test.describe('phone', () => {
     await page.addInitScript(() => localStorage.setItem('lang', 'mk'))
     await stubApi(page)
     await page.goto('/mk/invitations/persian-wedding?new=1&edit=true')
-    await page.getByText('Допрете за отворање').click({ force: true }).catch(() => {})
     await page.getByTestId('preview-as-guest').click()
     await expect(page).toHaveURL(/preview=1/)
 

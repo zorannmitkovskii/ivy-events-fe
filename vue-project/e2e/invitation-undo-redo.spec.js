@@ -159,7 +159,6 @@ test.describe('phone', () => {
     await page.route('**/v1/api/**', (route) => route.fulfill(json({ success: true, data: null })))
     await page.route('**/public/invitation-templates/category/**', (route) => route.fulfill(json([])))
     await page.goto('/mk/invitations/coastal-breeze?new=1&edit=true')
-    await page.getByText('Допрете за отворање').click({ force: true })
 
     const pill = page.locator('.mobile-history')
     await expect(pill.getByTestId('history-undo')).toBeDisabled()

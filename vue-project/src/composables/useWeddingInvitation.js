@@ -108,7 +108,12 @@ export function useWeddingInvitation(preset) {
   /* ---- Template refs & UI state ---------------------------------- */
   const rootRef = ref(null);
   const entryRef = ref(null);
-  const showEntry = ref(true);
+  // On a phone the entry overlay covers the whole editor and hides its buttons,
+  // so editing starts on the invitation itself; "Preview as guest" starts with
+  // the overlay, as guests do.
+  const editsOnPhone = () =>
+    typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 1023px)')?.matches;
+  const showEntry = ref(!(isEditMode.value && editsOnPhone()));
   const showAgenda = ref(true);
   const showOurStory = ref(true);
   const entryType = ref(preset.entryType || 'envelop');
@@ -638,7 +643,8 @@ export function useWeddingInvitation(preset) {
     if (data.location) {
       const loc = data.location;
       if (loc.name) config.venue = loc.name;
-      if (loc.address) config.location = loc.address;
+      // An emptied address is empty — never the previous one, nor the design's demo.
+      if (loc.address !== undefined) config.location = loc.address || '';
       config.locationLat = loc.lat || null;
       config.locationLng = loc.lng || null;
       const mapUrl = buildMapUrl({ latitude: loc.lat, longitude: loc.lng });
@@ -764,7 +770,9 @@ export function useWeddingInvitation(preset) {
       const loc = data.location;
       if (loc.venueName) config.venue = loc.venueName;
       const addressStr = [loc.city, loc.country].filter(Boolean).join(', ') || loc.address || '';
-      if (addressStr) config.location = addressStr;
+      // The event's place without an address shows none: the design's demo
+      // ("Malibu, California") under a real venue would be read as its address.
+      config.location = addressStr;
       const mapUrl = buildMapUrl(loc);
       if (mapUrl) {
         config.locationMapUrl = mapUrl;
@@ -1104,7 +1112,9 @@ export function useWeddingInvitation(preset) {
           config.weddingTime = formatTime(info.weddingDateTime);
         }
         if (info.venue) config.venue = info.venue;
-        if (info.location) config.location = info.location;
+        // The address is optional (INV-104): left empty with a real venue it stays
+        // empty, or the design's demo address would be saved as the person's.
+        if (info.venue || info.location) config.location = info.location || '';
         if (info.locationLat != null) config.locationLat = info.locationLat;
         if (info.locationLng != null) config.locationLng = info.locationLng;
         if (info.locationMapUrl) {
@@ -1563,12 +1573,14 @@ export function useWeddingInvitation(preset) {
   async function onGlobalSave() {
     if (isAuthenticated()) {
       createRequested.value = true;
+      // A new event is a draft; an existing one says so itself.
+      const isDraft = !editEventId.value || backendData.value?.event?.status === 'DRAFT';
       let outcome = await autosave.flush();
       // A change made while that save ran is still waiting — send it too.
       if (outcome.synced && autosave.isPending()) outcome = await autosave.flush();
       if (outcome.synced) {
         clearDirty();
-        await router.push({ name: 'dashboard.overview', params: { lang: locale.value } });
+        await router.push({ name: isDraft ? 'dashboard.invitation-saved' : 'dashboard.overview', params: { lang: locale.value } });
       } else if (isSectionsNotLoaded(outcome.error)) {
         toast.error(t('editSection.sectionStates.loadFailed.saveBlocked'));
       } else if (outcome.error) {
@@ -1641,6 +1653,12 @@ export function useWeddingInvitation(preset) {
     resumeMode.value = null;
     clearDirty();
     router.push(await landingAfterAuth(locale.value));
+  }
+
+  // ?saved=1: the draft just became an event of the new account.
+  const savedNotice = computed(() => route.query.saved === '1');
+  function dismissSavedNotice() {
+    dropResumeQuery(['saved']);
   }
 
   function dismissPhotosNotice() {
@@ -1811,6 +1829,11 @@ export function useWeddingInvitation(preset) {
   /* ================================================================ */
   /*  Watchers                                                        */
   /* ================================================================ */
+
+  // Between the editor and the guest preview (the same page) on a phone.
+  watch(isEditMode, (editing) => {
+    if (editsOnPhone()) showEntry.value = !editing;
+  });
 
   // Auto-open entry section when entry overlay is visible in edit mode
   watch(showEntry, (visible) => {
@@ -2072,6 +2095,7 @@ export function useWeddingInvitation(preset) {
     dirty, previewMode, markDirty, clearDirty, saving,
     saveStatus, saveStatusDetail, lastSyncedAt, retrySave,
     // INV-104: account only at the final action; resuming after sign-in
+    savedNotice, dismissSavedNotice,
     authGateOpen, closeAuthGate, continueToAuth, unsavedPhotoCount,
     resumeMode, resumeConflict, photosToReAdd, saveDraftAsNewEvent, keepDraftForLater, discardDraft, dismissPhotosNotice,
     openGuestPreview, backToEditor, isDraftPreview, flushBeforeLeaving,

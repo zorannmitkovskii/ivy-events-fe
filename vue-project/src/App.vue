@@ -1,9 +1,10 @@
 <template>
   <RouteLoader />
+  <!-- Not inside the design catalogue's preview frame (INV-202): the page around it already asks.
+       Before the page: while an invitation is made it sits above it (CookieConsent's styles). -->
+  <CookieConsent v-if="!embedded" />
   <router-view />
   <AppToast />
-  <!-- Not inside the design catalogue's preview frame (INV-202): the page around it already asks. -->
-  <CookieConsent v-if="!embedded" />
 </template>
 
 <script setup>

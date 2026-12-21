@@ -22,7 +22,7 @@
     <!-- The design's phone-only bar. Shown by `.sticky-cta` in `site.css` below
          760px and nowhere else, so it costs nothing on desktop. -->
     <div v-if="!loggedIn" class="sticky-cta">
-      <router-link class="btn btn-primary" :to="{ name: 'signup', params: { lang } }">
+      <router-link class="btn btn-primary" :to="createTo">
         {{ $t('header.actions.createInvitation') }}
       </router-link>
     </div>
@@ -31,14 +31,13 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import Header from '@/components/header/Header.vue'
 import Footer from '@/components/layout/Footer.vue'
 import { isAuthenticated } from '@/services/auth.service'
 import { useReveal } from '@/composables/useReveal'
+import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 
-const route = useRoute()
-const lang = computed(() => route.params.lang || 'mk')
+const createTo = useCreateInvitationLink()
 const loggedIn = computed(() => isAuthenticated())
 
 // Sections marked `.reveal` fade in as they scroll into view. Done here so a

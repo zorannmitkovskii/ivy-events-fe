@@ -189,7 +189,7 @@ export async function resumeDraftAfterAuth(lang) {
 
   try {
     const { eventId } = await createEventFromDraft();
-    return { path, query: query({ eventId }) };
+    return { path, query: query({ eventId, saved: "1" }) };
   } catch (e) {
     if (e?.claimed) return choose(RESUME_CONFLICT.CLAIMED);
     console.error("[draftSync] creating the event from the draft failed:", e);

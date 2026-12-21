@@ -65,7 +65,7 @@
 
           <div class="bl-side-box">
             {{ t('blog.ctaText') }}
-            <router-link class="btn btn-primary btn-sm" :to="{ name: 'signup', params: { lang } }">
+            <router-link class="btn btn-primary btn-sm" :to="createTo">
               {{ t('header.actions.createInvitation') }}
             </router-link>
           </div>
@@ -185,11 +185,13 @@ import { applySeo } from '@/composables/useDocumentSeo'
 import { renderPostBody } from '@/utils/blogHtml'
 import { outlineArticle, toggleChecklistItem } from '@/utils/articleOutline'
 import '@/assets/styles/ivy/blog.css'
+import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 
 const { t, te, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const lang = computed(() => route.params.lang || 'mk')
+const createTo = useCreateInvitationLink()
 
 const post = ref(null)
 const error = ref('')

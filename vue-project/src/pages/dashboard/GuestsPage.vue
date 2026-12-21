@@ -49,8 +49,9 @@
         :sending="sending"
         :exporting="exporting"
         :has-guests="items.length > 0"
+        :can-import="!isDemo"
         @add="openCreateModal"
-        @import="onImport"
+        @import="importOpen = true"
         @remind="onRemind"
         @export="onExport"
         @apply="applyFilters"
@@ -71,6 +72,9 @@
         <p class="empty-sub">{{ t("guests.rsvpEmpty.message") }}</p>
         <div class="empty-actions">
           <ButtonMain variant="main" @click="openCreateModal">{{ t("guests.addGuest") }}</ButtonMain>
+          <ButtonMain v-if="!isDemo" variant="outline" data-testid="guests-empty-import" @click="importOpen = true">
+            {{ t("guests.importGuests") }}
+          </ButtonMain>
           <router-link
             class="empty-link"
             :to="{ name: 'dashboard.invitation-links', params: { lang: route.params.lang || 'mk' } }"
@@ -113,6 +117,8 @@
       :error="guestSaveError"
       @submit="handleSubmit"
     />
+
+    <GuestImportModal :open="importOpen" :event-id="eventId || ''" @close="importOpen = false" @imported="onImported" />
   </div>
 </template>
 
@@ -127,14 +133,18 @@ import { onboardingStore } from "@/store/onboarding.store";
 
 import GuestsToolbar from "@/components/dashboard/guests/GuestsToolbar.vue";
 import GuestsTable from "@/components/dashboard/guests/GuestsTable.vue";
+import GuestImportModal from "@/components/dashboard/guests/GuestImportModal.vue";
 import AddGuestModal from "@/components/dashboard/tables/AddGuestModal.vue";
 import { getErrorMessage } from "@/services/apiError";
+import { useToast } from "@/composables/useToast";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
+const toast = useToast();
 const modalOpen = ref(false);
+const importOpen = ref(false);
 const guestSaveError = ref("");
 const editingGuest = ref(null);
 const sending = ref(false);
@@ -206,8 +216,9 @@ async function handleSubmit(payload) {
   }
 }
 
-function onImport() {
-  console.log("Import guests");
+async function onImported({ created, filled }) {
+  toast.success(t("guestImport.done", { created, filled }));
+  await run();
 }
 
 async function onExport() {

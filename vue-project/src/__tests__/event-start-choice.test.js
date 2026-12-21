@@ -290,7 +290,7 @@ describe('the category page: choosing a category', () => {
   it('a failed catalogue says so, in the page language, with a retry', async () => {
     catalog = vi.fn()
       .mockRejectedValueOnce(new Error('offline'))
-      .mockResolvedValueOnce({ data: [WEDDING_CARD] })
+      .mockResolvedValueOnce({ data: [WEDDING_CARD, BIRTHDAY_CARD] })
     i18n.global.locale.value = 'mk'
     const wrapper = await mountCategoryPage()
 
@@ -300,7 +300,7 @@ describe('the category page: choosing a category', () => {
     await error.find('button').trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="categories-error"]').exists()).toBe(false)
-    expect(wrapper.findAll('#category-picker button.cat')).toHaveLength(1)
+    expect(wrapper.findAll('#category-picker button.cat')).toHaveLength(2)
     wrapper.unmount()
   })
 

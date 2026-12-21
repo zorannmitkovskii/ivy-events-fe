@@ -78,7 +78,7 @@ function fieldList(step) {
 }
 
 function hint(step) {
-  if (step.problems.length) return t("creationSteps.fix", { fields: fieldList(step) });
+  if (step.showProblems) return t("creationSteps.fix", { fields: fieldList(step) });
   if (step.status === "optional" || step.status === "skipped") return t(`creationSteps.status.${step.status}`);
   return "";
 }
@@ -89,7 +89,7 @@ function srText(step) {
     t(`creationSteps.status.${step.status}`),
   ];
   if (step.current) parts.push(t("creationSteps.current"));
-  if (step.problems.length) parts.push(t("creationSteps.fix", { fields: fieldList(step) }));
+  if (step.showProblems) parts.push(t("creationSteps.fix", { fields: fieldList(step) }));
   return ", " + parts.join(", ");
 }
 

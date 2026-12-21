@@ -176,12 +176,13 @@ describe('team', () => {
     expect(wrapper.findAll('.kpi strong').map((s) => s.text())).toEqual(['2', '3', '24', '6'])
   })
 
-  it('opens the account form from the header', async () => {
+  it('takes the header button to the invitation by email', async () => {
     const wrapper = await render(AgencyTeamPage)
+    const focus = vi.spyOn(wrapper.find('.invite-form input').element, 'focus')
 
     await wrapper.findAll('button').find((b) => b.text().includes('Invite member')).trigger('click')
 
-    expect(wrapper.find('.checkbox-group').exists()).toBe(true)
+    expect(focus).toHaveBeenCalled()
   })
 })
 

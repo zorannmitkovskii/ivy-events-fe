@@ -59,6 +59,16 @@ export function useVendorTypes() {
   return { types: vendorTypes.items, codes, loaded: vendorTypes.loaded, failed: vendorTypes.failed, load: vendorTypes.load }
 }
 
+/**
+ * The only category that can be chosen, when there is just one and it asks for
+ * no finer type: then the choice is not a question. Null otherwise, and while
+ * the list is not known.
+ */
+export const onlyCategory = computed(() => {
+  const open = eventCategories.items.value.filter((card) => card.available)
+  return open.length === 1 && (open[0].types?.length ?? 0) < 2 ? open[0].category : null
+})
+
 /** Event category cards, `{ category, order, available, featured, tint, sample, types }`, in display order. */
 export function useEventCategories() {
   return {

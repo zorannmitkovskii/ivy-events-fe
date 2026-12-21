@@ -23,7 +23,7 @@
               <p class="date-year">{{ dateYear }}</p>
             </div>
           </div>
-          <p class="hero-message">{{ venue }}, {{ location }}</p>
+          <p class="hero-message">{{ [venue, location].filter(Boolean).join(', ') }}</p>
           <a href="#rsvp-section" class="hero-cta" @click.prevent="scrollToRsvp">{{ ctaLabel }}</a>
         </div>
       </div>

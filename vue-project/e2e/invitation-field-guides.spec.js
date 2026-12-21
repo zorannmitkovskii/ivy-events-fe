@@ -142,7 +142,6 @@ test.describe('phone', () => {
 
   test('the guides in the Customize sheet, in Macedonian; no horizontal scroll', async ({ page }) => {
     await asGuestInEditor(page, 'mk')
-    await page.getByText('Допрете за отворање').click({ force: true })
     await page.getByRole('button', { name: 'Прилагоди' }).click()
     const sheet = page.locator('.mobile-sheet')
     await expect(sheet.getByTestId('field-guide').first()).toContainText('Задолжително')

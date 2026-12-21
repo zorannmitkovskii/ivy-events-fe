@@ -36,8 +36,8 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 
 /**
  * The recording behind a demo card.
@@ -55,9 +55,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close'])
 
-const route = useRoute()
-const lang = computed(() => route.params.lang || 'mk')
-const createTo = computed(() => ({ name: 'signup', params: { lang: lang.value } }))
+const createTo = useCreateInvitationLink()
 
 const closeButton = ref(null)
 

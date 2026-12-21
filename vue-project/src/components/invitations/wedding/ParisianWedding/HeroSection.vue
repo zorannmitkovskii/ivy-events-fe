@@ -12,7 +12,7 @@
       </h1>
       <div class="hero-location-row">
         <div class="hero-line"></div>
-        <p class="hero-location">{{ location }}</p>
+        <p v-if="location || venue" class="hero-location">{{ location || venue }}</p>
         <div class="hero-line"></div>
       </div>
       <a v-if="mapUrl" :href="mapUrl" target="_blank" rel="noopener" class="hero-map-link">
@@ -38,6 +38,7 @@ defineProps({
   groomName: { type: String, required: true },
   weddingDate: { type: String, default: '' },
   inviteText: { type: String, default: 'You are invited to the wedding of' },
+  venue: { type: String, default: '' },
   location: { type: String, default: '' },
   mapUrl: { type: String, default: '' },
   photoUrl: { type: String, default: '' },

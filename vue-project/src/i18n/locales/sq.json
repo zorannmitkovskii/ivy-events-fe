@@ -348,6 +348,7 @@
     },
     "comingSoon": "Së shpejti",
     "allDesigns": "Të gjitha dizajnet",
+    "choose": "Zgjidh",
     "openExample": "Hap shembullin",
     "mostPopular": "Më i kërkuari"
   },
@@ -1952,6 +1953,18 @@
     "hint": "Shkruani të paktën {n} shkronja të emrit tuaj.",
     "tooMany": "Shumë përpjekje. Prisni pak dhe provoni përsëri.",
     "noTable": "Tavolina ende nuk është caktuar"
+  },
+  "publishStep": {
+    "title": "Ftesa ende nuk është publikuar",
+    "savedTitle": "Ftesa u ruajt",
+    "body": "Të ftuarit mund ta hapin dhe të përgjigjen pasi ta publikosh. Zgjidh një paketë për ta publikuar.",
+    "from": "Paketa nga {price}",
+    "cta": "Publiko",
+    "preview": "Shiko si i ftuar",
+    "edit": "Vazhdo redaktimin",
+    "later": "Më vonë, te përmbledhja e eventit",
+    "savedNotice": "Ftesa u ruajt në llogarinë tënde. Hapi tjetër: publikoje për të ftuarit.",
+    "keepEditing": "Vazhdo redaktimin"
   },
   "cpay": {
     "pay": "Paguaj me cPay",
@@ -6304,5 +6317,131 @@
       "XK": "Kosova",
       "OTHER": "Tjetër"
     }
+  },
+  "guestImport": {
+    "title": "Importimi i të ftuarve",
+    "steps": {
+      "file": "Skedari",
+      "preview": "Shqyrtimi",
+      "import": "Importimi"
+    },
+    "choose": "Zgjidhni një skedar ose tërhiqeni këtu",
+    "hint": "Excel (.xlsx) ose CSV, deri në 5.000 të ftuar dhe 5 MB",
+    "reading": "Skedari po lexohet...",
+    "template": "Shkarko tabelën shembull",
+    "templateFile": "te-ftuarit-shembull",
+    "safe": "Importimi vetëm shton të ftuar dhe plotëson fushat bosh. Asgjë nuk fshihet dhe të ftuarve nuk u dërgohen mesazhe.",
+    "summary": "{created} të rinj · {existing} ekzistojnë · {errors} me gabim",
+    "filter": "Filtro sipas statusit",
+    "all": "Të gjithë",
+    "status": {
+      "NEW": "I ri",
+      "EXISTS": "Ekziston",
+      "ERROR": "Gabim"
+    },
+    "col": {
+      "row": "Rreshti",
+      "name": "Emri",
+      "contact": "Kontakti",
+      "table": "Tavolina",
+      "status": "Statusi"
+    },
+    "issues": {
+      "NAME_MISSING": "Mungon emri",
+      "NAME_TOO_LONG": "Emri është shumë i gjatë",
+      "EMAIL_INVALID": "E-mail i pavlefshëm",
+      "EMAIL_TOO_LONG": "E-mail-i është shumë i gjatë",
+      "PHONE_TOO_LONG": "Telefoni ka më shumë se 50 shenja",
+      "HOUSEHOLD_TOO_LONG": "Emri i familjes është shumë i gjatë",
+      "SAME_AS_ROW": "I njëjti i ftuar si në rreshtin {row}",
+      "SHARED_CONTACT": "I njëjti kontakt si {name}",
+      "SHARED_CONTACT_ROW": "I njëjti kontakt si {name} (rreshti {row})",
+      "TABLE_NOT_FOUND": "Nuk ka tavolinë „{name}“, do të mbetet pa vend",
+      "TABLE_FULL": "Tavolina „{name}“ është plot, do të mbetet pa vend",
+      "TABLE_NO_ACCESS": "Nuk keni qasje te vendosja në tavolina, do të mbetet pa vend",
+      "DIETARY_AS_OTHER": "Ushqimi ruhet si „Tjetër“: {value}"
+    },
+    "errors": {
+      "EMPTY": "Skedari është bosh.",
+      "TOO_LARGE": "Skedari është më i madh se 5 MB të lejuara.",
+      "TYPE_UNSUPPORTED": "Zgjidhni një skedar .xlsx ose .csv. Excel-in e vjetër (.xls) ruajeni fillimisht si .xlsx.",
+      "UNREADABLE": "Skedari nuk mund të lexohet. Hapeni në Excel dhe ruajeni përsëri.",
+      "NO_HEADER": "Skedari është bosh.",
+      "NO_NAME_COLUMN": "Rreshti i parë duhet të ketë kolonën „Emri dhe mbiemri“. Shikoni tabelën shembull.",
+      "TOO_MANY_ROWS": "Skedari ka më shumë se 5.000 të ftuar. Ndajeni në disa pjesë.",
+      "NO_ROWS": "Skedari ka vetëm tituj, pa asnjë të ftuar.",
+      "FAILED": "Shqyrtimi dështoi. Provoni përsëri.",
+      "IMPORT_FAILED": "Importimi nuk u konfirmua. Provoni përsëri: të ftuarit nuk do të shtohen dy herë.",
+      "DOWNLOAD_FAILED": "Shkarkimi dështoi. Provoni përsëri."
+    },
+    "downloadErrors": "Shkarko rreshtat me gabim",
+    "errorsFile": "te-ftuarit-me-gabim",
+    "otherFile": "Skedar tjetër",
+    "confirm": "Importo {n} të ftuar | Importo {n} të ftuar",
+    "importing": "Po importohet...",
+    "done": "U importuan {created} të rinj, u plotësuan {filled}."
+  },
+  "agencyInvites": {
+    "email": "Email",
+    "emailPlaceholder": "emri{'@'}shembull.com",
+    "send": "Dërgo ftesën",
+    "sent": "Ftesa u dërgua te {email}.",
+    "notSent": "Ftesa për {email} është gati, por emaili nuk u dërgua. Dërgojeni vetë lidhjen.",
+    "link": "Lidhja e ftesës",
+    "linkHint": "Lidhjen mund ta dërgoni edhe në Viber. Funksionon vetëm për llogari me emailin {email}.",
+    "until": "vlen deri më {date}",
+    "resend": "Dërgo përsëri",
+    "withdraw": "Tërhiq",
+    "status": {
+      "PENDING": "Në pritje të përgjigjes",
+      "ACCEPTED": "E pranuar",
+      "EXPIRED": "E skaduar"
+    },
+    "team": {
+      "title": "Fto në ekip",
+      "hint": "Kolegu merr një email, hyn me llogarinë e vet dhe bëhet anëtar i agjencisë. Ngjarjet pastaj ia caktoni ju. Ftesa vlen 7 ditë."
+    },
+    "client": {
+      "title": "Lidh një çift që e ka tashmë dasmën në Ivy",
+      "hint": "Çifti zgjedh cilën dasmë e lidh. Dasma mbetet e tyre, kurse ju merrni qasje për planifikim. Ftesa vlen 7 ditë."
+    }
+  },
+  "agencyInvite": {
+    "eyebrow": "Ftesë nga një agjenci",
+    "deadTitle": "Ftesa nuk mund të hapet",
+    "dead": {
+      "ACCEPTED": "Ftesa është përdorur tashmë.",
+      "EXPIRED": "Ftesa ka skaduar. Kërkoni një të re nga agjencia.",
+      "REVOKED": "Agjencia e tërhoqi ftesën.",
+      "UNKNOWN": "Lidhja nuk është e saktë. Kontrolloni nëse është kopjuar e plotë.",
+      "FAILED": "Nuk mund ta hapim tani. Provoni përsëri pak më vonë."
+    },
+    "home": "Te faqja kryesore",
+    "signInWith": "Ftesa është për {email}. Hyni ose krijoni llogari me atë email.",
+    "signIn": "Hyr",
+    "signUp": "Krijo llogari",
+    "wrongAccount": "Ftesa është për {email}, kurse ju keni hyrë si {current}.",
+    "switchAccount": "Hyr me llogari tjetër",
+    "noEvents": "Nuk keni dasmë tuajën për ta lidhur. Krijojeni së pari, pastaj hapeni lidhjen përsëri.",
+    "createEvent": "Krijo dasmë",
+    "chooseEvent": "Cilën dasmë po lidhni?",
+    "later": "Jo tani",
+    "team": {
+      "title": "„{name}“ ju fton në ekip",
+      "body": "Llogaria juaj bëhet llogari pune e agjencisë dhe do t’i shihni ngjarjet që ju caktohen.",
+      "accept": "Hyr në ekip"
+    },
+    "client": {
+      "title": "„{name}“ do t’ju ndihmojë me dasmën",
+      "body": "Agjencia do të mund t’i shohë dhe ndryshojë mysafirët, detyrat, buxhetin dhe pjesën tjetër. Dasma mbetet e juaja dhe mund ta shkëputni agjencinë kur të doni.",
+      "accept": "Lidh dasmën"
+    }
+  },
+  "eventAgency": {
+    "title": "Dasmën e planifikon „{name}“",
+    "body": "Agjencia ka qasje në ngjarje. Dasma është e juaja.",
+    "disconnect": "Shkëput agjencinë",
+    "confirm": "Agjencia dhe njerëzit që ajo ftoi e humbin qasjen menjëherë. Të gjitha të dhënat mbeten te ju.",
+    "confirmAction": "Po, shkëpute"
   }
 }

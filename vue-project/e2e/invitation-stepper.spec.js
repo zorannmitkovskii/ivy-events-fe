@@ -68,6 +68,8 @@ test.describe('desktop', () => {
     await expect(step(page, 'design')).toHaveAttribute('aria-current', 'step')
 
     await page.getByTestId('invitation-card-use').first().click()
+    // The editor opens at once, with the design done.
+    await expect(page).toHaveURL(/invitations\/coastal-breeze\?/)
     await expect(step(page, 'design')).toHaveAttribute('data-status', 'complete')
 
     // Details is optional: straight on to RSVP, in the editor.
@@ -159,7 +161,6 @@ test.describe('phone editor', () => {
       }))
     })
     await page.goto('/en/invitations/coastal-breeze?new=1&edit=true')
-    await page.getByText('Tap to open').click({ force: true })
     await page.getByRole('button', { name: 'Customize' }).click()
 
     await expect(step(page, 'details')).toHaveAttribute('aria-current', 'step')

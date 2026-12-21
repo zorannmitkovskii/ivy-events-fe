@@ -154,4 +154,48 @@ function decline() {
     flex: 1;
   }
 }
+
+/*
+  Never on top of the page's main button.
+
+  The steps of making an invitation: in the page, above it, so "Next" and
+  "Continue" are free wherever the page is scrolled to.
+*/
+:global(html:has(.category-page, .basics-page, .invitations-page) .cookie-consent) {
+  position: static;
+  margin: 12px auto;
+  width: calc(100% - 32px);
+}
+
+/* Above the public site's phone-only bar with the same action. */
+@media (max-width: 760px) {
+  :global(html:has(.sticky-cta) .cookie-consent) {
+    bottom: 76px;
+  }
+}
+
+/* Editing on a phone: the editor's buttons are at the bottom, so on top. */
+:global(html:has(.mobile-edit-controls, .mobile-sheet) .cookie-consent) {
+  top: 64px;
+  bottom: auto;
+}
+
+/* Editing on a computer: beside the settings panel, not over its fields. */
+@media (min-width: 1024px) {
+  :global(html:has(.inv-layout--split) .cookie-consent) {
+    right: 450px;
+    max-width: 560px;
+  }
+}
+
+/* Room to scroll the end of a page clear of it (a form's "Continue"). */
+:global(body:has(.cookie-consent):not(:has(.inv-layout, .category-page, .basics-page, .invitations-page))) {
+  padding-bottom: 130px;
+}
+
+@media (max-width: 760px) {
+  :global(body:has(.cookie-consent):not(:has(.inv-layout, .category-page, .basics-page, .invitations-page))) {
+    padding-bottom: 270px;
+  }
+}
 </style>

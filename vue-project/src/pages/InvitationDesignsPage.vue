@@ -5,7 +5,7 @@
         <h1>{{ t('designs.title') }}</h1>
         <p class="lead">{{ t('designs.lead') }}</p>
         <div class="row">
-          <router-link class="btn btn-primary" :to="{ name: 'signup', params: { lang } }">
+          <router-link class="btn btn-primary" :to="createTo">
             {{ t('header.actions.createInvitation') }}
           </router-link>
         </div>
@@ -94,6 +94,7 @@ import SitePage from '@/layouts/SitePage.vue'
 import { invitationTemplateService } from '@/services/invitationTemplate.service'
 import { getErrorMessage } from '@/services/apiError'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
+import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 
 /*
   The public catalogue — `pokani.html`.
@@ -123,6 +124,7 @@ const TONE_CYCLE = ['tone-sage', 'tone-sun', 'tone-rose', 'tone-sky', 'tone-lav'
 const { t } = useI18n()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
+const createTo = useCreateInvitationLink()
 
 const designs = ref([])
 

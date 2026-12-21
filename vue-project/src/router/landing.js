@@ -1,3 +1,4 @@
+import { pendingInvitePath } from "@/services/agencyInvite.service";
 import { hasRole } from "@/services/auth.service";
 import { resolveCurrentEvent } from "@/services/eventSelection.service";
 
@@ -41,6 +42,10 @@ function worksInAnAgency() {
  */
 export async function landingAfterAuth(langParam, redirect) {
   const lang = langParam || "mk";
+
+  // Somebody who opened an agency's invitation and signed in to answer it.
+  const invitation = pendingInvitePath(lang);
+  if (invitation) return invitation;
 
   if (hasRole("ADMIN")) return `/${lang}/admin/dashboard`;
   if ((hasRole("VENDOR") || hasRole("VENDOR_MEMBER"))) return `/${lang}/vendor/home`;

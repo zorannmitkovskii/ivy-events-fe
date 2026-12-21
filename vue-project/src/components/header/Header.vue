@@ -33,7 +33,7 @@
           <router-link class="login" :to="{ name: 'login', params: { lang } }">
             {{ $t('header.actions.signIn') }}
           </router-link>
-          <router-link class="btn btn-primary btn-sm" :to="{ name: 'signup', params: { lang } }">
+          <router-link class="btn btn-primary btn-sm" :to="createTo">
             {{ $t('header.actions.createInvitation') }}
           </router-link>
         </template>
@@ -84,7 +84,7 @@
             <router-link class="btn btn-ghost" :to="{ name: 'login', params: { lang } }" @click="closeMenu">
               {{ $t('header.actions.signIn') }}
             </router-link>
-            <router-link class="btn btn-primary" :to="{ name: 'signup', params: { lang } }" @click="closeMenu">
+            <router-link class="btn btn-primary" :to="createTo" @click="closeMenu">
               {{ $t('header.actions.createInvitation') }}
             </router-link>
           </template>
@@ -98,10 +98,12 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { isAuthenticated, getFullName } from '@/services/auth.service'
+import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 
 const route = useRoute()
 const router = useRouter()
 const lang = computed(() => route.params.lang || 'mk')
+const createTo = useCreateInvitationLink()
 const loggedIn = computed(() => isAuthenticated())
 const fullName = computed(() => getFullName())
 

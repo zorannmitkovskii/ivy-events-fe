@@ -74,8 +74,12 @@ export function eventStepProblems({ category, typeRequired = false, typeCode = "
  * @param {boolean} ctx.hasDesign       a design is chosen
  * @param {boolean} [ctx.hasDetails]    any detail, programme or story entry
  * @param {string} [ctx.rsvpDeadline]   YYYY-MM-DD or ""
+ * @param {boolean} [ctx.attempted]     the person tried to go on from the current step
  * @param {number} [ctx.now]
- * @returns {{key, index, required, current, status, problems}[]}
+ * @returns {{key, index, required, current, status, problems, showProblems}[]}
+ *   `showProblems`: name what is missing. Not on a step only just reached — a
+ *   list of faults before anything was typed — but on one left behind with
+ *   something wrong, and once the person tried to go on.
  */
 export function computeCreationSteps(ctx = {}) {
   const now = ctx.now ?? Date.now();
@@ -113,7 +117,8 @@ export function computeCreationSteps(ctx = {}) {
     } else {
       status = STEP_STATUS.OPTIONAL;
     }
-    return { key: step.key, index, required: step.required, current, status, problems };
+    const showProblems = problems.length > 0 && (status === STEP_STATUS.ERROR || (current && !!ctx.attempted));
+    return { key: step.key, index, required: step.required, current, status, problems, showProblems };
   });
 }
 
