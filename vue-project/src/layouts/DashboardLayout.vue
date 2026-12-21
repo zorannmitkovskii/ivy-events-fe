@@ -28,6 +28,7 @@
         {{ t('dash.eventLink.dismiss') }}
       </button>
     </div>
+    <AgencyApplicationBanner />
     <router-view :key="onboardingStore.eventId" />
   </DashShell>
 </template>
@@ -39,6 +40,7 @@ import { useI18n } from 'vue-i18n'
 import DashShell from '@/components/dashboard/shell/DashShell.vue'
 import DashTopBar from '@/components/dashboard/shell/DashTopBar.vue'
 import SidebarNav from '@/components/layout/SidebarNav.vue'
+import AgencyApplicationBanner from '@/components/agency/AgencyApplicationBanner.vue'
 import { onboardingStore } from '@/store/onboarding.store'
 import { hasRole, isAuthenticated } from '@/services/auth.service'
 import { resolveCurrentEvent, eventLinkNotice, dismissEventLinkNotice } from '@/services/eventSelection.service'

@@ -91,7 +91,7 @@ import DashSide from '@/components/dashboard/shell/DashSide.vue'
 import DashNavItem from '@/components/dashboard/shell/DashNavItem.vue'
 import SidebarAccount from '@/components/sidebar/SidebarAccount.vue'
 import { DashIcons } from '@/utils/dashIcons.js'
-import { getFullName, logout, getPackages } from '@/services/auth.service'
+import { getFullName, logout, getPackages, hasRole } from '@/services/auth.service'
 import { onboardingStore, clearOnboarding } from '@/store/onboarding.store'
 import { EventCategoryEnum } from '@/enums/EventCategory.js'
 import { eventsService } from '@/services/events.service'
@@ -119,7 +119,10 @@ const isGallery = computed(() => onboardingStore.selectedCategory === EventCateg
 const userPackages = computed(() => getPackages() || [])
 const hasGalleryPackage = computed(() => userPackages.value.some((p) => p.startsWith('GALLERY_')))
 const hasInvPremium = computed(() => userPackages.value.includes('INV_PREMIUM'))
-const showUpgrade = computed(() => !hasInvPremium.value)
+// Agency staff work for an agency, whose plan is the agency's — the couple's
+// Premium upsell on every event screen was an offer they cannot act on.
+const isAgencyStaff = computed(() => hasRole('AGENCY') || hasRole('AGENCY_MEMBER'))
+const showUpgrade = computed(() => !hasInvPremium.value && !isAgencyStaff.value)
 
 /** The plan on the context card — the highest one bought, or nothing. */
 const planLabel = computed(() => {
@@ -162,7 +165,13 @@ const navItems = computed(() => {
 })
 
 const userName = computed(() => getFullName() || t('sidebar.defaultUser'))
-const userRole = computed(() => t('sidebar.eventPlanner'))
+// The same words the agency shell uses, so one person is not an "organizer"
+// inside an event and an "agency administrator" one click away.
+const userRole = computed(() => {
+  if (hasRole('AGENCY')) return t('agencySidebar.ownerRole')
+  if (hasRole('AGENCY_MEMBER')) return t('agencySidebar.memberRole')
+  return t('sidebar.eventPlanner')
+})
 
 /*
   The gold counter the design puts on a row.
@@ -234,8 +243,14 @@ function switchTo(event) {
   selectEvent(event)
 }
 
+// An agency's events live in the agency shell; the personal /organizer
+// overview showed them a second, different list with no way back.
 function goToMyEvents() {
   switcherOpen.value = false
+  if (isAgencyStaff.value) {
+    router.push(`/${lang.value}/agency/events`)
+    return
+  }
   router.push({ name: 'dashboard.organizer', params: { lang: lang.value } })
 }
 function goToSettings() {

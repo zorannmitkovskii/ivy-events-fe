@@ -50,7 +50,7 @@ const eventLink = (eventId) =>
 const eventsLink = computed(() => `/${lang.value}/organizer`)
 
 /** Where a brand-new agency starts: the same flow every event begins with. */
-const createEventLink = computed(() => `/${lang.value}/event-category`)
+const createEventLink = computed(() => `/${lang.value}/event-category?new=1`)
 const settingsLink = computed(() => `/${lang.value}/agency/settings`)
 
 /**

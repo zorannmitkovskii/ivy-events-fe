@@ -5,7 +5,7 @@
       :subtitle="isOwner ? t('agencyWork.events.ownerSubtitle') : t('agencyWork.events.memberSubtitle')"
     >
       <template #actions>
-        <RouterLink v-if="isOwner" class="btn btn-primary btn-sm" :to="`/${lang}/event-category`">{{ t('dash.newEvent') }}</RouterLink>
+        <RouterLink v-if="isOwner" class="btn btn-primary btn-sm" :to="`/${lang}/event-category?new=1`">{{ t('dash.newEvent') }}</RouterLink>
         <RouterLink v-else class="btn btn-primary btn-sm" :to="`/${lang}/agency/tasks`">{{ t('agencyWork.newTask') }}</RouterLink>
       </template>
     </PageHead>

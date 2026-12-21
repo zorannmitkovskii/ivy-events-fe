@@ -15,7 +15,7 @@
       <template #filters>
         <select v-model="roleFilter" class="filter-select">
         <option value="">{{ t('userDirectory.allRoles') }}</option>
-        <option v-for="role in roleOptions" :key="role" :value="role">{{ role }}</option>
+        <option v-for="role in roleOptions" :key="role" :value="role">{{ roleLabel(role) }}</option>
         </select>
         <select v-if="showPackages" v-model="packageFilter" class="filter-select">
         <option value="">{{ t('userDirectory.allPackages') }}</option>
@@ -129,12 +129,12 @@
               <label>{{ t('userDirectory.email') }} <span class="req">*</span></label>
               <input v-model="form.email" type="email" :placeholder="t('userDirectory.placeholders.email')" class="form-input" />
             </div>
-            <div class="form-group">
+            <div class="form-group form-group--full">
               <label>{{ t('userDirectory.roles') }} <span class="req">*</span></label>
-              <div class="checkbox-group">
-                <label v-for="role in roleOptions" :key="role" class="check-label">
+              <div class="checkbox-group checkbox-group--wrap">
+                <label v-for="role in roleOptions" :key="role" class="check-label" :title="role">
                   <input type="checkbox" :value="role" v-model="form.roles" />
-                  <span>{{ role }}</span>
+                  <span>{{ roleLabel(role) }}</span>
                 </label>
               </div>
             </div>
@@ -212,9 +212,11 @@
               </div>
             </div>
           </div>
-
-          <p v-if="formError" class="form-error">{{ formError }}</p>
         </div>
+
+        <!-- Outside the scrolling body: a refusal for a field at the top was
+             written at the bottom of a long form, out of sight. -->
+        <p v-if="formError" class="form-error form-error--pinned" role="alert">{{ formError }}</p>
 
         <div class="dialog-footer">
           <button class="btn-cancel" @click="closeDialog">{{ t('userDirectory.cancel') }}</button>
@@ -289,6 +291,13 @@ const columns = computed(() => [
 ])
 
 const { t } = useI18n()
+
+/** A role by its name in the page's language; the code itself stays on hover. */
+function roleLabel(role) {
+  const key = `userDirectory.roleLabels.${role}`
+  const label = t(key)
+  return label === key ? role : label
+}
 
 const packageTypeOptions = Object.values(PackageTypeEnum)
 
@@ -437,7 +446,7 @@ function rolesOf(user) {
 
 function displayRole(user) {
   const roles = rolesOf(user)
-  return roles.length ? roles.join(', ') : '—'
+  return roles.length ? roles.map(roleLabel).join(', ') : '—'
 }
 
 function getRolePillClass(user) {
@@ -813,11 +822,15 @@ defineExpose({ openCreate })
 .dialog-close:hover { color: var(--ink-2); }
 
 .dialog-body {
-  padding: 24px; overflow-y: auto; flex: 1;
+  padding: 24px; overflow-y: auto; overflow-x: hidden; flex: 1;
 }
+.form-input { min-width: 0; width: 100%; box-sizing: border-box; }
+.form-error--pinned { margin: 0 24px 12px; }
 
 .form-grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  /* minmax(0, …): a column may shrink below its content. Plain 1fr let the
+     row of role checkboxes push the dialog 300px wider than the screen. */
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px;
 }
 
 .form-group { display: flex; flex-direction: column; gap: 4px; }

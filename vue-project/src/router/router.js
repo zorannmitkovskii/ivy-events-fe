@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { setLocale } from "@/i18n";
 import { isAuthenticated, hasRole } from "@/services/auth.service";
 import { onboardingStore } from "@/store/onboarding.store";
+import { startNewEvent } from "@/utils/creationDraft";
 import { startLoading, stopLoading } from "@/store/loading.store";
 import { useVendorProfile } from "@/composables/useVendorProfile";
 import { capabilityForRoute, firstAllowedTab, firstTabFor, privilegeForRoute } from "@/router/vendorTabs";
@@ -427,7 +428,7 @@ const routes = [
           // The organizer directory (IVY-1102). Separate from users: that one
           // is every account on the platform, this one is the people running
           // events and what each of them is carrying.
-          { path: "organizers", name: "admin.organizers", component: () => import("@/pages/adminDashboard/AdminOrganizersPage.vue") },
+          { path: "organizers", name: "admin.organizers", component: () => import("@/pages/adminDashboard/AdminAgenciesPage.vue") },
           // No /admin/vendors route. `AdminVendorsPage.vue` looked like the
           // page this card wanted and was six hardcoded rows importing four
           // components from a directory that does not exist — it could not
@@ -611,6 +612,15 @@ router.beforeEach(async (to) => {
   // Guest-only routes (if logged in, send to appropriate dashboard)
   if (to.meta.guestOnly && isAuthenticated()) {
     return homeForCurrentUser(lang);
+  }
+
+  // "New event" from a dashboard (`?new=1`): the wizard starts empty instead of
+  // on the previous event's names, date, venue and design. The flag leaves the
+  // address so Back and reload do not wipe what was typed since.
+  if (to.name === 'EventCategoryPage' && to.query.new === '1') {
+    startNewEvent();
+    const { new: _new, ...query } = to.query;
+    return { name: to.name, params: to.params, query, hash: to.hash, replace: true };
   }
 
   // Onboarding guards

@@ -26,7 +26,7 @@ export function useTasks() {
     error.value = null;
     try {
       const list = await tasksService.list(eventId.value);
-      tasks.value = Array.isArray(list) ? list : [];
+      tasks.value = Array.isArray(list) ? list.map(fromApi) : [];
     } catch (e) {
       error.value = getErrorMessage(e);
     } finally {
@@ -39,7 +39,7 @@ export function useTasks() {
     if (limitHit) {
       throw new Error(`Draft limit: maximum ${limitHit.limit} tasks. Upgrade your plan to add more.`);
     }
-    const created = await tasksService.create({ ...payload, eventId: eventId.value });
+    const created = fromApi(await tasksService.create(toApi({ ...payload, eventId: eventId.value })));
     tasks.value.push(created);
     return created;
   }
@@ -65,7 +65,7 @@ export function useTasks() {
   }
 
   async function updateTask(taskId, payload) {
-    const updated = await tasksService.update(taskId, payload);
+    const updated = fromApi(await tasksService.update(taskId, toApi(payload)));
     const idx = tasks.value.findIndex((t) => t.id === taskId);
     if (idx !== -1) tasks.value[idx] = updated;
     return updated;
@@ -88,6 +88,27 @@ export function useTasks() {
     updatePriority,
     removeTask
   };
+}
+
+/**
+ * The API names a task's deadline `date` (a LocalDateTime); the board, the
+ * row and the edit modal read and write `dueDate` (yyyy-mm-dd) + `dueTime`
+ * (HH:mm). Without this mapping the "Due" column always showed "—" and a date
+ * typed into the modal was dropped by the server.
+ */
+export function fromApi(task) {
+  if (!task || typeof task !== "object") return task;
+  const raw = task.dueDate ?? task.date ?? null;
+  const time = typeof raw === "string" && raw.length >= 16 ? raw.substring(11, 16) : "";
+  return { ...task, dueDate: raw, dueTime: task.dueTime ?? (time && time !== "12:00" ? time : "") };
+}
+
+export function toApi(payload) {
+  if (!payload || typeof payload !== "object") return payload;
+  const { dueDate, dueTime, ...rest } = payload;
+  if (rest.date !== undefined) return rest;
+  const day = typeof dueDate === "string" ? dueDate.substring(0, 10) : "";
+  return { ...rest, date: day ? `${day}T${dueTime || "12:00"}:00` : null };
 }
 
 function getDemoTasks() {

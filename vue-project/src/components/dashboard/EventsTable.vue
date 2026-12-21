@@ -262,7 +262,9 @@ td {
 th {
   background: #faf8f4;
   position: sticky;
-  top: 56px; /* clears the sticky topbar */
+  /* 0, not the topbar height: .table-wrap scrolls (overflow-x), so this sticks
+     inside it, and 56px pushed the header down over the first row. */
+  top: 0;
   z-index: 10;
 }
 

@@ -46,22 +46,62 @@
         <p class="segment-hint">{{ t(`register.${accountType.toLowerCase()}Hint`) }}</p>
       </fieldset>
 
-      <!-- Required for an agency: the organization is created at
-           verification, and one with no name is a row nobody can identify
-           in a registry other products read. -->
-      <AuthInput
-        v-if="accountType === AGENCY"
-        v-model="organizationName"
-        :label="t('register.organizationName')"
-        required
-      >
-        <template #icon>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 21h18" /><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16" /><path d="M15 9h2a2 2 0 0 1 2 2v10" /><path d="M9 7h2M9 11h2M9 15h2" />
-          </svg>
-        </template>
-      </AuthInput>
+      <!--
+        An agency's business details. The account itself is an ordinary one;
+        these go to the Ivy team as an application, and their approval is what
+        opens the agency workspace. Asked here, once, rather than after
+        verification, so nobody has to come back to finish.
+      -->
+      <template v-if="accountType === AGENCY">
+        <AuthInput
+          v-model="organizationName"
+          :label="t('register.organizationName')"
+          required
+        >
+          <template #icon>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18" /><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16" /><path d="M15 9h2a2 2 0 0 1 2 2v10" /><path d="M9 7h2M9 11h2M9 15h2" />
+            </svg>
+          </template>
+        </AuthInput>
+
+        <AuthInput v-model="agencyCity" :label="t('register.agencyCity')" required>
+          <template #icon>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+            </svg>
+          </template>
+        </AuthInput>
+
+        <label class="country-field">
+          <span>{{ t('register.agencyCountry') }}</span>
+          <select v-model="agencyCountry" data-testid="agency-country">
+            <option v-for="code in AGENCY_COUNTRIES" :key="code" :value="code">{{ t(`register.country.${code}`) }}</option>
+          </select>
+        </label>
+
+        <AuthInput v-model="agencyPhone" :label="t('register.agencyPhone')" type="tel" required>
+          <template #icon>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
+            </svg>
+          </template>
+        </AuthInput>
+
+        <AuthInput v-model="agencyWebsite" :label="t('register.agencyWebsite')">
+          <template #icon>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+            </svg>
+          </template>
+        </AuthInput>
+
+        <p class="segment-hint review-note">{{ t('register.agencyReviewNote') }}</p>
+      </template>
 
       <AuthInput v-model="firstName" :label="t('register.firstName')" required autofocus>
         <template #icon>
@@ -198,6 +238,7 @@
 import { computed, ref, onMounted, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { register } from "@/services/auth.service";
+import { agencyRegistryService, stashApplication } from "@/services/agencyRegistry.service";
 import { resumePendingGoogleSignIn, startGoogleSignIn } from '@/services/googleOAuth';
 import { setEmail, setTempPassword, setTempUsername } from "@/store/onboarding.store";
 import { ApiError } from "@/services/apiError";
@@ -222,15 +263,19 @@ onMounted(() => resumePendingGoogleSignIn(onGoogle));
 // Personal by default. The safe reading of "they did not choose": an account
 // that should have been an agency is a support ticket; an agency created by
 // accident is a tenant in the registry nobody asked for.
-// The values zm-iam-service accepts. It used to send AGENCY_MEMBER — the Ivy
-// role of an agency's staff, not an account type — which IAM refused, so no
-// agency could sign up. ORGANIZER makes IAM create the organization at
-// verification and grant this realm's owner role, AGENCY.
+// The radio's value for an agency. zm-iam-service refuses to create agencies,
+// so the account is registered as PERSONAL either way; an agency's details go
+// to Ivy as an application, and the administrator's approval grants AGENCY.
 const AGENCY = "ORGANIZER";
+const AGENCY_COUNTRIES = ["MK", "AL", "RS", "BG", "XK", "OTHER"];
 const ACCOUNT_TYPES = ["PERSONAL", AGENCY];
 
 const accountType = ref("PERSONAL");
 const organizationName = ref("");
+const agencyCity = ref("");
+const agencyCountry = ref("MK");
+const agencyPhone = ref("");
+const agencyWebsite = ref("");
 const firstName = ref("");
 const lastName = ref("");
 const email = ref("");
@@ -262,6 +307,18 @@ const translations = {
     'register.organizer': 'Agency',
     'register.organizerHint': 'I plan events for clients',
     'register.organizationName': 'Agency name',
+    'register.agencyCity': 'City',
+    'register.agencyCountry': 'Country',
+    'register.agencyPhone': 'Phone (Viber / WhatsApp)',
+    'register.agencyWebsite': 'Instagram or website (optional)',
+    'register.agencyReviewNote': 'The Ivy team reviews every agency, usually the same day. Until then you can use Ivy with a personal account.',
+    'register.country.MK': 'North Macedonia',
+    'register.country.AL': 'Albania',
+    'register.country.RS': 'Serbia',
+    'register.country.BG': 'Bulgaria',
+    'register.country.XK': 'Kosovo',
+    'register.country.OTHER': 'Other',
+    'register.error.agencyNotSent': 'The account was created, but the agency application was not sent. We will send it again after you sign in.',
     'register.firstName': 'First Name',
         'register.lastName': 'Last Name',
     'register.email': 'Email Address',
@@ -309,6 +366,18 @@ const translations = {
     'register.organizer': 'Агенција',
     'register.organizerHint': 'Планирам настани за клиенти',
     'register.organizationName': 'Име на агенцијата',
+    'register.agencyCity': 'Град',
+    'register.agencyCountry': 'Држава',
+    'register.agencyPhone': 'Телефон (Viber / WhatsApp)',
+    'register.agencyWebsite': 'Instagram или веб-страница (незадолжително)',
+    'register.agencyReviewNote': 'Тимот на Ivy ја проверува секоја агенција, обично истиот ден. Дотогаш можете да го користите Ivy со лична сметка.',
+    'register.country.MK': 'Северна Македонија',
+    'register.country.AL': 'Албанија',
+    'register.country.RS': 'Србија',
+    'register.country.BG': 'Бугарија',
+    'register.country.XK': 'Косово',
+    'register.country.OTHER': 'Друга',
+    'register.error.agencyNotSent': 'Сметката е креирана, но барањето за агенција не е испратено. Ќе го испратиме повторно откако ќе се најавите.',
     'register.firstName': 'Име',
     'register.lastName': 'Презиме',
     'register.email': 'Е-пошта',
@@ -358,6 +427,18 @@ translations.sq = {
   'register.organizer': 'Agjenci',
   'register.organizerHint': 'Planifikoj evente për klientë',
   'register.organizationName': 'Emri i agjencisë',
+  'register.agencyCity': 'Qyteti',
+  'register.agencyCountry': 'Shteti',
+  'register.agencyPhone': 'Telefoni (Viber / WhatsApp)',
+  'register.agencyWebsite': 'Instagram ose faqja e internetit (opsionale)',
+  'register.agencyReviewNote': 'Ekipi i Ivy e kontrollon çdo agjenci, zakonisht të njëjtën ditë. Deri atëherë mund ta përdorni Ivy me llogari personale.',
+  'register.country.MK': 'Maqedonia e Veriut',
+  'register.country.AL': 'Shqipëria',
+  'register.country.RS': 'Serbia',
+  'register.country.BG': 'Bullgaria',
+  'register.country.XK': 'Kosova',
+  'register.country.OTHER': 'Tjetër',
+  'register.error.agencyNotSent': 'Llogaria u krijua, por kërkesa e agjencisë nuk u dërgua. Do ta dërgojmë përsëri pasi të hyni.',
   'register.firstName': 'Emri',
   'register.lastName': 'Mbiemri',
   'register.email': 'Email',
@@ -443,7 +524,9 @@ const canSubmit = computed(() => {
   // button says so first rather than letting somebody fill in a whole form to
   // be told at the end.
   const organizationNamed = accountType.value !== AGENCY
-    || organizationName.value.trim().length > 0;
+    || (organizationName.value.trim().length > 0
+      && agencyCity.value.trim().length > 0
+      && agencyPhone.value.trim().length >= 6);
 
   return (
     organizationNamed &&
@@ -498,13 +581,14 @@ async function onRegister() {
       firstName: firstNameVal,
       lastName: lastNameVal,
       roles: ["USER"],
-      accountType: accountType.value,
-      // Sent only when it means something. An organization name on a personal
-      // signup is a field the server would have to decide to ignore.
-      organizationName: accountType.value === AGENCY
-        ? organizationName.value.trim()
-        : null
+      // Always PERSONAL: zm-iam-service does not create agencies. The agency
+      // is the application below, which the administrator approves.
+      accountType: "PERSONAL",
     });
+
+    if (accountType.value === AGENCY) {
+      await sendAgencyApplication(firstNameVal, lastNameVal);
+    }
 
     setEmail(email.value.trim());
     setTempPassword(password.value);
@@ -533,6 +617,29 @@ async function onRegister() {
     }
   } finally {
     isLoading.value = false;
+  }
+}
+
+/**
+ * The agency's details, as an application to the Ivy team. A failure does not
+ * undo the account: the application is kept and sent again after sign-in.
+ */
+async function sendAgencyApplication(firstNameVal, lastNameVal) {
+  const application = {
+    name: organizationName.value.trim(),
+    country: agencyCountry.value,
+    city: agencyCity.value.trim(),
+    phone: agencyPhone.value.trim(),
+    website: agencyWebsite.value.trim() || null,
+    ownerEmail: email.value.trim(),
+    ownerFirstName: firstNameVal || null,
+    ownerLastName: lastNameVal || null,
+  };
+  try {
+    await agencyRegistryService.apply(application);
+  } catch (e) {
+    console.error("Agency application error:", e);
+    stashApplication(application);
   }
 }
 
@@ -724,6 +831,31 @@ function onGoogle() {
   background: var(--brand);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
   transition: transform 0.2s ease;
+}
+
+.country-field {
+  display: grid;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.country-field select {
+  min-height: 50px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: 0 14px;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ink-1, #1f2a24);
+  background: var(--surface, #fff);
+}
+
+.review-note {
+  margin: -4px 0 4px;
 }
 
 .segmented[data-picked='ORGANIZER']::before {

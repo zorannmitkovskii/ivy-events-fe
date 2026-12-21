@@ -28,7 +28,7 @@
           :class="{ unread: !n.isRead }"
           @click="onNotifClick(n)"
         >
-          <span class="ok-dot" :class="{ 'warn-dot': n.inviteStatus === 'DECLINED' }"></span>
+          <span class="ok-dot" :class="{ 'warn-dot': n.inviteStatus === 'DECLINED' || n.type === 'RSVP_POSSIBLE_DUPLICATE' }"></span>
           <div>
             <p data-testid="notification-text">{{ wording(n) }}</p>
             <small>{{ formatTime(n.createdAt) }}</small>
@@ -93,6 +93,11 @@ function onMarkAllRead() {
  * "replied", never "declined" (production, 20.12).
  */
 function wording(n) {
+  // A different answer under the name of a guest who already replied: the
+  // list was left alone and the host decides (IVY-1605).
+  if (n?.type === 'RSVP_POSSIBLE_DUPLICATE' && n.guestName) {
+    return t('notifications.rsvp.possibleDuplicate', { name: n.guestName })
+  }
   if (n?.type !== 'RSVP_RESPONSE' || !n.guestName) return n?.message || ''
   const key = n.inviteStatus === 'CONFIRMED' ? 'confirmed' : n.inviteStatus === 'DECLINED' ? 'declined' : 'replied'
   return t(`notifications.rsvp.${key}`, { name: n.guestName })

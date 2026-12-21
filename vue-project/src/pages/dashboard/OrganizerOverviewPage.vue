@@ -485,7 +485,7 @@ function onManage(ev) {
 }
 
 function onCreateEvent() {
-  router.push({ name: 'EventCategoryPage', params: { lang: lang.value } });
+  router.push({ name: 'EventCategoryPage', params: { lang: lang.value }, query: { new: '1' } });
 }
 
 function onLogout() {

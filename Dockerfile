@@ -30,7 +30,10 @@ COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copy runtime entrypoint to generate env.js from environment variables
 COPY docker/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+# Strip CR: a checkout with core.autocrlf=true (Windows) writes CRLF, and
+# "/bin/sh\r" does not exist, so the container restarted forever with
+# "exec /entrypoint.sh: no such file or directory".
+RUN sed -i "s/\r$//" /entrypoint.sh && chmod +x /entrypoint.sh
 
 EXPOSE 80
 

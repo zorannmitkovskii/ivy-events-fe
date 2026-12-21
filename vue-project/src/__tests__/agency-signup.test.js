@@ -26,7 +26,15 @@ const landing = vi.hoisted(() => ({ landingAfterAuth: vi.fn() }))
 const route = vi.hoisted(() => ({ params: { lang: 'mk' }, query: {} }))
 const push = vi.hoisted(() => vi.fn())
 
+const registry = vi.hoisted(() => ({
+  agencyRegistryService: { apply: vi.fn(), mine: vi.fn(async () => ({ success: true, data: null })) },
+  stashApplication: vi.fn(),
+  sendStashedApplication: vi.fn(async () => null),
+  unwrap: (r) => (r && 'success' in r ? r.data : r),
+}))
+
 vi.mock('@/services/auth.service', () => auth)
+vi.mock('@/services/agencyRegistry.service', () => registry)
 vi.mock('@/router/landing', () => landing)
 vi.mock('@/composables/useDraftSync', () => ({ syncDraftToBackend: vi.fn(async () => null), resumeDraftAfterAuth: vi.fn(async () => null), hasPendingDraft: () => false, pendingDraftDesign: () => 'my-wedding' }))
 vi.mock('@/services/googleOAuth', () => ({
@@ -57,8 +65,14 @@ beforeEach(() => {
 async function fill(wrapper, { accountType, organizationName }) {
   await wrapper.find(`input[type="radio"][value="${accountType}"]`).setValue(true)
   const inputs = () => wrapper.findAll('input:not([type="radio"]):not([type="checkbox"])')
-  if (organizationName !== undefined) await inputs()[0].setValue(organizationName)
-  const offset = organizationName !== undefined ? 1 : 0
+  let offset = 0
+  if (organizationName !== undefined) {
+    await inputs()[0].setValue(organizationName)
+    await inputs()[1].setValue('Скопје')
+    await inputs()[2].setValue('070 123 456')
+    await inputs()[3].setValue('@ivena.weddings')
+    offset = 4
+  }
   await inputs()[offset].setValue('Ана')
   await inputs()[offset + 1].setValue('Ристеска')
   await inputs()[offset + 2].setValue('ana@agencija.mk')
@@ -75,8 +89,9 @@ describe('the account type on the signup form', () => {
     expect(labels).toEqual(['Личен', 'Агенција'])
   })
 
-  it('signs an agency up as ORGANIZER, the type zm-iam-service accepts, with its name', async () => {
+  it('registers an agency as an ordinary account and sends its details as an application', async () => {
     auth.register.mockResolvedValue({ username: 'ana' })
+    registry.agencyRegistryService.apply.mockResolvedValue({ success: true, data: { status: 'PENDING' } })
     const wrapper = mount(AuthSignupPage, { global: { plugins: [i18n], stubs } })
 
     await fill(wrapper, { accountType: 'ORGANIZER', organizationName: 'Ивена Агенција' })
@@ -84,12 +99,34 @@ describe('the account type on the signup form', () => {
     await flushPromises()
 
     expect(auth.register).toHaveBeenCalledOnce()
-    const payload = auth.register.mock.calls[0][0]
-    expect(payload.accountType).toBe('ORGANIZER')
-    expect(payload.organizationName).toBe('Ивена Агенција')
+    expect(auth.register.mock.calls[0][0].accountType).toBe('PERSONAL')
+    expect(registry.agencyRegistryService.apply).toHaveBeenCalledWith({
+      name: 'Ивена Агенција',
+      country: 'MK',
+      city: 'Скопје',
+      phone: '070 123 456',
+      website: '@ivena.weddings',
+      ownerEmail: 'ana@agencija.mk',
+      ownerFirstName: 'Ана',
+      ownerLastName: 'Ристеска',
+    })
+    expect(push).toHaveBeenCalledWith(expect.objectContaining({ name: 'AuthVerifyEmailPage' }))
   })
 
-  it('sends no organization name for a personal account', async () => {
+  it('keeps the application for later when it cannot be sent, and still goes on to verification', async () => {
+    auth.register.mockResolvedValue({ username: 'ana' })
+    registry.agencyRegistryService.apply.mockRejectedValue(new Error('offline'))
+    const wrapper = mount(AuthSignupPage, { global: { plugins: [i18n], stubs } })
+
+    await fill(wrapper, { accountType: 'ORGANIZER', organizationName: 'Ивена Агенција' })
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(registry.stashApplication).toHaveBeenCalledWith(expect.objectContaining({ name: 'Ивена Агенција' }))
+    expect(push).toHaveBeenCalledWith(expect.objectContaining({ name: 'AuthVerifyEmailPage' }))
+  })
+
+  it('does not send an agency application for a personal account', async () => {
     auth.register.mockResolvedValue({ username: 'ana' })
     const wrapper = mount(AuthSignupPage, { global: { plugins: [i18n], stubs } })
 
@@ -97,7 +134,8 @@ describe('the account type on the signup form', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(auth.register.mock.calls[0][0]).toMatchObject({ accountType: 'PERSONAL', organizationName: null })
+    expect(auth.register.mock.calls[0][0]).toMatchObject({ accountType: 'PERSONAL' })
+    expect(registry.agencyRegistryService.apply).not.toHaveBeenCalled()
   })
 })
 

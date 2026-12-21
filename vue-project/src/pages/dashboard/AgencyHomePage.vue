@@ -124,7 +124,7 @@ const route = useRoute()
 const { isOwner } = useAgencyRole()
 
 const lang = computed(() => route.params.lang || 'mk')
-const createEventLink = computed(() => `/${lang.value}/event-category`)
+const createEventLink = computed(() => `/${lang.value}/event-category?new=1`)
 
 const home = ref(null)
 const range = ref(7)

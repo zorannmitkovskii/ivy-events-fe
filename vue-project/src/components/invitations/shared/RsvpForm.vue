@@ -20,7 +20,7 @@
               v-if="guests.length > 1"
               type="button"
               class="remove-guest-btn"
-              :aria-label="'Remove guest ' + (idx + 1)"
+              :aria-label="t('invitation.removeGuestN', { n: idx + 1 })"
               @click="removeGuest(idx)"
             >
               <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">

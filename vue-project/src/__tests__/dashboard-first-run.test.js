@@ -62,7 +62,7 @@ describe('a brand-new agency', () => {
 
     expect(wrapper.find('.empty-state').exists()).toBe(true)
     expect(wrapper.text()).toContain('Сè уште нема настани')
-    expect(wrapper.find('.cta').attributes('href')).toBe('/mk/event-category')
+    expect(wrapper.find('.cta').attributes('href')).toBe('/mk/event-category?new=1')
   })
 
   it('is not shown four cards that all read zero', async () => {

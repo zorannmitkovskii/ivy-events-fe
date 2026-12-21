@@ -95,7 +95,7 @@ describe('scope', () => {
 describe('the roles an agency may hand out', () => {
   it('offers ORGANIZER and USER, and neither ADMIN nor ORG_ADMIN', async () => {
     const wrapper = await render()
-    const options = wrapper.findAll('.filter-select option').map((o) => o.text())
+    const options = wrapper.findAll('.filter-select option').map((o) => o.attributes('value'))
 
     expect(options).toContain('AGENCY_MEMBER')
     expect(options).toContain('USER')
@@ -140,7 +140,7 @@ describe('a failed load', () => {
 describe('the platform screen still gets what only it has', () => {
   it('keeps every role, the packages filter and the discount action', async () => {
     const wrapper = await render(AdminUsersPage)
-    const options = wrapper.findAll('.filter-select option').map((o) => o.text())
+    const options = wrapper.findAll('.filter-select option').map((o) => o.attributes('value'))
 
     expect(options).toContain('ADMIN')
     expect(wrapper.text()).toContain('All Packages')

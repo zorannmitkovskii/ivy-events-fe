@@ -1,4 +1,5 @@
 import iamApi from "./iamApi";
+import i18n from "@/i18n";
 import { api, scheduleProactiveRefresh } from "./api";
 import { baseUrl } from "./baseUrl";
 import { getRuntimeEnv, detectDefaultEnvFromLocation, computeKeycloakBaseUrl } from '@/services/env';
@@ -111,9 +112,16 @@ function silentKeycloakLogout() {
 
 // Register new user via public endpoint
 // payload: { email, password, firstName, lastName, ... }
+// The language the screen is in (mk, sq, en). IAM writes the code email in it;
+// before, every code arrived in English (Zoran, 20.12).
+export function emailLang() {
+  const l = String(i18n.global.locale?.value || i18n.global.locale || "").slice(0, 2);
+  return ["mk", "sq", "en"].includes(l) ? l : "en";
+}
+
 export async function register(payload) {
   // BE expects CreateUserRequest at /public/users/register
-  const res = await iamApi.post("/public/users/register", payload);
+  const res = await iamApi.post("/public/users/register", { lang: emailLang(), ...payload });
   return res?.data || res; // backendApi returns AxiosResponse; normalize
 }
 
@@ -127,7 +135,7 @@ export async function verifyEmail(code, email) {
 // A fresh verification code for a signup not yet verified. Always 200 from the
 // server, whether or not the address has an account.
 export async function resendVerificationCode(email) {
-  const res = await iamApi.post("/public/auth/verify-email/resend", { email });
+  const res = await iamApi.post("/public/auth/verify-email/resend", { email, lang: emailLang() });
   return res?.data || res;
 }
 
@@ -180,7 +188,7 @@ export async function refreshAccessToken() {
 
 // Request password reset code
 export async function requestPasswordReset(email) {
-  const res = await iamApi.post("/public/auth/password-reset/request", { email });
+  const res = await iamApi.post("/public/auth/password-reset/request", { email, lang: emailLang() });
   return res?.data || res;
 }
 

@@ -26,5 +26,6 @@ const { t } = useI18n();
 </script>
 
 <style scoped>
-.list{ display:grid; gap: 12px; }
+/* minmax(0, 1fr): an auto column grows to its widest card and out of the panel. */
+.list{ display:grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 </style>

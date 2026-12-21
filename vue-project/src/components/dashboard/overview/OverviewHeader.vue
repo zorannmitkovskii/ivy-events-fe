@@ -7,7 +7,7 @@
       <div class="hero-meta">
         <div class="hero-meta-item">{{ event.date }}</div>
         <div class="hero-meta-dot">&middot;</div>
-        <div class="hero-meta-item">{{ event.daysLeft }} {{ t("overview.daysToGo") }}</div>
+        <div class="hero-meta-item">{{ countdownStarted ? countdown.days : event.daysLeft }} {{ t("overview.daysToGo") }}</div>
         <div class="hero-meta-dot">&middot;</div>
         <span v-if="event.status" class="pill-status">{{ statusLabel }}</span>
       </div>
@@ -100,6 +100,10 @@ function calc() {
   countdown.secs = Math.floor((diff % 60000) / 1000);
 }
 
+// The day count beside the date and the countdown under it read from the same
+// clock. They used to be computed apart (calendar days vs whole days left),
+// so the header said 174 days while the countdown said 173.
+const countdownStarted = computed(() => !!props.event.rawDate && new Date(props.event.rawDate) > new Date());
 function pad(n) { return String(n).padStart(2, "0"); }
 
 onMounted(() => { calc(); timer = setInterval(calc, 1000); });

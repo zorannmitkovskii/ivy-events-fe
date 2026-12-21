@@ -121,4 +121,14 @@ export const vendorAvailabilityService = {
   release(blockId) {
     return api.del(`/vendor-portal/availability/${encodeURIComponent(blockId)}`);
   },
+
+  /** The secret link to subscribe to this calendar (IVY-1604): `{ path }`. */
+  feedLink() {
+    return api.get("/vendor-portal/availability/feed");
+  },
+
+  /** A new link; calendars subscribed to the old one stop updating. */
+  rotateFeedLink() {
+    return api.post("/vendor-portal/availability/feed/rotate");
+  },
 };

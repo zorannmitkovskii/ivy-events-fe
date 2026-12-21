@@ -161,6 +161,8 @@
         </div>
       </form>
     </section>
+
+    <CalendarFeedLink />
   </section>
 </template>
 
@@ -170,6 +172,7 @@ import { computed, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import MonthCalendar from "@/components/vendor/MonthCalendar.vue";
 import VendorCalendarOverview from "@/components/vendor/VendorCalendarOverview.vue";
+import CalendarFeedLink from "@/components/vendor/CalendarFeedLink.vue";
 import { vendorPortalService, vendorAvailabilityService } from "@/services/vendorPortal.service";
 import { unwrap as unwrapFeed, vendorWorkspaceService } from "@/services/vendorWorkspace.service";
 

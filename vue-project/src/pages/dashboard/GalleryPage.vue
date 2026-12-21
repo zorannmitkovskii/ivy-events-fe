@@ -124,7 +124,7 @@
       <template #footer>
         <a
           v-if="previewImage.id"
-          :href="mediaService.downloadOneUrl(previewImage.id)"
+          :href="mediaService.downloadOneUrl(previewImage.id, getEventId())"
           class="download-link"
           rel="noopener"
         >
@@ -321,7 +321,7 @@ async function downloadSelected() {
   downloading.value = "selected";
   try {
     const ids = Array.from(selectedIds);
-    const blob = await mediaService.downloadSelected(ids);
+    const blob = await mediaService.downloadSelected(ids, getEventId());
     triggerDownload(blob, "gallery-selected.zip");
     cancelSelection();
   } catch (e) {

@@ -93,8 +93,8 @@ describe('the grid', () => {
     const macedonian = await render(AdminOverviewPage, 'mk')
 
     const titles = (w) => w.findAll('.nav-card .label').map((l) => l.text())
-    expect(titles(english)).toEqual(['Events', 'Organizers', 'Professionals', 'Reports', 'Settings'])
-    expect(titles(macedonian)).toEqual(['Настани', 'Организатори', 'Професионалци', 'Извештаи', 'Подесувања'])
+    expect(titles(english)).toEqual(['Events', 'Agencies', 'Professionals', 'Reports', 'Settings'])
+    expect(titles(macedonian)).toEqual(['Настани', 'Агенции', 'Професионалци', 'Извештаи', 'Подесувања'])
   })
 
   it('shows the active-events badge from the same response the cards use', async () => {

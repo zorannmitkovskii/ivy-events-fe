@@ -267,7 +267,8 @@ describe('Step 4: Signup', () => {
 
     const { register } = await import('@/services/auth.service');
     await register(payload);
-    expect(iamApi.post).toHaveBeenCalledWith('/public/users/register', payload);
+    // Plus the screen's language, which the verification email is written in.
+    expect(iamApi.post).toHaveBeenCalledWith('/public/users/register', { ...payload, lang: expect.stringMatching(/^(mk|sq|en)$/) });
   });
 
   it('stores email and temp credentials after registration', () => {

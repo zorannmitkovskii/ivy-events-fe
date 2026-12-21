@@ -1305,7 +1305,8 @@
     "rsvp": {
       "confirmed": "{name} accepted the invitation",
       "declined": "{name} declined the invitation",
-      "replied": "{name} replied to the invitation"
+      "replied": "{name} replied to the invitation",
+      "possibleDuplicate": "{name} has already replied, and a new, different reply came under the same name. The list was not changed — check whether it is the same guest."
     }
   },
   "team": {
@@ -1555,7 +1556,7 @@
       "emailSend": "Send Emails",
       "contentAnalytics": "Conversions",
       "siteAnalytics": "Site traffic",
-      "organizers": "Organizers",
+      "organizers": "Agencies",
       "vendors": "Professionals",
       "vendorQueue": "Professional queue",
       "settings": "Settings",
@@ -1747,6 +1748,8 @@
     "seconds": "Seconds",
     "galleryPreview": "Gallery Preview",
     "noPhotosYet": "No photos uploaded yet",
+    "noTablesYet": "No tables yet.",
+    "addFirstTable": "Add a table",
     "guestAssignment": "Guest Assignment",
     "guestsAssigned": "guests assigned",
     "viewAllTasks": "View All Tasks",
@@ -2439,6 +2442,7 @@
     "namePlaceholder": "Enter full name",
     "addGuest": "Add another guest",
     "addGuestShort": "Add Guest",
+    "removeGuestN": "Remove guest {n}",
     "attending": "Attending",
     "notAttending": "Not Attending",
     "message": "Message",
@@ -3174,7 +3178,20 @@
     "contextLabel": "Supplier",
     "role": "Supplier portal",
     "approved": "Approved",
-    "currency": "Currency"
+    "currency": "Currency",
+    "feed": {
+      "title": "Subscribe to your calendar",
+      "description": "Add this link to Google, Apple or Outlook Calendar and your bookings will appear there on their own.",
+      "loading": "Loading the link…",
+      "loadFailed": "The link could not be loaded. Please try again.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copying failed — select the link and copy it by hand.",
+      "rotate": "New link",
+      "rotateConfirm": "The old link will stop working and calendars using it will no longer update. Continue?",
+      "rotateFailed": "A new link could not be made. Please try again.",
+      "privateHint": "This link is private: whoever has it can see your bookings. If you shared it by mistake, make a new one."
+    }
   },
   "catering": {
     "title": "The venue’s menu",
@@ -3800,7 +3817,7 @@
       "users": "Users",
       "vendors": "Professionals",
       "reports": "Reports",
-      "organizers": "Organizers",
+      "organizers": "Agencies",
       "settings": "Settings"
     },
     "delayedOnEvents": "Events affected",
@@ -3889,6 +3906,17 @@
       "agencyAndVendor": "A user cannot belong to an agency and a vendor at the same time.",
       "agencyRequired": "AGENCY and AGENCY_MEMBER need an agency.",
       "vendorRequired": "VENDOR and VENDOR_MEMBER need a vendor."
+    },
+    "roleLabels": {
+      "ADMIN": "Platform admin",
+      "AGENCY": "Agency (owner)",
+      "AGENCY_MEMBER": "Agency member",
+      "VENDOR": "Vendor (owner)",
+      "VENDOR_MEMBER": "Vendor staff",
+      "USER": "User",
+      "ORG_ADMIN": "Agency (legacy role)",
+      "ORGANIZER": "Organizer (legacy role)",
+      "VENDOR_ADMIN": "Vendor (legacy role)"
     }
   },
   "adminUsers": {
@@ -6181,5 +6209,96 @@
   "adminCommon": {
     "confirmDelete": "Delete \"{name}\"?",
     "confirmDeleteEvent": "Delete event \"{name}\"? This cannot be undone."
+  },
+  "agencyApplication": {
+    "pending": {
+      "title": "Your application for “{name}” is being reviewed",
+      "body": "The Ivy team reviews it, usually the same day. You will get an email once it is approved. Until then you can try Ivy with a personal account."
+    },
+    "active": {
+      "title": "“{name}” is approved",
+      "body": "Open your agency workspace."
+    },
+    "rejected": {
+      "title": "The application for “{name}” was not approved",
+      "body": "Your personal account stays active. Contact us with any questions.",
+      "bodyWithReason": "Reason: {reason}"
+    },
+    "open": "Open the agency",
+    "dismiss": "Dismiss",
+    "signInAgain": "Sign out and sign in again to open the agency."
+  },
+  "adminAgencies": {
+    "title": "Agencies",
+    "subtitle": "Wedding-planning agencies: new applications, active agencies and their teams.",
+    "viewLabel": "View",
+    "viewAgencies": "Agencies",
+    "viewPeople": "People",
+    "statusLabel": "Agency status",
+    "tabs": {
+      "PENDING": "Awaiting approval",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "REJECTED": "Rejected",
+      "ALL": "All"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "REJECTED": "Rejected"
+    },
+    "columns": {
+      "agency": "Agency",
+      "owner": "Owner",
+      "status": "Status",
+      "members": "Team",
+      "openEvents": "Active weddings",
+      "created": "Applied",
+      "actions": "Actions"
+    },
+    "empty": {
+      "PENDING": "No applications waiting.",
+      "ACTIVE": "No active agencies.",
+      "SUSPENDED": "No suspended agencies.",
+      "REJECTED": "No rejected applications.",
+      "ALL": "No agencies."
+    },
+    "search": "Search by name, city, owner…",
+    "loadFailed": "Agencies could not be loaded",
+    "unverified": "The owner has not confirmed their email yet",
+    "approve": "Approve",
+    "reject": "Reject",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "approved": "“{name}” is approved. The owner is notified by email.",
+    "rejected": "The application of “{name}” was rejected.",
+    "suspended": "“{name}” is suspended.",
+    "reactivated": "“{name}” is active again.",
+    "saved": "Details saved.",
+    "rejectTitle": "Reject the application of “{name}”",
+    "suspendTitle": "Suspend “{name}”",
+    "reason": "Reason (the owner will see it)",
+    "rejectHint": "The owner's account stays active as a personal one.",
+    "suspendHint": "Every account of the agency is disabled. Nothing is deleted; Reactivate restores everything.",
+    "editTitle": "Agency details",
+    "fields": {
+      "name": "Name",
+      "city": "City",
+      "phone": "Phone",
+      "website": "Instagram / website",
+      "taxId": "Tax ID"
+    },
+    "countries": {
+      "MK": "North Macedonia",
+      "AL": "Albania",
+      "RS": "Serbia",
+      "BG": "Bulgaria",
+      "XK": "Kosovo",
+      "OTHER": "Other"
+    }
   }
 }

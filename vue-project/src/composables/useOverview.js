@@ -67,7 +67,7 @@ export function useOverview() {
           id: t.id,
           title: t.title,
           note: t.description || "",
-          due: formatDue(t.dueDate)
+          due: formatDue(t.dueDate ?? t.date)
         }));
       }
 

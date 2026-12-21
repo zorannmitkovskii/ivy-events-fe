@@ -26,6 +26,8 @@
           <CreationStepper :steps="steps" @go="goToStep" />
         </div>
       </header>
+
+      <AgencyApplicationBanner class="agency-application-slot" />
   
       <!--
         How to start (INV-101): continue the unfinished invitation on this
@@ -236,6 +238,7 @@ import { ref, computed, watch, nextTick } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import OnboardingFooterLinks from '@/components/onboarding/OnboardingFooterLinks.vue';
+import AgencyApplicationBanner from '@/components/agency/AgencyApplicationBanner.vue';
 import CreationStepper from '@/components/onboarding/CreationStepper.vue';
 import { useCreationSteps } from '@/composables/useCreationSteps';
 import {
@@ -249,7 +252,7 @@ import { EventCategoryEnum } from '@/enums/EventCategory';
 import { useEventCategories } from '@/composables/usePublicCatalog';
 import { draftStore, DRAFT_NOTICE, DRAFT_TTL_MS } from '@/store/invitationDraft.store';
 import {
-  findResumableDraft, getStartChoice, setStartChoice, START_CHOICE,
+  findResumableDraft, getStartChoice, setStartChoice, START_CHOICE, startNewEvent,
   discardLocalDraft, draftRecoveryNotice, dismissDraftNotice, loadServerDrafts, formatCalendarDate, formatInstant,
 } from '@/utils/creationDraft';
 import DiscardDraftDialog from '@/components/onboarding/DiscardDraftDialog.vue';
@@ -430,8 +433,12 @@ function onStartNew() {
     return;
   }
   settleNotice();
+  // No draft on this device to ask about, so what the store holds is the last
+  // saved event: its names, date and venue must not open the new one
+  // (production, 20.12: "QA Ана & QA Марко" prefilled a new invitation).
+  startNewEvent();
+  if (!onboardingStore.selectedCategory) selectedCategoryId.value = null;
   startChoice.value = START_CHOICE.NEW;
-  setStartChoice(START_CHOICE.NEW);
   focusFirstCategory();
 }
 
@@ -621,6 +628,12 @@ function onBack() {
 </script>
 
 <style scoped>
+.agency-application-slot {
+  max-width: 960px;
+  margin: 16px auto 0;
+  width: calc(100% - 32px);
+}
+
 .category-page {
   min-height: 100vh;
   background: var(--bg-main, var(--sunken));

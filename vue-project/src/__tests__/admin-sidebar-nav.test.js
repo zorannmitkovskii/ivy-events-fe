@@ -51,7 +51,7 @@ describe('the admin sidebar', () => {
   })
 
   it('shows the users tab on the organizers screen', () => {
-    expect(labels(render('/en/admin/organizers'))).toEqual(['Users', 'Organizers', 'Professional queue', 'Reviews'])
+    expect(labels(render('/en/admin/organizers'))).toEqual(['Users', 'Agencies', 'Professional queue', 'Reviews'])
   })
 
   it('stays on the content tab while one post is open, with the blog marked', () => {

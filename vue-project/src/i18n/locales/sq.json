@@ -1,43 +1,43 @@
 {
   "seo": {
     "default": {
-      "description": "Planifikoni eventin tuaj perfekt me Ivy Events - ftesa digjitale, menaxhimi i RSVP, lista e mysafireve dhe me shume."
+      "description": "Planifikoni eventin tuaj të përsosur me Ivy Events — ftesa dixhitale, menaxhimi i RSVP-ve, lista e të ftuarve dhe më shumë."
     },
     "home": {
-      "title": "Ftesa Digjitale & Planifikim Eventesh",
-      "description": "Krijoni ftesa digjitale te bukura, menaxhoni mysafiret, ndiqni RSVP-te dhe planifikoni eventin tuaj perfekt me Ivy Events."
+      "title": "Ftesa dixhitale dhe planifikim eventesh",
+      "description": "Krijoni ftesa dixhitale të bukura, menaxhoni të ftuarit, ndiqni RSVP-të dhe planifikoni eventin tuaj me Ivy Events."
     },
     "features": {
-      "title": "Mundesite",
-      "description": "Zbuloni te gjitha mundesite qe ofron Ivy Events - ftesa digjitale, menaxhim RSVP, rreshtim ulses, buxhete dhe me shume."
+      "title": "Mundësitë",
+      "description": "Zbuloni të gjitha mundësitë e Ivy Events — ftesa dixhitale, menaxhimi i RSVP-ve, ulja në tavolina, buxheti dhe më shumë."
     },
     "features-rsvp": {
-      "title": "Menaxhimi i RSVP",
-      "description": "Ndiqni RSVP-te per eventet tuaja me lehtesi. Mysafiret konfirmojne pjesemarrjen, menaxhojne plus-one dhe preferencat e ushqimit."
+      "title": "Menaxhimi i RSVP-ve",
+      "description": "Ndiqni me lehtësi RSVP-të për eventet tuaja. Të ftuarit konfirmojnë pjesëmarrjen, shoqëruesit dhe preferencat e ushqimit."
     },
     "features-invitations": {
-      "title": "Ftesa Digjitale",
-      "description": "Ftesa digjitale te bukura per dasma me dizajne unike, animacione dhe permbajtje te personalizuar."
+      "title": "Ftesa dixhitale",
+      "description": "Ftesa dixhitale të bukura për dasma, me dizajne unike, animacione dhe përmbajtje të personalizuar."
     },
     "pricing": {
-      "title": "Cmimet",
-      "description": "Plane cmimesh te arsyeshme per ftesa digjitale dhe mjete planifikimi eventesh. Opsione falas dhe premium te disponueshme."
+      "title": "Çmimet",
+      "description": "Çmime të arsyeshme për ftesa dixhitale dhe mjete për planifikimin e eventeve, me opsione falas dhe premium."
     },
     "about": {
-      "title": "Rreth Nesh",
-      "description": "Mesoni me shume per Ivy Events - misioni yne per ta bere planifikimin e eventeve te thjeshte dhe te bukur."
+      "title": "Rreth nesh",
+      "description": "Mësoni më shumë për Ivy Events — misioni ynë është ta bëjmë planifikimin e eventeve të thjeshtë dhe të bukur."
     },
     "contact": {
-      "title": "Na Kontaktoni",
-      "description": "Kontaktoni ekipin e Ivy Events. Jemi ketu per t'ju ndihmuar me planifikimin e eventit tuaj."
+      "title": "Na kontaktoni",
+      "description": "Kontaktoni ekipin e Ivy Events. Jemi këtu për t'ju ndihmuar me planifikimin e eventit tuaj."
     },
     "faq": {
-      "title": "Pyetjet e Shpeshta",
-      "description": "Pyetjet e shpeshta rreth Ivy Events - ftesa, cmime, mundesi dhe mbeshtetje."
+      "title": "Pyetjet e shpeshta",
+      "description": "Pyetjet e shpeshta rreth Ivy Events — ftesat, çmimet, mundësitë dhe mbështetja."
     },
     "login": {
       "title": "Hyrja",
-      "description": "Hyni ne llogarine tuaj Ivy Events per te menaxhuar eventet dhe ftesat tuaja."
+      "description": "Hyni në llogarinë tuaj Ivy Events për të menaxhuar eventet dhe ftesat tuaja."
     },
     "signup": {
       "title": "Krijo Llogari",
@@ -1210,7 +1210,8 @@
     "rsvp": {
       "confirmed": "{name} e pranoi ftesën",
       "declined": "{name} e refuzoi ftesën",
-      "replied": "{name} iu përgjigj ftesës"
+      "replied": "{name} iu përgjigj ftesës",
+      "possibleDuplicate": "{name} është përgjigjur tashmë, dhe erdhi një përgjigje e re, e ndryshme me të njëjtin emër. Lista nuk u ndryshua — kontrollo nëse është i njëjti mysafir."
     }
   },
   "team": {
@@ -1460,7 +1461,7 @@
       "emailSend": "Dërgo Email",
       "contentAnalytics": "Konvertimet",
       "siteAnalytics": "Trafiku",
-      "organizers": "Organizatorët",
+      "organizers": "Agjencitë",
       "vendors": "Profesionistët",
       "vendorQueue": "Radha e miratimit",
       "settings": "Cilësimet",
@@ -1652,6 +1653,8 @@
     "seconds": "Sekonda",
     "galleryPreview": "Parashikim i Galerisë",
     "noPhotosYet": "Asnjë foto e ngarkuar ende",
+    "noTablesYet": "Ende nuk ka tavolina.",
+    "addFirstTable": "Shto tavolinë",
     "guestAssignment": "Caktimi i Mysafirëve",
     "guestsAssigned": "mysafirë të caktuar",
     "viewAllTasks": "Shiko të Gjitha Detyrat",
@@ -2344,6 +2347,7 @@
     "namePlaceholder": "Shkruani emrin e plotë",
     "addGuest": "Shto një mysafir tjetër",
     "addGuestShort": "Shto mysafir",
+    "removeGuestN": "Hiqe të ftuarin {n}",
     "attending": "Merr pjesë",
     "notAttending": "Nuk merr pjesë",
     "message": "Mesazh",
@@ -3011,7 +3015,20 @@
     "contextLabel": "Furnitor",
     "role": "Portali i furnitorëve",
     "approved": "I miratuar",
-    "currency": "Monedha"
+    "currency": "Monedha",
+    "feed": {
+      "title": "Abonohu në kalendarin tënd",
+      "description": "Shtoje këtë lidhje në Google, Apple ose Outlook Calendar dhe rezervimet do të shfaqen aty vetë.",
+      "loading": "Po ngarkohet lidhja…",
+      "loadFailed": "Lidhja nuk u ngarkua. Provo përsëri.",
+      "copy": "Kopjo",
+      "copied": "U kopjua",
+      "copyFailed": "Kopjimi dështoi — zgjidhe lidhjen dhe kopjoje me dorë.",
+      "rotate": "Lidhje e re",
+      "rotateConfirm": "Lidhja e vjetër do të ndalojë së punuari dhe kalendarët që e përdorin nuk do të përditësohen më. Vazhdo?",
+      "rotateFailed": "Lidhja e re nuk u krijua. Provo përsëri.",
+      "privateHint": "Kjo lidhje është private: kushdo që e ka mund të shohë rezervimet e tua. Nëse e ndave gabimisht, krijo një të re."
+    }
   },
   "catering": {
     "title": "Menuja e restorantit",
@@ -3804,7 +3821,7 @@
       "users": "Përdoruesit",
       "vendors": "Profesionistët",
       "reports": "Raportet",
-      "organizers": "Organizatorët",
+      "organizers": "Agjencitë",
       "settings": "Cilësimet"
     },
     "delayedOnEvents": "Ngjarje të prekura",
@@ -3893,6 +3910,17 @@
       "agencyAndVendor": "Përdoruesi nuk mund të jetë njëkohësisht në agjenci dhe te furnitori.",
       "agencyRequired": "Për rolet AGENCY dhe AGENCY_MEMBER zgjidhni agjencinë.",
       "vendorRequired": "Për rolet VENDOR dhe VENDOR_MEMBER zgjidhni furnitorin."
+    },
+    "roleLabels": {
+      "ADMIN": "Administrator i platformës",
+      "AGENCY": "Agjenci (pronar)",
+      "AGENCY_MEMBER": "Anëtar i agjencisë",
+      "VENDOR": "Furnitor (pronar)",
+      "VENDOR_MEMBER": "Staf i furnitorit",
+      "USER": "Përdorues",
+      "ORG_ADMIN": "Agjenci (rol i vjetër)",
+      "ORGANIZER": "Organizator (rol i vjetër)",
+      "VENDOR_ADMIN": "Furnitor (rol i vjetër)"
     }
   },
   "adminUsers": {
@@ -6185,5 +6213,96 @@
   "adminCommon": {
     "confirmDelete": "Të fshihet „{name}“?",
     "confirmDeleteEvent": "Të fshihet eventi „{name}“? Kjo nuk mund të kthehet."
+  },
+  "agencyApplication": {
+    "pending": {
+      "title": "Kërkesa për agjencinë „{name}“ po shqyrtohet",
+      "body": "Ekipi i Ivy e shqyrton, zakonisht të njëjtën ditë. Do të merrni email kur të miratohet. Deri atëherë mund ta provoni Ivy me llogari personale."
+    },
+    "active": {
+      "title": "Agjencia „{name}“ u miratua",
+      "body": "Hapni hapësirën e punës së agjencisë."
+    },
+    "rejected": {
+      "title": "Kërkesa për „{name}“ nuk u miratua",
+      "body": "Llogaria juaj personale mbetet aktive. Për pyetje, na kontaktoni.",
+      "bodyWithReason": "Arsyeja: {reason}"
+    },
+    "open": "Hap agjencinë",
+    "dismiss": "Mbyll",
+    "signInAgain": "Dilni dhe hyni përsëri për ta hapur agjencinë."
+  },
+  "adminAgencies": {
+    "title": "Agjencitë",
+    "subtitle": "Agjencitë e organizimit të dasmave: kërkesat e reja, agjencitë aktive dhe ekipet e tyre.",
+    "viewLabel": "Pamja",
+    "viewAgencies": "Agjencitë",
+    "viewPeople": "Njerëzit",
+    "statusLabel": "Statusi i agjencisë",
+    "tabs": {
+      "PENDING": "Në pritje",
+      "ACTIVE": "Aktive",
+      "SUSPENDED": "Të pezulluara",
+      "REJECTED": "Të refuzuara",
+      "ALL": "Të gjitha"
+    },
+    "status": {
+      "PENDING": "Në pritje",
+      "ACTIVE": "Aktive",
+      "SUSPENDED": "E pezulluar",
+      "REJECTED": "E refuzuar"
+    },
+    "columns": {
+      "agency": "Agjencia",
+      "owner": "Pronari",
+      "status": "Statusi",
+      "members": "Ekipi",
+      "openEvents": "Dasma aktive",
+      "created": "Aplikuar",
+      "actions": "Veprime"
+    },
+    "empty": {
+      "PENDING": "Nuk ka kërkesa në pritje.",
+      "ACTIVE": "Nuk ka agjenci aktive.",
+      "SUSPENDED": "Nuk ka agjenci të pezulluara.",
+      "REJECTED": "Nuk ka kërkesa të refuzuara.",
+      "ALL": "Nuk ka agjenci."
+    },
+    "search": "Kërko sipas emrit, qytetit, pronarit…",
+    "loadFailed": "Agjencitë nuk u ngarkuan",
+    "unverified": "Pronari ende nuk e ka konfirmuar email-in",
+    "approve": "Mirato",
+    "reject": "Refuzo",
+    "suspend": "Pezullo",
+    "reactivate": "Aktivizo",
+    "edit": "Ndrysho",
+    "save": "Ruaj",
+    "cancel": "Anulo",
+    "approved": "„{name}“ u miratua. Pronari njoftohet me email.",
+    "rejected": "Kërkesa e „{name}“ u refuzua.",
+    "suspended": "„{name}“ u pezullua.",
+    "reactivated": "„{name}“ është përsëri aktive.",
+    "saved": "Të dhënat u ruajtën.",
+    "rejectTitle": "Refuzo kërkesën e „{name}“",
+    "suspendTitle": "Pezullo „{name}“",
+    "reason": "Arsyeja (pronari do ta shohë)",
+    "rejectHint": "Llogaria e pronarit mbetet aktive si personale.",
+    "suspendHint": "Të gjitha llogaritë e agjencisë çaktivizohen. Asgjë nuk fshihet; „Aktivizo“ i rikthen të gjitha.",
+    "editTitle": "Të dhënat e agjencisë",
+    "fields": {
+      "name": "Emri",
+      "city": "Qyteti",
+      "phone": "Telefoni",
+      "website": "Instagram / faqja",
+      "taxId": "NIPT"
+    },
+    "countries": {
+      "MK": "Maqedonia e Veriut",
+      "AL": "Shqipëria",
+      "RS": "Serbia",
+      "BG": "Bullgaria",
+      "XK": "Kosova",
+      "OTHER": "Tjetër"
+    }
   }
 }

@@ -5,7 +5,11 @@
       <router-link :to="tablesLink" class="card-action">{{ t("overview.viewDetails") }} &rarr;</router-link>
     </div>
 
-    <div class="seating-visual">
+    <div v-if="!displayTables.length" class="seating-empty" data-testid="no-tables">
+      <span>{{ t("overview.noTablesYet") }}</span>
+      <router-link :to="tablesLink" class="card-action">{{ t("overview.addFirstTable") }} &rarr;</router-link>
+    </div>
+    <div v-else class="seating-visual">
       <div v-for="(tbl, i) in displayTables" :key="i" class="table-visual-row">
         <div class="table-name">{{ tbl.name }}</div>
         <div class="table-capacity-bar">
@@ -71,10 +75,20 @@ const displayTables = computed(() => {
       gradient: GRADIENTS[i % GRADIENTS.length]
     }));
   }
-  // Fallback display
-  return [
-    { name: t("overview.tableNum", { n: 1 }), assigned: 0, max: 10, pct: 0, gradient: GRADIENTS[0] },
-    { name: t("overview.tableNum", { n: 2 }), assigned: 0, max: 10, pct: 0, gradient: GRADIENTS[1] },
-  ];
+  // No tables: say so. Two made-up "Table 1/2 · 0/10" rows read as real
+  // tables on an event that had none (production, 20.12).
+  return [];
 });
 </script>
+
+<style scoped>
+/* The rest of the card is styled in dashboard.css (.seating-visual, .mini-stat). */
+.seating-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0 14px;
+  font-size: 13px;
+  color: var(--dash-muted);
+}
+</style>

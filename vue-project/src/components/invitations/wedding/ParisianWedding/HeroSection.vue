@@ -8,7 +8,7 @@
     <div class="hero-content">
       <p class="hero-invite">{{ inviteText }}</p>
       <h1 class="hero-names">
-        {{ brideName }}<template v-if="groomName"> <span class="hero-amp">&amp;</span> {{ groomName }}</template>
+        {{ brideName }}<template v-if="groomName">&nbsp;<span class="hero-amp">&amp;</span> {{ groomName }}</template>
       </h1>
       <div class="hero-location-row">
         <div class="hero-line"></div>

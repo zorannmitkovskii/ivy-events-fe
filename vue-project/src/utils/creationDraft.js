@@ -21,7 +21,7 @@ import { formatLocalDate } from "@/utils/localeDate";
 import {
   clearDraft, clearDraftNotice, draftExpiresAt, getDraftNotice, getUnsyncedSnapshot, DRAFT_NOTICE,
 } from "@/store/invitationDraft.store";
-import { clearCreationProgress, getOnboardingLoadIssue } from "@/store/onboarding.store";
+import { clearCreationProgress, clearForNewEvent, getOnboardingLoadIssue } from "@/store/onboarding.store";
 import { eventsService } from "@/services/events.service";
 
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -110,6 +110,19 @@ export function discardLocalDraft() {
   clearDraft();
   clearCreationProgress();
   clearDraftNotice();
+}
+
+/**
+ * "New event" from a dashboard: nothing of the previous event is carried into
+ * the wizard — not its basics, not its design, and not the earlier answer to
+ * "continue or start new", which would otherwise skip straight to a
+ * half-filled step. Drafts saved in the account are untouched.
+ */
+export function startNewEvent() {
+  clearDraft();
+  clearForNewEvent();
+  clearDraftNotice();
+  setStartChoice(START_CHOICE.NEW);
 }
 
 /**

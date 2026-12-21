@@ -1,6 +1,6 @@
 <template>
   <button class="item" :class="{ selected }" @click="$emit('select')">
-    <div class="top">
+    <div class="item-top">
       <div class="name">{{ table.name }}</div>
       <span v-if="selected" class="tag">{{ t("tables.selected") }}</span>
     </div>
@@ -46,6 +46,7 @@ const pct = computed(() => {
 <style scoped>
 .item{
   width: 100%;
+  min-width: 0;
   text-align: left;
   border: 1.5px solid var(--dash-cream-border);
   background: var(--dash-cream-card);
@@ -63,8 +64,11 @@ const pct = computed(() => {
   border-color: var(--dash-gold);
   box-shadow: 0 4px 16px rgba(184,149,78,0.12);
 }
-.top{ display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
-.name{ font-weight: 600; font-size: 13.5px; color: var(--dash-ink); }
+/* Not ".top": the dashboard shell's sticky top bar is ".ivy-dash .top", and it
+   reached in here — 28px of padding, 64px of height and a background, which
+   pushed the card past its panel (production, 20.12). */
+.item-top{ display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; min-width: 0; }
+.name{ font-weight: 600; font-size: 13.5px; color: var(--dash-ink); min-width: 0; overflow-wrap: anywhere; }
 .tag{
   border-radius: 999px;
   padding: 2px 10px;

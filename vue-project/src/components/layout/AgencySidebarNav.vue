@@ -1,6 +1,6 @@
 <template>
   <DashSide
-    :context-label="t('agencySidebar.contextLabel')"
+    :context-label="agencyName || t('agencySidebar.contextLabel')"
     :context-name="activeEventsLine"
     :plan="planLabel"
     :name="userName"
@@ -35,6 +35,7 @@
 </template>
 
 <script setup>
+import { agencyRegistryService, unwrap } from '@/services/agencyRegistry.service'
 /**
  * The agency console's navigation, drawn for the person using it.
  *
@@ -158,12 +159,12 @@ function isActive(entry) {
 const userName = computed(() => getFullName() || t('agencySidebar.role'))
 
 /*
-  The context card names the workspace. Ivy has no organization name to show —
-  since IVY-101 the org lives in zm-organization-service and Ivy only reads the
-  `orgId` claim — so the card carries what this console is actually scoped to:
-  how many events are running, and on which plan.
+  The context card names the workspace: the agency's registered name, from
+  Ivy's agency registry, with "Агенција" until it loads or when the agency has
+  none. Under it, how many events are running and on which plan.
 */
 const plan = ref(null)
+const agencyName = ref('')
 
 const activeEventsLine = computed(() =>
   plan.value ? t('agencySidebar.activeEvents', { n: plan.value.activeEvents ?? 0 }) : '',
@@ -202,9 +203,19 @@ watch(() => route.path, (path, previous) => {
   if (String(previous).includes('/agency/tasks')) loadOverdueCount()
 })
 
+async function loadAgencyName() {
+  try {
+    const agency = unwrap(await agencyRegistryService.myAgency())
+    agencyName.value = agency?.name || ''
+  } catch {
+    agencyName.value = ''
+  }
+}
+
 onMounted(async () => {
   loadPrivileges()
   loadOverdueCount()
+  loadAgencyName()
   try {
     // Wrapped like every other CRM read — the plan is the envelope's data.
     const response = await crmService.plan()

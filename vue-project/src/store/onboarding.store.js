@@ -164,6 +164,26 @@ export function clearCreationProgress() {
   try { persist(); } catch { /* storage refused: memory is cleared */ }
 }
 
+/**
+ * Starts the wizard on an empty page for another event.
+ *
+ * <p>Unlike {@link clearCreationProgress}, the category and design go too even
+ * though `eventId` still points at the last saved event: "New event" from a
+ * dashboard means a different event, and an agency creating its fifth wedding
+ * was handed the fourth couple's names, date, venue and design to type over.
+ * The account fields (email, verified) and the selected event stay.
+ */
+export function clearForNewEvent() {
+  const fresh = defaultState();
+  onboardingStore.eventDetails = fresh.eventDetails;
+  onboardingStore.selectedCategory = '';
+  onboardingStore.selectedTypeCode = '';
+  onboardingStore.invitationName = '';
+  onboardingStore.invitationPath = '';
+  onboardingStore.selectedPackageType = '';
+  try { persist(); } catch { /* storage refused: memory is cleared */ }
+}
+
 function persist() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
     email: onboardingStore.email,

@@ -83,8 +83,8 @@ export const mediaService = {
     return api.post(`${baseUrl}/public/media/delete/selected`, fileIds);
   },
 
-  downloadOneUrl(fileId) {
-    return `${baseUrl}/public/media/download/${encodeURIComponent(fileId)}`;
+  downloadOneUrl(fileId, eventId) {
+    return `${baseUrl}/public/media/download/${encodeURIComponent(fileId)}?eventId=${encodeURIComponent(eventId)}`;
   },
 
   async downloadAll(eventId) {
@@ -95,8 +95,9 @@ export const mediaService = {
     return res.data;
   },
 
-  async downloadSelected(fileIds) {
+  async downloadSelected(fileIds, eventId) {
     const res = await backendApi.post("/public/media/download/selected", fileIds, {
+      params: { eventId },
       responseType: "blob"
     });
     return res.data;

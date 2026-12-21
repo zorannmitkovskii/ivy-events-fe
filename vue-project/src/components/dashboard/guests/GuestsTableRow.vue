@@ -1,7 +1,10 @@
 <template>
   <tr class="clickable-row" :class="{ 'row-declined': isDeclined }" @click="$emit('edit', guest)">
     <td>
-      <div class="guest-name">{{ guest.name }}</div>
+      <div class="guest-name">
+        {{ guest.name }}
+        <span v-if="guest.isChild" class="child-badge" data-testid="child-badge">{{ t("guests.isChild") }}</span>
+      </div>
       <div class="guest-email">{{ guest.email }}</div>
     </td>
 
@@ -113,6 +116,19 @@ function onChangeStatus(value) {
   font-weight: 600;
   font-size: 13.5px;
   color: var(--dash-ink);
+}
+
+/* A child at a glance: the form already knows, the list did not say. */
+.child-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+  color: var(--dash-sage);
+  background: color-mix(in srgb, var(--dash-sage) 14%, transparent);
 }
 
 .guest-email {
