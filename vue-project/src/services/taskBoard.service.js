@@ -38,6 +38,11 @@ export const taskBoardService = {
     );
   },
 
+  /** Tasks to catch up on: `done` marks them done, otherwise they are removed. */
+  clearCatchUp(eventId, taskIds, done) {
+    return api.post(`/events/${encodeURIComponent(eventId)}/task-board/catch-up`, { taskIds, done });
+  },
+
   assignable(eventId) {
     return api.get(`/events/${encodeURIComponent(eventId)}/task-board/assignable`);
   },

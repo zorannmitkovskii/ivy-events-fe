@@ -54,12 +54,12 @@ onMounted(() => {
       </ButtonMain>
     </div>
 
-    <div v-if="loading" class="loading-msg">Loading...</div>
+    <div v-if="loading" class="loading-msg">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error-msg">{{ error }}</div>
 
     <div v-else-if="photos.length === 0" class="empty-card">
       <div class="empty-title">{{ t('settings.tabs.collage') }}</div>
-      <div class="empty-sub">Upload collage photos for your invitation template.</div>
+      <div class="empty-sub">{{ t('ui.collageHint') }}</div>
     </div>
 
     <div v-else class="collage-grid">

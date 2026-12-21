@@ -20,15 +20,15 @@
       <div class="names">
         <label class="field">
           <span>{{ t('vendorOwner.firstName') }}</span>
-          <input v-model.trim="firstName" type="text" autocomplete="off" />
+          <input v-model.trim="firstName" type="text" required data-testid="owner-first-name" autocomplete="off" />
         </label>
         <label class="field">
           <span>{{ t('vendorOwner.lastName') }}</span>
-          <input v-model.trim="lastName" type="text" autocomplete="off" />
+          <input v-model.trim="lastName" type="text" required data-testid="owner-last-name" autocomplete="off" />
         </label>
       </div>
 
-      <button class="btn" type="submit" :disabled="saving || !vendorId || !email">
+      <button class="btn" type="submit" :disabled="saving || !vendorId || !email || !firstName || !lastName">
         {{ saving ? t('vendorOwner.saving') : t('vendorOwner.submit') }}
       </button>
     </form>
@@ -48,6 +48,7 @@
  * One vendor, one owner — a vendor that already has an account is refused, and
  * from then on its owner adds the staff.
  */
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
@@ -78,7 +79,7 @@ onMounted(async () => {
     const response = await vendorApplicationService.allVendors()
     vendors.value = response?.data ?? response ?? []
   } catch (e) {
-    error.value = e?.detail || e?.message || t('vendorOwner.loadFailed')
+    error.value = getErrorMessage(e)
   }
 })
 
@@ -89,8 +90,8 @@ async function submit() {
   try {
     await vendorApplicationService.createOwner(vendorId.value, {
       email: email.value,
-      firstName: firstName.value || null,
-      lastName: lastName.value || null,
+      firstName: firstName.value,
+      lastName: lastName.value,
     })
     const vendor = vendors.value.find((v) => v.id === vendorId.value)
     done.value = t('vendorOwner.created', { email: email.value, vendor: vendor?.name || '' })
@@ -100,7 +101,7 @@ async function submit() {
   } catch (e) {
     // 409 carries the server's own sentence ("already has an account…"),
     // which says more than anything this form could.
-    error.value = e?.detail || e?.message || t('vendorOwner.failed')
+    error.value = getErrorMessage(e, { 409: t('vendorOwner.alreadyHasAccount') })
   } finally {
     saving.value = false
   }
@@ -109,17 +110,17 @@ async function submit() {
 
 <style scoped>
 .owner-form {
-  padding: 16px; border-radius: 10px; background: #fff; border: 1px solid #ece8e0;
+  padding: 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line);
   display: flex; flex-direction: column; gap: 10px;
 }
 .owner-form h2 { margin: 0; font-size: 17px; }
-.hint { margin: 0; font-size: 13px; color: #6b6b6b; }
+.hint { margin: 0; font-size: 13px; color: var(--ink-2); }
 form { display: flex; flex-direction: column; gap: 10px; max-width: 520px; }
 .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
-.field input, .field select { padding: 8px 10px; border: 1px solid #ddd8cf; border-radius: 8px; font-size: 13.5px; background: #fff; }
-.btn { align-self: flex-start; padding: 9px 16px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-size: 14px; cursor: pointer; }
+.field input, .field select { padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 8px; font-size: 13.5px; background: var(--surface); }
+.btn { align-self: flex-start; padding: 9px 16px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-ivy); font-size: 14px; cursor: pointer; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
-.done { margin: 0; font-size: 13px; color: #1f6b3a; }
-.error { margin: 0; font-size: 13px; color: #a3271f; }
+.done { margin: 0; font-size: 13px; color: var(--success); }
+.error { margin: 0; font-size: 13px; color: var(--error); }
 </style>

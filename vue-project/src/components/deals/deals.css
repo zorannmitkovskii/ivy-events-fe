@@ -1,0 +1,14 @@
+.deal-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line, #d9d5ca);
+  border-radius: 10px;
+  background: var(--card, #fff);
+  color: var(--ink, #142019);
+  font-size: 14px;
+}
+.deal-btn--main { border-color: var(--ivy, #1f4d3a); background: var(--ivy, #1f4d3a); color: var(--on-ivy, #fff); }
+.deal-btn--danger { border-color: #a4312a; background: #a4312a; color: #fff; }
+.deal-btn--quiet { border-color: transparent; background: none; color: #a4312a; text-decoration: underline; }
+.deal-btn:disabled { opacity: 0.55; }
+.deal-btn:focus-visible { outline: 2px solid var(--ivy, #1f4d3a); outline-offset: 2px; }

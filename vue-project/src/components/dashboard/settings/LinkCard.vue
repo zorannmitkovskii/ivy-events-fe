@@ -14,6 +14,8 @@
         </button>
       </div>
 
+      <ShareApps v-if="share" :url="url" />
+
       <div class="qr-section">
         <canvas ref="qrCanvas" class="qr-canvas"></canvas>
         <button class="qr-download-btn" type="button" @click="downloadQr">
@@ -35,6 +37,7 @@
 <script setup>
 import { ref, onMounted, watch, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
+import ShareApps from "@/components/payment/ShareApps.vue";
 
 const { t } = useI18n();
 
@@ -44,6 +47,8 @@ const props = defineProps({
   url: { type: String, default: "" },
   qrFileName: { type: String, default: "qr-code.png" },
   disabled: { type: Boolean, default: false },
+  /** Offer WhatsApp and Viber too: for the links that go to guests. */
+  share: { type: Boolean, default: false },
 });
 
 const qrCanvas = ref(null);

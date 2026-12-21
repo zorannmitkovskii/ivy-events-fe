@@ -36,11 +36,12 @@ import { DashIcons } from '@/utils/dashIcons.js'
  * having this component draw them again meant two components owning the same
  * three lines and only one of them getting the new design.
  */
-const emit = defineEmits(['settings', 'invitation-links', 'packages', 'support', 'sign-out'])
+const emit = defineEmits(['account', 'settings', 'invitation-links', 'packages', 'support', 'sign-out'])
 
 const { t } = useI18n()
 
 const items = [
+  { event: 'account', labelKey: 'account.menu', icon: DashIcons.guests },
   { event: 'settings', labelKey: 'sidebar.eventSettings', icon: DashIcons.settings },
   { event: 'invitation-links', labelKey: 'sidebar.invitationLinks', icon: DashIcons.link },
   { event: 'packages', labelKey: 'sidebar.packages', icon: DashIcons.packages },

@@ -29,6 +29,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -116,7 +117,7 @@ onMounted(async () => {
     if (e?.status === 404 || e?.response?.status === 404) {
       missing.value = true
     } else {
-      error.value = e?.detail ?? e?.response?.data?.message ?? e.message
+      error.value = getErrorMessage(e)
     }
   } finally {
     loading.value = false

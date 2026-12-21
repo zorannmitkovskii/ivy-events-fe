@@ -68,9 +68,14 @@ const figure = computed(() => {
   return money(revenue.value.net)
 })
 
-const rows = computed(() => (revenue.value?.byPackage || [])
-  .filter((entry) => entry.payments > 0)
-  .map((entry) => ({ label: t(`adminRevenue.packages.${entry.packageType}`), value: money(entry.net) })))
+const rows = computed(() => {
+  const earned = (revenue.value?.byPackage || [])
+    .filter((entry) => entry.payments > 0)
+    .map((entry) => ({ label: t(`adminRevenue.packages.${entry.packageType}`), value: money(entry.net) }))
+  const addOns = revenue.value?.addOns
+  if (addOns?.payments > 0) earned.push({ label: t('adminAddOns.title'), value: money(addOns.net) })
+  return earned
+})
 
 onMounted(load)
 watch(() => [props.from, props.to, packageType.value], load)

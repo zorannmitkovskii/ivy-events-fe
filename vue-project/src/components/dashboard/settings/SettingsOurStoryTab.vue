@@ -1,4 +1,5 @@
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -93,7 +94,7 @@ async function deleteStoryImage(url) {
     await invitationImagesService.deleteOurStoryImage(onboardingStore.eventId, url);
     await loadStories();
   } catch (err) {
-    imgError.value = err?.message || "Delete failed";
+    imgError.value = getErrorMessage(err);
   } finally {
     imgDeleting.value = false;
   }
@@ -110,7 +111,7 @@ async function deleteStoryImage(url) {
       @add-images="imgFileInput?.click()"
     />
 
-    <div v-if="loading" class="loading-msg">Loading...</div>
+    <div v-if="loading" class="loading-msg">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error-msg">{{ error }}</div>
 
     <div v-else-if="items.length === 0" class="empty-card">

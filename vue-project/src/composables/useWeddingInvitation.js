@@ -1,6 +1,7 @@
 import { reactive, ref, onMounted, onBeforeUnmount, computed, watch, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
+import { usePersonalInvitation } from '@/composables/usePersonalInvitation';
 import { rsvpService } from '@/services/rsvp.service';
 import { mediaService } from '@/services/media.service';
 import { useInvitationData } from '@/composables/useInvitationData';
@@ -1810,6 +1811,9 @@ export function useWeddingInvitation(preset) {
   /*  RSVP submit                                                     */
   /* ================================================================ */
 
+  const personal = usePersonalInvitation(typeof route.query.g === 'string' ? route.query.g : '');
+  if (!isEditMode.value) personal.load();
+
   /**
    * Sends a guest's RSVP. A failure is thrown, not swallowed: the form shows
    * it and keeps the answers. Swallowing it here was what made the form thank
@@ -1817,7 +1821,8 @@ export function useWeddingInvitation(preset) {
    */
   async function onRsvpSubmit(payload) {
     if (!eventId) return;
-    await rsvpService.submitRsvp(eventId, payload);
+    if (personal.invitedPeople.value.length) await personal.reply(payload, locale.value);
+    else await rsvpService.submitRsvp(eventId, payload);
     const names = payload.guests ? payload.guests.map(g => g.fullName) : [];
     router.push({
       name: 'RsvpSuccessSubmitPage',
@@ -2135,7 +2140,7 @@ export function useWeddingInvitation(preset) {
     onDetailsAdd, onDetailsEdit, onDetailsDelete,
     onAgendaAdd, onAgendaEdit, onAgendaDelete,
     onOurStoryAdd, onOurStoryEdit, onOurStoryDelete,
-    onRsvpSubmit,
+    onRsvpSubmit, invitedPeople: personal.invitedPeople,
 
     // Utilities
     t, formatDate, formatTime,

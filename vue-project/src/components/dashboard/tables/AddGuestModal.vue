@@ -1,6 +1,16 @@
 <template>
-  <BaseModal :open="open" :title="isEdit ? t('guests.editGuest') : t('tables.addGuest')" @close="emit('close')">
+  <BaseModal :open="open" :title="title" @close="emit('close')">
     <form class="form" @submit.prevent="submit">
+      <!-- A saved household stays one; its row has the way to take it apart. -->
+      <div v-if="!savedHousehold" class="kinds" role="radiogroup" :aria-label="t('households.kind')">
+        <label v-for="option in KINDS" :key="option" class="kind" :class="{ on: kind === option }">
+          <input v-model="kind" type="radio" name="guest-kind" :value="option" :data-testid="`guest-kind-${option}`" />
+          {{ t(`households.kinds.${option}`) }}
+        </label>
+      </div>
+
+      <HouseholdFields v-if="kind === 'household'" v-model="household" :errors="householdProblems" />
+      <template v-else>
       <div class="field">
         <label>{{ t("tables.form.name") }} *</label>
         <input
@@ -83,6 +93,7 @@
           rows="2"
         />
       </div>
+      </template>
       <!-- A save the server refused stays visible here, beside the fields. -->
       <p v-if="error" class="err" role="alert">{{ error }}</p>
     </form>
@@ -104,19 +115,34 @@ import { ref, watch, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
+import HouseholdFields from "@/components/dashboard/guests/HouseholdFields.vue";
+import { DIETARY_CODES, emptyHousehold, householdBody, householdErrors, householdFrom, newMember } from "@/utils/householdForm";
 
 const { t } = useI18n();
 
 const props = defineProps({
   open: { type: Boolean, default: false },
   guest: { type: Object, default: null },
+  /** Everybody in the household being edited; null for an individual. */
+  members: { type: Array, default: null },
   /** Why the last save failed, from the page that sent it. */
   error: { type: String, default: "" }
 });
 
-const emit = defineEmits(["close", "submit"]);
+const emit = defineEmits(["close", "submit", "submitHousehold"]);
+
+const KINDS = ["individual", "household"];
 
 const isEdit = computed(() => !!props.guest);
+const savedHousehold = computed(() => !!props.members?.length);
+const title = computed(() => {
+  if (savedHousehold.value) return t("households.edit");
+  return isEdit.value ? t("guests.editGuest") : t("tables.addGuest");
+});
+
+const kind = ref("individual");
+const household = ref(emptyHousehold());
+const householdProblems = ref({});
 
 const name = ref("");
 const phone = ref("");
@@ -131,7 +157,6 @@ const errors = ref({ name: "", email: "" });
 
 // The server answers "VEGAN"; an RSVP reply stores "vegan". The select's
 // values are the upper-case codes.
-const DIETARY_CODES = ["VEGETARIAN", "VEGAN", "GLUTEN_FREE", "FISH", "CHICKEN", "OTHER"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 watch(
@@ -168,9 +193,31 @@ watch(
         note.value = "";
       }
       errors.value = { name: "", email: "" };
+      householdProblems.value = {};
+      household.value = savedHousehold.value ? householdFrom(props.members) : emptyHousehold();
+      kind.value = savedHousehold.value ? "household" : "individual";
     }
   }
 );
+
+// Whoever is typed in, or being edited, becomes the household's first member.
+watch(kind, (now) => {
+  if (now !== "household" || savedHousehold.value) return;
+  household.value = {
+    ...household.value,
+    members: [newMember({
+      id: props.guest?.id ?? null,
+      name: name.value,
+      phone: phone.value,
+      email: email.value,
+      note: note.value,
+      child: isChild.value,
+      dietary: dietaryValue.value,
+      dietaryNote: dietaryDescription.value,
+      primary: true
+    }), ...household.value.members.filter((m) => !m.primary)]
+  };
+});
 
 function validate() {
   errors.value.name = name.value.trim() ? "" : t("tables.errors.nameRequired");
@@ -179,7 +226,17 @@ function validate() {
   return !errors.value.name && !errors.value.email;
 }
 
+function submitHousehold() {
+  householdProblems.value = householdErrors(household.value);
+  if (Object.keys(householdProblems.value).length) return;
+  emit("submitHousehold", {
+    key: savedHousehold.value ? props.members[0].householdKey : null,
+    body: householdBody(household.value)
+  });
+}
+
 function submit() {
+  if (kind.value === "household") return submitHousehold();
   if (!validate()) return;
 
   // The form's own shape; guests.service turns it into what the server reads.
@@ -205,6 +262,23 @@ function submit() {
 
 <style scoped>
 .form { display: grid; gap: 16px; }
+
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 2px solid var(--neutral-300);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-main);
+  cursor: pointer;
+}
+.kind.on { border-color: var(--brand-gold); }
+.kind input { accent-color: var(--brand-gold); }
 
 .field label {
   font-size: 13px;

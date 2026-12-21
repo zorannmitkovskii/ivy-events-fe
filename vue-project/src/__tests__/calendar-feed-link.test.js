@@ -12,6 +12,8 @@ const service = vi.hoisted(() => ({
 }))
 
 vi.mock('@/services/vendorPortal.service', () => ({ vendorAvailabilityService: service }))
+const confirmMock = vi.hoisted(() => vi.fn())
+vi.mock('@/composables/useConfirm', () => ({ confirmDialog: confirmMock }))
 vi.mock('@/services/baseUrl', () => ({ baseUrl: 'https://api.test' }))
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -36,21 +38,22 @@ describe('CalendarFeedLink', () => {
   })
 
   it('makes a new link only after the vendor confirms', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    confirmMock.mockReset().mockResolvedValueOnce(false).mockResolvedValueOnce(true)
     const wrapper = mountLink()
     await flushPromises()
 
     await wrapper.find('.rotate-btn').trigger('click')
+    await flushPromises()
     expect(service.rotateFeedLink).not.toHaveBeenCalled()
 
     await wrapper.find('.rotate-btn').trigger('click')
     await flushPromises()
-    expect(confirm).toHaveBeenCalledTimes(2)
+    expect(confirmMock).toHaveBeenCalledTimes(2)
     expect(wrapper.find('input').element.value).toBe('https://api.test/v1/api/public/calendars/vendor/xyz.ics')
   })
 
   it('keeps the link on screen when making a new one fails', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    confirmMock.mockReset().mockResolvedValue(true)
     service.rotateFeedLink.mockRejectedValueOnce(new Error('500'))
     const wrapper = mountLink()
     await flushPromises()

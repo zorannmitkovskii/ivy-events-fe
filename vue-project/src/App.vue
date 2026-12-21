@@ -5,6 +5,7 @@
   <CookieConsent v-if="!embedded" />
   <router-view />
   <AppToast />
+  <AppConfirm />
 </template>
 
 <script setup>
@@ -12,6 +13,7 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 import RouteLoader from "@/components/ui/RouteLoader.vue";
 import AppToast from "@/components/generic/AppToast.vue";
+import AppConfirm from "@/components/generic/AppConfirm.vue";
 import CookieConsent from "@/components/ui/CookieConsent.vue";
 import { useSeo } from "@/composables/useSeo";
 

@@ -76,6 +76,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -115,7 +116,7 @@ function addFiles(files) {
   list.forEach(f => {
     // Validate file type
     if (!ALLOWED_TYPES.test(f.type) && !ALLOWED_EXT.test(f.name)) {
-      rejected.push(`"${f.name}" — ${t('gallery.invalidType') || 'Only images and videos are allowed'}`);
+      rejected.push(`"${f.name}" — ${t('ui.onlyMedia')}`);
       return;
     }
     if (f.size > MAX_FILE_SIZE) {
@@ -198,7 +199,7 @@ async function upload() {
     previews.value = [];
     success.value = true;
   } catch (e) {
-    error.value = e?.message || 'Upload failed. Please try again.';
+    error.value = getErrorMessage(e);
   } finally {
     uploading.value = false;
   }

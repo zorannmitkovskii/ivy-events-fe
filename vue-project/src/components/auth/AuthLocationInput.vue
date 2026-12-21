@@ -30,7 +30,7 @@
         class="field__btn"
         :disabled="disabled"
         @click="openModal = true"
-        aria-label="Pick on map"
+        :aria-label="$t('common.pickOnMap')"
       >
         <i class="bi bi-geo-alt"></i>
       </button>

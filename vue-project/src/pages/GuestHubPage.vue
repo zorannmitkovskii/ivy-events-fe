@@ -108,6 +108,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -157,7 +158,7 @@ onMounted(async () => {
       fromCache.value = true
       cachedAt.value = cached.cachedAt
     } else {
-      error.value = e?.detail || e?.message || t('hub.refusedBody')
+      error.value = getErrorMessage(e)
     }
   } finally {
     loading.value = false

@@ -19,6 +19,7 @@
         <span v-if="stateOf(guest.id)" class="state" :class="stateOf(guest.id).cls">
           {{ stateOf(guest.id).label }}
         </span>
+        <button class="link-btn" data-testid="send-entry" @click="sending = guest">{{ t('guestLink.send') }}</button>
         <button class="link-btn" :disabled="busyId === guest.id" @click="issue(guest)">
           {{ hasLive(guest.id) ? t('checkin.reissue') : t('checkin.issue') }}
         </button>
@@ -32,6 +33,15 @@
         </button>
       </li>
     </ul>
+
+    <SendLinkModal
+      :open="!!sending"
+      :event-id="eventId"
+      :guest="sending"
+      kind="ENTRY"
+      :event-name="eventName"
+      @close="closeSending"
+    />
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
 
@@ -48,14 +58,17 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import QRCode from 'qrcode'
+import SendLinkModal from '@/components/dashboard/guests/SendLinkModal.vue'
 import { checkinService } from '@/services/checkin.service'
 
 const props = defineProps({
   eventId: { type: String, required: true },
   guests: { type: Array, default: () => [] },
+  eventName: { type: String, default: '' },
 })
 
 const { t } = useI18n()
@@ -64,6 +77,8 @@ const credentials = ref([])
 const search = ref('')
 const busyId = ref(null)
 const issued = ref(null)
+/** The guest whose entry QR is being sent. */
+const sending = ref(null)
 const qrDataUrl = ref('')
 const error = ref('')
 
@@ -77,7 +92,7 @@ async function refresh() {
   try {
     credentials.value = unwrap(await checkinService.credentials(props.eventId, 'CHECKIN')) || []
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 
@@ -107,6 +122,12 @@ function stateOf(guestId) {
   return anyRevoked ? { cls: 'revoked', label: t('checkin.codeRevoked') } : null
 }
 
+/** Sending may have made a first code, so the list is read again. */
+function closeSending() {
+  sending.value = null
+  refresh()
+}
+
 async function issue(guest) {
   busyId.value = guest.id
   error.value = ''
@@ -115,7 +136,7 @@ async function issue(guest) {
     issued.value = { ...result, guestName: guest.name }
     await refresh()
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   } finally {
     busyId.value = null
   }
@@ -131,7 +152,7 @@ async function revoke(guest) {
     })
     await refresh()
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   } finally {
     busyId.value = null
   }

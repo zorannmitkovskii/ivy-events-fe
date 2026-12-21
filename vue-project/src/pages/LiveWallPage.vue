@@ -3,7 +3,7 @@
        No chrome, no navigation, nothing to click by accident. -->
   <div class="wall">
     <transition-group name="tile" tag="div" class="grid">
-      <article v-for="item in items" :key="item.id" class="tile" :class="tileClass(item)">
+      <article v-for="item in onScreen" :key="item.id" class="tile" :class="tileClass(item)">
         <img v-if="isImage(item)" :src="mediaSrc(item)" :alt="item.authorName || ''" />
         <p v-else-if="item.type === 'MUSIC_REQUEST'" class="song">♪ {{ item.text }}</p>
         <p v-else class="message">{{ item.text }}</p>
@@ -12,15 +12,25 @@
     </transition-group>
 
     <p v-if="!items.length" class="waiting">{{ t('wall.waiting') }}</p>
+
+    <aside v-if="uploadQr" class="upload" data-testid="wall-upload">
+      <img :src="uploadQr" :alt="t('wall.scanAlt')" />
+      <p>{{ t('wall.scan') }}</p>
+    </aside>
+
+    <button v-if="canFullscreen" type="button" class="fullscreen" data-testid="wall-fullscreen" @click="goFullscreen">
+      {{ t('wall.fullscreen') }}
+    </button>
   </div>
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { contributionsService } from '@/services/contributions.service'
 import { publicImageUrl } from '@/utils/publicImage'
+import { wallScreen } from '@/utils/wallPages'
 
 /**
  * How often the wall asks for new items.
@@ -31,26 +41,69 @@ import { publicImageUrl } from '@/utils/publicImage'
  */
 const REFRESH_MS = 15_000
 
+/** Long enough to find yourself in a photo. */
+const SCREEN_MS = 12_000
+
 const { t } = useI18n()
 const route = useRoute()
 
 const items = ref([])
-let timer = null
+const screen = ref(0)
+const uploadQr = ref('')
+const fullscreen = ref(false)
+let timers = []
+
+const onScreen = computed(() => wallScreen(items.value, screen.value))
+const canFullscreen = computed(() => !fullscreen.value && document.fullscreenEnabled)
 
 const eventId = route.query.event || route.params.eventId
 
 onMounted(() => {
   refresh()
-  timer = setInterval(refresh, REFRESH_MS)
+  showUploadQr()
+  timers = [
+    setInterval(refresh, REFRESH_MS),
+    setInterval(() => { screen.value += 1 }, SCREEN_MS),
+  ]
+  document.addEventListener('fullscreenchange', followFullscreen)
 })
 
-onBeforeUnmount(() => clearInterval(timer))
+onBeforeUnmount(() => {
+  timers.forEach(clearInterval)
+  document.removeEventListener('fullscreenchange', followFullscreen)
+})
+
+function followFullscreen() {
+  fullscreen.value = !!document.fullscreenElement
+}
+
+function goFullscreen() {
+  document.documentElement.requestFullscreen().catch(() => {})
+}
+
+/** Guests can add to the wall from the gallery link, when the couple allows it. */
+async function showUploadQr() {
+  if (!eventId) return
+  try {
+    const response = await contributionsService.publicSettings(eventId)
+    if (!(response?.data ?? response)?.showGalleryPhotos) return
+    const lang = route.params.lang || 'mk'
+    const QRCode = await import('qrcode')
+    uploadQr.value = await QRCode.toDataURL(
+      `${window.location.origin}/${lang}/gallery?eventId=${encodeURIComponent(eventId)}`, { width: 320, margin: 2 })
+  } catch {
+    // The wall is worth showing without it.
+  }
+}
 
 async function refresh() {
   if (!eventId) return
   try {
     const response = await contributionsService.wall(eventId)
-    items.value = response?.data ?? response ?? []
+    const loaded = response?.data ?? response ?? []
+    // Something new goes on screen now, not when its turn comes round.
+    if (loaded[0]?.id !== items.value[0]?.id) screen.value = 0
+    items.value = loaded
   } catch {
     // A dropped request leaves the last good wall on screen. Blanking a
     // projector because one poll failed is the worse outcome by far.
@@ -76,7 +129,8 @@ function tileClass(item) {
 
 <style scoped>
 .wall {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background: #14110e;
   color: #f7f3ec;
   padding: 24px;
@@ -84,11 +138,17 @@ function tileClass(item) {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: calc((100vh - 64px) / 2);
   gap: 16px;
 }
 
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: calc((100vh - 96px) / 4); }
+}
+
 .tile {
+  min-height: 0;
   background: #1e1a16;
   border-radius: 14px;
   padding: 18px;
@@ -98,7 +158,7 @@ function tileClass(item) {
 }
 
 .tile-media { padding: 0; overflow: hidden; }
-.tile-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile-media img { width: 100%; flex: 1; min-height: 0; object-fit: cover; display: block; }
 .tile-media .author { padding: 10px 16px 14px; }
 
 .message { margin: 0; font-size: 20px; line-height: 1.4; }
@@ -110,6 +170,34 @@ function tileClass(item) {
   padding: 80px 0;
   font-size: 18px;
   color: #6f665c;
+}
+
+.upload {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 150px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #fff;
+  color: #2f2b26;
+  text-align: center;
+}
+.upload img { display: block; width: 100%; }
+.upload p { margin: 6px 0 0; font-size: 14px; font-weight: 600; }
+
+.fullscreen {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #f7f3ec;
+  color: #2f2b26;
+  font: inherit;
+  cursor: pointer;
 }
 
 /* Enough to notice something new arrived, not enough to distract from a

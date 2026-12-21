@@ -3,7 +3,7 @@
     <!-- Fixed header -->
     <header class="sticky-header">
       <div class="header-inner">
-        <button class="back-btn" @click="onBack" :disabled="loading" aria-label="Back">
+        <button class="back-btn" @click="onBack" :disabled="loading" :aria-label="$t('ui.back')">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -139,6 +139,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError';
 import { ref, computed, onMounted } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import CategoryFilterBar from '@/components/onboarding/CategoryFilterBar.vue';
@@ -478,7 +479,7 @@ async function onContinue() {
 
     await router.push({ name: 'dashboard.overview', params: { lang: lang.value } });
   } catch (e) {
-    error.value = e?.message || 'Failed to save invitation';
+    error.value = getErrorMessage(e);
   } finally {
     loading.value = false;
   }

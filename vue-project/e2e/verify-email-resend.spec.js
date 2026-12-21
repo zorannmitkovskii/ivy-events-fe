@@ -14,6 +14,7 @@ async function onVerifyPage(page) {
   await page.route('**/public/users/register', (route) => json(route, { username: 'nova' }))
   await page.goto('/mk/auth/signup')
   await page.getByLabel('Име', { exact: true }).fill('Нова')
+  await page.getByLabel('Презиме').fill('Новаковска')
   await page.getByLabel('Е-пошта').fill('nova@example.com')
   await page.getByLabel('Лозинка', { exact: true }).fill('Lozinka1!')
   await page.getByLabel('Потврди Лозинка').fill('Lozinka1!')
@@ -34,7 +35,7 @@ test('sends a new code and waits before the next one', async ({ page }) => {
   await button.click()
 
   await expect(page.getByTestId('verify-resend-info')).toContainText('Испративме нов код на nova@example.com')
-  expect(sent).toEqual({ email: 'nova@example.com' })
+  expect(sent).toEqual({ email: 'nova@example.com', lang: 'mk' })
   await expect(button).toBeDisabled()
   await expect(button).toHaveText(/Испрати повторно за \d+ с/)
 })

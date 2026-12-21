@@ -2,6 +2,7 @@
   <div class="rsvp-form" :style="cssVars">
     <h2 class="rsvp-title">{{ title }}</h2>
     <p v-if="subtitle" class="rsvp-subtitle">{{ subtitle }}</p>
+    <p v-if="alreadyAnswered" class="rsvp-subtitle" data-testid="rsvp-already">{{ t('invitation.alreadyAnswered') }}</p>
 
     <form class="form" @submit.prevent="onSubmit">
       <!-- Guest entries -->
@@ -14,10 +15,10 @@
           <div class="guest-card-header">
             <span class="guest-card-title">
               <span class="guest-number">{{ idx + 1 }}</span>
-              {{ guestCardLabel(idx) }}
+              {{ guest.guestId ? guest.fullName : guestCardLabel(idx) }}
             </span>
             <button
-              v-if="guests.length > 1"
+              v-if="guests.length > 1 && !guest.guestId"
               type="button"
               class="remove-guest-btn"
               :aria-label="t('invitation.removeGuestN', { n: idx + 1 })"
@@ -30,7 +31,16 @@
           </div>
 
           <div class="guest-card-body">
-            <div class="field-row">
+            <!-- On a family's own link each person answers for themselves. -->
+            <label v-if="guest.guestId && isFamily" class="toggle-row" data-testid="rsvp-comes">
+              <input type="checkbox" class="toggle-input" v-model="guest.attending" />
+              <span class="toggle-switch" :class="{ 'toggle-switch--on': guest.attending }">
+                <span class="toggle-thumb"></span>
+              </span>
+              <span class="toggle-label">{{ t('invitation.personComes') }}</span>
+            </label>
+
+            <div v-if="!guest.guestId" class="field-row">
               <label class="field-sublabel">{{ nameLabel }}</label>
               <input
                 v-model="guest.fullName"
@@ -41,7 +51,7 @@
               />
             </div>
 
-            <label class="toggle-row">
+            <label v-if="!guest.guestId" class="toggle-row">
               <input type="checkbox" class="toggle-input" v-model="guest.isChild" />
               <span class="toggle-switch" :class="{ 'toggle-switch--on': guest.isChild }">
                 <span class="toggle-thumb"></span>
@@ -71,7 +81,7 @@
         </div>
 
         <button
-          v-if="guests.length < maxGuests"
+          v-if="canAddGuest"
           type="button"
           class="add-guest-btn"
           @click="addGuest"
@@ -83,17 +93,18 @@
         </button>
       </div>
 
-      <!-- Notification Type -->
-      <div class="field-group">
+      <!-- Notification Type. Not asked on a personal link: the couple already
+           reached this guest. -->
+      <div v-if="!isPersonal" class="field-group">
         <label class="field-label">{{ resolvedNotificationLabel }}</label>
         <div class="attendance-row">
           <label class="radio-card" :class="{ 'radio-card--selected-accent': notificationType === 'email' }">
             <input v-model="notificationType" type="radio" value="email" class="sr-only" />
             <span>{{ resolvedEmailOptionLabel }}</span>
           </label>
-          <label class="radio-card" :class="{ 'radio-card--selected-accent': notificationType === 'sms' }">
-            <input v-model="notificationType" type="radio" value="sms" class="sr-only" />
-            <span>{{ resolvedSmsOptionLabel }}</span>
+          <label class="radio-card" :class="{ 'radio-card--selected-accent': notificationType === 'phone' }">
+            <input v-model="notificationType" type="radio" value="phone" class="sr-only" />
+            <span>{{ resolvedPhoneOptionLabel }}</span>
           </label>
         </div>
       </div>
@@ -103,7 +114,7 @@
         <label class="field-label">{{ resolvedEmailLabel }}</label>
         <input v-model="contactEmail" type="email" class="field-input" :placeholder="emailPlaceholder || t('auth.fields.emailPlaceholder')" />
       </div>
-      <div v-else-if="notificationType === 'sms'" class="field-group">
+      <div v-else-if="notificationType === 'phone'" class="field-group">
         <label class="field-label">{{ resolvedPhoneLabel }}</label>
         <input v-model="contactPhone" type="tel" class="field-input" :placeholder="phonePlaceholder" />
       </div>
@@ -157,7 +168,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -188,7 +199,7 @@ const props = defineProps({
   borderRadius: { type: String, default: '12px' },
   notificationLabel: { type: String, default: '' },
   emailOptionLabel: { type: String, default: '' },
-  smsOptionLabel: { type: String, default: '' },
+  phoneOptionLabel: { type: String, default: '' },
   emailLabel: { type: String, default: '' },
   // Empty means the page's own language (it used to be English on every page).
   emailPlaceholder: { type: String, default: '' },
@@ -197,6 +208,8 @@ const props = defineProps({
   dietaryLabel: { type: String, default: '' },
   dietaryOptions: { type: Array, default: null },
   eventInactive: { type: Boolean, default: false },
+  /** The people on the guest's own link: `{ guestId, name, status, dietary, allergies }`. */
+  invitedPeople: { type: Array, default: () => [] },
   /**
    * Sends the reply; resolves once it is stored. Awaited, so the guest sees
    * "received" only when it was — an emitted event cannot be awaited, and the
@@ -229,7 +242,7 @@ const cssVars = computed(() => ({
 /* i18n fallbacks for props that may be empty */
 const resolvedNotificationLabel = computed(() => props.notificationLabel || t('invitation.howToContact'));
 const resolvedEmailOptionLabel = computed(() => props.emailOptionLabel || t('invitation.email'));
-const resolvedSmsOptionLabel = computed(() => props.smsOptionLabel || t('invitation.sms'));
+const resolvedPhoneOptionLabel = computed(() => props.phoneOptionLabel || t('invitation.phoneContact'));
 const resolvedEmailLabel = computed(() => props.emailLabel || t('invitation.emailAddress'));
 const resolvedPhoneLabel = computed(() => props.phoneLabel || t('invitation.phoneNumber'));
 const resolvedDietaryOptions = computed(() => props.dietaryOptions || [
@@ -243,8 +256,41 @@ const resolvedDietaryOptions = computed(() => props.dietaryOptions || [
   { value: 'other', label: t('invitation.otherDietary') },
 ]);
 
+/** The server takes this many people who are not on the list yet. */
+const MAX_COMPANIONS = 5;
+
+const isPersonal = computed(() => props.invitedPeople.length > 0);
+const isFamily = computed(() => props.invitedPeople.length > 1);
+const alreadyAnswered = computed(() =>
+  props.invitedPeople.some(p => p.status === 'CONFIRMED' || p.status === 'DECLINED'));
+const canAddGuest = computed(() => {
+  const companions = guests.value.length - props.invitedPeople.length;
+  return isPersonal.value ? companions < MAX_COMPANIONS : guests.value.length < props.maxGuests;
+});
+
+// The names are known, so the guest only answers.
+watch(() => props.invitedPeople, (people) => {
+  if (!people.length) return;
+  guests.value = people.map(p => ({
+    guestId: p.guestId,
+    fullName: p.name,
+    isChild: !!p.child,
+    dietary: (p.dietary || '').toLowerCase(),
+    allergies: p.allergies || '',
+    attending: p.status !== 'DECLINED',
+  }));
+  if (people.some(p => p.status === 'CONFIRMED')) attendance.value = 'accept';
+  else if (people.every(p => p.status === 'DECLINED')) attendance.value = 'decline';
+}, { immediate: true });
+
+// Somebody who declined and changes their mind: "accept" means they come.
+watch(attendance, (answer) => {
+  if (answer !== 'accept' || guests.value.some(g => g.guestId && g.attending)) return;
+  guests.value.forEach(g => { if (g.guestId) g.attending = true; });
+});
+
 function addGuest() {
-  if (guests.value.length < props.maxGuests) {
+  if (canAddGuest.value) {
     guests.value.push({ fullName: '', isChild: false, dietary: '', allergies: '' });
   }
 }
@@ -266,6 +312,7 @@ async function onSubmit() {
 
   const payload = {
     guests: guests.value.filter(g => g.fullName.trim()).map(g => ({
+      ...(g.guestId ? { guestId: g.guestId, attending: attendance.value === 'accept' && g.attending } : {}),
       fullName: g.fullName.trim(),
       isChild: !!g.isChild,
       dietary: g.dietary || '',
@@ -273,7 +320,7 @@ async function onSubmit() {
     })),
     notificationType: notificationType.value,
     email: notificationType.value === 'email' ? contactEmail.value.trim() : '',
-    phone: notificationType.value === 'sms' ? contactPhone.value.trim() : '',
+    phone: notificationType.value === 'phone' ? contactPhone.value.trim() : '',
     attendance: attendance.value,
     message: message.value.trim(),
   };
@@ -289,7 +336,8 @@ async function onSubmit() {
     // 422: the invitation does not take replies (not bought) — not a
     // connection problem, and trying again would not help.
     submitMessage.value = t(status === 429 ? 'invitation.rsvpTooMany'
-      : status === 422 ? 'invitation.rsvpClosed' : 'invitation.rsvpError');
+      : status === 422 ? 'invitation.rsvpClosed'
+      : isPersonal.value && status === 403 ? 'invitation.linkRefused' : 'invitation.rsvpError');
   } finally {
     isSubmitting.value = false;
   }

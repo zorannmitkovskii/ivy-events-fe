@@ -66,6 +66,7 @@
  * there, a moment after typing stops. The invitation stays reachable at its
  * ordinary address either way; this is a second, easier door.
  */
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { eventAddressService } from '@/services/eventAddress.service'
@@ -160,7 +161,7 @@ async function save() {
     normalised.value = saved.value.label
     problem.value = null
   } catch (error) {
-    saveError.value = error?.message || t('eventAddress.saveFailed')
+    saveError.value = getErrorMessage(error)
     await check()
   } finally {
     saving.value = false

@@ -24,6 +24,9 @@ apiClient.interceptors.request.use((config) => {
     config.headers = config.headers || {};
     config.headers.Authorization = `Bearer ${token}`;
   }
+  // The JSON default above would make axios turn a form into JSON and drop its
+  // files. Without it the browser names the type and adds the boundary.
+  if (config.data instanceof FormData) config.headers.delete("Content-Type");
   return config;
 });
 

@@ -20,6 +20,8 @@
         </div>
 
         <form class="profile-form" @submit.prevent="save">
+          <p v-if="locked" class="help" data-testid="profile-locked">{{ t('vendorStatus.locked') }}</p>
+          <fieldset class="lockable" :disabled="locked">
           <div v-show="active === 'basic'" class="form-grid">
             <label class="field"><span>{{ t('vendorWork.profile.name') }} *</span><input v-model="form.name" required maxlength="160" /></label>
             <label class="field"><span>{{ t('vendorWork.profile.tagline') }}</span><input v-model="form.tagline" maxlength="120" /></label>
@@ -76,12 +78,13 @@
           <div v-show="active === 'tags'">
             <VendorTagPicker v-model="tags" />
           </div>
+          </fieldset>
 
           <p v-if="saveError" class="error" role="alert">{{ saveError }}</p>
           <p v-if="savedAt" class="saved" role="status">{{ t('vendorWork.profile.saved') }}</p>
 
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-sm" :disabled="saving">{{ t('vendorWork.profile.save') }}</button>
+            <button type="submit" class="btn btn-primary btn-sm" :disabled="saving || locked">{{ t('vendorWork.profile.save') }}</button>
             <RouterLink class="btn btn-ghost btn-sm" :to="{ name: 'vendor.microsite.preview' }">{{ t('vendorWork.profile.preview') }} ↗</RouterLink>
           </div>
         </form>
@@ -90,7 +93,7 @@
       <aside class="card">
         <h3>{{ t('vendorWork.profile.statusTitle') }}</h3>
         <p class="lede">{{ t('vendorWork.profile.statusHint') }}</p>
-        <ReadinessMeter :readiness="readiness" :approval-status="approvalStatus" />
+        <ReadinessMeter :readiness="readiness" :approval-status="application?.approvalStatus ?? approvalStatus" />
         <RouterLink v-if="approvalStatus !== 'APPROVED'" class="text-link" :to="{ name: 'vendor.application' }">
           {{ t('vendorWork.profile.toApplication') }} →
         </RouterLink>
@@ -110,7 +113,7 @@
  * already-approved profile yet — so the aside keeps the readiness in view
  * and links the application for a vendor still waiting on approval.
  */
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import ReadinessMeter from '@/components/vendor/ReadinessMeter.vue'
@@ -119,6 +122,8 @@ import { tagsService } from '@/services/tags.service'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
 import { useVendorProfile } from '@/composables/useVendorProfile'
+import { useVendorApplication } from '@/composables/useVendorApplication'
+import { useRoute } from 'vue-router'
 
 const TABS = ['basic', 'services', 'contact', 'faq', 'tags']
 const EDITABLE = [
@@ -129,7 +134,12 @@ const EDITABLE = [
 const { t, locale } = useI18n()
 const { reset: resetCachedProfile, load: reloadCachedProfile } = useVendorProfile()
 
+const { application, locked, load: reloadApplication } = useVendorApplication()
+const route = useRoute()
+
+// The list of what is missing links straight to the tab that has it.
 const active = ref('basic')
+watch(() => route?.query?.tab, (tab) => { active.value = TABS.includes(tab) ? tab : 'basic' }, { immediate: true })
 const form = ref(null)
 const readiness = ref({ percent: 0, steps: [] })
 const approvalStatus = ref('')
@@ -181,6 +191,7 @@ async function save() {
     // The sidebar's name comes from the cached profile; a renamed studio should show it.
     resetCachedProfile()
     reloadCachedProfile()
+    reloadApplication()
   } catch (failure) {
     saveError.value = getErrorMessage(failure)
   } finally {
@@ -192,6 +203,10 @@ async function save() {
 <style scoped src="../../components/agency/agency-panels.css"></style>
 
 <style scoped>
+.lockable { min-width: 0; margin: 0; padding: 0; border: 0; }
+.lockable:disabled { opacity: 0.65; }
+.form-actions .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
 .two-col {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.85fr);

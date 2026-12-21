@@ -144,7 +144,7 @@
           "name": "Galeria Bazë",
           "description": "Ndarja bazë e fotove për ngjarjen tuaj",
           "features": {
-            "storage": "5 GB hapësirë",
+            "storage": "3 GB hapësirë",
             "photos": "Deri në 500 foto",
             "guestUpload": "Ngarkim nga mysafirët",
             "download": "Shkarkim fotosh",
@@ -188,7 +188,7 @@
           "fiveEvents": "5 ngjarje njëkohësisht",
           "premiumTemplates": "Shabllone premium",
           "advancedRsvp": "Gjurmim i avancuar RSVP",
-          "emailSmsInvites": "Ftesa me email dhe SMS",
+          "personalInvites": "Ftesa personale në Viber dhe WhatsApp",
           "customBranding": "Brendim i personalizuar",
           "prioritySupport": "Mbështetje prioritare"
         }
@@ -236,7 +236,8 @@
       "security": "Siguria",
       "designs": "Dizajne",
       "feedback": "Reagime",
-      "vendors": "Profesionistët"
+      "vendors": "Profesionistët",
+      "becomeVendor": "Bëhu ofrues"
     },
     "copyright": "Të gjitha të drejtat e rezervuara.",
     "contact": {
@@ -379,6 +380,7 @@
       "confirmPassword": "Përsëritni fjalëkalimin"
     },
     "login": {
+      "badCredentials": "Email ose fjalëkalim i gabuar.",
       "title": "Mirësevini përsëri",
       "subtitle": "Hyni për të vazhduar planifikimin e ngjarjes suaj të përsosur",
       "signIn": "Hyr",
@@ -398,6 +400,7 @@
       "eyebrow": "FILLONI FALAS"
     },
     "fields": {
+      "fullName": "Emri dhe mbiemri",
       "email": "Adresa e Email-it",
       "emailPlaceholder": "juaj{'@'}email.com",
       "password": "Fjalëkalimi",
@@ -406,6 +409,7 @@
       "confirmPassword": "Konfirmo Fjalëkalimin"
     },
     "verify": {
+      "badCode": "Kodi është i gabuar ose ka skaduar. Kërkoni një kod të ri.",
       "title": "Verifikoni email-in tuaj",
       "subtitle": "Kemi dërguar një kod verifikimi në {email}. Ju lutem shkruajeni më poshtë për të vazhduar.",
       "cta": "Verifiko email-in",
@@ -837,7 +841,7 @@
         },
         "sendInvitations": {
           "title": "Dërgo Ftesat",
-          "description": "Ndani me email, SMS ose rrjete sociale me një klikim"
+          "description": "Ndani me Viber, WhatsApp, email ose rrjete sociale me një klikim"
         },
         "trackRsvps": {
           "title": "Gjurmo RSVP",
@@ -906,7 +910,7 @@
       "items": {
         "q1": {
           "question": "Si të krijoj një ftesë?",
-          "answer": "Krijimi i një ftese është i thjeshtë! Regjistrohuni falas, zgjidhni një shabllon, personalizojeni me detajet e ngjarjes dhe fotot tuaja, pastaj ndajeni me email, SMS ose rrjete sociale. I gjithë procesi zë më pak se 10 minuta."
+          "answer": "Krijimi i një ftese është i thjeshtë! Regjistrohuni falas, zgjidhni një shabllon, personalizojeni me detajet e ngjarjes dhe fotot tuaja, pastaj ndajeni me Viber, WhatsApp, email ose rrjete sociale. I gjithë procesi zë më pak se 10 minuta."
         },
         "q2": {
           "question": "A mund t’i personalizoj shabllonet e ftesave?",
@@ -1148,7 +1152,7 @@
     "subtitle": "Menaxhoni mysafirët e ngjarjes dhe caktimet e tavolinave",
     "addGuest": "Shto Mysafir",
     "importGuests": "Importo Mysafirë",
-    "sendReminder": "Dërgo Kujtesë",
+    "sendReminder": "Kujto për përgjigje",
     "export": "Eksporto PDF",
     "exporting": "Duke eksportuar...",
     "searchPlaceholder": "Kërko sipas emrit ose email-it...",
@@ -1199,7 +1203,41 @@
       "who": "Të dhënat e mysafirëve i shihni vetëm ju, anëtarët e ekipit të cilëve u keni dhënë qasje te mysafirët dhe, nëse ngjarjen e drejton një agjenci, administratorët e saj (dhe administratorët e Ivy Events gjatë mbështetjes). Mysafirët nuk e shohin listën — secili dërgon vetëm përgjigjen e vet."
     },
     "emailInvalid": "Shkruani një adresë email të vlefshme.",
-    "confirmRemove": "Të hiqet {name} nga lista e të ftuarve?"
+    "confirmRemove": "Të hiqet {name} nga lista e të ftuarve?",
+    "sendSeats": "Dërgo vendet e uljes",
+    "confirmSendSeats": "Çdo mysafir me email dhe tavolinë të caktuar do të marrë një mesazh se ku ulet. Të dërgohet?",
+    "seatsSent": "Mesazhe të dërguara: {n}"
+  },
+  "households": {
+    "kind": "Kë po shtoni",
+    "kinds": {
+      "individual": "Person",
+      "household": "Familje"
+    },
+    "name": "Emri i familjes",
+    "namePh": "p.sh. Familja Petrovski",
+    "allowance": "Numri i lejuar i personave",
+    "allowancePh": "Pa kufizim",
+    "members": "Anëtarët ({n})",
+    "memberName": "Emri i anëtarit {n}",
+    "addMember": "Shto anëtar",
+    "removeMember": "Hiq: {name}",
+    "confirmRemoveMember": "{name} do të fshihet nga lista e të ftuarve kur të ruani. Ta heqim?",
+    "primary": "I ftuari kryesor",
+    "makePrimary": "Bëje kryesor",
+    "contactHint": "Ftesën e merr dhe përgjigjet për të gjithë: {name}",
+    "edit": "Ndrysho familjen",
+    "coming": "Vijnë {n} nga {total}",
+    "invitedVia": "Ftesa përmes {name}",
+    "deleteTitle": "Fshi familjen",
+    "deleteText": "“{name}” do të shpërbëhet. Anëtarët mbeten në listë si persona të veçantë.",
+    "deleteMembersToo": "Fshi edhe anëtarët ({n})",
+    "ungroup": "Shpërbëje",
+    "deleteAll": "Fshi të gjitha",
+    "errors": {
+      "name": "Shkruani emrin e familjes.",
+      "allowance": "Shkruani një numër nga 1 deri në {max}, ose lëreni bosh."
+    }
   },
   "notifications": {
     "subtitle": "Dërgoni përditësime dhe RSVP mysafirëve tuaj",
@@ -1208,6 +1246,11 @@
     "markAllRead": "Shëno të gjitha si të lexuara",
     "empty": "Nuk ka njoftime",
     "justNow": "Tani",
+    "task": {
+      "before": "“{title}” është për {date}",
+      "today": "Sot është afati për “{title}”",
+      "overdue": "Kaloi afati për “{title}” ({date})"
+    },
     "rsvp": {
       "confirmed": "{name} e pranoi ftesën",
       "declined": "{name} e refuzoi ftesën",
@@ -1400,7 +1443,37 @@
     "heroUploading": "Duke ngarkuar...",
     "confirmDelete": "Të fshihet „{name}“?"
   },
+  "setup": {
+    "title": "Deri te ftesa te të ftuarit",
+    "progress": "{done} nga {total} hapa të kryer",
+    "done": "e kryer",
+    "steps": {
+      "design": "Zgjidhni dizajnin e ftesës",
+      "date": "Vendosni datën e ngjarjes",
+      "guests": "Shtoni të ftuar",
+      "publish": "Publikoni ftesën",
+      "share": "Dërgoni ftesën dhe prisni përgjigjen e parë"
+    },
+    "actions": {
+      "design": "Zgjidh",
+      "date": "Vendos",
+      "guests": "Shto",
+      "publish": "Publiko",
+      "share": "Ndaj"
+    },
+    "noEventTitle": "Nuk keni ende ngjarje",
+    "noEventBody": "Krijoni një ngjarje dhe zgjidhni dizajnin e ftesës. Paguani vetëm kur ta publikoni.",
+    "noEventAction": "Krijo ngjarje"
+  },
   "sidebar": {
+    "groups": {
+      "plan": "Planifiko",
+      "guests": "Të ftuarit",
+      "day": "Dita e ngjarjes",
+      "after": "Pas ngjarjes"
+    },
+    "partner": "Partneri dhe ekipi",
+    "shareInvitation": "Ndaj ftesën",
     "overview": "Përmbledhje",
     "guests": "Mysafirët",
     "tasks": "Detyrat",
@@ -1445,7 +1518,7 @@
     "defaultUser": "Përdorues",
     "accountMenu": "Llogaria ime",
     "upgradeTitle": "Kalo në Premium",
-    "upgradeBody": "Detyra me afate, njoftime SMS dhe dizajn me porosi.",
+    "upgradeBody": "Detyra me afate, njoftime me email dhe dizajn me porosi.",
     "upgradeCta": "Shiko çfarë përfshin"
   },
   "admin": {
@@ -1684,6 +1757,9 @@
     "getStartedTitle": "Planifikimi sapo ka filluar"
   },
   "common": {
+    "send": "Dërgo",
+    "confirm": "Konfirmo",
+    "confirmTitle": "A jeni i sigurt?",
     "edit": "Redakto",
     "delete": "Fshi",
     "cancel": "Anulo",
@@ -1737,6 +1813,7 @@
       "status": "Statusi"
     },
     "errors": {
+      "saveChanges": "Ruaj ndryshimet",
       "nameRequired": "Emri është i detyrueshëm",
       "statusRequired": "Statusi është i detyrueshëm"
     },
@@ -1755,9 +1832,28 @@
       "tasks": "Detyrat"
     },
     "tasks": {
+      "assignee": {
+        "BRIDE": "Për nusen",
+        "GROOM": "Për dhëndrin",
+        "AGENCY": "Për agjencinë"
+      },
+      "catchUp": {
+        "title": "Për t’u plotësuar",
+        "hint": "Këto zakonisht bëhen më herët. Shënoni çfarë është bërë tashmë dhe hiqni çfarë nuk ju duhet.",
+        "selectAll": "Zgjidhi të gjitha",
+        "newDate": "Vendos afat",
+        "more": "Shfaqi të gjitha ({n})",
+        "less": "Shfaq më pak",
+        "chosen": "Të zgjedhura: {n}",
+        "done": "Është bërë tashmë",
+        "remove": "Nuk na duhet",
+        "removeConfirm": "Të fshihen përgjithmonë? Të zgjedhura: {n}",
+        "removeAction": "Po, fshiji"
+      },
       "title": "Detyrat",
       "addTask": "Shto Detyrë",
       "editTask": "Ndrysho Detyrën",
+      "confirmDelete": "Të fshihet detyra „{name}“?",
       "addReminder": "Shto Kujtesë",
       "setReminder": "Vendos Kujtesë",
       "task": "Detyrë",
@@ -1779,7 +1875,15 @@
         "time": "Ora",
         "status": "Statusi",
         "priority": "Prioriteti",
-        "titleRequired": "Emri i detyrës është i detyrueshëm"
+        "titleRequired": "Emri i detyrës është i detyrueshëm",
+        "remind": "Më kujto",
+        "remindNeedsDate": "Vendosni afatin për të marrë kujtesë.",
+        "remindOptions": {
+          "0": "Pa kujtesë para afatit",
+          "1": "1 ditë përpara",
+          "3": "3 ditë përpara",
+          "7": "7 ditë përpara"
+        }
       },
       "board": {
         "empty": "Nothing here",
@@ -1893,6 +1997,12 @@
     "language": "Gjuha",
     "showAgenda": "Shfaq Axhendën",
     "showOurStory": "Shfaq Historinë Tonë",
+    "taskMail": {
+      "label": "E-mail për detyrat",
+      "hint": "Më së shumti një mesazh në ditë, në mëngjes, me detyrat që u vjen afati. Zilja punon gjithmonë.",
+      "premiumOnly": "E-maili është pjesë e paketës Premium. Zilja punon gjithmonë.",
+      "packages": "Shiko paketat"
+    },
     "linksAndSharing": "Linqe dhe Ndarja",
     "invitationLink": "Linku i Ftesës",
     "invitationLinkDesc": "Ndani këtë link me mysafirët që të shikojnë ftesën dhe të konfirmojnë pjesëmarrjen.",
@@ -1926,6 +2036,8 @@
     "locationPh": "Kërko një sallë ose adresë…"
   },
   "invitationLinks": {
+    "editInvitation": "Ndrysho ftesën",
+    "shareText": "Jeni të ftuar në festën tonë. Ftesa është këtu:",
     "title": "Linqet e Ftesës",
     "subtitle": "Ndani këto linqe me mysafirët tuaj",
     "regular": "Ftesa Standarde",
@@ -2046,6 +2158,19 @@
     }
   },
   "packages": {
+    "addOns": {
+      "label": "Shërbim shtesë",
+      "title": "Mund të shtosh",
+      "intro": "Shërbime që i shtohen paketës sate. Paguhen bashkë me paketën ose më vonë.",
+      "add": "Shto në shportë",
+      "coupon": "Kuponi vlen vetëm për paketat, jo për shërbimet shtesë.",
+      "owned": "Të blera",
+      "status": {
+        "ACTIVE": "Aktive",
+        "TO_DO": "Në përgatitje",
+        "DONE": "Gati"
+      }
+    },
     "title": "Çmime të qarta, një herë, për një ngjarje",
     "subtitle": "Krijimi dhe redaktimi i ftesës është falas. Paketën e paguani vetëm para se ta publikoni dhe ta dërgoni.",
     "tabs": {
@@ -2081,11 +2206,9 @@
       "title": "Galeria e fotove ka paketën e vet",
       "text": "E pavarur nga ftesa. Mysafirët ngarkojnë fotografi dhe video përmes një linku privat ose një kodi QR në tavolina, dhe ju vendosni çfarë është e dukshme. Kombinohet me çdo paketë ftese.",
       "cta": "Krijo galeri",
-      "tierSmall": "Për një ngjarje më të vogël, rreth 400 fotografi.",
-      "tierMedium": "Për një festë të tërë, fotografi dhe video të shkurtra.",
-      "tierLarge": "Fotografi dhe video të gjata, pa kompresim.",
+      "tierBasic": "Qasje në galeri për 12 muaj.",
+      "tierPremium": "Qasje në galeri për 24 muaj.",
       "jump": "Paketat e galerisë",
-      "mostChosen": "Më e zgjedhura",
       "choose": "Zgjidh"
     },
     "compare": {
@@ -2095,7 +2218,7 @@
       "allDesigns": "Të gjitha dizajnet",
       "seating": "Mysafirët sipas tavolinave",
       "advancedTasks": "Detyra, afate dhe kujtesa",
-      "notifications": "Njoftime me email dhe SMS",
+      "notifications": "Njoftime me email",
       "jump": "Krahasim",
       "lead": "Pro është zgjedhja e duhur për pothuajse çdo dasmë ose festë më të madhe. Basic mjafton për një ditëlindje ose një tubim më të vogël. Premium kur doni gjithçka të planifikuar deri te detaji i fundit.",
       "included": "e përfshirë",
@@ -2103,10 +2226,9 @@
       "guestList": "Lista dhe pamja e mysafirëve",
       "menu": "Zgjedhje menuje dhe personalizim",
       "printed": "Ftesa të shtypura",
-      "prioritySupport": "Mbështetje me përparësi",
-      "emailOnly": "vetëm email"
+      "prioritySupport": "Mbështetje me përparësi"
     },
-    "noteGallery": "Galeria e fotove është paketë e veçantë: 1 GB, 3 GB ose 10 GB.",
+    "noteGallery": "Galeria e fotove është paketë e veçantë, me 3 GB hapësirë.",
     "notePayment": "Pagesë me kartë (cPay) ose me faturë.",
     "fullComparison": "Krahasimi i plotë i paketave",
     "finalTitle": "Filloni falas, paguani kur të jeni të sigurt",
@@ -2393,7 +2515,6 @@
     "child": "Fëmijë (3-12 vjeç)",
     "howToContact": "Si duhet t'ju kontaktojmë?",
     "email": "Email",
-    "sms": "SMS",
     "emailAddress": "Adresa e emailit",
     "phoneNumber": "Numri i telefonit",
     "dietaryPreference": "Preferencat dietike",
@@ -2424,7 +2545,12 @@
     "rsvpTooMany": "Shumë përpjekje nga ky rrjet. Prisni disa minuta dhe provoni përsëri.",
     "countdownPassed": "Dita e madhe kaloi. Faleminderit që ishit pjesë e saj!",
     "countdownToday": "Sot është dita e madhe!",
-    "rsvpClosed": "Kjo ftesë nuk pranon ende përgjigje. Provoni më vonë ose njoftoni drejtpërdrejt nikoqirët."
+    "rsvpClosed": "Kjo ftesë nuk pranon ende përgjigje. Provoni më vonë ose njoftoni drejtpërdrejt nikoqirët.",
+    "phoneContact": "Telefon (Viber/WhatsApp)",
+    "languageSwitch": "Gjuha e ftesës",
+    "personComes": "Vjen",
+    "alreadyAnswered": "Tashmë jeni përgjigjur. Mund ta ndryshoni përgjigjen.",
+    "linkRefused": "Kjo lidhje nuk vlen më. Kërkoni një të re nga nikoqirët."
   },
   "editCollage": {
     "title": "Fotot e kolazhit",
@@ -2554,7 +2680,6 @@
     "childOption": "Opsion fëmije",
     "contactMethod": "Mënyra e kontaktit",
     "emailOption": "Email",
-    "smsOption": "SMS",
     "bothOption": "Të dyja",
     "customQuestions": "Pyetje",
     "mealPreference": "Zgjedhja e vaktit",
@@ -2922,7 +3047,8 @@
         "layout": "Struktura",
         "visibility": "Pjesët e shfaqura"
       }
-    }
+    },
+    "phoneOption": "Telefon (Viber/WhatsApp)"
   },
   "vendorPortal": {
     "logout": "Dil",
@@ -3167,7 +3293,7 @@
     },
     {
       "question": "A është Ivy Events falas?",
-      "answer": "Po. Plani falas përfshin deri në 50 mysafirë, ndjekje të përgjigjeve dhe shabllonet bazë. Për ngjarje më të mëdha ose për veçori si analitika e detajuar, ftesat me SMS dhe mysafirë të pakufizuar, ka plane Pro dhe Premium me çmime të përballueshme. Filloni falas dhe përmirësoni planin kur t’ju duhet."
+      "answer": "Po. Plani falas përfshin deri në 50 mysafirë, ndjekje të përgjigjeve dhe shabllonet bazë. Për ngjarje më të mëdha ose për veçori si analitika e detajuar dhe mysafirë të pakufizuar, ka plane Pro dhe Premium me çmime të përballueshme. Filloni falas dhe përmirësoni planin kur t’ju duhet."
     },
     {
       "question": "Si ua dërgoj ftesat mysafirëve?",
@@ -3203,7 +3329,7 @@
     {
       "group": "invitations",
       "question": "Si ua ndaj ftesën digjitale mysafirëve?",
-      "answer": "Ivy Events krijon një lidhje unike që mund ta ndani kudo — WhatsApp, Viber, email, Facebook, Instagram, SMS ose çdo aplikacion tjetër. Mund të ndani një lidhje të përbashkët për të gjithë ose lidhje personale për secilin mysafir, që ndjekja e përgjigjeve të jetë e saktë. Mysafirët nuk kanë nevojë të shkarkojnë asnjë aplikacion."
+      "answer": "Ivy Events krijon një lidhje unike që mund ta ndani kudo — WhatsApp, Viber, email, Facebook, Instagram ose çdo aplikacion tjetër. Mund të ndani një lidhje të përbashkët për të gjithë ose lidhje personale për secilin mysafir, që ndjekja e përgjigjeve të jetë e saktë. Mysafirët nuk kanë nevojë të shkarkojnë asnjë aplikacion."
     },
     {
       "group": "guests",
@@ -3233,7 +3359,7 @@
     {
       "group": "pricing",
       "question": "Sa kushton krijimi i një ftese digjitale?",
-      "answer": "Mund të krijoni një ftesë digjitale falas me planin Falas, i cili përfshin deri në 50 mysafirë, shabllonet bazë dhe ndjekjen e përgjigjeve. Për ngjarje më të mëdha ose veçori shtesë, plani Pro ofron deri në 300 mysafirë, shabllone premium dhe ftesa me SMS. Detajet e plota për secilin plan i gjeni te faqja e çmimeve."
+      "answer": "Mund të krijoni një ftesë digjitale falas me planin Falas, i cili përfshin deri në 50 mysafirë, shabllonet bazë dhe ndjekjen e përgjigjeve. Për ngjarje më të mëdha ose veçori shtesë, plani Pro ofron deri në 300 mysafirë dhe shabllone premium. Detajet e plota për secilin plan i gjeni te faqja e çmimeve."
     },
     {
       "group": "invitations",
@@ -3304,7 +3430,8 @@
       "REVOKED": "Ky kod u anulua. Lësho një të ri nga lista e mysafirëve.",
       "UNKNOWN": "Ky kod nuk është i regjistruar.",
       "OFFLINE": "Skanimi kërkon internet. Gjeje mysafirin sipas emrit.",
-      "ERROR": "Kontrolli dështoi. Provo përsëri."
+      "ERROR": "Kontrolli dështoi. Provo përsëri.",
+      "ADDON_NEEDED": "Skanimi është një shtesë që ky event nuk e ka. Mysafirët mund t’i regjistroni sipas emrit."
     },
     "credentials": "Kodet e hyrjes",
     "credentialsNote": "Kodi shfaqet vetëm një herë. Lëshimi i një të riu e anulon të mëparshmin.",
@@ -3317,7 +3444,16 @@
     "revokedByOrganizer": "Anuluar nga organizatori",
     "shownOnce": "Ky kod shfaqet vetëm tani. Dërgoje ose fotografoje.",
     "qrAlt": "Kodi QR për {name}",
-    "close": "Mbyll"
+    "close": "Mbyll",
+    "camera": {
+      "start": "Skano me kamerë",
+      "stop": "Mbyll kamerën",
+      "aim": "Drejtojeni kamerën te kodi QR i mysafirit.",
+      "denied": "Shfletuesi nuk ka leje për kamerën. Lejojeni te cilësimet e tij dhe provoni përsëri.",
+      "unsupported": "Ky shfletues nuk mund ta hapë kamerën. Gjejeni mysafirin sipas emrit.",
+      "failed": "Kamera nuk u hap. Mbyllni aplikacionet e tjera që e përdorin dhe provoni përsëri."
+    },
+    "seeAddOn": "Shiko shtesat"
   },
   "hub": {
     "loading": "Duke u ngarkuar…",
@@ -3359,7 +3495,7 @@
   },
   "contributions": {
     "title": "Kontributet e mysafirëve",
-    "subtitle": "Muzikë, urime dhe fotografi. Asgjë nuk shkon në ekran pa miratim.",
+    "subtitle": "Muzikë, urime dhe fotografi. Në ekran shkon vetëm ajo që miratoni, përveç nëse më poshtë aktivizoni fotot nga galeria.",
     "settings": "Çfarë pranon",
     "typeMUSIC_REQUEST": "Muzikë",
     "typeMESSAGE": "Urim",
@@ -3379,7 +3515,14 @@
     "anonymous": "Pa emër",
     "videoAttached": "Video e bashkëngjitur",
     "exportMusic": "Eksporto listën për DJ",
-    "empty": "Asgjë këtu."
+    "empty": "Asgjë këtu.",
+    "wall": {
+      "title": "Muri në kohë reale",
+      "how": "Hapeni murin në një laptop të lidhur me projektor ose televizor në sallë. Fotot ndërrohen vetë.",
+      "galleryPhotos": "Shfaq fotot nga galeria",
+      "galleryHint": "Çdo foto që mysafirët ngarkojnë me kodin QR shfaqet në mur pas vonesës së mësipërme, pa miratim. Kur fshihet nga galeria, zhduket edhe nga muri.",
+      "open": "Hap murin"
+    }
   },
   "contribute": {
     "title": "Dërgo diçka",
@@ -3395,7 +3538,10 @@
     "sendAnother": "Dërgo diçka tjetër"
   },
   "wall": {
-    "waiting": "Ende asgjë."
+    "waiting": "Ende asgjë.",
+    "scan": "Skano dhe ngarko foto",
+    "scanAlt": "Kod QR për ngarkim fotosh",
+    "fullscreen": "Ekran i plotë"
   },
   "postEvent": {
     "title": "Paketa pas ngjarjes",
@@ -3454,10 +3600,6 @@
   "vendorApp": {
     "title": "Profili im",
     "subtitle": "Plotësoje dhe dërgoje për miratim.",
-    "businessName": "Emri i biznesit",
-    "whatYouDo": "Çfarë bën",
-    "choose": "Zgjidh…",
-    "start": "Fillo aplikimin",
     "required": "e detyrueshme",
     "save": "Ruaj",
     "submit": "Dërgo për miratim",
@@ -3467,12 +3609,7 @@
     "oldAddressKeepsWorking": "Adresa e vjetër vazhdon të funksionojë dhe ridrejton te e reja.",
     "saveAddress": "Ruaj adresën",
     "status": {
-      "DRAFT": "Draft — ende i padërguar.",
-      "SUBMITTED": "I dërguar. Në pritje të shqyrtimit.",
-      "CHANGES_REQUESTED": "Janë kërkuar ndryshime.",
-      "APPROVED": "I miratuar. Profili është publik.",
-      "REJECTED": "I refuzuar.",
-      "SUSPENDED": "I hequr përkohësisht."
+      "APPROVED": "I miratuar. Profili është publik."
     }
   },
   "vendorQueue": {
@@ -3482,7 +3619,26 @@
     "approve": "Mirato",
     "note": "Shënim",
     "requestChanges": "Kërko ndryshime",
-    "reject": "Refuzo"
+    "reject": "Refuzo",
+    "photos": "Fotografi",
+    "noPhotos": "Nuk ka fotografi.",
+    "contact": "Kontakti",
+    "emailVerified": "Emaili është konfirmuar",
+    "emailNotVerified": "Emaili nuk është konfirmuar",
+    "noOwner": "Pa pronar",
+    "suspend": "Pezullo",
+    "restore": "Rikthe",
+    "reason": "Arsyeja",
+    "noteRequired": "Shkruani arsyen. Ofruesi do ta marrë me email.",
+    "emptyStatus": "Nuk ka ofrues me këtë status.",
+    "tabs": {
+      "SUBMITTED": "Në pritje",
+      "CHANGES_REQUESTED": "Ndryshime",
+      "DRAFT": "Draftet",
+      "APPROVED": "Të miratuar",
+      "SUSPENDED": "Të pezulluar",
+      "REJECTED": "Të refuzuar"
+    }
   },
   "microsite": {
     "title": "Mikro-faqja",
@@ -3574,6 +3730,85 @@
     "askedOnceHint": "Këto janë pyetjet që profesionisti do t'i bënte gjithsesi. Përgjigju tani dhe merr përgjigje në vend të një kundër-pyetjeje.",
     "send": "Dërgo",
     "sent": "U dërgua. Profesionisti do të të përgjigjet."
+  },
+  "deals": {
+    "subtitle": "Ofertat që presin vendim dhe marrëveshja me çdo ofrues.",
+    "offers": "Oferta për vendim",
+    "all": "Të gjithë ofruesit që pyetët",
+    "emptyTitle": "Nuk keni pyetur ende një ofrues",
+    "emptyBody": "Gjeni fotograf, sallë ose muzikë dhe kërkoni ofertë. Përgjigjet vijnë këtu.",
+    "findVendors": "Gjej ofrues",
+    "askedOn": "Pyetur më {date}",
+    "waitingOffer": "Pritet oferta",
+    "vendorDeclined": "Ofruesi refuzoi",
+    "acceptConfirm": "Të pranohet oferta e {vendor} për {total}? Data mbahet dhe ofruesi duhet ta konfirmojë.",
+    "declineConfirm": "Të refuzohet oferta e {vendor}?",
+    "booking": "Rezervim",
+    "waitingVendor": "Data është mbajtur. Pritet konfirmimi i ofruesit.",
+    "vendorShouldConfirm": "Klienti e pranoi ofertën. Konfirmoni datën që rezervimi të vlejë.",
+    "confirmDate": "Konfirmo rezervimin",
+    "cancelBooking": "Anulo rezervimin",
+    "keepBooking": "Jo, mbaje",
+    "cancelReason": "Pse anulohet?",
+    "cancelSoon": "Deri te data ka më pak se 10 ditë. Të gjithë të prekurit njoftohen menjëherë.",
+    "cancelledBecause": "Anuluar: {reason}",
+    "buildPlan": "Krijo planin e pagesës",
+    "due": "deri më {date}",
+    "markPaid": "Shëno si të paguar",
+    "markPaidConfirm": "A e morët pagesën prej {amount}? Kjo vetëm e regjistron.",
+    "paid": "Paguar",
+    "kind": {
+      "DEPOSIT": "Paradhënie",
+      "INSTALLMENT": "Këst",
+      "BALANCE": "Mbetja"
+    },
+    "stage": {
+      "TENTATIVE": "Data e mbajtur",
+      "DEPOSIT_REQUIRED": "Mbajtur, kërkohet paradhënie",
+      "CONFIRMED": "Konfirmuar",
+      "COMPLETED": "Përfunduar",
+      "CANCELLED": "Anuluar"
+    },
+    "quoteStatus": {
+      "SENT": "Oferta pret vendim",
+      "ACCEPTED": "Pranuar",
+      "DECLINED": "Refuzuar",
+      "EXPIRED": "Skaduar",
+      "SUPERSEDED": "Zëvendësuar"
+    },
+    "quoteTitle": "Oferta",
+    "writeQuote": "Shkruaj ofertë",
+    "newVersion": "Version i ri",
+    "declinedBecause": "Arsyeja: {reason}",
+    "form": {
+      "title": "Titulli i ofertës",
+      "item": "Zëri {n}",
+      "description": "Përshkrimi",
+      "quantity": "Sasia",
+      "price": "Çmimi (MKD)",
+      "addItem": "Shto zë",
+      "validUntil": "Vlen deri më",
+      "note": "Shënim",
+      "send": "Dërgo ofertën",
+      "titleMissing": "Shkruani titullin e ofertës.",
+      "itemMissing": "Çdo zë kërkon përshkrim, sasi dhe çmim.",
+      "depositTooLarge": "Paradhënia nuk mund të jetë më e madhe se totali."
+    }
+  },
+  "eventTransfer": {
+    "title": "Dorëzoje ngjarjen te klienti",
+    "body": "Ngjarja bëhet e klientit, me të ftuarit, ftesën dhe paketat e paguara. Klienti duhet të ketë llogari në Ivy Events.",
+    "email": "Email-i i klientit",
+    "check": "Kontrollo",
+    "confirmTitle": "Dorëzimi i ngjarjes",
+    "to": "{event} i dorëzohet {email}",
+    "moves": "Klienti merr të ftuarit, vendosjen, ftesën dhe buxhetin.",
+    "packagesStay": "Paketa aktive që mbeten me ngjarjen: {n}.",
+    "agencyKeeps": "Shënimet e brendshme, marzhi dhe dokumentet private mbeten te agjencia.",
+    "keepReading": "Agjencia ruan qasje vetëm për lexim",
+    "warning": "Agjencia nuk mund ta kthejë vetë ngjarjen. Këtë mund ta bëjë vetëm klienti.",
+    "confirm": "Dorëzo ngjarjen",
+    "noAccount": "Nuk ka llogari me këtë email. Kërkojini klientit të regjistrohet së pari."
   },
   "quotes": {
     "title": "Ofertat",
@@ -4045,6 +4280,68 @@
       "dhj"
     ]
   },
+  "adminAddOns": {
+    "title": "Shërbime shtesë",
+    "intro": "Shërbime që përdoruesit mund t’i paguajnë mbi paketën e tyre.",
+    "create": "Shërbim i ri",
+    "createTitle": "Shërbim i ri",
+    "editTitle": "Ndrysho shërbimin",
+    "empty": "Ende nuk ka shërbime shtesë",
+    "noPrice": "Pa çmim",
+    "status": "Shitja",
+    "on": "Në shitje",
+    "off": "E çaktivizuar",
+    "tabs": {
+      "packages": "Paketat",
+      "addOns": "Shërbime shtesë",
+      "orders": "Për t’u kryer"
+    },
+    "afterPayment": "Çfarë ndodh pas pagesës",
+    "kinds": {
+      "STORAGE": {
+        "name": "Shton hapësirë",
+        "hint": "Galeria merr menjëherë më shumë GB."
+      },
+      "FEATURE": {
+        "name": "Aktivizon një funksion",
+        "hint": "Funksioni aktivizohet menjëherë për eventin."
+      },
+      "MANUAL": {
+        "name": "Shërbim manual",
+        "hint": "E kryeni ju. Pas pagesës shfaqet te „Për t’u kryer“."
+      }
+    },
+    "gigabytes": "Sa GB shton",
+    "feature": "Funksioni",
+    "packages": "Me cilat paketa ofrohet",
+    "repeatable": "Mund të blihet më shumë herë",
+    "active": "Në shitje (përdoruesit e shohin)",
+    "addsSpace": "Shton {gb} GB",
+    "turnsOn": "Aktivizon: {feature}",
+    "confirmDelete": "Të fshihet shërbimi „{name}“? Ato të blera mbeten.",
+    "errors": {
+      "name": "Shkruani emrin në maqedonisht.",
+      "gigabytes": "Shkruani sa GB shton shërbimi.",
+      "packages": "Zgjidhni të paktën një paketë.",
+      "price": "Çmimi duhet të jetë më i madh se 0.",
+      "activePrice": "Shkruani çmimin para se ta nxirrni në shitje."
+    },
+    "orders": {
+      "title": "Për t’u kryer",
+      "intro": "Shërbime manuale të paguara. Më të vjetrat janë të parat.",
+      "waiting": "Në pritje",
+      "finished": "Të kryera",
+      "service": "Shërbimi",
+      "noneWaiting": "Nuk ka shërbime në pritje",
+      "noneFinished": "Ende nuk ka shërbime të kryera",
+      "noDate": "Pa datë",
+      "finish": "Shëno si gati",
+      "reopen": "Kthe në pritje",
+      "finishTitle": "Shërbimi është gati?",
+      "finishHint": "{name} për „{event}“. Përdoruesi do të shohë se është gati.",
+      "note": "Shënim (vetëm për ekipin)"
+    }
+  },
   "adminPackages": {
     "title": "Paketat",
     "subtitle": "Menaxho paketat dhe çmimet",
@@ -4386,6 +4683,18 @@
     }
   },
   "adminPayments": {
+    "refundsFilter": "Për kthim",
+    "refunds": {
+      "intro": "Pagesa që banka i ka tarifuar dy herë për të njëjtën paketë. Kthejini paratë në portalin CPay, pastaj regjistroni kthimin këtu.",
+      "empty": "Nuk ka pagesa për kthim.",
+      "record": "Regjistro kthimin",
+      "dialogTitle": "Regjistro kthimin",
+      "warning": "Kjo nuk kthen para. Regjistrojeni pasi kthimi të jetë bërë në portalin CPay.",
+      "amount": "Shuma e kthyer",
+      "reference": "Referenca CPay e kthimit",
+      "amountInvalid": "Shkruani një shumë mbi zero dhe jo më shumë se {max}.",
+      "done": "Kthimi për {ref} u regjistrua."
+    },
     "title": "Pagesat",
     "subtitle": "Çdo tentativë pagese dhe çfarë ndodhi me të.",
     "filterLabel": "Filtro sipas statusit",
@@ -4774,7 +5083,8 @@
       "INV_PRO": "Ftesë Pro",
       "INV_PREMIUM": "Ftesë Premium",
       "GALLERY_BASIC": "Galeri Basic",
-      "GALLERY_PREMIUM": "Galeri Premium"
+      "GALLERY_PREMIUM": "Galeri Premium",
+      "ADVANCED_CHECKIN": "Regjistrim i avancuar (QR)"
     }
   },
   "cookieConsent": {
@@ -5246,6 +5556,7 @@
     },
     "source": {
       "MICROSITE": "Mikro-faqja",
+      "DIRECTORY": "Profili në Ivy",
       "IVY": "Ivy Events"
     },
     "inbox": {
@@ -5487,6 +5798,7 @@
       "bySourceHint": "Nga vijnë kontaktet.",
       "sourceNote": {
         "MICROSITE": "Formulari në faqen publike",
+        "DIRECTORY": "Formulari në profilin tuaj në Ivy",
         "IVY": "Kërkesë përmes platformës"
       },
       "pipeline": "Ku janë kërkesat",
@@ -5720,9 +6032,22 @@
       "PACKAGE": "Paketa"
     }
   },
+  "taskMailOff": {
+    "title": "Të mos dërgojmë më e-maile për detyrat?",
+    "body": "Kujtesat do t'i shihni ende te zilja. Mesazhet mund t'i aktivizoni përsëri te cilësimet e ngjarjes.",
+    "button": "Çaktivizo",
+    "doneTitle": "U krye",
+    "doneBody": "Nuk do të merrni më e-maile për detyrat e kësaj ngjarjeje.",
+    "brokenTitle": "Lidhja nuk është e plotë",
+    "brokenBody": "Hapeni përsëri nga mesazhi, ose çaktivizoni e-mailin te cilësimet e ngjarjes.",
+    "home": "Te faqja kryesore"
+  },
   "workspaceInbox": {
     "fallback": "Njoftim i ri",
     "templates": {
+      "QUOTE_RECEIVED": "Ofertë e re nga {vendorName}: {title}",
+      "QUOTE_ACCEPTED": "Oferta u pranua: {title}",
+      "QUOTE_DECLINED": "Oferta u refuzua: {title}",
       "VENDOR_INQUIRY_RECEIVED": "Kërkesë e re nga {organizerName}",
       "BOOKING_CONFIRMED_VENDOR": "Rezervim i konfirmuar: {title}",
       "BOOKING_CONFIRMED_CLIENT": "{vendorName} e konfirmoi rezervimin tuaj",
@@ -5735,7 +6060,10 @@
       "AGENCY_EVENT_DEADLINE": "{eventName} po afrohet — {date}",
       "EVENT_TRANSFERRED_CLIENT": "{eventName} ju është dorëzuar",
       "EVENT_TRANSFERRED_AGENCY": "{eventName} iu dorëzua klientit",
-      "AGENCY_SITE_INQUIRY": "Kërkesë e re nga faqja juaj: {name} ({eventType})"
+      "AGENCY_SITE_INQUIRY": "Kërkesë e re nga faqja juaj: {name} ({eventType})",
+      "VENDOR_APPLICATION_SUBMITTED": "Aplikim i ri për shqyrtim: {vendorName}",
+      "TASK_BEFORE": "Së shpejti: {taskTitle} ({eventName})",
+      "TASK_TODAY": "Sot: {taskTitle} ({eventName})"
     }
   },
   "tags": {
@@ -6092,6 +6420,7 @@
     }
   },
   "vendorOwner": {
+    "alreadyHasAccount": "Ky ofrues tashmë ka një llogari. Përdoruesit e tjerë i shton pronari.",
     "title": "Llogaria e furnitorit",
     "hint": "Krijon llogarinë që drejton furnitorin (roli VENDOR). Një fjalëkalim i përkohshëm dërgohet me email. Një furnitor që ka tashmë llogari nuk mund të marrë pronar të dytë — stafin e shton pronari.",
     "vendor": "Furnitori",
@@ -6129,6 +6458,49 @@
       "INVALID": "Të paktën 3 karaktere: shkronja latine, shifra dhe viza, pa vizë në fillim ose në fund.",
       "RESERVED": "„{label}“ është e rezervuar për platformën.",
       "TAKEN": "„{label}“ është e zënë."
+    }
+  },
+  "ui": {
+    "collageHint": "Ngarkoni foto për kolazhin në ftesë.",
+    "back": "Prapa",
+    "optionalDescription": "Përshkrimi (opsional)",
+    "thumbnailImage": "Imazhi i vogël",
+    "onlyMedia": "Lejohen vetëm foto dhe video.",
+    "addFeature": "Shto veçori",
+    "used": "Përdorur",
+    "activate": "Aktivizo",
+    "activateExplain": "\"{name}\" bëhet ngjarje aktive dhe përdoruesi merr një paketë."
+  },
+  "errors": {
+    "noEvent": "Krijoni një ngjarje së pari.",
+    "uploadTimeout": "Ngarkimi zgjati shumë. Provoni me më pak skedarë ose internet më të shpejtë.",
+    "messageRequired": "Shkruani një mesazh.",
+    "draftLimit": {
+      "guests": "Para publikimit mund të shtoni deri në {n} të ftuar. Publikoni ftesën për të shtuar më shumë.",
+      "budget": "Para publikimit mund të shtoni deri në {n} zëra buxheti. Publikoni ftesën për të shtuar më shumë.",
+      "tasks": "Para publikimit mund të shtoni deri në {n} detyra. Publikoni ftesën për të shtuar më shumë."
+    },
+    "network": "Nuk ka lidhje me serverin. Kontrolloni internetin dhe provoni përsëri.",
+    "server": "Ndodhi një gabim te ne. Provoni përsëri pas një minute.",
+    "invalid": "Diçka që keni shkruar nuk është në rregull. Kontrolloni fushat dhe provoni përsëri.",
+    "tooLarge": "Skedari është shumë i madh.",
+    "tooMany": "Shumë përpjekje. Prisni disa minuta dhe provoni përsëri.",
+    "unknown": "Diçka nuk shkoi. Provoni përsëri.",
+    "codes": {
+      "AUTHN_FAILED": "Sesioni ka mbaruar. Hyni përsëri.",
+      "AUTHZ_ACCESS_DENIED": "Nuk keni qasje këtu.",
+      "VAL_REQUEST_BODY_INVALID": "Disa fusha nuk janë plotësuar saktë.",
+      "VAL_UNSUPPORTED_MEDIA_TYPE": "Ky lloj skedari nuk mbështetet.",
+      "NF_OBJECT_NOT_FOUND": "Kjo nuk ekziston më ose nuk keni qasje në të.",
+      "CONFLICT_OBJECT_ALREADY_EXISTS": "Kjo ekziston tashmë.",
+      "CONFLICT_EVENT_ALREADY_PUBLISHED": "Ngjarja është publikuar tashmë.",
+      "CONFLICT_PRICE_CHANGED": "Çmimi ka ndryshuar. Rifreskoni faqen dhe kontrolloni shumën.",
+      "CONFLICT_PAYMENT_IN_PROGRESS": "Një pagesë për këtë ngjarje është tashmë në proces. Prisni disa minuta.",
+      "CONFLICT_PAYMENT_ALREADY_SETTLED": "Kjo pagesë është përpunuar tashmë.",
+      "BR_PAYMENT_NO_PACKAGES": "Zgjidhni të paktën një paketë.",
+      "BR_PACKAGE_NOT_AVAILABLE": "Paketa e zgjedhur nuk është e disponueshme tani.",
+      "BR_DISCOUNT_CODE_INVALID": "Kodi i zbritjes nuk është i vlefshëm.",
+      "BR_UNIQUE_CONSTRAINT_VIOLATED": "Kjo ekziston tashmë."
     }
   },
   "uploadErrors": {
@@ -6186,7 +6558,7 @@
       },
       "sharing": {
         "title": "5. Me kë i ndajmë",
-        "text": "Vetëm me ofruesit që i nevojiten platformës: hostimi i serverëve, dërgimi i emaileve dhe SMS-ve, përpunimi i pagesave me kartë (cPay), hyrja me Google nëse e zgjidhni dhe Google Analytics nëse pranoni statistikat. Ata i përpunojnë të dhënat vetëm për atë qëllim. Nuk shesim të dhëna personale."
+        "text": "Vetëm me ofruesit që i nevojiten platformës: hostimi i serverëve, dërgimi i emaileve, përpunimi i pagesave me kartë (cPay), hyrja me Google nëse e zgjidhni dhe Google Analytics nëse pranoni statistikat. Ata i përpunojnë të dhënat vetëm për atë qëllim. Nuk shesim të dhëna personale."
       },
       "cookies": {
         "title": "6. Cookies",
@@ -6443,5 +6815,201 @@
     "disconnect": "Shkëput agjencinë",
     "confirm": "Agjencia dhe njerëzit që ajo ftoi e humbin qasjen menjëherë. Të gjitha të dhënat mbeten te ju.",
     "confirmAction": "Po, shkëpute"
+  },
+  "guestLink": {
+    "send": "Dërgo",
+    "title": {
+      "INVITE": "Ftesë për {name}",
+      "REMINDER": "Kujtesë për {name}",
+      "ENTRY": "QR hyrjeje për {name}"
+    },
+    "action": {
+      "INVITE": "Dërgo ftesën",
+      "REMINDER": "Kujto",
+      "ENTRY": "Dërgo QR-në e hyrjes"
+    },
+    "sentState": {
+      "INVITE": "Ftesa: {date}",
+      "REMINDER": "Kujtesa: {date}",
+      "ENTRY": "QR hyrjeje: {date}"
+    },
+    "text": {
+      "INVITE": "Përshëndetje {name}! Ju ftojmë në „{event}“. Ftesa dhe përgjigjja janë këtu:",
+      "REMINDER": "Përshëndetje {name}! Ende presim përgjigjen tuaj për „{event}“:",
+      "ENTRY": "Përshëndetje {name}! Ky është QR-ja juaj e hyrjes për „{event}“. Tregojeni në hyrje:"
+    },
+    "how": "Hapet Viber ose WhatsApp juaj me mesazhin gati. Zgjidhni mysafirin dhe dërgojeni. Numri nuk duhet të jetë i ruajtur këtu.",
+    "message": "Mesazhi",
+    "email": "Email",
+    "otherApp": "Aplikacion tjetër",
+    "copy": "Kopjo",
+    "copied": "Mesazhi u kopjua.",
+    "copyFailed": "Nuk funksionoi. Zgjidhni lidhjen më lart dhe kopjojeni.",
+    "noInvitation": "Ftesa nuk ka adresë. Publikojeni më parë.",
+    "remind": {
+      "title": "Kujto për përgjigje",
+      "everybodyAnswered": "Të gjithë janë përgjigjur.",
+      "byEmail": "Me email, pa përgjigje: {n}. Kujtesën e dërgojmë ne.",
+      "sendEmails": "Dërgo kujtesë me email",
+      "sent": "Kujtesa të dërguara: {n}.",
+      "recently": "Të anashkaluar, të kujtuar në 24 orët e fundit: {n}.",
+      "byHand": "Pa email: {n}. Shkruajuni nga Viber ose WhatsApp juaj."
+    }
+  },
+  "entryPass": {
+    "hint": "Tregojeni këtë kod në hyrje. Mjafton edhe një foto e ekranit.",
+    "qrAlt": "Kodi QR i hyrjes",
+    "refusedTitle": "Kodi nuk vlen",
+    "refused": "Kërkoni një lidhje të re nga nikoqirët."
+  },
+  "vendor": {
+    "field": {
+      "name": "Emri i biznesit",
+      "description": "Përshkrimi",
+      "city": "Qyteti",
+      "serviceArea": "Ku punoni",
+      "website": "Faqja e internetit",
+      "instagram": "Instagram",
+      "logo": "Logoja",
+      "repertoire": "Repertori",
+      "genres": "Zhanret",
+      "demo": "Lidhja e regjistrimit demo",
+      "setLength": "Kohëzgjatja e paraqitjes (minuta)",
+      "styles": "Stilet",
+      "portfolio": "Lidhja e portofolit",
+      "deliveryDays": "Koha e dorëzimit (ditë)",
+      "secondShooter": "Fotografi i dytë",
+      "pricePerPerson": "Çmimi për person",
+      "cuisines": "Kuzhinat",
+      "minGuests": "Minimumi i mysafirëve",
+      "dietary": "Opsionet ushqimore",
+      "capacity": "Kapaciteti (mysafirë)",
+      "rooms": "Numri i sallave",
+      "parking": "Vende parkimi",
+      "outdoor": "Hapësira e jashtme",
+      "setupHours": "Koha e vendosjes (orë)",
+      "appointment": "Termin në të njëjtën ditë",
+      "inventory": "Automjetet ose pajisjet",
+      "coverage": "Zona e shërbimit",
+      "services": "Çfarë ofroni"
+    }
+  },
+  "vendorJoin": {
+    "option": "Ofrues",
+    "optionHint": "Ofroj shërbime për evente",
+    "businessName": "Emri i biznesit",
+    "type": "Me çfarë merreni",
+    "choose": "Zgjidhni…",
+    "city": "Qyteti",
+    "phone": "Telefoni (Viber / WhatsApp)",
+    "reviewNote": "Pas regjistrimit plotësoni profilin, dhe ekipi i Ivy e shikon para se të bëhet publik.",
+    "become": "Bëhu ofrues",
+    "title": "Hapni profil për biznesin tuaj",
+    "subtitle": "Llogaria dhe eventet tuaja mbeten të njëjta. Profili është privat derisa ta miratojmë.",
+    "start": "Hap profilin",
+    "retry": "Llogaria u hap, por profili nuk u krijua. Kontrolloni të dhënat dhe provoni përsëri.",
+    "conflict": "Kjo llogari tashmë punon në një agjenci, te një ofrues tjetër ose si administrator. Për biznesin tuaj përdorni një email tjetër.",
+    "tooMany": "Shumë përpjekje. Prisni disa minuta.",
+    "back": "Kthehu",
+    "directoryTitle": "Ofroni shërbime për evente?",
+    "directoryText": "Hapni një profil falas dhe merrni kërkesa nga çiftet."
+  },
+  "vendorStatus": {
+    "DRAFT": {
+      "title": "Profili juaj është draft",
+      "text": "Vetëm ju e shihni. Plotësojeni dhe dërgojeni për miratim."
+    },
+    "SUBMITTED": {
+      "title": "Profili pret shqyrtimin",
+      "text": "Përgjigjen do ta merrni me email. Deri atëherë profili është i kyçur."
+    },
+    "CHANGES_REQUESTED": {
+      "title": "Nevojiten ndryshime",
+      "text": "Ndryshoni atë që kërkohet dhe dërgojeni përsëri."
+    },
+    "REJECTED": {
+      "title": "Aplikimi u refuzua",
+      "text": "Të dhënat ruhen. Mund të filloni përsëri."
+    },
+    "SUSPENDED": {
+      "title": "Profili është pezulluar",
+      "text": "Çiftet për momentin nuk e shohin. Për pyetje na shkruani në hello{'@'}ivyevents.mk."
+    },
+    "reason": "Arsyeja",
+    "missing": "Ende mungon",
+    "ready": "Gjithçka është plotësuar. Mund ta dërgoni.",
+    "photos": "Të paktën 3 fotografi",
+    "contact": "Telefon ose email",
+    "type": "Kategoria",
+    "submit": "Dërgo për miratim",
+    "restart": "Fillo përsëri",
+    "myEvents": "Eventet e mia",
+    "locked": "Profili është i kyçur dhe tani nuk mund të ndryshohet."
+  },
+  "vendorOpen": {
+    "title": "Ofrues i ri",
+    "hint": "Hap një draft dhe llogari për pronarin. Fjalëkalimi i përkohshëm dërgohet me email. Nëse llogaria ekziston, ajo lidhet.",
+    "submit": "Krijo ofruesin",
+    "done": "{vendor} u krijua si draft për {email}."
+  },
+  "account": {
+    "menu": "Profili dhe llogaria",
+    "title": "Profili dhe llogaria",
+    "retry": "Provo përsëri",
+    "profile": {
+      "title": "Të dhënat personale",
+      "hint": "Email-i nuk mund të ndryshohet në këtë faqe.",
+      "firstName": "Emri",
+      "lastName": "Mbiemri",
+      "email": "Email",
+      "language": "Gjuha e mesazheve",
+      "save": "Ruaj",
+      "saved": "U ruajt"
+    },
+    "password": {
+      "title": "Fjalëkalimi",
+      "hint": "Pas ndryshimit do të mbeteni të kyçur vetëm këtu. Në pajisjet e tjera duhet të kyçeni përsëri.",
+      "google": "Ju kyçeni përmes Google",
+      "current": "Fjalëkalimi aktual",
+      "next": "Fjalëkalimi i ri",
+      "repeat": "Përsërisni fjalëkalimin e ri",
+      "save": "Ndrysho fjalëkalimin",
+      "saved": "Fjalëkalimi u ndryshua",
+      "wrong": "Fjalëkalimi aktual nuk është i saktë.",
+      "mismatch": "Fjalëkalimet nuk përputhen.",
+      "rules": {
+        "length": "Të paktën 8 karaktere",
+        "uppercase": "Një shkronjë e madhe (A–Z)",
+        "lowercase": "Një shkronjë e vogël (a–z)",
+        "digit": "Një numër",
+        "special": "Një karakter special (!{'@'}#$%^&*)"
+      }
+    },
+    "delete": {
+      "title": "Fshirja e llogarisë",
+      "hint": "Fshirja është e përhershme dhe nuk mund të kthehet.",
+      "open": "Fshi llogarinë",
+      "modalTitle": "Fshirja e përhershme e llogarisë",
+      "goes": "Fshihen përgjithmonë:",
+      "profile": "profili juaj dhe kyçja",
+      "events": "evente: {events}, me mysafirët (gjithsej {guests}), tavolinat, detyrat dhe fotot",
+      "agency": "agjencia „{name}“",
+      "vendor": "profili i ofruesit „{name}“, me fotot, çmimet dhe mesazhet",
+      "detached": "Dasma që mbeten te çiftet, pa agjencinë: {n}.",
+      "payments": "Pagesat dhe faturat ({n}) ruhen aq sa kërkon ligji, pa lidhje me profilin tuaj.",
+      "active": "Ftesa nuk do të funksionojë më për mysafirët e:",
+      "typeEmail": "Për të konfirmuar, shkruani email-in tuaj: {email}",
+      "confirm": "Fshi përgjithmonë",
+      "blocked": {
+        "AGENCY_HAS_MEMBERS": "Së pari hiqni anëtarët e agjencisë. Për ta kaluar te një anëtar tjetër, na shkruani.",
+        "VENDOR_HAS_BOOKINGS": "Së pari përfundoni ose anuloni rezervimet.",
+        "PLATFORM_ADMIN": "Llogaria e administratorit nuk mund të fshihet nga kjo faqe."
+      }
+    },
+    "deleted": {
+      "title": "Llogaria u fshi",
+      "body": "Të dhënat tuaja u fshinë përgjithmonë. Ju dërguam konfirmim me email.",
+      "home": "Te faqja kryesore"
+    }
   }
 }

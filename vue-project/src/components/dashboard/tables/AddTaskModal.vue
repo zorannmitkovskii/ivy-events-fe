@@ -37,9 +37,19 @@
           <select class="select" v-model="status">
             <option value="PENDING">{{ t("tables.tasks.pending") }}</option>
             <option value="IN_PROGRESS">{{ t("tables.tasks.inProgress") }}</option>
-            <option value="COMPLETED">{{ t("tables.tasks.completed") }}</option>
+            <option value="DONE">{{ t("tables.tasks.completed") }}</option>
           </select>
         </div>
+      </div>
+
+      <div class="field">
+        <label :for="remindId">{{ t("tables.tasks.form.remind") }}</label>
+        <select :id="remindId" class="select" v-model="remindDaysBefore" :disabled="!dueDate" data-testid="task-remind">
+          <option v-for="days in REMIND_CHOICES" :key="days" :value="days">
+            {{ t(`tables.tasks.form.remindOptions.${days}`) }}
+          </option>
+        </select>
+        <p v-if="!dueDate" class="hint">{{ t("tables.tasks.form.remindNeedsDate") }}</p>
       </div>
 
       <div v-if="!isReminder" class="field">
@@ -53,6 +63,9 @@
     </form>
 
     <template #footer>
+      <ButtonMain v-if="isEdit" class="delete" variant="danger" type="button" data-testid="task-delete" @click="emit('remove', task)">
+        {{ t("common.delete") }}
+      </ButtonMain>
       <ButtonMain variant="outline" type="button" @click="emit('close')">
         {{ t("common.cancel") }}
       </ButtonMain>
@@ -64,7 +77,7 @@
 </template>
 
 <script setup>
-import { ref, watch, computed } from "vue";
+import { ref, watch, computed, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
@@ -78,7 +91,7 @@ const props = defineProps({
   task: { type: Object, default: null }
 });
 
-const emit = defineEmits(["close", "submit"]);
+const emit = defineEmits(["close", "submit", "remove"]);
 
 const isEdit = computed(() => !!props.task);
 const isReminder = computed(() => props.type === "REMINDER");
@@ -89,6 +102,11 @@ const dueDate = ref("");
 const dueTime = ref("");
 const status = ref("PENDING");
 const priority = ref("MEDIUM");
+/** Days before the deadline the bell rings; 0 is not at all. The server knows the same four. */
+const REMIND_CHOICES = [0, 1, 3, 7];
+const DEFAULT_REMIND = 1;
+const remindId = useId();
+const remindDaysBefore = ref(DEFAULT_REMIND);
 const errors = ref({ title: "" });
 
 const modalTitle = computed(() => {
@@ -102,6 +120,7 @@ watch(
   () => props.open,
   (v) => {
     if (v) {
+      remindDaysBefore.value = props.task?.remindDaysBefore ?? DEFAULT_REMIND;
       if (props.task) {
         title.value = props.task.title || "";
         description.value = props.task.description || "";
@@ -133,6 +152,7 @@ function submit() {
     dueTime: dueTime.value || null,
     status: status.value,
     priority: priority.value,
+    remindDaysBefore: remindDaysBefore.value,
     type: props.task?.type || props.type
   };
 
@@ -167,6 +187,11 @@ function submit() {
 .input:focus, .select:focus {
   border-color: var(--brand-gold);
 }
+
+.select:disabled { opacity: 0.6; cursor: not-allowed; }
+.hint { margin: 6px 0 0; font-size: 12px; color: var(--neutral-500); }
+
+.delete { margin-right: auto; }
 
 .textarea {
   resize: vertical;

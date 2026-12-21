@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { ref, computed } from "vue";
 import { budgetsService } from "@/services/budgets.service";
 import { onboardingStore } from "@/store/onboarding.store";
@@ -56,7 +57,7 @@ export function useBudget() {
     const totalExpenses = categories.value.reduce((sum, c) => sum + (c.expenses?.length || 0), 0);
     const limitHit = checkDraftLimit("budgetItems", totalExpenses);
     if (limitHit) {
-      throw new Error(`Draft limit: maximum ${limitHit.limit} budget items. Upgrade your plan to add more.`);
+      throw new Error(i18n.global.t("errors.draftLimit.budget", { n: limitHit.limit }));
     }
     await budgetsService.createExpense({
       budgetId: budgetId.value,

@@ -86,7 +86,7 @@ describe('the account type on the signup form', () => {
     const wrapper = mount(AuthSignupPage, { global: { plugins: [i18n], stubs } })
 
     const labels = wrapper.findAll('.segment-title').map((label) => label.text())
-    expect(labels).toEqual(['Личен', 'Агенција'])
+    expect(labels).toEqual(['Личен', 'Агенција', 'Vendor'])
   })
 
   it('registers an agency as an ordinary account and sends its details as an application', async () => {

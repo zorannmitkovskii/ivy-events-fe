@@ -241,6 +241,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -532,7 +533,7 @@ async function saveUser() {
     await createAdminUser(payload);
     closeUserDialog();
   } catch (e) {
-    userFormError.value = e.message || 'Failed to create user';
+    userFormError.value = getErrorMessage(e);
   } finally {
     userSaving.value = false;
   }

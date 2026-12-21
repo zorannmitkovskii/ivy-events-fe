@@ -30,7 +30,7 @@ vi.mock('vue-router', async () => ({
   useRoute: () => ({ params: { lang: 'en' }, query: {} }),
   useRouter: () => ({ push: vi.fn(), back: vi.fn() }),
 }))
-vi.mock('@/services/auth.service', () => ({ isAuthenticated: () => true, getUsername: () => 'e2e@example.com' }))
+vi.mock('@/services/auth.service', () => ({ hasRole: () => false, isAuthenticated: () => true, getUsername: () => 'e2e@example.com' }))
 vi.mock('@/services/events.service', () => ({ eventsService: { create: createMock } }))
 
 const i18nIn = (locale) => createI18n({ legacy: false, locale, messages: { en, mk } })

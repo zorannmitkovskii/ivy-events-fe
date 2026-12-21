@@ -21,7 +21,7 @@ const listGuests = vi.fn()
 const getTables = vi.fn()
 
 vi.mock('@/services/events.service', () => ({
-  eventsService: { getAll: (...a) => getAll(...a) },
+  eventsService: { getAll: (...a) => getAll(...a), getById: async () => null },
 }))
 vi.mock('@/services/guests.service', () => ({
   guestsService: { list: (...a) => listGuests(...a) },

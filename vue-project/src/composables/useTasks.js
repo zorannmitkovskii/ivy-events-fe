@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { ref, computed } from "vue";
 import { tasksService } from "@/services/tasks.service";
 import { onboardingStore } from "@/store/onboarding.store";
@@ -12,13 +13,9 @@ export function useTasks() {
   const error = ref(null);
 
   async function load() {
-    // No event chosen yet — show the sample list instead of asking the API for
-    // "the tasks of no event". That request used to go out with an empty
-    // eventId and come back with every event's tasks; it is refused now, and
-    // the demo fallback only triggered on the literal id "demo" anyway, so a
-    // real user with no event saw an error where a sample was intended.
+    // No event chosen yet: no tasks, and no request for "the tasks of no event".
     if (!eventId.value) {
-      tasks.value = getDemoTasks();
+      tasks.value = [];
       return;
     }
 
@@ -37,7 +34,7 @@ export function useTasks() {
   async function createTask(payload) {
     const limitHit = checkDraftLimit("tasks", tasks.value.length);
     if (limitHit) {
-      throw new Error(`Draft limit: maximum ${limitHit.limit} tasks. Upgrade your plan to add more.`);
+      throw new Error(i18n.global.t("errors.draftLimit.tasks", { n: limitHit.limit }));
     }
     const created = fromApi(await tasksService.create(toApi({ ...payload, eventId: eventId.value })));
     tasks.value.push(created);
@@ -109,15 +106,4 @@ export function toApi(payload) {
   if (rest.date !== undefined) return rest;
   const day = typeof dueDate === "string" ? dueDate.substring(0, 10) : "";
   return { ...rest, date: day ? `${day}T${dueTime || "12:00"}:00` : null };
-}
-
-function getDemoTasks() {
-  return [
-    { id: 1, title: "Book venue and confirm date", dueDate: "2025-01-15", status: "COMPLETED", type: "TASK", priority: "HIGH" },
-    { id: 2, title: "Send invitations to guests", dueDate: "2025-01-20", status: "IN_PROGRESS", type: "TASK", priority: "HIGH" },
-    { id: 3, title: "Finalize menu with catering service", dueDate: "2025-01-25", status: "PENDING", type: "TASK", priority: "MEDIUM" },
-    { id: 4, title: "Order decorations and centerpieces", dueDate: "2025-01-18", status: "COMPLETED", type: "TASK", priority: "LOW" },
-    { id: 5, title: "Arrange transportation for guests", dueDate: "2025-02-01", status: "PENDING", type: "REMINDER", priority: "MEDIUM" },
-    { id: 6, title: "Confirm photographer and videographer", dueDate: "2025-01-28", status: "IN_PROGRESS", type: "REMINDER", priority: "HIGH" }
-  ];
 }

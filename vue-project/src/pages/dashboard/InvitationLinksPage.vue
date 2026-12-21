@@ -19,7 +19,7 @@
       <div v-if="editInvitationUrl" class="edit-inv-bar">
         <ButtonMain variant="main" @click="openEditInvitation">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-          {{ t('invitationLinks.editInvitation') || 'Уреди покана' }}
+          {{ t('invitationLinks.editInvitation') }}
         </ButtonMain>
       </div>
 
@@ -36,6 +36,7 @@
           :title="t('invitationLinks.regular')"
           :description="t('invitationLinks.regularDesc')"
           :url="regularUrl"
+          share
           qr-file-name="invitation-qr-code.png"
         />
 
@@ -45,6 +46,7 @@
           :title="t('invitationLinks.closeFriends')"
           :description="t('invitationLinks.closeFriendsDesc')"
           :url="closeFriendsUrl"
+          share
           qr-file-name="close-friends-qr-code.png"
         />
 

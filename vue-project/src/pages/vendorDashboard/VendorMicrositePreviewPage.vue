@@ -41,6 +41,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -113,7 +114,7 @@ onMounted(async () => {
     if (view?.profile) show(view)
     else await showDraft()
   } catch (e) {
-    error.value = e?.detail ?? e?.response?.data?.message ?? e.message
+    error.value = getErrorMessage(e)
   } finally {
     loading.value = false
   }

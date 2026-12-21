@@ -84,7 +84,7 @@ import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.servi
 import { getErrorMessage } from '@/services/apiError'
 
 const WINDOWS = [30, 90, 365]
-const SOURCES = ['MICROSITE', 'IVY']
+const SOURCES = ['MICROSITE', 'DIRECTORY', 'IVY']
 const WORKFLOW = ['NEW', 'IN_CONVERSATION', 'ANSWERED', 'BOOKED', 'CLOSED']
 
 const { t } = useI18n()

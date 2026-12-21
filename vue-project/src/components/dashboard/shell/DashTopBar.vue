@@ -145,4 +145,16 @@ const showSwitch = computed(() =>
 .mtop .icon-btn {
   flex: none;
 }
+
+/* The drawer button, the mark, two icons and the page's action share a phone's width. */
+@media (max-width: 480px) {
+  .ivy-dash .top {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .ivy-dash .top .acts {
+    gap: 4px;
+  }
+}
 </style>

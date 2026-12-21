@@ -1,5 +1,4 @@
 import { ref, computed, onMounted } from "vue";
-import { getDemoOverview } from "@/demo/overview.demo";
 import { eventsService } from "@/services/events.service";
 import { tasksService } from "@/services/tasks.service";
 import { guestsService } from "@/services/guests.service";
@@ -14,10 +13,8 @@ import i18n from "@/i18n";
 export function useOverview() {
   const eventId = computed(() => onboardingStore.eventId);
 
-  // The demo figures are for a screen with no event yet. A real event starts
-  // from zero and fills in from the server: a new event once showed the
-  // demo's "85%" and "Next milestone is final fitting" as its own.
-  const data = eventId.value ? emptyOverview() : getDemoOverview(eventId.value);
+  // From zero, filled in from the server; never invented figures.
+  const data = emptyOverview();
 
   const event = ref(data.event);
   const overview = ref(data.overview);
@@ -27,6 +24,8 @@ export function useOverview() {
       const ev = await eventsService.getById(eventId.value);
       event.value.name = ev.name || ev.title || "";
       event.value.status = ev.status || "PLANNING";
+      event.value.loaded = true;
+      event.value.hasDesign = !!ev.invitation?.invitationName;
       setEventStatus(ev.status || "PLANNING");
 
       const cat = ev.categoryType || ev.category || "";
@@ -53,7 +52,7 @@ export function useOverview() {
         event.value.daysLeft = Math.ceil((d - now) / (1000 * 60 * 60 * 24));
       }
     } catch {
-      // keep demo data as fallback
+      // The card stays at zero.
     }
   }
 
@@ -82,7 +81,7 @@ export function useOverview() {
         overview.value.progressMessage = tr("overview.progressMessage", { percent });
       }
     } catch {
-      // keep demo data as fallback
+      // The card stays at zero.
     }
   }
 
@@ -101,7 +100,7 @@ export function useOverview() {
         notInvited
       };
     } catch {
-      // keep demo data as fallback
+      // The card stays at zero.
     }
   }
 
@@ -117,7 +116,7 @@ export function useOverview() {
         { label: tr("overview.children"), value: children }
       ];
     } catch {
-      // keep demo data as fallback
+      // The card stays at zero.
     }
   }
 
@@ -144,7 +143,7 @@ export function useOverview() {
         }))
       };
     } catch {
-      // keep demo data as fallback
+      // The card stays at zero.
     }
   }
 
@@ -158,7 +157,7 @@ export function useOverview() {
       overview.value.totalGuestsForTables = tables.reduce((sum, t) => sum + (t.maxGuest || 0), 0);
       overview.value.tablesRaw = tables;
     } catch {
-      // keep demo data as fallback
+      // The card stays at zero.
     }
   }
 
@@ -175,11 +174,7 @@ export function useOverview() {
   }
 
   onMounted(() => {
-    // Nothing to ask for until an event is chosen. These calls used to go out
-    // with an empty eventId and fail; every loader catches its own error and
-    // keeps the demo figures, so seven failed requests looked exactly like a
-    // populated dashboard. The backend now refuses an unscoped request
-    // outright, which makes firing them both useless and noisy.
+    // Nothing to ask for until an event is chosen.
     if (!eventId.value) return;
 
     loadEvent();

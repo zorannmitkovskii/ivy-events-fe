@@ -21,7 +21,8 @@
       <span class="ig-follow">{{ t('vendorPortal.followOnInstagram') }}</span>
     </a>
 
-    <div class="add-row">
+    <p v-if="locked" class="empty" data-testid="portfolio-locked">{{ t('vendorStatus.locked') }}</p>
+    <div v-else class="add-row">
       <label class="upload">
         <input type="file" accept="image/*" multiple :disabled="busy" @change="onPick" />
         <span>{{ busy ? t('vendorPortal.uploading') : t('vendorPortal.addPhotos') }}</span>
@@ -66,7 +67,7 @@
           <span v-if="item.title" class="cell-hover">{{ item.title }}</span>
         </button>
 
-        <button class="cell-remove" :title="t('vendorPortal.delete')" @click="remove(item)">
+        <button v-if="!locked" class="cell-remove" :title="t('vendorPortal.delete')" @click="remove(item)">
           <span aria-hidden="true">×</span>
           <span class="visually-hidden">{{ t('vendorPortal.delete') }}</span>
         </button>
@@ -74,7 +75,7 @@
         <!-- The cover leads the microsite and the marketplace card, so it is
              named on its tile; the rest can be made the cover or moved. -->
         <span v-if="item.cover" class="cell-cover">{{ t('vendorWork.portfolio.cover') }}</span>
-        <div class="cell-tools">
+        <div v-if="!locked" class="cell-tools">
           <button
             v-if="item.kind === 'IMAGE' && !item.cover"
             type="button"
@@ -123,15 +124,19 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, onMounted, onBeforeUnmount, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useVendorProfile } from "@/composables/useVendorProfile";
+import { useVendorApplication } from "@/composables/useVendorApplication";
 import { vendorPortalService } from "@/services/vendorPortal.service";
 import { vendorWorkspaceService } from "@/services/vendorWorkspace.service";
 
 const { t } = useI18n();
 const { profile, load: loadProfile } = useVendorProfile();
+
+const { locked, load: reloadApplication } = useVendorApplication();
 
 const items = ref([]);
 const error = ref(null);
@@ -230,6 +235,7 @@ async function onPick(event) {
       await vendorPortalService.uploadMedia(file, file.name.replace(/\.[^.]+$/, ""));
     }
     await reload();
+    reloadApplication();
   } catch (e) {
     error.value = message(e);
   } finally {
@@ -259,6 +265,7 @@ async function remove(item) {
     items.value = items.value.filter((candidate) => candidate.id !== item.id);
     // The open picture may have just been deleted, or moved under a new index.
     closeLightbox();
+    reloadApplication();
   } catch (e) {
     error.value = message(e);
   }
@@ -295,7 +302,7 @@ async function rearrange(request) {
 }
 
 function message(e) {
-  return e?.response?.data?.error?.detail ?? e?.response?.data?.message ?? e.message;
+  return getErrorMessage(e);
 }
 </script>
 

@@ -26,9 +26,12 @@
               :active="isActive(tab.name)"
             />
           </template>
+          <!-- A couple that also has a business: their event is still theirs. -->
+          <DashNavItem v-if="myEvents" :to="myEvents" :label="t('vendorStatus.myEvents')" :icon="DashIcons.calendar" />
         </template>
 
         <template #account>
+          <RouterLink class="side-account" :to="{ name: 'account' }">{{ t('account.menu') }}</RouterLink>
           <button class="side-signout" type="button" @click="onLogout">
             {{ t('vendorPortal.logout') }}
           </button>
@@ -42,15 +45,18 @@
           <WorkspaceSearch :search="search" :placeholder="t('dash.searchVendor')" @select="openHit" />
         </template>
         <template #action>
-          <RouterLink v-if="profile?.slug" class="btn btn-ghost btn-sm" :to="{ name: 'vendor.microsite.preview' }">
+          <RouterLink v-if="profile?.slug" class="btn btn-ghost btn-sm open-site" :to="{ name: 'vendor.microsite.preview' }">
             {{ t('vendorWork.openMicrosite') }}
           </RouterLink>
         </template>
       </DashTopBar>
     </template>
 
-    <p v-if="notLinked" class="empty">{{ t('vendorPortal.notLinked') }}</p>
-    <RouterView v-else />
+    <p v-if="notLinked && route.name !== 'account'" class="empty">{{ t('vendorPortal.notLinked') }}</p>
+    <template v-else>
+      <VendorStatusBanner />
+      <RouterView />
+    </template>
   </DashShell>
 </template>
 
@@ -70,7 +76,10 @@ import { DashIcons } from '@/utils/dashIcons.js'
 import { useVendorProfile } from '@/composables/useVendorProfile'
 import { VENDOR_GROUPS, VENDOR_TABS } from '@/router/vendorTabs'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
-import { logout } from '@/services/auth.service'
+import { hasRole, logout } from '@/services/auth.service'
+import { resolveCurrentEvent } from '@/services/eventSelection.service'
+import { useVendorApplication } from '@/composables/useVendorApplication'
+import VendorStatusBanner from '@/components/vendor/VendorStatusBanner.vue'
 
 /** One icon per tab, by route name — the tab list itself stays about routing. */
 const icons = {
@@ -93,6 +102,18 @@ const { filterNav, load: loadPrivileges } = usePrivileges()
 const route = useRoute()
 const router = useRouter()
 const { profile, notLinked, load, reset } = useVendorProfile()
+
+const { load: loadApplication, reset: resetApplication } = useVendorApplication()
+
+/** Where this person's own event opens, when they have one. */
+const myEvents = ref(null)
+
+async function findMyEvents() {
+  if (!hasRole('USER')) return
+  const { eventId, eventCount } = await resolveCurrentEvent()
+  if (!eventCount) return
+  myEvents.value = `/${route.params.lang || 'mk'}/${eventId ? 'dashboard/events/overview' : 'organizer'}`
+}
 
 const vendorName = computed(() => profile.value?.name ?? '')
 
@@ -153,6 +174,8 @@ onMounted(() => {
   loadPrivileges()
   load()
   loadInquiryCount()
+  loadApplication()
+  findMyEvents()
 })
 
 async function search(q) {
@@ -166,6 +189,7 @@ function openHit(hit) {
 
 function onLogout() {
   reset()
+  resetApplication()
   logout()
 }
 </script>
@@ -199,8 +223,29 @@ function onLogout() {
   color: #c9d6ce;
 }
 
+.side-account {
+  flex: none;
+  margin-left: auto;
+  font-size: 12.5px;
+  color: #c9d6ce;
+  text-decoration: underline;
+}
+
+.side-account + .side-signout {
+  margin-left: 0;
+}
+
+.side-account:hover {
+  color: #fff;
+}
+
 .side-signout:hover {
   border-color: #fff;
   color: #fff;
+}
+
+/* On a phone the bar has no room for it; the menu's microsite row leads there. */
+@media (max-width: 760px) {
+  .open-site { display: none; }
 }
 </style>

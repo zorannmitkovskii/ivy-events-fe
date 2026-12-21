@@ -1,15 +1,21 @@
 <template>
   <div class="comparison">
     <header class="head">
-      <h1>{{ t('quotes.title') }}</h1>
-      <p class="sub">{{ t('quotes.subtitle') }}</p>
+      <h1>{{ t('sidebar.vendors') }}</h1>
+      <p class="sub">{{ t('deals.subtitle') }}</p>
     </header>
 
     <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
-    <p v-else-if="!rows.length" class="state">{{ t('quotes.empty') }}</p>
+    <EmptyState v-else-if="!error && !deals.length" :title="t('deals.emptyTitle')" :body="t('deals.emptyBody')">
+      <template #action>
+        <router-link class="deal-btn deal-btn--main as-link" :to="{ name: 'VendorDirectory', params: { lang: locale } }">{{ t('deals.findVendors') }}</router-link>
+      </template>
+    </EmptyState>
 
-    <template v-else>
-      <table class="grid">
+    <template v-if="!loading && rows.length">
+      <h2 class="part">{{ t('deals.offers') }}</h2>
+      <div class="scroll">
+      <table class="offers">
         <thead>
           <tr>
             <th>{{ t('quotes.vendor') }}</th>
@@ -36,12 +42,13 @@
             <td class="money muted">{{ row.depositAmount ? money(row.depositAmount, row.currency) : '—' }}</td>
 
             <td class="actions">
-              <button class="btn" @click="accept(row)">{{ t('quotes.accept') }}</button>
-              <button class="link-btn" @click="decline(row)">{{ t('quotes.decline') }}</button>
+              <button type="button" class="deal-btn deal-btn--main" :disabled="busy" :data-testid="`accept-${row.quoteId}`" @click="accept(row)">{{ t('quotes.accept') }}</button>
+              <button type="button" class="deal-btn deal-btn--quiet" :disabled="busy" @click="decline(row)">{{ t('quotes.decline') }}</button>
             </td>
           </tr>
         </tbody>
       </table>
+      </div>
 
       <p class="explain">{{ t('quotes.comparableExplain') }}</p>
 
@@ -61,30 +68,63 @@
       </section>
     </template>
 
+    <template v-if="!loading && deals.length">
+      <h2 class="part">{{ t('deals.all') }}</h2>
+      <ul class="deals">
+        <li v-for="deal in deals" :key="deal.inquiryId" class="deal" :data-testid="`deal-${deal.inquiryId}`">
+          <div class="deal__head">
+            <strong>{{ deal.vendorName || '—' }}</strong>
+            <span>{{ standing(deal) }}</span>
+          </div>
+          <p class="deal__asked">{{ t('deals.askedOn', { date: formatDay(deal.askedAt, locale) }) }}<template v-if="deal.quote"> · {{ money(deal.quote.total, deal.quote.currency) }}</template></p>
+          <BookingCard v-if="deal.booking" side="client" :booking="deal.booking" :currency="deal.quote?.currency" @changed="load" />
+        </li>
+      </ul>
+    </template>
+
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </div>
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import BookingCard from '@/components/deals/BookingCard.vue'
 import { quotesService } from '@/services/quotes.service'
+import { bookingsService } from '@/services/bookings.service'
+import { confirmDialog } from '@/composables/useConfirm'
+import { onboardingStore } from '@/store/onboarding.store'
+import { formatDay, formatMoney } from '@/utils/agencyFormat'
+
+/**
+ * Where the couple stands with every vendor they asked: offers still to
+ * decide on side by side, then each inquiry with the booking it led to.
+ */
 
 const { t, locale } = useI18n()
 
 const rows = ref([])
+const deals = ref([])
+const busy = ref(false)
 const loading = ref(true)
 const error = ref('')
 
 onMounted(load)
 
 async function load() {
-  loading.value = true
+  // Only the first time: a reload keeps the page, and its scroll, in place.
+  loading.value = !deals.value.length
   try {
-    const response = await quotesService.compare()
-    rows.value = response?.data ?? response ?? []
+    const [offers, mine] = await Promise.all([quotesService.compare(), bookingsService.deals()])
+    // An organizer asks for several weddings; this page is about one. A question
+    // sent before there was an event belongs to no other, so it stays.
+    deals.value = (mine?.data ?? []).filter((deal) => !deal.eventId || deal.eventId === onboardingStore.eventId)
+    const here = new Set(deals.value.map((deal) => deal.quote?.id))
+    rows.value = (offers?.data ?? []).filter((row) => here.has(row.quoteId))
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   } finally {
     loading.value = false
   }
@@ -98,29 +138,42 @@ const cheapestId = computed(() => {
     Number(row.comparableTotal) < Number(best.comparableTotal) ? row : best).quoteId
 })
 
-async function accept(row) {
+async function decide(action) {
+  if (busy.value) return
+  busy.value = true
   error.value = ''
   try {
-    await quotesService.accept(row.quoteId)
-    await load()
+    await action()
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
+  const problem = error.value
+  // Refused usually means it changed meanwhile: show what is true now, and why.
+  await load()
+  error.value = problem || error.value
+  busy.value = false
+}
+
+async function accept(row) {
+  const question = t('deals.acceptConfirm', { vendor: row.vendorName, total: money(row.total, row.currency) })
+  if (await confirmDialog(question, { confirmLabel: t('quotes.accept') })) await decide(() => quotesService.accept(row.quoteId))
 }
 
 async function decline(row) {
-  error.value = ''
-  try {
-    await quotesService.decline(row.quoteId, null)
-    await load()
-  } catch (e) {
-    error.value = e?.detail || e?.message || ''
+  if (await confirmDialog(t('deals.declineConfirm', { vendor: row.vendorName }), { danger: true, confirmLabel: t('quotes.decline') })) {
+    await decide(() => quotesService.decline(row.quoteId, null))
   }
 }
 
+/** The one line that says what happens next. */
+function standing(deal) {
+  if (deal.booking) return t(`deals.stage.${deal.booking.stage || 'TENTATIVE'}`)
+  if (deal.quote) return t(`deals.quoteStatus.${deal.quote.status}`)
+  return t(deal.inquiryStatus === 'DECLINED' ? 'deals.vendorDeclined' : 'deals.waitingOffer')
+}
+
 function money(amount, currency) {
-  if (amount == null) return '—'
-  return `${Number(amount).toLocaleString(locale.value)} ${currency || 'МКД'}`
+  return amount == null ? '—' : formatMoney(amount, currency, locale.value)
 }
 
 function formatDate(iso) {
@@ -132,16 +185,25 @@ function formatDate(iso) {
 }
 </script>
 
+<style scoped src="../../components/deals/deals.css"></style>
 <style scoped>
+.part { margin: 8px 0 0; font-size: 18px; }
+.scroll { overflow-x: auto; }
+.scroll .actions { white-space: nowrap; }
+.as-link { display: inline-flex; align-items: center; text-decoration: none; }
+.deals { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.deal { display: grid; gap: 8px; padding: 16px; border: 1px solid #ece8e0; border-radius: 10px; background: #fff; }
+.deal__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.deal__asked { margin: 0; font-size: 14px; color: #5a5a5a; }
 .comparison { display: flex; flex-direction: column; gap: 16px; padding: 4px; }
 .head h1 { margin: 0; font-size: 22px; }
 .sub { margin: 4px 0 0; font-size: 13px; color: #6b6b6b; }
 
-.grid { width: 100%; border-collapse: collapse; background: #fff;
+.offers { width: 100%; min-width: 640px; border-collapse: collapse; background: #fff;
   border: 1px solid #ece8e0; border-radius: 10px; overflow: hidden; }
-.grid th, .grid td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #f0eee8; }
-.grid th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: #8a8a8a; }
-.grid tr.cheapest { background: #f3f7f1; }
+.offers th, .offers td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #f0eee8; }
+.offers th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: #8a8a8a; }
+.offers tr.cheapest { background: #f3f7f1; }
 
 .vendor { font-weight: 600; }
 .version { margin-left: 8px; font-size: 11px; color: #8a8a8a; }
@@ -162,9 +224,6 @@ function formatDate(iso) {
 .detail ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
 .expiry { margin: 4px 0 0; font-size: 12px; color: #8f6d1f; }
 
-.btn { padding: 7px 14px; border: 0; border-radius: 8px; background: var(--brand);
-  color: #fff; font-size: 13px; cursor: pointer; }
-.link-btn { border: 0; background: none; color: #a3271f; cursor: pointer; font-size: 13px; }
 
 .state { color: #6b6b6b; }
 .error { font-size: 13px; color: #a3271f; }

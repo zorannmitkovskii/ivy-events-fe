@@ -105,6 +105,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from '@/composables/useConfirm'
 import StatusPill from '@/components/ui/StatusPill.vue'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
@@ -226,7 +227,7 @@ async function saveForm() {
 
 /* ---- delete ---- */
 async function confirmDelete(row) {
-  if (!window.confirm(tt("adminFaq.confirmDelete", { name: row.question }))) return;
+  if (!(await confirmDialog(tt("adminFaq.confirmDelete", { name: row.question }), { danger: true }))) return;
   try {
     await faqService.remove(row.id);
     await fetchData();

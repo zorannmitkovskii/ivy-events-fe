@@ -30,18 +30,12 @@
         </div>
 
         <div class="gal-tiers">
-          <div v-for="tier in galleryTiers" :key="tier.size" class="tier" :class="{ featured: tier.featured }">
-            <span v-if="tier.featured" class="badge-gold">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3l-6.1 3.3 1.4-6.8L2.2 9.1l6.9-.8Z" />
-              </svg>{{ $t('packages.gallery.mostChosen') }}
-            </span>
+          <div v-for="tier in galleryTiers" :key="tier.name" class="tier">
             <b>{{ tier.size }}</b>
             <strong>{{ tier.name }}</strong>
             <span>{{ $t(tier.noteKey) }}</span>
             <router-link
-              class="btn btn-sm"
-              :class="tier.featured ? 'btn-gold' : 'btn-light'"
+              class="btn btn-sm btn-gold"
               :to="{ name: 'signup', params: { lang } }"
             >{{ $t('packages.gallery.choose') }}</router-link>
           </div>
@@ -129,14 +123,12 @@ const lang = computed(() => route.params.lang || 'mk')
 const createTo = useCreateInvitationLink()
 
 /*
-  Sizes and names are the product's, not a translator's — "3 GB" and "Gallery
-  Plus" read the same in every locale, and only the one-line note under each
-  changes.
+  The two galleries on sale. Sizes and names are the product's, not a
+  translator's; the note under each says how long the gallery stays open.
 */
 const galleryTiers = [
-  { size: '1 GB', name: 'Gallery Basic', noteKey: 'packages.gallery.tierSmall' },
-  { size: '3 GB', name: 'Gallery Plus', noteKey: 'packages.gallery.tierMedium', featured: true },
-  { size: '10 GB', name: 'Gallery Premium', noteKey: 'packages.gallery.tierLarge' },
+  { size: '3 GB', name: 'Gallery Basic', noteKey: 'packages.gallery.tierBasic' },
+  { size: '3 GB', name: 'Gallery Premium', noteKey: 'packages.gallery.tierPremium' },
 ]
 
 const compareRows = [
@@ -147,9 +139,7 @@ const compareRows = [
   { labelKey: 'packages.compare.menu', plans: [false, true, true] },
   { labelKey: 'packages.compare.printed', plans: [false, true, true] },
   { labelKey: 'packages.compare.advancedTasks', plans: [false, false, true] },
-  // Pro sends the "where you sit" email; SMS is Premium's. The table said Pro
-  // had no notifications at all while the Pro card listed the email one.
-  { labelKey: 'packages.compare.notifications', plans: [false, 'packages.compare.emailOnly', true] },
+  { labelKey: 'packages.compare.notifications', plans: [false, true, true] },
   { labelKey: 'packages.compare.prioritySupport', plans: [false, false, true] },
 ]
 
@@ -162,6 +152,17 @@ const faqs = [
 </script>
 
 <style scoped>
+/* The dark band sets pale text; the cards on it are light. */
+.gal-tiers .tier {
+  color: var(--ink);
+}
+
+@media (min-width: 700px) {
+  .gal-tiers {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 .compare-partial {
   font-size: 13px;
   color: var(--ink-2);

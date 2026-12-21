@@ -72,6 +72,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
@@ -173,7 +174,7 @@ function unwrap(response) {
 }
 
 function messageOf(e) {
-  return e?.response?.data?.error?.message || e?.message || t('privileges.failed')
+  return getErrorMessage(e)
 }
 </script>
 

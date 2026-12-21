@@ -7,33 +7,12 @@
 
     <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
 
-    <!-- No application yet: the only thing to do is start one. -->
-    <form v-else-if="!profile" class="card" @submit.prevent="apply">
-      <label class="field">
-        <span>{{ t('vendorApp.businessName') }}</span>
-        <input v-model="newApplication.name" type="text" required />
-      </label>
-
-      <label class="field">
-        <span>{{ t('vendorApp.whatYouDo') }}</span>
-        <select v-model="newApplication.type" required>
-          <option value="" disabled>{{ t('vendorApp.choose') }}</option>
-          <option v-for="type in TYPES" :key="type" :value="type">
-            {{ t(`vendorType.${type}`, readable(type)) }}
-          </option>
-        </select>
-      </label>
-
-      <button class="btn" type="submit" :disabled="!newApplication.name || !newApplication.type">
-        {{ t('vendorApp.start') }}
-      </button>
-    </form>
+    <p v-else-if="!profile" class="error" role="alert">{{ error }}</p>
 
     <template v-else>
-      <!-- Status first. Everything else on the page depends on it. -->
-      <p class="status" :class="statusClass" role="status">
-        {{ t(`vendorApp.status.${profile.approvalStatus}`) }}
-        <template v-if="profile.reviewNote"> — {{ profile.reviewNote }}</template>
+      <!-- Until it is approved, the banner above the page says the status. -->
+      <p v-if="profile.approvalStatus === 'APPROVED'" class="status ok" role="status">
+        {{ t('vendorApp.status.APPROVED') }}
       </p>
 
       <div class="completeness">
@@ -65,10 +44,12 @@
         </label>
 
         <div class="buttons">
-          <button class="btn" @click="save">{{ t('vendorApp.save') }}</button>
+          <button class="btn" type="button" :disabled="busy" @click="save">{{ t('vendorApp.save') }}</button>
           <button
             v-if="profile.approvalStatus === 'DRAFT' || profile.approvalStatus === 'CHANGES_REQUESTED'"
             class="link-btn"
+            type="button"
+            :disabled="busy || stillMissing.length > 0"
             @click="submitApplication"
           >
             {{ t('vendorApp.submit') }}
@@ -76,7 +57,7 @@
         </div>
       </fieldset>
 
-      <section v-if="profile.slug" class="card">
+      <section v-if="profile.slug && editable" class="card">
         <h2>{{ t('vendorApp.address') }}</h2>
         <p class="address">/vendors/{{ categorySlug }}/{{ profile.slug }}</p>
         <label class="field">
@@ -97,24 +78,22 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
-import { useVendorTypes } from '@/composables/usePublicCatalog'
-
-/** Every trade the backend lists, not a hand-kept subset of them. */
-const { codes: TYPES, load: loadVendorTypes } = useVendorTypes()
-loadVendorTypes()
+import { useVendorApplication } from '@/composables/useVendorApplication'
 
 const { t } = useI18n()
 
-const profile = ref(null)
+// Shared with the banner above the page, so what is still missing there
+// follows every save here.
+const { application: profile, replace, submit } = useVendorApplication()
+const busy = ref(false)
 const values = reactive({})
 const loading = ref(true)
 const error = ref('')
 const newSlug = ref('')
-
-const newApplication = reactive({ name: '', type: '' })
 
 function unwrap(response) {
   return response?.data ?? response ?? null
@@ -126,49 +105,51 @@ async function load() {
   loading.value = true
   try {
     useLoadedProfile(unwrap(await vendorApplicationService.mine()))
-  } catch {
-    // No application yet is the ordinary first visit, not an error.
-    profile.value = null
+  } catch (e) {
+    error.value = getErrorMessage(e)
   } finally {
     loading.value = false
   }
 }
 
 function useLoadedProfile(loaded) {
-  profile.value = loaded
+  replace(loaded)
   Object.keys(values).forEach(key => delete values[key])
   Object.assign(values, loaded?.values || {})
 }
 
-async function apply() {
-  error.value = ''
-  try {
-    useLoadedProfile(unwrap(await vendorApplicationService.apply({ ...newApplication })))
-  } catch (e) {
-    error.value = e?.detail || e?.message || ''
-  }
-}
+/** What the application needs that is neither saved nor typed in this form. */
+const stillMissing = computed(() =>
+  (profile.value?.missing ?? []).filter(item => !String(values[item.key] ?? '').trim()))
 
+/** @returns whether it was saved, so nothing unsaved is ever submitted */
 async function save() {
   error.value = ''
+  busy.value = true
   try {
     // Nulls rather than empty strings: a cleared field is a field with no
     // value, not a field containing nothing.
     const payload = Object.fromEntries(
       Object.entries(values).map(([key, value]) => [key, value === '' ? null : value]))
     useLoadedProfile(unwrap(await vendorApplicationService.updateFields(payload)))
+    return true
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
+    return false
+  } finally {
+    busy.value = false
   }
 }
 
 async function submitApplication() {
-  error.value = ''
+  if (!(await save())) return
+  busy.value = true
   try {
-    await save()
-    useLoadedProfile(unwrap(await vendorApplicationService.submit()))
+    await submit()
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
+  } finally {
+    busy.value = false
   }
 }
 
@@ -178,18 +159,11 @@ async function changeSlug() {
     useLoadedProfile(unwrap(await vendorApplicationService.changeSlug(newSlug.value.trim())))
     newSlug.value = ''
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 
-const editable = computed(() =>
-  ['DRAFT', 'CHANGES_REQUESTED', 'APPROVED'].includes(profile.value?.approvalStatus))
-
-const statusClass = computed(() => ({
-  ok: profile.value?.approvalStatus === 'APPROVED',
-  warn: ['SUBMITTED', 'CHANGES_REQUESTED'].includes(profile.value?.approvalStatus),
-  bad: ['REJECTED', 'SUSPENDED'].includes(profile.value?.approvalStatus),
-}))
+const editable = computed(() => profile.value?.editable !== false)
 
 const categorySlug = computed(() =>
   (profile.value?.type || 'OTHER').toLowerCase().replace(/_/g, '-'))
@@ -212,8 +186,6 @@ function readable(value) {
 
 .status { margin: 0; padding: 10px 14px; border-radius: 8px; font-size: 13.5px; background: #f0efe9; }
 .status.ok { background: #e6f2e2; color: #2f6b28; }
-.status.warn { background: #fbf1dc; color: #8f6d1f; }
-.status.bad { background: #fdeceb; color: #a3271f; }
 
 .completeness { display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: #6b6b6b; }
 .bar { flex: 1; height: 6px; border-radius: 3px; background: #ece8e0; overflow: hidden; }

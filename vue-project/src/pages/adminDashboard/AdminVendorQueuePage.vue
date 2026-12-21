@@ -7,49 +7,84 @@
 
     <!-- A vendor gets its account here and nowhere else: the portal needs the
          VENDOR role, and no other screen hands it out. -->
+    <VendorOpenForm @opened="show('DRAFT')" />
     <VendorOwnerForm ref="ownerForm" :preselect="ownerFor" />
 
+    <nav class="status-tabs" :aria-label="t('vendorQueue.title')">
+      <button
+        v-for="tab in STATUSES"
+        :key="tab"
+        type="button"
+        :aria-pressed="status === tab"
+        @click="show(tab)"
+      >{{ t(`vendorQueue.tabs.${tab}`) }}</button>
+    </nav>
+
     <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
-    <p v-else-if="!items.length" class="state">{{ t('vendorQueue.empty') }}</p>
+    <p v-else-if="!items.length" class="state">{{ t(status === 'SUBMITTED' ? 'vendorQueue.empty' : 'vendorQueue.emptyStatus') }}</p>
 
     <ul v-else class="applications">
       <li v-for="vendor in items" :key="vendor.id">
         <div class="summary">
           <h2>{{ vendor.name }}</h2>
           <p class="meta">
-            {{ readable(vendor.type) }}
+            {{ t(`vendorType.${vendor.type}`) }}
             <template v-if="vendor.city"> · {{ vendor.city }}</template>
             · {{ t('vendorApp.complete', { n: vendor.completeness }) }}
           </p>
+          <p class="meta">
+            {{ t('vendorQueue.contact') }}: {{ [vendor.contactPhone, vendor.contactEmail].filter(Boolean).join(' · ') || '—' }}
+          </p>
+          <p v-if="!vendor.hasOwner" class="meta warn">{{ t('vendorQueue.noOwner') }}</p>
+          <p v-else-if="vendor.emailVerified != null" :class="['meta', { warn: !vendor.emailVerified }]">
+            {{ t(vendor.emailVerified ? 'vendorQueue.emailVerified' : 'vendorQueue.emailNotVerified') }}
+          </p>
+          <p v-if="vendor.reviewNote" class="meta">{{ t('vendorQueue.reason') }}: {{ vendor.reviewNote }}</p>
           <p v-if="vendor.description" class="description">{{ vendor.description }}</p>
 
           <!-- The whole profile, so a decision is made on what was actually
                filled in rather than on a name and a category. -->
           <dl class="fields">
             <div v-for="field in filledFields(vendor)" :key="field.key">
-              <dt>{{ readable(field.key) }}</dt>
+              <dt>{{ t(field.labelKey) }}</dt>
               <dd>{{ vendor.values[field.key] }}</dd>
             </div>
           </dl>
+
+          <h3>{{ t('vendorQueue.photos') }}</h3>
+          <p v-if="!photosOf(vendor).length" class="meta">{{ t('vendorQueue.noPhotos') }}</p>
+          <ul v-else class="photos">
+            <li v-for="photo in photosOf(vendor)" :key="photo.id">
+              <a :href="photo.url" target="_blank" rel="noopener">
+                <img :src="photo.thumbnailUrl || photo.url" :alt="photo.title || vendor.name" loading="lazy" />
+              </a>
+            </li>
+          </ul>
         </div>
 
         <div class="decision">
-          <button class="btn" @click="decide(vendor, 'APPROVED')">
-            {{ t('vendorQueue.approve') }}
-          </button>
+          <template v-if="DECISIONS[status]">
+            <button v-if="DECISIONS[status].approve" class="btn" type="button" :disabled="busy" @click="decide(vendor, 'APPROVED')">
+              {{ t(DECISIONS[status].approve) }}
+            </button>
 
-          <label class="field">
-            <span>{{ t('vendorQueue.note') }}</span>
-            <input v-model="notes[vendor.id]" type="text" />
-          </label>
-
-          <button class="link-btn" @click="decide(vendor, 'CHANGES_REQUESTED')">
-            {{ t('vendorQueue.requestChanges') }}
-          </button>
-          <button class="link-btn danger" @click="decide(vendor, 'REJECTED')">
-            {{ t('vendorQueue.reject') }}
-          </button>
-          <button class="link-btn" type="button" data-testid="set-owner" @click="setOwner(vendor)">
+            <template v-if="DECISIONS[status].refuse.length">
+              <label class="field">
+                <span>{{ t('vendorQueue.reason') }}</span>
+                <textarea v-model.trim="notes[vendor.id]" rows="3" maxlength="500"></textarea>
+              </label>
+              <button
+                v-for="choice in DECISIONS[status].refuse"
+                :key="choice.decision"
+                :class="['link-btn', { danger: choice.danger }]"
+                type="button"
+                :disabled="busy"
+                @click="decide(vendor, choice.decision)"
+              >{{ t(choice.label) }}</button>
+              <p v-if="noteMissing === vendor.id" class="error" role="alert">{{ t('vendorQueue.noteRequired') }}</p>
+            </template>
+          </template>
+          <button v-if="!vendor.hasOwner" class="link-btn" type="button" data-testid="set-owner" @click="setOwner(vendor)">
             {{ t('vendorOwner.submit') }}
           </button>
         </div>
@@ -61,13 +96,34 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
 import VendorOwnerForm from '@/components/admin/VendorOwnerForm.vue'
+import VendorOpenForm from '@/components/admin/VendorOpenForm.vue'
 
 const { t } = useI18n()
 
+const STATUSES = ['SUBMITTED', 'CHANGES_REQUESTED', 'DRAFT', 'APPROVED', 'SUSPENDED', 'REJECTED']
+
+/** What can be decided from each status. The rest wait for the vendor. */
+const DECISIONS = {
+  SUBMITTED: {
+    approve: 'vendorQueue.approve',
+    refuse: [
+      { decision: 'CHANGES_REQUESTED', label: 'vendorQueue.requestChanges' },
+      { decision: 'REJECTED', label: 'vendorQueue.reject', danger: true },
+    ],
+  },
+  APPROVED: { refuse: [{ decision: 'SUSPENDED', label: 'vendorQueue.suspend', danger: true }] },
+  SUSPENDED: { approve: 'vendorQueue.restore', refuse: [] },
+}
+
+const status = ref('SUBMITTED')
+const busy = ref(false)
+/** The vendor whose refusal is waiting for a reason. */
+const noteMissing = ref('')
 const items = ref([])
 const notes = reactive({})
 const loading = ref(true)
@@ -83,13 +139,23 @@ function setOwner(vendor) {
   ownerForm.value?.$el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
 }
 
+function show(next) {
+  status.value = next
+  items.value = []
+  noteMissing.value = ''
+  error.value = ''
+  return load()
+}
+
 async function load() {
+  const asked = status.value
   loading.value = true
   try {
-    const response = await vendorApplicationService.queue()
-    items.value = response?.data ?? response ?? []
+    const response = await vendorApplicationService.queue(asked)
+    // A slower answer for a tab already left must not fill this one.
+    if (asked === status.value) items.value = response?.data ?? response ?? []
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   } finally {
     loading.value = false
   }
@@ -97,60 +163,74 @@ async function load() {
 
 async function decide(vendor, decision) {
   error.value = ''
+  noteMissing.value = ''
+  if (decision !== 'APPROVED' && !notes[vendor.id]) {
+    noteMissing.value = vendor.id
+    return
+  }
+  busy.value = true
   try {
     await vendorApplicationService.decide(vendor.id, decision, notes[vendor.id])
     delete notes[vendor.id]
     await load()
   } catch (e) {
-    // The server refuses "changes requested" with no note, and says so — that
-    // message is more useful than anything this page could invent.
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
+  } finally {
+    busy.value = false
   }
 }
 
 const SHOWN_ELSEWHERE = ['name', 'description', 'city']
 
+function photosOf(vendor) {
+  return (vendor.media ?? []).filter(item => item.kind === 'IMAGE')
+}
+
 function filledFields(vendor) {
   return vendor.fields.filter(field =>
     !SHOWN_ELSEWHERE.includes(field.key) && vendor.values[field.key])
-}
-
-function readable(value) {
-  return (value || '').toLowerCase().replace(/_/g, ' ')
 }
 </script>
 
 <style scoped>
 .queue { display: flex; flex-direction: column; gap: 16px; padding: 4px; }
 .head h1 { margin: 0; font-size: 22px; }
-.sub { margin: 4px 0 0; font-size: 13px; color: #6b6b6b; }
+.sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
 
 .applications { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.applications li {
+.applications > li {
   display: flex; gap: 20px; flex-wrap: wrap;
-  padding: 16px; border-radius: 10px; background: #fff; border: 1px solid #ece8e0;
+  padding: 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line);
 }
 
 .summary { flex: 1 1 380px; }
 .summary h2 { margin: 0; font-size: 17px; }
-.meta { margin: 4px 0 0; font-size: 12.5px; color: #8a8a8a; }
+.meta { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-3); }
 .description { margin: 10px 0 0; font-size: 14px; }
 
 .fields { margin: 12px 0 0; display: grid; gap: 8px 20px;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.fields dt { font-size: 11.5px; color: #8a8a8a; }
+.fields dt { font-size: 11.5px; color: var(--ink-3); }
 .fields dd { margin: 2px 0 0; font-size: 13.5px; }
 
 .decision { display: flex; flex-direction: column; gap: 10px; min-width: 220px; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
-.field input { padding: 7px 10px; border: 1px solid #ddd8cf; border-radius: 8px; font-size: 13px; }
+.status-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.status-tabs button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px;
+  background: var(--surface); font-size: 13.5px; cursor: pointer; }
+.status-tabs button[aria-pressed='true'] { border-color: var(--brand); background: var(--brand); color: var(--on-ivy); }
+.meta.warn { color: var(--warning); }
+.summary h3 { margin: 14px 0 0; font-size: 13.5px; }
+.photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.photos img { display: block; width: 96px; height: 96px; border-radius: 8px; object-fit: cover; }
+.field textarea { padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 8px; font-size: 13px; }
 
 .btn { padding: 9px 16px; border: 0; border-radius: 8px; background: var(--brand);
-  color: #fff; font-size: 14px; cursor: pointer; }
+  color: var(--on-ivy); font-size: 14px; cursor: pointer; }
 .link-btn { border: 0; background: none; color: var(--brand); cursor: pointer;
   font-size: 13px; padding: 0; text-align: left; }
-.link-btn.danger { color: #a3271f; }
+.link-btn.danger { color: var(--error); }
 
-.state { color: #6b6b6b; }
-.error { font-size: 13px; color: #a3271f; }
+.state { color: var(--ink-2); }
+.error { font-size: 13px; color: var(--error); }
 </style>

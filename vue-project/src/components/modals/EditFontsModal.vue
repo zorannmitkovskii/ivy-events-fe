@@ -42,10 +42,10 @@
 
     <template v-if="!liveEdit" #footer>
       <ButtonMain variant="outline" type="button" @click="emit('close')">
-        Cancel
+        {{ $t('common.cancel') }}
       </ButtonMain>
       <ButtonMain variant="main" type="button" @click="onSave">
-        Save
+        {{ $t('common.save') }}
       </ButtonMain>
     </template>
   </BaseModal>

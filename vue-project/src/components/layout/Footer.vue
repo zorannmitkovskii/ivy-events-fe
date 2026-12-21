@@ -71,6 +71,7 @@ const columns = computed(() => [
     links: [
       { labelKey: 'footer.links.designs', to: `/${lang.value}/designs` },
       { labelKey: 'footer.links.vendors', to: `/${lang.value}/vendors` },
+      { labelKey: 'footer.links.becomeVendor', to: `/${lang.value}/become-vendor` },
       { labelKey: 'footer.links.pricing', to: `/${lang.value}/packages` },
     ],
   },

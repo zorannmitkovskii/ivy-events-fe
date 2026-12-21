@@ -4,7 +4,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" />
       </svg>
-      <span v-if="notificationStore.unreadCount > 0" class="dot"></span>
+      <span v-if="notificationStore.unreadCount > 0 || notices.some((notice) => !notice.read)" class="dot"></span>
     </button>
 
     <div v-if="open" class="panel">
@@ -17,18 +17,27 @@
 
       <p v-if="notificationStore.loading" class="panel-empty">{{ t('common.loading') }}</p>
 
-      <p v-else-if="!notificationStore.notifications.length" class="panel-empty">
+      <p v-else-if="!notificationStore.notifications.length && !notices.length" class="panel-empty">
         {{ t('notifications.empty') }}
       </p>
 
       <ul v-else class="panel-list">
+        <li v-for="notice in notices" :key="notice.id" :class="{ unread: !notice.read }">
+          <span class="ok-dot" :class="{ 'warn-dot': notice.template.startsWith('BOOKING_CANCELLED') }"></span>
+          <div>
+            <button type="button" class="notice" data-testid="vendor-notice" @click="openNotice(notice)">
+              {{ t(`workspaceInbox.templates.${notice.template}`, notice.params || {}) }}
+            </button>
+            <small>{{ formatTime(notice.createdAt) }}</small>
+          </div>
+        </li>
         <li
           v-for="n in notificationStore.notifications"
           :key="n.id"
           :class="{ unread: !n.isRead }"
           @click="onNotifClick(n)"
         >
-          <span class="ok-dot" :class="{ 'warn-dot': n.inviteStatus === 'DECLINED' || n.type === 'RSVP_POSSIBLE_DUPLICATE' }"></span>
+          <span class="ok-dot" :class="{ 'warn-dot': n.inviteStatus === 'DECLINED' || n.type === 'RSVP_POSSIBLE_DUPLICATE' || n.type === 'TASK_OVERDUE' }"></span>
           <div>
             <p data-testid="notification-text">{{ wording(n) }}</p>
             <small>{{ formatTime(n.createdAt) }}</small>
@@ -42,7 +51,9 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { onboardingStore } from '@/store/onboarding.store'
+import { unwrapData, workspaceInboxService } from '@/services/workspaceInbox.service'
 import {
   notificationStore,
   fetchNotifications,
@@ -63,16 +74,40 @@ import {
 const MINUTE_MS = 60000
 const HOUR_MIN = 60
 const DAY_HOURS = 24
+const TASK_WORDS = { TASK_BEFORE: 'before', TASK_TODAY: 'today', TASK_OVERDUE: 'overdue' }
 
-const { t, locale } = useI18n()
+const { t, te, locale } = useI18n()
+const router = useRouter()
 
 const root = ref(null)
 const open = ref(false)
+/** What vendors did: addressed to the person, not to the event, so the event's own list never holds it. */
+const notices = ref([])
 
 const eventId = computed(() => onboardingStore.eventId)
 
+async function loadNotices() {
+  try {
+    const page = unwrapData(await workspaceInboxService.page())
+    notices.value = (page?.items ?? []).filter((item) =>
+      /^(QUOTE|BOOKING)_/.test(item.template) && te(`workspaceInbox.templates.${item.template}`))
+  } catch {
+    // The guests' replies still show; vendor news waits for the next look.
+  }
+}
+
+async function openNotice(notice) {
+  open.value = false
+  if (!notice.read) {
+    notice.read = true
+    workspaceInboxService.markRead(notice.id).catch(() => {})
+  }
+  await router.push({ name: 'dashboard.quotes', params: { lang: locale.value } })
+}
+
 function toggle() {
   open.value = !open.value
+  if (open.value) loadNotices()
   if (open.value && eventId.value) {
     fetchNotifications(eventId.value)
     if (notificationStore.unreadCount > 0) markAllAsRead(eventId.value)
@@ -81,6 +116,10 @@ function toggle() {
 
 function onNotifClick(n) {
   if (!n.isRead) markAsRead(n.id)
+  if (TASK_WORDS[n.type]) {
+    open.value = false
+    router.push({ name: 'dashboard.tasks', params: { lang: locale.value } })
+  }
 }
 
 function onMarkAllRead() {
@@ -93,6 +132,10 @@ function onMarkAllRead() {
  * "replied", never "declined" (production, 20.12).
  */
 function wording(n) {
+  // The server sends the task's title and its deadline, as a bare day.
+  if (TASK_WORDS[n?.type]) {
+    return t(`notifications.task.${TASK_WORDS[n.type]}`, { title: n.title, date: dayOf(n.message) })
+  }
   // A different answer under the name of a guest who already replied: the
   // list was left alone and the host decides (IVY-1605).
   if (n?.type === 'RSVP_POSSIBLE_DUPLICATE' && n.guestName) {
@@ -101,6 +144,12 @@ function wording(n) {
   if (n?.type !== 'RSVP_RESPONSE' || !n.guestName) return n?.message || ''
   const key = n.inviteStatus === 'CONFIRMED' ? 'confirmed' : n.inviteStatus === 'DECLINED' ? 'declined' : 'replied'
   return t(`notifications.rsvp.${key}`, { name: n.guestName })
+}
+
+/** Noon, so that no time zone moves it to the day before. */
+function dayOf(isoDay) {
+  const day = new Date(`${isoDay}T12:00:00`)
+  return Number.isNaN(day.getTime()) ? '' : day.toLocaleDateString(locale.value, { day: 'numeric', month: 'long' })
 }
 
 /** A relative time, coarse: this is a glance, not a log. */
@@ -135,6 +184,7 @@ watch(
 )
 
 onMounted(() => {
+  loadNotices()
   document.addEventListener('click', onClickOutside)
   document.addEventListener('keydown', onKeydown)
 })
@@ -147,6 +197,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.notice { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
 /* `.icon-btn`, its `.dot` and `.ok-dot` are the design's, in `ivy/dash.css`.
    The panel is what the mockup has no version of — its bell opens nothing. */
 .bell {

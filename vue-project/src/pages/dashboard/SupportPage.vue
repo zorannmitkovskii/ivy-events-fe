@@ -81,6 +81,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import DataTable from '@/components/ui/DataTable.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, ref, onMounted } from "vue";
@@ -174,7 +175,7 @@ async function save() {
   if (!form.value.name.trim()) { formError.value = "Name is required"; return; }
   if (!form.value.email.trim()) { formError.value = "Email is required"; return; }
   if (!form.value.subject.trim()) { formError.value = "Subject is required"; return; }
-  if (!form.value.message.trim()) { formError.value = "Message is required"; return; }
+  if (!form.value.message.trim()) { formError.value = t("errors.messageRequired"); return; }
 
   const payload = {
     eventId: currentEventId() || undefined,
@@ -197,7 +198,7 @@ async function save() {
     }
     closeDialog();
   } catch (e) {
-    formError.value = e.message || "Failed to save message";
+    formError.value = getErrorMessage(e);
   } finally {
     saving.value = false;
   }

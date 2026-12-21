@@ -50,15 +50,21 @@
     </template>
 
     <template #nav>
-      <DashNavItem
-        v-for="item in navItems"
-        :key="item.key"
-        :to="link(item.path)"
-        :label="t(item.labelKey)"
-        :icon="item.icon"
-        :count="counts[item.key] || 0"
-        :active="isActive(item.path)"
-      />
+      <!-- By when they are needed: planning, guests, the day itself, after it. -->
+      <template v-for="group in navGroups" :key="group.key">
+        <p v-if="group.key !== 'main'" :id="`nav-${group.key}`" class="nav-group">{{ t(`sidebar.groups.${group.key}`) }}</p>
+        <div class="nav-items" :role="group.key === 'main' ? undefined : 'group'" :aria-labelledby="group.key === 'main' ? undefined : `nav-${group.key}`">
+          <DashNavItem
+            v-for="item in group.items"
+            :key="item.key"
+            :to="link(item.path)"
+            :label="t(item.labelKey)"
+            :icon="item.icon"
+            :count="counts[item.key] || 0"
+            :active="isActive(item.path)"
+          />
+        </div>
+      </template>
     </template>
 
     <template #promo>
@@ -73,6 +79,7 @@
 
     <template #account>
       <SidebarAccount
+        @account="router.push({ name: 'account', params: { lang } })"
         @settings="goToSettings"
         @invitation-links="goToInvitationLinks"
         @packages="goToPackages"
@@ -96,6 +103,8 @@ import { onboardingStore, clearOnboarding } from '@/store/onboarding.store'
 import { EventCategoryEnum } from '@/enums/EventCategory.js'
 import { eventsService } from '@/services/events.service'
 import { guestsService } from '@/services/guests.service'
+import { quotesService } from '@/services/quotes.service'
+import { agencyInviteService } from '@/services/agencyInvite.service'
 import { selectEvent } from '@/services/eventSelection.service'
 import useWorkspaceEvents from '@/composables/useWorkspaceEvents'
 
@@ -132,36 +141,39 @@ const planLabel = computed(() => {
 })
 
 const allNavItems = [
-  { key: 'overview', path: 'overview', labelKey: 'sidebar.overview', icon: DashIcons.overview },
-  { key: 'guests', path: 'guests', labelKey: 'sidebar.guests', icon: DashIcons.guests },
-  { key: 'tasks', path: 'tasks', labelKey: 'sidebar.tasks', icon: DashIcons.tasks },
-  { key: 'budget', path: 'budget', labelKey: 'sidebar.budget', icon: DashIcons.budget },
-  { key: 'tables', path: 'tables', labelKey: 'sidebar.seating', icon: DashIcons.seating },
-  { key: 'quotes', path: 'quotes', labelKey: 'sidebar.vendors', icon: DashIcons.vendors },
-  { key: 'agenda', path: 'agenda', labelKey: 'sidebar.agenda', icon: DashIcons.agenda },
-  { key: 'catering', path: 'catering', labelKey: 'sidebar.catering', icon: DashIcons.catering },
-  { key: 'check-in', path: 'check-in', labelKey: 'sidebar.checkIn', icon: DashIcons.checkIn },
-  { key: 'announcements', path: 'announcements', labelKey: 'sidebar.announcements', icon: DashIcons.messages },
-  { key: 'contributions', path: 'contributions', labelKey: 'sidebar.contributions', icon: DashIcons.gallery },
+  { key: 'overview', group: 'main', path: 'overview', labelKey: 'sidebar.overview', icon: DashIcons.overview },
+  { key: 'tasks', group: 'plan', path: 'tasks', labelKey: 'sidebar.tasks', icon: DashIcons.tasks },
+  { key: 'budget', group: 'plan', path: 'budget', labelKey: 'sidebar.budget', icon: DashIcons.budget },
+  { key: 'quotes', group: 'plan', path: 'quotes', labelKey: 'sidebar.vendors', icon: DashIcons.vendors },
+  { key: 'catering', group: 'plan', path: 'catering', labelKey: 'sidebar.catering', icon: DashIcons.catering },
+  { key: 'team', group: 'plan', path: 'team', labelKey: 'sidebar.partner', icon: DashIcons.team },
   // Per-event, unlike the pipeline and the agency settings: an approval belongs
   // to one wedding, so it belongs in the sidebar that is already scoped to one.
-  { key: 'approvals', path: 'approvals', labelKey: 'sidebar.approvals', icon: DashIcons.tasks },
-  { key: 'post-event', path: 'post-event', labelKey: 'sidebar.postEvent', icon: DashIcons.postEvent },
-  { key: 'gallery', path: 'gallery', labelKey: 'sidebar.gallery', icon: DashIcons.gallery },
-  { key: 'links', path: 'invitation-links', labelKey: 'sidebar.invitationLinks', icon: DashIcons.link },
+  { key: 'approvals', group: 'plan', path: 'approvals', labelKey: 'sidebar.approvals', icon: DashIcons.tasks },
+  { key: 'guests', group: 'guests', path: 'guests', labelKey: 'sidebar.guests', icon: DashIcons.guests },
+  { key: 'links', group: 'guests', path: 'invitation-links', labelKey: 'sidebar.shareInvitation', icon: DashIcons.link },
+  { key: 'tables', group: 'guests', path: 'tables', labelKey: 'sidebar.seating', icon: DashIcons.seating },
+  { key: 'announcements', group: 'guests', path: 'announcements', labelKey: 'sidebar.announcements', icon: DashIcons.messages },
+  { key: 'agenda', group: 'day', path: 'agenda', labelKey: 'sidebar.agenda', icon: DashIcons.agenda },
+  { key: 'check-in', group: 'day', path: 'check-in', labelKey: 'sidebar.checkIn', icon: DashIcons.checkIn },
+  { key: 'gallery', group: 'after', path: 'gallery', labelKey: 'sidebar.gallery', icon: DashIcons.gallery },
+  { key: 'contributions', group: 'after', path: 'contributions', labelKey: 'sidebar.contributions', icon: DashIcons.gallery },
+  { key: 'post-event', group: 'after', path: 'post-event', labelKey: 'sidebar.postEvent', icon: DashIcons.postEvent },
 ]
 
 const GALLERY_NAV_KEYS = ['gallery', 'links']
+const GROUPS = ['main', 'plan', 'guests', 'day', 'after']
 
-const navItems = computed(() => {
-  if (isGallery.value) {
-    return allNavItems.filter((it) => GALLERY_NAV_KEYS.includes(it.key))
-  }
-  return allNavItems.filter((it) => {
-    if (it.key === 'gallery' && !hasGalleryPackage.value) return false
-    if (GALLERY_NAV_KEYS.includes(it.key) && it.key !== 'gallery') return false
+const navGroups = computed(() => {
+  const shown = allNavItems.filter((it) => {
+    if (isGallery.value) return GALLERY_NAV_KEYS.includes(it.key)
+    if (it.key === 'gallery') return hasGalleryPackage.value
+    // Approvals pass between a couple and its agency; without one there are none.
+    if (it.key === 'approvals') return isAgencyStaff.value || hasAgency.value
     return true
   })
+  if (isGallery.value) return [{ key: 'main', items: shown }]
+  return GROUPS.map((key) => ({ key, items: shown.filter((it) => it.group === key) })).filter((group) => group.items.length)
 })
 
 const userName = computed(() => getFullName() || t('sidebar.defaultUser'))
@@ -182,6 +194,7 @@ const userRole = computed(() => {
   is waiting on the person rather than simply existing.
 */
 const counts = ref({})
+const hasAgency = ref(false)
 
 const eventName = ref('')
 const eventDate = ref('')
@@ -223,11 +236,17 @@ onMounted(async () => {
     // The sidebar renders without the context card rather than not at all.
   }
 
+  quotesService.compare().then((offers) => { counts.value = { ...counts.value, quotes: (offers?.data ?? []).length } }, () => {})
+
+  if (!isAgencyStaff.value) {
+    agencyInviteService.eventAgency(id).then((agency) => { hasAgency.value = !!agency }, () => {})
+  }
+
   try {
     // The counts endpoint, not the guest list: the sidebar needs one number,
     // and pulling three hundred rows to compute it is three hundred rows.
     const status = await guestsService.getStatusCounts(id)
-    counts.value = { guests: status?.awaitingReply || 0 }
+    counts.value = { ...counts.value, guests: status?.awaitingReply || 0 }
   } catch {
     // A counter is an extra, never a reason for the navigation to fail.
   }
@@ -311,6 +330,22 @@ function signOut() {
   border-radius: 12px;
   background: var(--card);
   box-shadow: var(--shadow);
+}
+
+.nav-group {
+  margin: 14px 0 4px;
+  padding: 0 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8fa398;
+}
+
+.nav-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .switch-group {

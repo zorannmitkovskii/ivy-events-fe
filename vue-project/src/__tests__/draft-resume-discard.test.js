@@ -24,7 +24,7 @@ vi.mock('vue-router', async () => ({
 }))
 
 let signedIn = false
-vi.mock('@/services/auth.service', () => ({ isAuthenticated: () => signedIn, getUsername: () => null }))
+vi.mock('@/services/auth.service', () => ({ hasRole: () => false, isAuthenticated: () => signedIn, getUsername: () => null }))
 const workspace = vi.fn()
 vi.mock('@/services/events.service', () => ({
   eventsService: { create: vi.fn(), updateInvitation: vi.fn(), workspace: (...a) => workspace(...a) },

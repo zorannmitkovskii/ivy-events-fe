@@ -53,8 +53,9 @@ export const vendorApplicationService = {
     return api.get("/vendor-portal/application");
   },
 
-  apply({ type, name }) {
-    return api.post("/vendor-portal/application", { type, name });
+  /** Opens a draft for the signed-in account and makes it the owner. */
+  start({ name, type, city, phone, lang }) {
+    return api.post("/vendor-portal/application/start", { name, type, city, phone, lang });
   },
 
   updateFields(fields) {
@@ -65,19 +66,29 @@ export const vendorApplicationService = {
     return api.post("/vendor-portal/application/submit");
   },
 
+  /** A rejected application becomes a draft again, with its data kept. */
+  restart() {
+    return api.post("/vendor-portal/application/restart");
+  },
+
   changeSlug(slug) {
     return api.put("/vendor-portal/application/slug", { slug });
   },
 
   // ── moderation (admin) ──────────────────────────────────────────────
 
-  queue() {
-    return api.get("/vendor-portal/application/queue");
+  queue(status) {
+    return api.get("/vendor-portal/application/queue", { params: status ? { status } : {} });
   },
 
   decide(vendorId, decision, note) {
     return api.post(`/vendor-portal/application/${encodeURIComponent(vendorId)}/decision`,
       { decision, note });
+  },
+
+  /** A draft and its owner's account together, for a vendor Ivy brings in. */
+  open({ name, type, city, email, firstName, lastName }) {
+    return api.post("/admin/vendors/applications", { name, type, city, email, firstName, lastName });
   },
 
   /** Every vendor, for choosing which one gets an owner. ADMIN reads them all. */

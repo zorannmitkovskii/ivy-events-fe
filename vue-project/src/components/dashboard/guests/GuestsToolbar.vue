@@ -5,8 +5,11 @@
       <ButtonMain v-if="canImport" variant="outline" data-testid="guests-import" @click="$emit('import')">
         {{ t("guests.importGuests") }}
       </ButtonMain>
-      <ButtonMain variant="outline" :disabled="sending" @click="$emit('remind')">
-        {{ sending ? t("overview.sending") : t("guests.sendReminder") }}
+      <ButtonMain variant="outline" data-testid="guests-remind" @click="$emit('remind')">
+        {{ t("guests.sendReminder") }}
+      </ButtonMain>
+      <ButtonMain variant="outline" :disabled="sending" data-testid="guests-send-seats" @click="$emit('sendSeats')">
+        {{ sending ? t("overview.sending") : t("guests.sendSeats") }}
       </ButtonMain>
       <ButtonMain variant="outline" :disabled="exporting" @click="$emit('export')">
         <i class="bi bi-file-earmark-pdf"></i>
@@ -58,7 +61,7 @@ const props = defineProps({
   /** There is an event to import into; the demo list has none. */
   canImport: { type: Boolean, default: false }
 });
-const emit = defineEmits(["update:modelValue", "add", "import", "remind", "export", "apply"]);
+const emit = defineEmits(["update:modelValue", "add", "import", "remind", "sendSeats", "export", "apply"]);
 
 const tableOptions = computed(() => props.tables || []);
 

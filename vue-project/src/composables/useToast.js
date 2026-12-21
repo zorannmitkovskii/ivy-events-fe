@@ -1,5 +1,5 @@
 import { reactive } from "vue";
-import { ApiError } from "@/services/apiError";
+import { ApiError, getErrorMessage } from "@/services/apiError";
 
 const toasts = reactive([]);
 let nextId = 0;
@@ -66,7 +66,7 @@ export function useToast() {
    */
   function apiError(err) {
     if (err instanceof ApiError) {
-      const message = err.detail || err.message;
+      const message = getErrorMessage(err);
 
       // For validation errors, list them
       if (err.errorCode === "VAL_REQUEST_BODY_INVALID" && err.validationErrors) {
@@ -87,7 +87,7 @@ export function useToast() {
     }
 
     // Plain error fallback
-    return show({ message: err?.message || "Unknown error", type: "error" });
+    return show({ message: getErrorMessage(err), type: "error" });
   }
 
   function dismiss(id) {

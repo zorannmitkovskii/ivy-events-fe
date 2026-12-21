@@ -4,7 +4,7 @@
     <div v-if="images.length" class="existing-section">
       <div class="section-label">{{ t("ourStory.uploadImages.existing") }}</div>
       <div class="images-gallery">
-        <div v-for="(url, idx) in images" :key="url" class="image-item">
+        <div v-for="url in images" :key="url" class="image-item">
           <img :src="url" alt="Story image" class="gallery-image" />
           <button
             type="button"
@@ -83,6 +83,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import { ref, watch, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
@@ -153,7 +154,7 @@ async function deleteImage(url) {
     await invitationImagesService.deleteOurStoryImage(onboardingStore.eventId, url);
     emit("uploaded");
   } catch (e) {
-    errorMsg.value = e?.message || "Delete failed";
+    errorMsg.value = getErrorMessage(e);
   } finally {
     deleting.value = false;
   }
@@ -182,7 +183,7 @@ async function uploadAll() {
       console.error("[OurStoryUploadModal] Background upload failed after retries", err);
       // The modal is already closed, so the toast is the only place the failure shows.
       toast.error(uploadErrorMessage(err, t));
-      emit("upload-failed", err?.message || "Upload failed after retries");
+      emit("upload-failed", getErrorMessage(err));
     },
   });
 }

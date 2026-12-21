@@ -24,6 +24,7 @@
 
     <template #account>
       <SidebarAccount
+        @account="goTo('account')"
         @settings="goTo('agency/settings')"
         @invitation-links="goTo('agency/pipeline')"
         @packages="goTo('agency/events')"

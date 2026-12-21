@@ -5,12 +5,12 @@
     </template>
 
     <template #top="{ toggle }">
-      <!-- The notification store is per-event and the admin console is not
-           scoped to one, so the bell would be permanently empty here. -->
+      <!-- The bell of what is addressed to the administrators, such as a
+           vendor waiting for approval; not the per-event one. -->
       <DashTopBar
         :current="current"
         :search-hint="t('dash.searchAdmin')"
-        :show-notifications="false"
+        workspace-notifications
         @toggle="toggle"
       />
     </template>

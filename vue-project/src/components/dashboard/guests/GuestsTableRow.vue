@@ -1,11 +1,13 @@
 <template>
-  <tr class="clickable-row" :class="{ 'row-declined': isDeclined }" @click="$emit('edit', guest)">
+  <tr class="clickable-row" :class="{ 'row-declined': isDeclined, 'in-household': household }" @click="$emit('edit', guest)">
     <td>
       <div class="guest-name">
         {{ guest.name }}
         <span v-if="guest.isChild" class="child-badge" data-testid="child-badge">{{ t("guests.isChild") }}</span>
+        <span v-if="isPrimary" class="child-badge" data-testid="primary-badge">{{ t("households.primary") }}</span>
       </div>
       <div class="guest-email">{{ guest.email }}</div>
+      <div v-if="lastSent" class="guest-sent" data-testid="guest-sent">{{ lastSent }}</div>
     </td>
 
     <td>
@@ -43,6 +45,16 @@
 
     <td>
       <div class="actions">
+        <button
+          v-if="canSend && nextMessage"
+          class="action-link"
+          type="button"
+          data-testid="guest-send"
+          @click.stop="$emit('send', { guest, kind: nextMessage })"
+        >{{ t(`guestLink.action.${nextMessage}`) }}</button>
+        <span v-if="household && !isPrimary" class="via" data-testid="guest-via">
+          {{ t("households.invitedVia", { name: household.primary.name }) }}
+        </span>
         <button class="action-link" type="button" @click.stop="$emit('edit', guest)">{{ t("guests.edit") }}</button>
         <button class="action-link action-remove" type="button" @click.stop="$emit('remove', guest.id)">
           {{ t("guests.remove") }}
@@ -55,14 +67,37 @@
 <script setup>
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { nextMessageFor } from "@/utils/guestReplies";
+import { householdStatus } from "@/utils/guestGroups";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const props = defineProps({
   guest: { type: Object, required: true },
-  tables: { type: Array, default: () => [] }
+  /** The household this row stands in; see utils/guestGroups. */
+  household: { type: Object, default: null },
+  tables: { type: Array, default: () => [] },
+  /** The last message of each kind this guest was sent. */
+  sent: { type: Object, default: null },
+  canSend: { type: Boolean, default: false }
 });
-const emit = defineEmits(["changeTable", "changeStatus", "remove", "edit"]);
+const emit = defineEmits(["changeTable", "changeStatus", "remove", "edit", "send"]);
+
+const isPrimary = computed(() => props.household?.primary.id === props.guest.id);
+
+// One link covers a family, so only the primary's row offers it, by what the
+// family as a whole has answered.
+const nextMessage = computed(() => {
+  if (!props.household) return nextMessageFor(props.guest, props.sent);
+  return isPrimary.value ? nextMessageFor({ status: householdStatus(props.household) }, props.sent) : null;
+});
+
+const lastSent = computed(() => {
+  const last = Object.values(props.sent || {}).sort((a, b) => (a.sentAt < b.sentAt ? 1 : -1))[0];
+  if (!last) return "";
+  const date = new Date(last.sentAt).toLocaleDateString(locale.value === "en" ? "en-GB" : locale.value);
+  return t(`guestLink.sentState.${last.kind}`, { date });
+});
 
 const isDeclined = computed(() => props.guest.status === "declined");
 
@@ -108,6 +143,9 @@ function onChangeStatus(value) {
 </script>
 
 <style scoped>
+.in-household td:first-child { padding-left: 34px; }
+.via { font-size: 12px; color: var(--dash-light); }
+
 .row-declined {
   opacity: 0.55;
 }
@@ -229,4 +267,5 @@ function onChangeStatus(value) {
 .clickable-row {
   cursor: pointer;
 }
+.guest-sent { font-size: 12px; color: var(--ink-2); }
 </style>

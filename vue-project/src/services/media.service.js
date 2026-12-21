@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import axios from "axios";
 import backendApi from "@/services/backendApi";
 import { api } from "@/services/api";
@@ -34,7 +35,7 @@ async function postMediaUpload(formData, eventId, fileList) {
       throw e;
     }
     if (err.code === "ECONNABORTED") {
-      throw new Error("Upload timed out. Try uploading fewer files or use a faster connection.");
+      throw new Error(i18n.global.t("errors.uploadTimeout"));
     }
     const detail = err.response?.data?.message || err.response?.data?.data?.detail;
     if (detail) {

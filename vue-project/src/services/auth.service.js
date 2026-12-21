@@ -1,3 +1,4 @@
+import { ref } from "vue";
 import iamApi from "./iamApi";
 import i18n from "@/i18n";
 import { api, scheduleProactiveRefresh } from "./api";
@@ -47,7 +48,11 @@ export function hasRole(role) {
   return getRoles().includes(role);
 }
 
+/** Moves when the token does, so a name on screen follows a change of name. */
+const tokenVersion = ref(0);
+
 export function getFullName() {
+  void tokenVersion.value;
   const claims = parseToken();
   if (!claims) return null;
   const name = [claims.given_name, claims.family_name].filter(Boolean).join(" ");
@@ -66,6 +71,7 @@ export function logout() {
   // whose state is already gone and skips a clear it no longer needs — harmless
   // today, and exactly the sort of half-cleared pair that stops being harmless.
   localStorage.removeItem("onboarding_owner_v1");
+  localStorage.removeItem("ivy_vendor_signup");
   sessionStorage.clear();
 
   // The check-in device holds a guest list and unsent arrivals in IndexedDB
@@ -166,9 +172,19 @@ export async function loginWithCredentials(email, password) {
 
 export async function changePassword(email, currentPassword, newPassword) {
   const res = await iamApi.post("/public/users/change-password", {
-    email, currentPassword, newPassword
+    email, currentPassword, newPassword, lang: emailLang()
   });
   return res?.data || res;
+}
+
+// The same, by somebody already signed in: this browser stays signed in and
+// every other session of the account is signed out.
+export async function changeOwnPassword({ email, currentPassword, newPassword, lang }) {
+  await iamApi.post("/public/users/change-password", {
+    email, currentPassword, newPassword,
+    lang: lang || emailLang(),
+    keepSessionId: parseToken()?.sid,
+  });
 }
 
 // Gives the signed-in account the ordinary USER role after Google sign-up.
@@ -182,6 +198,7 @@ export async function assignRole(email, role = "USER") {
 // Refresh tokens via Keycloak so the new role appears in the JWT
 export async function refreshAccessToken() {
   const data = await refreshTokens();
+  tokenVersion.value++;
   scheduleProactiveRefresh();
   return data;
 }

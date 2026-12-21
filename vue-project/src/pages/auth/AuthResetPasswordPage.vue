@@ -66,6 +66,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import { computed, ref, onMounted } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import AuthShell from "@/components/auth/AuthShell.vue";
@@ -124,7 +125,7 @@ async function onReset() {
 
     await router.push(await landingAfterAuth(lang.value));
   } catch (e) {
-    formError.value = e?.message || "Failed to change password";
+    formError.value = getErrorMessage(e);
   } finally {
     isLoading.value = false;
   }

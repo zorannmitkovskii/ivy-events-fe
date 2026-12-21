@@ -2,7 +2,7 @@
   <div class="admin-page">
     <!-- Header -->
     <PageHeader :title="t('adminPackages.title')" :subtitle="t('adminPackages.subtitle')">
-      <template #actions>
+      <template v-if="tab === 'packages'" #actions>
         <button class="btn-create" @click="openCreate">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
         {{ t('adminPackages.create') }}
@@ -10,6 +10,15 @@
       </template>
     </PageHeader>
 
+    <div class="section-tabs" role="group" :aria-label="t('adminPackages.title')">
+      <button v-for="key in TABS" :key="key" type="button" :aria-pressed="tab === key" :data-testid="`tab-${key}`" @click="tab = key">
+        {{ t(`adminAddOns.tabs.${key}`) }}
+      </button>
+    </div>
+    <AddOnsPanel v-if="tab === 'addOns'" />
+    <AddOnOrdersPanel v-if="tab === 'orders'" />
+
+    <template v-if="tab === 'packages'">
     <!-- Toolbar -->
     <Toolbar v-model:search="nameSearch" :search-placeholder="t('adminPackages.search')">
       <template #filters>
@@ -73,6 +82,7 @@
         <ListPager v-model:page="page" :total-pages="totalPages" :from="startIndex" :to="endIndex" :total="filtered.length" />
       </template>
     </DataTable>
+    </template>
 
     <!-- Create/Edit Dialog -->
     <div v-if="dialogOpen" class="dialog-overlay" @click.self="closeDialog">
@@ -169,7 +179,7 @@
           <div class="features-section">
             <div class="features-header">
               <label>{{ t('adminPackages.features') }}</label>
-              <button class="btn-add-feature" @click="addFeature">+ Add Feature</button>
+              <button class="btn-add-feature" @click="addFeature">+ {{ $t('ui.addFeature') }}</button>
             </div>
             <div v-for="(feat, i) in form.features" :key="i" class="feature-card">
               <div class="feature-card-head">
@@ -236,11 +246,15 @@
 </template>
 
 <script setup>
+import { confirmDialog } from "@/composables/useConfirm"
+import { getErrorMessage } from "@/services/apiError"
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
+import AddOnsPanel from '@/components/admin/AddOnsPanel.vue'
+import AddOnOrdersPanel from '@/components/admin/AddOnOrdersPanel.vue'
 import { useI18n } from "vue-i18n";
 
 const { t: tt } = useI18n()
@@ -259,6 +273,10 @@ import { ref, computed, onMounted, watch } from "vue";
 import { packageService } from "@/services/package.service";
 import { PackageCategoryEnum } from "@/enums/PackageCategory";
 import { PackageTypeEnum } from "@/enums/PackageType";
+
+/** The packages, the services sold on top of them, and the paid services somebody has to do. */
+const TABS = ["packages", "addOns", "orders"];
+const tab = ref("packages");
 
 const packageCategoryOptions = Object.values(PackageCategoryEnum);
 const packageTypeOptions = Object.values(PackageTypeEnum);
@@ -445,7 +463,7 @@ async function save() {
     }
     closeDialog();
   } catch (e) {
-    formError.value = e.message || "Failed to save package";
+    formError.value = getErrorMessage(e);
   } finally {
     saving.value = false;
   }
@@ -453,7 +471,7 @@ async function save() {
 
 /* ---- delete ---- */
 async function remove(pkg) {
-  if (!confirm(t("adminPackages.confirmDelete", { name: pkg.name }))) return;
+  if (!(await confirmDialog(t("adminPackages.confirmDelete", { name: pkg.name }), { danger: true }))) return;
   try {
     await packageService.remove(pkg.id);
     packages.value = packages.value.filter(p => p.id !== pkg.id);
@@ -464,6 +482,12 @@ async function remove(pkg) {
 </script>
 
 <style scoped>
+.section-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.section-tabs button {
+  padding: 9px 18px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.section-tabs button[aria-pressed="true"] { background: var(--brand-main); border-color: var(--brand-main); color: #fff; }
 
 .btn-create {
   display: inline-flex; align-items: center; gap: 6px;

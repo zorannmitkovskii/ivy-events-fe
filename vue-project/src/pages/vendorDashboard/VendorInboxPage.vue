@@ -91,10 +91,10 @@
             <li v-for="message in thread" :key="message.id" :class="['message', message.authorRole === 'VENDOR' ? 'mine' : '']">
               <small>{{ message.authorName || t('inbox.someone') }} · {{ day(message.createdAt) }}</small>
               <p>{{ message.body }}</p>
-              <!-- A visitor from the microsite has no account: the e-mail is the
+              <!-- A visitor who wrote from a public page has no account: the e-mail is the
                    only way the reply reaches them, so say whether it went. -->
               <small
-                v-if="message.authorRole === 'VENDOR' && selected.source === 'MICROSITE'"
+                v-if="message.authorRole === 'VENDOR' && isAnonymous(selected)"
                 :class="['delivery', message.emailedAt ? 'sent' : 'unsent']"
                 data-testid="reply-delivery"
               >
@@ -131,6 +131,9 @@
             </div>
             <p class="note">{{ t('vendorWork.inbox.replyNote') }}</p>
           </form>
+
+          <!-- Only somebody with an account can accept a quote; a microsite visitor gets it in the reply. -->
+          <VendorQuotePanel v-if="!isAnonymous(selected) && selected.status !== 'DECLINED'" :inquiry-id="selected.id" :may-write="can('vendor:quotes')" @changed="refresh" />
         </div>
         <p v-else class="detail empty">{{ t('vendorWork.inbox.pick') }}</p>
       </div>
@@ -153,18 +156,21 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import VendorQuotePanel from '@/components/deals/VendorQuotePanel.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
 import { inquiriesService } from '@/services/inquiries.service'
+import { usePrivileges } from '@/composables/usePrivileges'
 import { formatDay } from '@/utils/agencyFormat.js'
 
 const WORKFLOW = ['NEW', 'IN_CONVERSATION', 'ANSWERED', 'BOOKED', 'CLOSED']
-const SOURCES = ['MICROSITE', 'IVY']
+const SOURCES = ['MICROSITE', 'DIRECTORY', 'IVY']
 const TONE = { NEW: 'red', IN_CONVERSATION: 'amber', ANSWERED: 'green', BOOKED: 'green', CLOSED: 'slate' }
 const SEARCH_DEBOUNCE_MS = 250
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const { can } = usePrivileges()
 
 const filters = reactive({ q: '', workflow: String(route.query.workflow || ''), source: '' })
 const items = ref([])
@@ -216,6 +222,8 @@ async function loadMetrics() {
   }
 }
 
+const refresh = () => Promise.all([loadList(), loadMetrics()])
+
 async function loadThread() {
   thread.value = []
   if (!selectedId.value) return
@@ -252,6 +260,9 @@ async function sendReply() {
  * organizer's side as well. Microsite inquiries have nobody signed in to
  * receive one, so they get the pipeline alone.
  */
+/** Sent without an account: replies go by e-mail and there is nobody to accept a quote. */
+const isAnonymous = (inquiry) => (inquiry.source || 'IVY') !== 'IVY'
+
 const awaitsDecision = computed(() => selected.value?.source === 'IVY' && selected.value?.status === 'SENT')
 
 async function decide(decision) {

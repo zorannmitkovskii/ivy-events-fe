@@ -1,10 +1,11 @@
 import { ref, computed, watchEffect } from "vue";
 import { guestsService, guestCreateBody, guestUpdateBody } from "@/services/guests.service";
+import { householdsService } from "@/services/households.service";
 import { tablesService } from "@/services/tables.service";
-import { getDemoGuests } from "@/demo/guests.demo";
 import { onboardingStore } from "@/store/onboarding.store";
 import { checkDraftLimit } from "@/utils/draftLimits";
 import { getErrorMessage } from "@/services/apiError";
+import i18n from "@/i18n";
 
 /**
  * Maps a BE guest DTO to the UI model used by GuestsTable / GuestsTableRow.
@@ -18,7 +19,11 @@ function mapGuest(dto) {
     id: dto.id,
     name: dto.name,
     email: dto.email ?? null,
-    status: (dto.inviteStatus || "PENDING").toLowerCase(),
+    status: replyStatus(dto.inviteStatus),
+    householdKey: dto.householdKey ?? null,
+    householdName: dto.householdName ?? null,
+    householdPrimary: dto.householdPrimary ?? false,
+    householdAllowance: dto.householdAllowance ?? null,
     plus: dto.plus ?? 0,
     tableId: dto.tableNumber ?? null,
     dietary: formatDietary(dto.dietaryPreferences),
@@ -29,6 +34,12 @@ function mapGuest(dto) {
     notificationType: dto.notificationType ?? null,
     _raw: dto
   };
+}
+
+/** INVITED is "asked, not answered yet" — pending, to the couple reading the list. */
+function replyStatus(inviteStatus) {
+  const status = (inviteStatus || "PENDING").toLowerCase();
+  return status === "invited" ? "pending" : status;
 }
 
 /**
@@ -57,6 +68,7 @@ export function useGuests() {
   const loading = ref(false);
   const error = ref(null);
 
+  /** No event chosen: nothing to list and nothing to import into. */
   const isDemo = computed(() => !eventId.value);
 
   const run = async () => {
@@ -65,9 +77,8 @@ export function useGuests() {
 
     try {
       if (isDemo.value) {
-        const demo = getDemoGuests(eventId.value);
-        rawList.value = demo.items;
-        tables.value = demo.tables;
+        rawList.value = [];
+        tables.value = [];
         return;
       }
 
@@ -84,10 +95,9 @@ export function useGuests() {
         assigned: t.assignedGuests ?? 0,
       }));
     } catch (e) {
-      // fallback to demo so you can show to clients even if BE is down
-      const demo = getDemoGuests("demo");
-      rawList.value = demo.items;
-      tables.value = demo.tables;
+      // Never invented guests: a couple would take them for their own list.
+      rawList.value = [];
+      tables.value = [];
       error.value = getErrorMessage(e);
     } finally {
       loading.value = false;
@@ -139,61 +149,54 @@ export function useGuests() {
 
   // Mutations
   const updateTable = async (guestId, tableNumber) => {
-    if (isDemo.value) {
-      const g = rawList.value.find((x) => x.id === guestId);
-      if (g) g.tableId = tableNumber || null;
-      return;
-    }
     await guestsService.updateTableNumber(guestId, { tableNumber: tableNumber || null });
     await run();
   };
 
-  const addGuest = async (payload) => {
-    const limitHit = checkDraftLimit("guests", rawList.value.length);
+  /** Room for this many more people; a household counts each of its members. */
+  const requireRoomFor = (newcomers) => {
+    if (!eventId.value) throw new Error(i18n.global.t("errors.noEvent"));
+    if (!newcomers) return;
+    const limitHit = checkDraftLimit("guests", rawList.value.length + newcomers - 1);
     if (limitHit) {
-      error.value = `Draft limit: maximum ${limitHit.limit} guests. Upgrade your plan to add more.`;
-      return;
+      // Thrown, so the form stays open and says why; the list stays on the page.
+      throw new Error(i18n.global.t("errors.draftLimit.guests", { n: limitHit.limit }));
     }
-    if (isDemo.value) {
-      const id = `demo-${Date.now()}`;
-      const guest = {
-        id,
-        name: payload.name,
-        email: payload.email || null,
-        status: "pending",
-        plus: 0,
-        tableId: null,
-        dietary: "",
-        note: ""
-      };
-      rawList.value = [guest, ...rawList.value];
-      return;
-    }
+  };
+
+  const addGuest = async (payload) => {
+    requireRoomFor(1);
     await guestsService.create(guestCreateBody(payload, eventId.value));
     await run();
   };
 
   const updateGuest = async (guestId, payload) => {
-    if (isDemo.value) {
-      const g = rawList.value.find((x) => x.id === guestId);
-      if (g) Object.assign(g, { name: payload.name, email: payload.email, note: payload.note });
-      return;
-    }
     await guestsService.update(guestId, guestUpdateBody(payload));
     await run();
   };
 
   const removeGuest = async (guestId) => {
-    if (isDemo.value) {
-      rawList.value = rawList.value.filter((g) => g.id !== guestId);
-      return;
-    }
     await guestsService.remove(guestId);
+    await run();
+  };
+
+  /** @param key the household being edited, or null for a new one */
+  const saveHousehold = async (key, body) => {
+    requireRoomFor(body.members.filter((m) => !m.id).length);
+    if (key) await householdsService.update(eventId.value, key, body);
+    else await householdsService.create(eventId.value, body);
+    await run();
+  };
+
+  const removeHousehold = async (key, withMembers) => {
+    await householdsService.remove(eventId.value, key, withMembers);
     await run();
   };
 
   return {
     items,
+    /** Everybody, whatever the filters show. */
+    allGuests: rawList,
     tables,
     totals,
     filters,
@@ -205,6 +208,8 @@ export function useGuests() {
     updateGuest,
     updateTable,
     removeGuest,
+    saveHousehold,
+    removeHousehold,
     isDemo
   };
 }

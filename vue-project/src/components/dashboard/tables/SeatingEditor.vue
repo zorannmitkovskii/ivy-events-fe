@@ -174,6 +174,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import draggable from 'vuedraggable'
 import { useI18n } from 'vue-i18n'
@@ -312,12 +313,13 @@ async function confirmOverflow() {
 
 /** A capacity refusal names the seats; a conflict or a lock does not. */
 function isOverflowRefusal(e) {
+  // The server's own words, not the translated text: they tell the two apart.
   const message = e?.detail || e?.message || ''
   return message.includes('места') && !message.includes('сменет од друг')
 }
 
 const errorMessage = computed(() =>
-  error.value?.detail || error.value?.message || '')
+  error.value ? getErrorMessage(error.value) : '')
 </script>
 
 <style scoped>

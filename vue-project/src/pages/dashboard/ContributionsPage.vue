@@ -43,6 +43,24 @@
       <p class="hint">{{ t('contributions.delayHint') }}</p>
     </section>
 
+    <section class="settings" :aria-label="t('contributions.wall.title')" data-testid="wall-settings">
+      <h2>{{ t('contributions.wall.title') }}</h2>
+      <p class="hint">{{ t('contributions.wall.how') }}</p>
+      <label class="check">
+        <input
+          v-model="settings.showGalleryPhotos"
+          type="checkbox"
+          data-testid="wall-gallery-photos"
+          @change="saveSettings"
+        />
+        {{ t('contributions.wall.galleryPhotos') }}
+      </label>
+      <p class="hint">{{ t('contributions.wall.galleryHint') }}</p>
+      <a class="btn wall-open" :href="wallHref" target="_blank" rel="noopener" data-testid="wall-open">
+        {{ t('contributions.wall.open') }}
+      </a>
+    </section>
+
     <nav class="tabs" role="tablist" :aria-label="t('contributions.title')">
       <button
         v-for="tab in TABS"
@@ -99,6 +117,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -111,7 +130,7 @@ import { publicImageUrl } from '@/utils/publicImage'
 const TYPES = ['MUSIC_REQUEST', 'MESSAGE', 'PHOTO', 'VIDEO']
 const TABS = ['PENDING', 'APPROVED', 'REJECTED']
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { eventId: currentEventId } = useAuthUser()
 const eventId = currentEventId.value
 
@@ -126,9 +145,12 @@ const settings = reactive({
   autoApproveText: false,
   maxPerGuest: 10,
   maxMediaBytes: 26214400,
+  showGalleryPhotos: false,
 })
 
 const enabledTypes = ref([])
+
+const wallHref = computed(() => `/${locale.value}/wall?event=${encodeURIComponent(eventId || '')}`)
 
 function unwrap(response) {
   return response?.data ?? response ?? null
@@ -149,7 +171,7 @@ async function loadSettings() {
       enabledTypes.value = loaded.enabledTypes || []
     }
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 
@@ -162,7 +184,7 @@ async function saveSettings() {
     }))
     if (saved) Object.assign(settings, saved)
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 
@@ -176,7 +198,7 @@ async function load() {
       pendingCount.value = pending.length
     }
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 
@@ -189,7 +211,7 @@ async function decide(item, decision) {
     await contributionsService.moderate(eventId, item.id, decision)
     await load()
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 
@@ -252,4 +274,5 @@ function mediaSrc(item) {
 .btn { padding: 7px 14px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-size: 13px; cursor: pointer; }
 .link-btn { border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 13px; padding: 0; }
 .link-btn.danger { color: #a3271f; }
+.wall-open { display: inline-flex; align-items: center; justify-self: start; margin-top: 10px; text-decoration: none; }
 </style>

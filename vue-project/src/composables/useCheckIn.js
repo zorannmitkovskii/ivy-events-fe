@@ -114,7 +114,9 @@ export default function useCheckIn(eventId) {
       lastScan.value = unwrap(await checkinService.scan(eventId, token))
     } catch (e) {
       error.value = e
-      lastScan.value = { outcome: 'ERROR', guests: [] }
+      // 422: the event has not bought scanning. The guest's code may be fine.
+      const status = e?.status ?? e?.response?.status
+      lastScan.value = { outcome: status === 422 ? 'ADDON_NEEDED' : 'ERROR', guests: [] }
     }
     return lastScan.value
   }

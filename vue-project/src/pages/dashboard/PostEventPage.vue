@@ -102,6 +102,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -147,7 +148,7 @@ async function load() {
       enabledActions.value = loaded.enabledActions || []
     }
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 
@@ -168,7 +169,7 @@ async function save() {
     if (saved) Object.assign(settings, saved)
     await refreshPreview()
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 
@@ -176,7 +177,7 @@ async function refreshPreview() {
   try {
     preview.value = unwrap(await postEventService.preview(eventId))
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 
@@ -188,7 +189,7 @@ async function sendNow() {
     await load()
     await refreshPreview()
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   } finally {
     busy.value = false
   }
@@ -199,7 +200,7 @@ async function cancel() {
     await postEventService.cancel(eventId)
     await load()
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 

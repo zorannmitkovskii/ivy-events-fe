@@ -65,6 +65,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from '@/composables/useConfirm'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, ref, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
@@ -96,7 +97,7 @@ function onOpenAdd() {
 }
 
 async function onDeleteExpense(expense) {
-  if (!window.confirm(t("budget.confirmDeleteExpense", { name: expense.name }))) return;
+  if (!(await confirmDialog(t("budget.confirmDeleteExpense", { name: expense.name }), { danger: true }))) return;
   await deleteExpense(expense.id);
 }
 

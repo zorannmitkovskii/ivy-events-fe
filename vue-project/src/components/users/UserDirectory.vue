@@ -244,6 +244,7 @@
  * organization's users by passing a different value, because there is no value
  * to pass: the server reads it from the token.
  */
+import { confirmDialog } from '@/composables/useConfirm'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import DataTable from '@/components/ui/DataTable.vue'
@@ -626,7 +627,7 @@ async function save() {
 /* ---- delete ---- */
 async function remove(user) {
   if (isProtected(user)) return
-  if (!confirm(t('userDirectory.confirmDelete', { name: `${user.firstName} ${user.lastName}` }))) return
+  if (!(await confirmDialog(t('userDirectory.confirmDelete', { name: `${user.firstName} ${user.lastName}` }), { danger: true }))) return
   try {
     await deleteUser(user.id)
     users.value = users.value.filter(u => u.id !== user.id)

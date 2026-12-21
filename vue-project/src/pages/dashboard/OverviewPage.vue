@@ -1,7 +1,22 @@
 <template>
-  <div class="page">
+  <div v-if="!hasEvent" class="page">
+    <EmptyState :title="t('setup.noEventTitle')" :body="t('setup.noEventBody')">
+      <template #action>
+        <router-link class="btn btn-primary" :to="{ name: 'EventCategoryPage', params: { lang: locale } }">{{ t('setup.noEventAction') }}</router-link>
+      </template>
+    </EmptyState>
+  </div>
+  <div v-else class="page">
     <!-- The next step while the invitation is still a draft -->
     <PublishCallout v-if="event.canPublish" />
+    <SetupChecklist
+      v-if="showSetup"
+      :has-design="event.hasDesign"
+      :has-date="!!event.rawDate"
+      :guests="overview.totalGuests || 0"
+      :published="event.status === 'ACTIVE'"
+      :answers="(overview.rsvp?.confirmed || 0) + (overview.rsvp?.declined || 0)"
+    />
 
     <!-- Hero Banner with countdown -->
     <OverviewHeader :event="event" :progress="overview.progress" />
@@ -76,6 +91,11 @@ import { useOverview } from "@/composables/useOverview";
 import { formatMoney, DEFAULT_CURRENCY } from "@/utils/agencyFormat";
 
 import OverviewHeader from "@/components/dashboard/overview/OverviewHeader.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
+import SetupChecklist from "@/components/dashboard/overview/SetupChecklist.vue";
+import { onboardingStore } from "@/store/onboarding.store";
+import { EventCategoryEnum } from "@/enums/EventCategory";
+import { hasRole } from "@/services/auth.service";
 import PublishCallout from "@/components/dashboard/overview/PublishCallout.vue";
 import StatCard from "@/components/dashboard/overview/StatCard.vue";
 import BudgetStatusCard from "@/components/dashboard/overview/BudgetStatusCard.vue";
@@ -87,6 +107,15 @@ import OnTrackBanner from "@/components/dashboard/overview/OnTrackBanner.vue";
 
 const { t, locale } = useI18n();
 const { event, overview } = useOverview();
+
+const hasEvent = computed(() => !!onboardingStore.eventId);
+// The couple's own way there; for an agency's staff the package is not theirs
+// to buy, and an event that is over has nothing left to set up.
+const showSetup = computed(() =>
+  event.value.loaded
+  && ['DRAFT', 'PENDING', 'ACTIVE'].includes(event.value.status)
+  && onboardingStore.selectedCategory !== EventCategoryEnum.GALLERY
+  && !hasRole("AGENCY") && !hasRole("AGENCY_MEMBER"));
 
 const budgetDisplay = computed(() => {
   const b = overview.value.budget;

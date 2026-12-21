@@ -49,7 +49,11 @@
 
         <p v-if="inquirySent" class="sent" role="status">{{ t('inquiry.sent') }}</p>
 
-        <form v-if="inquiryOpen && !inquirySent" class="inquiry" @submit.prevent="sendInquiry">
+        <!-- No account, no detour through sign-in: what they typed would be lost.
+             A signed-in client keeps the form whose thread they can follow. -->
+        <PublicInquiryForm v-if="inquiryOpen && !signedIn" class="public-inquiry" :slug="String(route.params.slug)" from-directory />
+
+        <form v-if="inquiryOpen && signedIn && !inquirySent" class="inquiry" @submit.prevent="sendInquiry">
           <label class="field">
             <span>{{ t('inquiry.yourName') }}</span>
             <input v-model="inquiry.organizerName" type="text" required />
@@ -143,11 +147,14 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { vendorDirectoryService, vendorReviewService } from '@/services/vendorDirectory.service'
 import { inquiriesService } from '@/services/inquiries.service'
+import { isAuthenticated } from '@/services/auth.service'
+import PublicInquiryForm from '@/components/vendor/PublicInquiryForm.vue'
 import { publicImageUrl } from '@/utils/publicImage'
 import { applySeo } from '@/composables/useDocumentSeo'
 
@@ -163,6 +170,7 @@ const loading = ref(true)
 const notFound = ref(false)
 
 const inquiryOpen = ref(false)
+const signedIn = isAuthenticated()
 const inquirySent = ref(false)
 const inquiryError = ref('')
 const sending = ref(false)
@@ -202,7 +210,7 @@ async function sendInquiry() {
     inquirySent.value = true
     inquiryOpen.value = false
   } catch (e) {
-    inquiryError.value = e?.detail || e?.message || ''
+    inquiryError.value = getErrorMessage(e)
   } finally {
     sending.value = false
   }
@@ -341,6 +349,9 @@ function readable(value) {
   padding: 8px 10px; border: 1px solid #ddd8cf; border-radius: 8px;
   font-size: 14px; font-family: inherit;
 }
+/* The form takes its colours from the microsite's theme; here, from Ivy's. */
+.public-inquiry { --rule: #ddd8cf; --ground: #fff; --ink: #1f2a24; --soft: #6b6b6b; --accent: var(--brand);
+  --display: inherit; color: var(--ink); }
 .range { display: flex; gap: 8px; }
 .range input { width: 100%; }
 .hint { grid-column: 1 / -1; margin: 0; font-size: 11.5px; color: #8a8a8a; }

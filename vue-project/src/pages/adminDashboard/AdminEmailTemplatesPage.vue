@@ -49,7 +49,7 @@
         <button class="action-btn action-btn--upload" @click="openUpload(row)" :title="$t('admin.emailTemplates.uploadHtml')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </button>
-        <button class="action-btn action-btn--delete" @click="confirmDelete(row)" title="Delete">
+        <button class="action-btn action-btn--delete" @click="confirmDelete(row)" :title="$t('common.delete')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
         </div>
@@ -72,7 +72,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">{{ $t('admin.emailTemplates.description') }}</label>
-          <input type="text" v-model="createForm.description" class="form-input" placeholder="Optional description" />
+          <input type="text" v-model="createForm.description" class="form-input" :placeholder="$t('ui.optionalDescription')" />
         </div>
         <div class="form-group">
           <label class="form-label">{{ $t('admin.emailTemplates.htmlFile') }}</label>
@@ -165,6 +165,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from '@/composables/useConfirm'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import { useI18n } from 'vue-i18n'
@@ -366,7 +367,7 @@ function openPreview(row) {
 
 /* ---- delete ---- */
 async function confirmDelete(row) {
-  if (!window.confirm(tt("adminCommon.confirmDelete", { name: row.name }))) return;
+  if (!(await confirmDialog(tt("adminCommon.confirmDelete", { name: row.name }), { danger: true }))) return;
   try {
     await emailTemplateService.remove(row.id);
     await fetchData();

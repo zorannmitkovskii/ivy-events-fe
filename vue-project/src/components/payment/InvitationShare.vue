@@ -19,6 +19,8 @@
       </button>
     </div>
 
+    <ShareApps :url="safeUrl" />
+
     <!-- Copy/share results: confirmations politely, problems as alerts. -->
     <p class="share-status" role="status" aria-live="polite" data-testid="share-status">{{ statusText }}</p>
     <p v-if="errorText" class="share-error" role="alert" data-testid="share-error">{{ errorText }}</p>
@@ -55,6 +57,7 @@ import { ref, computed, watch, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { safePublicUrl } from "@/utils/publishOutcome";
 import { copyText } from "@/utils/copyText";
+import ShareApps from "@/components/payment/ShareApps.vue";
 
 /**
  * INV-702 — share the published invitation: copy the link, a downloadable QR

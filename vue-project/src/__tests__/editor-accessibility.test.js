@@ -351,7 +351,7 @@ describe('labels and errors tied to their fields', () => {
 
   it('RSVP: the deadline has its label and is read with its problem; choices are pressed and ticked, not only coloured', async () => {
     const w = mount(EditRsvpModal, {
-      props: { open: true, liveEdit: true, rsvpDeadline: '2099-12-31', eventDateTime: '2099-06-01T16:00', contactMethod: 'sms', borderRadius: '12px' },
+      props: { open: true, liveEdit: true, rsvpDeadline: '2099-12-31', eventDateTime: '2099-06-01T16:00', contactMethod: 'phone', borderRadius: '12px' },
       global: { plugins: [i18n], provide: { editPanelMode: ref(true) } },
       attachTo: document.body,
     })
@@ -360,8 +360,8 @@ describe('labels and errors tied to their fields', () => {
     expect(document.querySelector(`label[for="${deadline.id}"]`).textContent).toBe('RSVP Deadline')
     expect(deadline.getAttribute('aria-invalid')).toBe('true')
     expect(describedTexts(deadline).join(' ')).toContain(w.get('[data-testid="rsvp-deadline-warning"]').text().replace(/^!\s*/, ''))
-    const sms = w.findAll('.chip').find((c) => c.attributes('aria-pressed') === 'true')
-    expect(sms.text()).toBe('✓ SMS')
+    const phone = w.findAll('.chip').find((c) => c.attributes('aria-pressed') === 'true')
+    expect(phone.text()).toBe('✓ Phone (Viber/WhatsApp)')
     expect(w.findAll('.chip').filter((c) => c.attributes('aria-pressed') === 'true')).toHaveLength(1)
     const radius = w.findAll('.radius-chip')
     expect(radius.map((r) => r.attributes('aria-label'))).toEqual(['Corners: 4px', 'Corners: 8px', 'Corners: 12px', 'Corners: 24px'])

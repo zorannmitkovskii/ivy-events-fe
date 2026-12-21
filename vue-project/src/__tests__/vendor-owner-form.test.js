@@ -42,23 +42,27 @@ describe('setting a vendor owner', () => {
     const wrapper = await render({ preselect: 'v-2' })
 
     await wrapper.find('[data-testid="owner-email"]').setValue('owner@lumiere.mk')
+    await wrapper.find('[data-testid="owner-first-name"]').setValue('Ана')
+    await wrapper.find('[data-testid="owner-last-name"]').setValue('Ристеска')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(service.createOwner).toHaveBeenCalledWith('v-2', { email: 'owner@lumiere.mk', firstName: null, lastName: null })
+    expect(service.createOwner).toHaveBeenCalledWith('v-2', { email: 'owner@lumiere.mk', firstName: 'Ана', lastName: 'Ристеска' })
     expect(wrapper.find('[data-testid="owner-done"]').text()).toContain('owner@lumiere.mk')
     expect(wrapper.find('[data-testid="owner-done"]').text()).toContain('Studio Lumière')
   })
 
-  it("shows the server's refusal when the vendor already has an account", async () => {
+  it("says so when the vendor already has an account", async () => {
     service.createOwner.mockRejectedValue({ status: 409, detail: 'Вендорот веќе има сметка' })
     const wrapper = await render({ preselect: 'v-1' })
 
     await wrapper.find('[data-testid="owner-email"]').setValue('second@vardar.mk')
+    await wrapper.find('[data-testid="owner-first-name"]').setValue('Ана')
+    await wrapper.find('[data-testid="owner-last-name"]').setValue('Ристеска')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="owner-error"]').text()).toBe('Вендорот веќе има сметка')
+    expect(wrapper.find('[data-testid="owner-error"]').text()).toBe(en.vendorOwner.alreadyHasAccount)
     expect(wrapper.find('[data-testid="owner-done"]').exists()).toBe(false)
   })
 })

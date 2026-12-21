@@ -83,6 +83,14 @@
         {{ t('directory.next') }}
       </button>
     </nav>
+
+    <aside class="join">
+      <div>
+        <h2>{{ t('vendorJoin.directoryTitle') }}</h2>
+        <p>{{ t('vendorJoin.directoryText') }}</p>
+      </div>
+      <router-link class="join-link" :to="{ name: 'BecomeVendor' }">{{ t('vendorJoin.become') }}</router-link>
+    </aside>
   </div>
   </div>
   </SitePage>
@@ -263,4 +271,32 @@ function readable(type) {
   color: var(--surface); font-size: 15px; cursor: pointer; }
 .link-btn { border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 14px; }
 .link-btn:disabled { opacity: 0.4; cursor: default; }
+
+.join {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+
+.join h2 { margin: 0; font-size: 20px; }
+.join p { margin: 4px 0 0; color: var(--ink-2); }
+
+.join-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
 </style>

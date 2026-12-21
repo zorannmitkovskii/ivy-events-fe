@@ -64,6 +64,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { decodeJwtPayload } from "@/services/jwt";
 import { useRouter, useRoute } from "vue-router";
@@ -80,6 +81,7 @@ import { landingAfterAuth } from "@/router/landing";
 import { pendingInvitePath } from "@/services/agencyInvite.service";
 import { takeGoogleIntent } from "@/services/googleOAuth";
 import { resumeDraftAfterAuth } from "@/composables/useDraftSync";
+import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 
 const router = useRouter();
 const route = useRoute();
@@ -127,13 +129,22 @@ onMounted(async () => {
     }
 
     setEmailVerified(true);
+
+    // Signed up as a vendor: the profile first, whatever else is waiting.
+    // Only on the way back from "sign up": a draft with no address left by
+    // somebody else must not turn a plain sign-in into a vendor.
+    const intent = takeGoogleIntent();
+    const vendorPath = await resumeVendorSignup(lang.value, { fromGoogle: intent === "signup" });
+    if (vendorPath) {
+      await router.replace(vendorPath);
+      return;
+    }
+
     // A guest's invitation draft (INV-104) goes back to its editor: created
     // as the account's event, or with the choice when the account has one.
     const resume = await resumeDraftAfterAuth(lang.value);
 
     // Login → dashboard, Signup → event creation flow
-    const intent = takeGoogleIntent();
-
     if (resume) {
       // Back to the invitation built before signing in
       await router.replace(resume);
@@ -144,7 +155,7 @@ onMounted(async () => {
         ?? { name: "EventCategoryPage", params: { lang: lang.value } });
     }
   } catch (e) {
-    error.value = e?.message || "Google sign-in failed. Please try again.";
+    error.value = getErrorMessage(e);
     loading.value = false;
   }
 });
@@ -163,19 +174,16 @@ async function onVerify() {
     if (tempPw && email.value) {
       try {
         await loginWithCredentials(email.value.trim(), tempPw);
-        console.log("[verify] auto-login OK");
 
         // Assign USER role (same as OAuth path) so BE endpoints work
         try {
           await assignRole(email.value.trim(), "USER");
-          console.log("[verify] role assigned");
         } catch (roleErr) {
           console.warn("[verify] assignRole skipped:", roleErr?.message);
         }
 
         try {
           await refreshAccessToken();
-          console.log("[verify] token refreshed");
         } catch (refreshErr) {
           console.warn("[verify] refreshToken failed:", refreshErr?.message);
         }
@@ -196,6 +204,13 @@ async function onVerify() {
       return;
     }
 
+    // Signed up as a vendor: open the profile and go to the portal.
+    const vendorPath = await resumeVendorSignup(lang.value);
+    if (vendorPath) {
+      await router.push(vendorPath);
+      return;
+    }
+
     // Back to the invitation: on the event just created from the draft, or
     // with a clear note when that did not work (the draft is kept).
     if (resume) {
@@ -209,7 +224,7 @@ async function onVerify() {
     // the couple's flow on the first screen they ever saw.
     await router.push(await landingAfterAuth(lang.value));
   } catch (e) {
-    error.value = e?.message || "Verification failed";
+    error.value = getErrorMessage(e, { 400: t("auth.verify.badCode"), 401: t("auth.verify.badCode"), 422: t("auth.verify.badCode") });
   } finally {
     loading.value = false;
   }

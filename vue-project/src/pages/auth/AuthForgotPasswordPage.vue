@@ -42,13 +42,13 @@
       <!-- Step 2: Enter code + new password -->
       <template v-else-if="step === 'code'">
         <AuthCardTitle
-          :title="$t('auth.forgot.codeTitle') || 'Enter Code'"
-          :subtitle="$t('auth.forgot.sentSubtitle') || 'We sent a verification code to your email'"
+          :title="$t('auth.forgot.codeTitle')"
+          :subtitle="$t('auth.forgot.sentSubtitle')"
         />
 
         <form class="auth-form" @submit.prevent="onConfirmReset">
           <div class="code-field">
-            <label class="code-label">{{ $t('auth.forgot.codeLabel') || 'Verification Code' }}</label>
+            <label class="code-label">{{ $t('auth.forgot.codeLabel') }}</label>
             <input
               v-model="code"
               type="text"
@@ -62,7 +62,7 @@
 
           <AuthInput
             v-model="newPassword"
-            :label="$t('auth.fields.newPassword') || 'New Password'"
+            :label="$t('auth.fields.newPassword')"
             :placeholder="$t('auth.fields.passwordPlaceholder')"
             type="password"
             required
@@ -78,7 +78,7 @@
 
           <AuthInput
             v-model="confirmPassword"
-            :label="$t('auth.fields.confirmPassword') || 'Confirm Password'"
+            :label="$t('auth.fields.confirmPassword')"
             :placeholder="$t('auth.fields.passwordPlaceholder')"
             type="password"
             required
@@ -95,7 +95,7 @@
           <p v-if="formError" class="error">{{ formError }}</p>
 
           <ButtonMain
-            :label="$t('auth.reset.cta') || 'Reset Password'"
+            :label="$t('auth.reset.cta')"
             variant="main"
             type="submit"
             class="auth-submit-btn"
@@ -104,7 +104,7 @@
           />
 
           <button type="button" class="resend-btn" @click="onResendCode" :disabled="isLoading">
-            {{ $t('auth.forgot.resend') || 'Resend code' }}
+            {{ $t('auth.forgot.resend') }}
           </button>
         </form>
       </template>
@@ -112,8 +112,8 @@
       <!-- Step 3: Success -->
       <template v-else>
         <AuthCardTitle
-          :title="$t('auth.reset.successTitle') || 'Password Reset'"
-          :subtitle="$t('auth.reset.successSubtitle') || 'Your password has been reset successfully'"
+          :title="$t('auth.reset.successTitle')"
+          :subtitle="$t('auth.reset.successSubtitle')"
         />
         <div class="success-message">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -121,7 +121,7 @@
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
-          <p class="success-text">{{ $t('auth.reset.successMessage') || 'You can now log in with your new password.' }}</p>
+          <p class="success-text">{{ $t('auth.reset.successMessage') }}</p>
         </div>
       </template>
 
@@ -192,11 +192,11 @@ async function onConfirmReset() {
   formError.value = "";
 
   if (newPassword.value.length < 8) {
-    formError.value = t('auth.reset.minLength') || 'Password must be at least 8 characters';
+    formError.value = t('auth.reset.minLength');
     return;
   }
   if (newPassword.value !== confirmPassword.value) {
-    formError.value = t('auth.reset.mismatch') || 'Passwords do not match';
+    formError.value = t('auth.reset.mismatch');
     return;
   }
 
@@ -205,7 +205,7 @@ async function onConfirmReset() {
     await confirmPasswordReset(email.value, code.value, newPassword.value);
     step.value = 'done';
   } catch (e) {
-    formError.value = getErrorMessage(e) || t('auth.forgot.invalidCode') || 'Invalid or expired code';
+    formError.value = getErrorMessage(e, { 400: t('auth.forgot.invalidCode'), 401: t('auth.forgot.invalidCode'), 422: t('auth.forgot.invalidCode') });
   } finally {
     isLoading.value = false;
   }

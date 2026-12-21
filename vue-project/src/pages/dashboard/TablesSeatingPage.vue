@@ -44,7 +44,7 @@
       </template>
 
       <template #right>
-        <div v-if="loading" class="card card-pad">Loading…</div>
+        <div v-if="loading" class="card card-pad">{{ t('common.loading') }}</div>
         <div v-else-if="error" class="card card-pad">{{ error }}</div>
 
         <GuestAssignmentCard
@@ -79,6 +79,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from '@/composables/useConfirm'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, onMounted, ref } from "vue";
 import { getErrorMessage } from "@/services/apiError";
@@ -119,7 +120,7 @@ const guestSaveError = ref("");
 
 async function onRemoveGuest(guestId) {
   const guest = guests.value.find((g) => g.id === guestId);
-  if (!window.confirm(t("guests.confirmRemove", { name: guest?.name || "" }))) return;
+  if (!(await confirmDialog(t("guests.confirmRemove", { name: guest?.name || "" }), { danger: true, confirmLabel: t("common.remove") }))) return;
   await removeGuest(guestId);
 }
 

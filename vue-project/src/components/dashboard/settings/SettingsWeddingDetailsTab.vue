@@ -148,6 +148,8 @@
 </template>
 
 <script setup>
+import { confirmDialog } from "@/composables/useConfirm";
+import { getErrorMessage } from "@/services/apiError";
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
@@ -321,14 +323,14 @@ async function saveForm() {
     closeModal();
     await fetchData();
   } catch (e) {
-    formError.value = e.message || "Failed to save";
+    formError.value = getErrorMessage(e);
   } finally {
     saving.value = false;
   }
 }
 
 async function onDelete(item) {
-  if (!window.confirm(t('weddingDetails.confirmDelete', { name: t('detailTypes.' + item.type) }))) return;
+  if (!(await confirmDialog(t('weddingDetails.confirmDelete', { name: t('detailTypes.' + item.type) }), { danger: true }))) return;
   try {
     await eventDetailsService.remove(item.id);
     await fetchData();

@@ -63,6 +63,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -144,7 +145,7 @@ function formatDate(value) {
 }
 
 function message(e) {
-  return e?.response?.data?.error?.detail ?? e?.response?.data?.message ?? e.message;
+  return getErrorMessage(e);
 }
 </script>
 

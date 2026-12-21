@@ -80,6 +80,7 @@
 
   <div ref="rootRef" class="unified-invitation" :class="[preset.id, { 'edit-active': isEditMode }]" :style="rootStyle">
     <!-- INV-202: inside the catalogue's preview — says what is only an example -->
+    <InvitationLanguageSwitch v-if="!isEditMode && !isEmbedPreview && !isGuestPreview" />
     <p v-if="isEmbedPreview" class="sample-preview-badge" data-testid="sample-preview-badge">
       {{ t('editSection.samplePreview.badge') }}
     </p>
@@ -242,6 +243,7 @@
             :border-radius="rsvpConfig.borderRadius"
             :max-guests="rsvpConfig.maxGuests"
             :event-inactive="eventNotActive"
+            :invited-people="invitedPeople"
             :send="isEmbedPreview || isGuestPreview ? sendSampleRsvp : onRsvpSubmit"
           />
         </div>
@@ -656,6 +658,7 @@ import { HERO_COMPONENTS, DETAILS_COMPONENTS, SCHEDULE_COMPONENTS, STORY_COMPONE
 import InvitationEditLayout from '@/components/invitations/shared/InvitationEditLayout.vue';
 import InvitationEntry from '@/components/invitations/entries/InvitationEntry.vue';
 import RsvpForm from '@/components/invitations/shared/RsvpForm.vue';
+import InvitationLanguageSwitch from '@/components/invitations/shared/InvitationLanguageSwitch.vue';
 import DiamondDivider from '@/components/invitations/wedding/decorations/DiamondDivider.vue';
 import OrnamentDivider from '@/components/invitations/wedding/decorations/OrnamentDivider.vue';
 
@@ -741,7 +744,7 @@ const {
   onDetailsAdd, onDetailsEdit, onDetailsDelete,
   onAgendaAdd, onAgendaEdit, onAgendaDelete,
   onOurStoryAdd, onOurStoryEdit, onOurStoryDelete,
-  onRsvpSubmit, t, extractFontName,
+  onRsvpSubmit, invitedPeople, t, extractFontName,
   setLayout,
   handleEventDetailSave, handleEventDetailUpdate, handleEventDetailDelete,
   handleAgendaSave, handleAgendaUpdate, handleAgendaDelete,

@@ -167,6 +167,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -278,7 +279,7 @@ async function onRangeChange(fromKey, toKey) {
     refreshSelection();
     loadMarkers(fromKey, toKey);
   } catch (e) {
-    error.value = e?.response?.data?.message ?? e.message;
+    error.value = getErrorMessage(e);
   }
 }
 
@@ -329,7 +330,7 @@ async function blockDay() {
     blockDraft.until = "";
     await reloadCurrentWindow();
   } catch (e) {
-    error.value = e?.detail ?? e?.response?.data?.message ?? e.message;
+    error.value = getErrorMessage(e);
   }
 }
 
@@ -341,7 +342,7 @@ async function confirmHold(block) {
   } catch (e) {
     // The server refuses an expired hold and says why — that message is more
     // useful than anything this page could invent.
-    error.value = e?.detail ?? e?.response?.data?.message ?? e.message;
+    error.value = getErrorMessage(e);
   }
 }
 
@@ -351,7 +352,7 @@ async function releaseBlock(block) {
     await vendorAvailabilityService.release(block.id);
     await reloadCurrentWindow();
   } catch (e) {
-    error.value = e?.detail ?? e?.response?.data?.message ?? e.message;
+    error.value = getErrorMessage(e);
   }
 }
 
@@ -408,7 +409,7 @@ async function create() {
   } catch (e) {
     // The backend refuses an overlap and its message names the clashing date,
     // which is more useful than "could not save".
-    error.value = e?.response?.data?.message ?? e.message;
+    error.value = getErrorMessage(e);
   } finally {
     saving.value = false;
   }
@@ -427,7 +428,7 @@ async function setStatus(booking, status) {
     });
     await reload();
   } catch (e) {
-    error.value = e?.response?.data?.message ?? e.message;
+    error.value = getErrorMessage(e);
   }
 }
 
@@ -435,7 +436,7 @@ async function loadSummary(booking) {
   try {
     summaries[booking.id] = unwrap(await vendorPortalService.guestSummary(booking.id));
   } catch (e) {
-    error.value = e?.response?.data?.message ?? e.message;
+    error.value = getErrorMessage(e);
   }
 }
 </script>

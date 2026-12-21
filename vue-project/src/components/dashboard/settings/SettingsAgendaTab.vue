@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from "@/composables/useConfirm";
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -49,7 +50,7 @@ async function onSave(payload) {
 }
 
 async function onDelete(id) {
-  if (!window.confirm(t("agenda.confirmDelete"))) return;
+  if (!(await confirmDialog(t("agenda.confirmDelete"), { danger: true }))) return;
   await deleteItem(id);
   closeModal();
 }
@@ -63,7 +64,7 @@ async function onDelete(id) {
       @add="openCreateModal"
     />
 
-    <div v-if="loading" class="loading-msg">Loading...</div>
+    <div v-if="loading" class="loading-msg">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error-msg">{{ error }}</div>
 
     <div v-else-if="items.length === 0" class="empty-card">

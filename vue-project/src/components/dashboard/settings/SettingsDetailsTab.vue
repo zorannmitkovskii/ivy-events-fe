@@ -75,6 +75,10 @@
       </div>
     </div>
 
+    <div class="s-card">
+      <TaskMailSetting @go-packages="$emit('go-packages')" />
+    </div>
+
     <!-- Change Invitation -->
     <div class="s-card">
       <ButtonMain variant="main" @click="$emit('go-invitations')">
@@ -82,14 +86,6 @@
       </ButtonMain>
     </div>
 
-    <!-- Danger Zone -->
-    <div class="s-card danger-card">
-      <h2 class="section-title danger-title">{{ t("settings.dangerZone") }}</h2>
-      <p class="section-desc">{{ t("settings.archiveDesc") }}</p>
-      <ButtonMain variant="danger" @click="$emit('archive')">
-        {{ t("settings.archiveEvent") }}
-      </ButtonMain>
-    </div>
   </div>
 </template>
 
@@ -98,6 +94,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import DateInput from "@/components/generic/DateInput.vue";
+import TaskMailSetting from "@/components/dashboard/settings/TaskMailSetting.vue";
 import AuthLocationInput from "@/components/auth/AuthLocationInput.vue";
 
 const { t, te } = useI18n();
@@ -108,7 +105,7 @@ const props = defineProps({
   saving: { type: Boolean, default: false },
 });
 
-defineEmits(["save", "archive", "go-invitations", "go-packages"]);
+defineEmits(["save", "go-invitations", "go-packages"]);
 
 const categoryLabel = computed(() => {
   const code = String(props.form?.category || "").toUpperCase();
@@ -230,8 +227,6 @@ const categoryLabel = computed(() => {
 .toggle-switch input:checked + .toggle-slider { background: var(--brand-gold, var(--brand-gold)); }
 .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
 
-.danger-card { border-left: 4px solid var(--error); }
-.danger-title { color: var(--error); }
 
 @media (max-width: 640px) {
   .s-card { padding: 18px 16px; }

@@ -70,8 +70,10 @@ import { loginWithCredentials } from '@/services/auth.service';
 import { landingAfterAuth } from '@/router/landing';
 import { resumeDraftAfterAuth } from '@/composables/useDraftSync';
 import { resumePendingGoogleSignIn, startGoogleSignIn } from '@/services/googleOAuth';
-import { ApiError } from '@/services/apiError';
+import { useI18n } from 'vue-i18n';
+import { getErrorMessage } from '@/services/apiError';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const lang = computed(() => route.params.lang || 'mk');
@@ -113,11 +115,7 @@ async function onSubmit() {
 
     await router.push(await landingAfterAuth(lang.value, route.query.redirect));
   } catch (e) {
-    if (e instanceof ApiError) {
-      formError.value = e.detail || e.message;
-    } else {
-      formError.value = e?.message || 'Login failed. Please try again.';
-    }
+    formError.value = getErrorMessage(e, { 401: t('auth.login.badCredentials') });
   } finally {
     isLoading.value = false;
   }

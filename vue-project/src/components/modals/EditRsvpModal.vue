@@ -101,7 +101,7 @@
     </div>
 
     <template v-if="!liveEdit" #footer>
-      <ButtonMain variant="outline" type="button" @click="emit('close')">Cancel</ButtonMain>
+      <ButtonMain variant="outline" type="button" @click="emit('close')">{{ $t('common.cancel') }}</ButtonMain>
       <ButtonMain variant="main" type="button" @click="onSave">{{ t('editSection.save') }}</ButtonMain>
     </template>
   </BaseModal>
@@ -121,7 +121,7 @@ const { t } = useI18n();
 
 const RADIUS_OPTIONS = ['4px', '8px', '12px', '24px'];
 // Labels are read in the template, so they follow a language change.
-const CONTACT_METHODS = [{ key: 'email' }, { key: 'sms' }, { key: 'both' }];
+const CONTACT_METHODS = [{ key: 'email' }, { key: 'phone' }, { key: 'both' }];
 
 const props = defineProps({
   open: { type: Boolean, default: false },

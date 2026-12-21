@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import AgencyOverviewPage from '@/pages/dashboard/AgencyOverviewPage.vue'
+import DashboardOverview from '@/components/dashboard/DashboardOverview.vue'
+import { analyticsService } from '@/services/analytics.service'
 import en from '@/i18n/locales/en.json'
 import mk from '@/i18n/locales/mk.json'
 
@@ -51,7 +52,18 @@ beforeEach(() => {
 
 async function render(locale = 'mk') {
   const i18n = createI18n({ legacy: false, locale, messages: { en, mk } })
-  const wrapper = mount(AgencyOverviewPage, { global: { plugins: [i18n] } })
+  const wrapper = mount(DashboardOverview, {
+    props: {
+      title: 'Преглед',
+      loader: (filters) => analyticsService.agency(filters),
+      eventLink: (id) => `/mk/dashboard/events/overview?eventId=${id}`,
+      eventsLink: '/mk/organizer',
+      createEventAction: '/mk/event-category?new=1',
+      settingsLink: '/mk/agency/settings',
+      navItems: [],
+    },
+    global: { plugins: [i18n] },
+  })
   await flushPromises()
   return wrapper
 }

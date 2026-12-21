@@ -68,6 +68,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { onMounted, reactive, ref } from 'vue'
@@ -102,7 +103,7 @@ async function load() {
   try {
     items.value = unwrap(await announcementsService.list(eventId)) || []
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 
@@ -116,7 +117,7 @@ async function publish() {
     draft.urgent = false
     await load()
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   } finally {
     busy.value = false
   }
@@ -127,7 +128,7 @@ async function withdraw(item) {
     await announcementsService.withdraw(eventId, item.id)
     await load()
   } catch (e) {
-    error.value = e?.detail || e?.message || ''
+    error.value = getErrorMessage(e)
   }
 }
 

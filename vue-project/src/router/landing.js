@@ -1,6 +1,7 @@
 import { pendingInvitePath } from "@/services/agencyInvite.service";
 import { hasRole } from "@/services/auth.service";
 import { resolveCurrentEvent } from "@/services/eventSelection.service";
+import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 
 /**
  * Where a signed-in person belongs, by role.
@@ -54,6 +55,10 @@ export async function landingAfterAuth(langParam, redirect) {
   // brand-new agency has zero, and sending them to an event-scoped page means
   // a blank screen on the first thing they ever see.
   if (worksInAnAgency()) return `/${lang}/agency/dashboard`;
+
+  // Signed up as a vendor and did not get as far as the portal: finish it now.
+  const vendorSignup = await resumeVendorSignup(lang);
+  if (vendorSignup) return vendorSignup;
 
   const { eventId, eventCount, failed } = await resolveCurrentEvent();
   if (!eventId && eventCount > 1) return `/${lang}/organizer`;

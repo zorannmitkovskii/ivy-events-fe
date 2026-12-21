@@ -16,8 +16,8 @@
 
         <form v-if="inviting" class="invite-form" @submit.prevent="invite">
           <label class="field"><span>{{ t('vendorWork.team.email') }} *</span><input v-model="draft.email" type="email" required /></label>
-          <label class="field"><span>{{ t('vendorWork.team.firstName') }}</span><input v-model="draft.firstName" /></label>
-          <label class="field"><span>{{ t('vendorWork.team.lastName') }}</span><input v-model="draft.lastName" /></label>
+          <label class="field"><span>{{ t('vendorWork.team.firstName') }} *</span><input v-model.trim="draft.firstName" required /></label>
+          <label class="field"><span>{{ t('vendorWork.team.lastName') }} *</span><input v-model.trim="draft.lastName" required /></label>
           <label class="field">
             <span>{{ t('vendorWork.team.role') }}</span>
             <select v-model="draft.role">

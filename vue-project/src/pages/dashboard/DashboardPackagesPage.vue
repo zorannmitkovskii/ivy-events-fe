@@ -2,6 +2,9 @@
 import { ref, computed, onMounted, watch, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import { addOnsService } from "@/services/addOns.service";
+import { offeredAddOns } from "@/utils/addOns";
+import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
 import { onboardingStore } from "@/store/onboarding.store";
 import { useAuthUser } from "@/composables/useAuthUser";
@@ -80,9 +83,55 @@ function addToCart(pkg) {
   });
 }
 
+// The coupon is for packages; the server prices extra services in full too.
 const cartLines = computed(() =>
-  cart.value.map(item => ({ ...item, price: priceWithDiscount(item.basePrice) }))
+  cart.value.map(item => ({ ...item, price: item.addOn ? item.basePrice : priceWithDiscount(item.basePrice) }))
 );
+
+/* ---- Extra services ---- */
+const addOns = ref({ packages: [], onSale: [], owned: [] });
+
+const offered = computed(() => {
+  const inCart = cart.value.filter(item => !item.addOn).map(item => item.packageType);
+  return offeredAddOns(addOns.value.onSale, [...addOns.value.packages, ...inCart], addOns.value.owned);
+});
+
+function toggleAddOn(addOn) {
+  if (isInCart(addOn.id)) return removeFromCart(addOn.id);
+  cart.value.push({
+    id: addOn.id,
+    addOn: true,
+    name: localized(addOn.nameI18n, addOn.nameI18n.mk),
+    basePrice: addOn.price,
+    currency: addOn.currency,
+  });
+}
+
+async function fetchAddOns() {
+  const id = eventId.value || authEventId.value;
+  if (!id) return;
+  try {
+    const res = await addOnsService.forEvent(id);
+    addOns.value = res?.data ?? res ?? addOns.value;
+  } catch {
+    // The packages are what this page is for; it stands without the extras.
+  }
+}
+
+async function refreshAddOnPrices() {
+  await fetchAddOns();
+  const prices = new Map(addOns.value.onSale.map(addOn => [addOn.id, addOn.price]));
+  cart.value = cart.value.map(item => (item.addOn && prices.has(item.id)
+    ? { ...item, basePrice: prices.get(item.id) }
+    : item));
+}
+
+// A service leaves the cart with the package it needed.
+watch(offered, (list) => {
+  if (cart.value.some(item => item.addOn && !list.some(addOn => addOn.id === item.id))) {
+    cart.value = cart.value.filter(item => !item.addOn || list.some(addOn => addOn.id === item.id));
+  }
+});
 
 function removeFromCart(id) {
   cart.value = cart.value.filter(c => c.id !== id);
@@ -177,7 +226,8 @@ async function checkout() {
       // the token (there is no separate "invoice e-mail" field to send).
       telephone: user.value?.phone || "",
       eventId: eventId.value || authEventId.value,
-      packageTypes: cart.value.map(c => c.packageType),
+      packageTypes: cart.value.filter(c => !c.addOn).map(c => c.packageType),
+      addOnIds: cart.value.filter(c => c.addOn).map(c => c.id),
       // CPay fix 1: the server validates the coupon again and prices with it.
       ...(appliedDiscountCode.value ? { discountCode: appliedDiscountCode.value } : {}),
     };
@@ -265,8 +315,9 @@ async function validateDiscount() {
       // The server's reason is in English; the page names it in its own language.
       discountError.value = t("packages.invalidCode");
     }
-  } catch {
-    discountError.value = t("packages.invalidCode");
+  } catch (failure) {
+    // An invalid code answers normally; this is a refusal or a lost connection.
+    discountError.value = getErrorMessage(failure);
   } finally {
     discountLoading.value = false;
   }
@@ -286,6 +337,7 @@ function clearDiscount() {
  */
 async function refreshPrices() {
   await fetchPackages();
+  if (cart.value.some(item => item.addOn)) await refreshAddOnPrices();
   const categories = [...new Set(cart.value.map(c => c.category).filter(Boolean))];
   const fresh = new Map();
   for (const category of categories) {
@@ -347,6 +399,7 @@ onMounted(() => {
   if (isGalleryEvent.value) activeTab.value = "gallery";
   else if (hasInvPremium.value) activeTab.value = "gallery";
   fetchPackages();
+  fetchAddOns();
 });
 </script>
 
@@ -381,7 +434,7 @@ onMounted(() => {
           <div v-for="item in cartLines" :key="item.id" class="cart-item">
             <div class="cart-item-info">
               <span class="cart-item-name">{{ item.name }}</span>
-              <span class="cart-item-type">{{ t(`adminRevenue.packages.${item.packageType}`) }}</span>
+              <span class="cart-item-type">{{ item.addOn ? t("packages.addOns.label") : t(`adminRevenue.packages.${item.packageType}`) }}</span>
             </div>
             <span class="cart-item-price">{{ formatPrice(item.price, item.currency) }}</span>
             <button class="cart-item-remove" @click="removeFromCart(item.id)" :title="t('packages.removeFromCart')">
@@ -567,6 +620,15 @@ onMounted(() => {
         </div>
       </div>
     </template>
+
+    <AddOnsOffer
+      :offered="offered"
+      :owned="addOns.owned"
+      :in-cart="isInCart"
+      :coupon="!!appliedDiscountCode"
+      :price-of="addOn => formatPrice(addOn.price, addOn.currency)"
+      @toggle="toggleAddOn"
+    />
   </div>
 </template>
 

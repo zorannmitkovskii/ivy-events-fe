@@ -114,7 +114,7 @@ async function onDelete(id) {
       @add-images="openUploadModal"
     />
 
-    <div v-if="loading" class="loading-msg">Loading...</div>
+    <div v-if="loading" class="loading-msg">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error-msg">{{ error }}</div>
 
     <div v-else-if="items.length === 0" class="empty-card">

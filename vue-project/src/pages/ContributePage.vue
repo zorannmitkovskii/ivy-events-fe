@@ -53,6 +53,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -126,7 +127,7 @@ async function submit() {
     }
     sent.value = true
   } catch (e) {
-    error.value = e?.message || t('contribute.failed')
+    error.value = getErrorMessage(e)
   } finally {
     busy.value = false
   }

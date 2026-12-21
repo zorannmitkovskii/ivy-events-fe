@@ -84,6 +84,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -119,7 +120,7 @@ async function load() {
   try {
     packages.value = unwrap(await vendorPortalService.listPackages()) ?? [];
   } catch (e) {
-    error.value = e?.response?.data?.message ?? e.message;
+    error.value = getErrorMessage(e);
   }
 }
 
@@ -186,7 +187,7 @@ async function save() {
     draft.value = null;
     await load();
   } catch (e) {
-    error.value = e?.response?.data?.message ?? e.message;
+    error.value = getErrorMessage(e);
   } finally {
     saving.value = false;
   }
@@ -197,7 +198,7 @@ async function remove(pkg) {
     await vendorPortalService.deletePackage(pkg.id);
     await load();
   } catch (e) {
-    error.value = e?.response?.data?.message ?? e.message;
+    error.value = getErrorMessage(e);
   }
 }
 

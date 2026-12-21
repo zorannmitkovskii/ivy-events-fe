@@ -52,7 +52,8 @@
         :can-import="!isDemo"
         @add="openCreateModal"
         @import="importOpen = true"
-        @remind="onRemind"
+        @remind="remindOpen = true"
+        @sendSeats="onSendSeats"
         @export="onExport"
         @apply="applyFilters"
       />
@@ -95,11 +96,17 @@
         </p>
         <GuestsTable
           :rows="items"
+          :all-rows="allGuests"
+          :filtered="items.length < allGuests.length"
           :tables="tables"
           :totals="totals"
+          :sent="sent"
+          :can-send="canSend"
+          @send="openSend"
           @changeTable="onChangeTable"
           @changeStatus="onChangeStatus"
           @remove="onRemove"
+          @remove-household="openDeleteHousehold"
           @edit="openEditModal"
         />
       </template>
@@ -113,9 +120,40 @@
     <AddGuestModal
       :open="modalOpen"
       :guest="editingGuest"
+      :members="editingMembers"
       @close="closeModal"
       :error="guestSaveError"
       @submit="handleSubmit"
+      @submit-household="handleSubmitHousehold"
+    />
+
+    <DeleteHouseholdModal
+      :household="householdToDelete"
+      :busy="deletingHousehold"
+      :error="deleteHouseholdError"
+      @close="householdToDelete = null"
+      @confirm="onDeleteHousehold"
+    />
+
+    <RemindModal
+      v-if="eventId"
+      :open="remindOpen"
+      :event-id="eventId"
+      :guests="allGuests"
+      @close="remindOpen = false"
+      @send="(guest) => openSend({ guest, kind: 'REMINDER' })"
+      @sent="loadSent"
+    />
+    <SendLinkModal
+      v-if="eventId"
+      :open="!!messageToSend"
+      :event-id="eventId"
+      :guest="messageToSend?.guest"
+      :kind="messageToSend?.kind"
+      :invitation-url="invitationUrl"
+      :event-name="eventName"
+      @close="messageToSend = null"
+      @sent="loadSent"
     />
 
     <GuestImportModal :open="importOpen" :event-id="eventId || ''" @close="importOpen = false" @imported="onImported" />
@@ -123,6 +161,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from '@/composables/useConfirm'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -134,25 +173,38 @@ import { onboardingStore } from "@/store/onboarding.store";
 import GuestsToolbar from "@/components/dashboard/guests/GuestsToolbar.vue";
 import GuestsTable from "@/components/dashboard/guests/GuestsTable.vue";
 import GuestImportModal from "@/components/dashboard/guests/GuestImportModal.vue";
+import RemindModal from "@/components/dashboard/guests/RemindModal.vue";
+import SendLinkModal from "@/components/dashboard/guests/SendLinkModal.vue";
+import { useGuestMessages } from "@/composables/useGuestMessages";
 import AddGuestModal from "@/components/dashboard/tables/AddGuestModal.vue";
+import DeleteHouseholdModal from "@/components/dashboard/guests/DeleteHouseholdModal.vue";
 import { getErrorMessage } from "@/services/apiError";
 import { useToast } from "@/composables/useToast";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const toast = useToast();
 const modalOpen = ref(false);
 const importOpen = ref(false);
+const remindOpen = ref(false);
+/** `{ guest, kind }` while the couple is sending somebody their link. */
+const messageToSend = ref(null);
 const guestSaveError = ref("");
 const editingGuest = ref(null);
+const householdToDelete = ref(null);
+const deletingHousehold = ref(false);
+const deleteHouseholdError = ref("");
 const sending = ref(false);
 const exporting = ref(false);
 const eventId = computed(() => onboardingStore.eventId);
 
+const { sent, canSend, invitationUrl, eventName, loadSent } = useGuestMessages(eventId);
+
 const {
   items,
+  allGuests,
   tables,
   totals,
   filters,
@@ -164,8 +216,16 @@ const {
   updateGuest,
   updateTable,
   removeGuest,
+  saveHousehold,
+  removeHousehold,
   isDemo
 } = useGuests();
+
+/** Editing anybody in a household opens the whole of it. */
+const editingMembers = computed(() => {
+  const key = editingGuest.value?.householdKey;
+  return key ? allGuests.value.filter((g) => g.householdKey === key) : null;
+});
 
 // INV-703: nobody on the list at all (filters do not matter), and — once
 // there are guests — nobody has answered yet (all added by hand, still pending).
@@ -216,6 +276,33 @@ async function handleSubmit(payload) {
   }
 }
 
+async function handleSubmitHousehold({ key, body }) {
+  guestSaveError.value = "";
+  try {
+    await saveHousehold(key, body);
+    closeModal();
+  } catch (failure) {
+    guestSaveError.value = getErrorMessage(failure);
+  }
+}
+
+function openDeleteHousehold(household) {
+  deleteHouseholdError.value = "";
+  householdToDelete.value = household;
+}
+
+async function onDeleteHousehold(withMembers) {
+  deletingHousehold.value = true;
+  try {
+    await removeHousehold(householdToDelete.value.key, withMembers);
+    householdToDelete.value = null;
+  } catch (failure) {
+    deleteHouseholdError.value = getErrorMessage(failure);
+  } finally {
+    deletingHousehold.value = false;
+  }
+}
+
 async function onImported({ created, filled }) {
   toast.success(t("guestImport.done", { created, filled }));
   await run();
@@ -240,11 +327,23 @@ async function onExport() {
     exporting.value = false;
   }
 }
-async function onRemind() {
+
+function openSend({ guest, kind }) {
+  remindOpen.value = false;
+  messageToSend.value = { guest, kind };
+}
+
+/** Emails everybody with a table where they sit. Not a reminder to answer. */
+async function onSendSeats() {
   if (sending.value || !eventId.value) return;
+  if (!(await confirmDialog(t("guests.confirmSendSeats"), { confirmLabel: t("common.send") }))) return;
   sending.value = true;
   try {
-    await guestsService.sendNotification(eventId.value);
+    const result = await guestsService.sendNotification(eventId.value, locale.value);
+    const { totalSent: count = 0 } = result?.data ?? result ?? {};
+    toast.success(t("guests.seatsSent", { n: count }));
+  } catch (e) {
+    toast.error(getErrorMessage(e));
   } finally {
     sending.value = false;
   }
@@ -262,7 +361,7 @@ async function onChangeStatus({ guestId, status }) {
 async function onRemove(guestId) {
   // One click used to delete a guest outright, RSVP and all.
   const guest = items.value.find((g) => g.id === guestId);
-  if (!window.confirm(t("guests.confirmRemove", { name: guest?.name || "" }))) return;
+  if (!(await confirmDialog(t("guests.confirmRemove", { name: guest?.name || "" }), { danger: true, confirmLabel: t("common.remove") }))) return;
   await removeGuest(guestId);
 }
 </script>

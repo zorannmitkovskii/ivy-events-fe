@@ -9,7 +9,7 @@
       <!-- Fixed header -->
       <header class="sticky-header">
         <div class="header-inner">
-          <button class="back-btn" @click="onBack" aria-label="Back">
+          <button class="back-btn" @click="onBack" :aria-label="$t('ui.back')">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>

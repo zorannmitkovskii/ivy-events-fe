@@ -151,6 +151,8 @@
 </template>
 
 <script setup>
+import { confirmDialog } from "@/composables/useConfirm";
+import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
@@ -216,7 +218,7 @@ async function loadInitial() {
     hasMore.value = !result.last;
     page.value = 1;
   } catch (e) {
-    error.value = e?.message || "Failed to load images";
+    error.value = getErrorMessage(e);
   } finally {
     initialLoading.value = false;
   }
@@ -310,7 +312,7 @@ async function downloadAll() {
     const blob = await mediaService.downloadAll(getEventId());
     triggerDownload(blob, "gallery.zip");
   } catch (e) {
-    error.value = e?.message || "Download failed";
+    error.value = getErrorMessage(e);
   } finally {
     downloading.value = null;
   }
@@ -325,7 +327,7 @@ async function downloadSelected() {
     triggerDownload(blob, "gallery-selected.zip");
     cancelSelection();
   } catch (e) {
-    error.value = e?.message || "Download failed";
+    error.value = getErrorMessage(e);
   } finally {
     downloading.value = null;
   }
@@ -334,7 +336,7 @@ async function downloadSelected() {
 async function deleteCurrent() {
   const img = previewImage.value;
   if (!img?.id || deleting.value) return;
-  if (!window.confirm(t("gallery.confirmDelete"))) return;
+  if (!(await confirmDialog(t("gallery.confirmDelete"), { danger: true }))) return;
   deleting.value = "one";
   try {
     await mediaService.deleteById(img.id);
@@ -342,7 +344,7 @@ async function deleteCurrent() {
     selectedIds.delete(img.id);
     previewOpen.value = false;
   } catch (e) {
-    error.value = e?.response?.data?.message || e?.message || t("gallery.deleteError");
+    error.value = getErrorMessage(e);
   } finally {
     deleting.value = null;
   }
@@ -351,7 +353,7 @@ async function deleteCurrent() {
 async function deleteSelected() {
   if (deleting.value || selectedIds.size === 0) return;
   const count = selectedIds.size;
-  if (!window.confirm(t("gallery.confirmDeleteMany", { count }))) return;
+  if (!(await confirmDialog(t("gallery.confirmDeleteMany", { count }), { danger: true }))) return;
   deleting.value = "selected";
   try {
     const ids = Array.from(selectedIds);
@@ -360,7 +362,7 @@ async function deleteSelected() {
     images.value = images.value.filter(i => !idSet.has(i.id));
     cancelSelection();
   } catch (e) {
-    error.value = e?.response?.data?.message || e?.message || t("gallery.deleteError");
+    error.value = getErrorMessage(e);
   } finally {
     deleting.value = null;
   }

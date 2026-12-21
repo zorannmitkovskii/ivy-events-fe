@@ -21,15 +21,15 @@
         <legend>{{ t('register.accountType') }}</legend>
 
         <!--
-          A segmented switch rather than two stacked cards: there are
-          exactly two mutually exclusive options, and side by side they can
-          be compared in one glance instead of read in sequence.
+          A segmented switch rather than stacked cards: there are three
+          mutually exclusive options, and side by side they can be compared
+          in one glance instead of read in sequence.
 
-          Still radios underneath. A pair of styled buttons would look the
+          Still radios underneath. A row of styled buttons would look the
           same and lose keyboard arrow-key selection, the focus ring and
           what a screen reader announces.
         -->
-        <div class="segmented" :data-picked="accountType">
+        <div class="segmented" :style="{ '--picked': ACCOUNT_TYPES.indexOf(accountType) }">
           <label
             v-for="option in ACCOUNT_TYPES"
             :key="option"
@@ -37,13 +37,13 @@
             :class="{ picked: accountType === option }"
           >
             <input v-model="accountType" type="radio" :value="option" />
-            <span class="segment-title">{{ t(`register.${option.toLowerCase()}`) }}</span>
+            <span class="segment-title">{{ typeLabel(option) }}</span>
           </label>
         </div>
 
         <!-- One hint, for whichever is selected. Two hints side by side
              is twice the text to compare and half the room to say it in. -->
-        <p class="segment-hint">{{ t(`register.${accountType.toLowerCase()}Hint`) }}</p>
+        <p class="segment-hint">{{ typeHint(accountType) }}</p>
       </fieldset>
 
       <!--
@@ -101,6 +101,13 @@
         </AuthInput>
 
         <p class="segment-hint review-note">{{ t('register.agencyReviewNote') }}</p>
+      </template>
+
+      <!-- A vendor's business. It waits in this browser until the address is
+           confirmed; then the profile is opened and the portal with it. -->
+      <template v-if="accountType === VENDOR">
+        <VendorBasicsFields v-model="vendorBasics" />
+        <p class="segment-hint review-note">{{ $t('vendorJoin.reviewNote') }}</p>
       </template>
 
       <AuthInput v-model="firstName" :label="t('register.firstName')" required autofocus>
@@ -235,18 +242,23 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import { computed, ref, onMounted, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { register } from "@/services/auth.service";
 import { agencyRegistryService, stashApplication } from "@/services/agencyRegistry.service";
 import { resumePendingGoogleSignIn, startGoogleSignIn } from '@/services/googleOAuth';
 import { setEmail, setTempPassword, setTempUsername } from "@/store/onboarding.store";
+import { passwordProblems } from "@/utils/passwordRules";
 import { ApiError } from "@/services/apiError";
+import { clearVendorDraft, emptyVendorBasics, stashVendorDraft, vendorBasicsComplete } from "@/services/vendorOnboarding.service";
+import { useI18n } from "vue-i18n";
 
 import AuthShell from "@/components/auth/AuthShell.vue";
 import AuthDivider from "@/components/auth/AuthDivider.vue";
 import AuthInput from "@/components/auth/AuthInput.vue";
 import AuthCheckbox from "@/components/auth/AuthCheckbox.vue";
+import VendorBasicsFields from "@/components/vendor/VendorBasicsFields.vue";
 
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import GoogleButton from "@/components/auth/GoogleButton.vue";
@@ -258,7 +270,11 @@ const route = useRoute();
 const lang = computed(() => route.params.lang || "mk");
 
 // Auto-continue Google flow after Keycloak logout redirect
-onMounted(() => resumePendingGoogleSignIn(onGoogle));
+let resumingGoogle = false;
+onMounted(() => resumePendingGoogleSignIn(() => {
+  resumingGoogle = true;
+  onGoogle();
+}));
 
 // Personal by default. The safe reading of "they did not choose": an account
 // that should have been an agency is a support ticket; an agency created by
@@ -268,9 +284,18 @@ onMounted(() => resumePendingGoogleSignIn(onGoogle));
 // to Ivy as an application, and the administrator's approval grants AGENCY.
 const AGENCY = "ORGANIZER";
 const AGENCY_COUNTRIES = ["MK", "AL", "RS", "BG", "XK", "OTHER"];
-const ACCOUNT_TYPES = ["PERSONAL", AGENCY];
+// Registered as PERSONAL too: opening the vendor profile after the address is
+// confirmed is what gives the account the vendor role.
+const VENDOR = "VENDOR";
+const ACCOUNT_TYPES = ["PERSONAL", AGENCY, VENDOR];
 
-const accountType = ref("PERSONAL");
+const { t: tApp } = useI18n();
+const typeLabel = (type) => (type === VENDOR ? tApp("vendorJoin.option") : t(`register.${type.toLowerCase()}`));
+const typeHint = (type) => (type === VENDOR ? tApp("vendorJoin.optionHint") : t(`register.${type.toLowerCase()}Hint`));
+
+// "Become a vendor" links here with the choice already made.
+const accountType = ref(route.query.type === "vendor" ? VENDOR : "PERSONAL");
+const vendorBasics = ref(emptyVendorBasics());
 const organizationName = ref("");
 const agencyCity = ref("");
 const agencyCountry = ref("MK");
@@ -475,24 +500,7 @@ const t = (key) => {
 
 // Password validation
 const validatePassword = () => {
-  const errors = [];
-
-  if (password.value.length < 8) {
-    errors.push('length');
-  }
-  if (!/[A-Z]/.test(password.value)) {
-    errors.push('uppercase');
-  }
-  if (!/[a-z]/.test(password.value)) {
-    errors.push('lowercase');
-  }
-  if (!/[0-9]/.test(password.value)) {
-    errors.push('digit');
-  }
-  if (!/[!@#$%^&*(),.?":{}|<>]/.test(password.value)) {
-    errors.push('special');
-  }
-
+  const errors = passwordProblems(password.value);
   passwordErrors.value = errors;
   return errors.length === 0;
 };
@@ -530,6 +538,7 @@ const canSubmit = computed(() => {
 
   return (
     organizationNamed &&
+    (accountType.value !== VENDOR || vendorBasicsComplete(vendorBasics.value)) &&
     firstName.value.trim().length > 0 &&
     // Keycloak refuses the sign-in of an account without a last name.
     lastName.value.trim().length > 0 &&
@@ -591,6 +600,7 @@ async function onRegister() {
     if (accountType.value === AGENCY) {
       await sendAgencyApplication(firstNameVal, lastNameVal);
     }
+    rememberVendorChoice(email.value);
 
     setEmail(email.value.trim());
     setTempPassword(password.value);
@@ -609,13 +619,11 @@ async function onRegister() {
           .map(([field, msg]) => `${field}: ${msg}`)
           .join('\n');
         formError.value = fields;
-      } else if (e.errorCode === 'CONFLICT_OBJECT_ALREADY_EXISTS') {
-        formError.value = e.detail || t('register.error.alreadyExists');
       } else {
-        formError.value = e.detail || e.message;
+        formError.value = getErrorMessage(e, { 409: t('register.error.alreadyExists') });
       }
     } else {
-      formError.value = e?.message || t('register.error.default');
+      formError.value = getErrorMessage(e);
     }
   } finally {
     isLoading.value = false;
@@ -645,7 +653,16 @@ async function sendAgencyApplication(firstNameVal, lastNameVal) {
   }
 }
 
+/** Kept for after sign-in; any other choice drops what an earlier attempt left. */
+function rememberVendorChoice(address) {
+  if (accountType.value === VENDOR) stashVendorDraft(vendorBasics.value, address, lang.value);
+  else clearVendorDraft();
+}
+
 function onGoogle() {
+  // Returning from Keycloak's sign-out this runs again on a fresh page, where
+  // the choice is only in the stored draft.
+  if (!resumingGoogle) rememberVendorChoice(null);
   startGoogleSignIn({ lang: lang.value, intent: 'signup', returnPath: 'auth/signup' });
 }
 
@@ -790,7 +807,7 @@ function onGoogle() {
 </style>
 
 <style scoped>
-/* A segmented switch: two halves of one control, with a thumb that slides
+/* A segmented switch: the parts of one control, with a thumb that slides
    between them. It is the most consequential field on the form and the
    smallest one by default. */
 .account-type {
@@ -811,7 +828,7 @@ function onGoogle() {
 .segmented {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   padding: 4px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
@@ -828,7 +845,8 @@ function onGoogle() {
   top: 4px;
   bottom: 4px;
   left: 4px;
-  width: calc(50% - 4px);
+  width: calc((100% - 8px) / 3);
+  transform: translateX(calc(var(--picked) * 100%));
   border-radius: 999px;
   background: var(--brand);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
@@ -858,10 +876,6 @@ function onGoogle() {
 
 .review-note {
   margin: -4px 0 4px;
-}
-
-.segmented[data-picked='ORGANIZER']::before {
-  transform: translateX(100%);
 }
 
 .segment {
@@ -897,7 +911,7 @@ function onGoogle() {
 }
 
 /* Keyboard users need to see where they are; the thumb alone does not say
-   which half has focus. */
+   which part has focus. */
 .segment input:focus-visible + .segment-title {
   outline: 2px solid var(--brand-mid);
   outline-offset: 4px;

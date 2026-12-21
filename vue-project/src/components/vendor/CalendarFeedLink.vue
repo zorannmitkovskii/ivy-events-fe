@@ -20,6 +20,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from "@/composables/useConfirm";
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
@@ -63,7 +64,7 @@ async function copy() {
 }
 
 async function rotate() {
-  if (!window.confirm(t('vendorPortal.feed.rotateConfirm'))) return;
+  if (!(await confirmDialog(t('vendorPortal.feed.rotateConfirm'), { confirmLabel: t('vendorPortal.feed.rotate') }))) return;
   rotating.value = true;
   error.value = "";
   try {

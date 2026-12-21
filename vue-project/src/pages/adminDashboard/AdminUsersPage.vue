@@ -66,6 +66,7 @@
  * discount subscription that belongs to marketing rather than to user
  * administration.
  */
+import { getErrorMessage } from '@/services/apiError'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UserDirectory from '@/components/users/UserDirectory.vue'
@@ -121,7 +122,7 @@ async function saveDiscount() {
     discountSuccess.value = true
     discountForm.value = defaultDiscountForm()
   } catch (e) {
-    discountError.value = e?.response?.data?.message || e.message || t('adminUsers.subscribeFailed')
+    discountError.value = getErrorMessage(e)
   } finally {
     discountSaving.value = false
   }

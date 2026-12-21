@@ -17,7 +17,7 @@ vi.mock('vue-router', async () => ({
   useRouter: () => ({ push: vi.fn(), back: vi.fn(), resolve: (to) => ({ href: typeof to === 'string' ? to : to.path }) }),
   RouterLink: { props: ['to'], template: '<a><slot /></a>' },
 }))
-vi.mock('@/services/auth.service', () => ({ isAuthenticated: () => true, getUsername: () => 'host@ivy.test' }))
+vi.mock('@/services/auth.service', () => ({ hasRole: () => false, isAuthenticated: () => true, getUsername: () => 'host@ivy.test' }))
 vi.mock('@/services/events.service', () => ({
   eventsService: {
     workspace: vi.fn(async () => [{ id: 'ev-1', status: 'DRAFT', categoryType: 'WEDDING', name: 'QA Ана & QA Марко', updatedAt: '2026-12-20T20:00:00' }]),

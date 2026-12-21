@@ -55,6 +55,8 @@
       <section class="pane" :aria-label="t('checkin.scan')">
         <h2>{{ t('checkin.scan') }}</h2>
 
+        <QrCameraScanner @scan="submitCode" />
+
         <form class="scan-form" @submit.prevent="submitScan">
           <label class="visually-hidden" for="scan-token">{{ t('checkin.scanHint') }}</label>
           <input
@@ -73,6 +75,9 @@
 
         <p v-if="scanMessage" class="scan-message" :class="scanOk ? 'ok' : 'bad'" role="alert">
           {{ scanMessage }}
+          <router-link v-if="needsAddOn" :to="{ name: 'dashboard.packages', params: { lang: locale } }">
+            {{ t('checkin.seeAddOn') }}
+          </router-link>
         </p>
 
         <!-- A scan answers "who is this". Arriving is a second, deliberate
@@ -140,7 +145,7 @@
 
     <!-- Issuing codes lives here rather than on the guest list because this is
          the screen somebody opens when a guest turns up without one. -->
-    <CredentialPanel v-if="eventId" :event-id="eventId" :guests="roster" />
+    <CredentialPanel v-if="eventId" :event-id="eventId" :guests="roster" :event-name="eventName" />
   </div>
 </template>
 
@@ -150,11 +155,13 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import useCheckIn from '@/composables/useCheckIn'
+import QrCameraScanner from '@/components/dashboard/checkin/QrCameraScanner.vue'
 import CredentialPanel from '@/components/dashboard/checkin/CredentialPanel.vue'
+import { useGuestMessages } from '@/composables/useGuestMessages'
 import { guestsService } from '@/services/guests.service'
 import { useAuthUser } from '@/composables/useAuthUser'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const { eventId: currentEventId } = useAuthUser()
 const eventId = currentEventId.value
@@ -166,11 +173,15 @@ const {
   load, scan, arrive, discardFailure,
 } = useCheckIn(eventId)
 
+const { eventName } = useGuestMessages(currentEventId)
+
 const scanToken = ref('')
 const scanInput = ref(null)
 const arriving = ref([])
 
 const scannedGuests = computed(() => lastScan.value?.guests || [])
+
+const needsAddOn = computed(() => lastScan.value?.outcome === 'ADDON_NEEDED')
 
 const scanOk = computed(() => lastScan.value?.outcome === 'VALID')
 
@@ -211,10 +222,15 @@ async function loadRoster() {
 }
 
 async function submitScan() {
-  arriving.value = []
-  const result = await scan(scanToken.value.trim())
+  const typed = scanToken.value.trim()
   scanToken.value = ''
+  await submitCode(typed)
   scanInput.value?.focus()
+}
+
+async function submitCode(code) {
+  arriving.value = []
+  const result = await scan(code)
 
   // Pre-tick everybody who has not already arrived: a family walking in
   // together is the common case, and unticking two is less work than

@@ -6,9 +6,17 @@
 
     <template #top="{ toggle }">
       <DashTopBar current="event" :search-hint="t('dash.searchEvent')" @toggle="toggle">
-        <template #action>
+        <template v-if="!onAccountPage()" #action>
+          <!-- While nobody can open the invitation, publishing is the main thing to do. -->
           <router-link
+            v-if="canPublish"
             class="btn btn-primary btn-sm"
+            :to="{ name: 'dashboard.packages', params: { lang } }"
+            data-testid="top-publish"
+          >{{ t('publishStep.cta') }}</router-link>
+          <router-link
+            class="btn btn-sm"
+            :class="canPublish ? 'btn-ghost top-edit' : 'btn-primary'"
             :to="{ name: 'dashboard.invitations', params: { lang }, query: { from: 'dashboard' } }"
           >{{ t('overview.editInvitation') }}</router-link>
         </template>
@@ -45,6 +53,7 @@ import { onboardingStore } from '@/store/onboarding.store'
 import { hasRole, isAuthenticated } from '@/services/auth.service'
 import { resolveCurrentEvent, eventLinkNotice, dismissEventLinkNotice } from '@/services/eventSelection.service'
 import { EventCategoryEnum } from '@/enums/EventCategory.js'
+import { canOfferPublish } from '@/utils/publishStep'
 
 /** The three sections a gallery-only event is still allowed to open. */
 const GALLERY_ALLOWED = ['/events/gallery', '/events/settings', '/events/invitation-links']
@@ -56,9 +65,18 @@ const lang = computed(() => route.params.lang || 'mk')
 
 const isGallery = computed(() => onboardingStore.selectedCategory === EventCategoryEnum.GALLERY)
 
+const canPublish = computed(() => canOfferPublish({
+  status: onboardingStore.eventStatus,
+  category: onboardingStore.selectedCategory,
+  hasInvitation: !!onboardingStore.invitationName,
+}))
+
+/** The account page borrows this frame and is about no event. */
+const onAccountPage = () => route.name === 'account'
+
 /** A gallery product has no guest list or seating plan to send anyone to. */
 function redirectGalleryIfNeeded() {
-  if (!isGallery.value) return
+  if (!isGallery.value || onAccountPage()) return
   if (GALLERY_ALLOWED.some((allowed) => route.path.includes(allowed))) return
   router.replace(`/${lang.value}/dashboard/events/gallery`)
 }
@@ -70,7 +88,7 @@ onMounted(async () => {
   // choice is the person's, so they go to the workspace.
   if (!onboardingStore.eventId && isAuthenticated()) {
     const { eventId, eventCount } = await resolveCurrentEvent()
-    if (!eventId && eventCount > 1) {
+    if (!eventId && eventCount > 1 && !onAccountPage()) {
       const agency = hasRole('AGENCY') || hasRole('AGENCY_MEMBER')
       router.replace(agency ? `/${lang.value}/agency/events` : `/${lang.value}/organizer`)
       return
@@ -83,6 +101,10 @@ watch(isGallery, redirectGalleryIfNeeded)
 </script>
 
 <style scoped>
+/* On a phone the bar has room for one action, and publishing is it. */
+@media (max-width: 640px) {
+  .top-edit { display: none; }
+}
 .event-link-notice {
   display: flex;
   flex-wrap: wrap;
@@ -110,4 +132,9 @@ watch(isGallery, redirectGalleryIfNeeded)
   cursor: pointer;
 }
 .event-link-dismiss:focus-visible { outline: 3px solid #1a1a1a; outline-offset: 2px; }
+
+@media (max-width: 480px) {
+  /* Menu, logo, two icons and this button share 390px. */
+  .btn { padding-inline: 12px; font-size: 13px; }
+}
 </style>

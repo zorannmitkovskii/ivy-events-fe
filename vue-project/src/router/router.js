@@ -49,10 +49,7 @@ function safeDecode(segment) {
 const DESIGN_ROUTES = new Set(["weddingInvitation", "weddingInvitationPrivate"]);
 
 // Lazy-loaded pages
-const FeaturesPage = () => import("@/pages/marketing/FeaturesPage.vue");
 const PricingPage = () => import("@/pages/marketing/PricingPage.vue");
-const FeatureRSVPPage = () => import("@/pages/marketing/feautres/FeatureRSVPPage.vue");
-const FeatureInvitationsPage = () => import("@/pages/marketing/feautres/FeatureInvitationsPage.vue");
 
 const AuthLoginPage = () => import("@/pages/auth/AuthLoginPage.vue");
 const AuthSignupPage = () => import("@/pages/auth/AuthSignupPage.vue");
@@ -63,8 +60,6 @@ const AuthVerifyEmailPage = () => import("@/pages/auth/AuthVerifyEmailPage.vue")
 const EventCategoryPage = () => import("@/pages/onboarding/EventCategoryPage.vue");
 const EventInvitationsPage = () => import("@/pages/onboarding/EventInvitationsPage.vue");
 const EventBasicsPage = () => import("@/pages/onboarding/EventBasicsPage.vue");
-const CheckoutPurchasePage = () => import("@/pages/onboarding/CheckoutPurchasePage.vue");
-const EventLivePage = () => import("@/pages/onboarding/EventLivePage.vue");
 const RsvpSuccessSubmitPage = () => import("@/pages/onboarding/RsvpSuccessSubmitPage.vue");
 
 // Dashboard
@@ -75,7 +70,6 @@ const TablesSeatingPage = () => import("@/pages/dashboard/TablesSeatingPage.vue"
 const AgendaPage = () => import("@/pages/dashboard/AgendaPage.vue");
 const OurStoryPage = () => import("@/pages/dashboard/OurStoryPage.vue");
 const GalleryPage = () => import("@/pages/dashboard/GalleryPage.vue");
-const NotificationsPage = () => import("@/pages/dashboard/NotificationsPage.vue");
 const TeamPage = () => import("@/pages/dashboard/TeamPage.vue");
 const EventSettingsPage = () => import("@/pages/dashboard/EventSettingsPage.vue");
 const TasksPage = () => import("@/pages/dashboard/TasksPage.vue");
@@ -108,9 +102,8 @@ const routes = [
     children: [
       // MARKETING
       { path: "", name: "home", component: HomePage },
-      { path: "features", name: "features", component: FeaturesPage },
-      { path: "features/rsvp", name: "features-rsvp", component: FeatureRSVPPage },
-      { path: "features/invitations", name: "features-invitations", component: FeatureInvitationsPage },
+      // Never written: the home page tells what Ivy does.
+      { path: "features/:rest(.*)*", redirect: (to) => `/${to.params.lang || 'mk'}` },
       { path: "pricing", name: "pricing", component: PricingPage },
       { path: "packages", name: "packages", component: () => import("@/pages/PackagesPage.vue") },
       { path: "about", name: "about", component: () => import("@/pages/AboutUsPage.vue") },
@@ -149,10 +142,18 @@ const routes = [
         component: () => import("@/pages/auth/AgencyInvitePage.vue"),
         meta: { seo: "private" },
       },
+      // From the link in the daily mail about tasks; works without an account.
+      { path: "task-mail/off", name: "TaskMailOff", component: () => import("@/pages/TaskMailOffPage.vue"), meta: { seo: "private" } },
+      // The person's own name, password and account, in their own dashboard's frame.
+      {
+        path: "account",
+        component: () => import("@/layouts/AccountLayout.vue"),
+        meta: { requiresAuth: true },
+        children: [{ path: "", name: "account", component: () => import("@/pages/account/AccountPage.vue") }],
+      },
+      { path: "account-deleted", name: "accountDeleted", component: () => import("@/pages/account/AccountDeletedPage.vue"), meta: { seo: "private" } },
       { path: "event-invitations", name: "EventInvitationsPage", component: EventInvitationsPage },
       { path: "invitation-builder", name: "InvitationBuilderPage", redirect: to => ({ path: `/${to.params.lang}/invitations/my-wedding`, query: { edit: 'true' } }) },
-      { path: "checkout", name: "checkout", component: CheckoutPurchasePage, meta: { requiresAuth: true } },
-      { path: "event-live", name: "event-live", component: EventLivePage, meta: { requiresAuth: true } },
 
       // RSVP
       { path: "rsvp-success", name: "RsvpSuccessSubmitPage", component: RsvpSuccessSubmitPage, meta: { seo: "private" } },
@@ -171,6 +172,16 @@ const routes = [
       // path so the URL says what the vendor does and the directory's own
       // facets are crawlable.
       { path: "vendors", name: "VendorDirectory", component: () => import("@/pages/VendorDirectoryPage.vue") },
+      // "Become a vendor". Somebody without an account signs up with the choice
+      // already made; for somebody signed in the account stays as it is.
+      {
+        path: "become-vendor",
+        name: "BecomeVendor",
+        component: () => import("@/pages/BecomeVendorPage.vue"),
+        meta: { seo: "private", notForAdmin: true },
+        beforeEnter: (to) => isAuthenticated()
+          || { name: "signup", params: { lang: to.params.lang }, query: { type: "vendor" }, replace: true },
+      },
       { path: "vendors/:category", name: "VendorCategory", component: () => import("@/pages/VendorDirectoryPage.vue") },
       { path: "vendors/:category/:slug", name: "VendorProfile", component: () => import("@/pages/VendorProfilePage.vue"), meta: { seo: "server" } },
 
@@ -196,6 +207,8 @@ const routes = [
       // GUEST CONTRIBUTIONS AND THE LIVE WALL (IVY-605)
       // The wall runs on a screen at the venue; contribute is the guest form.
       { path: "wall", name: "LiveWall", component: () => import("@/pages/LiveWallPage.vue"), meta: { seo: "private" } },
+      // The QR a guest shows at the door, opened from their own link (?c=).
+      { path: "pass", name: "EntryPass", component: () => import("@/pages/EntryPassPage.vue"), meta: { seo: "private" } },
       { path: "contribute", name: "Contribute", component: () => import("@/pages/ContributePage.vue"), meta: { seo: "private" } },
 
       // GUEST DAY-OF HUB (IVY-603) — opened with an invitation token, ?t=...
@@ -313,7 +326,8 @@ const routes = [
           { path: "events/our-story", name: "dashboard.our-story", component: OurStoryPage },
           { path: "events/wedding-details", name: "dashboard.wedding-details", component: () => import("@/pages/dashboard/WeddingDetailsPage.vue") },
           { path: "events/gallery", name: "dashboard.gallery", component: GalleryPage },
-          { path: "events/notifications", name: "dashboard.notifications", component: NotificationsPage },
+          // Notifications live in the bell; this page was an empty shell.
+          { path: "events/notifications", redirect: { name: "dashboard.overview" } },
           { path: "events/team", name: "dashboard.team", component: TeamPage },
           { path: "events/settings", name: "dashboard.settings", component: EventSettingsPage },
           { path: "events/invitation-links", name: "dashboard.invitation-links", component: () => import("@/pages/dashboard/InvitationLinksPage.vue") },
@@ -521,7 +535,8 @@ router.beforeEach(async (to) => {
       return { path: `/${lang}/s/${target.label}`, replace: true };
     }
     if (target?.kind === "EVENT") {
-      return { path: `/${lang}/i/${target.label}`, replace: true };
+      // The query too: a guest's own link carries their code in it.
+      return { path: `/${lang}/i/${target.label}`, query: to.query, replace: true };
     }
     if (target?.kind === "AGENCY") {
       return { path: `/${lang}/a/${target.label}`, replace: true };

@@ -19,7 +19,7 @@
             <p class="toast-message">{{ toast.message }}</p>
             <p v-if="toast.detail" class="toast-detail">{{ toast.detail }}</p>
           </div>
-          <button class="toast-close" @click="dismiss(toast.id)" aria-label="Close">&times;</button>
+          <button class="toast-close" @click="dismiss(toast.id)" :aria-label="$t('common.close')">&times;</button>
         </div>
       </TransitionGroup>
     </div>

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { __resetPublicCatalog, useVendorTypes } from '@/composables/usePublicCatalog'
-import VendorApplicationPage from '@/pages/vendorDashboard/VendorApplicationPage.vue'
+import VendorBasicsFields from '@/components/vendor/VendorBasicsFields.vue'
 import en from '@/i18n/locales/en.json'
 
 /** The vendor trades come from the server once, and every screen reads that one list. */
@@ -11,9 +11,6 @@ const { vendorTypesMock } = vi.hoisted(() => ({ vendorTypesMock: vi.fn() }))
 
 vi.mock('@/services/publicCatalog.service', () => ({
   publicCatalogService: { vendorTypes: vendorTypesMock, eventCategories: vi.fn() },
-}))
-vi.mock('@/services/vendorDirectory.service', () => ({
-  vendorApplicationService: { mine: () => Promise.resolve(null) },
 }))
 
 const TRADES = [{ code: 'PHOTOGRAPHY', capabilities: ['GALLERY'] }, { code: 'HOST_EMCEE', capabilities: [] }, { code: 'OTHER', capabilities: [] }]
@@ -44,13 +41,14 @@ describe('useVendorTypes', () => {
   })
 })
 
-describe('the vendor application form', () => {
+describe('the vendor signup fields', () => {
   it('offers every trade the server lists', async () => {
     const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-    const wrapper = mount(VendorApplicationPage, { global: { plugins: [i18n] } })
+    const wrapper = mount(VendorBasicsFields, { props: { modelValue: { name: '', type: '', city: '', phone: '' } }, global: { plugins: [i18n] } })
     await flushPromises()
 
     const values = wrapper.findAll('select option').map((option) => option.attributes('value')).filter(Boolean)
-    expect(values).toEqual(['PHOTOGRAPHY', 'HOST_EMCEE', 'OTHER'])
+    // By name, with "Other" last.
+    expect(values).toEqual(['HOST_EMCEE', 'PHOTOGRAPHY', 'OTHER'])
   })
 })

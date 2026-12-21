@@ -106,7 +106,7 @@
     },
     {
       "question": "Is Ivy Events free to use?",
-      "answer": "Yes, Ivy Events offers a free plan that includes up to 50 guests, RSVP tracking, and access to basic invitation templates. For larger events or premium features like advanced analytics, SMS invitations, and unlimited guests, affordable Pro and Premium plans are available. You can start free and upgrade anytime."
+      "answer": "Yes, Ivy Events offers a free plan that includes up to 50 guests, RSVP tracking, and access to basic invitation templates. For larger events or premium features like advanced analytics and unlimited guests, affordable Pro and Premium plans are available. You can start free and upgrade anytime."
     },
     {
       "question": "How do I send invitations to my guests?",
@@ -142,7 +142,7 @@
     {
       "group": "invitations",
       "question": "How do I share my digital invitation with guests?",
-      "answer": "Ivy Events generates a unique link for your invitation that you can share through any channel — WhatsApp, Viber, email, Facebook, Instagram, SMS, or any other messaging app. You can share one general link for all guests or create personalized links for individual guests to enable precise RSVP tracking. There is no app download required for your guests."
+      "answer": "Ivy Events generates a unique link for your invitation that you can share through any channel — WhatsApp, Viber, email, Facebook, Instagram, or any other messaging app. You can share one general link for all guests or create personalized links for individual guests to enable precise RSVP tracking. There is no app download required for your guests."
     },
     {
       "group": "guests",
@@ -172,7 +172,7 @@
     {
       "group": "pricing",
       "question": "How much does it cost to create a digital invitation?",
-      "answer": "You can create a digital invitation for free with our Free plan, which includes up to 50 guests, basic templates, and RSVP tracking. For larger events or premium features, our Pro plan offers up to 300 guests, premium templates, and SMS invitations. Visit our pricing page for full details on each plan."
+      "answer": "You can create a digital invitation for free with our Free plan, which includes up to 50 guests, basic templates, and RSVP tracking. For larger events or premium features, our Pro plan offers up to 300 guests and premium templates. Visit our pricing page for full details on each plan."
     },
     {
       "group": "invitations",
@@ -243,7 +243,7 @@
           "name": "Basic Gallery",
           "description": "Essential photo sharing for your event",
           "features": {
-            "storage": "5 GB storage",
+            "storage": "3 GB storage",
             "photos": "Up to 500 photos",
             "guestUpload": "Guest photo upload",
             "download": "Photo download",
@@ -287,7 +287,7 @@
           "fiveEvents": "5 events at a time",
           "premiumTemplates": "Premium templates",
           "advancedRsvp": "Advanced RSVP tracking",
-          "emailSmsInvites": "Email & SMS invitations",
+          "personalInvites": "Personal invitations over Viber and WhatsApp",
           "customBranding": "Custom branding",
           "prioritySupport": "Priority support"
         }
@@ -335,7 +335,8 @@
       "security": "Security",
       "designs": "Designs",
       "feedback": "Feedback",
-      "vendors": "Professionals"
+      "vendors": "Professionals",
+      "becomeVendor": "Become a vendor"
     },
     "copyright": "All rights reserved.",
     "contact": {
@@ -478,6 +479,7 @@
       "confirmPassword": "Repeat your password"
     },
     "login": {
+      "badCredentials": "Wrong email or password.",
       "title": "Welcome Back",
       "subtitle": "Sign in to continue planning your perfect event",
       "signIn": "Sign In",
@@ -497,6 +499,7 @@
       "eyebrow": "START FOR FREE"
     },
     "fields": {
+      "fullName": "Full name",
       "email": "Email Address",
       "emailPlaceholder": "your{'@'}email.com",
       "password": "Password",
@@ -505,6 +508,7 @@
       "confirmPassword": "Confirm Password"
     },
     "verify": {
+      "badCode": "The code is wrong or has expired. Ask for a new one.",
       "title": "Verify your email",
       "subtitle": "We’ve sent a verification code to {email}. Please enter it below to continue.",
       "cta": "Verify email",
@@ -1243,7 +1247,7 @@
     "subtitle": "Manage your event guests and table assignments",
     "addGuest": "Add Guest",
     "importGuests": "Import Guests",
-    "sendReminder": "Send Reminder",
+    "sendReminder": "Remind to answer",
     "export": "Export PDF",
     "exporting": "Exporting...",
     "searchPlaceholder": "Search by name or email...",
@@ -1294,7 +1298,41 @@
       "who": "Guest data is visible only to you, team members you gave access to guests and, if an agency runs the event, its administrators (and Ivy Events administrators when providing support). Guests never see the list — each one only sends their own reply."
     },
     "emailInvalid": "Enter a valid email address.",
-    "confirmRemove": "Remove {name} from the guest list?"
+    "confirmRemove": "Remove {name} from the guest list?",
+    "sendSeats": "Email the seats",
+    "confirmSendSeats": "Every guest with an email and a table will get a message saying where they sit. Send it?",
+    "seatsSent": "Messages sent: {n}"
+  },
+  "households": {
+    "kind": "Who are you adding",
+    "kinds": {
+      "individual": "Individual",
+      "household": "Household"
+    },
+    "name": "Household name",
+    "namePh": "e.g. The Petrovski family",
+    "allowance": "Number of people allowed",
+    "allowancePh": "No limit",
+    "members": "Members ({n})",
+    "memberName": "Name of member {n}",
+    "addMember": "Add member",
+    "removeMember": "Remove: {name}",
+    "confirmRemoveMember": "{name} will be deleted from the guest list when you save. Remove them?",
+    "primary": "Primary guest",
+    "makePrimary": "Make primary",
+    "contactHint": "Gets the invitation and answers for everyone: {name}",
+    "edit": "Edit household",
+    "coming": "{n} of {total} coming",
+    "invitedVia": "Invited via {name}",
+    "deleteTitle": "Delete household",
+    "deleteText": "“{name}” will be ungrouped. Its members stay on the list as individuals.",
+    "deleteMembersToo": "Delete the members too ({n})",
+    "ungroup": "Ungroup",
+    "deleteAll": "Delete all",
+    "errors": {
+      "name": "Enter the household's name.",
+      "allowance": "Enter a number from 1 to {max}, or leave it empty."
+    }
   },
   "notifications": {
     "subtitle": "Send updates and RSVPs to your guests",
@@ -1303,6 +1341,11 @@
     "markAllRead": "Mark all as read",
     "empty": "No notifications yet",
     "justNow": "Just now",
+    "task": {
+      "before": "“{title}” is due on {date}",
+      "today": "“{title}” is due today",
+      "overdue": "“{title}” was due on {date}"
+    },
     "rsvp": {
       "confirmed": "{name} accepted the invitation",
       "declined": "{name} declined the invitation",
@@ -1495,7 +1538,37 @@
     "heroUploading": "Uploading...",
     "confirmDelete": "Delete \"{name}\"?"
   },
+  "setup": {
+    "title": "Getting the invitation to your guests",
+    "progress": "{done} of {total} steps done",
+    "done": "done",
+    "steps": {
+      "design": "Choose an invitation design",
+      "date": "Set the event date",
+      "guests": "Add guests",
+      "publish": "Publish the invitation",
+      "share": "Send the invitation and wait for the first reply"
+    },
+    "actions": {
+      "design": "Choose",
+      "date": "Set",
+      "guests": "Add",
+      "publish": "Publish",
+      "share": "Share"
+    },
+    "noEventTitle": "You have no event yet",
+    "noEventBody": "Create an event and choose an invitation design. You pay only when you publish it.",
+    "noEventAction": "Create event"
+  },
   "sidebar": {
+    "groups": {
+      "plan": "Plan",
+      "guests": "Guests",
+      "day": "Event day",
+      "after": "After"
+    },
+    "partner": "Partner and team",
+    "shareInvitation": "Share invitation",
     "overview": "Overview",
     "guests": "Guests",
     "tasks": "Tasks",
@@ -1540,7 +1613,7 @@
     "defaultUser": "User",
     "accountMenu": "My account",
     "upgradeTitle": "Upgrade to Premium",
-    "upgradeBody": "Tasks with deadlines, SMS notifications and a bespoke design.",
+    "upgradeBody": "Tasks with deadlines, email notifications and a bespoke design.",
     "upgradeCta": "See what you get"
   },
   "admin": {
@@ -1779,6 +1852,9 @@
     "getStartedTitle": "Planning has just begun"
   },
   "common": {
+    "send": "Send",
+    "confirm": "Confirm",
+    "confirmTitle": "Are you sure?",
     "edit": "Edit",
     "delete": "Delete",
     "cancel": "Cancel",
@@ -1832,6 +1908,7 @@
       "status": "Status"
     },
     "errors": {
+      "saveChanges": "Save changes",
       "nameRequired": "Name is required",
       "statusRequired": "Status is required"
     },
@@ -1850,9 +1927,28 @@
       "tasks": "Tasks"
     },
     "tasks": {
+      "assignee": {
+        "BRIDE": "For the bride",
+        "GROOM": "For the groom",
+        "AGENCY": "For the agency"
+      },
+      "catchUp": {
+        "title": "To catch up on",
+        "hint": "These are usually done earlier. Mark what is already done and remove what you do not need.",
+        "selectAll": "Select all",
+        "newDate": "Set a date",
+        "more": "Show all ({n})",
+        "less": "Show fewer",
+        "chosen": "Selected: {n}",
+        "done": "Already done",
+        "remove": "We do not need it",
+        "removeConfirm": "Delete permanently? Selected: {n}",
+        "removeAction": "Yes, delete"
+      },
       "title": "Tasks",
       "addTask": "Add Task",
       "editTask": "Edit Task",
+      "confirmDelete": "Delete the task \"{name}\"?",
       "addReminder": "Add Reminder",
       "setReminder": "Set Reminder",
       "task": "Task",
@@ -1874,7 +1970,15 @@
         "time": "Time",
         "status": "Status",
         "priority": "Priority",
-        "titleRequired": "Task name is required"
+        "titleRequired": "Task name is required",
+        "remind": "Remind me",
+        "remindNeedsDate": "Set a deadline to get a reminder.",
+        "remindOptions": {
+          "0": "No reminder before the deadline",
+          "1": "1 day before",
+          "3": "3 days before",
+          "7": "7 days before"
+        }
       },
       "board": {
         "empty": "Nothing here",
@@ -1988,6 +2092,12 @@
     "language": "Language",
     "showAgenda": "Show Agenda",
     "showOurStory": "Show Our Story",
+    "taskMail": {
+      "label": "Email about tasks",
+      "hint": "At most one message a day, in the morning, with the tasks whose deadline is near. The bell always works.",
+      "premiumOnly": "The email is part of the Premium package. The bell always works.",
+      "packages": "See packages"
+    },
     "linksAndSharing": "Links & Sharing",
     "invitationLink": "Invitation Link",
     "invitationLinkDesc": "Share this link with your guests so they can view the invitation and RSVP.",
@@ -2021,6 +2131,8 @@
     }
   },
   "invitationLinks": {
+    "editInvitation": "Edit invitation",
+    "shareText": "You are invited to our celebration. The invitation is here:",
     "title": "Invitation Links",
     "subtitle": "Share these links with your guests",
     "regular": "Regular Invitation",
@@ -2141,6 +2253,19 @@
     }
   },
   "packages": {
+    "addOns": {
+      "label": "Extra service",
+      "title": "You can add",
+      "intro": "Services that go on top of your package. Pay for them with the package or later.",
+      "add": "Add to cart",
+      "coupon": "The coupon is for packages only, not for extra services.",
+      "owned": "Already bought",
+      "status": {
+        "ACTIVE": "On",
+        "TO_DO": "In preparation",
+        "DONE": "Done"
+      }
+    },
     "title": "Clear prices, paid once, for one event",
     "subtitle": "Building and editing the invitation is free. You pay for a plan only before you publish and send it.",
     "tabs": {
@@ -2176,11 +2301,9 @@
       "title": "The photo gallery has its own plan",
       "text": "Independent of the invitation. Guests upload photographs and video through a private link or a QR code on the tables, and you approve what is visible. It combines with any invitation plan.",
       "cta": "Create a gallery",
-      "tierSmall": "For a smaller event, around 400 photographs.",
-      "tierMedium": "For a whole celebration, photographs and short video.",
-      "tierLarge": "Photographs and long video, uncompressed.",
+      "tierBasic": "Access to the gallery for 12 months.",
+      "tierPremium": "Access to the gallery for 24 months.",
       "jump": "Photo gallery plans",
-      "mostChosen": "Most chosen",
       "choose": "Choose"
     },
     "compare": {
@@ -2190,7 +2313,7 @@
       "allDesigns": "Every design",
       "seating": "Guests seated by table",
       "advancedTasks": "Tasks, deadlines and reminders",
-      "notifications": "Email and SMS notifications",
+      "notifications": "Email notifications",
       "jump": "Compare",
       "lead": "Pro is the right choice for almost any wedding or larger celebration. Basic is enough for a birthday or a smaller gathering. Premium is for when you want everything planned down to the last task.",
       "included": "included",
@@ -2198,10 +2321,9 @@
       "guestList": "Guest list and overview",
       "menu": "Menu choice and personalisation",
       "printed": "Printed invitations",
-      "prioritySupport": "Priority support",
-      "emailOnly": "email only"
+      "prioritySupport": "Priority support"
     },
-    "noteGallery": "The photo gallery is a separate plan: 1 GB, 3 GB or 10 GB.",
+    "noteGallery": "The photo gallery is a separate plan, with 3 GB of storage.",
     "notePayment": "Pay by card (cPay) or against an invoice.",
     "fullComparison": "Compare the plans in full",
     "finalTitle": "Start free, pay when you are sure",
@@ -2488,7 +2610,6 @@
     "child": "Child (3-12 years)",
     "howToContact": "How should we contact you?",
     "email": "Email",
-    "sms": "SMS",
     "emailAddress": "Email Address",
     "phoneNumber": "Phone Number",
     "dietaryPreference": "Dietary Preference",
@@ -2519,7 +2640,12 @@
     "rsvpTooMany": "Too many attempts from this network. Wait a few minutes and try again.",
     "countdownPassed": "The big day has passed. Thank you for being part of it!",
     "countdownToday": "Today is the big day!",
-    "rsvpClosed": "This invitation is not taking replies yet. Please try later or let the hosts know directly."
+    "rsvpClosed": "This invitation is not taking replies yet. Please try later or let the hosts know directly.",
+    "phoneContact": "Phone (Viber/WhatsApp)",
+    "languageSwitch": "Invitation language",
+    "personComes": "Is coming",
+    "alreadyAnswered": "You have already answered. You can change your answer.",
+    "linkRefused": "This link no longer works. Ask the hosts for a new one."
   },
   "editCollage": {
     "title": "Collage Photos",
@@ -2650,7 +2776,6 @@
     "childOption": "Child Option",
     "contactMethod": "Contact Method",
     "emailOption": "Email",
-    "smsOption": "SMS",
     "bothOption": "Both",
     "customQuestions": "Custom Questions",
     "mealPreference": "Meal Preference",
@@ -3017,7 +3142,8 @@
         "layout": "Layout",
         "visibility": "Shown sections"
       }
-    }
+    },
+    "phoneOption": "Phone (Viber/WhatsApp)"
   },
   "organizerOverview": {
     "title": "Organizer Overview",
@@ -3300,7 +3426,8 @@
       "REVOKED": "That code was cancelled. Issue a new one from the guest list.",
       "UNKNOWN": "That code is not on record.",
       "OFFLINE": "Scanning needs a connection. Find the guest by name instead.",
-      "ERROR": "The check failed. Try again."
+      "ERROR": "The check failed. Try again.",
+      "ADDON_NEEDED": "Scanning is an add-on this event does not have. You can still check guests in by name."
     },
     "credentials": "Door codes",
     "credentialsNote": "A code is shown once. Issuing a new one cancels the previous.",
@@ -3313,7 +3440,16 @@
     "revokedByOrganizer": "Cancelled by the organizer",
     "shownOnce": "This code is shown now and not again. Send it or photograph it.",
     "qrAlt": "QR code for {name}",
-    "close": "Close"
+    "close": "Close",
+    "camera": {
+      "start": "Scan with the camera",
+      "stop": "Close the camera",
+      "aim": "Point the camera at the guest’s QR code.",
+      "denied": "The browser is not allowed to use the camera. Allow it in the browser settings and try again.",
+      "unsupported": "This browser cannot open the camera. Find the guest by name.",
+      "failed": "The camera did not open. Close other apps that use it and try again."
+    },
+    "seeAddOn": "See add-ons"
   },
   "hub": {
     "loading": "Loading…",
@@ -3355,7 +3491,7 @@
   },
   "contributions": {
     "title": "Guest contributions",
-    "subtitle": "Music, messages and photos. Nothing reaches the screen without approval.",
+    "subtitle": "Music, messages and photos. Only what you approve goes on screen, unless you turn on gallery photos below.",
     "settings": "What you accept",
     "typeMUSIC_REQUEST": "Music",
     "typeMESSAGE": "Message",
@@ -3375,7 +3511,14 @@
     "anonymous": "No name",
     "videoAttached": "Video attached",
     "exportMusic": "Export the DJ list",
-    "empty": "Nothing here."
+    "empty": "Nothing here.",
+    "wall": {
+      "title": "Live wall",
+      "how": "Open the wall on a laptop connected to a projector or TV at the venue. The photos change by themselves.",
+      "galleryPhotos": "Show photos from the gallery",
+      "galleryHint": "Every photo guests upload with the QR code appears on the wall after the delay above, without approval. Delete it from the gallery and it leaves the wall too.",
+      "open": "Open the wall"
+    }
   },
   "contribute": {
     "title": "Send something",
@@ -3391,7 +3534,10 @@
     "sendAnother": "Send something else"
   },
   "wall": {
-    "waiting": "Nothing yet."
+    "waiting": "Nothing yet.",
+    "scan": "Scan to add a photo",
+    "scanAlt": "QR code for uploading photos",
+    "fullscreen": "Full screen"
   },
   "postEvent": {
     "title": "Post-event package",
@@ -3450,10 +3596,6 @@
   "vendorApp": {
     "title": "My profile",
     "subtitle": "Fill it in and submit for approval.",
-    "businessName": "Business name",
-    "whatYouDo": "What you do",
-    "choose": "Choose…",
-    "start": "Start an application",
     "required": "required",
     "save": "Save",
     "submit": "Submit for approval",
@@ -3463,12 +3605,7 @@
     "oldAddressKeepsWorking": "The old address keeps working and redirects to the new one.",
     "saveAddress": "Save address",
     "status": {
-      "DRAFT": "Draft — not submitted yet.",
-      "SUBMITTED": "Submitted. Waiting for review.",
-      "CHANGES_REQUESTED": "Changes requested.",
-      "APPROVED": "Approved. Your profile is public.",
-      "REJECTED": "Rejected.",
-      "SUSPENDED": "Temporarily taken down."
+      "APPROVED": "Approved. Your profile is public."
     }
   },
   "vendorQueue": {
@@ -3478,7 +3615,26 @@
     "approve": "Approve",
     "note": "Note",
     "requestChanges": "Request changes",
-    "reject": "Reject"
+    "reject": "Reject",
+    "photos": "Photos",
+    "noPhotos": "No photos.",
+    "contact": "Contact",
+    "emailVerified": "Email confirmed",
+    "emailNotVerified": "Email not confirmed",
+    "noOwner": "No owner",
+    "suspend": "Suspend",
+    "restore": "Restore",
+    "reason": "Reason",
+    "noteRequired": "Write a reason. The vendor receives it by email.",
+    "emptyStatus": "No vendors with this status.",
+    "tabs": {
+      "SUBMITTED": "Waiting",
+      "CHANGES_REQUESTED": "Changes",
+      "DRAFT": "Drafts",
+      "APPROVED": "Approved",
+      "SUSPENDED": "Suspended",
+      "REJECTED": "Rejected"
+    }
   },
   "microsite": {
     "title": "Microsite",
@@ -3570,6 +3726,85 @@
     "askedOnceHint": "These are the questions the professional would ask anyway. Answer them now and you get an answer instead of a counter-question.",
     "send": "Send",
     "sent": "Sent. The professional will get back to you."
+  },
+  "deals": {
+    "subtitle": "Offers waiting for a decision, and what is agreed with each vendor.",
+    "offers": "Offers to decide on",
+    "all": "Every vendor you asked",
+    "emptyTitle": "You have not asked a vendor yet",
+    "emptyBody": "Find a photographer, venue or music and ask for an offer. The answers arrive here.",
+    "findVendors": "Find vendors",
+    "askedOn": "Asked on {date}",
+    "waitingOffer": "Waiting for an offer",
+    "vendorDeclined": "The vendor declined",
+    "acceptConfirm": "Accept the offer from {vendor} for {total}? The date is held and the vendor has to confirm.",
+    "declineConfirm": "Decline the offer from {vendor}?",
+    "booking": "Booking",
+    "waitingVendor": "The date is held. Waiting for the vendor to confirm.",
+    "vendorShouldConfirm": "The client accepted the offer. Confirm the date to make the booking final.",
+    "confirmDate": "Confirm booking",
+    "cancelBooking": "Cancel booking",
+    "keepBooking": "No, keep it",
+    "cancelReason": "Why is it cancelled?",
+    "cancelSoon": "The date is less than 10 days away. Everybody affected is told at once.",
+    "cancelledBecause": "Cancelled: {reason}",
+    "buildPlan": "Create payment plan",
+    "due": "by {date}",
+    "markPaid": "Mark as paid",
+    "markPaidConfirm": "Did you receive the payment of {amount}? This only records it.",
+    "paid": "Paid",
+    "kind": {
+      "DEPOSIT": "Deposit",
+      "INSTALLMENT": "Instalment",
+      "BALANCE": "Balance"
+    },
+    "stage": {
+      "TENTATIVE": "Date held",
+      "DEPOSIT_REQUIRED": "Held, deposit required",
+      "CONFIRMED": "Confirmed",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "quoteStatus": {
+      "SENT": "Offer waiting for a decision",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined",
+      "EXPIRED": "Expired",
+      "SUPERSEDED": "Replaced"
+    },
+    "quoteTitle": "Quote",
+    "writeQuote": "Write a quote",
+    "newVersion": "New version",
+    "declinedBecause": "Reason: {reason}",
+    "form": {
+      "title": "Quote title",
+      "item": "Item {n}",
+      "description": "Description",
+      "quantity": "Quantity",
+      "price": "Price (MKD)",
+      "addItem": "Add item",
+      "validUntil": "Valid until",
+      "note": "Note",
+      "send": "Send quote",
+      "titleMissing": "Enter a title for the quote.",
+      "itemMissing": "Every item needs a description, a quantity and a price.",
+      "depositTooLarge": "The deposit cannot be larger than the total."
+    }
+  },
+  "eventTransfer": {
+    "title": "Hand the event to the client",
+    "body": "The event becomes the client's, with its guests, invitation and paid packages. The client needs an Ivy Events account.",
+    "email": "Client e-mail",
+    "check": "Check",
+    "confirmTitle": "Handing over the event",
+    "to": "{event} goes to {email}",
+    "moves": "The client receives the guests, seating, invitation and budget.",
+    "packagesStay": "Active packages that stay with the event: {n}.",
+    "agencyKeeps": "Internal notes, margin and private documents stay with the agency.",
+    "keepReading": "The agency keeps read-only access",
+    "warning": "The agency cannot take the event back by itself. Only the client can return it.",
+    "confirm": "Hand over the event",
+    "noAccount": "There is no account with this e-mail. Ask the client to sign up first."
   },
   "quotes": {
     "title": "Quotes",
@@ -4041,6 +4276,68 @@
       "Dec"
     ]
   },
+  "adminAddOns": {
+    "title": "Extra services",
+    "intro": "Services customers can pay for on top of their package.",
+    "create": "New service",
+    "createTitle": "New service",
+    "editTitle": "Edit service",
+    "empty": "No extra services yet",
+    "noPrice": "No price",
+    "status": "Sale",
+    "on": "On sale",
+    "off": "Off",
+    "tabs": {
+      "packages": "Packages",
+      "addOns": "Extra services",
+      "orders": "To do"
+    },
+    "afterPayment": "What happens after payment",
+    "kinds": {
+      "STORAGE": {
+        "name": "Adds space",
+        "hint": "The gallery gets more GB at once."
+      },
+      "FEATURE": {
+        "name": "Turns on a function",
+        "hint": "The function is on for the event at once."
+      },
+      "MANUAL": {
+        "name": "Manual service",
+        "hint": "You do it. Once paid, it appears under “To do”."
+      }
+    },
+    "gigabytes": "How many GB it adds",
+    "feature": "Function",
+    "packages": "Offered with these packages",
+    "repeatable": "Can be bought more than once",
+    "active": "On sale (customers see it)",
+    "addsSpace": "Adds {gb} GB",
+    "turnsOn": "Turns on: {feature}",
+    "confirmDelete": "Delete the service “{name}”? The ones already bought stay.",
+    "errors": {
+      "name": "Enter a name in Macedonian.",
+      "gigabytes": "Enter how many GB the service adds.",
+      "packages": "Choose at least one package.",
+      "price": "The price must be more than 0.",
+      "activePrice": "Enter a price before you put the service on sale."
+    },
+    "orders": {
+      "title": "To do",
+      "intro": "Paid manual services. The oldest come first.",
+      "waiting": "Waiting",
+      "finished": "Finished",
+      "service": "Service",
+      "noneWaiting": "No services are waiting",
+      "noneFinished": "No finished services yet",
+      "noDate": "No date",
+      "finish": "Mark as done",
+      "reopen": "Put back",
+      "finishTitle": "Is the service done?",
+      "finishHint": "{name} for “{event}”. The customer will see it is done.",
+      "note": "Note (for the team only)"
+    }
+  },
   "adminPackages": {
     "title": "Packages",
     "subtitle": "Manage subscription packages and pricing",
@@ -4382,6 +4679,18 @@
     }
   },
   "adminPayments": {
+    "refundsFilter": "To refund",
+    "refunds": {
+      "intro": "Payments the bank took twice for the same package. Refund them in the CPay merchant portal, then record the refund here.",
+      "empty": "No payments to refund.",
+      "record": "Record refund",
+      "dialogTitle": "Record a refund",
+      "warning": "This does not move any money. Record it after the refund is made in the CPay portal.",
+      "amount": "Refunded amount",
+      "reference": "CPay reference of the refund",
+      "amountInvalid": "Enter an amount above zero and at most {max}.",
+      "done": "The refund for {ref} is recorded."
+    },
     "title": "Payments",
     "subtitle": "Every payment attempt and what became of it.",
     "filterLabel": "Filter by status",
@@ -4770,7 +5079,8 @@
       "INV_PRO": "Invitation Pro",
       "INV_PREMIUM": "Invitation Premium",
       "GALLERY_BASIC": "Gallery Basic",
-      "GALLERY_PREMIUM": "Gallery Premium"
+      "GALLERY_PREMIUM": "Gallery Premium",
+      "ADVANCED_CHECKIN": "Advanced check-in (QR)"
     }
   },
   "cookieConsent": {
@@ -5242,6 +5552,7 @@
     },
     "source": {
       "MICROSITE": "Microsite",
+      "DIRECTORY": "Ivy profile",
       "IVY": "Ivy Events"
     },
     "inbox": {
@@ -5483,6 +5794,7 @@
       "bySourceHint": "Where the contacts come from.",
       "sourceNote": {
         "MICROSITE": "Contact form on the public page",
+        "DIRECTORY": "Contact form on your Ivy profile",
         "IVY": "Inquiry through the platform"
       },
       "pipeline": "Where the inquiries stand",
@@ -5716,9 +6028,22 @@
       "PACKAGE": "Packages"
     }
   },
+  "taskMailOff": {
+    "title": "Stop emailing you about tasks?",
+    "body": "You will still see reminders in the bell. You can turn the messages back on in the event's settings.",
+    "button": "Turn off",
+    "doneTitle": "Done",
+    "doneBody": "You will no longer get email about this event's tasks.",
+    "brokenTitle": "The link is incomplete",
+    "brokenBody": "Open it again from the message, or turn the email off in the event's settings.",
+    "home": "To the home page"
+  },
   "workspaceInbox": {
     "fallback": "New notification",
     "templates": {
+      "QUOTE_RECEIVED": "New offer from {vendorName}: {title}",
+      "QUOTE_ACCEPTED": "Quote accepted: {title}",
+      "QUOTE_DECLINED": "Quote declined: {title}",
       "VENDOR_INQUIRY_RECEIVED": "New inquiry from {organizerName}",
       "BOOKING_CONFIRMED_VENDOR": "Booking confirmed: {title}",
       "BOOKING_CONFIRMED_CLIENT": "{vendorName} confirmed your booking",
@@ -5731,7 +6056,10 @@
       "AGENCY_EVENT_DEADLINE": "{eventName} is coming up on {date}",
       "EVENT_TRANSFERRED_CLIENT": "{eventName} has been handed over to you",
       "EVENT_TRANSFERRED_AGENCY": "{eventName} was handed over to the client",
-      "AGENCY_SITE_INQUIRY": "New request from your site: {name} ({eventType})"
+      "AGENCY_SITE_INQUIRY": "New request from your site: {name} ({eventType})",
+      "VENDOR_APPLICATION_SUBMITTED": "New application to review: {vendorName}",
+      "TASK_BEFORE": "Coming up: {taskTitle} ({eventName})",
+      "TASK_TODAY": "Today: {taskTitle} ({eventName})"
     }
   },
   "tags": {
@@ -6088,6 +6416,7 @@
     }
   },
   "vendorOwner": {
+    "alreadyHasAccount": "This vendor already has an account. Its owner adds further users.",
     "title": "Vendor account",
     "hint": "Creates the account that runs the vendor (role VENDOR). A temporary password is emailed. A vendor that already has an account cannot get a second owner — its owner adds the staff.",
     "vendor": "Vendor",
@@ -6125,6 +6454,49 @@
       "INVALID": "At least 3 characters: Latin letters, digits and hyphens, with no hyphen at either end.",
       "RESERVED": "\"{label}\" is reserved for the platform.",
       "TAKEN": "\"{label}\" is taken."
+    }
+  },
+  "ui": {
+    "collageHint": "Upload photos for the collage in your invitation.",
+    "back": "Back",
+    "optionalDescription": "Description (optional)",
+    "thumbnailImage": "Thumbnail image",
+    "onlyMedia": "Only images and videos are allowed.",
+    "addFeature": "Add feature",
+    "used": "Used",
+    "activate": "Activate",
+    "activateExplain": "\"{name}\" becomes an active event and the user gets a package."
+  },
+  "errors": {
+    "noEvent": "Create an event first.",
+    "uploadTimeout": "The upload took too long. Try fewer files or a faster connection.",
+    "messageRequired": "Write a message.",
+    "draftLimit": {
+      "guests": "Before publishing you can add up to {n} guests. Publish the invitation to add more.",
+      "budget": "Before publishing you can add up to {n} budget items. Publish the invitation to add more.",
+      "tasks": "Before publishing you can add up to {n} tasks. Publish the invitation to add more."
+    },
+    "network": "No connection to the server. Check your internet and try again.",
+    "server": "Something went wrong on our side. Try again in a minute.",
+    "invalid": "Something you entered is not right. Check the fields and try again.",
+    "tooLarge": "The file is too large.",
+    "tooMany": "Too many attempts. Wait a few minutes and try again.",
+    "unknown": "That did not work. Please try again.",
+    "codes": {
+      "AUTHN_FAILED": "Your session has ended. Sign in again.",
+      "AUTHZ_ACCESS_DENIED": "You do not have access to this.",
+      "VAL_REQUEST_BODY_INVALID": "Some fields are not filled in correctly.",
+      "VAL_UNSUPPORTED_MEDIA_TYPE": "This type of file is not supported.",
+      "NF_OBJECT_NOT_FOUND": "This no longer exists, or you do not have access to it.",
+      "CONFLICT_OBJECT_ALREADY_EXISTS": "This already exists.",
+      "CONFLICT_EVENT_ALREADY_PUBLISHED": "The event is already published.",
+      "CONFLICT_PRICE_CHANGED": "The price has changed. Refresh the page and check the amount.",
+      "CONFLICT_PAYMENT_IN_PROGRESS": "A payment for this event is already in progress. Wait a few minutes.",
+      "CONFLICT_PAYMENT_ALREADY_SETTLED": "This payment has already been processed.",
+      "BR_PAYMENT_NO_PACKAGES": "Choose at least one package.",
+      "BR_PACKAGE_NOT_AVAILABLE": "The selected package is not available right now.",
+      "BR_DISCOUNT_CODE_INVALID": "The discount code is not valid.",
+      "BR_UNIQUE_CONSTRAINT_VIOLATED": "This already exists."
     }
   },
   "uploadErrors": {
@@ -6182,7 +6554,7 @@
       },
       "sharing": {
         "title": "5. Who we share it with",
-        "text": "Only with providers the platform needs to work: server hosting, sending email and SMS, card payment processing (cPay), Google sign-in if you choose it and Google Analytics if you accept statistics. They process data only for that purpose. We do not sell personal data."
+        "text": "Only with providers the platform needs to work: server hosting, sending email, card payment processing (cPay), Google sign-in if you choose it and Google Analytics if you accept statistics. They process data only for that purpose. We do not sell personal data."
       },
       "cookies": {
         "title": "6. Cookies",
@@ -6439,5 +6811,201 @@
     "disconnect": "Disconnect the agency",
     "confirm": "The agency and the people it invited lose access at once. All the data stays with you.",
     "confirmAction": "Yes, disconnect"
+  },
+  "guestLink": {
+    "send": "Send",
+    "title": {
+      "INVITE": "Invitation for {name}",
+      "REMINDER": "Reminder for {name}",
+      "ENTRY": "Entry QR for {name}"
+    },
+    "action": {
+      "INVITE": "Send invitation",
+      "REMINDER": "Remind",
+      "ENTRY": "Send entry QR"
+    },
+    "sentState": {
+      "INVITE": "Invited: {date}",
+      "REMINDER": "Reminded: {date}",
+      "ENTRY": "Entry QR: {date}"
+    },
+    "text": {
+      "INVITE": "Hello {name}! You are invited to “{event}”. See the invitation and answer here:",
+      "REMINDER": "Hello {name}! We are still waiting for your answer for “{event}”:",
+      "ENTRY": "Hello {name}! This is your entry QR for “{event}”. Show it at the door:"
+    },
+    "how": "Your own Viber or WhatsApp opens with the message ready. Pick the guest and send. The number does not have to be saved here.",
+    "message": "Message",
+    "email": "Email",
+    "otherApp": "Another app",
+    "copy": "Copy",
+    "copied": "The message is copied.",
+    "copyFailed": "That did not work. Select the link above and copy it.",
+    "noInvitation": "The invitation has no address yet. Publish it first.",
+    "remind": {
+      "title": "Remind to answer",
+      "everybodyAnswered": "Everybody has answered.",
+      "byEmail": "With an email, not answered: {n}. We send the reminder.",
+      "sendEmails": "Send the reminder by email",
+      "sent": "Reminders sent: {n}.",
+      "recently": "Skipped, already reminded in the last 24 hours: {n}.",
+      "byHand": "Without an email: {n}. Write to them from your own Viber or WhatsApp."
+    }
+  },
+  "entryPass": {
+    "hint": "Show this code at the door. A screenshot works too.",
+    "qrAlt": "Entry QR code",
+    "refusedTitle": "This code does not work",
+    "refused": "Ask the hosts for a new link."
+  },
+  "vendor": {
+    "field": {
+      "name": "Business name",
+      "description": "Description",
+      "city": "City",
+      "serviceArea": "Where you work",
+      "website": "Website",
+      "instagram": "Instagram",
+      "logo": "Logo",
+      "repertoire": "Repertoire",
+      "genres": "Genres",
+      "demo": "Link to a demo recording",
+      "setLength": "Set length (minutes)",
+      "styles": "Styles",
+      "portfolio": "Portfolio link",
+      "deliveryDays": "Delivery time (days)",
+      "secondShooter": "Second photographer",
+      "pricePerPerson": "Price per person",
+      "cuisines": "Cuisines",
+      "minGuests": "Minimum guests",
+      "dietary": "Dietary options",
+      "capacity": "Capacity (guests)",
+      "rooms": "Number of rooms",
+      "parking": "Parking spaces",
+      "outdoor": "Outdoor space",
+      "setupHours": "Setup time (hours)",
+      "appointment": "Same-day appointment",
+      "inventory": "Vehicles or equipment",
+      "coverage": "Service area",
+      "services": "What you offer"
+    }
+  },
+  "vendorJoin": {
+    "option": "Vendor",
+    "optionHint": "I offer services for events",
+    "businessName": "Business name",
+    "type": "What you do",
+    "choose": "Choose…",
+    "city": "City",
+    "phone": "Phone (Viber / WhatsApp)",
+    "reviewNote": "After signing up you fill in your profile, and the Ivy team reviews it before it goes public.",
+    "become": "Become a vendor",
+    "title": "Open a profile for your business",
+    "subtitle": "Your account and your events stay as they are. The profile is private until we approve it.",
+    "start": "Open profile",
+    "retry": "Your account is open, but the profile was not created. Check the details and try again.",
+    "conflict": "This account already works in an agency, for another vendor or as an administrator. Use a different email for your business.",
+    "tooMany": "Too many attempts. Wait a few minutes.",
+    "back": "Back",
+    "directoryTitle": "Do you offer services for events?",
+    "directoryText": "Open a free profile and receive inquiries from couples."
+  },
+  "vendorStatus": {
+    "DRAFT": {
+      "title": "Your profile is a draft",
+      "text": "Only you can see it. Fill it in and submit it for approval."
+    },
+    "SUBMITTED": {
+      "title": "Your profile is waiting for review",
+      "text": "You will get the answer by email. Until then the profile is locked."
+    },
+    "CHANGES_REQUESTED": {
+      "title": "Changes are needed",
+      "text": "Change what is listed and submit again."
+    },
+    "REJECTED": {
+      "title": "The application was rejected",
+      "text": "Your data is kept. You can start again."
+    },
+    "SUSPENDED": {
+      "title": "Your profile is suspended",
+      "text": "Couples cannot see it for now. For questions write to hello{'@'}ivyevents.mk."
+    },
+    "reason": "Reason",
+    "missing": "Still missing",
+    "ready": "Everything is filled in. You can submit.",
+    "photos": "At least 3 photos",
+    "contact": "Phone or email",
+    "type": "Category",
+    "submit": "Submit for approval",
+    "restart": "Start again",
+    "myEvents": "My events",
+    "locked": "The profile is locked and cannot be changed now."
+  },
+  "vendorOpen": {
+    "title": "New vendor",
+    "hint": "Opens a draft and an account for the owner. A temporary password is emailed. If the account already exists, it is linked.",
+    "submit": "Create vendor",
+    "done": "{vendor} was created as a draft for {email}."
+  },
+  "account": {
+    "menu": "Profile and account",
+    "title": "Profile and account",
+    "retry": "Try again",
+    "profile": {
+      "title": "Personal details",
+      "hint": "Your email cannot be changed on this page.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "language": "Language of messages",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "password": {
+      "title": "Password",
+      "hint": "After the change you stay signed in only here. On other devices you will need to sign in again.",
+      "google": "You sign in with Google",
+      "current": "Current password",
+      "next": "New password",
+      "repeat": "Repeat the new password",
+      "save": "Change password",
+      "saved": "Your password has been changed",
+      "wrong": "The current password is not correct.",
+      "mismatch": "The passwords do not match.",
+      "rules": {
+        "length": "At least 8 characters",
+        "uppercase": "One uppercase letter (A–Z)",
+        "lowercase": "One lowercase letter (a–z)",
+        "digit": "One number",
+        "special": "One special character (!{'@'}#$%^&*)"
+      }
+    },
+    "delete": {
+      "title": "Delete the account",
+      "hint": "Deleting is permanent and cannot be undone.",
+      "open": "Delete the account",
+      "modalTitle": "Delete the account permanently",
+      "goes": "Permanently deleted:",
+      "profile": "your profile and sign-in",
+      "events": "events: {events}, with their guests ({guests} in total), tables, tasks and photos",
+      "agency": "the agency “{name}”",
+      "vendor": "the supplier profile “{name}”, with its photos, prices and messages",
+      "detached": "Weddings that stay with the couples, without the agency: {n}.",
+      "payments": "Payments and invoices ({n}) are kept for as long as the law requires, with no link to your profile.",
+      "active": "The invitation will stop working for the guests of:",
+      "typeEmail": "To confirm, type your email: {email}",
+      "confirm": "Delete permanently",
+      "blocked": {
+        "AGENCY_HAS_MEMBERS": "First remove the agency’s members. To hand it over to another member, write to us.",
+        "VENDOR_HAS_BOOKINGS": "First complete or cancel your bookings.",
+        "PLATFORM_ADMIN": "An administrator’s account cannot be deleted from this page."
+      }
+    },
+    "deleted": {
+      "title": "The account has been deleted",
+      "body": "Your data has been permanently deleted. We sent you a confirmation by email.",
+      "home": "To the home page"
+    }
   }
 }

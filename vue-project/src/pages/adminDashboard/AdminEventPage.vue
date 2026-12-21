@@ -26,7 +26,7 @@
         <span class="bulk-count">{{ selected.size }} selected</span>
         <button class="bulk-btn bulk-btn--danger" @click="bulkDelete">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          Delete
+          {{ $t('common.delete') }}
         </button>
         <button class="bulk-btn" @click="clearSelection">{{ t('adminEvents.clear') }}</button>
         <span v-if="bulkError" class="bulk-error">{{ bulkError }}</span>
@@ -175,7 +175,7 @@
             <h4 class="detail-heading">{{ t('adminEvents.galleryStorageH') }}</h4>
             <div class="storage-bar-wrap">
               <div class="storage-info">
-                <span>Used: <strong>{{ detail.storageUsedFormatted }}</strong></span>
+                <span>{{ $t('ui.used') }}: <strong>{{ detail.storageUsedFormatted }}</strong></span>
                 <span v-if="storageLimit">/ {{ storageLimit }}</span>
               </div>
               <div v-if="storagePct !== null" class="storage-bar">
@@ -201,8 +201,7 @@
 
         <div class="dialog-body">
           <p class="activate-info">
-            Activating <strong>{{ activateTarget?.name }}</strong> will set its status to ACTIVE
-            and assign a package to the user in Keycloak.
+            {{ $t('ui.activateExplain', { name: activateTarget?.name }) }}
           </p>
 
           <div class="form-group">
@@ -219,7 +218,7 @@
         <div class="dialog-footer">
           <button class="btn-cancel" @click="closeActivateDialog">{{ t('adminEvents.cancel') }}</button>
           <button class="btn-activate" :disabled="activating" @click="activateEvent">
-            {{ activating ? 'Activating...' : 'Activate' }}
+            {{ activating ? $t('common.loading') : $t('ui.activate') }}
           </button>
         </div>
       </div>
@@ -298,6 +297,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from '@/composables/useConfirm'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
@@ -556,7 +556,7 @@ async function save() {
     }
     closeDialog();
   } catch (e) {
-    formError.value = e.message || "Failed to save event";
+    formError.value = getErrorMessage(e);
   } finally {
     saving.value = false;
   }
@@ -601,7 +601,7 @@ async function activateEvent() {
     if (idx !== -1) events.value[idx] = { ...events.value[idx], ...updated };
     closeActivateDialog();
   } catch (e) {
-    activateError.value = e.message || "Failed to activate event";
+    activateError.value = getErrorMessage(e);
   } finally {
     activating.value = false;
   }
@@ -657,7 +657,7 @@ function formatDateTime(dt) {
 const deleteError = ref("");
 
 async function remove(ev) {
-  if (!confirm(t("adminCommon.confirmDeleteEvent", { name: ev.name }))) return;
+  if (!(await confirmDialog(t("adminCommon.confirmDeleteEvent", { name: ev.name }), { danger: true }))) return;
   deleteError.value = "";
   try {
     await eventsService.remove(ev.id);

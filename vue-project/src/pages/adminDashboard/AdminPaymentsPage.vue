@@ -8,12 +8,12 @@
           v-for="option in statusFilters"
           :key="option.value"
           type="button"
-          :data-testid="option.value === AWAITING ? 'filter-awaiting' : undefined"
+          :data-testid="{ [AWAITING]: 'filter-awaiting', [REFUNDS]: 'filter-refunds' }[option.value]"
           :aria-pressed="status === option.value"
           @click="select(option.value)"
         >{{ option.label }}</button>
       </div>
-      <span class="muted small">{{
+      <span v-if="status !== REFUNDS" class="muted small">{{
         status === AWAITING ? t('adminPayments.awaiting.count', { n: total }) : t('adminPayments.count', { n: total })
       }}</span>
     </div>
@@ -32,7 +32,7 @@
     <p v-if="status === AWAITING" class="muted intro">{{ t('adminPayments.awaiting.intro') }}</p>
 
     <!-- Weekly reconciliation with the CPay merchant portal: a period, and the filtered list out. -->
-    <template v-else>
+    <template v-else-if="status !== REFUNDS">
       <p class="muted intro">{{ t('adminPayments.reconcileIntro') }}</p>
       <div class="recon">
         <fieldset class="period" data-testid="period">
@@ -97,7 +97,9 @@
       </div>
     </template>
 
-    <p v-if="loading" class="empty">{{ t('common.loading') }}</p>
+    <AdminRefundsPanel v-if="status === REFUNDS" />
+
+    <p v-else-if="loading" class="empty">{{ t('common.loading') }}</p>
 
     <p v-else-if="error" class="empty" role="alert">{{ error }}</p>
 
@@ -194,7 +196,7 @@
               <td><code>{{ payment.providerOrderRef || '—' }}</code></td>
               <td><code data-testid="cpay-ref">{{ payment.providerTransactionRef || '—' }}</code></td>
               <td>{{ payment.customerEmail || '—' }}</td>
-              <td>{{ payment.packageType || '—' }}</td>
+              <td>{{ (payment.bought || []).join(', ') || payment.packageType || '—' }}</td>
               <td class="nowrap">{{ money(payment.amount, payment.currency) }}</td>
               <td class="nowrap">{{ payment.paidAt ? when(payment.paidAt) : '—' }}</td>
               <td class="nowrap">{{ payment.createdAt ? when(payment.createdAt) : '—' }}</td>
@@ -296,6 +298,7 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import AdminRefundsPanel from '@/components/admin/AdminRefundsPanel.vue'
 import { paymentsService } from '@/services/payments.service'
 import { getErrorMessage } from '@/services/apiError'
 import { copyText } from '@/utils/copyText'
@@ -332,6 +335,7 @@ import {
 
 const ALL = ''
 const AWAITING = 'AWAITING'
+const REFUNDS = 'REFUNDS'
 const PAGE_SIZE = 25
 const STATUSES = ['SUCCESS', 'PENDING', 'FAILED', 'CANCELED', 'EXPIRED']
 const ALREADY_SETTLED = 'CONFLICT_PAYMENT_ALREADY_SETTLED'
@@ -373,6 +377,7 @@ watch(() => form.note, (value) => { if (value.trim()) fieldErrors.note = false }
 const statusFilters = computed(() => [
   { value: ALL, label: t('adminPayments.allStatuses') },
   { value: AWAITING, label: t('adminPayments.awaitingFilter') },
+  { value: REFUNDS, label: t('adminPayments.refundsFilter') },
   ...STATUSES.map((value) => ({ value, label: t(`adminPayments.statuses.${value}`) })),
 ])
 
@@ -382,7 +387,8 @@ function select(value) {
   status.value = value
   page.value = 0
   notice.value = ''
-  load()
+  // The refunds panel reads its own list.
+  if (value !== REFUNDS) load()
 }
 
 function go(next) {

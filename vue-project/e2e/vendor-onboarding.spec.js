@@ -1,0 +1,290 @@
+import { test, expect } from '@playwright/test'
+import { Buffer } from 'node:buffer'
+import { fakeToken, signIn } from './support/session.js'
+
+/**
+ * A vendor from signup to a public profile (FD-05), in the browser: the form,
+ * the confirmed address, the draft with what it still needs, the review and
+ * its answers. IAM, Keycloak and the API are stubbed with the server's shapes.
+ */
+
+const USER = '33333333-3333-3333-3333-333333333333'
+const EMAIL = 'ana@foto.mk'
+
+const field = (key, labelKey, required = true, kind = 'TEXT') => ({ key, kind, required, labelKey })
+const FIELDS = [
+  field('name', 'vendor.field.name'), field('description', 'vendor.field.description', true, 'LONG_TEXT'),
+  field('city', 'vendor.field.city'), field('styles', 'vendor.field.styles'),
+  field('deliveryDays', 'vendor.field.deliveryDays', true, 'NUMBER'),
+]
+
+const json = (route, body, status = 200) =>
+  route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+const ok = (route, data) => json(route, { success: true, message: null, data })
+
+function tokens(roles) {
+  const [head, payload, end] = fakeToken({ sub: USER, roles }).split('.')
+  const claims = { ...JSON.parse(Buffer.from(payload, 'base64url').toString()), email: EMAIL }
+  const token = [head, Buffer.from(JSON.stringify(claims)).toString('base64url'), end].join('.')
+  return { access_token: token, refresh_token: 'r', id_token: token, expires_in: 300 }
+}
+
+/** The server's side, small: one vendor whose status and gaps the test moves. */
+async function stub(page, initial = {}) {
+  const state = {
+    vendor: null, status: 'DRAFT', note: null, starts: [], startFails: false, events: [],
+    missing: [{ key: 'description', section: 'BASICS' }, { key: 'styles', section: 'TRADE' }, { key: 'photos', section: 'PORTFOLIO' }],
+    ...initial,
+  }
+  const view = () => ({
+    id: 'v-1', name: state.vendor.name, type: state.vendor.type, slug: 'foto-ana', approvalStatus: state.status,
+    reviewNote: state.note, completeness: 40, fields: FIELDS, values: { name: state.vendor.name, city: state.vendor.city },
+    missing: state.missing, editable: ['DRAFT', 'CHANGES_REQUESTED', 'APPROVED'].includes(state.status),
+  })
+  const roles = () => (state.vendor ? ['VENDOR', 'USER'] : ['USER'])
+
+  await page.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))
+  await page.route('**/v1/api/**', (route) => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname.replace('/v1/api', '')
+    const app = '/vendor-portal/application'
+    if (path === '/public/catalog/vendor-types' || path.endsWith('vendor-types')) {
+      return ok(route, ['PHOTOGRAPHY', 'CATERING', 'OTHER'].map((code) => ({ code, capabilities: [] })))
+    }
+    if (path === `${app}/start`) {
+      if (state.startFails) return json(route, { success: false }, 503)
+      state.vendor = request.postDataJSON()
+      state.starts.push(state.vendor)
+      return ok(route, view())
+    }
+    if (path === `${app}/submit`) { state.status = 'SUBMITTED'; return ok(route, view()) }
+    if (path === `${app}/restart`) { state.status = 'DRAFT'; state.note = null; return ok(route, view()) }
+    if (path === app) return state.vendor ? ok(route, view()) : json(route, { success: false }, 403)
+    if (path === '/vendor-portal/me') {
+      return state.vendor
+        ? json(route, { vendorId: 'v-1', slug: 'foto-ana', name: state.vendor.name, type: state.vendor.type, capabilities: ['GALLERY'], approvalStatus: state.status })
+        : json(route, { success: false }, 403)
+    }
+    if (path === '/vendor-portal/home') {
+      return ok(route, {
+        vendor: { id: 'v-1', name: state.vendor?.name, approvalStatus: state.status },
+        kpis: { newInquiries: 0, awaitingReply: 0, upcomingEngagements: 0, micrositePublished: false },
+        activities: [], readiness: { percent: 40, steps: [] }, upcoming: [],
+      })
+    }
+    if (path === '/vendor-portal/profile') return ok(route, { name: state.vendor?.name, approvalStatus: state.status, faq: [] })
+    if (path === '/vendor-portal/media') return json(route, [])
+    if (path === '/me/privileges') {
+      return ok(route, state.vendor ? [{ type: 'VENDOR', owner: true, privileges: ['vendor:overview', 'vendor:portfolio', 'vendor:profile', 'vendor:settings', 'vendor:team'] }] : [])
+    }
+    if (path.includes('/tags')) return ok(route, [])
+    if (path === '/events') return json(route, state.events)
+    return ok(route, null)
+  })
+  await page.route('**/public/users/register', (route) => {
+    state.registered = route.request().postDataJSON()
+    return json(route, { username: 'ana' })
+  })
+  await page.route('**/public/auth/verify-email', (route) => json(route, { status: 'verified' }))
+  await page.route('**/public/users/login', (route) => json(route, tokens(roles())))
+  await page.route('**/assign-role**', (route) => json(route, {}))
+  await page.route('**/protocol/openid-connect/token', (route) => json(route, tokens(roles())))
+  return state
+}
+
+async function fillBusiness(page) {
+  await page.getByLabel('Име на бизнисот').fill('Фото Ана')
+  await page.getByTestId('vendor-type').selectOption('PHOTOGRAPHY')
+  await page.getByLabel('Град').fill('Скопје')
+  await page.getByLabel(/^Телефон/).fill('070123456')
+}
+
+async function signUp(page) {
+  await page.goto('/mk/become-vendor')
+  await expect(page).toHaveURL(/\/mk\/auth\/signup\?type=vendor/)
+  await fillBusiness(page)
+  await page.getByLabel('Име', { exact: true }).fill('Ана')
+  await page.getByLabel('Презиме').fill('Ивановска')
+  await page.getByLabel('Е-пошта').fill(EMAIL)
+  await page.getByLabel('Лозинка', { exact: true }).fill('Lozinka1!')
+  await page.getByLabel('Потврди Лозинка').fill('Lozinka1!')
+  await page.locator('input[type="checkbox"]').first().check()
+  await page.locator('form button[type="submit"]').click()
+  await expect(page).toHaveURL(/\/mk\/auth\/verify-email/)
+  await page.locator('input').first().fill('123456')
+  await page.locator('form').first().evaluate((form) => form.requestSubmit())
+}
+
+const signedIn = (page, roles, lang = 'mk') => signIn(page, { userId: USER, eventId: 'none', lang, roles })
+const vendor = { name: 'Фото Ана', type: 'PHOTOGRAPHY', city: 'Скопје' }
+
+test('signing up as a vendor opens the portal with a draft and what it still needs', async ({ page }) => {
+  const state = await stub(page)
+  await signUp(page)
+
+  await expect(page).toHaveURL(/\/mk\/vendor\/home/)
+  expect(state.registered).toMatchObject({ accountType: 'PERSONAL', email: EMAIL, lastName: 'Ивановска' })
+  expect(state.starts).toEqual([{ ...vendor, phone: '070123456', lang: 'mk' }])
+
+  const banner = page.getByTestId('vendor-status')
+  await expect(banner).toContainText('Профилот е нацрт')
+  await expect(banner.getByRole('listitem')).toHaveText(['Опис', 'Стилови', 'Најмалку 3 фотографии'])
+  await expect(banner.getByRole('button', { name: 'Поднеси за одобрување' })).toBeDisabled()
+  await banner.getByRole('link', { name: 'Најмалку 3 фотографии' }).click()
+  await expect(page).toHaveURL(/\/mk\/vendor\/portfolio/)
+})
+
+test('a profile that could not be opened is offered again with everything filled in', async ({ page }) => {
+  const state = await stub(page, { startFails: true })
+  await signUp(page)
+
+  await expect(page).toHaveURL(/\/mk\/become-vendor\?retry=1/)
+  await expect(page.getByTestId('become-vendor-error')).toBeVisible()
+  await expect(page.getByLabel('Име на бизнисот')).toHaveValue('Фото Ана')
+
+  state.startFails = false
+  await page.getByRole('button', { name: 'Отвори профил' }).click()
+  await expect(page).toHaveURL(/\/mk\/vendor\/home/)
+  expect(state.starts).toHaveLength(1)
+})
+
+test('a couple becomes a vendor too and keeps its event', async ({ page }) => {
+  await stub(page, { events: [{ id: 'e-1', categoryType: 'WEDDING', status: 'DRAFT' }] })
+  await signedIn(page, ['USER'])
+  await page.goto('/mk/become-vendor')
+  await fillBusiness(page)
+  await page.getByRole('button', { name: 'Отвори профил' }).click()
+
+  await expect(page).toHaveURL(/\/mk\/vendor\/home/)
+  await expect(page.getByRole('link', { name: 'Мои настани' })).toHaveAttribute('href', '/mk/dashboard/events/overview')
+})
+
+test('submitting locks the profile and the portfolio', async ({ page }) => {
+  await stub(page, { vendor, missing: [] })
+  await signedIn(page, ['VENDOR', 'USER'])
+  await page.goto('/mk/vendor/profile')
+
+  const banner = page.getByTestId('vendor-status')
+  await banner.getByRole('button', { name: 'Поднеси за одобрување' }).click()
+  await expect(banner).toContainText('Профилот чека преглед')
+  await expect(page.getByTestId('profile-locked')).toBeVisible()
+  await expect(page.locator('.profile-form input').first()).toBeDisabled()
+  await expect(page.locator('.profile-form button[type="submit"]')).toBeDisabled()
+
+  await page.goto('/mk/vendor/portfolio')
+  await expect(page.getByTestId('portfolio-locked')).toBeVisible()
+  await expect(page.locator('input[type="file"]')).toHaveCount(0)
+})
+
+test('a rejected vendor reads the reason and starts again', async ({ page }) => {
+  await stub(page, { vendor, status: 'REJECTED', note: 'Фотографиите се туѓи.' })
+  await signedIn(page, ['VENDOR', 'USER'])
+  await page.goto('/mk/vendor/home')
+
+  const banner = page.getByTestId('vendor-status')
+  await expect(banner).toContainText('Фотографиите се туѓи.')
+  await banner.getByRole('button', { name: 'Почни одново' }).click()
+  await expect(banner).toContainText('Профилот е нацрт')
+})
+
+test('an approved vendor sees no banner', async ({ page }) => {
+  await stub(page, { vendor, status: 'APPROVED', missing: [] })
+  await signedIn(page, ['VENDOR', 'USER'])
+  await page.goto('/mk/vendor/home')
+
+  await expect(page.locator('.kpis')).toBeVisible()
+  await expect(page.getByTestId('vendor-status')).toHaveCount(0)
+})
+
+test.describe('the administrator', () => {
+  const item = (overrides) => ({
+    id: 'v-1', name: 'Фото Ана', type: 'PHOTOGRAPHY', city: 'Скопје', completeness: 100, fields: FIELDS,
+    values: { styles: 'репортажа' }, approvalStatus: 'SUBMITTED', contactPhone: '070123456', contactEmail: EMAIL,
+    emailVerified: true, hasOwner: true, media: [{ id: 'm-1', kind: 'IMAGE', url: 'https://img.test/1.jpg', title: 'Свадба' }], ...overrides,
+  })
+
+  async function stubAdmin(page) {
+    const calls = { queues: [], decisions: [], opened: [] }
+    await page.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))
+    await page.route('https://img.test/**', (route) => route.abort())
+    await page.route('**/v1/api/**', (route) => {
+      const url = new URL(route.request().url())
+      if (url.pathname.endsWith('/application/queue')) {
+        const status = url.searchParams.get('status')
+        calls.queues.push(status)
+        return ok(route, ['SUBMITTED', 'APPROVED'].includes(status) ? [item({ approvalStatus: status })] : [])
+      }
+      if (url.pathname.endsWith('/decision')) { calls.decisions.push(route.request().postDataJSON()); return ok(route, item()) }
+      if (url.pathname.endsWith('/admin/vendors/applications')) { calls.opened.push(route.request().postDataJSON()); return ok(route, item()) }
+      if (url.pathname.endsWith('vendor-types')) return ok(route, [{ code: 'PHOTOGRAPHY', capabilities: [] }])
+      if (url.pathname.endsWith('/vendors')) return json(route, [])
+      return ok(route, null)
+    })
+    await signIn(page, { userId: USER, eventId: 'none', lang: 'mk', roles: ['ADMIN', 'USER'] })
+    await page.goto('/mk/admin/vendor-queue')
+    return calls
+  }
+
+  test('sees the photos and contact, and cannot refuse without a reason', async ({ page }) => {
+    const calls = await stubAdmin(page)
+    await expect(page.getByAltText('Свадба')).toBeAttached()
+    await expect(page.getByText('070123456')).toBeVisible()
+    await expect(page.getByText('Е-поштата е потврдена')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Одбиј' }).click()
+    await expect(page.getByText('Напишете причина.')).toBeVisible()
+    expect(calls.decisions).toHaveLength(0)
+
+    await page.locator('.decision textarea').fill('Туѓи фотографии')
+    await page.getByRole('button', { name: 'Одбиј' }).click()
+    await expect.poll(() => calls.decisions).toEqual([{ decision: 'REJECTED', note: 'Туѓи фотографии' }])
+  })
+
+  test('suspends an approved vendor from its own tab', async ({ page }) => {
+    const calls = await stubAdmin(page)
+    await page.getByRole('button', { name: 'Одобрени' }).click()
+    await page.locator('.decision textarea').fill('Поплаки')
+    await page.getByRole('button', { name: 'Суспендирај' }).click()
+    await expect.poll(() => calls.decisions).toEqual([{ decision: 'SUSPENDED', note: 'Поплаки' }])
+    expect(calls.queues).toContain('APPROVED')
+  })
+
+  test('opens a vendor with its owner in one step', async ({ page }) => {
+    const calls = await stubAdmin(page)
+    await page.getByTestId('open-vendor').click()
+    const form = page.locator('.open-form')
+    await form.getByLabel('Име на бизнисот').fill('Бенд Месечина')
+    await form.getByLabel('Категорија').selectOption('PHOTOGRAPHY')
+    await form.getByLabel('Град').fill('Битола')
+    await form.getByLabel(/^Е-пошта/).fill('bend@ivy.test')
+    await form.getByLabel('Име', { exact: true }).fill('Иво')
+    await form.getByLabel('Презиме').fill('Петров')
+    await form.getByRole('button', { name: 'Создади добавувач' }).click()
+    await expect(page.getByTestId('open-vendor-done')).toContainText('Бенд Месечина')
+    expect(calls.opened).toEqual([{ name: 'Бенд Месечина', type: 'PHOTOGRAPHY', city: 'Битола', email: 'bend@ivy.test', firstName: 'Иво', lastName: 'Петров' }])
+  })
+})
+
+for (const lang of ['mk', 'sq', 'en']) {
+  test(`fits a phone, with every text translated (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await stub(page, { vendor, status: 'CHANGES_REQUESTED', note: 'x' })
+
+    const check = async () => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+      expect(await page.locator('body').innerText()).not.toMatch(/vendor(Join|Status|Type|Work)?\.[a-zA-Z]+/)
+    }
+
+    await page.goto(`/${lang}/auth/signup?type=vendor`)
+    await expect(page.getByTestId('vendor-type')).toBeVisible()
+    // Three options share one row; the longest word must not run into the next.
+    const cut = await page.locator('.segment-title').evaluateAll((all) => all.some((el) => el.scrollWidth > el.parentElement.clientWidth))
+    expect(cut).toBe(false)
+    await check()
+
+    await signedIn(page, ['VENDOR', 'USER'], lang)
+    await page.goto(`/${lang}/vendor/application`)
+    await expect(page.getByTestId('vendor-status')).toBeVisible()
+    await check()
+  })
+}

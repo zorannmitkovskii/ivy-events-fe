@@ -41,6 +41,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import { ref, watch, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
@@ -117,7 +118,7 @@ async function submit() {
       console.error("[EditHeroModal] Hero upload failed after retries", err);
       // The modal is already closed, so the toast is the only place the failure shows.
       toast.error(uploadErrorMessage(err, t));
-      emit("upload-failed", err?.message || "Hero image upload failed");
+      emit("upload-failed", getErrorMessage(err));
     },
   });
 }

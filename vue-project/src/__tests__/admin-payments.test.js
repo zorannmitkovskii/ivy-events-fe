@@ -225,7 +225,7 @@ describe('CPay round 2 (5): awaiting confirmation', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(wrapper.get('[data-testid="decision-error"]').attributes('role')).toBe('alert')
-    expect(wrapper.get('[data-testid="decision-error"]').text()).toBe('Server down')
+    expect(wrapper.get('[data-testid="decision-error"]').text()).toBe(en.errors.server)
 
     await wrapper.get('form').trigger('submit')
     await flushPromises()

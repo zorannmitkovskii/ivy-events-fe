@@ -41,7 +41,8 @@ export const tasksService = {
   },
 
   updatePriority(taskId, payload) {
-    return api.put(`/tasks/${encodeURIComponent(taskId)}/priority`, payload);
+    // No endpoint of its own: an update leaves what it does not name as it was.
+    return api.put(`/tasks/${encodeURIComponent(taskId)}`, payload);
   },
 
   getWeekCurrent(eventId) {

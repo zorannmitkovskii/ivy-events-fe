@@ -1,7 +1,6 @@
 import { computed, ref, watch } from "vue";
 import { tablesService } from "@/services/tables.service";
 import { guestsService, guestCreateBody, guestUpdateBody } from "@/services/guests.service";
-import { getDemoTablesSeating } from "@/demo/tables.demo";
 import { onboardingStore } from "@/store/onboarding.store";
 import { getErrorMessage } from "@/services/apiError";
 
@@ -39,10 +38,9 @@ export function useTablesSeating() {
 
     try {
       if (isDemo.value) {
-        const demo = getDemoTablesSeating();
-        tables.value = demo.tables;
-        guests.value = demo.guests;
-        selectedTableId.value = demo.tables[0]?.id || null;
+        tables.value = [];
+        guests.value = [];
+        selectedTableId.value = null;
         return;
       }
 

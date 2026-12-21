@@ -61,11 +61,11 @@
         :is-gallery="isGallery"
         :saving="saving"
         @save="saveEvent"
-        @archive="archiveEvent"
         @go-invitations="goToInvitations"
         @go-packages="goToPackages"
       />
       <EventAddressSection v-if="activeTab === 'details' && !isGallery && eventId" :event-id="String(eventId)" />
+      <EventTransferCard v-if="activeTab === 'details' && eventId" :event-id="String(eventId)" />
 
       <SettingsAgendaTab v-if="activeTab === 'agenda'" />
 
@@ -79,6 +79,7 @@
 </template>
 
 <script setup>
+import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, onMounted, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
@@ -92,6 +93,7 @@ import SettingsAgendaTab from "@/components/dashboard/settings/SettingsAgendaTab
 import SettingsOurStoryTab from "@/components/dashboard/settings/SettingsOurStoryTab.vue";
 import SettingsCollageTab from "@/components/dashboard/settings/SettingsCollageTab.vue";
 import SettingsWeddingDetailsTab from "@/components/dashboard/settings/SettingsWeddingDetailsTab.vue";
+import EventTransferCard from "@/components/deals/EventTransferCard.vue";
 import EventAddressSection from "@/components/dashboard/settings/EventAddressSection.vue";
 
 const { t, locale } = useI18n();
@@ -191,7 +193,7 @@ async function loadEvent() {
       setSelectedCategory(match || cat);
     }
   } catch (e) {
-    error.value = e?.message || "Failed to load event";
+    error.value = getErrorMessage(e);
   } finally {
     loading.value = false;
   }
@@ -237,7 +239,7 @@ async function saveEvent() {
     saveSuccess.value = true;
     setTimeout(() => { saveSuccess.value = false; }, 3000);
   } catch (e) {
-    saveError.value = e?.message || t("settings.saveError");
+    saveError.value = getErrorMessage(e);
     setTimeout(() => { saveError.value = null; }, 4000);
   } finally {
     saving.value = false;
@@ -250,10 +252,6 @@ function goToPackages() {
 
 function goToInvitations() {
   router.push({ name: "dashboard.invitations", params: { lang: locale.value }, query: { from: 'dashboard' } });
-}
-
-function archiveEvent() {
-  console.log("Archive event", eventId.value);
 }
 
 onMounted(loadEvent);

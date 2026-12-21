@@ -50,12 +50,13 @@
 
 <script setup>
 /**
- * The microsite's own inquiry form (2026 vendor design).
+ * The inquiry form for a visitor with no account: on the vendor's microsite
+ * (2026 vendor design) and on their page in the Ivy directory.
  *
  * <p>Anonymous: a couple reading a photographer's page should not have to
  * create an account to ask about a date. The server guards it instead — a
  * rate limit per address and per sender, and the honeypot field below — and
- * the inquiry lands in the vendor's inbox marked as coming from the microsite.
+ * the inquiry lands in the vendor's inbox marked with the page it came from.
  */
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -68,6 +69,8 @@ const props = defineProps({
   slug: { type: String, required: true },
   /** The vendor's own preview: drawn, never sent. */
   disabled: { type: Boolean, default: false },
+  /** On the vendor's page in the Ivy directory, not on their microsite. */
+  fromDirectory: { type: Boolean, default: false },
 })
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -126,6 +129,7 @@ async function submit() {
       message: form.message.trim(),
       guests: form.guests || null,
       eventType: form.eventType || null,
+      fromDirectory: props.fromDirectory,
     })
     sent.value = true
     Object.assign(form, blank())

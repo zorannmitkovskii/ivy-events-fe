@@ -47,4 +47,14 @@ export const paymentsService = {
   markFailed(paymentId, { note }) {
     return api.post(`/admin/payments/${encodeURIComponent(paymentId)}/mark-failed`, { note })
   },
+
+  /** Payments the bank took twice for the same package, with no refund recorded yet. */
+  refundsNeeded({ page = 0, size = 25 } = {}) {
+    return api.get('/admin/payments/refunds-needed', { params: { page, size } })
+  },
+
+  /** Records a refund already made in the CPay portal; no money moves. 409 when none is waiting. */
+  markRefunded(paymentId, { amount, providerReference, note }) {
+    return api.post(`/admin/payments/${encodeURIComponent(paymentId)}/mark-refunded`, { amount, providerReference, note })
+  },
 }

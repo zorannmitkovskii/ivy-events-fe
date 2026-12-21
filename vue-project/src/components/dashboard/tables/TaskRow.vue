@@ -12,6 +12,7 @@
         <div class="task-info">
           <div class="task-name" :class="{ done: task.status === 'DONE' }">{{ task.title }}</div>
           <div v-if="task.description" class="task-desc">{{ task.description }}</div>
+          <div v-if="task.assignee && task.assignee !== 'COUPLE'" class="task-desc task-who">{{ t(`tables.tasks.assignee.${task.assignee}`) }}</div>
         </div>
       </div>
     </td>
