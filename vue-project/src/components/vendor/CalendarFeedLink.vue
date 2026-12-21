@@ -1,0 +1,115 @@
+<template>
+  <section class="feed-link" data-testid="calendar-feed-link">
+    <h2 class="feed-title">{{ t('vendorPortal.feed.title') }}</h2>
+    <p class="feed-desc">{{ t('vendorPortal.feed.description') }}</p>
+
+    <p v-if="loading" class="muted">{{ t('vendorPortal.feed.loading') }}</p>
+    <p v-else-if="error" class="error" role="alert">{{ error }}</p>
+
+    <div v-else-if="url" class="url-row">
+      <input class="field url" :value="url" readonly :aria-label="t('vendorPortal.feed.title')" @focus="$event.target.select()" />
+      <button class="btn-secondary" type="button" @click="copy">
+        {{ copied ? t('vendorPortal.feed.copied') : t('vendorPortal.feed.copy') }}
+      </button>
+      <button class="link-btn" type="button" :disabled="rotating" @click="rotate">
+        {{ t('vendorPortal.feed.rotate') }}
+      </button>
+    </div>
+    <p v-if="url" class="hint">{{ t('vendorPortal.feed.privateHint') }}</p>
+  </section>
+</template>
+
+<script setup>
+import { onMounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { baseUrl } from "@/services/baseUrl";
+import { vendorAvailabilityService } from "@/services/vendorPortal.service";
+
+const { t } = useI18n();
+
+const url = ref("");
+const loading = ref(true);
+const rotating = ref(false);
+const copied = ref(false);
+const error = ref("");
+
+function toUrl(response) {
+  const link = response?.data ?? response;
+  return link?.path ? `${baseUrl}${link.path}` : "";
+}
+
+async function load() {
+  loading.value = true;
+  error.value = "";
+  try {
+    url.value = toUrl(await vendorAvailabilityService.feedLink());
+  } catch {
+    error.value = t('vendorPortal.feed.loadFailed');
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function copy() {
+  try {
+    await navigator.clipboard.writeText(url.value);
+    copied.value = true;
+    setTimeout(() => { copied.value = false; }, 2000);
+  } catch {
+    error.value = t('vendorPortal.feed.copyFailed');
+  }
+}
+
+async function rotate() {
+  if (!window.confirm(t('vendorPortal.feed.rotateConfirm'))) return;
+  rotating.value = true;
+  try {
+    url.value = toUrl(await vendorAvailabilityService.rotateFeedLink());
+    copied.value = false;
+  } catch {
+    error.value = t('vendorPortal.feed.rotateFailed');
+  } finally {
+    rotating.value = false;
+  }
+}
+
+onMounted(load);
+</script>
+
+<style scoped>
+.feed-link {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+  border-radius: 12px;
+}
+.feed-title {
+  font-size: 1rem;
+  margin: 0 0 0.25rem;
+}
+.feed-desc,
+.hint,
+.muted {
+  margin: 0 0 0.75rem;
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+.hint {
+  margin: 0.5rem 0 0;
+}
+.url-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.url {
+  flex: 1 1 18rem;
+  min-width: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+.error {
+  color: var(--danger, #b42318);
+}
+</style>
