@@ -25,7 +25,7 @@
     </template>
 
     <template v-if="tasks.length > 0" #footer>
-      <span class="stat"><strong>{{ tasks.length }}</strong> {{ t('tables.tasks.task').toLowerCase() }}s</span>
+      <span class="stat"><strong>{{ tasks.length }}</strong> {{ t('tables.tasks.countWord', tasks.length) }}</span>
       <span class="stat stat-done">{{ doneCount }} {{ t('tables.tasks.completed').toLowerCase() }}</span>
       <span class="stat stat-progress">{{ progressCount }} {{ t('tables.tasks.inProgress').toLowerCase() }}</span>
       <span class="stat stat-pending">{{ pendingCount }} {{ t('tables.tasks.pending').toLowerCase() }}</span>

@@ -1952,6 +1952,7 @@
       "addReminder": "Add Reminder",
       "setReminder": "Set Reminder",
       "task": "Task",
+      "countWord": "task | tasks",
       "reminder": "Reminder",
       "due": "Due",
       "completed": "Completed",
