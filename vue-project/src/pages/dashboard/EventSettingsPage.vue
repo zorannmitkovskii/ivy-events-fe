@@ -2,7 +2,7 @@
   <div class="dash-page">
     <PageHeader :title="t('settings.title')" :subtitle="t('settings.subtitle')">
       <template #actions>
-        <div v-if="event && !loading && !isGallery && activeTab === 'details'" class="header-actions">
+        <div v-if="event && !loading && !isGallery" class="header-actions">
         <ButtonMain
         variant="gold"
         @click="goToPackages"
@@ -10,6 +10,7 @@
         {{ t('cpay.upgrade') }}
         </ButtonMain>
         <ButtonMain
+        v-if="!invitationDesign"
         variant="main"
         :disabled="saving"
         @click="saveEvent"
@@ -41,39 +42,21 @@
     </div>
 
     <template v-else-if="form">
-      <!-- Tab Navigation -->
-      <div v-if="!isGallery" class="tabs-bar">
-        <button
-          v-for="tab in tabs"
-          :key="tab.key"
-          class="tab-btn"
-          :class="{ active: activeTab === tab.key }"
-          @click="activeTab = tab.key"
-        >
-          {{ tab.label }}
-        </button>
-      </div>
-
-      <!-- Tab Content -->
+      <!-- TD-06 §6: only the event's own settings. The programme, the story,
+           the collage and the event details are the invitation's, edited in
+           its editor (the menu's pages show them). -->
       <SettingsDetailsTab
-        v-if="activeTab === 'details'"
         :form="form"
         :is-gallery="isGallery"
         :saving="saving"
+        :locked="!!invitationDesign"
         @save="saveEvent"
-        @go-invitations="goToInvitations"
+        @edit-invitation="editInvitation()"
+        @edit-in-invitation="editInvitation('info')"
         @go-packages="goToPackages"
       />
-      <EventAddressSection v-if="activeTab === 'details' && !isGallery && eventId" :event-id="String(eventId)" />
-      <EventTransferCard v-if="activeTab === 'details' && eventId" :event-id="String(eventId)" />
-
-      <SettingsAgendaTab v-if="activeTab === 'agenda'" />
-
-      <SettingsOurStoryTab v-if="activeTab === 'ourStory'" />
-
-      <SettingsCollageTab v-if="activeTab === 'collage'" />
-
-      <SettingsWeddingDetailsTab v-if="activeTab === 'weddingDetails'" />
+      <EventAddressSection v-if="!isGallery && eventId" :event-id="String(eventId)" />
+      <EventTransferCard v-if="eventId" :event-id="String(eventId)" />
     </template>
   </div>
 </template>
@@ -82,23 +65,19 @@
 import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, onMounted, computed } from "vue";
-import { useRouter, useRoute } from "vue-router";
+import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { eventsService } from "@/services/events.service";
 import { onboardingStore, setSelectedCategory } from "@/store/onboarding.store";
 import { EventCategoryEnum } from "@/enums/EventCategory";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import SettingsDetailsTab from "@/components/dashboard/settings/SettingsDetailsTab.vue";
-import SettingsAgendaTab from "@/components/dashboard/settings/SettingsAgendaTab.vue";
-import SettingsOurStoryTab from "@/components/dashboard/settings/SettingsOurStoryTab.vue";
-import SettingsCollageTab from "@/components/dashboard/settings/SettingsCollageTab.vue";
-import SettingsWeddingDetailsTab from "@/components/dashboard/settings/SettingsWeddingDetailsTab.vue";
 import EventTransferCard from "@/components/deals/EventTransferCard.vue";
 import EventAddressSection from "@/components/dashboard/settings/EventAddressSection.vue";
+import { designOfEvent, invitationEditorRoute } from "@/utils/invitationEditorLink";
 
 const { t, locale } = useI18n();
 const router = useRouter();
-const route = useRoute();
 
 const event = ref(null);
 const form = ref(null);
@@ -112,15 +91,10 @@ const eventId = ref(onboardingStore.eventId);
 
 const isGallery = computed(() => onboardingStore.selectedCategory === EventCategoryEnum.GALLERY);
 
-const activeTab = ref(route.query.tab || "details");
-
-const tabs = computed(() => [
-  { key: "details", label: t("settings.tabs.details") },
-  { key: "agenda", label: t("settings.tabs.agenda") },
-  { key: "ourStory", label: t("settings.tabs.ourStory") },
-  { key: "collage", label: t("settings.tabs.collage") },
-  { key: "weddingDetails", label: t("settings.tabs.weddingDetails") },
-]);
+// The design of the event's invitation; empty while it has none (TD-06 §6).
+const invitationDesign = computed(() =>
+  event.value && event.value.id !== "demo" ? designOfEvent(event.value) : ""
+);
 
 function buildForm(ev) {
   const loc = ev.location || {};
@@ -131,8 +105,6 @@ function buildForm(ev) {
     date: formatDateForInput(ev.date || ev.eventDate),
     category: ev.categoryType || ev.category || "",
     lang: ev.lang || locale.value || "mk",
-    showAgenda: ev.showAgenda ?? true,
-    showOurStory: ev.showOurStory ?? true,
     invitationUrl: ev.invitationUrl || "",
     galleryUrl: ev.galleryUrl || "",
     locationObj: {
@@ -172,8 +144,6 @@ async function loadEvent() {
         location: "Grand Ballroom, Skopje",
         category: "Weddings",
         lang: "mk",
-        showAgenda: true,
-        showOurStory: true,
         invitationUrl: `${window.location.origin}/${locale.value}/invitations/coastal-breeze?event=demo`,
         galleryUrl: `${window.location.origin}/${locale.value}/gallery?eventId=demo`
       };
@@ -231,8 +201,6 @@ async function saveEvent() {
         isActive: true,
       } : null,
       lang: form.value.lang,
-      showAgenda: form.value.showAgenda,
-      showOurStory: form.value.showOurStory
     };
 
     await eventsService.update(eventId.value, payload);
@@ -250,8 +218,17 @@ function goToPackages() {
   router.push({ name: "dashboard.packages", params: { lang: locale.value } });
 }
 
-function goToInvitations() {
-  router.push({ name: "dashboard.invitations", params: { lang: locale.value }, query: { from: 'dashboard' } });
+/**
+ * "Edit invitation" / "Edit in the invitation": the editor of this event's
+ * invitation, at a section when one is named; the choice of design while the
+ * event has no invitation yet.
+ */
+function editInvitation(section) {
+  if (!invitationDesign.value) {
+    router.push({ name: "dashboard.invitations", params: { lang: locale.value }, query: { from: 'dashboard' } });
+    return;
+  }
+  router.push(invitationEditorRoute({ lang: locale.value, design: invitationDesign.value, eventId: eventId.value, section }));
 }
 
 onMounted(loadEvent);
@@ -264,42 +241,6 @@ onMounted(loadEvent);
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
-}
-
-/* Tabs */
-.tabs-bar {
-  display: flex;
-  gap: 4px;
-  background: var(--dash-cream-card);
-  border-radius: var(--dash-radius);
-  border: 1px solid var(--dash-cream-border);
-  box-shadow: var(--dash-shadow-sm);
-  padding: 4px;
-  overflow-x: auto;
-}
-
-.tab-btn {
-  padding: 10px 18px;
-  border: none;
-  background: transparent;
-  border-radius: 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  font-family: var(--font-ui);
-  color: var(--dash-muted);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-}
-
-.tab-btn:hover {
-  color: var(--dash-ink);
-  background: var(--dash-cream);
-}
-
-.tab-btn.active {
-  color: var(--dash-sage-dark);
-  background: var(--dash-sage-ghost);
 }
 
 /* Cards */
@@ -355,14 +296,5 @@ onMounted(loadEvent);
     padding: 18px 16px;
   }
 
-  .tabs-bar {
-    gap: 2px;
-    padding: 3px;
-  }
-
-  .tab-btn {
-    padding: 8px 12px;
-    font-size: 11.5px;
-  }
 }
 </style>

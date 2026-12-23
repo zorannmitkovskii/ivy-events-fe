@@ -435,35 +435,56 @@ describe('an existing event', () => {
     expect(inv.historyState.value.canUndo).toBe(false)
   })
 
-  it('undo of an entry the server already created: the next PUT replaces the list without it; "Saved" only after the server answers', async () => {
-    agendaCreate.mockResolvedValue({ id: 'a-9', type: 'FIRST_DANCE', time: '21:00' })
-    const put = deferred()
-    updateFull.mockReturnValueOnce(put.promise).mockResolvedValue(saved([{ id: 'a-10', type: 'CEREMONY' }, { id: 'a-11', type: 'FIRST_DANCE' }]))
+  it('undo of an entry the server already created deletes it there, redo creates it again; "Saved" only after the server answers (TD-06)', async () => {
+    agendaCreate
+      .mockResolvedValueOnce({ id: 'a-9', type: 'FIRST_DANCE', time: '21:00' })
+      .mockResolvedValueOnce({ id: 'a-12', type: 'FIRST_DANCE', time: '21:00' })
+    const removal = deferred()
+    agendaDelete.mockReturnValueOnce(removal.promise)
+    updateFull.mockResolvedValue(saved())
     const { inv } = await openEvent()
+    const ids = () => inv.agenda.items.value.map((a) => a.id)
     await inv.handleAgendaSave({ type: 'FIRST_DANCE', time: '21:00' })
     await settle()
     expect(agendaCreate).toHaveBeenCalledTimes(1)
-    expect(inv.agenda.items.value.map((a) => a.id)).toEqual(['a-1', 'a-9'])
+    expect(ids()).toEqual(['a-1', 'a-9'])
+    const putsBefore = updateFull.mock.calls.length
 
     inv.undoEdit()
-    expect(inv.agenda.items.value.map((a) => a.id)).toEqual(['a-1'])
-    // Not shown as saved: the server still has the entry until the PUT is answered.
+    expect(ids()).toEqual(['a-1'])
     expect(inv.saveStatus.value).toBe('saving')
     expect(inv.historyState.value.canRedo).toBe(true)
     await settle()
-    expect(updateFull).toHaveBeenCalledTimes(1)
-    expect(sentPayload(updateFull.mock.calls[0]).agendas.map((a) => a.type)).toEqual(['CEREMONY'])
+    expect(agendaDelete).toHaveBeenCalledWith(EVENT, 'a-9')
+    // The save waits for the delete; not shown as saved before it is answered.
+    expect(updateFull.mock.calls.length).toBe(putsBefore)
     expect(inv.saveStatus.value).toBe('saving')
-    put.resolve(saved([{ id: 'a-10', type: 'CEREMONY' }]))
+    removal.resolve()
     await settle()
+    expect(updateFull.mock.calls.length).toBe(putsBefore + 1)
+    expect(sentPayload(updateFull.mock.calls.at(-1)).agendas).toBeUndefined()
     expect(inv.saveStatus.value).toBe('synced')
 
     inv.redoEdit()
     await settle()
-    expect(updateFull).toHaveBeenCalledTimes(2)
-    expect(sentPayload(updateFull.mock.calls[1]).agendas.map((a) => a.type)).toEqual(['CEREMONY', 'FIRST_DANCE'])
-    // The kept entry under the id the last save gave it.
-    expect(sentPayload(updateFull.mock.calls[1]).agendas[0].id).toBe('a-10')
+    expect(agendaCreate).toHaveBeenCalledTimes(2)
+    expect(agendaCreate.mock.calls[1][1]).toEqual(expect.objectContaining({ type: 'FIRST_DANCE', time: '21:00' }))
+    expect(ids()).toEqual(['a-1', 'a-12'])
+  })
+
+  it('a list request that fails after undo is an error, never "saved"', async () => {
+    agendaCreate.mockResolvedValue({ id: 'a-9', type: 'FIRST_DANCE', time: '21:00' })
+    agendaDelete.mockRejectedValue(failure())
+    updateFull.mockResolvedValue(saved())
+    const { inv } = await openEvent()
+    await inv.handleAgendaSave({ type: 'FIRST_DANCE', time: '21:00' })
+    await settle()
+    const putsBefore = updateFull.mock.calls.length
+    inv.undoEdit()
+    await settle()
+    expect(agendaDelete).toHaveBeenCalledWith(EVENT, 'a-9')
+    expect(inv.saveStatus.value).toBe('error')
+    expect(updateFull.mock.calls.length).toBe(putsBefore)
   })
 
   it('a failed save after undo is an error, never "saved"; the change stays unsaved', async () => {
@@ -496,7 +517,7 @@ describe('an existing event', () => {
     expect(sentPayload(updateFull.mock.calls[1]).brideName).toBe('Ана')
   })
 
-  it('the design\'s examples (INV-401): undo of the first own entry brings them back; they are never sent', async () => {
+  it('the design\'s examples (INV-401): undo of the first own entry deletes it and brings them back; they are never sent', async () => {
     agendaList.mockResolvedValue([])
     agendaCreate.mockResolvedValue({ id: 'a-5', type: 'CEREMONY', time: '17:30' })
     updateFull.mockResolvedValue(saved())
@@ -509,20 +530,21 @@ describe('an existing event', () => {
     inv.undoEdit()
     expect(inv.agenda.items.value).toHaveLength(examples)
     await settle()
-    expect(sentPayload(updateFull.mock.calls.at(-1)).agendas).toEqual([])
+    expect(agendaDelete).toHaveBeenCalledWith(EVENT, 'a-5')
+    expect(agendaCreate).toHaveBeenCalledTimes(1)
+    expect(sentPayload(updateFull.mock.calls.at(-1)).agendas).toBeUndefined()
   })
 
-  it('an entry changed on the server, then given a new id by a save: undo puts the old text back under the new id', async () => {
+  it('an entry changed on the server: undo sends the old text back for it', async () => {
     agendaUpdate.mockResolvedValue({ id: 'a-1', type: 'CEREMONY', time: '18:00' })
-    updateFull.mockResolvedValue(saved([{ id: 'a-2', type: 'CEREMONY' }]))
+    updateFull.mockResolvedValue(saved())
     const { inv } = await openEvent()
     await inv.handleAgendaUpdate({ id: 'a-1', type: 'CEREMONY', time: '18:00' }, inv.agenda.items.value[0])
     await settle()
-    await inv.retrySave()
-    await settle()
-    expect(inv.agenda.items.value[0].id).toBe('a-2')
     inv.undoEdit()
-    expect(inv.agenda.items.value).toEqual([expect.objectContaining({ id: 'a-2', time: '16:00' })])
+    await settle()
+    expect(inv.agenda.items.value).toEqual([expect.objectContaining({ id: 'a-1', time: '16:00' })])
+    expect(agendaUpdate).toHaveBeenLastCalledWith(EVENT, 'a-1', expect.objectContaining({ type: 'CEREMONY', time: '16:00' }))
   })
 
   it('a section that could not be read: its steps cannot be undone (they would be saved over it)', async () => {

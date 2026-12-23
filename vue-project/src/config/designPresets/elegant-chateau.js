@@ -1,3 +1,5 @@
+import { LEGACY_DEFAULT_ITEMS } from './legacyDefaultItems.js';
+
 export default {
   id: 'elegant-chateau',
   name: 'Elegant Chateau',
@@ -41,29 +43,35 @@ export default {
   defaultConfig: {
     brideName: 'Сара',
     groomName: 'Филип',
-    venue: 'Chateau de Versailles',
-    location: 'Versailles, France',
-    heroPhotoUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=1200&fit=crop',
+    venue: 'Винарија „Стара лоза“',
+    location: 'Кавадарци',
+    heroPhotoUrl: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=800&h=1200&fit=crop',
   },
 
-  // Default section items (shown in edit mode when no data exists yet)
+  // The design's demo (TD-07 §11.2): a local place, a story, the day's
+  // programme and where things happen. Shown in the editor and on the
+  // design's own demo page; never saved as the couple's content (INV-401).
   defaultItems: {
     eventDetails: [
-      { type: 'CHURCH', time: '16:00', eventDate: '' },
-      { type: 'RECEPTION', time: '18:00', eventDate: '' },
+      { type: 'CHURCH', time: '16:00', eventDate: '', location: { latitude: 41.4331, longitude: 22.0119 } },
+      { type: 'RECEPTION', time: '19:00', eventDate: '', location: { latitude: 41.4331, longitude: 22.0119 } },
     ],
     agenda: [
-      { type: 'START_GROOM', time: '14:00' },
-      { type: 'START_BRIDE', time: '14:30' },
-      { type: 'CHURCH', time: '15:00' },
-      { type: 'CEREMONY', time: '16:00' },
-      { type: 'RECEPTION', time: '18:00' },
-      { type: 'FIRST_DANCE', time: '20:00' },
+      { type: 'START_GROOM', time: '13:30', description: 'Домот на младоженецот' },
+      { type: 'START_BRIDE', time: '14:30', description: 'Домот на невестата' },
+      { type: 'CHURCH', time: '16:00', description: 'Црква „Св. Димитрија“' },
+      { type: 'CEREMONY', time: '17:30', description: 'Винарија „Стара лоза“' },
+      { type: 'RECEPTION', time: '19:00', description: 'Винарија „Стара лоза“' },
+      { type: 'FIRST_DANCE', time: '21:00', description: '' },
     ],
     ourStory: [
-      { type: 'HOW_WE_MET', description: 'Случајна средба во кафуле што го промени сè.', storyDate: '', imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&h=400&fit=crop' },
-      { type: 'FIRST_DATE', description: 'Пикник на заход на сонцето покрај езерото, разговор што траеше со часови.', storyDate: '', imageUrl: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&h=400&fit=crop' },
-      { type: 'PROPOSAL', description: 'Под ѕвездите, прашање беше поставено и ветување дадено.', storyDate: '', imageUrl: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&h=400&fit=crop' },
+      { type: 'HOW_WE_MET', description: 'Гроздобер во Тиквеш: таа береше, тој ги носеше гајбите.', storyDate: '2016', imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&h=400&fit=crop' },
+      { type: 'FIRST_DATE', description: 'Дегустација на вино и вечера под лозите до доцна в ноќ.', storyDate: '2017', imageUrl: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&h=400&fit=crop' },
+      { type: 'PROPOSAL', description: 'Во визбата, меѓу буриња, со шише од годината кога се запознавме.', storyDate: '2024', imageUrl: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=600&h=400&fit=crop' },
     ],
   },
+
+  // The examples this design shipped with before TD-07: old drafts may still
+  // hold them, and they must stay recognised as examples (INV-401).
+  legacyDefaultItems: LEGACY_DEFAULT_ITEMS,
 };

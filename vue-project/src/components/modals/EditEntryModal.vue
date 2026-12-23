@@ -30,21 +30,12 @@
       </template>
     </div>
 
-    <template v-if="!liveEdit" #footer>
-      <ButtonMain variant="outline" type="button" @click="emit('close')">
-        {{ $t('common.cancel') }}
-      </ButtonMain>
-      <ButtonMain variant="main" type="button" @click="onSave">
-        {{ $t('common.save') }}
-      </ButtonMain>
-    </template>
   </BaseModal>
 </template>
 
 <script setup>
 import { ref, computed, watch, useId } from 'vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
-import ButtonMain from '@/components/generic/ButtonMain.vue';
 
 const entryUid = useId();
 const ids = { type: `${entryUid}-type`, design: `${entryUid}-design` };
@@ -101,7 +92,7 @@ const props = defineProps({
   liveEdit: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['close', 'save', 'change']);
+const emit = defineEmits(['close', 'change']);
 
 const selectedType = ref(props.currentType);
 const selectedDesign = ref(props.currentDesign);
@@ -160,10 +151,6 @@ watch([selectedType, selectedDesign], () => {
     emit('change', { type: selectedType.value, design: selectedDesign.value });
   }
 });
-
-function onSave() {
-  emit('save', { type: selectedType.value, design: selectedDesign.value });
-}
 </script>
 
 <style scoped>

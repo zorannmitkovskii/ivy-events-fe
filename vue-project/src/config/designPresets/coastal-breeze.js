@@ -1,3 +1,5 @@
+import { LEGACY_DEFAULT_ITEMS } from './legacyDefaultItems.js';
+
 export default {
   id: 'coastal-breeze',
   name: 'Coastal Breeze',
@@ -41,29 +43,35 @@ export default {
   defaultConfig: {
     brideName: 'Билјана',
     groomName: 'Зоран',
-    venue: 'Seaside Garden Estate',
-    location: 'Malibu, California',
-    heroPhotoUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=1200&fit=crop',
+    venue: 'Летна тераса покрај езерото',
+    location: 'Охрид',
+    heroPhotoUrl: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&h=1200&fit=crop',
   },
 
-  // Default section items (shown in edit mode when no data exists yet)
+  // The design's demo (TD-07 §11.2): a local place, a story, the day's
+  // programme and where things happen. Shown in the editor and on the
+  // design's own demo page; never saved as the couple's content (INV-401).
   defaultItems: {
     eventDetails: [
-      { type: 'CHURCH', time: '16:00', eventDate: '' },
-      { type: 'RECEPTION', time: '18:00', eventDate: '' },
+      { type: 'CHURCH', time: '16:00', eventDate: '', location: { latitude: 41.1172, longitude: 20.8016 } },
+      { type: 'RECEPTION', time: '19:00', eventDate: '', location: { latitude: 41.1172, longitude: 20.8016 } },
     ],
     agenda: [
-      { type: 'START_GROOM', time: '14:00' },
-      { type: 'START_BRIDE', time: '14:30' },
-      { type: 'CHURCH', time: '15:00' },
-      { type: 'CEREMONY', time: '16:00' },
-      { type: 'RECEPTION', time: '18:00' },
-      { type: 'FIRST_DANCE', time: '20:00' },
+      { type: 'START_GROOM', time: '13:30', description: 'Домот на младоженецот' },
+      { type: 'START_BRIDE', time: '14:30', description: 'Домот на невестата' },
+      { type: 'CHURCH', time: '16:00', description: 'Црква „Св. Јован Канео“' },
+      { type: 'CEREMONY', time: '17:30', description: 'Летна тераса покрај езерото' },
+      { type: 'RECEPTION', time: '19:00', description: 'Летна тераса покрај езерото' },
+      { type: 'FIRST_DANCE', time: '21:00', description: '' },
     ],
     ourStory: [
-      { type: 'HOW_WE_MET', description: 'Случајна средба во кафуле што го промени сè.', storyDate: '', imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&h=400&fit=crop' },
-      { type: 'FIRST_DATE', description: 'Пикник на заход на сонцето покрај езерото, разговор што траеше со часови.', storyDate: '', imageUrl: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&h=400&fit=crop' },
-      { type: 'PROPOSAL', description: 'Под ѕвездите, прашање беше поставено и ветување дадено.', storyDate: '', imageUrl: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&h=400&fit=crop' },
+      { type: 'HOW_WE_MET', description: 'Се запознавме на летниот фестивал во Охрид, на истата клупа покрај езерото.', storyDate: '2018', imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&h=400&fit=crop' },
+      { type: 'FIRST_DATE', description: 'Прва вечера во Стариот град и прошетка до Канео на зајдисонце.', storyDate: '2019', imageUrl: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&h=400&fit=crop' },
+      { type: 'PROPOSAL', description: 'На брод среде езерото, со прстен скриен во корпа со смокви.', storyDate: '2025', imageUrl: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=600&h=400&fit=crop' },
     ],
   },
+
+  // The examples this design shipped with before TD-07: old drafts may still
+  // hold them, and they must stay recognised as examples (INV-401).
+  legacyDefaultItems: LEGACY_DEFAULT_ITEMS,
 };

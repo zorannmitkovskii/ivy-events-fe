@@ -87,7 +87,9 @@ export function buildEventFullPayload({
     date: wall.split("T")[0] || "",
     ...(time ? { time } : {}),
     timezone: timezone || config.eventTimezone || "Europe/Skopje",
-    lang: lang || "en",
+    // TD-06 О2: `null` = an existing event's save, which never changes the
+    // invitation's language (the screen's language is not the invitation's).
+    ...(lang === null ? {} : { lang: lang || "en" }),
     username: getUsername(),
     invitationName: invitationName || "",
 

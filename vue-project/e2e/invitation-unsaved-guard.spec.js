@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
+import { openInfo } from './support/editor.js'
 
 /**
  * INV-502 — unsaved changes and the exit guard, in a real browser: one
@@ -77,6 +78,7 @@ test.describe('desktop', () => {
   test('a failed save: Keep editing (Escape) stays, Save and exit shows the failure, Discard leaves and drops the device copy', async ({ page }) => {
     const state = await setup(page, { failSaves: 99 })
     await page.goto(`/en${EDITOR}`)
+    await openInfo(page)
     await expect(brideInput(page)).toBeVisible()
 
     await brideInput(page).fill('Ана')
@@ -115,6 +117,7 @@ test.describe('desktop', () => {
   test('Save and exit leaves once the server confirmed it', async ({ page }) => {
     const state = await setup(page, { failSaves: 1 })
     await page.goto(`/en${EDITOR}`)
+    await openInfo(page)
     await expect(brideInput(page)).toBeVisible()
     await brideInput(page).fill('Ана')
     await expect(status(page)).toHaveAttribute('data-status', 'error')
@@ -130,6 +133,7 @@ test.describe('desktop', () => {
     const state = await setup(page)
     await page.goto('/en/event-category')
     await goInApp(page, `/en${EDITOR}`)
+    await openInfo(page)
     await expect(brideInput(page)).toBeVisible()
 
     // Untouched existing event (its Save button is enabled): no question.
@@ -138,6 +142,8 @@ test.describe('desktop', () => {
     await expect(dialog(page)).toHaveCount(0)
 
     await goInApp(page, `/en${EDITOR}`)
+
+    await openInfo(page)
     await expect(brideInput(page)).toBeVisible()
     await brideInput(page).fill('Ана')
     await expect(status(page)).toHaveAttribute('data-status', 'synced')
@@ -149,6 +155,7 @@ test.describe('desktop', () => {
     // Now a save that fails: browser back asks; Keep editing keeps the editor.
     state.failuresLeft = 99
     await goInApp(page, `/en${EDITOR}`)
+    await openInfo(page)
     await expect(brideInput(page)).toBeVisible()
     await brideInput(page).fill('Марија')
     await expect(status(page)).toHaveAttribute('data-status', 'error')
@@ -163,6 +170,7 @@ test.describe('desktop', () => {
   test('closing the tab with an unconfirmed change triggers the browser prompt (best effort)', async ({ page }) => {
     await setup(page, { failSaves: 99 })
     await page.goto(`/en${EDITOR}`)
+    await openInfo(page)
     await expect(brideInput(page)).toBeVisible()
     await brideInput(page).fill('Ана')
     await expect(status(page)).toHaveAttribute('data-status', 'error')
@@ -176,6 +184,7 @@ test.describe('desktop', () => {
     await page.addInitScript(() => localStorage.setItem('lang', 'en'))
     const state = await stubApi(page)
     await page.goto('/en/invitations/coastal-breeze?edit=true')
+    await openInfo(page)
     await brideInput(page).fill('Ана')
     await expect(status(page)).toHaveAttribute('data-status', 'local')
     await goInApp(page, '/en/event-category')
@@ -193,9 +202,8 @@ test.describe('phone', () => {
   test('Macedonian dialog fits the screen; Discard leaves', async ({ page }) => {
     await setup(page, { lang: 'mk', failSaves: 99 })
     await page.goto(`/mk${EDITOR}`)
-    await page.getByRole('button', { name: 'Прилагоди' }).click()
+    await page.getByRole('button', { name: 'Уреди', exact: true }).click()
     const sheet = page.locator('.mobile-sheet')
-    await sheet.locator('.mobile-tab-btn').filter({ hasText: 'Содржина' }).click()
     const toggle = sheet.getByRole('switch', { name: 'Прикажи „Програма“ на поканата' })
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-checked', 'false')

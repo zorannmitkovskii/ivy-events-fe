@@ -52,13 +52,6 @@ export const invitationImagesService = {
     return withRetry(() => postHeroImage(eventId, file));
   },
 
-  uploadHeroImageInBackground(eventId, file, { onSuccess, onError } = {}) {
-    runInBackgroundWithRetry(() => postHeroImage(eventId, file), {
-      onSuccess,
-      onError,
-    });
-  },
-
   // The invitation endpoint removes the image from the invitation as well as from storage;
   // /public/media only deleted the file and left a broken image in the invitation.
   deleteOurStoryImage(eventId, url) {

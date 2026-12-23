@@ -58,27 +58,21 @@ const unnamedButtons = (page, selector) => page.locator(selector).evaluate((root
 test.describe('desktop, keyboard only', () => {
   test.use({ viewport: { width: 1400, height: 900 } })
 
-  test('tabs, sections, Escape, the preview\'s edit buttons — focus stays predictable and visible', async ({ page }) => {
+  test('the list, sections, Escape, the preview\'s edit buttons — focus stays predictable and visible', async ({ page }) => {
     await asGuestInEditor(page)
     const sidebar = page.locator('aside.edit-sidebar')
-    await expect(sidebar.getByRole('tablist', { name: 'Editor tabs' })).toBeVisible()
+    // One named list of sections (TD-06), no tabs.
+    await expect(sidebar.getByRole('list', { name: 'Invitation sections' })).toBeVisible()
+    await expect(sidebar.getByRole('tablist')).toHaveCount(0)
 
-    // Tabs: one stop, arrows select.
-    await sidebar.getByRole('tab', { name: 'Info' }).focus()
-    await page.keyboard.press('ArrowRight')
-    await expect(sidebar.getByRole('tab', { name: 'Content' })).toHaveAttribute('aria-selected', 'true')
-    expect((await focused(page)).tab).toBe('sections')
-    expect((await focused(page)).outline).not.toBe('none')
-
-    // The first Tab from the tab list goes into the panel: the first section's button.
-    await page.keyboard.press('Tab')
-    expect((await focused(page)).trigger).toBe('hero')
-
-    // RSVP: Enter opens it, its field takes text, Escape closes it — focus back on its header.
+    // RSVP: Enter opens it in place of the list, focus on its way back; Escape
+    // in its field goes back — focus on its row.
     const rsvp = sidebar.locator('[data-section-trigger="rsvp"]')
     await rsvp.focus()
+    expect((await focused(page)).outline).not.toBe('none')
     await page.keyboard.press('Enter')
-    await expect(rsvp).toHaveAttribute('aria-expanded', 'true')
+    await expect(sidebar.locator('[data-open-section="rsvp"]')).toBeVisible()
+    expect((await focused(page)).testid).toBe('section-back')
     const deadline = sidebar.locator('[data-rsvp-field="deadline"] input[type="text"]')
     await expect(sidebar.getByLabel('RSVP Deadline')).toBeVisible()
     await deadline.focus()
@@ -87,7 +81,7 @@ test.describe('desktop, keyboard only', () => {
     await expect(page.locator('#rsvp-section .rsvp-subtitle')).toHaveText('Please respond by May 20, 2099')
     await deadline.focus()
     await page.keyboard.press('Escape')
-    await expect(rsvp).toHaveAttribute('aria-expanded', 'false')
+    await expect(sidebar.locator('[data-open-section="rsvp"]')).toHaveCount(0)
     expect((await focused(page)).trigger).toBe('rsvp')
     expect((await focused(page)).outline).not.toBe('none')
 
@@ -100,15 +94,13 @@ test.describe('desktop, keyboard only', () => {
     await page.keyboard.press('Space')
     await expect(sw).toHaveAttribute('aria-checked', 'true')
 
-    // "Edit programme" on the preview: the section opens and the focus is on its header.
+    // "Edit programme" on the preview: the section opens and the focus is on its way back.
     await page.getByText(/Tap to open/).first().click({ force: true })
     await page.getByRole('button', { name: 'Edit programme' }).focus()
     await page.keyboard.press('Enter')
-    const agenda = sidebar.locator('[data-section-trigger="agendaList"]')
-    await expect(agenda).toHaveAttribute('aria-expanded', 'true')
-    expect((await focused(page)).trigger).toBe('agendaList')
+    await expect(sidebar.locator('[data-open-section="agendaList"]')).toBeVisible()
+    expect((await focused(page)).testid).toBe('section-back')
     // A programme item opens from a button too.
-    await page.keyboard.press('Tab')
     const firstToggle = sidebar.locator('.item-toggle').first()
     await firstToggle.focus()
     await page.keyboard.press('Enter')
@@ -128,13 +120,9 @@ test.describe('desktop, keyboard only', () => {
   test('custom colours: chosen theme in words, a wrong code explained at its field, low contrast flagged', async ({ page }) => {
     await asGuestInEditor(page)
     const sidebar = page.locator('aside.edit-sidebar')
-    await sidebar.getByTestId('editor-mode').getByRole('button', { name: 'Advanced settings' }).focus()
-    await page.keyboard.press('Enter')
-    await sidebar.getByRole('tab', { name: 'Info' }).focus()
-    await page.keyboard.press('End')
-    await expect(sidebar.getByRole('tab', { name: 'Style' })).toHaveAttribute('aria-selected', 'true')
-    const colors = sidebar.locator('[data-section-trigger="colors"]')
-    await colors.focus()
+    // The colours are in "Appearance".
+    const look = sidebar.locator('[data-section-trigger="look"]')
+    await look.focus()
     await page.keyboard.press('Enter')
 
     // A theme chosen with the keyboard is pressed and says "Selected".
@@ -172,13 +160,13 @@ test.describe('desktop, keyboard only', () => {
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-  test('the sheet and a section dialog close with Escape; focus goes back to Customize (INV-103 Escape bug)', async ({ page }) => {
+  test('the sheet and a section in it close with Escape; focus goes back to Customize (INV-103 Escape bug)', async ({ page }) => {
     await asGuestInEditor(page, 'mk')
     const customize = page.getByTestId('mobile-customize')
     await customize.focus()
     await page.keyboard.press('Enter')
 
-    const sheet = page.getByRole('dialog', { name: 'Прилагоди' })
+    const sheet = page.getByRole('dialog', { name: 'Уреди', exact: true })
     await expect(sheet).toBeVisible()
     expect((await focused(page)).label).toBe('Затвори')
     // Tab stays in the sheet.
@@ -188,25 +176,22 @@ test.describe('phone', () => {
     await expect(sheet).toHaveCount(0)
     expect((await focused(page)).testid).toBe('mobile-customize')
 
-    // Programme from the sheet: a dialog with the focus in it; Escape closes it.
+    // Programme from the sheet: it opens in the sheet with the focus on its way
+    // back; Escape goes back to the list first, then closes the sheet.
     await page.keyboard.press('Enter')
-    await sheet.getByRole('tab', { name: 'Инфо' }).focus()
-    await page.keyboard.press('ArrowRight')
-    await expect(sheet.getByRole('tab', { name: 'Содржина' })).toHaveAttribute('aria-selected', 'true')
-    await sheet.locator('.mobile-sheet__item[data-section="agendaList"]').focus()
+    const row = sheet.locator('[data-section-trigger="agendaList"]')
+    await row.focus()
     await page.keyboard.press('Enter')
-    const programme = page.getByRole('dialog', { name: 'Ставки на агенда' })
-    await expect(programme).toBeVisible()
-    expect(await programme.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+    await expect(sheet.locator('[data-open-section="agendaList"]')).toBeVisible()
+    expect((await focused(page)).testid).toBe('section-back')
     await page.keyboard.press('Escape')
-    await expect(programme).toHaveCount(0)
+    await expect(sheet.locator('[data-open-section="agendaList"]')).toHaveCount(0)
+    expect((await focused(page)).trigger).toBe('agendaList')
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
     expect((await focused(page)).testid).toBe('mobile-customize')
 
-    // The mode hint is short now: at most two lines in the sheet.
     await page.keyboard.press('Enter')
-    const hint = page.locator('.mobile-sheet .editor-mode__hint')
-    const lines = await hint.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))
-    expect(lines).toBeLessThanOrEqual(2)
     expect(await unnamedButtons(page, '.mobile-sheet')).toEqual([])
 
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)

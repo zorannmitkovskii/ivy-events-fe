@@ -43,6 +43,13 @@ async function openExistingEvent(page, { agenda }) {
   return puts
 }
 
+/** Opens a section of the editor's one list (TD-06), from wherever it is. */
+async function openSection(root, key) {
+  const back = root.getByTestId('section-back')
+  if (await back.count()) await back.first().click()
+  await root.locator(`[data-section-trigger="${key}"]`).click()
+}
+
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1400, height: 900 } })
 
@@ -54,17 +61,17 @@ test.describe('desktop', () => {
         : route.fulfill(json([{ id: 'a-1', type: 'CEREMONY', time: '17:00' }]))),
     })
     const sidebar = page.locator('aside.edit-sidebar')
+    await openSection(sidebar, 'info')
     await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveValue('Сервер')
 
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Content' }).click()
-    await sidebar.locator('.accordion-label').filter({ hasText: 'Programme' }).click()
+    await openSection(sidebar, 'agendaList')
     const alert = sidebar.getByRole('alert')
     await expect(alert).toContainText("We couldn't load: Programme")
     await expect(alert).toContainText('Saving is paused')
     // Nothing to edit, and no design examples standing in for the programme.
     await expect(sidebar.getByTestId('example-badge')).toHaveCount(0)
 
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Info' }).click()
+    await openSection(sidebar, 'info')
     await sidebar.locator('[data-info-field="brideName"]').fill('Ема')
     const status = page.getByTestId('save-status').first()
     await expect(status).toHaveAttribute('data-status', 'error', { timeout: 8000 })
@@ -77,10 +84,10 @@ test.describe('desktop', () => {
     await expect(status).toHaveAttribute('data-status', 'synced', { timeout: 8000 })
     expect(puts).toHaveLength(1)
     expect(puts[0]).toContain('Ема')
-    expect(puts[0]).toContain('"agendas":[{"id":"a-1","type":"CEREMONY","time":"17:00"')
+    // The programme stays on the server: an existing event's lists are saved item by item (TD-06).
+    expect(puts[0]).not.toContain('"agendas"')
 
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Content' }).click()
-    await sidebar.locator('.accordion-label').filter({ hasText: 'Programme' }).click()
+    await openSection(sidebar, 'agendaList')
     await expect(sidebar.getByRole('alert')).toHaveCount(0)
     await expect(sidebar.locator('.item-card')).toHaveCount(1)
   })
@@ -95,18 +102,18 @@ test.describe('desktop', () => {
       return route.fulfill(json({ id: 'a-new', ...body }))
     })
     const sidebar = page.locator('aside.edit-sidebar')
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Content' }).click()
-    await sidebar.locator('.accordion-label').filter({ hasText: 'Programme' }).click()
+    await openSection(sidebar, 'agendaList')
     await expect(sidebar.getByTestId('example-badge')).toHaveCount(6)
     // Only examples: the section is still empty for the guests.
     await expect(sidebar.getByTestId('section-state')).toHaveAttribute('data-state', 'empty')
 
     await sidebar.locator('.item-card-header').nth(3).click()
-    await sidebar.locator('.item-card-body select').nth(1).selectOption('17')
+    // The example is at 17:30 (TD-07 demo); a new hour keeps its minutes.
+    await sidebar.locator('.item-card-body select').nth(1).selectOption('18')
     await expect(sidebar.getByTestId('example-badge')).toHaveCount(5)
-    expect(posts).toEqual([expect.objectContaining({ type: 'CEREMONY', time: '17:00', eventId: EVENT })])
+    expect(posts).toEqual([expect.objectContaining({ type: 'CEREMONY', time: '18:30', eventId: EVENT })])
     // The entry stays open and the next change goes to it, not to a new one.
-    await sidebar.locator('.item-card-body select').nth(2).selectOption('30')
+    await sidebar.locator('.item-card-body select').nth(2).selectOption('00')
     await expect(sidebar.locator('.item-card').nth(3)).toBeVisible()
     expect(posts).toHaveLength(1)
     await expect(sidebar.getByTestId('section-state')).toHaveCount(0)
@@ -136,8 +143,7 @@ test.describe('desktop', () => {
     await page.goto('/en/invitations/coastal-breeze?new=1&edit=true')
 
     const sidebar = page.locator('aside.edit-sidebar')
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Content' }).click()
-    await sidebar.locator('.accordion-label').filter({ hasText: 'Our story' }).click()
+    await openSection(sidebar, 'ourStoryList')
     const state = sidebar.getByTestId('section-state')
     await expect(state).toHaveAttribute('data-state', 'empty')
     await expect(state).toContainText('No story yet')
@@ -157,8 +163,8 @@ test.describe('desktop', () => {
     await expect(page.locator('[data-edit-section="ourStoryList"]')).toHaveCount(1)
 
     // Hiding the programme keeps its entry; showing it again brings it back.
-    await sidebar.locator('.accordion-label').filter({ hasText: 'Programme' }).click()
-    const agendaPanel = sidebar.locator('.accordion-section').filter({ has: page.locator('.accordion-label', { hasText: 'Programme' }) })
+    await openSection(sidebar, 'agendaList')
+    const agendaPanel = sidebar.locator('[data-open-section="agendaList"]')
     await agendaPanel.getByRole('switch', { name: 'Show “Programme” on the invitation' }).click()
     await expect(agendaPanel.getByTestId('section-state')).toHaveAttribute('data-state', 'hidden')
     await expect(agendaPanel.locator('.item-card')).toHaveCount(1)
@@ -170,8 +176,7 @@ test.describe('desktop', () => {
 
     // Reopening does not refill the emptied story with the design's examples.
     await page.reload()
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Content' }).click()
-    await sidebar.locator('.accordion-label').filter({ hasText: 'Our story' }).click()
+    await openSection(sidebar, 'ourStoryList')
     await expect(sidebar.getByTestId('section-state')).toHaveAttribute('data-state', 'empty')
     saved = JSON.parse(await page.evaluate(() => localStorage.getItem('invitation_draft_v1')))
     expect(saved.ourStory).toEqual([])
@@ -206,10 +211,9 @@ test.describe('phone', () => {
     })
     await stubApi(page)
     await page.goto('/mk/invitations/coastal-breeze?new=1&edit=true')
-    await page.getByRole('button', { name: 'Прилагоди' }).click()
+    await page.getByRole('button', { name: 'Уреди', exact: true }).click()
     const sheet = page.locator('.mobile-sheet')
-    await sheet.locator('.mobile-tab-btn').filter({ hasText: 'Содржина' }).click()
-    await sheet.locator('.mobile-sheet__item[data-section="agendaList"]').click()
+    await openSection(sheet, 'agendaList')
 
     const state = page.getByTestId('section-state').first()
     await expect(state).toContainText('Сè уште нема програма')

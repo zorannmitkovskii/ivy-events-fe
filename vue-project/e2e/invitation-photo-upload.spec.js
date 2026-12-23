@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer'
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
+import { openSection } from './support/editor.js'
 
 /**
  * INV-403 — photo slots: preview, progress, failure and retry.
@@ -55,8 +56,7 @@ async function openExistingEvent(page, { pageFails = () => false, putStatus = ()
 
 async function openStoryImages(page) {
   const sidebar = page.locator('aside.edit-sidebar')
-  await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Content' }).click()
-  await sidebar.locator('.accordion-label', { hasText: 'Story photos' }).click()
+  await openSection(sidebar, 'ourStoryImages')
   return sidebar.getByTestId('photo-panel-story')
 }
 
@@ -66,6 +66,7 @@ test.describe('desktop', () => {
   test('replace one story photo with the keyboard; a failed upload is "Not saved"; "Try again" saves it with the text change', async ({ page }) => {
     const puts = await openExistingEvent(page, { putStatus: (n) => (n === 1 ? 500 : 200) })
     const sidebar = page.locator('aside.edit-sidebar')
+    await openSection(sidebar, 'info')
     await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveValue('Сервер')
     await sidebar.locator('[data-info-field="brideName"]').fill('Ема')
 
@@ -118,6 +119,7 @@ test.describe('desktop', () => {
     let fail = true
     const puts = await openExistingEvent(page, { pageFails: () => fail })
     const sidebar = page.locator('aside.edit-sidebar')
+    await openSection(sidebar, 'info')
     await expect(sidebar.getByRole('alert')).toContainText("We couldn't load: Event information")
     await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveCount(0)
 
@@ -136,7 +138,7 @@ test.describe('desktop', () => {
     await expect(status).toHaveAttribute('data-status', 'synced', { timeout: 8000 })
     expect(puts).toHaveLength(1)
     expect(Buffer.from(puts[0], 'latin1').toString('utf8')).toContain('"brideName":"Сервер"')
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Info' }).click()
+    await openSection(sidebar, 'info')
     await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveValue('Сервер')
   })
 })
@@ -146,10 +148,9 @@ test.describe('phone', () => {
 
   test('the story photo slots fit a phone without sideways scrolling', async ({ page }) => {
     await openExistingEvent(page)
-    await page.getByRole('button', { name: 'Customize' }).click()
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
     const panelHost = page.locator('.mobile-sheet')
-    await panelHost.locator('.mobile-tab-btn').filter({ hasText: 'Content' }).click()
-    await panelHost.locator('.mobile-sheet__item[data-section="ourStoryImages"]').click()
+    await openSection(panelHost, 'ourStoryImages')
     await expect(panelHost.getByRole('group', { name: 'Story photo 4' })).toBeVisible()
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(overflow).toBeLessThanOrEqual(0)

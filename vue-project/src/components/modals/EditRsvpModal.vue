@@ -100,10 +100,6 @@
       </div>
     </div>
 
-    <template v-if="!liveEdit" #footer>
-      <ButtonMain variant="outline" type="button" @click="emit('close')">{{ $t('common.cancel') }}</ButtonMain>
-      <ButtonMain variant="main" type="button" @click="onSave">{{ t('editSection.save') }}</ButtonMain>
-    </template>
   </BaseModal>
 </template>
 
@@ -111,7 +107,6 @@
 import { ref, watch, computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseModal from '@/components/ui/BaseModal.vue';
-import ButtonMain from '@/components/generic/ButtonMain.vue';
 import DateInput from '@/components/generic/DateInput.vue';
 import FieldGuide from '@/components/invitations/shared/FieldGuide.vue';
 import SectionStateNotice from '@/components/invitations/shared/SectionStateNotice.vue';
@@ -151,7 +146,7 @@ const ids = {
   radius: `${uid}-radius`,
 };
 
-const emit = defineEmits(['close', 'save', 'change', 'show']);
+const emit = defineEmits(['close', 'change', 'show']);
 
 const localDeadline = ref(props.rsvpDeadline);
 const localMaxGuests = ref(props.maxGuests);
@@ -203,10 +198,6 @@ function emitChange() {
   if (props.liveEdit) {
     emit('change', getPayload());
   }
-}
-
-function onSave() {
-  emit('save', getPayload());
 }
 </script>
 

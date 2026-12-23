@@ -45,13 +45,20 @@ async function asGuestInEditor(page, lang = 'en') {
   await page.goto(`/${lang}/invitations/coastal-breeze?new=1&edit=true`)
 }
 
+/** Opens a section of the editor's one list (TD-06), from wherever it is. */
+async function openSection(root, key) {
+  const back = root.getByTestId('section-back')
+  if (await back.count()) await back.first().click()
+  await root.locator(`[data-section-trigger="${key}"]`).click()
+}
+
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1400, height: 900 } })
 
   test('guides for location, programme, story and RSVP; the RSVP line follows the deadline', async ({ page }) => {
     await asGuestInEditor(page)
     const sidebar = page.locator('aside.edit-sidebar')
-    const tabs = sidebar.locator('.edit-sidebar__tabs .tab-btn')
+    await openSection(sidebar, 'info')
 
     // Location: its own label, a guide that says required + an example; the
     // example is not in the field.
@@ -66,9 +73,7 @@ test.describe('desktop', () => {
     await expect(venue).toHaveValue('Охрид')
 
     // Programme and story: optional sections with an example.
-    await tabs.filter({ hasText: 'Content' }).click()
-    const labels = sidebar.locator('.accordion-label')
-    await labels.filter({ hasText: 'Programme' }).click()
+    await openSection(sidebar, 'agendaList')
     await expect(sidebar.getByTestId('field-guide').first()).toContainText('Optional section')
     await expect(sidebar.getByTestId('field-guide').first()).toContainText('16:00 Ceremony')
     // The new invitation's untouched starter entries are examples (INV-401,
@@ -76,11 +81,11 @@ test.describe('desktop', () => {
     // programme), so each says so.
     await expect(sidebar.getByTestId('example-badge').first()).toBeVisible()
 
-    await labels.filter({ hasText: 'Our story' }).click()
+    await openSection(sidebar, 'ourStoryList')
     await expect(sidebar.getByTestId('field-guide').first()).toContainText('We met on the shore of Lake Ohrid')
 
     // RSVP: what guests will see, live with the preview.
-    await labels.filter({ hasText: 'RSVP' }).click()
+    await openSection(sidebar, 'rsvp')
     const rsvpGuide = sidebar.getByTestId('field-guide').first()
     await expect(rsvpGuide).toContainText('Guests will see:')
     await expect(rsvpGuide.locator('q')).toHaveText('Please respond by May 29, 2099')
@@ -116,22 +121,23 @@ test.describe('desktop', () => {
     await page.goto(`/en/invitations/coastal-breeze?edit=true&eventId=${EVENT}`)
 
     const sidebar = page.locator('aside.edit-sidebar')
+    await openSection(sidebar, 'info')
     await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveValue('Сервер')
 
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Content' }).click()
-    await sidebar.locator('.accordion-label').filter({ hasText: 'Programme' }).click()
+    await openSection(sidebar, 'agendaList')
     await expect(sidebar.getByTestId('examples-note')).toContainText('only for display and are not saved')
     await expect(sidebar.getByTestId('example-badge')).toHaveCount(6)
 
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Info' }).click()
+    await openSection(sidebar, 'info')
     await sidebar.locator('[data-info-field="brideName"]').fill('Ема')
     await expect(page.getByTestId('save-status').first()).toHaveAttribute('data-status', 'synced', { timeout: 8000 })
 
     const last = puts[puts.length - 1]
     expect(last).toContain('Ема')
-    expect(last).toContain('"agendas":[]')
-    expect(last).toContain('"ourStories":[]')
-    expect(last).toContain('"eventDetails":[]')
+    // An existing event's lists are saved item by item, never in the whole-invitation save (TD-06).
+    expect(last).not.toContain('"agendas"')
+    expect(last).not.toContain('"ourStories"')
+    expect(last).not.toContain('"eventDetails"')
     expect(last).not.toContain('FIRST_DANCE')
     expect(last).not.toContain('Случајна средба')
   })
@@ -142,13 +148,13 @@ test.describe('phone', () => {
 
   test('the guides in the Customize sheet, in Macedonian; no horizontal scroll', async ({ page }) => {
     await asGuestInEditor(page, 'mk')
-    await page.getByRole('button', { name: 'Прилагоди' }).click()
+    await page.getByRole('button', { name: 'Уреди', exact: true }).click()
     const sheet = page.locator('.mobile-sheet')
+    await openSection(sheet, 'info')
     await expect(sheet.getByTestId('field-guide').first()).toContainText('Задолжително')
     await expect(sheet.getByTestId('field-guide').first()).toContainText('Пример:')
 
-    await sheet.locator('.mobile-tab-btn').filter({ hasText: 'Содржина' }).click()
-    await sheet.locator('.mobile-sheet__item[data-section="rsvp"]').click()
+    await openSection(sheet, 'rsvp')
     await expect(page.getByTestId('field-guide').first()).toContainText('Гостите ќе видат:')
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)

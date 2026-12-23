@@ -55,6 +55,8 @@ async function stubApi(page, { failFirstSaves = 0 } = {}) {
 
 const status = (page) => page.getByTestId('save-status').first()
 const brideInput = (page) => page.locator('.info-panel input.input').first()
+/** The editor starts on its list of sections (TD-06): Info holds the names. */
+const openInfo = (page) => page.locator('aside.edit-sidebar [data-section-trigger="info"]').click()
 
 test('a guest edit is saved on this device and survives a reload', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))
@@ -62,6 +64,10 @@ test('a guest edit is saved on this device and survives a reload', async ({ page
   const state = await stubApi(page)
 
   await page.goto('/en/invitations/coastal-breeze?edit=true')
+  // The status is there before any edit, next to "Done" (TD-06 §4).
+  await expect(status(page)).toBeVisible()
+  await expect(page.getByTestId('editor-save').first()).toHaveText('Done')
+  await openInfo(page)
   await brideInput(page).fill('Ана')
 
   await expect(status(page)).toHaveAttribute('data-status', 'local')
@@ -74,6 +80,7 @@ test('a guest edit is saved on this device and survives a reload', async ({ page
   expect(saved.fullPayload.clientRequestId).toBeTruthy()
 
   await page.reload()
+  await openInfo(page)
   await expect(brideInput(page)).toHaveValue('Ана')
 })
 
@@ -83,6 +90,7 @@ test('a signed-in edit shows "saved to your account" only after the server confi
   await signIn(page, { userId: USER, eventId: EVENT, lang: 'en', roles: ['USER'] })
 
   await page.goto(`/en/invitations/coastal-breeze?edit=true&eventId=${EVENT}`)
+  await openInfo(page)
   await expect(brideInput(page)).toBeVisible()
   // Opening the editor saves nothing.
   await page.waitForTimeout(2000)
@@ -112,6 +120,7 @@ test('offline edits wait on this device and sync when the connection returns', a
   await signIn(page, { userId: USER, eventId: EVENT, lang: 'en', roles: ['USER'] })
 
   await page.goto(`/en/invitations/coastal-breeze?edit=true&eventId=${EVENT}`)
+  await openInfo(page)
   await expect(brideInput(page)).toBeVisible()
 
   await context.setOffline(true)

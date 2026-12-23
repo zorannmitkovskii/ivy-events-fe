@@ -35,8 +35,14 @@ export function useInvitationEditMode() {
   const createdEventId = ref(null);
 
   // Sync eventId into onboarding store so CRUD composables can find it
+  // The event kept in this browser stands in only for a page opened as the
+  // editor of an existing event: a catalogue example is the design's demo.
+  // Decided once, as the page opens: leaving the editor after a save changes
+  // the address before this page is gone, and must not drop the event.
+  const openedAsEditor = isEditMode.value && !isNewEvent.value;
   const eventId = computed(() =>
-    route.query.eventId || createdEventId.value || (isNewEvent.value ? null : onboardingStore.eventId) || null
+    route.query.eventId || createdEventId.value
+      || (openedAsEditor ? onboardingStore.eventId : null) || null
   );
   if (isEditMode.value && eventId.value && onboardingStore.eventId !== eventId.value) {
     setEventId(eventId.value);
@@ -476,6 +482,32 @@ export function useInvitationEditMode() {
     await refresh();
   }
 
+  // ---- A new entry, created as soon as it is opened (TD-06 §4) ----
+  // No "Create" button: the entry exists from the moment "Add" is pressed and
+  // its fields save by themselves like everything else. An existing event's
+  // entry is created on the server; a draft's stays on this device.
+  const LIST_OF = { eventDetails, agenda, ourStory };
+
+  async function handleItemCreate(section, payload) {
+    const list = LIST_OF[section];
+    if (canUseApi()) {
+      let row = null;
+      await tracked(async () => { row = await list.createItem(payload); });
+      return row;
+    }
+    const localId = generateLocalId();
+    const item = { ...payload, _localId: localId, id: localId };
+    addDraftItem(section, { ...payload, _localId: localId });
+    list.items.value.push(item);
+    markDirty();
+    return item;
+  }
+
+  /** The design's on-screen examples go once the person keeps an entry of their own (INV-401). */
+  function dropExamplesOf(section) {
+    if (canUseApi()) dropUnsavedExamples(LIST_OF[section].items, section);
+  }
+
   // ---- Whether each section was read (INV-402) ----
   // A save of an existing event is a full replacement: a list that was never
   // read from the server would be sent empty and erase what is stored. So
@@ -655,12 +687,16 @@ export function useInvitationEditMode() {
   }
 
   // ---- Fetch invitation config from event DTO ----
+  // TD-06 §7: the invitation's own language, as the event has it (null: unknown).
+  const eventLang = ref(null);
+
   async function fetchInvitationConfig() {
     if (!eventId.value || !isAuthenticated()) return null;
     try {
       const res = await eventsService.getById(eventId.value);
       // Unwrap ApiResponse wrapper if present
       const ev = res?.data || res;
+      if (ev?.lang) eventLang.value = ev.lang;
       return ev?.invitation || null;
     } catch (e) {
       console.warn("[editMode] failed to fetch invitation config:", e);
@@ -798,8 +834,11 @@ export function useInvitationEditMode() {
     handleOurStorySave,
     handleOurStoryUpdate,
     handleOurStoryDelete,
+    handleItemCreate,
+    dropExamplesOf,
     loadEditData,
     fetchInvitationConfig,
+    eventLang,
     dirty,
     changed,
     previewMode,
@@ -814,6 +853,7 @@ export function useInvitationEditMode() {
     // INV-801: undo/redo
     setEditTracker,
     currentIdOf,
+    rememberId,
     eventId,
     // INV-402: which sections were read; a failed one blocks saving
     sectionLoad,

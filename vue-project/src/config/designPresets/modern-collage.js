@@ -1,3 +1,5 @@
+import { LEGACY_DEFAULT_ITEMS } from './legacyDefaultItems.js';
+
 export default {
   id: 'modern-collage',
   name: 'Modern Collage',
@@ -41,8 +43,35 @@ export default {
   defaultConfig: {
     brideName: 'Билјана',
     groomName: 'Зоран',
-    venue: 'The Modern Loft',
-    location: 'New York, NY',
-    heroPhotoUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=1200&fit=crop',
+    venue: 'Урбан лофт „Широк сокак“',
+    location: 'Битола',
+    heroPhotoUrl: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=800&h=1200&fit=crop',
   },
+
+  // The design's demo (TD-07 §11.2): a local place, a story, the day's
+  // programme and where things happen. Shown in the editor and on the
+  // design's own demo page; never saved as the couple's content (INV-401).
+  defaultItems: {
+    eventDetails: [
+      { type: 'CHURCH', time: '16:00', eventDate: '', location: { latitude: 41.0297, longitude: 21.3292 } },
+      { type: 'RECEPTION', time: '19:00', eventDate: '', location: { latitude: 41.0297, longitude: 21.3292 } },
+    ],
+    agenda: [
+      { type: 'START_GROOM', time: '13:30', description: 'Домот на младоженецот' },
+      { type: 'START_BRIDE', time: '14:30', description: 'Домот на невестата' },
+      { type: 'CHURCH', time: '16:00', description: 'Црква „Св. Димитрија“' },
+      { type: 'CEREMONY', time: '17:30', description: 'Урбан лофт „Широк сокак“' },
+      { type: 'RECEPTION', time: '19:00', description: 'Урбан лофт „Широк сокак“' },
+      { type: 'FIRST_DANCE', time: '21:00', description: '' },
+    ],
+    ourStory: [
+      { type: 'HOW_WE_MET', description: 'Фотографска изложба на Битола Филм Фестивал, иста омилена слика.', storyDate: '2018', imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&h=400&fit=crop' },
+      { type: 'FIRST_DATE', description: 'Кафе на Широк сокак и прошетка до Гаудијанскиот парк.', storyDate: '2018', imageUrl: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&h=400&fit=crop' },
+      { type: 'PROPOSAL', description: 'На Пелистер, покрај Големото езеро, со фотоапаратот на самоокидач.', storyDate: '2025', imageUrl: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&h=400&fit=crop' },
+    ],
+  },
+
+  // The examples this design shipped with before TD-07: old drafts may still
+  // hold them, and they must stay recognised as examples (INV-401).
+  legacyDefaultItems: LEGACY_DEFAULT_ITEMS,
 };

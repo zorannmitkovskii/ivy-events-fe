@@ -52,6 +52,7 @@ describe('the RSVP form', () => {
   it.each([['mk', 'Отстрани гостин 2'], ['sq', 'Hiqe të ftuarin 2']])('labels the remove button in %s', async (locale, label) => {
     const RsvpForm = (await import('@/components/invitations/shared/RsvpForm.vue')).default
     const wrapper = mount(RsvpForm, { props: { send: vi.fn() }, global: { plugins: [i18n(locale)] } })
+    await wrapper.find('input[type="radio"][value="accept"]').setValue(true)
     await wrapper.find('.add-guest-btn, button[class*="add"]').trigger('click')
     const labels = wrapper.findAll('.remove-guest-btn').map((b) => b.attributes('aria-label'))
     expect(labels).toContain(label)

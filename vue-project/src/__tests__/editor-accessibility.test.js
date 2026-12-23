@@ -10,8 +10,8 @@ import sq from '@/i18n/locales/sq.json'
 /**
  * INV-503 — keyboard and screen reader support in the invitation editor.
  *
- * Main actions work with the keyboard alone (tabs with arrows, sections as
- * real buttons, Escape closes), focus goes somewhere predictable when a
+ * Main actions work with the keyboard alone (sections as real buttons in one
+ * list — TD-06 —, Escape goes back), focus goes somewhere predictable when a
  * panel, dialog or sheet opens and closes, states are said in words (not only
  * colour), labels and errors are tied to their fields, and the custom colours
  * are checked for readability.
@@ -25,7 +25,6 @@ vi.mock('@/services/auth.service', () => ({
   getEventId: () => null,
 }))
 
-const { resetEditorModeForTests } = await import('@/composables/useEditorMode')
 const InvitationEditLayout = (await import('@/components/invitations/shared/InvitationEditLayout.vue')).default
 const BaseModal = (await import('@/components/ui/BaseModal.vue')).default
 const EditInfoPanel = (await import('@/components/invitations/shared/EditInfoPanel.vue')).default
@@ -38,7 +37,6 @@ const DateInput = (await import('@/components/generic/DateInput.vue')).default
 const { useWeddingInvitation } = await import('@/composables/useWeddingInvitation')
 const { DESIGN_PRESETS } = await import('@/config/designPresets/index.js')
 const { readabilityChecks } = await import('@/utils/colorReadability')
-const { tabFromKey } = await import('@/utils/tablist')
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, mk, sq } })
 
@@ -47,7 +45,7 @@ const SECTIONS = [
   { key: 'agendaList', label: 'Programme', tab: 'sections', group: 'content', icon: '' },
   { key: 'ourStoryImages', label: 'Story photos', tab: 'sections', group: 'content', panel: true, switch: false, icon: '' },
   { key: 'rsvp', label: 'RSVP', tab: 'sections', group: 'rsvp', mandatory: true, icon: '' },
-  { key: 'colors', label: 'Colors', tab: 'style', group: 'look', advanced: true, panel: true, switch: false, icon: '' },
+  { key: 'look', label: 'Appearance', mandatory: true, icon: '' },
 ]
 
 const key = (el, k, opts = {}) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...opts }))
@@ -61,7 +59,8 @@ function mountEditor({ activeSection = null } = {}) {
       sections: SECTIONS,
       activeSection: props.activeSection,
       sectionVisibility: props.visibility,
-      'onToggle-section': (k) => { props.activeSection = props.activeSection === k ? null : k },
+      'onSelect-section': (k) => { props.activeSection = k },
+      onBack: () => { props.activeSection = null },
       'onToggle-visibility': (k) => { props.visibility = { ...props.visibility, [k]: props.visibility[k] === false } },
     }, {
       'section-agendaList': () => h(EditAgendaModal, {
@@ -72,7 +71,7 @@ function mountEditor({ activeSection = null } = {}) {
       'section-rsvp': () => h('input', { 'data-testid': 'rsvp-field', 'aria-label': 'Deadline' }),
       'section-hero': () => h('button', { 'data-testid': 'hero-pick' }, 'Pick'),
       'section-ourStoryImages': () => h('button', { 'data-testid': 'story-slot' }, 'Photo 1'),
-      'info-panel': () => h('input', { 'data-testid': 'info-name', 'aria-label': 'Name' }),
+      'section-look': () => h('input', { 'data-testid': 'look-field', 'aria-label': 'Colour' }),
     }),
   }, { global: { plugins: [i18n] }, attachTo: document.body })
   return { wrapper, props }
@@ -80,22 +79,10 @@ function mountEditor({ activeSection = null } = {}) {
 
 beforeEach(() => {
   localStorage.clear()
-  resetEditorModeForTests()
   desktop.value = true
   i18n.global.locale.value = 'en'
   document.body.innerHTML = ''
   document.body.style.overflow = ''
-})
-
-describe('tab list keys', () => {
-  it('arrows wrap, Home / End go to the ends, other keys do nothing', () => {
-    const tabs = ['info', 'sections', 'style']
-    expect(tabFromKey('ArrowRight', tabs, 'style')).toBe('info')
-    expect(tabFromKey('ArrowLeft', tabs, 'info')).toBe('style')
-    expect(tabFromKey('Home', tabs, 'style')).toBe('info')
-    expect(tabFromKey('End', tabs, 'info')).toBe('style')
-    expect(tabFromKey('a', tabs, 'info')).toBe(null)
-  })
 })
 
 describe('BaseModal', () => {
@@ -169,38 +156,29 @@ describe('BaseModal', () => {
 })
 
 describe('desktop sidebar', () => {
-  it('the tabs are a tab list: one tab stop, aria-selected, arrows select and focus', async () => {
+  it('one named list of sections, each a real button; no tabs (TD-06)', async () => {
     const { wrapper } = mountEditor()
     await flushPromises()
-    const tablist = document.querySelector('.edit-sidebar__tabs')
-    expect(tablist.getAttribute('role')).toBe('tablist')
-    const tab = (k) => document.querySelector(`.tab-btn[data-tab="${k}"]`)
-    expect(tab('info').getAttribute('aria-selected')).toBe('true')
-    expect(tab('info').tabIndex).toBe(0)
-    expect(tab('sections').tabIndex).toBe(-1)
-    tab('info').focus()
-    key(tab('info'), 'ArrowRight')
-    await flushPromises()
-    expect(tab('sections').getAttribute('aria-selected')).toBe('true')
-    expect(document.activeElement).toBe(tab('sections'))
-    const panel = document.getElementById(tab('sections').getAttribute('aria-controls'))
-    expect(panel.getAttribute('role')).toBe('tabpanel')
-    expect(panel.getAttribute('aria-labelledby')).toBe(tab('sections').id)
+    expect(document.querySelector('[role="tablist"]')).toBe(null)
+    const list = document.querySelector('[data-testid="section-list"] ul')
+    expect(list.getAttribute('aria-label')).toBe('Invitation sections')
+    const triggers = [...list.querySelectorAll('[data-section-trigger]')]
+    expect(triggers.map((b) => b.dataset.sectionTrigger)).toEqual(['hero', 'agendaList', 'ourStoryImages', 'rsvp', 'look'])
+    expect(triggers.every((b) => b.tagName === 'BUTTON')).toBe(true)
     wrapper.unmount()
   })
 
-  it('a section opens from a real button (aria-expanded); Escape in it closes it and focus is back on its button', async () => {
+  it('a section opens in place of the list, focus on its Back button; Escape in it goes back and focus is on its row', async () => {
     const { wrapper, props } = mountEditor()
     await flushPromises()
-    await click(document.querySelector('.tab-btn[data-tab="sections"]'))
     const trigger = document.querySelector('[data-section-trigger="rsvp"]')
-    expect(trigger.tagName).toBe('BUTTON')
-    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    trigger.focus()
     await click(trigger)
     expect(props.activeSection).toBe('rsvp')
-    expect(trigger.getAttribute('aria-expanded')).toBe('true')
-    const region = document.getElementById(trigger.getAttribute('aria-controls'))
-    expect(region.getAttribute('aria-labelledby')).toBe(trigger.id)
+    const region = document.querySelector('[data-open-section="rsvp"]')
+    expect(region.getAttribute('role')).toBe('region')
+    expect(document.getElementById(region.getAttribute('aria-labelledby')).textContent).toBe('RSVP')
+    expect(document.activeElement.dataset.testid).toBe('section-back')
     region.querySelector('[data-testid="rsvp-field"]').focus()
     key(document.activeElement, 'Escape')
     await flushPromises()
@@ -209,12 +187,11 @@ describe('desktop sidebar', () => {
     wrapper.unmount()
   })
 
-  it('a section that closes by its own Close button gives the focus to its header, not the page', async () => {
+  it('a section that closes by its own Close button gives the focus to its row, not the page', async () => {
     const { wrapper, props } = mountEditor()
     await flushPromises()
-    await click(document.querySelector('.tab-btn[data-tab="sections"]'))
     await click(document.querySelector('[data-section-trigger="agendaList"]'))
-    const close = [...document.querySelectorAll('.accordion-content button')].find((b) => b.textContent.trim() === 'Close')
+    const close = [...document.querySelectorAll('[data-open-section="agendaList"] button')].find((b) => b.textContent.trim() === 'Close')
     close.focus()
     await click(close)
     expect(props.activeSection).toBe(null)
@@ -225,10 +202,9 @@ describe('desktop sidebar', () => {
   it('the visibility switch is a named switch next to the button, "Hidden" in words', async () => {
     const { wrapper, props } = mountEditor()
     await flushPromises()
-    await click(document.querySelector('.tab-btn[data-tab="sections"]'))
     const sw = document.querySelector('[data-section-toggle="agendaList"]')
     expect(sw.getAttribute('role')).toBe('switch')
-    expect(sw.closest('.accordion-trigger')).toBe(null)
+    expect(sw.closest('[data-section-trigger]')).toBe(null)
     await click(sw)
     expect(props.visibility.agendaList).toBe(false)
     expect(sw.getAttribute('aria-checked')).toBe('false')
@@ -251,14 +227,14 @@ describe('phone sheet', () => {
   beforeEach(() => { desktop.value = false })
   const customize = () => document.querySelector('[data-testid="mobile-customize"]')
 
-  it('is a dialog: focus starts on Close, Tab stays inside, Escape closes it and focus is back on Customize', async () => {
+  it('is a dialog: focus starts on Close, Tab stays inside, Escape closes it and focus is back on Edit', async () => {
     const { wrapper } = mountEditor()
     await flushPromises()
     await click(customize())
     await flushPromises()
     const sheet = document.querySelector('[data-testid="mobile-sheet"]')
     expect(sheet.getAttribute('role')).toBe('dialog')
-    expect(document.getElementById(sheet.getAttribute('aria-labelledby')).textContent).toBe('Customize')
+    expect(document.getElementById(sheet.getAttribute('aria-labelledby')).textContent).toBe('Edit')
     expect(document.activeElement.getAttribute('aria-label')).toBe('Close')
     key(document.activeElement, 'Tab', { shiftKey: true })
     expect(sheet.contains(document.activeElement)).toBe(true)
@@ -269,41 +245,33 @@ describe('phone sheet', () => {
     wrapper.unmount()
   })
 
-  it('the sheet tabs use the arrows; a panel takes the focus to its Back button and Escape goes back to the list first', async () => {
+  it('the same list in the sheet; a section takes the focus to its Back button and Escape goes back to the list first', async () => {
     const { wrapper } = mountEditor()
     await flushPromises()
     await click(customize())
-    const tab = (k) => document.querySelector(`.mobile-tab-btn[data-tab="${k}"]`)
-    expect(tab('info').getAttribute('role')).toBe('tab')
-    tab('info').focus()
-    key(tab('info'), 'End')
+    const list = document.querySelector('[data-testid="mobile-section-list"]')
+    expect([...list.querySelectorAll('[data-section-trigger]')].map((b) => b.dataset.sectionTrigger))
+      .toEqual(['hero', 'agendaList', 'ourStoryImages', 'rsvp', 'look'])
+    await click(list.querySelector('[data-section-trigger="ourStoryImages"]'))
     await flushPromises()
-    expect(tab('sections').getAttribute('aria-selected')).toBe('true')
-    expect(document.activeElement).toBe(tab('sections'))
-    await click(document.querySelector('.mobile-sheet__item[data-section="ourStoryImages"]'))
-    await flushPromises()
-    expect(document.activeElement.dataset.testid).toBe('mobile-panel-back')
+    expect(document.activeElement.dataset.testid).toBe('section-back')
     key(document.activeElement, 'Escape')
     await flushPromises()
     expect(document.querySelector('[data-testid="mobile-sheet"]')).not.toBe(null)
-    expect(document.activeElement).toBe(document.querySelector('.mobile-sheet__item[data-section="ourStoryImages"]'))
+    expect(document.activeElement).toBe(document.querySelector('[data-testid="mobile-section-list"] [data-section-trigger="ourStoryImages"]'))
     wrapper.unmount()
   })
 
-  it('a section dialog opened from the sheet answers Escape, and focus comes back to Customize', async () => {
+  it('a section opened from the sheet shows inside it, not over the page', async () => {
     const { wrapper, props } = mountEditor()
     await flushPromises()
     await click(customize())
-    await click(document.querySelector('.mobile-tab-btn[data-tab="sections"]'))
-    await click(document.querySelector('.mobile-sheet__item[data-section="agendaList"]'))
+    await click(document.querySelector('[data-testid="mobile-section-list"] [data-section-trigger="agendaList"]'))
     await flushPromises()
     expect(props.activeSection).toBe('agendaList')
-    const dialog = document.querySelector('[role="dialog"].ivy-modal')
-    expect(dialog.contains(document.activeElement)).toBe(true)
-    key(document.activeElement, 'Escape')
-    await flushPromises()
-    expect(props.activeSection).toBe(null)
-    expect(document.activeElement).toBe(customize())
+    expect(document.querySelector('[role="dialog"].ivy-modal')).toBe(null)
+    const sheet = document.querySelector('[data-testid="mobile-sheet"]')
+    expect(sheet.querySelector('[data-open-section="agendaList"]')).not.toBe(null)
     wrapper.unmount()
   })
 })
@@ -479,13 +447,6 @@ describe('texts', () => {
         const value = k.split('.').reduce((o, part) => o[part], messages.editSection.a11y)
         expect(value.replace(/\{[a-z]+\}/g, '')).not.toMatch(/[|@{}]/)
       }
-    }
-  })
-
-  it('the mode hints are short (two lines at most on a phone)', () => {
-    for (const messages of [en, mk, sq]) {
-      expect(messages.editSection.editorMode.quickHint.length).toBeLessThanOrEqual(100)
-      expect(messages.editSection.editorMode.advancedHint.length).toBeLessThanOrEqual(70)
     }
   })
 })

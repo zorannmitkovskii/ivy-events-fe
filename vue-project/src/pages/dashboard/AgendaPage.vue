@@ -1,153 +1,107 @@
 <script setup>
-import { confirmDialog } from "@/composables/useConfirm";
-import { onMounted, ref } from "vue";
+import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useAgenda } from "@/composables/useAgenda.js";
-import AddAgendaItemModal from "@/components/modals/AddAgendaItemModal.vue";
-import AgendaHeader from "@/components/dashboard/agenda/AgendaHeader.vue";
-import DashboardTable from "@/components/dashboard/DashboardTable.vue";
-import AgendaTableRow from "@/components/dashboard/agenda/AgendaTableRow.vue";
-import ButtonMain from "@/components/generic/ButtonMain.vue";
+import { withoutUnsavedExamples } from "@/utils/creationSteps";
+import InvitationSectionPreview from "@/components/dashboard/InvitationSectionPreview.vue";
 
-const { t } = useI18n();
+/**
+ * "Програма" in the menu (TD-06 §6): what the invitation's programme holds,
+ * read only. It is changed in the invitation's editor ("Edit in the
+ * invitation", section=agendaList).
+ */
+const { t, te, locale } = useI18n();
 
-const {
-  loading, error,
-  items,
-  loadAgenda, createItem, updateItem, deleteItem,
-} = useAgenda();
+const { loading, error, items, loadAgenda } = useAgenda();
 
-// Modal state
-const modalOpen = ref(false);
-const editingItem = ref(null);
+// The programme in the invitation's order; the editor's examples never.
+const rows = computed(() =>
+  withoutUnsavedExamples(items.value, "agenda")
+    .filter((i) => !i._example)
+    .slice()
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || timeOf(a).localeCompare(timeOf(b)))
+);
 
-function openCreateModal() {
-  editingItem.value = null;
-  modalOpen.value = true;
+function timeOf(item) {
+  if (item.time) return String(item.time).slice(0, 5);
+  if (!item.dateTime) return "";
+  const d = new Date(item.dateTime);
+  if (isNaN(d)) return String(item.dateTime);
+  return d.toLocaleString(locale.value, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-function openEditModal(item) {
-  editingItem.value = { ...item };
-  modalOpen.value = true;
+const typeLabel = (item) => (item.type && te(`agenda.types.${item.type}`) ? t(`agenda.types.${item.type}`) : "");
+
+// Items made from the agenda form have a type and no title of their own.
+const titleOf = (item) => item.title || item.description || typeLabel(item) || "—";
+
+// The server says PUBLIC; the labels predate it and say EVERYONE.
+function visibilityOf(item) {
+  const value = item.visibility === "PUBLIC" ? "EVERYONE" : item.visibility;
+  return value && te(`agenda.visibility.${value}`) ? t(`agenda.visibility.${value}`) : "";
 }
 
-function closeModal() {
-  modalOpen.value = false;
-  editingItem.value = null;
-}
-
-onMounted(() => {
-  loadAgenda();
-});
-
-async function onSave(payload) {
-  if (payload.id) {
-    await updateItem(payload.id, payload);
-  } else {
-    await createItem(payload);
-  }
-  closeModal();
-}
-
-async function onDelete(id) {
-  if (!(await confirmDialog(t("agenda.confirmDelete"), { danger: true }))) return;
-  await deleteItem(id);
-  closeModal();
-}
+onMounted(loadAgenda);
 </script>
 
 <template>
-  <div class="dash-page">
-    <div class="dash-page-header">
-      <!-- No "НАВИГАЦИЈА" eyebrow, and no subtitle with empty blanks: it
-           read "Управувај со распоредот за •" on production. -->
-      <h1 class="dash-page-title">{{ t('agenda.title') }}</h1>
-      <p class="dash-page-subtitle" data-testid="agenda-subtitle">{{ t('agenda.pageSubtitle') }}</p>
-    </div>
-
-    <AgendaHeader
-      :addLabel="t('agenda.addItem')"
-      :has-items="items.length > 0"
-      @add="openCreateModal"
-    />
-
-    <div v-if="loading" class="loading-msg">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="error-msg">{{ error }}</div>
-
-    <div v-else-if="items.length === 0" class="empty-card">
-      <div class="empty-title">{{ t('agenda.emptyTitle') }}</div>
-      <div class="empty-sub">{{ t('agenda.emptyMessage') }}</div>
-      <div style="margin-top:12px;">
-        <ButtonMain variant="main" @click="openCreateModal">{{ t('agenda.addItem') }}</ButtonMain>
-      </div>
-    </div>
-
-    <DashboardTable v-else>
-      <template #head>
-        <th>{{ t("agenda.th.title") }}</th>
-        <th>{{ t("agenda.th.type") }}</th>
-        <th>{{ t("agenda.th.dateTime") }}</th>
-        <th>{{ t("agenda.th.location") }}</th>
-        <th>{{ t("agenda.th.visibility") }}</th>
-        <th>{{ t("agenda.th.actions") }}</th>
-      </template>
-
-      <template #body>
-        <AgendaTableRow
-          v-for="item in items"
-          :key="item.id"
-          :item="item"
-          @edit="openEditModal"
-          @delete="onDelete"
-        />
-      </template>
-
-      <template #footer>
-        <span>{{ t("agenda.totalItems", { count: items.length }) }}</span>
-      </template>
-    </DashboardTable>
-
-    <AddAgendaItemModal
-      :open="modalOpen"
-      :item="editingItem"
-      @close="closeModal"
-      @submit="onSave"
-      @delete="onDelete"
-    />
-  </div>
+  <InvitationSectionPreview
+    :title="t('agenda.title')"
+    section="agendaList"
+    :loading="loading"
+    :error="error || ''"
+    :empty="rows.length === 0"
+    :empty-title="t('agenda.emptyTitle')"
+  >
+    <ol class="programme" data-testid="agenda-list">
+      <li v-for="item in rows" :key="item.id" class="programme__row" data-testid="agenda-row">
+        <span class="programme__time">{{ timeOf(item) || "—" }}</span>
+        <div class="programme__body">
+          <div class="item-title">{{ titleOf(item) }}</div>
+          <div v-if="item.title && item.description" class="programme__desc">{{ item.description }}</div>
+          <div v-if="item.location?.name || item.location?.addressLine" class="programme__place">
+            {{ [item.location?.name, item.location?.addressLine].filter(Boolean).join(", ") }}
+          </div>
+        </div>
+        <span v-if="visibilityOf(item)" class="programme__badge">{{ visibilityOf(item) }}</span>
+      </li>
+    </ol>
+  </InvitationSectionPreview>
 </template>
 
 <style scoped>
-.loading-msg {
-  padding: 18px 0;
-  color: var(--dash-muted);
-}
-
-.error-msg {
-  padding: 18px 0;
-  color: #9a5e56;
-}
-
-.empty-card {
+.programme {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   background: var(--dash-cream-card);
   border-radius: var(--dash-radius);
   border: 1px solid var(--dash-cream-border);
   box-shadow: var(--dash-shadow-sm);
-  padding: 24px;
-  text-align: center;
 }
-
-.empty-title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 18px;
-  color: var(--dash-charcoal);
+.programme__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--dash-cream-border);
 }
-
-.empty-sub {
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--dash-muted);
+.programme__row:first-child { border-top: none; }
+.programme__time { flex: none; min-width: 52px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--dash-ink, #1f2a24); }
+.programme__body { flex: 1; min-width: 0; }
+.item-title { font-weight: 600; font-size: 14px; color: var(--neutral-900); overflow-wrap: anywhere; }
+.programme__desc, .programme__place { margin-top: 2px; font-size: 13px; color: var(--dash-muted); overflow-wrap: anywhere; }
+.programme__badge {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--dash-sage-ghost, #eef2ec);
+  color: var(--dash-sage-dark, #3b5a45);
+}
+@media (max-width: 480px) {
+  .programme__row { flex-wrap: wrap; padding: 12px 14px; }
 }
 </style>

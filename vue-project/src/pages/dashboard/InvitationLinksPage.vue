@@ -75,6 +75,8 @@
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
+import { designOfEvent, invitationEditorRoute } from "@/utils/invitationEditorLink";
 import { eventsService } from "@/services/events.service";
 import { onboardingStore, setSelectedCategory } from "@/store/onboarding.store";
 import { EventCategoryEnum } from "@/enums/EventCategory";
@@ -84,6 +86,7 @@ import { eventAddressService, invitationLinkFor } from "@/services/eventAddress.
 import { getErrorMessage } from "@/services/apiError";
 
 const { t, locale } = useI18n();
+const router = useRouter();
 
 const event = ref(null);
 /** The event's own address, when it has one switched on — it replaces the regular link. */
@@ -108,11 +111,13 @@ const closeFriendsUrl = computed(() => {
   return `${url}${sep}isPrivate=true`;
 });
 
+// TD-06 §6: the editor of this event's invitation, with its id, in the
+// screen's language (not the invitation's, which its own link carries).
 const editInvitationUrl = computed(() => {
-  if (!event.value?.invitationUrl) return '';
-  const url = event.value.invitationUrl;
-  const sep = url.includes('?') ? '&' : '?';
-  return `${url}${sep}edit=true`;
+  if (!event.value || event.value.id === 'demo' || !eventId.value) return '';
+  const design = designOfEvent(event.value);
+  if (!design) return '';
+  return router.resolve(invitationEditorRoute({ lang: locale.value, design, eventId: eventId.value })).href;
 });
 
 function openEditInvitation() {

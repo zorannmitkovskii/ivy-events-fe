@@ -40,14 +40,6 @@
       </div>
     </div>
 
-    <template v-if="!liveEdit" #footer>
-      <ButtonMain variant="outline" type="button" @click="emit('close')">
-        {{ $t('common.cancel') }}
-      </ButtonMain>
-      <ButtonMain variant="main" type="button" @click="onSave">
-        {{ $t('common.save') }}
-      </ButtonMain>
-    </template>
   </BaseModal>
 </template>
 
@@ -55,7 +47,6 @@
 import { ref, watch, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseModal from '@/components/ui/BaseModal.vue';
-import ButtonMain from '@/components/generic/ButtonMain.vue';
 
 const { t } = useI18n();
 const fontsUid = useId();
@@ -91,7 +82,7 @@ const props = defineProps({
   liveEdit: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['close', 'save', 'change']);
+const emit = defineEmits(['close', 'change']);
 
 const selectedHeading = ref(props.currentHeading);
 const selectedBody = ref(props.currentBody);
@@ -128,13 +119,6 @@ watch([selectedHeading, selectedBody], () => {
     emit('change', { heading: selectedHeading.value, body: selectedBody.value });
   }
 });
-
-function onSave() {
-  emit('save', {
-    heading: selectedHeading.value,
-    body: selectedBody.value,
-  });
-}
 </script>
 
 <style scoped>

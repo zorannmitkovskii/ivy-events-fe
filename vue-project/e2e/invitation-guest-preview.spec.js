@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
+import { openSection } from './support/editor.js'
 
 /**
  * INV-602 — the final preview as a guest.
@@ -82,6 +83,7 @@ test.describe('desktop', () => {
     const sent = rsvpPosts(page)
     await page.goto('/en/invitations/coastal-breeze?new=1&edit=true')
     const sidebar = page.locator('aside.edit-sidebar')
+    await openSection(sidebar, 'info')
     await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveValue(LONG_NAME)
 
     await sidebar.getByTestId('preview-as-guest').click()
@@ -137,9 +139,10 @@ test.describe('desktop', () => {
     await bar.getByTestId('preview-back-to-editor').click()
     await expect(page).toHaveURL(/edit=true/)
     await expect(page).not.toHaveURL(/isPrivate/)
+    await openSection(sidebar, 'info')
     await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveValue(LONG_NAME)
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Content' }).click()
-    await sidebar.locator('[data-section-toggle="ourStoryList"], [role="switch"][aria-label*="Our story"]').first().click()
+    await sidebar.getByTestId('section-back').click()
+    await sidebar.locator('[data-section-toggle="ourStoryList"]').click()
     await sidebar.getByTestId('preview-as-guest').click()
 
     const notes2 = await openNotes(page)
@@ -150,8 +153,8 @@ test.describe('desktop', () => {
     await storyNote.getByRole('button', { name: 'Open “Our story” in the editor' }).click()
 
     await expect(page).toHaveURL(/edit=true/)
-    await expect(sidebar.locator('#edit-sidebar-trigger-ourStoryList')).toBeFocused()
-    await expect(sidebar.locator('#edit-sidebar-trigger-ourStoryList')).toHaveAttribute('aria-expanded', 'true')
+    // The section is open, its way back has the focus (TD-06: one list, one level).
+    await expect(sidebar.locator('[data-open-section="ourStoryList"] [data-testid="section-back"]')).toBeFocused()
     await expect(sidebar.getByTestId('section-state')).toHaveAttribute('data-state', 'hidden')
     // The draft is as it was: the name and the story are still there.
     const draft = JSON.parse(await page.evaluate(() => localStorage.getItem('invitation_draft_v1')))
@@ -175,6 +178,7 @@ test.describe('desktop', () => {
     await signIn(page, { userId: USER, eventId: EVENT, lang: 'en', roles: ['USER'] })
     await page.goto(`/en/invitations/coastal-breeze?edit=true&eventId=${EVENT}`)
     const sidebar = page.locator('aside.edit-sidebar')
+    await openSection(sidebar, 'info')
     await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveValue('Ана')
 
     await sidebar.getByTestId('preview-as-guest').click()
@@ -188,7 +192,7 @@ test.describe('desktop', () => {
     await rsvpNote.getByTestId('preview-note-edit').click()
 
     await expect(page).toHaveURL(/edit=true/)
-    await expect(sidebar.locator('#edit-sidebar-trigger-rsvp')).toHaveAttribute('aria-expanded', 'true')
+    await expect(sidebar.locator('[data-open-section="rsvp"]')).toBeVisible()
     await sidebar.getByTestId('section-show').click()
     await sidebar.getByTestId('preview-as-guest').click()
 
@@ -238,7 +242,7 @@ test.describe('phone', () => {
     const sheet = page.getByTestId('mobile-sheet')
     await expect(sheet).toBeVisible()
     await expect(sheet.getByTestId('mobile-sheet-panel')).toBeVisible()
-    await expect(sheet.getByTestId('mobile-panel-back')).toBeFocused()
+    await expect(sheet.locator('[data-open-section="ourStoryImages"] [data-testid="section-back"]')).toBeFocused()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   })
 })

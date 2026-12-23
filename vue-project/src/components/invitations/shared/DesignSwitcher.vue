@@ -189,7 +189,8 @@ function hiddenText(h) {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 20px 20px 14px;
+  /* In "Appearance" (TD-06): the panel gives the side inset. */
+  padding: 0 0 14px;
   border-bottom: 1px solid var(--line);
 }
 

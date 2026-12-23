@@ -138,16 +138,16 @@ describe('an existing event whose programme could not be read', () => {
     expect(inv.saveStatusDetail.value).toBe('sectionsNotLoaded')
     expect(inv.dirty.value).toBe(true)
 
-    // The copy kept for "Sync now" leaves the programme out (the server
-    // keeps it), while the sections that were read travel as usual.
+    // The copy kept for "Sync now" never carries the lists: an existing
+    // event's lists are saved item by item (TD-06 О4).
     const local = getUnsyncedSnapshot(EVENT)
     expect(local.payload.brideName).toBe('Ема')
-    expect(local.payload).not.toHaveProperty('agendas')
-    expect(local.payload.eventDetails).toHaveLength(1)
-    expect(local.payload.ourStories).toHaveLength(1)
+    expect(local.payload.agendas).toBeUndefined()
+    expect(local.payload.eventDetails).toBeUndefined()
+    expect(local.payload.ourStories).toBeUndefined()
   })
 
-  it('"Try again" reads the programme first, then saves it with the change', async () => {
+  it('"Try again" reads the programme first, then saves the change', async () => {
     agendaList.mockRejectedValueOnce(failure())
     const inv = await openEditor()
     inv.onInfoChange({ brideName: 'Ема' })
@@ -164,7 +164,8 @@ describe('an existing event whose programme could not be read', () => {
     const [id, payload] = updateFull.mock.calls[0]
     expect(id).toBe(EVENT)
     expect(payload.brideName).toBe('Ема')
-    expect(payload.agendas).toEqual([expect.objectContaining({ id: 'a1', type: 'CEREMONY', time: '17:00' })])
+    expect(payload.agendas).toBeUndefined()
+    expect(inv.agenda.items.value).toEqual([expect.objectContaining({ id: 'a1', type: 'CEREMONY', time: '17:00' })])
     expect(inv.saveStatus.value).toBe('synced')
   })
 
@@ -206,22 +207,27 @@ describe('an existing event whose programme could not be read', () => {
     slow.resolve([{ id: 'a1', type: 'CEREMONY', time: '17:00' }])
     await saving
     expect(updateFull).toHaveBeenCalledTimes(1)
-    // Built before the programme arrived: left out, so the server keeps it.
-    // (undefined is not in the JSON sent)
+    // The lists are never in this save (undefined is not in the JSON sent).
     expect(updateFull.mock.calls[0][1].agendas).toBeUndefined()
-    expect(updateFull.mock.calls[0][1].eventDetails).toHaveLength(1)
+    expect(updateFull.mock.calls[0][1].eventDetails).toBeUndefined()
   })
 
-  it('when everything was read, the save is the usual full one', async () => {
+  it('when everything was read, the save carries the invitation, never the lists or the screen language (TD-06)', async () => {
     updateFull.mockResolvedValue(saved())
     const inv = await openEditor()
     inv.onInfoChange({ brideName: 'Ема' })
     await inv.onGlobalSave()
     expect(updateFull).toHaveBeenCalledTimes(1)
     const payload = updateFull.mock.calls[0][1]
-    expect(payload.agendas).toHaveLength(1)
-    expect(payload.eventDetails).toHaveLength(1)
-    expect(payload.ourStories).toHaveLength(1)
+    expect(payload.brideName).toBe('Ема')
+    expect(payload.agendas).toBeUndefined()
+    expect(payload.eventDetails).toBeUndefined()
+    expect(payload.ourStories).toBeUndefined()
+    // Editing in English does not move the invitation to /en/ (О2).
+    expect(payload).not.toHaveProperty('lang')
+    // The lists stay as they were read.
+    expect(inv.agenda.items.value).toHaveLength(1)
+    expect(inv.eventDetails.items.value).toHaveLength(1)
   })
 })
 
@@ -257,7 +263,7 @@ describe('the save status', () => {
 /* ------------------------------------------------------------------ */
 
 describe('hiding an optional section', () => {
-  it('keeps its entries in the editor and in the save; showing it again brings them back', async () => {
+  it('keeps its entries in the editor; showing it again brings them back', async () => {
     updateFull.mockResolvedValue(saved())
     const inv = await openEditor()
 
@@ -268,14 +274,14 @@ describe('hiding an optional section', () => {
     let payload = updateFull.mock.calls.at(-1)[1]
     expect(payload.sectionVisibility.agendaList).toBe(false)
     expect(payload.showAgenda).toBe(false)
-    expect(payload.agendas).toEqual([expect.objectContaining({ id: 'a1', time: '17:00' })])
+    expect(payload.agendas).toBeUndefined()
 
     inv.setSectionShown('agendaList', true)
     expect(inv.isSectionVisible('agendaList')).toBe(true)
     await inv.onGlobalSave()
     payload = updateFull.mock.calls.at(-1)[1]
     expect(payload.sectionVisibility.agendaList).toBe(true)
-    expect(payload.agendas).toEqual([expect.objectContaining({ id: 'a1', time: '17:00' })])
+    expect(inv.agenda.items.value).toEqual([expect.objectContaining({ id: 'a1', time: '17:00' })])
     expect(inv.config.scheduleEvents).toHaveLength(1)
   })
 })

@@ -2,20 +2,20 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createRouter, createMemoryHistory } from 'vue-router'
-import { defineComponent, h, reactive, ref } from 'vue'
+import { defineComponent, h, nextTick, reactive, ref } from 'vue'
 import en from '@/i18n/locales/en.json'
 import mk from '@/i18n/locales/mk.json'
 import sq from '@/i18n/locales/sq.json'
 
 /**
- * INV-501 — basic and advanced controls of the invitation editor.
+ * TD-06 §3 — one list of the invitation's sections (replaces INV-501's tabs
+ * and groups and INV-103's quick / advanced mode).
  *
- * The controls are grouped by task, the same on the desktop sidebar and in the
- * phone sheet: basic tasks first (Info; Content = the invitation's sections,
- * then RSVP; Preview as guest), the rare style controls apart in the advanced
- * Style tab (animation: opening animation + collage photos; colours and fonts;
- * layouts as a section's sub-tab). Built on INV-103's one mode — the grouping
- * never copies or resets a value, and the saved section order is not changed.
+ * Info, the sections in the order guests read them, then "Appearance"; only
+ * the sections the chosen design shows are listed. The same list on the
+ * desktop sidebar and in the phone sheet, with "Done" (TD-06 §4) and the save
+ * status always next to it. The list never copies or resets a value, and the
+ * saved section order is not changed.
  */
 
 const desktop = ref(true)
@@ -26,27 +26,23 @@ vi.mock('@/services/auth.service', () => ({
   getEventId: () => null,
 }))
 
-const {
-  EDITOR_GROUPS, groupOf, tabOf, groupedSectionsForMode, sectionsForMode, isAdvancedSection,
-  useEditorMode, resetEditorModeForTests, hasVisibilitySwitch,
-} = await import('@/composables/useEditorMode')
 const InvitationEditLayout = (await import('@/components/invitations/shared/InvitationEditLayout.vue')).default
 const { useWeddingInvitation } = await import('@/composables/useWeddingInvitation')
 const { DESIGN_PRESETS } = await import('@/config/designPresets/index.js')
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, mk, sq } })
 
-/** The editor's real state (useWeddingInvitation) — its SIDEBAR_SECTIONS and section state. */
-async function realEditorState() {
+/** The editor's real state (useWeddingInvitation) for a design. */
+async function realEditorState(design = 'coastal-breeze') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:lang/invitations/:design', name: 'weddingInvitation', component: { render: () => null } }],
   })
-  await router.push('/en/invitations/coastal-breeze?new=1&edit=true')
+  await router.push(`/en/invitations/${design}?new=1&edit=true`)
   let inv
   const Harness = defineComponent({
     setup() {
-      inv = useWeddingInvitation(DESIGN_PRESETS['coastal-breeze'])
+      inv = useWeddingInvitation(DESIGN_PRESETS[design] || DESIGN_PRESETS['coastal-breeze'])
       return () => h('div')
     },
   })
@@ -55,203 +51,126 @@ async function realEditorState() {
   return { wrapper, inv }
 }
 
-function mountLayout(sections, { activeSection = null, dirty = false, visibility = {} } = {}) {
+function mountLayout(sections, { activeSection = null, visibility = {} } = {}) {
   const props = reactive({ activeSection, sectionVisibility: visibility })
-  const events = { preview: 0, visibility: [] }
+  const events = { preview: 0, save: 0, visibility: [] }
   const wrapper = mount({
     render: () => h(InvitationEditLayout, {
       editMode: true,
       sections,
       activeSection: props.activeSection,
       sectionVisibility: props.sectionVisibility,
-      dirty,
-      'onToggle-section': (key) => { props.activeSection = props.activeSection === key ? null : key },
+      saveStatus: 'synced',
+      'onSelect-section': (key) => { props.activeSection = key },
+      onBack: () => { props.activeSection = null },
       'onPreview-guest': () => { events.preview += 1 },
+      onSave: () => { events.save += 1 },
       'onToggle-visibility': (key) => { events.visibility.push(key) },
     }, {
       default: () => h('div', { 'data-testid': 'preview' }),
-      'info-panel': () => h('input', { 'data-testid': 'names' }),
+      'section-info': () => h('input', { 'data-testid': 'names' }),
     }),
   }, { global: { plugins: [i18n] }, attachTo: document.body })
   return { wrapper, props, events }
 }
 
 const click = async (el) => { el.click(); await flushPromises() }
-
-/** The groups and their controls on the sidebar: [[group, [section, …]], …]. */
-const sidebarGroups = (root) => [...root.querySelectorAll('aside.edit-sidebar .control-group')]
-  .map((g) => [g.dataset.group, [...g.querySelectorAll('.accordion-label')].map((l) => l.textContent.trim())])
-/** The same in the sheet, by section key. */
-const sheetGroups = () => [...document.querySelectorAll('.mobile-sheet__group')]
-  .map((g) => [g.dataset.group, [...g.querySelectorAll('.mobile-sheet__item')].map((b) => b.dataset.section)])
+const keys = (sections) => sections.map((s) => s.key)
+/** The rows of a list, by section key. */
+const rows = (root) => [...root.querySelectorAll('[data-section-trigger]')].map((b) => b.dataset.sectionTrigger)
 
 beforeEach(() => {
   localStorage.clear()
-  resetEditorModeForTests()
   desktop.value = true
   i18n.global.locale.value = 'en'
   document.body.innerHTML = ''
 })
 
-describe('grouping rules', () => {
-  it('basic task groups first (content, RSVP), then the advanced style groups (animation, colours and fonts)', () => {
-    expect(EDITOR_GROUPS.map((g) => [g.key, g.tab, g.advanced])).toEqual([
-      ['content', 'sections', false],
-      ['rsvp', 'sections', false],
-      ['animation', 'style', true],
-      ['look', 'style', true],
+describe('the list per design (only what the design shows)', () => {
+  it('a design without story photos or a gallery opening: no photo rows', async () => {
+    const { wrapper, inv } = await realEditorState('coastal-breeze')
+    expect(keys(inv.editorSections.value)).toEqual([
+      'info', 'hero', 'entry', 'details', 'agendaList', 'ourStoryList', 'rsvp', 'look',
     ])
-  })
-
-  it('a control without a known group falls back on its data tab', () => {
-    expect(groupOf({ tab: 'style' }).key).toBe('look')
-    expect(groupOf({ tab: 'sections' }).key).toBe('content')
-    expect(groupOf({ tab: 'sections', group: 'nonsense' }).key).toBe('content')
-    expect(tabOf({ tab: 'sections', group: 'animation' })).toBe('style')
-    expect(isAdvancedSection({ tab: 'sections', group: 'animation' })).toBe(true)
-  })
-
-  it('groups come in their order whatever the saved section order; within a group the given order stays', () => {
-    const sections = [
-      { key: 'rsvp', group: 'rsvp' },
-      { key: 'entry', group: 'animation', advanced: true },
-      { key: 'ourStoryList', group: 'content' },
-      { key: 'hero', group: 'content' },
-    ]
-    expect(groupedSectionsForMode(sections, 'advanced', 'sections').map((g) => [g.key, g.sections.map((s) => s.key)]))
-      .toEqual([['content', ['ourStoryList', 'hero']], ['rsvp', ['rsvp']]])
-    expect(sectionsForMode(sections, 'advanced', 'sections').map((s) => s.key)).toEqual(['ourStoryList', 'hero', 'rsvp'])
-    expect(groupedSectionsForMode(sections, 'quick', 'style')).toEqual([])
-  })
-})
-
-describe('the editor\'s real controls (SIDEBAR_SECTIONS)', () => {
-  it('Content holds the same basic tasks in both modes; Style has the animation and the colours and fonts', async () => {
-    const { wrapper, inv } = await realEditorState()
-    const sections = inv.orderedSections.value
-    const shape = (mode, tab) => groupedSectionsForMode(sections, mode, tab).map((g) => [g.key, g.sections.map((s) => s.key)])
-    const content = [
-      ['content', ['hero', 'details', 'agendaList', 'ourStoryList', 'ourStoryImages']],
-      ['rsvp', ['rsvp']],
-    ]
-    expect(shape('quick', 'sections')).toEqual(content)
-    expect(shape('advanced', 'sections')).toEqual(content)
-    expect(shape('quick', 'style')).toEqual([])
-    expect(shape('advanced', 'style')).toEqual([['animation', ['entry', 'collage']], ['look', ['colors', 'fonts']]])
-    // The labels are the same nouns the rest of the editor uses.
-    expect(sections.map((s) => s.label)).toEqual([
-      'Opening animation', 'Cover photo', 'Event details', 'Programme', 'Our story', 'Story photos',
-      'Collage photos', 'RSVP', 'Colors', 'Fonts',
+    // The names are the editor's own nouns.
+    expect(inv.editorSections.value.map((s) => s.label)).toEqual([
+      'Info', 'Cover photo', 'Opening animation', 'Event details', 'Programme', 'Our story', 'RSVP', 'Appearance',
     ])
     wrapper.unmount()
   })
 
-  it('a show/hide switch only where the invitation draws that visibility', async () => {
-    const { wrapper, inv } = await realEditorState()
-    expect(inv.orderedSections.value.filter(hasVisibilitySwitch).map((s) => s.key))
-      .toEqual(['entry', 'details', 'agendaList', 'ourStoryList'])
-    wrapper.unmount()
-  })
-
-  it('the saved section order is not changed by the grouping (entry and collage stay in the data tab)', async () => {
-    const { wrapper, inv } = await realEditorState()
-    // orderedSections = the saved sectionOrder, then the data tab 'style'.
-    expect(inv.orderedSections.value.map((s) => s.key)).toEqual([
-      'entry', 'hero', 'details', 'agendaList', 'ourStoryList', 'ourStoryImages', 'collage', 'rsvp', 'colors', 'fonts',
+  it('a design that draws story photos lists them after the story', async () => {
+    const { wrapper, inv } = await realEditorState('persian-wedding')
+    expect(keys(inv.editorSections.value)).toEqual([
+      'info', 'hero', 'entry', 'details', 'agendaList', 'ourStoryList', 'ourStoryImages', 'rsvp', 'look',
     ])
-    expect(inv.SIDEBAR_SECTIONS.filter((s) => s.tab === 'sections').map((s) => s.key))
-      .toEqual(['entry', 'hero', 'details', 'agendaList', 'ourStoryList', 'ourStoryImages', 'collage', 'rsvp'])
     wrapper.unmount()
   })
 
-  it('switching modes does not reset hidden advanced values (layout, hidden opening animation, order)', async () => {
-    const { wrapper, inv } = await realEditorState()
-    const { setEditorMode } = useEditorMode()
+  it('the builder: collage photos while the gallery opening shows, and not once it is hidden', async () => {
+    const { wrapper, inv } = await realEditorState('my-wedding')
+    expect(keys(inv.editorSections.value)).not.toContain('collage')
+    inv.onEntryChange({ type: 'gallery', design: inv.entryDesign.value })
+    await nextTick()
+    expect(keys(inv.editorSections.value)).toContain('collage')
+    expect(keys(inv.editorSections.value).slice(-3)).toEqual(['collage', 'rsvp', 'look'])
+    inv.toggleVisibility('entry')
+    await nextTick()
+    expect(keys(inv.editorSections.value)).not.toContain('collage')
+    wrapper.unmount()
+  })
+
+  it('a show/hide switch only where the invitation draws that visibility; Info and Appearance have none', async () => {
+    const { wrapper, inv } = await realEditorState('persian-wedding')
+    const switched = inv.editorSections.value.filter((s) => !s.mandatory && s.switch !== false)
+    expect(keys(switched)).toEqual(['entry', 'details', 'agendaList', 'ourStoryList'])
+    wrapper.unmount()
+  })
+
+  it('the list does not change the saved section order or any value', async () => {
+    const { wrapper, inv } = await realEditorState('coastal-breeze')
     const snapshot = () => JSON.stringify({
-      layouts: { ...inv.sectionLayouts },
       visibility: inv.sectionVisibility.value,
       order: inv.orderedSections.value.map((s) => s.key),
     })
-    setEditorMode('advanced')
-    inv.setLayout('hero', 'split')
-    inv.toggleVisibility('entry')
     const before = snapshot()
-    setEditorMode('quick')
+    inv.selectSection('look')
+    inv.selectSection('rsvp')
     await flushPromises()
     expect(snapshot()).toBe(before)
-    setEditorMode('advanced')
-    await flushPromises()
-    expect(snapshot()).toBe(before)
-    expect(inv.sectionLayouts.hero).toBe('split')
-    expect(inv.isSectionVisible('entry')).toBe(false)
     wrapper.unmount()
   })
 })
 
 describe('desktop sidebar', () => {
-  it('Content: two named groups without the advanced badge; Style: the advanced groups, badged in words', async () => {
-    const { wrapper: state, inv } = await realEditorState()
-    const { wrapper } = mountLayout(inv.orderedSections.value)
+  it('the sections in one list, Done and the save status above it', async () => {
+    const { wrapper: state, inv } = await realEditorState('coastal-breeze')
+    const { wrapper, events } = mountLayout(inv.editorSections.value)
     await flushPromises()
-    const root = document.body
-    expect([...root.querySelectorAll('.edit-sidebar__tabs .tab-btn')].map((b) => b.textContent.trim())).toEqual(['Info', 'Content'])
-    await click(root.querySelector('.tab-btn[data-tab="sections"]'))
-    expect(sidebarGroups(root)).toEqual([
-      ['content', ['Cover photo', 'Event details', 'Programme', 'Our story', 'Story photos']],
-      ['rsvp', ['RSVP']],
-    ])
-    const group = root.querySelector('.control-group[data-group="content"]')
-    expect(group.getAttribute('role')).toBe('group')
-    expect(document.getElementById(group.getAttribute('aria-labelledby')).textContent.trim()).toBe('Invitation sections')
-    expect(root.querySelector('.control-group__badge')).toBe(null)
-
-    await click(root.querySelector('[data-testid="editor-mode"] [data-mode="advanced"]'))
-    expect([...root.querySelectorAll('.edit-sidebar__tabs .tab-btn')].map((b) => b.textContent.trim())).toEqual(['Info', 'Content', 'Style'])
-    // The basic tasks are not mixed with style controls in the advanced settings either.
-    expect(sidebarGroups(root).map(([g]) => g)).toEqual(['content', 'rsvp'])
-    await click(root.querySelector('.tab-btn[data-tab="style"]'))
-    expect(sidebarGroups(root)).toEqual([
-      ['animation', ['Opening animation', 'Collage photos']],
-      ['look', ['Colors', 'Fonts']],
-    ])
-    expect([...root.querySelectorAll('.control-group__title')].map((t) => t.textContent.trim()))
-      .toEqual(['Animation Advanced', 'Colors and fonts Advanced'])
+    const aside = document.querySelector('aside.edit-sidebar')
+    expect(rows(aside)).toEqual(keys(inv.editorSections.value))
+    expect(aside.querySelector('[role="tablist"]')).toBe(null)
+    const done = aside.querySelector('[data-testid="editor-save"]')
+    expect(done.textContent.trim()).toBe('Done')
+    expect(done.disabled).toBe(false)
+    expect(aside.querySelector('[data-testid="save-status"], .save-status')).not.toBe(null)
+    await click(done)
+    expect(events.save).toBe(1)
     wrapper.unmount()
     state.unmount()
   })
 
-  it('no switch (nor "Hidden") on controls whose visibility the invitation does not draw; the saved value is kept', async () => {
-    const { wrapper: state, inv } = await realEditorState()
-    const visibility = { collage: false, colors: false, agendaList: false }
-    const { wrapper } = mountLayout(inv.orderedSections.value, { visibility })
+  it('a section opens in place of the list with its way back; Back returns to the list', async () => {
+    const { wrapper: state, inv } = await realEditorState('coastal-breeze')
+    const { wrapper, props } = mountLayout(inv.editorSections.value)
     await flushPromises()
-    await click(document.querySelector('[data-testid="editor-mode"] [data-mode="advanced"]'))
-    await click(document.querySelector('.tab-btn[data-tab="sections"]'))
-    expect([...document.querySelectorAll('aside [data-section-toggle]')].map((b) => b.dataset.sectionToggle))
-      .toEqual(['details', 'agendaList', 'ourStoryList'])
-    await click(document.querySelector('.tab-btn[data-tab="style"]'))
-    expect([...document.querySelectorAll('aside [data-section-toggle]')].map((b) => b.dataset.sectionToggle)).toEqual(['entry'])
-    expect(document.querySelector('aside [data-testid="section-hidden-badge"]')).toBe(null)
-    expect(visibility).toEqual({ collage: false, colors: false, agendaList: false })
-    wrapper.unmount()
-    state.unmount()
-  })
-
-  it('the opening animation the editor opens by itself does not move a quick-start person to a hidden tab', async () => {
-    const { wrapper: state, inv } = await realEditorState()
-    const { wrapper, props } = mountLayout(inv.orderedSections.value)
-    await flushPromises()
-    props.activeSection = 'entry'
-    await flushPromises()
-    const active = () => document.querySelector('.edit-sidebar__tabs .tab-btn--active')?.dataset.tab
-    expect(active()).toBe('info')
-    props.activeSection = null
-    await flushPromises()
-    // In the advanced settings it shows where it lives: Style.
-    await click(document.querySelector('[data-testid="editor-mode"] [data-mode="advanced"]'))
-    props.activeSection = 'entry'
-    await flushPromises()
-    expect(active()).toBe('style')
+    await click(document.querySelector('[data-section-trigger="info"]'))
+    expect(props.activeSection).toBe('info')
+    expect(document.querySelector('[data-open-section="info"] [data-testid="names"]')).not.toBe(null)
+    expect(document.querySelector('[data-section-trigger]')).toBe(null)
+    await click(document.querySelector('[data-testid="section-back"]'))
+    expect(props.activeSection).toBe(null)
+    expect(rows(document)).toEqual(keys(inv.editorSections.value))
     wrapper.unmount()
     state.unmount()
   })
@@ -260,118 +179,90 @@ describe('desktop sidebar', () => {
 describe('phone sheet', () => {
   beforeEach(() => { desktop.value = false })
 
-  async function openSheet() {
+  it('the same list, in the same order, as the sidebar', async () => {
+    const { wrapper: state, inv } = await realEditorState('persian-wedding')
+    const { wrapper } = mountLayout(inv.editorSections.value)
     await flushPromises()
-    await click(document.querySelector('.mobile-fab--edit'))
-  }
-
-  it('the same tabs, groups, order and labels as the sidebar, in both modes', async () => {
-    const { wrapper: state, inv } = await realEditorState()
-    const sections = inv.orderedSections.value
-    const { wrapper } = mountLayout(sections)
-    await openSheet()
-    const expectSameAsSidebar = (mode, tab) => {
-      const expected = groupedSectionsForMode(sections, mode, tab).map((g) => [g.key, g.sections.map((s) => s.key)])
-      expect(sheetGroups()).toEqual(expected)
-    }
-    expect([...document.querySelectorAll('.mobile-tab-btn')].map((b) => b.textContent.trim())).toEqual(['Info', 'Content'])
-    await click(document.querySelector('.mobile-tab-btn[data-tab="sections"]'))
-    expectSameAsSidebar('quick', 'sections')
-    expect([...document.querySelectorAll('.mobile-sheet__group-title')].map((t) => t.textContent.trim()))
-      .toEqual(['Invitation sections', 'Guest replies'])
-
-    await click(document.querySelector('.mobile-sheet [data-mode="advanced"]'))
-    expectSameAsSidebar('advanced', 'sections')
-    await click(document.querySelector('.mobile-tab-btn[data-tab="style"]'))
-    expectSameAsSidebar('advanced', 'style')
-    expect([...document.querySelectorAll('.mobile-sheet__group-title')].map((t) => t.textContent.trim()))
-      .toEqual(['Animation Advanced', 'Colors and fonts Advanced'])
+    await click(document.querySelector('[data-testid="mobile-customize"]'))
+    expect(rows(document.querySelector('[data-testid="mobile-section-list"]'))).toEqual(keys(inv.editorSections.value))
     wrapper.unmount()
     state.unmount()
   })
 
-  it('show/hide and the "Hidden" word on the phone too, like the sidebar', async () => {
-    const { wrapper: state, inv } = await realEditorState()
-    const { wrapper, events } = mountLayout(inv.orderedSections.value, { visibility: { agendaList: false } })
-    await openSheet()
-    await click(document.querySelector('.mobile-tab-btn[data-tab="sections"]'))
-    const toggle = document.querySelector('.mobile-sheet [data-section-toggle="agendaList"]')
-    expect(toggle.getAttribute('role')).toBe('switch')
-    expect(toggle.getAttribute('aria-checked')).toBe('false')
-    expect(toggle.getAttribute('aria-label')).toBe('Show “Programme” on the invitation')
-    expect(document.querySelector('.mobile-sheet [data-section="agendaList"] [data-testid="section-hidden-badge"]').textContent).toBe('Hidden')
-    // Mandatory sections (cover photo, RSVP) have no switch.
-    expect(document.querySelector('.mobile-sheet [data-section-toggle="hero"]')).toBe(null)
-    expect(document.querySelector('.mobile-sheet [data-section-toggle="rsvp"]')).toBe(null)
-    await click(toggle)
+  it('show/hide and the "Hidden" word on the phone too', async () => {
+    const { wrapper: state, inv } = await realEditorState('coastal-breeze')
+    const { wrapper, events } = mountLayout(inv.editorSections.value, { visibility: { agendaList: false } })
+    await flushPromises()
+    await click(document.querySelector('[data-testid="mobile-customize"]'))
+    const sheet = document.querySelector('[data-testid="mobile-sheet"]')
+    expect(sheet.querySelector('[data-section-trigger="agendaList"]').textContent).toContain('Hidden')
+    await click(sheet.querySelector('[data-section-toggle="agendaList"]'))
     expect(events.visibility).toEqual(['agendaList'])
+    expect(sheet.querySelector('[data-section-toggle="info"]')).toBe(null)
     wrapper.unmount()
     state.unmount()
   })
 
-  it('Preview as guest is in the sheet (a basic task); Save shows only when there is something to save', async () => {
-    const { wrapper: state, inv } = await realEditorState()
-    const { wrapper, events } = mountLayout(inv.orderedSections.value)
-    await openSheet()
-    expect(document.querySelector('.mobile-sheet__save')).toBe(null)
-    const preview = document.querySelector('[data-testid="sheet-preview-as-guest"]')
-    expect(preview.textContent.trim()).toBe('Preview as guest')
-    await click(preview)
+  it('Preview as guest and Done are in the sheet; Done and the save status also outside it', async () => {
+    const { wrapper: state, inv } = await realEditorState('coastal-breeze')
+    const { wrapper, events } = mountLayout(inv.editorSections.value)
+    await flushPromises()
+    expect(document.querySelector('[data-testid="editor-save"]')).not.toBe(null)
+    expect(document.querySelector('.save-status')).not.toBe(null)
+    await click(document.querySelector('[data-testid="mobile-customize"]'))
+    await click(document.querySelector('[data-testid="sheet-preview-as-guest"]'))
     expect(events.preview).toBe(1)
-    expect(document.querySelector('.mobile-sheet')).toBe(null)
+    await click(document.querySelector('[data-testid="mobile-customize"]'))
+    const done = document.querySelector('[data-testid="sheet-done"]')
+    expect(done.textContent.trim()).toBe('Done')
+    await click(done)
+    expect(events.save).toBe(1)
     wrapper.unmount()
-
-    const dirty = mountLayout(inv.orderedSections.value, { dirty: true })
-    await openSheet()
-    const footer = [...document.querySelectorAll('.mobile-sheet__footer button')].map((b) => b.textContent.trim())
-    expect(footer).toEqual(['Preview as guest', 'Save'])
-    dirty.wrapper.unmount()
     state.unmount()
   })
 })
 
 describe('labels', () => {
-  const GROUP_KEYS = ['content', 'rsvp', 'animation', 'look', 'advancedBadge']
-  const CONTROL_KEYS = ['entry', 'hero', 'details', 'agendaList', 'ourStoryList', 'ourStoryImages', 'collage', 'rsvp', 'colors', 'fonts']
+  const NEW = [
+    'done', 'controls.info', 'controls.look', 'sectionList.label', 'sectionList.back', 'saveStatus.idle',
+    'invitationLang.label', 'invitationLang.hint', 'invitationLang.mk', 'invitationLang.sq', 'invitationLang.en',
+    'agendaPrivateNote', 'look.editEntry', 'look.layouts',
+  ]
+  const at = (messages, k) => k.split('.').reduce((o, p) => o?.[p], messages.editSection)
 
-  it('every new label exists in mk, en and sq', () => {
-    for (const messages of [mk, en, sq]) {
-      const e = messages.editSection
-      for (const key of GROUP_KEYS) expect(e.editorGroups[key], key).toBeTruthy()
-      for (const tab of ['info', 'sections', 'style']) expect(e.editorGroups.tabs[tab], tab).toBeTruthy()
-      for (const key of CONTROL_KEYS) expect(e.controls[key], key).toBeTruthy()
-      for (const text of [...Object.values(e.controls), ...Object.values(e.editorGroups.tabs)]) {
-        expect(text).not.toMatch(/[|@{}]/)
+  it('every new label exists in mk, en and sq, translated, without i18n special characters', () => {
+    for (const k of NEW) {
+      for (const messages of [en, mk, sq]) {
+        expect(at(messages, k), k).toBeTruthy()
+        expect(at(messages, k)).not.toMatch(/[|@{}$]/)
       }
     }
+    expect(mk.editSection.done).toBe('Готово')
+    expect(mk.editSection.controls.look).toBe('Изглед')
+    expect(mk.editSection.controls.agendaList).toBe('Програма')
+    expect(mk.editSection.controls.details).toBe('Детали за настанот')
   })
 
-  it('one term per thing: the controls use the editor\'s own names, the hint names the tabs as they are labelled', () => {
-    for (const messages of [mk, en, sq]) {
-      const e = messages.editSection
-      expect(e.controls.details).toBe(e.sectionStates.names.eventDetails)
-      expect(e.controls.agendaList).toBe(e.sectionStates.names.agenda)
-      expect(e.controls.ourStoryList).toBe(e.sectionStates.names.ourStory)
-      expect(e.controls.hero).toBe(e.photos.hero)
-      const hint = e.editorMode.quickHint
-      for (const tab of Object.values(e.editorGroups.tabs)) expect(hint).toContain(tab)
-      expect(hint).toContain(e.previewAsGuest)
-      if (messages !== sq) expect(hint).toContain(e.editorMode.advanced) // sq declines it: „Cilësimet e avancuara“
+  it('the texts of the removed mode, tabs and groups are gone', () => {
+    for (const messages of [en, mk, sq]) {
+      for (const k of ['editorMode', 'editorGroups', 'contentTab', 'layoutTab', 'advancedTab', 'save']) {
+        expect(messages.editSection[k], k).toBeUndefined()
+      }
+      // "Press Done", not the old Save, where the status explains it.
+      expect(messages.editSection.saveStatus.localNotCreated).toContain(messages.editSection.done)
     }
-    expect(mk.editSection.editorGroups.tabs).toEqual({ info: 'Инфо', sections: 'Содржина', style: 'Стил' })
   })
 
-  it('renders the groups in Macedonian', async () => {
+  it('renders the list in Macedonian', async () => {
     i18n.global.locale.value = 'mk'
-    const { wrapper } = mountLayout([
-      { key: 'hero', label: 'Насловна фотографија', tab: 'sections', group: 'content', mandatory: true, icon: '' },
-      { key: 'rsvp', label: 'RSVP', tab: 'sections', group: 'rsvp', mandatory: true, icon: '' },
-    ])
+    const { wrapper: state, inv } = await realEditorState('coastal-breeze')
+    const { wrapper } = mountLayout(inv.editorSections.value)
     await flushPromises()
-    await click(document.querySelector('.tab-btn[data-tab="sections"]'))
-    expect([...document.querySelectorAll('.control-group__title')].map((t) => t.textContent.trim()))
-      .toEqual(['Делови на поканата', 'Одговори од гостите'])
-    expect(document.querySelector('.tab-btn[data-tab="sections"]').textContent.trim()).toBe('Содржина')
+    const aside = document.querySelector('aside.edit-sidebar')
+    expect(aside.textContent).toContain('Програма')
+    expect(aside.textContent).toContain('Изглед')
+    expect(aside.querySelector('[data-testid="editor-save"]').textContent.trim()).toBe('Готово')
     wrapper.unmount()
+    state.unmount()
   })
 })

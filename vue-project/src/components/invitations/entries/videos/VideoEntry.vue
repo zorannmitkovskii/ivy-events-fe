@@ -10,7 +10,7 @@
       preload="auto"
     />
     <div v-if="!playing" class="tap-overlay">
-      <h1 class="entry-names">{{ brideName }} &amp; {{ groomName }}</h1>
+      <h1 class="entry-names">{{ brideName }}<template v-if="groomName">{{ " " }}<span class="names-tail">&amp; {{ groomName }}</span></template></h1>
       <p v-if="weddingDate" class="entry-date">{{ weddingDate }}</p>
       <p class="tap-text">{{ tapLabel }}</p>
     </div>
@@ -135,6 +135,11 @@ defineExpose({ enterSite });
 </script>
 
 <style scoped>
+.names-tail {
+  /* "&" stays with the second name and never ends a line alone (TD-07 §11.3). */
+  white-space: nowrap;
+}
+
 .entry-overlay {
   position: fixed;
   inset: 0;
@@ -170,7 +175,7 @@ defineExpose({ enterSite });
 }
 .entry-names {
   font-family: var(--font-display);
-  font-size: 36px;
+  font-size: clamp(28px, 9vw, 36px);
   margin: 0 0 8px;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
 }

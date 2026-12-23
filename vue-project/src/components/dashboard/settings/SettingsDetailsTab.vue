@@ -1,10 +1,43 @@
 <template>
   <div v-if="form">
     <!-- Event Details -->
-    <div class="s-card">
+    <div class="s-card" data-testid="settings-event-details">
       <h2 class="section-title">{{ t("settings.eventDetails") }}</h2>
 
-      <div class="details-grid">
+      <!-- TD-06 §6: the names, date, place and language are the invitation's
+           (its Info section): shown here, changed in the editor. -->
+      <template v-if="locked">
+        <p class="section-desc">{{ t("settings.inInvitationHint") }}</p>
+        <dl class="details-grid" data-testid="settings-readonly">
+          <div class="detail-row">
+            <dt class="detail-label">{{ t("settings.eventName") }}</dt>
+            <dd class="detail-value" data-testid="settings-name">{{ form.name || "—" }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt class="detail-label">{{ t("settings.eventDate") }}</dt>
+            <dd class="detail-value" data-testid="settings-date">{{ dateLabel || "—" }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt class="detail-label">{{ t("settings.eventLocation") }}</dt>
+            <dd class="detail-value" data-testid="settings-location">{{ locationLabel || "—" }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt class="detail-label">{{ t("settings.eventCategory") }}</dt>
+            <dd class="detail-value">{{ categoryLabel || "—" }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt class="detail-label">{{ t("settings.language") }}</dt>
+            <dd class="detail-value">{{ LANG_NAMES[form.lang] || form.lang || "—" }}</dd>
+          </div>
+        </dl>
+        <div class="card-actions">
+          <ButtonMain variant="main" data-testid="settings-edit-in-invitation" @click="$emit('edit-in-invitation')">
+            {{ t("dashboardPreview.editInInvitation") }}
+          </ButtonMain>
+        </div>
+      </template>
+
+      <div v-else class="details-grid">
         <div class="detail-row">
           <label class="detail-label" for="s-name">{{ t("settings.eventName") }}</label>
           <input id="s-name" v-model="form.name" type="text" class="detail-input" />
@@ -44,33 +77,10 @@
         <div class="detail-row">
           <label class="detail-label" for="s-lang">{{ t("settings.language") }}</label>
           <select id="s-lang" v-model="form.lang" class="detail-input detail-select">
-            <option value="mk">Македонски</option>
-            <option value="en">English</option>
-            <option value="sq">Shqip</option>
+            <option value="mk">{{ LANG_NAMES.mk }}</option>
+            <option value="en">{{ LANG_NAMES.en }}</option>
+            <option value="sq">{{ LANG_NAMES.sq }}</option>
           </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- Display Options -->
-    <div class="s-card">
-      <h2 class="section-title">{{ t("settings.displayOptions") }}</h2>
-
-      <div class="toggle-grid">
-        <div class="toggle-row">
-          <span class="toggle-label">{{ t("settings.showAgenda") }}</span>
-          <label class="toggle-switch">
-            <input type="checkbox" v-model="form.showAgenda" />
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
-        <div class="toggle-row">
-          <span class="toggle-label">{{ t("settings.showOurStory") }}</span>
-          <label class="toggle-switch">
-            <input type="checkbox" v-model="form.showOurStory" />
-            <span class="toggle-slider"></span>
-          </label>
         </div>
       </div>
     </div>
@@ -79,10 +89,10 @@
       <TaskMailSetting @go-packages="$emit('go-packages')" />
     </div>
 
-    <!-- Change Invitation -->
-    <div class="s-card">
-      <ButtonMain variant="main" @click="$emit('go-invitations')">
-        {{ t("settings.changeInvitation") }}
+    <!-- The invitation: its editor, or the choice of design while there is none -->
+    <div v-if="!isGallery" class="s-card">
+      <ButtonMain variant="main" data-testid="settings-edit-invitation" @click="$emit('edit-invitation')">
+        {{ t("overview.editInvitation") }}
       </ButtonMain>
     </div>
 
@@ -97,19 +107,36 @@ import DateInput from "@/components/generic/DateInput.vue";
 import TaskMailSetting from "@/components/dashboard/settings/TaskMailSetting.vue";
 import AuthLocationInput from "@/components/auth/AuthLocationInput.vue";
 
-const { t, te } = useI18n();
+const { t, te, locale } = useI18n();
 
 const props = defineProps({
   form: { type: Object, default: null },
   isGallery: { type: Boolean, default: false },
   saving: { type: Boolean, default: false },
+  /** The event has an invitation: its names, date, place and language are edited there. */
+  locked: { type: Boolean, default: false },
 });
 
-defineEmits(["save", "go-invitations", "go-packages"]);
+defineEmits(["save", "edit-invitation", "edit-in-invitation", "go-packages"]);
+
+const LANG_NAMES = { mk: "Македонски", en: "English", sq: "Shqip" };
 
 const categoryLabel = computed(() => {
   const code = String(props.form?.category || "").toUpperCase();
   return code && te(`eventTypes.${code}`) ? t(`eventTypes.${code}`) : props.form?.category || "";
+});
+
+const dateLabel = computed(() => {
+  const raw = props.form?.date || "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+  if (!m) return raw;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return d.toLocaleDateString(locale.value, { year: "numeric", month: "long", day: "numeric" });
+});
+
+const locationLabel = computed(() => {
+  const loc = props.form?.locationObj || {};
+  return [loc.name, loc.address].filter((v, i, all) => v && all.indexOf(v) === i).join(", ");
 });
 </script>
 
@@ -177,6 +204,8 @@ const categoryLabel = computed(() => {
   box-shadow: 0 0 0 2px rgba(200, 162, 77, 0.15);
 }
 .detail-input[readonly] { opacity: 0.6; cursor: default; }
+.detail-value { margin: 0; font-size: 14px; font-weight: 600; color: var(--neutral-900); text-align: right; overflow-wrap: anywhere; }
+.card-actions { margin-top: 16px; }
 .detail-select { cursor: pointer; appearance: auto; }
 
 .detail-row--full {
@@ -187,45 +216,6 @@ const categoryLabel = computed(() => {
 .detail-row--full .location-input-wrap,
 .location-input-wrap { width: 100%; }
 
-.toggle-grid { margin-top: 16px; display: grid; gap: 0; }
-.toggle-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-}
-.toggle-row:last-child { border-bottom: none; }
-
-.toggle-label { font-size: 14px; font-weight: 600; color: var(--neutral-700); }
-
-.toggle-switch {
-  position: relative;
-  display: inline-block;
-  width: 44px;
-  height: 24px;
-  flex-shrink: 0;
-}
-.toggle-switch input { opacity: 0; width: 0; height: 0; }
-.toggle-slider {
-  position: absolute;
-  cursor: pointer;
-  inset: 0;
-  background: var(--neutral-300, #ccc);
-  border-radius: 24px;
-  transition: background 0.2s ease;
-}
-.toggle-slider::before {
-  content: "";
-  position: absolute;
-  width: 18px; height: 18px;
-  left: 3px; bottom: 3px;
-  background: #fff;
-  border-radius: 50%;
-  transition: transform 0.2s ease;
-}
-.toggle-switch input:checked + .toggle-slider { background: var(--brand-gold, var(--brand-gold)); }
-.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
 
 
 @media (max-width: 640px) {

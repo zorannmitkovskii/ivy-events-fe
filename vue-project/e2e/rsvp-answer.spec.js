@@ -32,9 +32,10 @@ test('a failed reply says so and keeps the answers; the retry sends allergies an
 
   const form = page.locator('form.form')
   await form.scrollIntoViewIfNeeded()
+  // "Will you attend?" first; the food questions follow a yes (TD-07 §11.6).
+  await form.locator('label.radio-card', { has: page.locator('input[value="accept"]') }).click()
   await form.locator('input.field-input[type="text"]').first().fill('Ана Петрова')
   await form.getByPlaceholder(mk.invitation.allergiesPlaceholder).fill('Ореви')
-  await form.locator('label.radio-card', { has: page.locator('input[value="accept"]') }).click()
 
   await form.locator('button.submit-btn').click()
   await expect(form.locator('.submit-message--error')).toHaveText(mk.invitation.rsvpError)

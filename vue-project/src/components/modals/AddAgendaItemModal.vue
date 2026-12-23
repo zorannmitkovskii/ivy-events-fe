@@ -1,5 +1,5 @@
 <template>
-  <BaseModal :open="open" :title="isEdit ? t('agenda.editDialog.title') : t('agenda.addDialog.title')" :sub-modal="subModal" @close="emit('close')">
+  <BaseModal :open="open" :title="isEdit && !isNew ? t('agenda.editDialog.title') : t('agenda.addDialog.title')" :sub-modal="subModal" @close="emit('close')">
     <form class="form" @submit.prevent="submit">
       <div class="field">
         <label :for="ids.type">{{ t("agenda.form.type") }} *</label>
@@ -40,12 +40,13 @@
       <div v-if="validationError" class="err-box" role="alert">{{ validationError }}</div>
     </form>
 
-    <template #footer>
+    <template v-if="!autosave || isEdit" #footer>
       <ButtonMain v-if="isEdit" variant="danger" type="button" @click="emit('delete', item.id)">
         {{ t("common.delete") }}
       </ButtonMain>
 
-      <div class="footer-right">
+      <!-- TD-06 §4: in the editor the fields save by themselves — no Save. -->
+      <div v-if="!autosave" class="footer-right">
         <ButtonMain variant="outline" type="button" @click="emit('close')">
           {{ t("common.cancel") }}
         </ButtonMain>
@@ -58,7 +59,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, watch, computed, useId } from "vue";
+import { reactive, ref, watch, computed, useId, onMounted, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
@@ -72,6 +73,11 @@ const props = defineProps({
   item: { type: Object, default: null },
   items: { type: Array, default: () => [] },
   subModal: { type: Boolean, default: false },
+  // TD-06 §4: the editor's entry — every change is emitted ("change") and
+  // saved by the editor; no Save / Create / Cancel buttons.
+  autosave: { type: Boolean, default: false },
+  // The entry was just made by "Add" (its title says so).
+  isNew: { type: Boolean, default: false },
 });
 
 const availableTypes = computed(() => {
@@ -81,7 +87,7 @@ const availableTypes = computed(() => {
   return Object.values(AgendaType).filter((t) => !usedTypes.includes(t));
 });
 
-const emit = defineEmits(["close", "submit", "delete"]);
+const emit = defineEmits(["close", "submit", "delete", "change"]);
 
 const uid = useId();
 const ids = { type: `${uid}-type`, typeError: `${uid}-type-error`, timeLabel: `${uid}-time`, timeError: `${uid}-time-error`, guide: `${uid}-guide` };
@@ -150,9 +156,7 @@ function validate() {
   return !(errors.type || errors.time);
 }
 
-function submit() {
-  if (!validate()) return;
-
+function buildPayload() {
   const payload = {
     type: draft.type,
     time: `${draft.hour}:${draft.minute}`,
@@ -161,9 +165,27 @@ function submit() {
   if (isEdit.value) {
     payload.id = props.item.id;
   }
-
-  emit("submit", payload);
+  return payload;
 }
+
+function submit() {
+  if (!validate()) return;
+  emit("submit", buildPayload());
+}
+
+function emitChange() {
+  emit("change", buildPayload());
+}
+
+/* ---- TD-06 §4: the editor's entry saves by itself ------------------- */
+// Every change of a field is emitted; what the fields were set to when the
+// entry opened (or a field normalising its value on mount) is not a change.
+let changesCount = false;
+onMounted(() => nextTick(() => nextTick(() => { changesCount = true; })));
+watch(draft, () => {
+  if (props.autosave && changesCount) emitChange();
+}, { deep: true });
+
 </script>
 
 <style scoped>

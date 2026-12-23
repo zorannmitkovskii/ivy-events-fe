@@ -177,7 +177,6 @@ const groups = computed(() => [
 ].filter((g) => g.notes.length));
 
 function sectionName(section) {
-  if (section === 'info') return t('editSection.editorGroups.tabs.info');
   if (section === 'design') return t('editSection.designSwitch.title');
   return t('editSection.controls.' + section);
 }

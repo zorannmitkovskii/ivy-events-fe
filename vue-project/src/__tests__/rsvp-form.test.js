@@ -23,11 +23,12 @@ function render(send) {
   return mount(RsvpForm, { props: { send }, global: { plugins: [i18n] } })
 }
 
+// "Will you attend?" comes first (TD-07 §11.6); the food questions follow a yes.
 async function answer(wrapper, { name = 'Ana Petrova', allergies = 'Walnuts' } = {}) {
+  await wrapper.find('input[type="radio"][value="accept"]').setValue(true)
   await wrapper.find('input.field-input[type="text"], input.field-input:not([type])').setValue(name)
   const allergyField = wrapper.findAll('input, textarea').find((el) => el.element.value === '' && el.attributes('placeholder') === en.invitation.allergiesPlaceholder)
   if (allergyField) await allergyField.setValue(allergies)
-  await wrapper.find('input[type="radio"][value="accept"]').setValue(true)
 }
 
 beforeEach(() => vi.clearAllMocks())
@@ -132,6 +133,7 @@ describe('an invitation that does not take replies (production, 20.12)', () => {
   it('the e-mail example is in the page language', async () => {
     const mkI18n = createI18n({ legacy: false, locale: 'mk', messages: { mk: (await import('@/i18n/locales/mk.json')).default } })
     const wrapper = mount(RsvpForm, { props: { send: vi.fn() }, global: { plugins: [mkI18n] } })
+    await wrapper.find('input[type="radio"][value="accept"]').setValue(true)
     await wrapper.find('input[type="radio"][value="email"]').setValue(true)
     expect(wrapper.find('input[type="email"]').attributes('placeholder')).toBe('ваш@email.com')
   })

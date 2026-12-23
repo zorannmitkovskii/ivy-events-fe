@@ -13,7 +13,7 @@
     <!-- Right: Gradient + Glass Panel -->
     <div class="hero-panel" :style="panelBg">
       <div class="glass-card">
-        <h1 class="couple-names">{{ brideName }}<template v-if="groomName">&nbsp;<span class="amp">&amp;</span> {{ groomName }}</template></h1>
+        <h1 class="couple-names">{{ brideName }}<template v-if="groomName">{{ " " }}<span class="names-tail"><span class="amp">&amp;</span> {{ groomName }}</span></template></h1>
         <div class="divider" :style="{ background: accentColor }"></div>
         <p class="subtitle">{{ subtitle }}</p>
         <p class="wedding-date">{{ weddingDate }}</p>
@@ -59,8 +59,10 @@ const panelBg = computed(() => ({
   background: `linear-gradient(135deg, ${props.gradientStart} 0%, ${props.gradientMid} 50%, ${props.gradientEnd} 100%)`,
 }));
 
+// The design's button colour and a label that reads on it (TD-07 §11.4).
 const ctaBtnStyle = computed(() => ({
-  background: props.accentColor,
+  background: `var(--btn-bg, ${props.accentColor})`,
+  color: 'var(--btn-text, #fff)',
 }));
 
 function scrollToRsvp() {
@@ -70,6 +72,11 @@ function scrollToRsvp() {
 </script>
 
 <style scoped>
+.names-tail {
+  /* "&" stays with the second name and never ends a line alone (TD-07 §11.3). */
+  white-space: nowrap;
+}
+
 .hero {
   display: flex;
   flex-direction: column;

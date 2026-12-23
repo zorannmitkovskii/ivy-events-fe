@@ -1265,25 +1265,13 @@
     "noEvent": "Zgjidhni një ngjarje para se të ftoni bashkëpunëtorë."
   },
   "agenda": {
-    "title": "Axhenda",
+    "title": "Programi",
     "subtitle": "Menaxhoni orarin për {event} • {dateRange}",
     "dayView": "Ditor",
     "multiDay": "Shumë-ditor",
     "template": "Shabllon",
-    "addItem": "Shto Artikull",
     "totalDuration": "Kohëzgjatja totale: {duration}",
-    "editItem": "Ndrysho Artikullin",
-    "emptyTitle": "Asnjë artikull në axhendë ende",
-    "emptyMessage": "Shtoni artikullin e parë për të filluar ndërtimin e orarit.",
-    "totalItems": "{count} artikuj",
-    "th": {
-      "title": "Titulli",
-      "type": "Lloji",
-      "dateTime": "Data dhe Ora",
-      "location": "Vendndodhja",
-      "visibility": "Dukshmëria",
-      "actions": "Veprimet"
-    },
+    "emptyTitle": "Asnjë pikë në program ende",
     "form": {
       "title": "Titulli",
       "type": "Lloji",
@@ -1313,15 +1301,15 @@
       "CLOSE_FRIENDS": "Miq të Ngushtë"
     },
     "addDialog": {
-      "title": "Shto Artikull në Axhendë",
+      "title": "Shto pikë në program",
       "create": "Krijo",
       "titlePh": "p.sh. Pritja e Mirëseardhjes",
       "locationPh": "Kërkoni një vend ose adresë...",
       "addressPh": "p.sh. Rruga Kryesore nr. 1",
-      "descriptionPh": "Përshkruani këtë artikull të axhendës..."
+      "descriptionPh": "Përshkruani këtë pikë të programit..."
     },
     "editDialog": {
-      "title": "Ndrysho Artikullin e Axhendës"
+      "title": "Ndrysho pikën"
     },
     "errors": {
       "titleRequired": "Titulli është i detyrueshëm",
@@ -1336,9 +1324,7 @@
       "FIRST_DANCE": "Valli e Parë",
       "START_GROOM": "Fillim Dhëndërri",
       "START_BRIDE": "Fillim Nusja"
-    },
-    "confirmDelete": "Të fshihet ky artikull nga agjenda?",
-    "pageSubtitle": "Programi i ditës: çfarë ndodh dhe kur."
+    }
   },
   "storyTypes": {
     "HOW_WE_MET": "Si u Njohem",
@@ -1348,17 +1334,7 @@
   "ourStory": {
     "title": "Historia Jonë",
     "subtitle": "Ndani historinë e udhëtimit tuaj së bashku",
-    "addStory": "Shto Histori",
-    "addImages": "Shto Foto",
     "emptyTitle": "Nuk ka histori ende",
-    "emptyMessage": "Shtoni historinë e parë për ta ndarë me mysafirët.",
-    "totalItems": "{count} histori",
-    "th": {
-      "title": "Titulli",
-      "description": "Përshkrimi",
-      "type": "Lloji",
-      "actions": "Veprimet"
-    },
     "form": {
       "title": "Titulli",
       "type": "Lloji",
@@ -1379,7 +1355,7 @@
       "descriptionPh": "Tregoni historinë tuaj..."
     },
     "editDialog": {
-      "title": "Ndrysho Historinë"
+      "title": "Ndrysho historinë"
     },
     "errors": {
       "titleRequired": "Titulli është i detyrueshëm",
@@ -1387,11 +1363,6 @@
       "descriptionRequired": "Përshkrimi është i detyrueshëm",
       "dateRequired": "Data është e detyrueshme",
       "imageUrlRequired": "URL e fotos është e detyrueshme"
-    },
-    "uploadImages": {
-      "title": "Ngarko Foto",
-      "existing": "Fotot aktuale",
-      "deleting": "Duke fshirë..."
     },
     "images": {
       "btn": "Foto",
@@ -1411,37 +1382,10 @@
     "COUNTDOWN": "Numërim mbrapsht"
   },
   "weddingDetails": {
-    "title": "Detajet e Dasmës",
-    "subtitle": "Shtoni detaje si ceremonia, pritja, kodi i veshjes dhe më shumë",
-    "addBtn": "Shto detaj",
-    "loading": "Duke u ngarkuar...",
+    "title": "Detajet e eventit",
     "emptyTitle": "Nuk ka detaje",
-    "emptyMessage": "Shtoni detaje që do të shfaqen në ftesën tuaj — ceremonia, veshja, dhuratat dhe më shumë.",
-    "createTitle": "Shto detaj",
-    "editTitle": "Ndrysho detajin",
-    "fields": {
-      "type": "Lloji",
-      "typePh": "Zgjidhni një lloj",
-      "date": "Data",
-      "time": "Ora",
-      "location": "Vendndodhja",
-      "locationPh": "Kërko për një vend ose adresë",
-      "pickOnMap": "Zgjidh në hartë",
-      "useThisLocation": "Përdor këtë vendndodhje",
-      "searchPlaces": "Kërko vende",
-      "locateMe": "Gjej pozicionin tim",
-      "locating": "Duke gjetur…"
-    },
     "showOnMap": "Shiko në hartë",
-    "errors": {
-      "typeRequired": "Lloji është i detyrueshëm"
-    },
-    "heroImage": "Foto Kryesore",
-    "heroImageDesc": "Kjo foto shfaqet në krye të ftesës suaj",
-    "uploadHeroImage": "Ngarko Foto",
-    "changeHeroImage": "Ndrysho Foton",
-    "heroUploading": "Duke ngarkuar...",
-    "confirmDelete": "Të fshihet „{name}“?"
+    "heroImage": "Foto Kryesore"
   },
   "setup": {
     "title": "Deri te ftesa te të ftuarit",
@@ -1479,10 +1423,10 @@
     "tasks": "Detyrat",
     "budget": "Buxheti",
     "seating": "Vendosja",
-    "agenda": "Axhenda",
+    "agenda": "Programi",
     "gallery": "Galeria",
     "ourStory": "Historia Jonë",
-    "weddingDetails": "Detajet e Dasmës",
+    "weddingDetails": "Detajet e eventit",
     "team": "Ekipi",
     "invitationLinks": "Linqet e Ftesës",
     "settings": "Detajet e Ngjarjes",
@@ -1697,7 +1641,7 @@
   },
   "overview": {
     "daysToGo": "ditë deri në ngjarje",
-    "editInvitation": "Ndrysho Ftesën",
+    "editInvitation": "Ndrysho ftesën",
     "manageGuests": "Menaxho Mysafirët",
     "sendUpdate": "Dërgo Njoftim",
     "sending": "Duke dërguar...",
@@ -1996,8 +1940,6 @@
     "eventLocation": "Vendndodhja",
     "eventCategory": "Kategoria",
     "language": "Gjuha",
-    "showAgenda": "Shfaq Axhendën",
-    "showOurStory": "Shfaq Historinë Tonë",
     "taskMail": {
       "label": "E-mail për detyrat",
       "hint": "Më së shumti një mesazh në ditë, në mëngjes, me detyrat që u vjen afati. Zilja punon gjithmonë.",
@@ -2013,7 +1955,6 @@
     "privateInvitationUrl": "URL Private e Ftesës",
     "copy": "Kopjo",
     "copied": "Kopjuar!",
-    "changeInvitation": "Ndrysho Ftesën",
     "galleryQrCode": "Kodi QR i Galerisë",
     "galleryQrCodeDesc": "Mysafirët mund të skanojnë këtë kod QR për të hyrë në galeri dhe për të ngarkuar foto.",
     "downloadQrCode": "Shkarko Kodin QR",
@@ -2022,19 +1963,11 @@
     "tableLookupQrCode": "Kodi QR për Tavolinën",
     "tableLookupQrCodeDesc": "Mysafirët mund të skanojnë këtë kod QR për të gjetur numrin e tavolinës.",
     "downloadTableQrCode": "Shkarko Kodin QR",
-    "displayOptions": "Opsionet e Shfaqjes",
     "dangerZone": "Zona e Rrezikut",
     "archiveDesc": "Arkivimi i kësaj ngjarjeje do ta fshehë nga paneli juaj. Ky veprim mund të kthehet më vonë.",
     "archiveEvent": "Arkivo Ngjarjen",
-    "tabs": {
-      "details": "Detajet",
-      "agenda": "Axhenda",
-      "ourStory": "Historia Jonë",
-      "gallery": "Galeria e Historisë",
-      "collage": "Fotot e Kolazhit",
-      "weddingDetails": "Detajet e Dasmës"
-    },
-    "locationPh": "Kërko një sallë ose adresë…"
+    "locationPh": "Kërko një sallë ose adresë…",
+    "inInvitationHint": "Emrat, data, vendi dhe gjuha janë pjesë e ftesës dhe ndryshohen aty."
   },
   "invitationLinks": {
     "editInvitation": "Ndrysho ftesën",
@@ -2044,7 +1977,7 @@
     "regular": "Ftesa Standarde",
     "regularDesc": "Ndani këtë link me mysafirët që të shikojnë ftesën dhe të konfirmojnë pjesëmarrjen.",
     "closeFriends": "Miqtë e Ngushtë",
-    "closeFriendsDesc": "Ky link fsheh axhendën — ideal për miqtë e ngushtë që tashmë i dinë detajet.",
+    "closeFriendsDesc": "Ky link fsheh programin — ideal për miqtë e ngushtë që tashmë i dinë detajet.",
     "gallery": "Ngarkim në Galeri",
     "galleryDesc": "Ndani këtë link që mysafirët të ngarkojnë foto nga ngjarja.",
     "tableLookup": "Gjetja e Tavolinës",
@@ -2468,6 +2401,8 @@
     "rsvpSubtitle": "Ju lutem përgjigjuni deri më {date}",
     "rsvpKindlyRespond": "Ju lutem përgjigjuni me mirësjellje deri më {date}",
     "willYouAttend": "A do të merrni pjesë?",
+    "rsvpPickAnswer": "Ju lutemi zgjidhni nëse do të vini.",
+    "rsvpNameMissing": "Ju lutemi shkruani emrin tuaj.",
     "joyfullyAccept": "Pranoj me gëzim",
     "joyfullyAccepts": "Pranon me gëzim",
     "regretfullyDecline": "Refuzoj me keqardhje",
@@ -2577,8 +2512,8 @@
     "addItem": "Shto"
   },
   "editAgenda": {
-    "title": "Artikujt e agjendës",
-    "empty": "Nuk ka artikuj të agjendës",
+    "title": "Pikat e programit",
+    "empty": "Asnjë pikë në program ende",
     "addItem": "Shto"
   },
   "editOurStory": {
@@ -2609,7 +2544,7 @@
   "editSection": {
     "collage": "Ndrysho kolazhin",
     "hero": "Ndrysho foton kryesore",
-    "details": "Ndrysho detajet e ngjarjes",
+    "details": "Ndrysho detajet e eventit",
     "agenda": "Ndrysho programin",
     "ourStory": "Ndrysho “Historia jonë”",
     "entry": "Ndrysho animacionin hyrës",
@@ -2625,14 +2560,17 @@
     "resetDefaults": "Kthe në standarde",
     "colorPresets": "Paletat e ngjyrave",
     "customColors": "E personalizuar",
-    "customize": "Personalizo",
-    "save": "Ruaj",
+    "customize": "Ndrysho",
+    "sheet": {
+      "expand": "Zgjeroje panelin në të gjithë ekranin",
+      "collapse": "Ule panelin në gjysmë ekrani",
+      "dragHint": "Tërhiqeni poshtë për të parë ftesën"
+    },
+    "done": "Gati",
     "mobile": "Celular",
     "tablet": "Tablet",
     "desktop": "Desktop",
     "unsavedChanges": "Keni ndryshime te paruajtura. Dëshironi të dilni pa ruajtur?",
-    "sections": "Seksionet",
-    "style": "Stili",
     "gallery": "Galeria",
     "rsvp": "RSVP",
     "buttons": "Butonat dhe fushat",
@@ -2660,9 +2598,6 @@
     "spacious": "Hapësinore",
     "layoutSpacing": "Hapësira e faqes",
     "preview": "Parashikim",
-    "contentTab": "Përmbajtja",
-    "layoutTab": "Paraqitja",
-    "advancedTab": "Avancuar",
     "addSection": "Shto seksion",
     "sectionOutline": "Përmbledhje e seksioneve",
     "sectionVisible": "Shfaq seksionin",
@@ -2717,7 +2652,7 @@
       "label": "Statusi i ruajtjes",
       "saving": "Duke u ruajtur…",
       "localGuest": "U ruajt në këtë pajisje. Regjistrohuni që të ruhet në llogarinë tuaj.",
-      "localNotCreated": "U ruajt në këtë pajisje. Shtypni „Ruaj“ për ta krijuar ngjarjen në llogarinë tuaj.",
+      "localNotCreated": "U ruajt në këtë pajisje. Shtypni „Gati“ për ta krijuar ngjarjen në llogarinë tuaj.",
       "localPrevious": "Ndryshimet nga vizita e fundit janë ruajtur vetëm në këtë pajisje dhe ende jo në llogarinë tuaj.",
       "synced": "U ruajt në llogari",
       "syncedAt": "U ruajt në llogari në {time}",
@@ -2726,7 +2661,8 @@
       "retry": "Provo përsëri",
       "sync": "Sinkronizo tani",
       "sectionsNotLoaded": "Nuk u ruajt: një pjesë e ftesës nuk u ngarkua. Ruajtja është ndalur që të mos fshihet përmbajtja e ruajtur.",
-      "reload": "Ngarko përsëri"
+      "reload": "Ngarko përsëri",
+      "idle": "Ruajtje automatike"
     },
     "leaveGuard": {
       "title": "Ndryshime të paruajtura",
@@ -2740,7 +2676,7 @@
       "saving": "Po ruhet…",
       "saveFailed": "Ruajtja dështoi. Ndryshimet janë ende këtu — provoni përsëri, hidhini poshtë ose vazhdoni redaktimin."
     },
-    "previewAsGuest": "Shiko si mysafir",
+    "previewAsGuest": "Shiko si i ftuar",
     "authGate": {
       "title": "Ruani ftesën",
       "body": "Ftesa juaj është ruajtur vetëm në këtë shfletues në këtë pajisje. Krijoni llogari ose hyni për ta ruajtur në llogarinë tuaj dhe për ta publikuar — do të ktheheni te e njëjta ftesë.",
@@ -2775,15 +2711,6 @@
     "rsvpDeadlineProblem": {
       "past": "Ky afat ka kaluar tashmë në {timezone}.",
       "afterEvent": "Afati për RSVP është pas fillimit të eventit."
-    },
-    "editorMode": {
-      "label": "Mënyra e redaktimit",
-      "quick": "Fillim i shpejtë",
-      "advanced": "Cilësime të avancuara",
-      "quickHint": "Info, Përmbajtja dhe Shiko si mysafir. Stili është te Cilësimet e avancuara; të dhënat mbeten.",
-      "advancedHint": "Shton skedën Stili: animacion, ngjyra, fonte, paraqitje.",
-      "openedAdvanced": "U aktivizuan cilësimet e avancuara: {section}.",
-      "back": "Kthehu te lista"
     },
     "samplePreview": {
       "badge": "Parashikim · përmbajtje shembull",
@@ -2987,31 +2914,20 @@
       }
     },
     "controls": {
+      "info": "Info",
       "entry": "Animacioni hyrës",
       "hero": "Foto kryesore",
-      "details": "Detajet e ngjarjes",
+      "details": "Detajet e eventit",
       "agendaList": "Programi",
       "ourStoryList": "Historia jonë",
       "ourStoryImages": "Fotot e historisë",
       "collage": "Fotot e kolazhit",
       "rsvp": "RSVP",
       "colors": "Ngjyrat",
-      "fonts": "Fontet"
-    },
-    "editorGroups": {
-      "tabs": {
-        "info": "Info",
-        "sections": "Përmbajtja",
-        "style": "Stili"
-      },
-      "content": "Pjesët e ftesës",
-      "rsvp": "Përgjigjet e mysafirëve",
-      "animation": "Animacioni",
-      "look": "Ngjyrat dhe fontet",
-      "advancedBadge": "E avancuar"
+      "fonts": "Fontet",
+      "look": "Pamja"
     },
     "a11y": {
-      "editorTabs": "Skedat e redaktorit",
       "previewWidth": "Gjerësia e pamjes paraprake",
       "selected": "E zgjedhur",
       "hexLabel": "{color}: kodi hex",
@@ -3049,7 +2965,24 @@
         "visibility": "Pjesët e shfaqura"
       }
     },
-    "phoneOption": "Telefon (Viber/WhatsApp)"
+    "phoneOption": "Telefon (Viber/WhatsApp)",
+    "sectionList": {
+      "label": "Pjesët e ftesës",
+      "back": "Kthehu"
+    },
+    "invitationLang": {
+      "label": "Gjuha e ftesës",
+      "hint": "Gjuha që mysafirët shohin së pari. Ata mund ta ndryshojnë vetë.",
+      "mk": "Maqedonisht",
+      "sq": "Shqip",
+      "en": "Anglisht"
+    },
+    "agendaPrivateNote": "Programin e shohin mysafirët që kanë lidhje personale.",
+    "look": {
+      "editEntry": "Ndrysho animacionin hyrës",
+      "layouts": "Paraqitja e secilës pjesë"
+    },
+    "noEditRights": "Nuk keni të drejtë ta ndryshoni ftesën"
   },
   "vendorPortal": {
     "logout": "Dil",
@@ -7012,5 +6945,10 @@
       "body": "Të dhënat tuaja u fshinë përgjithmonë. Ju dërguam konfirmim me email.",
       "home": "Te faqja kryesore"
     }
+  },
+  "dashboardPreview": {
+    "editInInvitation": "Ndrysho në ftesë",
+    "hint": "Kjo është ajo që të ftuarit shohin në ftesë. Ndryshohet vetëm në redaktuesin e ftesës.",
+    "emptyHint": "Shtojeni në redaktuesin e ftesës."
   }
 }

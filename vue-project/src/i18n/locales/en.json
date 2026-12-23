@@ -1360,25 +1360,13 @@
     "noEvent": "Pick an event before inviting collaborators."
   },
   "agenda": {
-    "title": "Agenda",
+    "title": "Programme",
     "subtitle": "Manage the schedule for {event} • {dateRange}",
     "dayView": "Day",
     "multiDay": "Multi-day",
     "template": "Template",
-    "addItem": "Add Item",
     "totalDuration": "Total duration: {duration}",
-    "editItem": "Edit Item",
-    "emptyTitle": "No agenda items yet",
-    "emptyMessage": "Add your first agenda item to start building your schedule.",
-    "totalItems": "{count} items",
-    "th": {
-      "title": "Title",
-      "type": "Type",
-      "dateTime": "Date & Time",
-      "location": "Location",
-      "visibility": "Visibility",
-      "actions": "Actions"
-    },
+    "emptyTitle": "No programme items yet",
     "form": {
       "title": "Title",
       "type": "Type",
@@ -1408,15 +1396,15 @@
       "CLOSE_FRIENDS": "Close Friends"
     },
     "addDialog": {
-      "title": "Add Agenda Item",
+      "title": "Add programme item",
       "create": "Create",
       "titlePh": "e.g. Welcome Reception",
       "locationPh": "Search for a venue or address...",
       "addressPh": "e.g. 123 Main Street",
-      "descriptionPh": "Describe this agenda item..."
+      "descriptionPh": "Describe this programme item..."
     },
     "editDialog": {
-      "title": "Edit Agenda Item"
+      "title": "Edit item"
     },
     "errors": {
       "titleRequired": "Title is required",
@@ -1431,9 +1419,7 @@
       "FIRST_DANCE": "First Dance",
       "START_GROOM": "Start Groom",
       "START_BRIDE": "Start Bride"
-    },
-    "confirmDelete": "Delete this agenda item?",
-    "pageSubtitle": "The day's programme: what happens when."
+    }
   },
   "storyTypes": {
     "HOW_WE_MET": "How We Met",
@@ -1443,17 +1429,7 @@
   "ourStory": {
     "title": "Our Story",
     "subtitle": "Share the story of your journey together",
-    "addStory": "Add Story",
-    "addImages": "Add Images",
     "emptyTitle": "No stories yet",
-    "emptyMessage": "Add your first story to share your journey with guests.",
-    "totalItems": "{count} stories",
-    "th": {
-      "title": "Title",
-      "description": "Description",
-      "type": "Type",
-      "actions": "Actions"
-    },
     "form": {
       "title": "Title",
       "type": "Type",
@@ -1474,7 +1450,7 @@
       "descriptionPh": "Tell your story..."
     },
     "editDialog": {
-      "title": "Edit Story"
+      "title": "Edit story"
     },
     "errors": {
       "titleRequired": "Title is required",
@@ -1482,11 +1458,6 @@
       "descriptionRequired": "Description is required",
       "dateRequired": "Date is required",
       "imageUrlRequired": "Image URL is required"
-    },
-    "uploadImages": {
-      "title": "Upload Images",
-      "existing": "Current Images",
-      "deleting": "Deleting..."
     },
     "images": {
       "btn": "Images",
@@ -1506,37 +1477,10 @@
     "COUNTDOWN": "Countdown"
   },
   "weddingDetails": {
-    "title": "Wedding Details",
-    "subtitle": "Add details like ceremony, reception, dress code and more",
-    "addBtn": "Add Detail",
-    "loading": "Loading details...",
+    "title": "Event details",
     "emptyTitle": "No details yet",
-    "emptyMessage": "Add details to show on your invitation — ceremony, dress code, gifts and more.",
-    "createTitle": "Add Detail",
-    "editTitle": "Edit Detail",
-    "fields": {
-      "type": "Type",
-      "typePh": "Select a type",
-      "date": "Date",
-      "time": "Time",
-      "location": "Location",
-      "locationPh": "Search for a venue or address",
-      "pickOnMap": "Pick on map",
-      "useThisLocation": "Use this location",
-      "searchPlaces": "Search places",
-      "locateMe": "Locate me",
-      "locating": "Locating…"
-    },
     "showOnMap": "Show on Map",
-    "errors": {
-      "typeRequired": "Type is required"
-    },
-    "heroImage": "Hero Image",
-    "heroImageDesc": "This image appears at the top of your invitation",
-    "uploadHeroImage": "Upload Image",
-    "changeHeroImage": "Change Image",
-    "heroUploading": "Uploading...",
-    "confirmDelete": "Delete \"{name}\"?"
+    "heroImage": "Hero Image"
   },
   "setup": {
     "title": "Getting the invitation to your guests",
@@ -1574,10 +1518,10 @@
     "tasks": "Tasks",
     "budget": "Budget",
     "seating": "Seating",
-    "agenda": "Agenda",
+    "agenda": "Programme",
     "gallery": "Gallery",
     "ourStory": "Our Story",
-    "weddingDetails": "Wedding Details",
+    "weddingDetails": "Event details",
     "team": "Team",
     "packages": "Packages",
     "invitationLinks": "Invitation Links",
@@ -1792,7 +1736,7 @@
   },
   "overview": {
     "daysToGo": "days to go",
-    "editInvitation": "Edit Invitation",
+    "editInvitation": "Edit invitation",
     "manageGuests": "Manage Guests",
     "sendUpdate": "Send Update",
     "sending": "Sending...",
@@ -2091,8 +2035,6 @@
     "eventLocation": "Location",
     "eventCategory": "Category",
     "language": "Language",
-    "showAgenda": "Show Agenda",
-    "showOurStory": "Show Our Story",
     "taskMail": {
       "label": "Email about tasks",
       "hint": "At most one message a day, in the morning, with the tasks whose deadline is near. The bell always works.",
@@ -2108,7 +2050,6 @@
     "privateInvitationUrl": "Private Invitation URL",
     "copy": "Copy",
     "copied": "Copied!",
-    "changeInvitation": "Change Invitation",
     "galleryQrCode": "Gallery QR Code",
     "galleryQrCodeDesc": "Guests can scan this QR code to access the gallery and upload photos.",
     "downloadQrCode": "Download QR Code",
@@ -2117,19 +2058,11 @@
     "tableLookupQrCode": "Table Lookup QR Code",
     "tableLookupQrCodeDesc": "Guests can scan this QR code to find their table number.",
     "downloadTableQrCode": "Download QR Code",
-    "displayOptions": "Display Options",
     "dangerZone": "Danger Zone",
     "archiveDesc": "Archiving this event will hide it from your dashboard. This action can be reversed later.",
     "archiveEvent": "Archive Event",
     "locationPh": "Search for a venue or address...",
-    "tabs": {
-      "details": "Details",
-      "agenda": "Agenda",
-      "ourStory": "Our Story",
-      "gallery": "Story Gallery",
-      "collage": "Collage Photos",
-      "weddingDetails": "Wedding Details"
-    }
+    "inInvitationHint": "The names, date, place and language are part of the invitation and are edited there."
   },
   "invitationLinks": {
     "editInvitation": "Edit invitation",
@@ -2139,7 +2072,7 @@
     "regular": "Regular Invitation",
     "regularDesc": "Share this link with your guests so they can view the invitation and RSVP.",
     "closeFriends": "Close Friends",
-    "closeFriendsDesc": "This link hides the agenda section — ideal for close friends who already know the details.",
+    "closeFriendsDesc": "This link hides the programme — ideal for close friends who already know the details.",
     "gallery": "Gallery Upload",
     "galleryDesc": "Share this link so guests can upload photos from the event.",
     "tableLookup": "Table Lookup",
@@ -2168,7 +2101,7 @@
     "body": "Guests can open it and reply once you publish it. Choose a package to publish.",
     "from": "Packages from {price}",
     "cta": "Publish",
-    "preview": "Preview as a guest",
+    "preview": "Preview as guest",
     "edit": "Keep editing",
     "later": "Later, go to the event overview",
     "savedNotice": "The invitation is saved in your account. Next step: publish it for your guests.",
@@ -2563,6 +2496,8 @@
     "rsvpSubtitle": "Please respond by {date}",
     "rsvpKindlyRespond": "Please kindly respond by {date}",
     "willYouAttend": "Will you be attending?",
+    "rsvpPickAnswer": "Please choose whether you will come.",
+    "rsvpNameMissing": "Please enter your name.",
     "joyfullyAccept": "Joyfully Accept",
     "joyfullyAccepts": "Joyfully Accepts",
     "regretfullyDecline": "Regretfully Decline",
@@ -2672,8 +2607,8 @@
     "addItem": "Add Item"
   },
   "editAgenda": {
-    "title": "Agenda Items",
-    "empty": "No agenda items yet",
+    "title": "Programme items",
+    "empty": "No programme items yet",
     "addItem": "Add Item"
   },
   "editOurStory": {
@@ -2723,14 +2658,17 @@
     "textColor": "Text",
     "resetDefaults": "Reset to Defaults",
     "colorPresets": "Color Palettes",
-    "customize": "Customize",
-    "save": "Save",
+    "customize": "Edit",
+    "sheet": {
+      "expand": "Expand the panel to full screen",
+      "collapse": "Lower the panel to half the screen",
+      "dragHint": "Drag down to see the invitation"
+    },
+    "done": "Done",
     "mobile": "Mobile",
     "tablet": "Tablet",
     "desktop": "Desktop",
     "unsavedChanges": "You have unsaved changes. Leave without saving?",
-    "sections": "Sections",
-    "style": "Style",
     "gallery": "Gallery",
     "rsvp": "RSVP",
     "buttons": "Buttons & Inputs",
@@ -2756,9 +2694,6 @@
     "spacious": "Spacious",
     "layoutSpacing": "Layout Spacing",
     "preview": "Preview",
-    "contentTab": "Content",
-    "layoutTab": "Layout",
-    "advancedTab": "Advanced",
     "addSection": "Add Section",
     "sectionOutline": "Section Outline",
     "sectionVisible": "Show Section",
@@ -2812,7 +2747,7 @@
       "label": "Save status",
       "saving": "Saving…",
       "localGuest": "Saved on this device. Sign up to keep it in your account.",
-      "localNotCreated": "Saved on this device. Press Save to create the event in your account.",
+      "localNotCreated": "Saved on this device. Press Done to create the event in your account.",
       "localPrevious": "Changes from your last visit are saved only on this device and not yet in your account.",
       "synced": "Saved to your account",
       "syncedAt": "Saved to your account at {time}",
@@ -2821,7 +2756,8 @@
       "retry": "Try again",
       "sync": "Sync now",
       "sectionsNotLoaded": "Not saved: part of the invitation couldn't be loaded. Saving is paused so your saved content isn't erased.",
-      "reload": "Load again"
+      "reload": "Load again",
+      "idle": "Saves automatically"
     },
     "leaveGuard": {
       "title": "Unsaved changes",
@@ -2870,15 +2806,6 @@
     "rsvpDeadlineProblem": {
       "past": "This deadline has already passed in {timezone}.",
       "afterEvent": "The RSVP deadline is after the event starts."
-    },
-    "editorMode": {
-      "label": "Editor mode",
-      "quick": "Quick start",
-      "advanced": "Advanced settings",
-      "quickHint": "Info, Content and Preview as guest. Style is in Advanced settings; your entries stay.",
-      "advancedHint": "Adds the Style tab: animation, colors, fonts, layouts.",
-      "openedAdvanced": "Advanced settings turned on: {section}.",
-      "back": "Back to the list"
     },
     "samplePreview": {
       "badge": "Preview · sample content",
@@ -3082,6 +3009,7 @@
       }
     },
     "controls": {
+      "info": "Info",
       "entry": "Opening animation",
       "hero": "Cover photo",
       "details": "Event details",
@@ -3091,22 +3019,10 @@
       "collage": "Collage photos",
       "rsvp": "RSVP",
       "colors": "Colors",
-      "fonts": "Fonts"
-    },
-    "editorGroups": {
-      "tabs": {
-        "info": "Info",
-        "sections": "Content",
-        "style": "Style"
-      },
-      "content": "Invitation sections",
-      "rsvp": "Guest replies",
-      "animation": "Animation",
-      "look": "Colors and fonts",
-      "advancedBadge": "Advanced"
+      "fonts": "Fonts",
+      "look": "Appearance"
     },
     "a11y": {
-      "editorTabs": "Editor tabs",
       "previewWidth": "Preview width",
       "selected": "Selected",
       "hexLabel": "{color}: hex code",
@@ -3144,7 +3060,24 @@
         "visibility": "Shown sections"
       }
     },
-    "phoneOption": "Phone (Viber/WhatsApp)"
+    "phoneOption": "Phone (Viber/WhatsApp)",
+    "sectionList": {
+      "label": "Invitation sections",
+      "back": "Back"
+    },
+    "invitationLang": {
+      "label": "Invitation language",
+      "hint": "The language guests see first. They can still switch it themselves.",
+      "mk": "Macedonian",
+      "sq": "Albanian",
+      "en": "English"
+    },
+    "agendaPrivateNote": "Only guests with a personal link see the programme.",
+    "look": {
+      "editEntry": "Edit the opening animation",
+      "layouts": "Layout of each section"
+    },
+    "noEditRights": "You do not have permission to edit this invitation"
   },
   "organizerOverview": {
     "title": "Organizer Overview",
@@ -7008,5 +6941,10 @@
       "body": "Your data has been permanently deleted. We sent you a confirmation by email.",
       "home": "To the home page"
     }
+  },
+  "dashboardPreview": {
+    "editInInvitation": "Edit in the invitation",
+    "hint": "This is what guests see in the invitation. It is changed only in the invitation editor.",
+    "emptyHint": "Add it in the invitation editor."
   }
 }

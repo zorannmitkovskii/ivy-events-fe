@@ -9,7 +9,13 @@
           {{ t(`setup.steps.${step.key}`) }}
           <span v-if="step.done" class="sr-only">({{ t('setup.done') }})</span>
         </span>
-        <router-link v-if="!step.done" class="btn btn-ghost btn-sm" :to="{ name: step.to, params: { lang } }">
+        <a
+          v-if="!step.done && step.section"
+          class="btn btn-ghost btn-sm"
+          :href="editorHref(step.section)"
+          @click.prevent="openEditor(step.section)"
+        >{{ t(`setup.actions.${step.key}`) }}</a>
+        <router-link v-else-if="!step.done" class="btn btn-ghost btn-sm" :to="{ name: step.to, params: { lang } }">
           {{ t(`setup.actions.${step.key}`) }}
         </router-link>
       </li>
@@ -21,6 +27,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useInvitationEditorLink } from '@/composables/useInvitationEditorLink'
 
 /**
  * From a saved draft to guests answering, on the overview. Only things the
@@ -38,10 +45,12 @@ const props = defineProps({
 const { t } = useI18n()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
+// TD-06 §6: the date is the invitation's (its Info section) once there is one.
+const { editorHref, openEditor } = useInvitationEditorLink()
 
 const steps = computed(() => [
   { key: 'design', done: props.hasDesign, to: 'dashboard.invitations' },
-  { key: 'date', done: props.hasDate, to: 'dashboard.settings' },
+  { key: 'date', done: props.hasDate, to: 'dashboard.settings', section: props.hasDesign ? 'info' : '' },
   { key: 'guests', done: props.guests > 0, to: 'dashboard.guests' },
   { key: 'publish', done: props.published, to: 'dashboard.packages' },
   // Nobody can tell whether a link was sent; an answer proves it was.

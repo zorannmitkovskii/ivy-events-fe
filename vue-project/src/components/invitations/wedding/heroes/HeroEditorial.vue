@@ -14,7 +14,7 @@
       <div class="hero-text-side">
         <div class="hero-content">
           <p class="hero-invite">{{ labelText || inviteText }}</p>
-          <h1 class="hero-names">{{ brideName }}<template v-if="groomName"> &amp; {{ groomName }}</template></h1>
+          <h1 class="hero-names">{{ brideName }}<template v-if="groomName">{{ " " }}<span class="names-tail">&amp; {{ groomName }}</span></template></h1>
           <p class="hero-subtitle">{{ subtitle }}</p>
           <div class="hero-date-block">
             <span class="date-day">{{ dateDay }}</span>
@@ -44,6 +44,9 @@ const props = defineProps({
   brideName: { type: String, required: true },
   groomName: { type: String, required: true },
   weddingDate: { type: String, default: '' },
+  // The date itself (ISO): the shown weddingDate is written in the guest's
+  // language ("вторник, 22 јуни 2027"), which Date cannot read back.
+  weddingDateTime: { type: String, default: '' },
   time: { type: String, default: '' },
   venue: { type: String, default: '' },
   location: { type: String, default: '' },
@@ -76,11 +79,11 @@ const cssVars = computed(() => ({
 
 /* Parse weddingDate into day / month / year */
 const parsedDate = computed(() => {
-  if (!props.weddingDate) return null;
-  const d = new Date(props.weddingDate);
+  if (!props.weddingDate && !props.weddingDateTime) return null;
+  const d = new Date(props.weddingDateTime || props.weddingDate);
   if (isNaN(d.getTime())) {
     /* Fallback: try to extract numbers from the string */
-    const parts = props.weddingDate.match(/(\d{1,2})\D+(\w+)\D+(\d{4})/);
+    const parts = (props.weddingDate || '').match(/(\d{1,2})\P{L}+(\p{L}+)\P{L}+(\d{4})/u);
     if (parts) return { day: parts[1], month: parts[2], year: parts[3] };
     return null;
   }
@@ -102,6 +105,11 @@ function scrollToRsvp() {
 </script>
 
 <style scoped>
+.names-tail {
+  /* "&" stays with the second name and never ends a line alone (TD-07 §11.3). */
+  white-space: nowrap;
+}
+
 .hero-editorial {
   background: linear-gradient(
     135deg,
@@ -184,7 +192,7 @@ function scrollToRsvp() {
 
 .hero-names {
   font-family: var(--font-heading, var(--hero-heading-font));
-  font-size: 48px;
+  font-size: clamp(34px, 10vw, 48px);
   font-weight: 400;
   color: var(--theme-text, var(--ink));
   margin: 0 0 12px;
@@ -249,8 +257,8 @@ function scrollToRsvp() {
 .hero-cta {
   display: inline-block;
   padding: 14px 48px;
-  background: var(--theme-accent, var(--hero-accent));
-  color: #fff;
+  background: var(--btn-bg, var(--theme-accent, var(--hero-accent)));
+  color: var(--btn-text, #fff);
   font-family: var(--font-body, var(--hero-body-font));
   font-size: 13px;
   font-weight: 600;
@@ -262,7 +270,7 @@ function scrollToRsvp() {
 }
 
 .hero-cta:hover {
-  background: var(--theme-accent-hover, var(--hero-accent-hover));
+  filter: brightness(1.08);
   transform: translateY(-1px);
 }
 

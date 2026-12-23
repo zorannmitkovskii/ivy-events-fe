@@ -8,7 +8,7 @@
     <div class="hero-content">
       <p class="hero-invite">{{ inviteText }}</p>
       <h1 class="hero-names">
-        {{ brideName }}<template v-if="groomName">&nbsp;<span class="hero-amp">&amp;</span> {{ groomName }}</template>
+        {{ brideName }}<template v-if="groomName">{{ " " }}<span class="names-tail"><span class="hero-amp">&amp;</span> {{ groomName }}</span></template>
       </h1>
       <div class="hero-location-row">
         <div class="hero-line"></div>
@@ -52,6 +52,11 @@ function scrollToRsvp() {
 </script>
 
 <style scoped>
+.names-tail {
+  /* "&" stays with the second name and never ends a line alone (TD-07 §11.3). */
+  white-space: nowrap;
+}
+
 .hero {
   position: relative;
   display: flex;
@@ -79,11 +84,14 @@ function scrollToRsvp() {
 .hero-overlay {
   position: absolute;
   inset: 0;
+  /* A dark veil under the text, so the date and the place read on any
+     photo (TD-07 §11.5). */
   background: linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.3) 0%,
-    rgba(255, 255, 255, 0.1) 50%,
-    rgba(253, 242, 242, 0.9) 100%
+    rgba(0, 0, 0, 0.30) 0%,
+    rgba(0, 0, 0, 0.55) 40%,
+    rgba(0, 0, 0, 0.55) 75%,
+    rgba(0, 0, 0, 0.40) 100%
   );
 }
 
@@ -91,6 +99,8 @@ function scrollToRsvp() {
   position: relative;
   z-index: 10;
   text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
   max-width: 900px;
   padding: 80px 0;
 }
@@ -99,22 +109,22 @@ function scrollToRsvp() {
   font-family: var(--font-heading);
   font-style: italic;
   font-size: 24px;
-  color: var(--ink-2);
+  color: rgba(255, 255, 255, 0.92);
   margin: 0 0 16px;
   letter-spacing: 0.15em;
 }
 
 .hero-names {
   font-family: var(--font-heading);
-  font-size: clamp(56px, 10vw, 112px);
+  font-size: clamp(42px, 12vw, 112px);
   font-weight: 400;
-  color: var(--ink);
+  color: #fff;
   margin: 0 0 24px;
   line-height: 1.1;
 }
 
 .hero-amp {
-  color: #c59053;
+  color: #e2b77f;
   font-weight: 300;
 }
 
@@ -132,7 +142,7 @@ function scrollToRsvp() {
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
-  color: #c59053;
+  color: #e2b77f;
   text-decoration: none;
   margin-bottom: 32px;
   transition: color 0.2s;
@@ -145,7 +155,7 @@ function scrollToRsvp() {
 .hero-line {
   height: 1px;
   width: 48px;
-  background: var(--ink-4);
+  background: rgba(255, 255, 255, 0.7);
 }
 
 .hero-location {
@@ -153,14 +163,14 @@ function scrollToRsvp() {
   font-size: 20px;
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  color: var(--ink-2);
+  color: #fff;
   margin: 0;
 }
 
 .hero-date {
   font-family: var(--font-heading);
   font-size: 32px;
-  color: var(--ink-2);
+  color: #fff;
   margin: 0 0 48px;
 }
 
@@ -170,6 +180,7 @@ function scrollToRsvp() {
   backdrop-filter: blur(8px);
   border: 1px solid #dec69a;
   color: var(--ink);
+  text-shadow: none;
   font-family: var(--font-heading);
   font-size: 18px;
   padding: 16px 48px;

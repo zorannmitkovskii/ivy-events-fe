@@ -174,7 +174,9 @@ const same = (a, b) => (isEmpty(a) && isEmpty(b)) || JSON.stringify(a) === JSON.
 
 export function isExampleItem(item, section) {
   for (const preset of Object.values(DESIGN_PRESETS)) {
-    for (const example of preset.defaultItems?.[section] || []) {
+    // Today's examples and the ones a design shipped with before (TD-07 §11.2).
+    const examples = [...(preset.defaultItems?.[section] || []), ...(preset.legacyDefaultItems?.[section] || [])];
+    for (const example of examples) {
       const keys = Object.keys(example);
       if (!keys.every((k) => same(item?.[k], example[k]))) continue;
       const extra = Object.keys(item || {}).some((k) => !META_KEYS.has(k) && !keys.includes(k) && !isEmpty(item[k]));

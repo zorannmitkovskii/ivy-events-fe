@@ -76,12 +76,13 @@
       <div v-if="validationError" class="err-box" role="alert">{{ validationError }}</div>
     </form>
 
-    <template #footer>
+    <template v-if="!autosave || isEdit" #footer>
       <ButtonMain v-if="isEdit" variant="danger" type="button" @click="emit('delete', item.id)">
         {{ t("common.delete") }}
       </ButtonMain>
 
-      <div class="footer-right">
+      <!-- TD-06 §4: in the editor the fields save by themselves — no Save. -->
+      <div v-if="!autosave" class="footer-right">
         <ButtonMain variant="outline" type="button" @click="emit('close')">
           {{ t("common.cancel") }}
         </ButtonMain>
@@ -94,7 +95,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, watch, computed, onBeforeUnmount, useId } from "vue";
+import { reactive, ref, watch, computed, onBeforeUnmount, useId, onMounted, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
@@ -111,9 +112,16 @@ const props = defineProps({
   item: { type: Object, default: null },
   items: { type: Array, default: () => [] },
   subModal: { type: Boolean, default: false },
+  // TD-06 §4: the editor's entry — every change is emitted ("change") and
+  // saved by the editor; no Save / Create / Cancel buttons.
+  autosave: { type: Boolean, default: false },
+  // The entry was just made by "Add" (its title says so).
+  isNew: { type: Boolean, default: false },
+  // Which story fields show (null: by the chosen design, as before).
+  fieldConfig: { type: Object, default: null },
 });
 
-const emit = defineEmits(["close", "submit", "delete"]);
+const emit = defineEmits(["close", "submit", "delete", "change"]);
 
 const uid = useId();
 const ids = {
@@ -123,8 +131,9 @@ const ids = {
 
 const isEdit = computed(() => !!props.item?.id);
 
+// The editor passes the design's own (useInvitationEditor.storyFieldConfig).
 const fieldConfig = computed(() =>
-  OUR_STORY_FIELD_CONFIG[onboardingStore.invitationName] || DEFAULT_FIELD_CONFIG
+  props.fieldConfig || OUR_STORY_FIELD_CONFIG[onboardingStore.invitationName] || DEFAULT_FIELD_CONFIG
 );
 
 const availableTypes = computed(() => {
@@ -220,7 +229,14 @@ function validate() {
 
 function submit() {
   if (!validate()) return;
+  emit("submit", buildPayload(), selectedFile.value || null);
+}
 
+function emitChange() {
+  emit("change", buildPayload(), selectedFile.value || null);
+}
+
+function buildPayload() {
   const cfg = fieldConfig.value;
   const lang = locale.value || "mk";
   const payload = {};
@@ -237,9 +253,22 @@ function submit() {
   if (isEdit.value) {
     payload.id = props.item.id;
   }
-
-  emit("submit", payload, selectedFile.value || null);
+  return payload;
 }
+
+/* ---- TD-06 §4: the editor's entry saves by itself ------------------- */
+// Every change of a field is emitted; what the fields were set to when the
+// entry opened (or a field normalising its value on mount) is not a change.
+let changesCount = false;
+onMounted(() => nextTick(() => nextTick(() => { changesCount = true; })));
+watch(draft, () => {
+  if (props.autosave && changesCount) emitChange();
+}, { deep: true });
+// A photo picked or removed is a change too.
+watch([selectedFile, imagePreviewUrl], () => {
+  if (props.autosave && changesCount) emitChange();
+});
+
 </script>
 
 <style scoped>

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
+import { openInfo } from './support/editor.js'
 
 /**
  * INV-601 — the check before publishing.
@@ -46,6 +47,7 @@ test.describe('INV-601 check before publishing', () => {
     await signIn(page, { userId: USER, eventId: EVENT, lang: 'en', roles: ['USER'] })
     await page.goto(`/en/invitations/coastal-breeze?edit=true&eventId=${EVENT}`)
     const sidebar = page.locator('aside.edit-sidebar')
+    await openInfo(page)
     await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveValue('Ана')
 
     await sidebar.getByTestId('preview-as-guest').click()

@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test'
 
 /**
- * INV-103 — the editor's quick start and advanced settings.
+ * TD-06 — the editor without modes (INV-103's quick start / advanced removed).
  *
- * Quick start: Info, the content sections and RSVP — enough for a working
- * invitation. Advanced settings: also the opening animation, colours, fonts
- * and layouts. Switching only changes which controls show: what was typed and
- * the styles chosen stay, on the desktop and on a phone.
+ * Every control is in the one list of sections; moving between them keeps
+ * what was typed and the styles chosen, on the desktop and on a phone. "Done"
+ * replaces "Save"; a new programme entry saves without a Save button and an
+ * empty one goes again; the invitation's own language is a field in Info; a
+ * ready-made design's look comes back after a reload (О1).
  */
 
 async function stubApi(page) {
@@ -34,39 +35,25 @@ async function asGuestInEditor(page) {
 }
 
 const rootStyle = (page) => page.locator('.unified-invitation').getAttribute('style')
+const draftOf = async (page) => JSON.parse(await page.evaluate(() => localStorage.getItem('invitation_draft_v1')))
 
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1400, height: 900 } })
 
-  test('quick start makes a working invitation; switching modes keeps text and styles', async ({ page }) => {
+  test('no mode; moving between sections keeps text and styles; the look survives a reload (О1)', async ({ page }) => {
     await asGuestInEditor(page)
     const sidebar = page.locator('aside.edit-sidebar')
-    const mode = sidebar.getByTestId('editor-mode')
-    const tabs = sidebar.locator('.edit-sidebar__tabs .tab-btn')
-
-    // Quick start by default: Info and Content only.
-    await expect(mode.getByRole('button', { name: 'Quick start' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(tabs).toHaveText(['Info', 'Content'])
+    await expect(sidebar.getByTestId('editor-mode')).toHaveCount(0)
 
     // Info → the preview.
+    await sidebar.locator('[data-section-trigger="info"]').click()
     const bride = sidebar.locator('[data-info-field="brideName"]')
     await bride.fill('Ема')
     await expect(page.locator('.hero-names, .couple-names').first()).toContainText('Ема')
+    await sidebar.getByTestId('section-back').click()
 
-    // Content and RSVP without the advanced settings.
-    await tabs.filter({ hasText: 'Content' }).click()
-    const labels = sidebar.locator('.accordion-label')
-    await expect(labels).not.toContainText(['Opening animation'])
-    await expect(labels.filter({ hasText: 'RSVP' })).toHaveCount(1)
-    await labels.filter({ hasText: 'RSVP' }).click()
-    await expect(sidebar.locator('[data-rsvp-field="deadline"]')).toBeVisible()
-    await expect(sidebar.locator('.sub-tab-bar')).toHaveCount(0)
-
-    // Advanced: a palette.
-    await mode.getByRole('button', { name: 'Advanced settings' }).click()
-    await expect(tabs).toHaveText(['Info', 'Content', 'Style'])
-    await tabs.filter({ hasText: 'Style' }).click()
-    await sidebar.locator('.accordion-label', { hasText: 'Colors' }).click()
+    // Appearance: a palette.
+    await sidebar.locator('[data-section-trigger="look"]').click()
     const before = await rootStyle(page)
     const card = sidebar.locator('.palette-card').nth(2)
     await expect(card).not.toHaveClass(/palette-card--active/)
@@ -74,79 +61,113 @@ test.describe('desktop', () => {
     await expect(card).toHaveClass(/palette-card--active/)
     const styled = await rootStyle(page)
     expect(styled).not.toBe(before)
+    await sidebar.getByTestId('section-back').click()
 
-    // Back to quick start: the Style tab goes, the palette and the names stay.
-    await mode.getByRole('button', { name: 'Quick start' }).click()
-    await expect(tabs).toHaveText(['Info', 'Content'])
-    expect(await rootStyle(page)).toBe(styled)
-    await tabs.filter({ hasText: 'Info' }).click()
+    // Back to Info: the name stayed, the palette too.
+    await sidebar.locator('[data-section-trigger="info"]').click()
     await expect(bride).toHaveValue('Ема')
-
-    // And advanced again: the same palette is still the chosen one.
-    await mode.getByRole('button', { name: 'Advanced settings' }).click()
-    await tabs.filter({ hasText: 'Style' }).click()
-    await sidebar.locator('.accordion-label', { hasText: 'Colors' }).click()
-    await expect(sidebar.locator('.palette-card--active')).toHaveCount(1)
-    await expect(card).toHaveClass(/palette-card--active/)
     expect(await rootStyle(page)).toBe(styled)
 
-    // The choice of mode is remembered on reload.
+    // A ready-made design: the chosen look is there after a reload.
+    await expect.poll(async () => (await draftOf(page))?.theme?.palette).toBeTruthy()
     await page.reload()
-    await expect(page.locator('aside.edit-sidebar').getByTestId('editor-mode').getByRole('button', { name: 'Advanced settings' }))
-      .toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('aside.edit-sidebar [data-section-trigger="look"]')).toBeVisible()
+    expect(await rootStyle(page)).toBe(styled)
+    expect(await page.evaluate(() => localStorage.getItem('invitation_editor_mode_v1'))).toBe(null)
+  })
+
+  test('"Done" in place of Save, with the save status always beside it', async ({ page }) => {
+    await asGuestInEditor(page)
+    const sidebar = page.locator('aside.edit-sidebar')
+    const done = sidebar.getByTestId('editor-save')
+    await expect(done).toHaveText('Done')
+    await expect(done).toBeEnabled()
+    await expect(sidebar.locator('.edit-sidebar__status')).toBeVisible()
+    await expect(sidebar.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0)
+    // A guest without an account: Done asks to sign in, as Save did.
+    await done.click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+  })
+
+  test('a new programme entry: no Save button, kept after Back; an empty one goes again', async ({ page }) => {
+    await asGuestInEditor(page)
+    const sidebar = page.locator('aside.edit-sidebar')
+    await sidebar.locator('[data-section-trigger="agendaList"]').click()
+    const section = sidebar.locator('[data-open-section="agendaList"]')
+    await expect(section.getByTestId('agenda-private-note')).toBeVisible()
+    const count = async () => (await draftOf(page))?.agenda?.length ?? 0
+    const start = await count()
+
+    // Added and left without typing: deleted again.
+    await section.getByRole('button', { name: /add/i }).first().click()
+    await expect(section.locator('.ivy-modal__back')).toBeVisible()
+    await expect(section.getByRole('button', { name: /^(Save|Create)$/ })).toHaveCount(0)
+    await expect.poll(count).toBe(start + 1)
+    await section.locator('.ivy-modal__back').click()
+    await expect.poll(count).toBe(start)
+
+    // Added and changed: it stays, with the change.
+    await section.getByRole('button', { name: /add/i }).first().click()
+    const hours = section.locator('.time-selects select').first()
+    await hours.selectOption({ index: 5 })
+    await section.locator('.ivy-modal__back').click()
+    await expect.poll(count).toBe(start + 1)
+  })
+
+  test('the invitation\'s language is a field in Info', async ({ page }) => {
+    await asGuestInEditor(page)
+    const sidebar = page.locator('aside.edit-sidebar')
+    await sidebar.locator('[data-section-trigger="info"]').click()
+    const lang = sidebar.getByTestId('invitation-lang')
+    await expect(lang).toHaveValue('en')
+    await expect(lang.locator('option')).toHaveText(['Macedonian', 'Albanian', 'English'])
+    await lang.selectOption('sq')
+    await expect(lang).toHaveValue('sq')
   })
 })
 
 test.describe('desktop, entry overlay', () => {
   test.use({ viewport: { width: 1400, height: 900 } })
 
-  test('"Edit entry" from quick start opens the entry settings in the advanced settings', async ({ page }) => {
+  test('"Edit entry" opens the opening animation section', async ({ page }) => {
     await asGuestInEditor(page)
     const sidebar = page.locator('aside.edit-sidebar')
-    await expect(sidebar.getByTestId('editor-mode').getByRole('button', { name: 'Quick start' })).toHaveAttribute('aria-pressed', 'true')
+    // The editor starts on the list, not on the animation.
+    await expect(sidebar.locator('[data-section-trigger="info"]')).toBeVisible()
     await page.getByRole('button', { name: 'Edit opening animation' }).click()
-    await expect(sidebar.getByTestId('editor-mode').getByRole('button', { name: 'Advanced settings' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(sidebar.locator('.accordion-header--active')).toContainText('Opening animation')
-    await expect(page.getByRole('status').filter({ hasText: 'Advanced settings turned on: Opening animation.' })).toHaveCount(1)
+    await expect(sidebar.locator('[data-open-section="entry"]')).toBeVisible()
   })
 })
 
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-  test('same grouping in the sheet; sections open, styles stay when going back to quick start', async ({ page }) => {
+  test('the list in the sheet; sections open in it; styles stay after going back', async ({ page }) => {
     await asGuestInEditor(page)
-    await page.getByRole('button', { name: 'Customize' }).click()
-
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
     const sheet = page.locator('.mobile-sheet')
-    const tabs = sheet.locator('.mobile-tab-btn')
-    await expect(sheet.getByTestId('editor-mode').getByRole('button', { name: 'Quick start' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(tabs).toHaveText(['Info', 'Content'])
+    await expect(sheet.getByTestId('editor-mode')).toHaveCount(0)
 
-    // A content section opens with its form (RSVP).
-    await tabs.filter({ hasText: 'Content' }).click()
-    await sheet.locator('.mobile-sheet__item[data-section="rsvp"]').click()
-    await expect(page.locator('[data-rsvp-field="deadline"]')).toBeVisible()
-    await page.getByRole('dialog').locator('.ivy-modal__close').click()
-    await expect(page.locator('[data-rsvp-field="deadline"]')).toHaveCount(0)
+    // RSVP opens with its form, in the sheet.
+    await sheet.locator('[data-section-trigger="rsvp"]').click()
+    await expect(sheet.locator('[data-rsvp-field="deadline"]')).toBeVisible()
+    await sheet.getByTestId('section-back').click()
+    await expect(sheet.locator('[data-rsvp-field="deadline"]')).toHaveCount(0)
 
-    // Advanced: colours open inside the sheet.
-    await page.getByRole('button', { name: 'Customize' }).click()
-    await sheet.getByTestId('editor-mode').getByRole('button', { name: 'Advanced settings' }).click()
-    await expect(tabs).toHaveText(['Info', 'Content', 'Style'])
-    await tabs.filter({ hasText: 'Style' }).click()
-    await sheet.locator('.mobile-sheet__item[data-section="colors"]').click()
+    // Appearance: colours inside the sheet.
+    await sheet.locator('[data-section-trigger="look"]').click()
     const panel = sheet.getByTestId('mobile-sheet-panel')
     const card = panel.locator('.palette-card').nth(2)
     await expect(card).not.toHaveClass(/palette-card--active/)
     await card.click()
     await expect(card).toHaveClass(/palette-card--active/)
     const styled = await rootStyle(page)
-    await sheet.getByTestId('mobile-panel-back').click()
-
-    await sheet.getByTestId('editor-mode').getByRole('button', { name: 'Quick start' }).click()
-    await expect(tabs).toHaveText(['Info', 'Content'])
+    await sheet.getByTestId('section-back').click()
     expect(await rootStyle(page)).toBe(styled)
+
+    // Done and the save status are on the phone too.
+    await expect(sheet.getByTestId('sheet-done')).toHaveText(/Done/)
+    await expect(sheet.locator('.mobile-sheet__status')).toBeVisible()
 
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(scrollWidth).toBeLessThanOrEqual(390)

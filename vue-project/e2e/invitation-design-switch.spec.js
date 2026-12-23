@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer'
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
+import { openSection } from './support/editor.js'
 
 /**
  * INV-203 — changing the design after editing has started.
@@ -62,20 +63,18 @@ test.describe('desktop', () => {
   test('another design keeps the content; what it cannot show is named and comes back', async ({ page }) => {
     await asGuestInEditor(page)
     const sidebar = page.locator('aside.edit-sidebar')
-    const tabs = sidebar.locator('.edit-sidebar__tabs .tab-btn')
     const root = page.locator('.unified-invitation')
     await expect(root).toHaveClass(/persian-wedding/)
 
     // A story photo, picked in this design (it has four story photo slots).
-    await tabs.filter({ hasText: 'Content' }).click()
-    await sidebar.locator('.accordion-label', { hasText: 'Story photos' }).click()
+    await openSection(sidebar, 'ourStoryImages')
     const chooser = page.waitForEvent('filechooser')
     await sidebar.locator('.story-img-thumb').first().click()
     await (await chooser).setFiles({ name: 'us.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') })
     await expect(sidebar.locator('.story-img-badge')).toHaveCount(1)
 
-    // The design switch in the Info tab.
-    await tabs.filter({ hasText: 'Info' }).click()
+    // The design switch in "Appearance" (TD-06; it was in Info).
+    await openSection(sidebar, 'look')
     const sw = sidebar.getByTestId('design-switch')
     await expect(sw.getByTestId('design-switch-current')).toHaveText('Persian Wedding')
     await expect(sw.getByTestId('design-switch-hidden')).toHaveCount(0)
@@ -92,7 +91,6 @@ test.describe('desktop', () => {
     await expect(sw.getByRole('status')).toHaveText('Design changed to Coastal Breeze. All your content is kept.')
 
     // The content is all there, in the new look.
-    await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveValue('Ана')
     await expect(root.locator('[data-edit-section="hero"]')).toContainText('Ана')
     const programme = root.locator('[data-edit-section="agendaList"]')
     await expect(programme).toContainText('17:00')
@@ -121,31 +119,33 @@ test.describe('desktop', () => {
     await sw.locator('[data-design="persian-wedding"]').click()
     await expect(root).toHaveClass(/persian-wedding/)
     await expect(sw.getByTestId('design-switch-hidden')).toHaveCount(0)
-    await tabs.filter({ hasText: 'Content' }).click()
-    await sidebar.locator('.accordion-label', { hasText: 'Story photos' }).click()
+    await openSection(sidebar, 'ourStoryImages')
     await expect(sidebar.locator('.story-img-badge')).toHaveCount(1)
 
-    // The RSVP settings are untouched.
-    await sidebar.locator('.accordion-label', { hasText: 'RSVP' }).click()
+    // The names and the RSVP settings are untouched.
+    await openSection(sidebar, 'info')
+    await expect(sidebar.locator('[data-info-field="brideName"]')).toHaveValue('Ана')
+    await openSection(sidebar, 'rsvp')
     await expect(sidebar.locator('[data-rsvp-field="deadline"] input[type="date"]')).toHaveValue('2099-05-30')
   })
 
-  test('the design block is inset like the fields under it', async ({ page }) => {
+  test('the design block is inset like the headings under it', async ({ page }) => {
     await asGuestInEditor(page)
     const sidebar = page.locator('aside.edit-sidebar')
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Info' }).click()
+    await openSection(sidebar, 'look')
     const sw = sidebar.getByTestId('design-switch')
     await expect(sw).toBeVisible()
     // Production: "DESIGN / Persian Wedding" sat flush against the left edge.
     const [switchLeft, panelLeft] = await Promise.all([
       sw.getByTestId('design-switch-current').evaluate((el) => el.getBoundingClientRect().left),
-      sidebar.locator('.info-panel .field label').first().evaluate((el) => el.getBoundingClientRect().left),
+      sidebar.locator('.look-panel__heading').first().evaluate((el) => el.getBoundingClientRect().left),
     ])
     expect(Math.abs(switchLeft - panelLeft)).toBeLessThanOrEqual(1)
   })
 
   test('keyboard only', async ({ page }) => {
     await asGuestInEditor(page, 'coastal-breeze')
+    await openSection(page.locator('aside.edit-sidebar'), 'look')
     const sw = page.locator('aside.edit-sidebar').getByTestId('design-switch')
     await sw.getByTestId('design-switch-toggle').focus()
     await page.keyboard.press('Enter')
@@ -174,17 +174,23 @@ test.describe('desktop', () => {
     await page.goto(`/en/invitations/coastal-breeze?edit=true&eventId=${EVENT}`)
 
     const sidebar = page.locator('aside.edit-sidebar')
+    await openSection(sidebar, 'info')
     const bride = sidebar.locator('[data-info-field="brideName"]')
     await expect(bride).toHaveValue('Сервер')
 
     const sw = sidebar.getByTestId('design-switch')
+    await openSection(sidebar, 'look')
     await sw.getByTestId('design-switch-toggle').click()
     await expect(sw.getByTestId('design-switch-link-note')).toContainText('links you have already sent keep opening the previous design')
 
     // Typed, and the design changed before the autosave went out.
+    await openSection(sidebar, 'info')
     await bride.fill('Ема')
+    await openSection(sidebar, 'look')
+    await sw.getByTestId('design-switch-toggle').click()
     await sw.locator('[data-design="persian-wedding"]').click()
     await expect(page).toHaveURL(new RegExp(`/en/invitations/persian-wedding\\?edit=true&eventId=${EVENT}$`))
+    await openSection(sidebar, 'info')
     await expect(bride).toHaveValue('Ема')
     await expect(page.locator('.unified-invitation [data-edit-section="hero"]')).toContainText('Ема')
 
@@ -202,14 +208,16 @@ test.describe('phone', () => {
 
   test('the switch in the Customize sheet; no horizontal scroll', async ({ page }) => {
     await asGuestInEditor(page, 'coastal-breeze')
-    await page.getByRole('button', { name: 'Customize' }).click()
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
     const sheet = page.locator('.mobile-sheet')
+    await openSection(sheet, 'look')
     const sw = sheet.getByTestId('design-switch')
     await expect(sw.getByTestId('design-switch-current')).toHaveText('Coastal Breeze')
     await sw.getByTestId('design-switch-toggle').click()
     await sw.locator('[data-design="persian-wedding"]').tap()
     await expect(page.locator('.unified-invitation')).toHaveClass(/persian-wedding/)
     await expect(sw.locator('[data-design="persian-wedding"]')).toHaveAttribute('aria-pressed', 'true')
+    await openSection(sheet, 'info')
     await expect(sheet.locator('[data-info-field="brideName"]')).toHaveValue('Ана')
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(scrollWidth).toBeLessThanOrEqual(390)

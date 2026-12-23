@@ -14,11 +14,15 @@
             :to="{ name: 'dashboard.packages', params: { lang } }"
             data-testid="top-publish"
           >{{ t('publishStep.cta') }}</router-link>
-          <router-link
+          <!-- TD-06 §6: straight into the editor of the event's invitation
+               (the choice of design only while there is none). -->
+          <a
             class="btn btn-sm"
             :class="canPublish ? 'btn-ghost top-edit' : 'btn-primary'"
-            :to="{ name: 'dashboard.invitations', params: { lang }, query: { from: 'dashboard' } }"
-          >{{ t('overview.editInvitation') }}</router-link>
+            :href="editorHref()"
+            data-testid="top-edit-invitation"
+            @click.prevent="openEditor()"
+          >{{ t('overview.editInvitation') }}</a>
         </template>
       </DashTopBar>
     </template>
@@ -54,6 +58,7 @@ import { hasRole, isAuthenticated } from '@/services/auth.service'
 import { resolveCurrentEvent, eventLinkNotice, dismissEventLinkNotice } from '@/services/eventSelection.service'
 import { EventCategoryEnum } from '@/enums/EventCategory.js'
 import { canOfferPublish } from '@/utils/publishStep'
+import { useInvitationEditorLink } from '@/composables/useInvitationEditorLink'
 
 /** The three sections a gallery-only event is still allowed to open. */
 const GALLERY_ALLOWED = ['/events/gallery', '/events/settings', '/events/invitation-links']
@@ -62,6 +67,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const lang = computed(() => route.params.lang || 'mk')
+const { editorHref, openEditor } = useInvitationEditorLink()
 
 const isGallery = computed(() => onboardingStore.selectedCategory === EventCategoryEnum.GALLERY)
 

@@ -39,6 +39,22 @@ const STORY_RENDERING = {
   editorial: { storyPhotos: 4, chapterPhotos: false, dates: true },
 };
 
+/**
+ * What a look draws of the photo sections (TD-06 §3): the editor lists only
+ * those, by the same rule `hiddenContentFor` warns with on a design switch.
+ *
+ * @param {{ storyFamily: string, entryType: string, entryVisible?: boolean }} look
+ * @returns {{ storyPhotos: boolean, collagePhotos: boolean }}
+ */
+export function photoSectionsDrawn(look = {}) {
+  const story = STORY_RENDERING[look.storyFamily] || STORY_RENDERING.coastal;
+  return {
+    storyPhotos: story.storyPhotos > 0,
+    // Collage photos are drawn only by the gallery opening (InvitationEntry).
+    collagePhotos: look.entryType === 'gallery' && look.entryVisible !== false,
+  };
+}
+
 /** The order the hidden content is listed in. */
 export const HIDDEN_KINDS = ['storyPhotos', 'chapterPhotos', 'storyDates', 'collagePhotos'];
 
@@ -64,9 +80,7 @@ export function hiddenContentFor(look = {}, own = {}) {
   if ((own.storyDates || 0) > 0 && !story.dates) {
     out.push({ kind: 'storyDates', count: own.storyDates });
   }
-  // Collage photos are drawn only by the gallery opening (InvitationEntry).
-  const gallery = look.entryType === 'gallery' && look.entryVisible !== false;
-  if ((own.collagePhotos || 0) > 0 && !gallery) {
+  if ((own.collagePhotos || 0) > 0 && !photoSectionsDrawn(look).collagePhotos) {
     out.push({ kind: 'collagePhotos', count: own.collagePhotos });
   }
   return HIDDEN_KINDS.flatMap((k) => out.filter((x) => x.kind === k));
@@ -76,7 +90,7 @@ export function hiddenContentFor(look = {}, own = {}) {
 // images.unsplash.com; a person's own photo is a file they picked or one
 // uploaded to our storage).
 const SAMPLE_STORY_IMAGES = new Set(
-  Object.values(DESIGN_PRESETS).flatMap((p) => (p.defaultItems?.ourStory || []).map((s) => s.imageUrl).filter(Boolean)),
+  Object.values(DESIGN_PRESETS).flatMap((p) => [...(p.defaultItems?.ourStory || []), ...(p.legacyDefaultItems?.ourStory || [])].map((s) => s.imageUrl).filter(Boolean)),
 );
 
 /** True for a story photo that is a design's example, not the person's. */

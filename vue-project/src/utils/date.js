@@ -23,18 +23,26 @@ export function getFutureWeddingDate() {
   return d
 }
 
-/**
- * Formats date as "September 1, 2026"
- */
-export function formatWeddingDate(d) {
-  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+/** The locale an invitation language is written in ("mk" → "mk-MK"). */
+const DATE_LOCALES = { mk: 'mk-MK', sq: 'sq-AL', en: 'en-US' }
+export function dateLocaleOf(lang) {
+  return DATE_LOCALES[lang] || DATE_LOCALES[String(lang || '').split(/[-_]/)[0]] || lang || DATE_LOCALES.en
 }
 
 /**
- * Formats date as "Saturday, September 1, 2026"
+ * Formats a date in the invitation's language: "22 јуни 2027",
+ * "22 qershor 2027", "June 22, 2027" (TD-07 §11.1).
  */
-export function formatWeddingDateFull(d) {
-  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+export function formatWeddingDate(d, locale = 'en-US') {
+  return formatLocalDate(d, dateLocaleOf(locale), { month: 'long', day: 'numeric', year: 'numeric' })
+}
+
+/**
+ * With the weekday: "вторник, 22 јуни 2027", "e martë, 22 qershor 2027",
+ * "Tuesday, June 22, 2027".
+ */
+export function formatWeddingDateFull(d, locale = 'en-US') {
+  return formatLocalDate(d, dateLocaleOf(locale), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 }
 
 /**
@@ -50,8 +58,8 @@ export function toLocalISO(d, time = '16:00:00') {
 /**
  * Returns a formatted date 1 month before the given date.
  */
-export function formatRsvpDeadline(weddingDate) {
+export function formatRsvpDeadline(weddingDate, locale = 'en-US') {
   const d = new Date(weddingDate)
   d.setMonth(d.getMonth() - 1)
-  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+  return formatWeddingDate(d, locale)
 }

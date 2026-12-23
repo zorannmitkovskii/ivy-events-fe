@@ -214,7 +214,7 @@ describe('SaveStatus', () => {
   it.each([
     ['saving', null, 'Saving…'],
     ['local', 'guest', 'Saved on this device. Sign up to keep it in your account.'],
-    ['local', 'notCreated', 'Saved on this device. Press Save to create the event in your account.'],
+    ['local', 'notCreated', 'Saved on this device. Press Done to create the event in your account.'],
     ['synced', null, 'Saved to your account'],
     ['offline', null, "You're offline. Your changes are saved on this device and will sync when you're back online."],
     ['error', null, "Couldn't save to your account. Your changes are kept on this device."],
@@ -237,10 +237,10 @@ describe('SaveStatus', () => {
     expect(mountStatus({ status: 'local', detail: 'previous' }).find('[data-testid="save-status-retry"]').text()).toBe('Sync now')
   })
 
-  it('keeps the live region mounted while idle so the first status is announced', () => {
+  it('keeps the live region mounted while idle, saying that changes save by themselves (TD-06 §4)', () => {
     const wrapper = mountStatus({ status: 'idle' })
     expect(wrapper.find('[role="status"]').exists()).toBe(true)
-    expect(wrapper.get('[role="status"]').text()).toBe('')
+    expect(wrapper.get('[role="status"]').text()).toBe('Saves automatically')
   })
 
   it('is localised in mk and sq', () => {

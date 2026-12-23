@@ -301,8 +301,14 @@ function mountLayout(props = {}) {
     get() { return this.classList?.contains('inv-layout__preview') ? stageSize.height : 0 },
   })
   const layout = ref(null)
+  // The page opens the section the layout asks for (TD-06: select-section).
+  const active = ref(null)
   const wrapper = mount({
-    render: () => h(InvitationEditLayout, { ref: layout, editMode: false, sections: SECTIONS, ...props }, {
+    render: () => h(InvitationEditLayout, {
+      ref: layout, editMode: false, sections: SECTIONS, activeSection: active.value,
+      onSelectSection: (key) => { active.value = key },
+      ...props,
+    }, {
       default: () => h('div', { 'data-testid': 'invitation' }, 'Ана & Марко'),
       toolbar: () => h('div', { 'data-testid': 'toolbar' }, 'bar'),
       'section-ourStoryImages': () => h('p', { 'data-testid': 'story-images-panel' }, 'slots'),

@@ -217,8 +217,8 @@ const routes = [
       { path: "hub", name: "GuestHub", component: () => import("@/pages/GuestHubPage.vue"), meta: { seo: "private" } },
 
       // INVITATION TEMPLATES (unified)
-      { path: "invitations/:design", name: "weddingInvitation", component: () => import("@/pages/invitaitons/wedding/UnifiedWeddingInvitation.vue") },
-      { path: "invitations/:design/private", name: "weddingInvitationPrivate", component: () => import("@/pages/invitaitons/wedding/UnifiedWeddingInvitation.vue"), meta: { seo: "private" } },
+      { path: "invitations/:design", name: "weddingInvitation", component: () => import("@/pages/invitations/wedding/UnifiedWeddingInvitation.vue") },
+      { path: "invitations/:design/private", name: "weddingInvitationPrivate", component: () => import("@/pages/invitations/wedding/UnifiedWeddingInvitation.vue"), meta: { seo: "private" } },
 
       // Short addresses people type or old links use; the real pages live under /auth.
       { path: "login", redirect: (to) => ({ name: "login", params: to.params, query: to.query }) },

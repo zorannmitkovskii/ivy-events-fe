@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
+import { openInfo, openSection } from './support/editor.js'
 
 /**
  * INV-801 — undo / redo in this visit, in a real browser.
@@ -19,7 +20,7 @@ const json = (body, status = 200) => ({ status, contentType: 'application/json',
 
 async function openExistingEvent(page) {
   await page.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))
-  const server = { puts: [], posts: [], holdPuts: false, release: [] }
+  const server = { puts: [], posts: [], deletes: [], holdPuts: false, release: [] }
   await page.route('**/v1/api/**', (route) => route.fulfill(json({ success: true, data: null })))
   await page.route('**/public/invitation-templates/category/**', (route) => route.fulfill(json([])))
   await page.route('**/public/invitation-page/**', (route) => route.fulfill(json({
@@ -32,6 +33,11 @@ async function openExistingEvent(page) {
     const body = route.request().postDataJSON()
     server.posts.push(body)
     return route.fulfill(json({ id: 'a-new', ...body }))
+  })
+  await page.route('**/v1/api/agendas/*', (route) => {
+    if (route.request().method() !== 'DELETE') return route.fallback()
+    server.deletes.push(new URL(route.request().url()).pathname.split('/').pop())
+    return route.fulfill(json({ success: true, data: null }))
   })
   await page.route(`**/v1/api/events/full/${EVENT}`, async (route) => {
     server.puts.push(route.request().postDataBuffer()?.toString('utf8') || '')
@@ -51,6 +57,7 @@ test.describe('desktop', () => {
   test('names: buttons and shortcuts; a new change after undo drops redo; "Saved" only after the server answered', async ({ page }) => {
     const server = await openExistingEvent(page)
     const sidebar = page.locator('aside.edit-sidebar')
+    await openInfo(page)
     const undo = sidebar.getByTestId('history-undo')
     const redo = sidebar.getByTestId('history-redo')
     const bride = page.locator('.info-panel input.input').first()
@@ -91,7 +98,7 @@ test.describe('desktop', () => {
     await expect(redo).toBeEnabled()
 
     // A new change after undo: the redo path is gone.
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Content' }).click()
+    await sidebar.getByTestId('section-back').click()
     const programmeSwitch = sidebar.getByRole('switch', { name: 'Show “Programme” on the invitation' })
     await programmeSwitch.click()
     await expect(programmeSwitch).toHaveAttribute('aria-checked', 'false')
@@ -103,36 +110,34 @@ test.describe('desktop', () => {
     expect(server.puts.at(-1)).toContain('"showAgenda":true')
   })
 
-  test('an entry the server already created: undo takes it out with the next PUT; redo puts it back', async ({ page }) => {
+  test('an entry the server already created: undo deletes it there, redo creates it again (TD-06)', async ({ page }) => {
     const server = await openExistingEvent(page)
     const sidebar = page.locator('aside.edit-sidebar')
-    await sidebar.locator('.edit-sidebar__tabs .tab-btn').filter({ hasText: 'Content' }).click()
-    await sidebar.locator('.accordion-label').filter({ hasText: 'Programme' }).click()
+    await openSection(sidebar, 'agendaList')
     await expect(sidebar.getByTestId('example-badge')).toHaveCount(6)
 
     // Changing an example creates it on the server (INV-402).
     await sidebar.locator('.item-card-header').nth(3).click()
-    await sidebar.locator('.item-card-body select').nth(1).selectOption('17')
+    await sidebar.locator('.item-card-body select').nth(1).selectOption('18')
     await expect(sidebar.getByTestId('example-badge')).toHaveCount(5)
     expect(server.posts).toHaveLength(1)
     await expect(status(page)).toHaveAttribute('data-status', 'synced')
 
     const undo = sidebar.getByTestId('history-undo')
     await expect(undo).toHaveAccessibleName('Undo: Programme')
-    const putsBefore = server.puts.length
     await undo.click()
     await expect(sidebar.getByTestId('example-badge')).toHaveCount(6)
     await expect(status(page)).toHaveAttribute('data-status', 'synced')
-    expect(server.puts.length).toBeGreaterThan(putsBefore)
-    // The full replacement without the created entry (the examples are never sent).
-    expect(server.puts.at(-1)).toContain('"agendas":[]')
+    // The entry is deleted on the server; the whole-invitation save never carries the lists.
+    expect(server.deletes).toEqual(['a-new'])
+    expect(server.puts.at(-1)).not.toContain('"agendas"')
 
     await sidebar.getByTestId('history-redo').click()
     await expect(sidebar.getByTestId('example-badge')).toHaveCount(5)
     await expect(status(page)).toHaveAttribute('data-status', 'synced')
-    expect(server.puts.at(-1)).toContain('"agendas":[{"id":"a-new","type":"CEREMONY","time":"17:00"')
-    // Undo and redo themselves never create on the server.
-    expect(server.posts).toHaveLength(1)
+    // Redo creates it again, with the same content; the examples are never sent.
+    expect(server.posts).toHaveLength(2)
+    expect(server.posts[1]).toMatchObject({ type: 'CEREMONY', time: '18:30' })
   })
 })
 
@@ -164,9 +169,8 @@ test.describe('phone', () => {
     await expect(pill.getByTestId('history-undo')).toBeDisabled()
     await expect(pill.getByTestId('history-undo')).toHaveAccessibleName('Нема што да се поништи')
 
-    await page.getByRole('button', { name: 'Прилагоди' }).click()
+    await page.getByRole('button', { name: 'Уреди', exact: true }).click()
     const sheet = page.locator('.mobile-sheet')
-    await sheet.locator('.mobile-tab-btn').filter({ hasText: 'Содржина' }).click()
     const toggle = sheet.getByRole('switch', { name: 'Прикажи „Програма“ на поканата' })
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-checked', 'false')

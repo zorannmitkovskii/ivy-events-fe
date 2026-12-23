@@ -7,7 +7,7 @@
   >
     <!-- Always rendered: a live region has to exist before its text changes to be announced. -->
     <span v-if="message" class="save-status__dot" aria-hidden="true"></span>
-    <span class="save-status__text" role="status" aria-live="polite">{{ message }}</span>
+    <span class="save-status__text" role="status" aria-live="polite" :title="oneLine ? message : undefined">{{ message }}</span>
     <button
       v-if="canRetry"
       type="button"
@@ -62,7 +62,8 @@ const message = computed(() => {
       if (props.detail === "sectionsNotLoaded") return t("editSection.saveStatus.sectionsNotLoaded");
       return t("editSection.saveStatus.error");
     default:
-      return "";
+      // TD-06 §4: always in sight — nothing to save means nothing is waiting.
+      return t("editSection.saveStatus.idle");
   }
 });
 
@@ -71,6 +72,10 @@ const retryLabel = computed(() => {
   if (props.detail === "sectionsNotLoaded") return t("editSection.saveStatus.reload");
   return t("editSection.saveStatus.retry");
 });
+
+// The short states stay on one line next to "Done" (TD-06 §4); the longer
+// ones (offline, an error, only on this device) wrap, so they are read whole.
+const oneLine = computed(() => ["idle", "saving", "synced"].includes(props.status));
 
 const canRetry = computed(
   () => props.status === "error" || props.status === "offline" || (props.status === "local" && props.detail === "previous")
@@ -105,6 +110,14 @@ const canRetry = computed(
 
 .save-status__text {
   min-width: 0;
+}
+
+.save-status--idle .save-status__text,
+.save-status--saving .save-status__text,
+.save-status--synced .save-status__text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .save-status__retry {

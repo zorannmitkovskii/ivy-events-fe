@@ -16,6 +16,7 @@ import PublishCallout from '@/components/dashboard/overview/PublishCallout.vue'
 import { eventsService } from '@/services/events.service'
 import { onboardingStore } from '@/store/onboarding.store'
 import { canOfferPublish } from '@/utils/publishStep'
+import { designOfEvent } from '@/utils/invitationEditorLink'
 
 /**
  * After "Save" in the editor, while the invitation is still a draft: it is
@@ -45,12 +46,11 @@ onMounted(async () => {
     // The save itself was confirmed; without the details only the links go.
     return
   }
-  const name = event.invitation?.invitationName || ''
   if (!canOfferPublish({ status: event.status, category: event.categoryType || event.category })) {
     router.replace(overviewTo.value)
     return
   }
-  design.value = String(name).replace(/^\/?invitations\//, '').split('/')[0]
+  design.value = designOfEvent(event)
 })
 </script>
 

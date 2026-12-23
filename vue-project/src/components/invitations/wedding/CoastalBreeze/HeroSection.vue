@@ -10,7 +10,7 @@
 
       <div class="hero-text-col">
         <p class="hero-label">{{ labelText }}</p>
-        <h1 class="hero-names">{{ brideName }}<template v-if="groomName"> &amp; {{ groomName }}</template></h1>
+        <h1 class="hero-names">{{ brideName }}<template v-if="groomName">{{ " " }}<span class="names-tail">&amp; {{ groomName }}</span></template></h1>
         <div class="hero-divider"></div>
 
         <div class="hero-details">
@@ -70,6 +70,11 @@ function scrollToRsvp() {
 </script>
 
 <style scoped>
+.names-tail {
+  /* "&" stays with the second name and never ends a line alone (TD-07 §11.3). */
+  white-space: nowrap;
+}
+
 .hero-inner {
   max-width: 1200px;
   margin: 0 auto;
@@ -123,7 +128,7 @@ function scrollToRsvp() {
 
 .hero-names {
   font-family: var(--hero-heading-font);
-  font-size: 52px;
+  font-size: clamp(34px, 11vw, 52px);
   font-weight: 400;
   color: var(--theme-text, var(--ink));
   margin: 0 0 16px;
@@ -211,7 +216,8 @@ function scrollToRsvp() {
 .hero-cta {
   display: block;
   padding: 16px 40px;
-  background: var(--hero-accent);
+  /* The design's button colour, as the RSVP form's, with a label that reads on it. */
+  background: var(--btn-bg, var(--hero-accent));
   color: var(--btn-text, var(--ink-2));
   font-family: var(--hero-body-font);
   font-size: 14px;
@@ -223,7 +229,7 @@ function scrollToRsvp() {
 }
 
 .hero-cta:hover {
-  background: var(--hero-accent-hover);
+  filter: brightness(1.08);
 }
 
 @container (min-width: 600px) {

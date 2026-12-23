@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { openInfo } from './support/editor.js'
 
 /**
  * INV-102 — the stepper of a new invitation: Event, Design, Details, RSVP,
@@ -91,6 +92,7 @@ test.describe('desktop', () => {
 
     // In the editor a basics field emptied in Info is an error on the Event
     // step, and the step leads to that field.
+    await openInfo(page)
     const bride = page.locator('aside [data-info-field="brideName"]')
     await bride.fill('')
     await expect(step(page, 'event')).toHaveAttribute('data-status', 'error')
@@ -161,7 +163,7 @@ test.describe('phone editor', () => {
       }))
     })
     await page.goto('/en/invitations/coastal-breeze?new=1&edit=true')
-    await page.getByRole('button', { name: 'Customize' }).click()
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
 
     await expect(step(page, 'details')).toHaveAttribute('aria-current', 'step')
     await expect(step(page, 'event')).toHaveAttribute('data-status', 'complete')

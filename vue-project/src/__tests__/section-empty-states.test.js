@@ -168,14 +168,15 @@ describe('an example changed in an existing event becomes a real entry', () => {
     const items = EXAMPLES.agenda.map((x) => ({ ...x }))
     const w = mountPanel(EditAgendaModal, { open: true, items })
     await w.findAll('.item-card-header')[3].trigger('click')
-    await w.findAll('.item-card-body select')[1].setValue('17')
+    await w.findAll('.item-card-body select')[1].setValue('18')
     const [payload, original] = w.emitted('update')[0]
-    expect(payload).toEqual({ id: undefined, type: 'CEREMONY', time: '17:00' })
+    // The hour changes; the example's minutes stay as they were.
+    expect(payload).toEqual({ id: undefined, type: 'CEREMONY', time: `18:${items[3].time.slice(3)}` })
     expect(original).toEqual(items[3])
 
     // The parent puts the created entry in its place: still expanded.
     const next = [...items]
-    next[3] = { id: 'a-1', type: 'CEREMONY', time: '17:00' }
+    next[3] = { id: 'a-1', type: 'CEREMONY', time: payload.time }
     await w.setProps({ items: next })
     expect(w.findAll('.item-card-body')).toHaveLength(1)
     expect(w.find('.item-card-body select').exists()).toBe(true)
@@ -366,7 +367,7 @@ describe('the section visibility switch', () => {
       props: { sections, sectionVisibility: { agendaList: false } },
       global: { plugins: [i18n] },
     })
-    await w.findAll('.tab-btn').find((b) => b.text() === 'Content').trigger('click')
+    // TD-06: one list of sections, no tabs.
     const toggle = w.get('[data-section-toggle="agendaList"]')
     expect(toggle.attributes('role')).toBe('switch')
     expect(toggle.attributes('aria-checked')).toBe('false')

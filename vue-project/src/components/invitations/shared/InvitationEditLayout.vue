@@ -41,47 +41,36 @@
       v-if="editMode && isDesktop"
       :sections="sections"
       :active-section="activeSection"
-      :dirty="dirty"
       :preview-mode="previewMode"
-      :statuses="statuses"
       :section-visibility="sectionVisibility"
-      :show-layout-tab="showLayoutTab"
       :save-status="saveStatus"
       :save-status-detail="saveStatusDetail"
       :last-synced-at="lastSyncedAt"
-      :save-enabled="saveEnabled"
-      :info-focus="infoFocus"
-      :editor-mode="editorMode"
-      :reveal-request="revealRequest"
       :history="history"
       @undo="emit('undo')"
       @redo="emit('redo')"
-      @set-editor-mode="setEditorMode"
       @preview-guest="emit('preview-guest')"
       @retry-save="emit('retry-save')"
-      @toggle-section="emit('toggle-section', $event)"
+      @open-section="emit('select-section', $event)"
+      @back="emit('back')"
       @toggle-visibility="emit('toggle-visibility', $event)"
       @save="emit('save')"
       @set-preview="emit('set-preview', $event)"
     >
-      <!-- Forward info panel slot -->
-      <template #info-panel>
-        <slot name="info-panel" />
-      </template>
       <template v-if="$slots.stepper" #stepper>
         <slot name="stepper" />
       </template>
-      <!-- Forward named slots from parent (with scoped slot data) -->
-      <template v-for="s in sections" :key="s.key" #[s.key]="slotProps">
-        <slot :name="'section-' + s.key" v-bind="slotProps" />
+      <!-- Forward each section's content (the editor's #section-<key> slots) -->
+      <template v-for="s in sections" :key="s.key" #[s.key]>
+        <slot :name="'section-' + s.key" />
       </template>
     </EditSidebar>
 
-    <!-- Mobile: floating edit controls + section picker -->
+    <!-- Mobile: floating edit controls + the list of sections in a sheet -->
     <template v-if="editMode && !isDesktop">
       <Teleport to="body">
-        <!-- Save status (IVY-INV-301) — always mounted so changes are announced -->
-        <div class="mobile-save-status" :class="{ 'mobile-save-status--idle': !saveStatus || saveStatus === 'idle' }">
+        <!-- Save status (IVY-INV-301) — always in sight (TD-06 §4) -->
+        <div v-if="!showMobilePicker" class="mobile-save-status">
           <SaveStatus
             :status="saveStatus"
             :detail="saveStatusDetail"
@@ -92,15 +81,14 @@
 
         <!-- INV-801: undo / redo, with the floating buttons -->
         <div
-          v-if="history && !showMobilePicker && !activeSection"
-          class="mobile-history"
-          :class="{ 'mobile-history--raised': saveStatus && saveStatus !== 'idle' }"
+          v-if="history && !showMobilePicker"
+          class="mobile-history mobile-history--raised"
         >
           <HistoryControls :state="history" compact @undo="emit('undo')" @redo="emit('redo')" />
         </div>
 
-        <!-- Floating buttons (hidden when picker or a modal is open) -->
-        <div v-if="!showMobilePicker && !activeSection" class="mobile-edit-controls">
+        <!-- Floating buttons (hidden while the sheet is open) -->
+        <div v-if="!showMobilePicker" class="mobile-edit-controls">
           <button
             class="mobile-fab mobile-fab--preview"
             type="button"
@@ -113,11 +101,9 @@
               <circle cx="12" cy="12" r="3"/>
             </svg>
           </button>
-          <button v-if="dirty || saveEnabled" class="mobile-fab mobile-fab--save" type="button" :aria-label="t('editSection.save')" data-testid="editor-save" @click="emit('save')">
+          <button class="mobile-fab mobile-fab--save" type="button" :aria-label="t('editSection.done')" data-testid="editor-save" @click="emit('save')">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-              <polyline points="17 21 17 13 7 13 7 21"/>
-              <polyline points="7 3 7 8 15 8"/>
+              <polyline points="20 6 9 17 4 12"/>
             </svg>
           </button>
           <button
@@ -127,7 +113,7 @@
             :aria-label="t('editSection.customize')"
             aria-haspopup="dialog"
             data-testid="mobile-customize"
-            @click="showMobilePicker = true"
+            @click="openSheet('full')"
           >
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
@@ -136,141 +122,86 @@
           </button>
         </div>
 
-        <!-- Mobile section picker (bottom sheet) -->
+        <!-- TD-06 §5: the same list of sections as the sidebar, in one bottom
+             sheet; every section opens and is edited in it. Two heights: full
+             screen, and half of it with the invitation in sight above. -->
         <Transition name="mobile-sheet">
-          <div v-if="showMobilePicker" class="mobile-sheet-overlay" @mousedown.self="showMobilePicker = false">
-            <!-- INV-503: a dialog — focus starts in it, Tab stays in it, Escape
-                 closes it (or a panel first) and focus returns to "Customize". -->
+          <div
+            v-if="showMobilePicker"
+            class="mobile-sheet-overlay"
+            :class="{ 'mobile-sheet-overlay--half': sheetHeight === 'half' }"
+            @mousedown.self="closeSheet"
+          >
+            <!-- INV-503: a dialog — focus starts in it, Escape closes the open
+                 section first, then the sheet; focus returns to "Customize".
+                 At full height it is modal (Tab stays in it, the page does not
+                 scroll); at half height the invitation above can be scrolled
+                 and tapped. -->
             <div
               ref="sheetRef"
               class="mobile-sheet"
+              :class="['mobile-sheet--' + sheetHeight, { 'mobile-sheet--dragging': drag.active }]"
               role="dialog"
-              aria-modal="true"
+              :aria-modal="sheetHeight === 'full' ? 'true' : 'false'"
               :aria-labelledby="SHEET_TITLE_ID"
+              :data-sheet-height="sheetHeight"
+              :style="drag.offset ? { transform: `translateY(${drag.offset}px)` } : null"
               data-testid="mobile-sheet"
               @keydown="onSheetKeydown"
             >
-              <div class="mobile-sheet__header">
+              <!-- The grip: tap (or Enter) switches the height; drag it down to
+                   lower the sheet, further down to close it; up for full screen. -->
+              <div class="mobile-sheet__grip" @pointerdown="onDragStart">
+                <button
+                  type="button"
+                  class="mobile-sheet__handle"
+                  data-testid="sheet-handle"
+                  :aria-label="sheetHeight === 'full' ? t('editSection.sheet.collapse') : t('editSection.sheet.expand')"
+                  :title="t('editSection.sheet.dragHint')"
+                  @click="onHandleClick"
+                >
+                  <span class="mobile-sheet__handle-bar" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="mobile-sheet__header" @pointerdown="onDragStart">
                 <h2 :id="SHEET_TITLE_ID" class="mobile-sheet__title">{{ t('editSection.customize') }}</h2>
                 <HistoryControls v-if="history" class="mobile-sheet__history" :state="history" compact @undo="emit('undo')" @redo="emit('redo')" />
-                <button ref="sheetCloseRef" type="button" class="mobile-sheet__close" :aria-label="t('common.close')" @click="showMobilePicker = false">&times;</button>
+                <button ref="sheetCloseRef" type="button" class="mobile-sheet__close" :aria-label="t('common.close')" @click="closeSheet">&times;</button>
+              </div>
+              <div class="mobile-sheet__status">
+                <SaveStatus
+                  :status="saveStatus"
+                  :detail="saveStatusDetail"
+                  :last-synced-at="lastSyncedAt"
+                  @retry="emit('retry-save')"
+                />
               </div>
               <div v-if="$slots.stepper" class="mobile-sheet__steps">
                 <slot name="stepper" />
               </div>
-              <div class="mobile-sheet__mode">
-                <EditorModeSwitch :mode="editorMode" @change="setEditorMode" />
-              </div>
-              <!-- A plain panel (photos, colours) or a layout picker opens here,
-                   in the sheet, with the way back to the list (INV-103). -->
-              <template v-if="mobilePanelSection">
-                <div class="mobile-sheet__panel-head">
-                  <button ref="panelBackRef" type="button" class="mobile-sheet__back" data-testid="mobile-panel-back" @click="closeMobilePanel">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-                    {{ t('editSection.editorMode.back') }}
-                  </button>
-                  <span class="mobile-sheet__panel-title">{{ mobilePanelSection.label }}<template v-if="mobilePanel.subTab === 'layout'"> · {{ t('editSection.layoutTab') }}</template></span>
-                </div>
-                <div class="mobile-sheet__body mobile-sheet__body--panel" data-testid="mobile-sheet-panel">
-                  <slot :name="'section-' + mobilePanel.key" :sub-tab="mobilePanel.subTab" />
-                </div>
-              </template>
-              <template v-else>
-              <div
-                ref="mobileTabsRef"
-                class="mobile-sheet__tabs"
-                role="tablist"
-                :aria-label="t('editSection.a11y.editorTabs')"
-                @keydown="onMobileTabsKeydown"
-              >
-                <button
-                  v-for="tab in mobileTabs"
-                  :id="'mobile-sheet-tab-' + tab"
-                  :key="tab"
-                  type="button"
-                  role="tab"
-                  class="mobile-tab-btn"
-                  :class="{ 'mobile-tab-btn--active': mobileTab === tab }"
-                  :data-tab="tab"
-                  :aria-selected="mobileTab === tab ? 'true' : 'false'"
-                  aria-controls="mobile-sheet-panel"
-                  :tabindex="mobileTab === tab ? 0 : -1"
-                  @click="mobileTab = tab"
+              <div class="mobile-sheet__body" data-testid="mobile-sheet-panel">
+                <SectionList
+                  :sections="sections"
+                  :active-section="activeSection"
+                  :section-visibility="sectionVisibility"
+                  id-prefix="mobile-sheet"
+                  test-id="mobile-section-list"
+                  @open="emit('select-section', $event)"
+                  @back="emit('back')"
+                  @toggle-visibility="emit('toggle-visibility', $event)"
                 >
-                  {{ t('editSection.editorGroups.tabs.' + tab) }}
-                </button>
+                  <template v-for="s in sections" :key="s.key" #[s.key]>
+                    <slot :name="'section-' + s.key" />
+                  </template>
+                </SectionList>
               </div>
-              <div id="mobile-sheet-panel" class="mobile-sheet__body" role="tabpanel" :aria-labelledby="'mobile-sheet-tab-' + mobileTab">
-                <div v-if="mobileTab === 'info'" class="mobile-info-panel">
-                  <slot name="info-panel" />
-                </div>
-                <!-- INV-501: the same task groups, order and labels as the sidebar -->
-                <div
-                  v-for="g in mobileGroupedSections"
-                  :key="g.key"
-                  class="mobile-sheet__group"
-                  role="group"
-                  :aria-labelledby="'mobile-sheet-group-' + g.key"
-                  :data-group="g.key"
-                >
-                <h3 :id="'mobile-sheet-group-' + g.key" class="mobile-sheet__group-title">
-                  {{ t('editSection.editorGroups.' + g.key) }}
-                  <span v-if="g.advanced" class="mobile-sheet__group-badge">{{ t('editSection.editorGroups.advancedBadge') }}</span>
-                </h3>
-                <div
-                  v-for="s in g.sections"
-                  :key="s.key"
-                  class="mobile-sheet__row"
-                >
-                  <button
-                    type="button"
-                    class="mobile-sheet__item"
-                    :data-section="s.key"
-                    :aria-haspopup="s.panel ? undefined : 'dialog'"
-                    @click="onMobileSection(s.key)"
-                  >
-                    <span class="mobile-sheet__icon" aria-hidden="true" v-html="s.icon"></span>
-                    <span class="mobile-sheet__label">{{ s.label }}</span>
-                    <span
-                      v-if="hasVisibilitySwitch(s) && sectionVisibility[s.key] === false"
-                      class="mobile-sheet__hidden"
-                      data-testid="section-hidden-badge"
-                    >{{ t('editSection.sectionStates.hiddenBadge') }}</span>
-                    <svg class="mobile-sheet__chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                  </button>
-                  <button
-                    v-if="mobileSubTabs(s).includes('layout')"
-                    type="button"
-                    class="mobile-sheet__sub"
-                    :data-section-layout="s.key"
-                    :aria-label="s.label + ': ' + t('editSection.layoutTab')"
-                    @click="openMobilePanel(s.key, 'layout')"
-                  >{{ t('editSection.layoutTab') }}</button>
-                  <!-- The same show/hide switch as on the sidebar (INV-402) -->
-                  <button
-                    v-if="hasVisibilitySwitch(s)"
-                    type="button"
-                    role="switch"
-                    class="mobile-sheet__toggle"
-                    :class="{ 'mobile-sheet__toggle--on': sectionVisibility[s.key] !== false }"
-                    :aria-checked="sectionVisibility[s.key] !== false ? 'true' : 'false'"
-                    :aria-label="t('editSection.sectionStates.toggleShow', { section: s.label })"
-                    :data-section-toggle="s.key"
-                    @click="emit('toggle-visibility', s.key)"
-                  >
-                    <span class="mobile-sheet__toggle-knob"></span>
-                  </button>
-                </div>
-                </div>
-              </div>
-              </template>
-              <!-- INV-501: Preview is one of the basic tasks — here too, before Save -->
+              <!-- INV-501: Preview is one of the basic tasks — here too, before Done -->
               <div class="mobile-sheet__footer">
                 <button
                   type="button"
                   class="mobile-sheet__preview"
                   data-testid="sheet-preview-as-guest"
-                  @click="showMobilePicker = false; emit('preview-guest')"
+                  @click="closeSheet(); emit('preview-guest')"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
@@ -278,30 +209,19 @@
                   </svg>
                   {{ t('editSection.previewAsGuest') }}
                 </button>
-                <button v-if="dirty || saveEnabled" type="button" class="mobile-sheet__save" @click="emit('save'); showMobilePicker = false">
+                <button type="button" class="mobile-sheet__save" data-testid="sheet-done" @click="emit('save'); closeSheet()">
                   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-                    <polyline points="17 21 17 13 7 13 7 21"/>
-                    <polyline points="7 3 7 8 15 8"/>
+                    <polyline points="20 6 9 17 4 12"/>
                   </svg>
-                  {{ t('editSection.save') }}
+                  {{ t('editSection.done') }}
                 </button>
               </div>
             </div>
           </div>
         </Transition>
       </Teleport>
-
-      <!-- Render active section modal as overlay on mobile -->
-      <template v-for="s in sections" :key="'m-' + s.key">
-        <template v-if="activeSection === s.key && showsOnPhone(s)">
-          <slot :name="'section-' + s.key" sub-tab="content" />
-        </template>
-      </template>
     </template>
 
-    <!-- The editor opened its advanced settings by itself (INV-103) -->
-    <div v-if="editMode" class="inv-layout__sr-only" role="status" aria-live="polite">{{ modeAnnouncement }}</div>
     <!-- INV-801: what undo / redo just did (one region for sidebar, bar and sheet) -->
     <div v-if="editMode && history" class="inv-layout__sr-only" role="status" aria-live="polite" data-testid="history-status">{{ history.announcement }}</div>
   </div>
@@ -312,13 +232,12 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from "vue"
 import { focusInfoField } from "@/utils/creationSteps";
 import { useI18n } from "vue-i18n";
 import { useMediaQuery } from "@/composables/useMediaQuery";
+import { EDITOR_DESKTOP_QUERY } from "@/composables/editorBreakpoint";
 import EditSidebar from "@/components/invitations/shared/EditSidebar.vue";
 import HistoryControls from "@/components/invitations/shared/HistoryControls.vue";
 import SaveStatus from "@/components/invitations/shared/SaveStatus.vue";
-import EditorModeSwitch from "@/components/invitations/shared/EditorModeSwitch.vue";
-import { onTablistKeydown } from "@/utils/tablist";
+import SectionList from "@/components/invitations/editor/SectionList.vue";
 import { trapTab, focusIsLost } from "@/utils/focusTrap";
-import { useEditorMode, EDITOR_MODES, tabsForMode, groupedSectionsForMode, sectionSubTabs, isAdvancedSection, hasVisibilitySwitch, tabOf } from "@/composables/useEditorMode";
 
 const { t } = useI18n();
 
@@ -345,24 +264,13 @@ const props = defineProps({
     type: String,
     default: 'desktop',
   },
-  statuses: {
-    type: Object,
-    default: () => ({}),
-  },
   sectionVisibility: {
     type: Object,
     default: () => ({}),
   },
-  showLayoutTab: {
-    type: Boolean,
-    default: false,
-  },
   saveStatus: { type: String, default: 'idle' },
   saveStatusDetail: { type: String, default: null },
   lastSyncedAt: { type: Date, default: null },
-  // A new invitation not yet saved anywhere but this device (INV-104): Save is
-  // available before the first change — it is how a guest reaches sign-up.
-  saveEnabled: { type: Boolean, default: false },
   // { field, n } — the stepper asks for an Info field to be fixed (INV-102).
   infoFocus: { type: Object, default: null },
   // INV-602: the guest preview's view — 'mobile' | 'desktop'; null = none
@@ -372,110 +280,39 @@ const props = defineProps({
   history: { type: Object, default: null },
 });
 
-const emit = defineEmits(["toggle-section", "toggle-visibility", "save", "set-preview", "select-section", "retry-save", "preview-guest", "undo", "redo"]);
+const emit = defineEmits(["back", "toggle-visibility", "save", "set-preview", "select-section", "retry-save", "preview-guest", "undo", "redo"]);
 
-const isDesktop = useMediaQuery("(min-width: 1024px)");
+const isDesktop = useMediaQuery(EDITOR_DESKTOP_QUERY);
 const showMobilePicker = ref(false);
-const mobileTab = ref('info');
 
-// Quick start / advanced settings (INV-103): one mode for sidebar and sheet.
-const { editorMode, setEditorMode } = useEditorMode();
-const modeAnnouncement = ref('');
-const mobilePanel = ref(null); // { key, subTab } — shown inside the sheet
+/* ---- The phone's bottom sheet (TD-06 §5) --------------------------- */
+// 'full': the whole screen, for editing; 'half': the invitation in sight above.
+const sheetHeight = ref('full');
 
-const mobileTabs = computed(() => tabsForMode(editorMode.value));
-
-// INV-501: by task group, like the sidebar.
-const mobileGroupedSections = computed(() =>
-  groupedSectionsForMode(props.sections, editorMode.value, mobileTab.value)
-);
-
-const mobilePanelSection = computed(() =>
-  mobilePanel.value ? props.sections.find(s => s.key === mobilePanel.value.key) || null : null
-);
-
-function mobileSubTabs(section) {
-  return sectionSubTabs(section, { mode: editorMode.value, layoutsAvailable: props.showLayoutTab });
+function openSheet(height = 'full') {
+  sheetHeight.value = height;
+  showMobilePicker.value = true;
 }
 
-// { key, n } — a section the person asked for from outside the panel.
-const revealRequest = ref(null);
-// The advanced section the person opened on the phone. The editor also opens
-// the entry section by itself while the entry overlay shows; that one must not
-// cover the overlay on a phone.
-const phoneOpenedKey = ref(null);
+function closeSheet() {
+  showMobilePicker.value = false;
+}
 
 /**
- * Opens a section the person asked for from outside the panel (the "Edit
- * entry" button on the entry overlay). One of the advanced settings turns them
- * on rather than staying hidden, and says so.
+ * Opens a section asked for from outside the list (the "Edit entry" button on
+ * the entry overlay, a note of the guest preview). On a phone the sheet opens
+ * at it. With `focus`, the keyboard lands on the open section.
  */
 function requestSection(key, { focus = false } = {}) {
-  const section = props.sections.find(s => s.key === key);
-  if (!section) return;
-  if (isAdvancedSection(section) && editorMode.value !== EDITOR_MODES.ADVANCED) {
-    setEditorMode(EDITOR_MODES.ADVANCED);
-    modeAnnouncement.value = t('editSection.editorMode.openedAdvanced', { section: section.label });
-  }
-  // INV-602: on a phone a plain panel (photos, colours) opens in the sheet.
-  if (!isDesktop.value && section.panel) {
-    mobileTab.value = tabOf(section);
-    showMobilePicker.value = true;
-    nextTick(() => openMobilePanel(key, 'content'));
-    return;
-  }
-  phoneOpenedKey.value = key;
-  if (props.activeSection !== key) emit('toggle-section', key);
-  revealRequest.value = { key, n: (revealRequest.value?.n || 0) + 1 };
-  if (!isDesktop.value) showMobilePicker.value = false;
-  // Sent here from the guest preview's notes: the keyboard lands on the section.
-  if (focus && isDesktop.value) {
-    nextTick(() => nextTick(() => document.getElementById(`edit-sidebar-trigger-${key}`)?.focus()));
+  if (!props.editMode || !props.sections.some((s) => s.key === key)) return;
+  if (props.activeSection !== key) emit('select-section', key);
+  if (!isDesktop.value && !showMobilePicker.value) openSheet('full');
+  if (focus) {
+    nextTick(() => nextTick(() => document.querySelector(`[data-open-section="${key}"] [data-testid="section-back"]`)?.focus()));
   }
 }
 
 defineExpose({ requestSection });
-
-watch(() => props.activeSection, (key) => {
-  if (!key) phoneOpenedKey.value = null;
-});
-
-// On a phone, an open section shows over the invitation — a plain panel shows
-// in the sheet instead, and a section of the advanced settings only when the
-// person opened it in that mode.
-function showsOnPhone(section) {
-  if (section.panel) return false;
-  if (!isAdvancedSection(section)) return true;
-  return editorMode.value === EDITOR_MODES.ADVANCED && phoneOpenedKey.value === section.key;
-}
-
-// Back to the quick start: what it does not show closes (the values stay).
-watch(editorMode, (mode) => {
-  if (!tabsForMode(mode).includes(mobileTab.value)) mobileTab.value = 'sections';
-  const panel = mobilePanel.value;
-  if (panel) {
-    const section = mobilePanelSection.value;
-    const hidden = !section
-      || (mode !== EDITOR_MODES.ADVANCED && isAdvancedSection(section))
-      || (panel.subTab !== 'content' && !mobileSubTabs(section).includes(panel.subTab));
-    if (hidden) mobilePanel.value = null;
-  }
-  if (mode !== EDITOR_MODES.ADVANCED) modeAnnouncement.value = '';
-});
-
-function openMobilePanel(key, subTab = 'content') {
-  mobilePanel.value = { key, subTab };
-  // The list item that opened it is gone: the way back takes the focus.
-  nextTick(() => panelBackRef.value?.focus());
-}
-
-function closeMobilePanel() {
-  const key = mobilePanel.value?.key;
-  mobilePanel.value = null;
-  nextTick(() => {
-    document.querySelector(`.mobile-sheet [data-section="${key}"]`)?.focus();
-  });
-}
 
 const isConstrained = computed(() =>
   props.editMode && props.previewMode !== 'desktop'
@@ -563,54 +400,126 @@ const frameStyle = computed(() => {
   return { width: targetWidth.value + 'px' };
 });
 
-// On a phone the Info fields are in the sheet: open it there, then the field.
+// The stepper (or the guest preview) sent somebody to an Info field: the Info
+// section (the design: "Изглед"), then the field — in the sheet on a phone.
 watch(() => props.infoFocus, async (request) => {
-  if (!request?.field || isDesktop.value) return;
-  showMobilePicker.value = true;
-  mobileTab.value = 'info';
+  if (!request?.field) return;
+  const key = request.field === 'design' ? 'look' : 'info';
+  if (props.activeSection !== key) emit('select-section', key);
+  if (!isDesktop.value && !showMobilePicker.value) openSheet('full');
+  await nextTick();
   await nextTick();
   focusInfoField(request.field);
 });
 
-// A section opened from elsewhere (the stepper) shows over the sheet's place.
+// A section opened from elsewhere (the invitation, the stepper) shows in the
+// sheet on a phone.
 watch(() => props.activeSection, (key) => {
-  if (key && !isDesktop.value) showMobilePicker.value = false;
+  if (key && !isDesktop.value && !showMobilePicker.value) openSheet('full');
 });
-
-function onMobileSection(key) {
-  const section = props.sections.find(s => s.key === key);
-  // Plain panels have no modal of their own: they open inside the sheet
-  // (before, they rendered below the invitation, out of sight).
-  if (section?.panel) {
-    openMobilePanel(key, 'content');
-    return;
-  }
-  showMobilePicker.value = false;
-  phoneOpenedKey.value = key;
-  emit('toggle-section', key);
-}
 
 /* ---- The sheet as a dialog (INV-503) ---- */
 const SHEET_TITLE_ID = 'mobile-sheet-title';
 const sheetRef = ref(null);
 const sheetCloseRef = ref(null);
-const panelBackRef = ref(null);
 const customizeRef = ref(null);
-const mobileTabsRef = ref(null);
-
-function onMobileTabsKeydown(e) {
-  onTablistKeydown(e, { tabs: mobileTabs.value, current: mobileTab.value, select: (tab) => { mobileTab.value = tab; }, root: mobileTabsRef.value });
-}
-
 function onSheetKeydown(e) {
   if (e.key === 'Escape' && !e.defaultPrevented) {
     e.preventDefault();
-    if (mobilePanel.value) closeMobilePanel();
-    else showMobilePicker.value = false;
+    if (props.activeSection) emit('back');
+    else closeSheet();
     return;
   }
-  trapTab(e, sheetRef.value);
+  // Modal only at full height; at half height the invitation is in reach.
+  if (sheetHeight.value === 'full') trapTab(e, sheetRef.value);
 }
+
+/* ---- Height: the handle, and dragging the sheet down / up ----------- */
+// How far (px) the finger has to travel to change the height or close.
+const DRAG_STEP = 60;
+const DRAG_SLOP = 6;
+const drag = ref({ active: false, offset: 0 });
+let dragStart = null;
+let suppressHandleClick = false;
+
+function onHandleClick() {
+  if (suppressHandleClick) {
+    suppressHandleClick = false;
+    return;
+  }
+  sheetHeight.value = sheetHeight.value === 'full' ? 'half' : 'full';
+}
+
+function onDragStart(e) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  // The header's own buttons (undo, close) stay buttons; the handle drags.
+  const control = e.target.closest?.('button, a, input, select, textarea');
+  if (control && !control.classList.contains('mobile-sheet__handle')) return;
+  dragStart = { y: e.clientY, id: e.pointerId, moved: false };
+  suppressHandleClick = false;
+  drag.value = { active: true, offset: 0 };
+  window.addEventListener('pointermove', onDragMove);
+  window.addEventListener('pointerup', onDragEnd);
+  window.addEventListener('pointercancel', onDragCancel);
+}
+
+function onDragMove(e) {
+  if (!dragStart || e.pointerId !== dragStart.id) return;
+  const dy = e.clientY - dragStart.y;
+  if (Math.abs(dy) > DRAG_SLOP) dragStart.moved = true;
+  // The sheet follows the finger down; up only changes the height on release.
+  drag.value = { active: true, offset: Math.max(0, dy) };
+  if (dragStart.moved) e.preventDefault?.();
+}
+
+function stopDrag() {
+  window.removeEventListener('pointermove', onDragMove);
+  window.removeEventListener('pointerup', onDragEnd);
+  window.removeEventListener('pointercancel', onDragCancel);
+  dragStart = null;
+  drag.value = { active: false, offset: 0 };
+}
+
+function onDragEnd(e) {
+  if (!dragStart || e.pointerId !== dragStart.id) return;
+  const dy = e.clientY - dragStart.y;
+  const moved = dragStart.moved;
+  const sheetPx = sheetRef.value?.getBoundingClientRect?.().height || 0;
+  stopDrag();
+  if (!moved) return;
+  // A drag is not a tap: the handle's click that follows is not a toggle.
+  suppressHandleClick = true;
+  setTimeout(() => { suppressHandleClick = false; }, 400);
+  if (dy >= DRAG_STEP) {
+    // Full: down to half, or closed when pulled past most of the sheet.
+    if (sheetHeight.value === 'full' && dy < sheetPx * 0.6) sheetHeight.value = 'half';
+    else closeSheet();
+  } else if (dy <= -DRAG_STEP) {
+    sheetHeight.value = 'full';
+  }
+}
+
+function onDragCancel() {
+  stopDrag();
+}
+
+/* ---- The page under the sheet scrolls only while the sheet is lower ---- */
+const SCROLL_LOCK_CLASS = 'ivy-sheet-scroll-lock';
+function setScrollLock(on) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.classList.toggle(SCROLL_LOCK_CLASS, on);
+}
+
+watch(
+  () => showMobilePicker.value && sheetHeight.value === 'full' && props.editMode && !isDesktop.value,
+  (locked) => setScrollLock(locked),
+  { immediate: true },
+);
+
+onBeforeUnmount(() => {
+  stopDrag();
+  setScrollLock(false);
+});
 
 // Back to "Customize" when nothing else took the focus (a section's dialog
 // opened from the sheet takes it itself).
@@ -624,23 +533,33 @@ function focusCustomize() {
 
 watch(showMobilePicker, (open) => {
   if (open) {
-    nextTick(() => sheetCloseRef.value?.focus());
+    // An open section: its way back; else the sheet's close button.
+    nextTick(() => {
+      const back = props.activeSection && sheetRef.value?.querySelector('[data-testid="section-back"]');
+      (back || sheetCloseRef.value)?.focus();
+    });
     return;
   }
-  mobilePanel.value = null;
-  if (!props.activeSection) focusCustomize();
+  focusCustomize();
 });
 
-// A section's dialog on the phone closed: the floating buttons are back.
-watch(() => props.activeSection, (key, old) => {
-  if (!key && old && !isDesktop.value && !showMobilePicker.value) focusCustomize();
-});
-
+/**
+ * A tap on the invitation opens its section (TD-06 §5). A photo of the story
+ * opens the story's photos where the design lists them. On a phone the sheet
+ * opens at half height on it, the invitation still in sight above — also
+ * when that section was already the open one.
+ */
 function onPreviewClick(e) {
   if (!props.editMode) return;
   const sectionEl = e.target.closest('[data-edit-section]');
   if (!sectionEl) return;
-  const key = sectionEl.dataset.editSection;
+  let key = sectionEl.dataset.editSection;
+  if (
+    key === 'ourStoryList'
+    && e.target.closest('img, picture, [data-story-photo]')
+    && props.sections.some((s) => s.key === 'ourStoryImages')
+  ) key = 'ourStoryImages';
+  if (!isDesktop.value && !showMobilePicker.value) openSheet('half');
   emit('select-section', key);
 }
 </script>
@@ -743,7 +662,7 @@ function onPreviewClick(e) {
   position: fixed;
   left: 16px;
   right: 88px;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 8999;
   padding: 8px 12px;
   border-radius: 10px;
@@ -762,7 +681,7 @@ function onPreviewClick(e) {
 .mobile-history {
   position: fixed;
   left: 16px;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 9000;
   padding: 4px;
   border-radius: 12px;
@@ -771,7 +690,7 @@ function onPreviewClick(e) {
 }
 
 .mobile-history--raised {
-  bottom: 84px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
 }
 
 .mobile-sheet__history {
@@ -781,8 +700,8 @@ function onPreviewClick(e) {
 
 .mobile-edit-controls {
   position: fixed;
-  bottom: 24px;
-  right: 20px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
   z-index: 9000;
   display: flex;
   flex-direction: column;
@@ -833,22 +752,98 @@ function onPreviewClick(e) {
   justify-content: center;
 }
 
+/* Half height: the invitation above stays in sight, and can be scrolled and
+   tapped (a tap opens that section in the sheet). */
+.mobile-sheet-overlay--half {
+  background: transparent;
+  pointer-events: none;
+}
+
+.mobile-sheet-overlay--half .mobile-sheet {
+  pointer-events: auto;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
+}
+
 .mobile-sheet {
+  box-sizing: border-box;
   width: 100%;
   max-width: 500px;
   background: #fff;
   border-radius: 20px 20px 0 0;
-  max-height: 80vh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  transition: height 0.25s ease, transform 0.2s ease;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.mobile-sheet--full {
+  height: calc(100vh - env(safe-area-inset-top, 0px));
+  height: calc(100dvh - env(safe-area-inset-top, 0px));
+}
+
+.mobile-sheet--half {
+  height: 50vh;
+  height: 50dvh;
+  min-height: 300px;
+}
+
+.mobile-sheet--dragging {
+  transition: none;
+}
+
+.mobile-sheet__grip {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.mobile-sheet__handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mobile-sheet__handle-bar {
+  display: block;
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line-2, #d0d5dd);
+}
+
+.mobile-sheet__handle:focus-visible {
+  outline: 3px solid var(--moss, #5e7f58);
+  outline-offset: 2px;
+}
+
+/* Only while the sheet covers the whole screen (TD-06 §5). */
+html.ivy-sheet-scroll-lock,
+html.ivy-sheet-scroll-lock body {
   overflow: hidden;
 }
 
 .mobile-sheet__header {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 20px 12px;
+  touch-action: none;
   border-bottom: 1px solid var(--line);
 }
 
@@ -874,68 +869,16 @@ function onPreviewClick(e) {
   cursor: pointer;
 }
 
+.mobile-sheet__status {
+  flex: 0 0 auto;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
 .mobile-sheet__steps {
+  flex: 0 0 auto;
   padding: 8px 12px 4px;
   border-bottom: 1px solid var(--line);
-}
-
-.mobile-sheet__mode {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--line);
-}
-
-.mobile-sheet__row {
-  display: flex;
-  align-items: center;
-}
-
-.mobile-sheet__sub {
-  flex-shrink: 0;
-  margin-right: 16px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--ink-2);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mobile-sheet__panel-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--line);
-}
-
-.mobile-sheet__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--ink-2);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mobile-sheet__panel-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.mobile-sheet__body--panel {
-  padding: 12px 16px 16px;
 }
 
 .inv-layout__sr-only {
@@ -950,86 +893,20 @@ function onPreviewClick(e) {
   border: 0;
 }
 
-.mobile-sheet__tabs {
-  display: flex;
-  border-bottom: 1px solid var(--line);
-}
-
-.mobile-tab-btn {
-  flex: 1;
-  padding: 10px 16px;
-  border: none;
-  background: none;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-4);
-  cursor: pointer;
-  font-family: inherit;
-  transition: color 0.15s, box-shadow 0.15s;
-}
-
-.mobile-tab-btn--active {
-  color: var(--ink);
-  box-shadow: inset 0 -2px 0 var(--ink);
-}
-
 .mobile-sheet__body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 8px 0;
 }
 
-.mobile-sheet__item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 20px;
-  border: none;
-  background: none;
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink-2);
-  transition: background 0.15s;
-  text-align: left;
-  font-family: inherit;
-}
-
-.mobile-sheet__item:hover {
-  background: var(--sunken);
-}
-
-.mobile-sheet__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: var(--sunken);
-  border-radius: 10px;
-  color: var(--ink-3);
-  flex-shrink: 0;
-}
-
-.mobile-sheet__icon svg {
-  width: 18px;
-  height: 18px;
-}
-
-.mobile-sheet__label {
-  flex: 1;
-}
-
-.mobile-sheet__chevron {
-  color: var(--line-2);
-  flex-shrink: 0;
-}
-
 .mobile-sheet__footer {
+  flex: 0 0 auto;
   display: flex;
   gap: 8px;
-  padding: 12px 20px 20px;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
 }
 
@@ -1052,73 +929,6 @@ function onPreviewClick(e) {
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-}
-
-/* INV-501: task groups in the sheet, as on the sidebar */
-.mobile-sheet__group-title {
-  font-family: inherit;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 12px 20px 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-.mobile-sheet__group-badge {
-  padding: 0 6px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 10px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.mobile-sheet__hidden {
-  padding: 0 6px;
-  border: 1px dashed currentColor;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--neutral-600, var(--ink-3));
-}
-
-.mobile-sheet__toggle {
-  position: relative;
-  flex-shrink: 0;
-  width: 44px;
-  height: 26px;
-  margin-right: 16px;
-  padding: 0;
-  border: none;
-  border-radius: 13px;
-  background: var(--line-2);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.mobile-sheet__toggle--on {
-  background: #059669;
-}
-
-.mobile-sheet__toggle-knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  transition: transform 0.2s;
-}
-
-.mobile-sheet__toggle--on .mobile-sheet__toggle-knob {
-  transform: translateX(18px);
 }
 
 .mobile-sheet__save {

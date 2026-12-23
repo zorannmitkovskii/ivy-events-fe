@@ -4,7 +4,24 @@
     <p v-if="subtitle" class="rsvp-subtitle">{{ subtitle }}</p>
     <p v-if="alreadyAnswered" class="rsvp-subtitle" data-testid="rsvp-already">{{ t('invitation.alreadyAnswered') }}</p>
 
-    <form class="form" @submit.prevent="onSubmit">
+    <form class="form" novalidate @submit.prevent="onSubmit">
+      <!-- Attendance first (TD-07 §11.6): a guest who declines answers with
+           one click and never walks through the food questions. -->
+      <div class="field-group" data-testid="rsvp-attendance">
+        <label class="field-label">{{ attendanceLabel }}</label>
+        <div class="attendance-row">
+          <label class="radio-card" :class="{ 'radio-card--selected': attendance === 'accept' }">
+            <input v-model="attendance" type="radio" value="accept" class="sr-only" />
+            <span>{{ acceptLabel }}</span>
+          </label>
+          <label class="radio-card radio-card--decline" :class="{ 'radio-card--selected-decline': attendance === 'decline' }">
+            <input v-model="attendance" type="radio" value="decline" class="sr-only" />
+            <span>{{ declineLabel }}</span>
+          </label>
+        </div>
+        <p v-if="missing.attendance" class="field-missing" role="alert" data-testid="rsvp-missing-attendance">{{ t('invitation.rsvpPickAnswer') }}</p>
+      </div>
+
       <!-- Guest entries -->
       <div class="guests-block">
         <div
@@ -32,7 +49,7 @@
 
           <div class="guest-card-body">
             <!-- On a family's own link each person answers for themselves. -->
-            <label v-if="guest.guestId && isFamily" class="toggle-row" data-testid="rsvp-comes">
+            <label v-if="guest.guestId && isFamily && accepting" class="toggle-row" data-testid="rsvp-comes">
               <input type="checkbox" class="toggle-input" v-model="guest.attending" />
               <span class="toggle-switch" :class="{ 'toggle-switch--on': guest.attending }">
                 <span class="toggle-thumb"></span>
@@ -47,11 +64,13 @@
                 type="text"
                 class="field-input"
                 :placeholder="namePlaceholder"
-                required
+                :aria-invalid="idx === 0 && missing.name ? 'true' : undefined"
+                @input="missing.name = false"
               />
+              <p v-if="idx === 0 && missing.name" class="field-missing" role="alert" data-testid="rsvp-missing-name">{{ t('invitation.rsvpNameMissing') }}</p>
             </div>
 
-            <label v-if="!guest.guestId" class="toggle-row">
+            <label v-if="!guest.guestId && accepting" class="toggle-row">
               <input type="checkbox" class="toggle-input" v-model="guest.isChild" />
               <span class="toggle-switch" :class="{ 'toggle-switch--on': guest.isChild }">
                 <span class="toggle-thumb"></span>
@@ -59,7 +78,7 @@
               <span class="toggle-label">{{ childLabel }}</span>
             </label>
 
-            <div class="field-row">
+            <div v-if="accepting" class="field-row">
               <label class="field-sublabel">{{ t('invitation.dietaryPreference') }}</label>
               <select v-model="guest.dietary" class="field-input field-select">
                 <option v-for="opt in resolvedDietaryOptions" :key="opt.value" :value="opt.value" :disabled="!opt.value">
@@ -68,7 +87,7 @@
               </select>
             </div>
 
-            <div class="field-row">
+            <div v-if="accepting" class="field-row">
               <label class="field-sublabel">{{ t('invitation.allergiesLabel') }}</label>
               <input
                 v-model="guest.allergies"
@@ -81,7 +100,7 @@
         </div>
 
         <button
-          v-if="canAddGuest"
+          v-if="canAddGuest && accepting"
           type="button"
           class="add-guest-btn"
           @click="addGuest"
@@ -95,7 +114,7 @@
 
       <!-- Notification Type. Not asked on a personal link: the couple already
            reached this guest. -->
-      <div v-if="!isPersonal" class="field-group">
+      <div v-if="!isPersonal && accepting" class="field-group">
         <label class="field-label">{{ resolvedNotificationLabel }}</label>
         <div class="attendance-row">
           <label class="radio-card" :class="{ 'radio-card--selected-accent': notificationType === 'email' }">
@@ -110,28 +129,13 @@
       </div>
 
       <!-- Contact Info -->
-      <div v-if="notificationType === 'email'" class="field-group">
+      <div v-if="accepting && notificationType === 'email'" class="field-group">
         <label class="field-label">{{ resolvedEmailLabel }}</label>
         <input v-model="contactEmail" type="email" class="field-input" :placeholder="emailPlaceholder || t('auth.fields.emailPlaceholder')" />
       </div>
-      <div v-else-if="notificationType === 'phone'" class="field-group">
+      <div v-else-if="accepting && notificationType === 'phone'" class="field-group">
         <label class="field-label">{{ resolvedPhoneLabel }}</label>
         <input v-model="contactPhone" type="tel" class="field-input" :placeholder="phonePlaceholder" />
-      </div>
-
-      <!-- Attendance -->
-      <div class="field-group">
-        <label class="field-label">{{ attendanceLabel }}</label>
-        <div class="attendance-row">
-          <label class="radio-card" :class="{ 'radio-card--selected': attendance === 'accept' }">
-            <input v-model="attendance" type="radio" value="accept" class="sr-only" />
-            <span>{{ acceptLabel }}</span>
-          </label>
-          <label class="radio-card radio-card--decline" :class="{ 'radio-card--selected-decline': attendance === 'decline' }">
-            <input v-model="attendance" type="radio" value="decline" class="sr-only" />
-            <span>{{ declineLabel }}</span>
-          </label>
-        </div>
       </div>
 
       <!-- Message -->
@@ -158,7 +162,7 @@
       <button
         type="submit"
         class="submit-btn"
-        :disabled="isSubmitting || !attendance || !guests[0]?.fullName?.trim() || eventInactive"
+        :disabled="isSubmitting || eventInactive"
       >
         <span v-if="isSubmitting" class="spinner"></span>
         {{ isSubmitting ? submittingLabel : submitLabel }}
@@ -227,6 +231,11 @@ const message = ref('');
 const isSubmitting = ref(false);
 const submitMessage = ref('');
 const isSuccess = ref(false);
+// What a "Send" on an incomplete form points at, instead of a grey button.
+const missing = ref({ attendance: false, name: false });
+// The rest of the form (companions, child, food, contact) is for those who come.
+const accepting = computed(() => attendance.value === 'accept');
+watch(attendance, () => { missing.value.attendance = false; });
 
 const cssVars = computed(() => ({
   '--rsvp-accent': props.accentColor,
@@ -305,22 +314,26 @@ function removeGuest(idx) {
 }
 
 async function onSubmit() {
-  if (!attendance.value || !guests.value[0]?.fullName?.trim()) return;
+  missing.value = { attendance: !attendance.value, name: !guests.value[0]?.fullName?.trim() };
+  if (missing.value.attendance || missing.value.name) return;
 
   isSubmitting.value = true;
   submitMessage.value = '';
 
   const payload = {
-    guests: guests.value.filter(g => g.fullName.trim()).map(g => ({
+    // A decline is about the people on the link (or the one who answers),
+    // not the companions they might have brought.
+    guests: guests.value.filter(g => g.fullName.trim() && (accepting.value || g.guestId || g === guests.value[0])).map(g => ({
       ...(g.guestId ? { guestId: g.guestId, attending: attendance.value === 'accept' && g.attending } : {}),
       fullName: g.fullName.trim(),
-      isChild: !!g.isChild,
-      dietary: g.dietary || '',
-      allergies: g.allergies?.trim() || '',
+      // Hidden on a decline, so not sent either.
+      isChild: accepting.value && !!g.isChild,
+      dietary: accepting.value ? g.dietary || '' : '',
+      allergies: accepting.value ? g.allergies?.trim() || '' : '',
     })),
-    notificationType: notificationType.value,
-    email: notificationType.value === 'email' ? contactEmail.value.trim() : '',
-    phone: notificationType.value === 'phone' ? contactPhone.value.trim() : '',
+    notificationType: accepting.value ? notificationType.value : '',
+    email: accepting.value && notificationType.value === 'email' ? contactEmail.value.trim() : '',
+    phone: accepting.value && notificationType.value === 'phone' ? contactPhone.value.trim() : '',
     attendance: attendance.value,
     message: message.value.trim(),
   };
@@ -706,6 +719,12 @@ async function onSubmit() {
 .submit-message--error {
   background: #fce4ec;
   color: #c62828;
+}
+
+.field-missing {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #b42318;
 }
 
 .sr-only {

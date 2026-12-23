@@ -6,8 +6,8 @@
     </div>
 
     <div class="details-grid">
-      <!-- Ceremony Card -->
-      <div class="detail-card group">
+      <!-- Ceremony Card: not drawn with nothing to say (TD-07 §11.5) -->
+      <div v-if="ceremonyVenue || ceremonyDate || ceremonyTime" class="detail-card group">
         <div class="card-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
             <path d="M18 21V8a6 6 0 0 0-12 0v13" />
@@ -23,7 +23,7 @@
       </div>
 
       <!-- Reception Card -->
-      <div class="detail-card group">
+      <div v-if="receptionVenue || receptionDate || receptionTime" class="detail-card group">
         <div class="card-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
             <path d="M8 22h8" />
@@ -133,6 +133,10 @@ defineProps({
   border-radius: var(--card-radius, 4px);
   box-shadow: var(--card-shadow, 0 4px 20px -2px rgba(120, 100, 100, 0.1));
   transition: box-shadow 0.5s ease;
+  /* Beside the taller countdown its few lines sit in the middle, not at the top. */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .detail-card:hover {
@@ -228,7 +232,10 @@ defineProps({
 /* Responsive */
 @container (min-width: 768px) {
   .details-grid {
-    grid-template-columns: repeat(3, 1fr);
+    /* One column per card that is drawn (2 or 3), all the same width. */
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
   }
 }
 
