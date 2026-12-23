@@ -420,6 +420,19 @@
       "resendFailed": "Kodi nuk mund të dërgohet tani. Provoni përsëri.",
       "resendTooMany": "Shumë kërkesa. Prisni një minutë dhe provoni përsëri."
     },
+    "verifyLater": {
+      "bannerTitle": "Email-i ende nuk është konfirmuar",
+      "bannerBody": "Dërguam një kod te {email}. Mund të vazhdoni punën — kodi do t’ju duhet para se ta publikoni ftesën ose të paguani.",
+      "enterCode": "Shkruaj kodin",
+      "sendAgain": "Dërgo përsëri",
+      "sent": "Dërguam një kod të ri te {email}. Kontrolloni edhe dosjen e spam-it.",
+      "dialogTitle": "Konfirmoni email-in",
+      "dialogBody": "Para publikimit dhe pagesës duhet ta konfirmoni email-in. Shkruani kodin që dërguam te {email}.",
+      "codeLabel": "Kodi nga email-i",
+      "confirm": "Konfirmo dhe vazhdo",
+      "verified": "Email-i u konfirmua.",
+      "cancelled": "Për të vazhduar, së pari konfirmoni email-in me kodin që ju dërguam."
+    },
     "forgot": {
       "title": "Keni harruar fjalëkalimin?",
       "subtitle": "Shkruani email-in dhe do t’ju dërgojmë një kod për fjalëkalim të ri.",
@@ -1256,6 +1269,17 @@
       "declined": "{name} e refuzoi ftesën",
       "replied": "{name} iu përgjigj ftesës",
       "possibleDuplicate": "{name} është përgjigjur tashmë, dhe erdhi një përgjigje e re, e ndryshme me të njëjtin emër. Lista nuk u ndryshua — kontrollo nëse është i njëjti mysafir."
+    },
+    "taskActions": {
+      "done": "E kryer",
+      "snooze": "Shtyje",
+      "snoozeHint": "Më kujto sërish nesër",
+      "doneOk": "Detyra u shënua si e kryer.",
+      "snoozedOk": "Do t'ju kujtojmë sërish nesër.",
+      "alreadyDone": "Kjo detyrë është kryer tashmë.",
+      "gone": "Kjo detyrë nuk ekziston më.",
+      "noRights": "Nuk keni leje ta ndryshoni këtë detyrë.",
+      "failed": "Nuk u arrit. Provoni sërish."
     }
   },
   "team": {
@@ -6434,7 +6458,8 @@
       "BR_PAYMENT_NO_PACKAGES": "Zgjidhni të paktën një paketë.",
       "BR_PACKAGE_NOT_AVAILABLE": "Paketa e zgjedhur nuk është e disponueshme tani.",
       "BR_DISCOUNT_CODE_INVALID": "Kodi i zbritjes nuk është i vlefshëm.",
-      "BR_UNIQUE_CONSTRAINT_VIOLATED": "Kjo ekziston tashmë."
+      "BR_UNIQUE_CONSTRAINT_VIOLATED": "Kjo ekziston tashmë.",
+      "EMAIL_NOT_VERIFIED": "Konfirmoni email-in me kodin që ju dërguam dhe provoni përsëri."
     }
   },
   "uploadErrors": {

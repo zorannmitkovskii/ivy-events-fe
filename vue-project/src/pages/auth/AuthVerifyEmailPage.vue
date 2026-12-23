@@ -195,6 +195,14 @@ async function onVerify() {
       } finally {
         clearTempCredentials();
       }
+    } else if (isAuthenticated()) {
+      // Already signed in (signups are let in before the code): a fresh token
+      // so it carries email_verified=true for publishing and paying.
+      try {
+        await refreshAccessToken();
+      } catch (refreshErr) {
+        console.warn("[verify] refreshToken failed:", refreshErr?.message);
+      }
     }
 
     // If we have no token (auto-login failed or credentials were lost),

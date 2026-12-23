@@ -152,6 +152,8 @@ export function publishFailureKind(err) {
   if (err?.errorCode === PRICE_CHANGED_ERROR_CODE) return 'priceChanged';
   if (err?.errorCode === PAYMENT_IN_PROGRESS_ERROR_CODE) return 'paymentInProgress';
   if (err?.errorCode === DISCOUNT_INVALID_ERROR_CODE) return 'discountInvalid';
+  // A 403 of its own: the address is not confirmed (the code dialog was closed). Not "no access".
+  if (err?.errorCode === 'EMAIL_NOT_VERIFIED') return 'emailNotVerified';
   if (err?.status === 403 || err?.errorCode === 'AUTHZ_ACCESS_DENIED') return 'forbidden';
   return 'failed';
 }

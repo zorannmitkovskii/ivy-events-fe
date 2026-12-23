@@ -245,10 +245,13 @@
 import { getErrorMessage } from "@/services/apiError";
 import { computed, ref, onMounted, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
-import { register } from "@/services/auth.service";
+import { register, loginWithCredentials } from "@/services/auth.service";
+import { landingAfterAuth } from "@/router/landing";
+import { resumeDraftAfterAuth } from "@/composables/useDraftSync";
+import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 import { agencyRegistryService, stashApplication } from "@/services/agencyRegistry.service";
 import { resumePendingGoogleSignIn, startGoogleSignIn } from '@/services/googleOAuth';
-import { setEmail, setTempPassword, setTempUsername } from "@/store/onboarding.store";
+import { setEmail, setTempPassword, setTempUsername, clearTempCredentials } from "@/store/onboarding.store";
 import { passwordProblems } from "@/utils/passwordRules";
 import { ApiError } from "@/services/apiError";
 import { clearVendorDraft, emptyVendorBasics, stashVendorDraft, vendorBasicsComplete } from "@/services/vendorOnboarding.service";
@@ -606,6 +609,17 @@ async function onRegister() {
     setTempPassword(password.value);
     setTempUsername(regResponse?.username || usernameFromEmail(email.value));
 
+    // Signed in straight away: the code e-mail is on its way, and the app asks
+    // for it only before publishing and paying (a banner reminds meanwhile).
+    // Waiting on the code here lost everybody whose mail was late or in spam.
+    const signedIn = await signInAfterSignup(email.value.trim(), password.value);
+    if (signedIn) {
+      await router.push(signedIn.next);
+      return;
+    }
+
+    // The sign-in was refused (an IAM that still waits for the code): the
+    // code page, as before.
     await router.push({
       name: "AuthVerifyEmailPage",
       params: { lang: lang.value }
@@ -628,6 +642,28 @@ async function onRegister() {
   } finally {
     isLoading.value = false;
   }
+}
+
+/**
+ * Signs the new account in with the password just chosen and says where it
+ * goes next — the same places as after entering the code: the vendor profile,
+ * the invitation built before signing up, or the landing for the role.
+ * `{ next }`, or null when the sign-in is refused, so the caller falls back to
+ * the code page.
+ */
+async function signInAfterSignup(address, pw) {
+  try {
+    await loginWithCredentials(address, pw);
+  } catch (e) {
+    console.warn("[signup] immediate sign-in refused, asking for the code first:", e?.message);
+    return null;
+  }
+  clearTempCredentials();
+  const vendorPath = await resumeVendorSignup(lang.value);
+  if (vendorPath) return { next: vendorPath };
+  const resume = await resumeDraftAfterAuth(lang.value);
+  if (resume) return { next: resume };
+  return { next: await landingAfterAuth(lang.value) };
 }
 
 /**

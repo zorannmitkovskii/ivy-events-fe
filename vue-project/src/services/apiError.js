@@ -64,6 +64,7 @@ const CODES = [
   "BR_PACKAGE_NOT_AVAILABLE",
   "BR_DISCOUNT_CODE_INVALID",
   "BR_UNIQUE_CONSTRAINT_VIOLATED",
+  "EMAIL_NOT_VERIFIED",
 ];
 
 /** Errors the server wrote for the person reading them, not for a developer. */

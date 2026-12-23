@@ -21,6 +21,12 @@
           <span class="ok-dot" :class="{ 'warn-dot': isWarning(item) }"></span>
           <div>
             <p>{{ titleOf(item) }}</p>
+            <TaskReminderActions
+              v-if="isActionable(item)"
+              :task-id="item.params.taskId"
+              :status="statusOf(item.params.taskId)"
+              @acted="(outcome) => onTaskActed(item, outcome)"
+            />
             <small>{{ formatTime(item.createdAt) }}</small>
           </div>
         </li>
@@ -33,6 +39,9 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { unwrapData, workspaceInboxService } from '@/services/workspaceInbox.service'
+import { tasksService } from '@/services/tasks.service'
+import { ACTIONABLE_TASK_REMINDERS, useTaskStatuses } from '@/composables/useTaskStatuses'
+import TaskReminderActions from '@/components/dashboard/shell/TaskReminderActions.vue'
 
 /**
  * The bell of the agency and vendor consoles.
@@ -58,6 +67,17 @@ const items = ref([])
 const unread = ref(0)
 const loading = ref(false)
 let poll = null
+const { load: loadTaskStatuses, statusOf, setStatus } = useTaskStatuses()
+
+/** A reminder of a task given to this person: "done" and "tomorrow" go under it. */
+function isActionable(item) {
+  return ACTIONABLE_TASK_REMINDERS.includes(item?.template) && Boolean(item?.params?.taskId)
+}
+
+async function onTaskActed(item, outcome) {
+  if (outcome === 'DONE') setStatus(item.params.taskId, 'DONE')
+  await onItemClick(item)
+}
 
 async function loadCount() {
   try {
@@ -73,6 +93,7 @@ async function loadPage() {
     const page = unwrapData(await workspaceInboxService.page())
     items.value = Array.isArray(page?.items) ? page.items : []
     unread.value = page?.unread ?? unread.value
+    if (items.value.some(isActionable)) await loadTaskStatuses(() => tasksService.workspace())
   } catch {
     items.value = []
   } finally {

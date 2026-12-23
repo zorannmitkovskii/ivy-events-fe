@@ -1,7 +1,10 @@
 // A couple, end to end on the real stack: signup in mk/sq/en, the code from the
 // real mail pipeline, first event + invitation, then forgot password and login.
 import { test, expect } from '@playwright/test'
-import { uniqueEmail, fillPersonal, submitAndVerify, apiLogin, codeFor, PASSWORD } from './real.js'
+import {
+  API, uniqueEmail, fillPersonal, submitAndVerify, submitSignup, confirmFromBanner, apiLogin, codeFor,
+  bearer, pageToken, claimsOf, PASSWORD,
+} from './real.js'
 
 const subjects = {}
 
@@ -18,6 +21,30 @@ for (const lang of ['mk', 'sq', 'en']) {
     expect(await apiLogin(request, email, PASSWORD)).toBeTruthy()
   })
 }
+
+test('signed in before the code; paying waits for it, and works after it', async ({ page, request }) => {
+  const email = uniqueEmail('couple-later')
+  const since = Date.now()
+  await page.goto('/en/auth/signup')
+  await fillPersonal(page, { first: 'Ana', last: 'Later', email })
+  await submitSignup(page)
+
+  // In the app at once, with an unconfirmed address in the token.
+  const before = await pageToken(page)
+  expect(claimsOf(before).email_verified).toBe(false)
+  const cpayInit = `${new URL(API).origin}/api/cpay/init`
+  const refused = await request.post(cpayInit, { headers: bearer(before), data: { packageTypes: ['INV_BASIC'] } })
+  expect(refused.status()).toBe(403)
+  expect((await refused.json()).data.errorCode).toBe('EMAIL_NOT_VERIFIED')
+
+  // The code from the real mail, through the banner's dialog.
+  await confirmFromBanner(page, request, 'en', email, since)
+  const after = await pageToken(page)
+  expect(claimsOf(after).email_verified).toBe(true)
+  const allowed = await request.post(cpayInit, { headers: bearer(after), data: { packageTypes: ['INV_BASIC'] } })
+  // Past the e-mail check: whatever the payment rules answer next, it is not this.
+  expect(allowed.status()).not.toBe(403)
+})
 
 test('the code e-mail is written in the signup language', () => {
   test.skip(Object.keys(subjects).length < 3, 'needs the three signups above')

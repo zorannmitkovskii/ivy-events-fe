@@ -519,6 +519,19 @@
       "resendFailed": "The code could not be sent right now. Please try again.",
       "resendTooMany": "Too many requests. Wait a minute and try again."
     },
+    "verifyLater": {
+      "bannerTitle": "Your email is not confirmed yet",
+      "bannerBody": "We sent a code to {email}. Keep working — you will need the code before you publish your invitation or pay.",
+      "enterCode": "Enter code",
+      "sendAgain": "Send again",
+      "sent": "We sent a new code to {email}. Check your spam folder too.",
+      "dialogTitle": "Confirm your email",
+      "dialogBody": "Before publishing and paying you need to confirm your email. Enter the code we sent to {email}.",
+      "codeLabel": "Code from the email",
+      "confirm": "Confirm and continue",
+      "verified": "Your email is confirmed.",
+      "cancelled": "To continue, first confirm your email with the code we sent you."
+    },
     "forgot": {
       "title": "Forgot your password?",
       "subtitle": "Enter your email and we’ll send you a code to set a new password.",
@@ -1351,6 +1364,17 @@
       "declined": "{name} declined the invitation",
       "replied": "{name} replied to the invitation",
       "possibleDuplicate": "{name} has already replied, and a new, different reply came under the same name. The list was not changed — check whether it is the same guest."
+    },
+    "taskActions": {
+      "done": "Done",
+      "snooze": "Snooze",
+      "snoozeHint": "Remind me again tomorrow",
+      "doneOk": "Task marked as done.",
+      "snoozedOk": "We'll remind you again tomorrow.",
+      "alreadyDone": "This task is already done.",
+      "gone": "This task no longer exists.",
+      "noRights": "You don't have permission to change this task.",
+      "failed": "That didn't work. Please try again."
     }
   },
   "team": {
@@ -6430,7 +6454,8 @@
       "BR_PAYMENT_NO_PACKAGES": "Choose at least one package.",
       "BR_PACKAGE_NOT_AVAILABLE": "The selected package is not available right now.",
       "BR_DISCOUNT_CODE_INVALID": "The discount code is not valid.",
-      "BR_UNIQUE_CONSTRAINT_VIOLATED": "This already exists."
+      "BR_UNIQUE_CONSTRAINT_VIOLATED": "This already exists.",
+      "EMAIL_NOT_VERIFIED": "Confirm your email with the code we sent you, then try again."
     }
   },
   "uploadErrors": {

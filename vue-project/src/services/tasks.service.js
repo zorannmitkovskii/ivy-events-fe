@@ -40,6 +40,11 @@ export const tasksService = {
     return api.put(`/tasks/${encodeURIComponent(taskId)}/status`, payload);
   },
 
+  /** "Remind me tomorrow" from the bell: the reminder rings once more the next morning. */
+  snooze(taskId) {
+    return api.post(`/tasks/${encodeURIComponent(taskId)}/snooze`);
+  },
+
   updatePriority(taskId, payload) {
     // No endpoint of its own: an update leaves what it does not name as it was.
     return api.put(`/tasks/${encodeURIComponent(taskId)}`, payload);

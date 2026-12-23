@@ -40,6 +40,12 @@
           <span class="ok-dot" :class="{ 'warn-dot': n.inviteStatus === 'DECLINED' || n.type === 'RSVP_POSSIBLE_DUPLICATE' || n.type === 'TASK_OVERDUE' }"></span>
           <div>
             <p data-testid="notification-text">{{ wording(n) }}</p>
+            <TaskReminderActions
+              v-if="isActionable(n)"
+              :task-id="n.taskId"
+              :status="statusOf(n.taskId)"
+              @acted="(outcome) => onTaskActed(n, outcome)"
+            />
             <small>{{ formatTime(n.createdAt) }}</small>
           </div>
         </li>
@@ -54,6 +60,9 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { onboardingStore } from '@/store/onboarding.store'
 import { unwrapData, workspaceInboxService } from '@/services/workspaceInbox.service'
+import { tasksService } from '@/services/tasks.service'
+import { ACTIONABLE_TASK_REMINDERS, useTaskStatuses } from '@/composables/useTaskStatuses'
+import TaskReminderActions from '@/components/dashboard/shell/TaskReminderActions.vue'
 import {
   notificationStore,
   fetchNotifications,
@@ -85,6 +94,24 @@ const open = ref(false)
 const notices = ref([])
 
 const eventId = computed(() => onboardingStore.eventId)
+const { load: loadTaskStatuses, statusOf, setStatus } = useTaskStatuses()
+
+/** A reminder of a task still to do: "done" and "tomorrow" go under it. */
+function isActionable(n) {
+  return Boolean(n?.taskId) && ACTIONABLE_TASK_REMINDERS.includes(n.type)
+}
+
+/** One list call, and only when the panel holds a reminder to act on. */
+async function loadStatusesFor(id) {
+  if (id && notificationStore.notifications.some(isActionable)) {
+    await loadTaskStatuses(() => tasksService.list(id))
+  }
+}
+
+function onTaskActed(n, outcome) {
+  if (outcome === 'DONE') setStatus(n.taskId, 'DONE')
+  if (!n.isRead) markAsRead(n.id)
+}
 
 async function loadNotices() {
   try {
@@ -109,7 +136,8 @@ function toggle() {
   open.value = !open.value
   if (open.value) loadNotices()
   if (open.value && eventId.value) {
-    fetchNotifications(eventId.value)
+    const id = eventId.value
+    fetchNotifications(id).then(() => loadStatusesFor(id))
     if (notificationStore.unreadCount > 0) markAllAsRead(eventId.value)
   }
 }

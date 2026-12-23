@@ -40,6 +40,8 @@
         {{ t('dash.eventLink.dismiss') }}
       </button>
     </div>
+    <!-- Signed in before the e-mail was confirmed: a reminder, never a wall. -->
+    <EmailVerifyBanner />
     <AgencyApplicationBanner />
     <router-view :key="onboardingStore.eventId" />
   </DashShell>
@@ -53,6 +55,7 @@ import DashShell from '@/components/dashboard/shell/DashShell.vue'
 import DashTopBar from '@/components/dashboard/shell/DashTopBar.vue'
 import SidebarNav from '@/components/layout/SidebarNav.vue'
 import AgencyApplicationBanner from '@/components/agency/AgencyApplicationBanner.vue'
+import EmailVerifyBanner from '@/components/auth/EmailVerifyBanner.vue'
 import { onboardingStore } from '@/store/onboarding.store'
 import { hasRole, isAuthenticated } from '@/services/auth.service'
 import { resolveCurrentEvent, eventLinkNotice, dismissEventLinkNotice } from '@/services/eventSelection.service'

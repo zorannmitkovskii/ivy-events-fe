@@ -110,7 +110,9 @@ describe('the account type on the signup form', () => {
       ownerFirstName: 'Ана',
       ownerLastName: 'Ристеска',
     })
-    expect(push).toHaveBeenCalledWith(expect.objectContaining({ name: 'AuthVerifyEmailPage' }))
+    // Signed in straight away with the password just chosen; no code page.
+    expect(auth.loginWithCredentials).toHaveBeenCalledWith('ana@agencija.mk', 'Lozinka1!')
+    expect(push).not.toHaveBeenCalledWith(expect.objectContaining({ name: 'AuthVerifyEmailPage' }))
   })
 
   it('keeps the application for later when it cannot be sent, and still goes on to verification', async () => {
@@ -123,7 +125,7 @@ describe('the account type on the signup form', () => {
     await flushPromises()
 
     expect(registry.stashApplication).toHaveBeenCalledWith(expect.objectContaining({ name: 'Ивена Агенција' }))
-    expect(push).toHaveBeenCalledWith(expect.objectContaining({ name: 'AuthVerifyEmailPage' }))
+    expect(auth.loginWithCredentials).toHaveBeenCalledOnce()
   })
 
   it('does not send an agency application for a personal account', async () => {
@@ -136,6 +138,36 @@ describe('the account type on the signup form', () => {
 
     expect(auth.register.mock.calls[0][0]).toMatchObject({ accountType: 'PERSONAL' })
     expect(registry.agencyRegistryService.apply).not.toHaveBeenCalled()
+  })
+})
+
+describe('right after signup', () => {
+  it('is signed in at once and lands where the role belongs, without waiting for the code', async () => {
+    auth.register.mockResolvedValue({ username: 'ana' })
+    auth.loginWithCredentials.mockResolvedValue({ accessToken: 't' })
+    landing.landingAfterAuth.mockResolvedValue('/mk/event-category')
+    const wrapper = mount(AuthSignupPage, { global: { plugins: [i18n], stubs } })
+
+    await fill(wrapper, { accountType: 'PERSONAL' })
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(auth.loginWithCredentials).toHaveBeenCalledWith('ana@agencija.mk', 'Lozinka1!')
+    expect(push).toHaveBeenLastCalledWith('/mk/event-category')
+    expect(onboarding.getTempPassword()).toBe('')
+  })
+
+  it('falls back to the code page when the sign-in is refused', async () => {
+    auth.register.mockResolvedValue({ username: 'ana' })
+    auth.loginWithCredentials.mockRejectedValue(new Error('401'))
+    const wrapper = mount(AuthSignupPage, { global: { plugins: [i18n], stubs } })
+
+    await fill(wrapper, { accountType: 'PERSONAL' })
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(push).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'AuthVerifyEmailPage' }))
+    expect(landing.landingAfterAuth).not.toHaveBeenCalled()
   })
 })
 

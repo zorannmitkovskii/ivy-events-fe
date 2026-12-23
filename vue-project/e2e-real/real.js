@@ -44,13 +44,40 @@ export async function fillPersonal(page, { first, last, email }) {
   await form.locator('input[type="checkbox"]').last().check()
 }
 
-export async function submitAndVerify(page, request, lang, email, since) {
+/**
+ * Submits the signup form. The account is signed in at once (IAM
+ * unverified-login-realms) and lands in the app, not on a code page.
+ */
+export async function submitSignup(page) {
   await page.locator('form button[type="submit"]').click()
-  await expect(page).toHaveURL(new RegExp(`/${lang}/auth/verify-email`))
+  await expect(page).not.toHaveURL(/\/auth\/(signup|verify-email)/)
+  await expect.poll(() => pageToken(page)).toBeTruthy()
+}
+
+/** Enters the mailed code through the dashboard banner and its dialog. */
+export async function confirmFromBanner(page, request, lang, email, since) {
   const { code, mail } = await codeFor(request, email, { since })
-  await page.locator('input').first().fill(code)
-  await page.locator('form').first().evaluate((form) => form.requestSubmit())
+  await page.goto(`/${lang}/dashboard/events/overview`)
+  await page.getByTestId('email-verify-banner-enter').click()
+  await page.getByTestId('email-verify-code').fill(code)
+  await page.getByTestId('email-verify-confirm').click()
+  await expect(page.getByTestId('email-verify-banner')).toHaveCount(0)
   return mail
+}
+
+/** Signup, then the code — the account ends where signup landed it, confirmed. */
+export async function submitAndVerify(page, request, lang, email, since) {
+  await submitSignup(page)
+  const landed = page.url()
+  const mail = await confirmFromBanner(page, request, lang, email, since)
+  await page.goto(landed)
+  return mail
+}
+
+/** The access token's claims (no signature check — reading only). */
+export function claimsOf(token) {
+  const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part), (c) => c.charCodeAt(0))))
 }
 
 export async function apiLogin(request, email, password) {

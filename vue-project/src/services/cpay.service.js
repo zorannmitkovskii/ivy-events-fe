@@ -1,6 +1,7 @@
 import publicApi from "@/services/backendApi";
 import { api } from "@/services/api";
 import { baseUrl } from "@/services/baseUrl";
+import { withVerifiedEmail } from "@/composables/useEmailVerification";
 
 export const cpayService = {
   /**
@@ -9,9 +10,15 @@ export const cpayService = {
    * start paying for an event the caller does not manage, and an anonymous
    * request is exactly that — without the token every event checkout was a 403.
    * Resolves to the body `{ paymentUrl, fields }`.
+   *
+   * Publishing and paying both start here, and both need a confirmed e-mail
+   * (the server answers 403 EMAIL_NOT_VERIFIED otherwise): an account that has
+   * not entered its code yet gets the code dialog first, and after a correct
+   * code the same request goes ahead. Closing the dialog rejects with
+   * errorCode EMAIL_NOT_VERIFIED.
    */
   async initPayment(payload) {
-    return api.post("/api/cpay/init", payload, { baseURL: baseUrl });
+    return withVerifiedEmail(() => api.post("/api/cpay/init", payload, { baseURL: baseUrl }));
   },
 
   /**
