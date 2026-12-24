@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { tapOpening } from './support/opening.js'
 
 /**
  * A guest answering the invitation in a real browser.
@@ -27,8 +28,7 @@ test('a failed reply says so and keeps the answers; the retry sends allergies an
 
   await page.goto(`/mk/invitations/coastal-breeze?eventId=${EVENT}`)
   // The invitation opens behind an envelope; the guest taps it.
-  // Animated, so never "stable" for Playwright; a tap is what a guest does.
-  await page.getByText(/Допрете за отворање/).click({ force: true })
+  await tapOpening(page)
 
   const form = page.locator('form.form')
   await form.scrollIntoViewIfNeeded()

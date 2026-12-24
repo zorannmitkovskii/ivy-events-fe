@@ -121,16 +121,8 @@ export function createInvitationSections(ctx) {
    * useWeddingInvitation at their place in the setup order.
    */
   function watchEntrySection() {
-    // TD-06 §3: the opening animation's section is no longer opened by itself
-    // while its overlay shows — the editor starts on the list of sections. It
-    // still closes with the overlay when it was open (as before).
-    watch(showEntry, (visible) => {
-      if (!isEditMode.value || visible) return;
-      // An animated opening is watched to its end while choosing between them.
-      if (storyFamily.value === ANIMATED_FAMILY) return;
-      if (activeRootSection.value === 'entry') toggleSection('entry');
-    });
-
+    // The opening's section stays open while an opening plays to its end: that is
+    // how they are compared.
     // The collage section shows with the gallery opening, and with the
     // animated designs, whose own gallery draws the same photos.
     watch([entryType, storyFamily], ([type, family]) => {

@@ -95,19 +95,18 @@ describe('creating from the lists that had no button', () => {
   })
 })
 
-describe('loading every user', () => {
-  it('follows the pages until the server says there are no more', async () => {
-    const { getAllAdminUsers } = await import('@/services/userService')
+describe('loading the next users', () => {
+  it('walks past a page the filters emptied and says whether more follow', async () => {
+    const { getAdminUsersPage } = await import('@/services/userService')
     apiGet
-      .mockResolvedValueOnce({ items: [{ id: 'a' }], nextFirst: 100, hasMore: true })
       .mockResolvedValueOnce({ items: [], nextFirst: 200, hasMore: true })
-      .mockResolvedValueOnce({ items: [{ id: 'b' }], nextFirst: 250, hasMore: false })
+      .mockResolvedValueOnce({ items: [{ id: 'b' }], nextFirst: 300, hasMore: true })
 
-    const users = await getAllAdminUsers({ packageType: 'INV_PRO' })
+    const page = await getAdminUsersPage({ packageType: 'INV_PRO' }, 100)
 
-    expect(users.map((u) => u.id)).toEqual(['a', 'b'])
-    expect(apiGet).toHaveBeenCalledTimes(3)
-    expect(apiGet.mock.calls[1]).toEqual(['/admin/users/page', { params: { packageType: 'INV_PRO', first: 100, max: 100 } }])
-    expect(apiGet.mock.calls[2][1].params.first).toBe(200)
+    expect(page).toEqual({ items: [{ id: 'b' }], nextFirst: 300, hasMore: true })
+    expect(apiGet).toHaveBeenCalledTimes(2)
+    expect(apiGet.mock.calls[0]).toEqual(['/admin/users/page', { params: { packageType: 'INV_PRO', first: 100, max: 100 } }])
+    expect(apiGet.mock.calls[1][1].params.first).toBe(200)
   })
 })

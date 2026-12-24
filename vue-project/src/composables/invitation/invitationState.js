@@ -2,13 +2,15 @@ import { reactive, ref } from 'vue';
 import { getFutureWeddingDate, toLocalISO } from '@/utils/date.js';
 import { DEFAULT_TIMEZONE } from '@/utils/eventBasics';
 import { EDITOR_DESKTOP_QUERY } from '@/composables/editorBreakpoint';
+import { DEFAULT_ENTRY } from '@/config/entryCatalog.js';
+import { entrySeen } from '@/utils/entrySeen';
 
 /**
  * The shared state of one open invitation (TD-06 §9): created once by
  * useWeddingInvitation and handed to every part (content, look, sections,
  * save, history) through the context object.
  */
-export function createInvitationState({ preset, t, isEditMode, formatDateFull }) {
+export function createInvitationState({ preset, t, isEditMode, formatDateFull, route, eventId }) {
   /* ---- Template refs & UI state ---------------------------------- */
   const rootRef = ref(null);
   const entryRef = ref(null);
@@ -18,11 +20,17 @@ export function createInvitationState({ preset, t, isEditMode, formatDateFull })
   // The editor layout's own breakpoint (TD-06 §5): a phone is below it.
   const editsOnPhone = () =>
     typeof window !== 'undefined' && !!window.matchMedia && !window.matchMedia(EDITOR_DESKTOP_QUERY).matches;
-  const showEntry = ref(!(isEditMode.value && editsOnPhone()));
+  // A guest's own visit (not the editor nor a preview): one who already opened
+  // this invitation goes straight in (TD-07 §7.2).
+  const isGuestVisit = () => !!eventId && !isEditMode.value && route?.query?.preview !== '1';
+  const showEntry = ref(!(isEditMode.value && editsOnPhone()) && !(isGuestVisit() && entrySeen(eventId)));
   const showAgenda = ref(true);
   const showOurStory = ref(true);
-  const entryType = ref(preset.entryType || 'envelop');
-  const entryDesign = ref(preset.entryDesign || 'white-gold-seal');
+  const entryType = ref(preset.entryType || DEFAULT_ENTRY);
+  const entryDesign = ref(preset.entryDesign || '');
+  // The song (config/musicTracks.js); '' = none. The couple's, not the design's:
+  // it stays when the design is switched.
+  const musicTrack = ref('');
 
   /* ---- Hero/section family (switchable in edit mode) ------------- */
   const heroFamily = ref(preset.family || 'coastal');
@@ -119,7 +127,7 @@ export function createInvitationState({ preset, t, isEditMode, formatDateFull })
 
   return {
     rootRef, entryRef, editsOnPhone,
-    showEntry, showAgenda, showOurStory, entryType, entryDesign,
+    isGuestVisit, showEntry, showAgenda, showOurStory, entryType, entryDesign, musicTrack,
     heroFamily, detailsFamily, scheduleFamily, storyFamily,
     rootBg, palette, fonts, buttonStyle, cardStyle, spacingPreset, rsvpConfig,
     config, backendData, serverStoryImageCount,

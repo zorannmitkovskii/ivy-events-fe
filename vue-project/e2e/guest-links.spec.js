@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { signIn } from './support/session.js'
+import { openingIn, tapOpening } from './support/opening.js'
 
 /**
  * Personal links end to end: the couple sends one, the guest answers on it, and
@@ -99,11 +100,9 @@ test('a guest answers on their own link, in their own language', async ({ page }
   await expect(page).toHaveURL(new RegExp(`/sq/invitations/coastal-breeze\\?.*g=${CODE}`))
   await expect(page.locator('html')).toHaveAttribute('lang', 'sq')
 
-  // As in rsvp-answer.spec: the envelope is animated, so never "stable".
-  // force does not wait, so first wait for the envelope to be back after the switch.
-  const tap = page.getByText(sq.invitation.tapToOpen)
-  await expect(tap).toBeVisible()
-  await tap.click({ force: true })
+  // The envelope is drawn again in the language chosen.
+  await expect(openingIn(page).locator('#skip')).toHaveText(sq.invitation.skipIntro)
+  await tapOpening(page)
   const form = page.locator('form.form')
   await form.scrollIntoViewIfNeeded()
   await expect(form.getByText('Агим')).toBeVisible()

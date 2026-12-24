@@ -32,6 +32,8 @@ import { useI18n } from 'vue-i18n';
 import SectionEditButton from '@/components/invitations/shared/SectionEditButton.vue';
 import { loadDesignPage, loadIntroPage } from '@/animated/pages.js';
 import { introColours } from '@/animated';
+import { trackById } from '@/config/musicTracks.js';
+import { onFrameTap, passKeysOn } from '@/utils/frameTap';
 
 const props = defineProps({
   design: { type: String, required: true },
@@ -55,8 +57,10 @@ const props = defineProps({
   rsvpClosed: { type: Boolean, default: false },
   /** Sends a reply; resolves once it is stored (as RsvpForm's). */
   send: { type: Function, required: true },
+  /** The song's id (config/musicTracks.js): its author is named at the bottom. */
+  music: { type: String, default: '' },
 });
-const emit = defineEmits(['enter', 'edit']);
+const emit = defineEmits(['tap', 'enter', 'edit']);
 const { t } = useI18n();
 
 // An intro that does not come up in this time never blocks the invitation.
@@ -142,7 +146,31 @@ async function drawPage() {
   }
 }
 
+/** The song's author, in the page's own foot: the page scrolls inside its frame. */
+function creditMusic(frame) {
+  const doc = frame?.contentDocument;
+  const foot = doc?.querySelector('footer[data-sec="foot"]');
+  if (!foot) return;
+  foot.querySelector('[data-music-credit]')?.remove();
+  const track = trackById(props.music);
+  if (!track?.credit) return;
+  const { author, site, siteUrl, license, licenseUrl } = track.credit;
+  const line = doc.createElement('p');
+  line.dataset.musicCredit = '';
+  line.style.cssText = 'position:relative;margin:24px auto 0;padding:0 24px 64px;max-width:44ch;font:400 12px/1.5 system-ui,sans-serif;letter-spacing:normal;text-transform:none;text-align:center;color:inherit';
+  const link = (href, text) => {
+    const a = doc.createElement('a');
+    Object.assign(a, { href, textContent: text, target: '_blank', rel: 'noopener' });
+    a.style.color = 'inherit';
+    return a;
+  };
+  line.append(`${t('music.creditLabel')}: „${track.name}“, `, link(siteUrl, `${author} (${site})`), ', ', link(licenseUrl, license), `, ${t('music.adapted')}`);
+  foot.append(line);
+}
+
 function showNextPage() {
+  creditMusic(nextPage);
+  passKeysOn(nextPage, ['Escape']);
   const scroll = page?.contentWindow?.scrollY || 0;
   if (scroll) nextPage.contentWindow.scrollTo({ top: scroll, behavior: 'instant' });
   const old = page;
@@ -204,7 +232,11 @@ function onMessage(e) {
   const type = e.data?.pk;
   if (!type || !e.source) return;
   if (introFrame && e.source === introFrame.contentWindow) {
-    if (type === 'ready') clearTimeout(introTimer);
+    if (type === 'ready') {
+      clearTimeout(introTimer);
+      onFrameTap(introFrame, () => emit('tap'));
+      passKeysOn(introFrame);
+    }
     else if (type === 'open') letPageStart();
     else if (type === 'finish') finishIntro();
     return;
@@ -228,6 +260,8 @@ function redraw() {
   clearTimeout(redrawTimer);
   redrawTimer = setTimeout(drawPage, REDRAW_MS);
 }
+
+watch(() => props.music, () => creditMusic(page));
 
 onMounted(() => {
   window.addEventListener('message', onMessage);

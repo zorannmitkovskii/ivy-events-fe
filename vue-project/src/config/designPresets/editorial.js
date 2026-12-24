@@ -24,8 +24,7 @@ export default {
   buttonStyle: { bg: '#94a3b8', text: '#ffffff', radius: '2px' },
   cardStyle: { sectionBg: '#fafaf9', cardBg: '#ffffff', cardShadow: 'subtle', cardRadius: '4px', cardBorder: '0px' },
 
-  entryType: 'door',
-  entryDesign: 'white-doors',
+  entryType: 'doors',
 
   rootBg: '#fafaf9',
   sectionBgAlt: '#ffffff',

@@ -27,22 +27,24 @@ const USERS_PAGE = 100;
 const MAX_USER_PAGES = 50;
 
 /**
- * Every user the caller may see, page by page.
+ * The next users the caller may see, starting at `first`.
  *
- * <p>The plain list endpoint answered twenty and the directory showed those
- * twenty. Its length cannot say whether more exist — filtering by package
- * happens after paging — so this reads `hasMore` from the paged endpoint.
+ * <p>The filters (`search`, `role`, `packageType`) are the server's. Some of
+ * them run after Keycloak has paged, so a page can come back short or empty
+ * with matches still ahead: `hasMore` says whether to go on, never the length.
+ * An empty page is therefore walked past here, so whoever asks for more gets
+ * users or the end of the list.
+ *
+ * @returns {Promise<{items: object[], nextFirst: number, hasMore: boolean}>}
  */
-export async function getAllAdminUsers(params = {}) {
-  const users = [];
-  let first = 0;
+export async function getAdminUsersPage(params = {}, first = 0) {
+  let page = null;
   for (let request = 0; request < MAX_USER_PAGES; request++) {
-    const page = await api.get("/admin/users/page", { params: { ...params, first, max: USERS_PAGE } });
-    users.push(...(page?.items ?? []));
-    if (!page?.hasMore) break;
+    page = await api.get("/admin/users/page", { params: { ...params, first, max: USERS_PAGE } });
+    if (page?.items?.length || !page?.hasMore) break;
     first = page.nextFirst;
   }
-  return users;
+  return { items: page?.items ?? [], nextFirst: page?.nextFirst ?? 0, hasMore: !!page?.hasMore };
 }
 
 export function getAdminUser(id) {

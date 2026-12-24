@@ -29,8 +29,7 @@ export default {
   cardStyle: { sectionBg: '#f9fafb', cardBg: '#ffffff', cardShadow: 'subtle', cardRadius: '24px', cardBorder: '0px' },
 
   // Entry defaults
-  entryType: 'envelop',
-  entryDesign: 'white-gold-seal',
+  entryType: 'envelope',
 
   // Root styling
   rootBg: '#fff',

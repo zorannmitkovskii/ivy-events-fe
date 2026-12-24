@@ -29,8 +29,7 @@ export default {
   cardStyle: { sectionBg: '#fff', cardBg: '#ffffff', cardShadow: 'subtle', cardRadius: '16px', cardBorder: '0px' },
 
   // Entry defaults
-  entryType: 'door',
-  entryDesign: 'red-curtain',
+  entryType: 'curtain',
 
   // Root styling
   rootBg: '#FFE5EC',

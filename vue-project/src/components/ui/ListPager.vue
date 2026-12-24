@@ -1,6 +1,6 @@
 <template>
   <div class="list-pager">
-    <span class="pager-range">{{ t('common.showingRange', { from, to, total }) }}</span>
+    <span class="pager-range">{{ t('common.showingRange', { from, to, total: more ? `${total}+` : total }) }}</span>
     <nav v-if="totalPages > 1" class="pager-btns" :aria-label="t('listPager.label')">
       <button type="button" class="pg-btn" :disabled="page <= 1" @click="go(page - 1)">
         {{ t('userDirectory.previous') }}
@@ -44,6 +44,8 @@ const props = defineProps({
   from: { type: Number, required: true },
   to: { type: Number, required: true },
   total: { type: Number, required: true },
+  /** The server has rows past `total` that are not loaded yet. */
+  more: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:page'])

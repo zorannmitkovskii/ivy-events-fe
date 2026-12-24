@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
+import { openingIn } from './support/opening.js'
 
 /**
  * The creation flow's fixes of 2026-12-21: no demo address under the couple's
@@ -110,11 +111,11 @@ test.describe('phone editor', () => {
     await prepare(page, { cookies: false })
     await stubApi(page)
     await toEditor(page)
-    await expect(page.getByText('Tap to open')).toBeHidden()
+    await expect(page.getByTestId('entry-intro')).toHaveCount(0)
     await page.getByTestId('mobile-customize').click({ timeout: 5000 })
     await page.locator('.mobile-sheet__close').click()
     await page.getByTestId('preview-as-guest').click()
-    await expect(page.getByText('Tap to open')).toBeVisible()
+    await expect(openingIn(page).locator('#skip')).toBeVisible()
     await page.getByTestId('preview-back-to-editor').click()
     await expect(page.getByTestId('mobile-customize')).toBeVisible()
   })
@@ -136,7 +137,7 @@ test('Back from the editor: the designs can be scrolled', async ({ page }) => {
   await prepare(page)
   await stubApi(page)
   await toEditor(page)
-  await expect(page.getByText('Tap to open')).toBeVisible()
+  await expect(openingIn(page).locator('#skip')).toBeVisible()
   await page.goBack()
   await page.getByTestId('invitation-card').first().hover()
   await page.mouse.wheel(0, 300)

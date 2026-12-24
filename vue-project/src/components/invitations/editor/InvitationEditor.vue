@@ -130,16 +130,7 @@
 
     <!-- Opening animation -->
     <template v-if="isEditMode" #section-entry>
-      <IntroPicker v-if="isAnimated" :intros="animatedIntros" :current="animatedIntro" @select="pickIntro" />
-      <EditEntryModal
-        v-else
-        :open="true"
-        :live-edit="true"
-        :current-type="entryType"
-        :current-design="entryDesign"
-        @close="closeSection"
-        @change="onEntryChange"
-      />
+      <IntroPicker :intros="entryOptions" :current="currentEntry" @select="pickEntry" />
     </template>
 
     <!-- Hero -->
@@ -479,6 +470,9 @@
           {{ t('editSection.look.editEntry') }}
         </button>
 
+        <h3 class="look-panel__heading">{{ t('music.title') }}</h3>
+        <MusicPicker :current="musicTrack" @select="onMusicChange" />
+
         <!-- The builder: how each section is laid out -->
         <template v-if="isBuilder">
           <h3 class="look-panel__heading">{{ t('editSection.look.layouts') }}</h3>
@@ -514,8 +508,8 @@ import { useRoute } from 'vue-router';
 import InvitationEditLayout from '@/components/invitations/shared/InvitationEditLayout.vue';
 
 // Edit modal imports
-import EditEntryModal from '@/components/modals/EditEntryModal.vue';
 import IntroPicker from '@/components/invitations/animated/IntroPicker.vue';
+import MusicPicker from '@/components/invitations/shared/MusicPicker.vue';
 import VariantPicker from '@/components/invitations/animated/VariantPicker.vue';
 import EditFontsModal from '@/components/modals/EditFontsModal.vue';
 import EditDetailsModal from '@/components/modals/EditDetailsModal.vue';
@@ -556,7 +550,7 @@ defineExpose({
 // The objects never change for the page's life: read once, as the page did.
 const {
   config, fonts, rsvpConfig,
-  entryType, entryDesign, heroFamily, detailsFamily, scheduleFamily, storyFamily,
+  heroFamily, detailsFamily, scheduleFamily, storyFamily,
   onHeroFamilyChange, onDetailsFamilyChange, onScheduleFamilyChange, onStoryFamilyChange,
   isEditMode, activeModal, activeRootSection, editingItem,
   selectSection,
@@ -574,8 +568,8 @@ const {
   isPrivate, backendData,
   agenda, eventDetails, ourStory,
   eventLoad, pickPhoto, removePhoto, restorePhoto, brokenPhoto,
-  onEntryChange, onInfoChange,
-  onFontsChange, onRsvpChange,
+  onInfoChange,
+  onFontsChange, onRsvpChange, musicTrack, onMusicChange,
   onGlobalSave,
   onDetailsDelete, onAgendaDelete, onOurStoryDelete,
   t, extractFontName,
@@ -600,7 +594,7 @@ const {
   individualColorFields, colorInputId, paletteHeadingId, onHexChange, colorContrastChecks, onIndividualColorChange,
   HERO_FAMILY_OPTIONS, DETAILS_FAMILY_OPTIONS, SCHEDULE_FAMILY_OPTIONS, STORY_FAMILY_OPTIONS,
   storyFieldConfig, storyMaxItems,
-  isAnimated, animatedVariants, animatedVariant, applyVariant, animatedIntros, animatedIntro, pickIntro,
+  isAnimated, animatedVariants, animatedVariant, applyVariant, entryOptions, currentEntry, pickEntry,
 } = props.editor;
 
 /* ---- Opening and closing sections (TD-06 §3) ---------------------- */

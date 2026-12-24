@@ -58,7 +58,7 @@ vi.mock('@/services/privileges.service', () => ({
   privilegesService: { mine: mocks.mine, catalogue: mocks.catalogue, members: mocks.members },
 }))
 vi.mock('@/services/userService', () => ({
-  getAllAdminUsers: (...args) => mocks.users(...args),
+  getAdminUsersPage: (...args) => Promise.resolve(mocks.users(...args)).then((items) => ({ items, nextFirst: items.length, hasMore: false })),
   getAdminUser: vi.fn(),
   createAdminUser: vi.fn(),
   updateAdminUser: vi.fn(),

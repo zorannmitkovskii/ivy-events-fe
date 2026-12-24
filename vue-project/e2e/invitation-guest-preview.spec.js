@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
 import { openSection } from './support/editor.js'
+import { tapOpening } from './support/opening.js'
 
 /**
  * INV-602 — the final preview as a guest.
@@ -99,7 +100,7 @@ test.describe('desktop', () => {
     // Computer view by default on a computer: the full width, not scaled.
     await expect(bar.locator('[data-device="desktop"]')).toHaveAttribute('aria-pressed', 'true')
     await expect(frame(page)).toHaveAttribute('data-guest-scale', '1')
-    await frame(page).getByText('Tap to open').click({ force: true })
+    await tapOpening(frame(page))
     await expect(frame(page).locator('.hero-names, .couple-names').first()).toContainText('Александра')
 
     // The RSVP form as guests get it; a reply here goes nowhere.

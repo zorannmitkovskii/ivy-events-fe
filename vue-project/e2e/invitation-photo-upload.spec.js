@@ -64,6 +64,9 @@ test.describe('desktop', () => {
   test.use({ viewport: { width: 1400, height: 900 } })
 
   test('replace one story photo with the keyboard; a failed upload is "Not saved"; "Try again" saves it with the text change', async ({ page }) => {
+    // Picker events are asked for from the start: asked for right before the key,
+    // the browser can open its own picker first and close it.
+    page.on('filechooser', () => {})
     const puts = await openExistingEvent(page, { putStatus: (n) => (n === 1 ? 500 : 200) })
     const sidebar = page.locator('aside.edit-sidebar')
     await openSection(sidebar, 'info')

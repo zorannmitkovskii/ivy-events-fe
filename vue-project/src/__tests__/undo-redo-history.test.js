@@ -65,7 +65,7 @@ const { setEventId } = await import('@/store/onboarding.store')
 const { DESIGN_PRESETS } = await import('@/config/designPresets/index.js')
 const HistoryControls = (await import('@/components/invitations/shared/HistoryControls.vue')).default
 const EditFontsModal = (await import('@/components/modals/EditFontsModal.vue')).default
-const EditEntryModal = (await import('@/components/modals/EditEntryModal.vue')).default
+const IntroPicker = (await import('@/components/invitations/animated/IntroPicker.vue')).default
 const EditRsvpModal = (await import('@/components/modals/EditRsvpModal.vue')).default
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, mk, sq } })
@@ -661,17 +661,14 @@ describe('open panels follow undo / redo without making a new change', () => {
   })
 
   it('opening animation', async () => {
-    const w = mount(EditEntryModal, { props: { open: true, liveEdit: true, currentType: 'envelop', currentDesign: 'white-gold-seal' }, global })
+    const intros = [{ id: 'envelope', name: 'Envelope' }, { id: 'gallery', name: 'Gallery' }]
+    const w = mount(IntroPicker, { props: { intros, current: 'envelope' }, global })
+    await w.setProps({ current: 'gallery' })
     await settle()
-    await w.setProps({ currentType: 'gallery', currentDesign: 'polaroid' })
-    await settle()
-    expect(w.get('select').element.value).toBe('gallery')
-    // The invitation's own design, not the type's first one.
-    expect(pressed(w)).toEqual(['Polaroid'])
-    expect(w.emitted('change')).toBeUndefined()
-    await w.get('select').setValue('heart')
-    await settle()
-    expect(w.emitted('change')).toEqual([[{ type: 'heart', design: 'bloom' }]])
+    expect(pressed(w)).toEqual(['Gallery'])
+    expect(w.emitted('select')).toBeUndefined()
+    await w.get('[data-intro="envelope"]').trigger('click')
+    expect(w.emitted('select')).toEqual([['envelope']])
   })
 
   it('RSVP settings', async () => {

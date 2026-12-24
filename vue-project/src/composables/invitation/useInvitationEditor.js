@@ -12,6 +12,7 @@ import { invitationTemplateService } from '@/services/invitationTemplate.service
 import {
   BUILDER_DESIGN_ID, switchableDesigns, designName, hiddenContentFor, ownStoryCounts,
 } from '@/utils/designSwitch';
+import { ENTRY_TYPES } from '@/config/entryCatalog.js';
 import { isAnimatedDesign, lookOfVariant, variantOfLook, variantsOf, introsOf, introFor, INTRO_ENTRY_TYPE } from '@/animated';
 import {
   CUSTOM_THEME_PALETTES, HERO_FAMILY_OPTIONS, DETAILS_FAMILY_OPTIONS, SCHEDULE_FAMILY_OPTIONS,
@@ -530,9 +531,15 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
   /* ---- Animated designs: colouring and opening ----------------------- */
   const animatedVariants = computed(() => variantsOf(designId.value, route.params.lang || 'mk'));
   const animatedVariant = computed(() => variantOfLook(designId.value, { rootBg: rootBg.value, palette }));
-  const animatedIntros = computed(() => introsOf(designId.value, route.params.lang || 'mk'));
+  // The openings offered: the animated design's own three, else the catalogue's six.
+  const entryOptions = computed(() => (isAnimated.value
+    ? introsOf(designId.value, route.params.lang || 'mk')
+    : ENTRY_TYPES.map((id) => ({ id, name: t(`editSection.entries.${id}`) }))));
   // '' = no animation: the opening's section is off, as its switch leaves it.
-  const animatedIntro = computed(() => (isSectionVisible('entry') ? introFor(designId.value, entryType.value, entryDesign.value) : ''));
+  const currentEntry = computed(() => {
+    if (!isSectionVisible('entry')) return '';
+    return isAnimated.value ? introFor(designId.value, entryType.value, entryDesign.value) : entryType.value;
+  });
 
   function applyVariant(number) {
     const look = lookOfVariant(designId.value, number);
@@ -545,13 +552,13 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
   }
 
   /** An opening picked in the editor; it plays once, to be seen. */
-  async function pickIntro(id) {
+  async function pickEntry(id) {
     if (!id) {
       setSectionShown('entry', false);
       return;
     }
     if (!isSectionVisible('entry')) setSectionShown('entry', true);
-    onEntryChange({ type: INTRO_ENTRY_TYPE, design: id });
+    onEntryChange(isAnimated.value ? { type: INTRO_ENTRY_TYPE, design: id } : { type: id, design: '' });
     // The same one again: closed first, so it starts over.
     showEntry.value = false;
     await nextTick();
@@ -694,6 +701,6 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     individualColorFields, colorInputId, paletteHeadingId, onHexChange, colorContrastChecks, onIndividualColorChange,
     HERO_FAMILY_OPTIONS, DETAILS_FAMILY_OPTIONS, SCHEDULE_FAMILY_OPTIONS, STORY_FAMILY_OPTIONS,
     storyFieldConfig, storyMaxItems,
-    isAnimated, animatedVariants, animatedVariant, applyVariant, animatedIntros, animatedIntro, pickIntro,
+    isAnimated, animatedVariants, animatedVariant, applyVariant, entryOptions, currentEntry, pickEntry,
   };
 }

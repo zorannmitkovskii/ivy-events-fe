@@ -3,6 +3,7 @@
  *
  * Maps FE page state → BE DTO shape.
  */
+import { DEFAULT_ENTRY } from "@/config/entryCatalog.js";
 import { getUsername } from "@/services/auth.service";
 
 /**
@@ -32,6 +33,7 @@ export function buildEventFullPayload({
   rsvpConfig,
   entryType,
   entryDesign,
+  musicTrack,
   sectionOrder,
   sectionVisibility,
   sectionLayouts,
@@ -153,8 +155,9 @@ export function buildEventFullPayload({
     },
 
     entry: {
-      type: entryType || "envelop",
-      design: entryDesign || "classic",
+      type: entryType || DEFAULT_ENTRY,
+      // Only an animated design's intro has one (TD-07 §7.1).
+      ...(entryDesign ? { design: entryDesign } : {}),
     },
 
     theme: {
@@ -185,6 +188,7 @@ export function buildEventFullPayload({
       detailsFamily: detailsFamily || "",
       scheduleFamily: scheduleFamily || "",
       storyFamily: storyFamily || "",
+      music: musicTrack ? { track: musicTrack } : null,
     },
 
     sectionOrder: orderMap,

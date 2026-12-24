@@ -713,8 +713,6 @@
       "back": "Back to details",
       "loading": "Loading invitations...",
       "emptyState": "No invitation designs available for this category yet. We're working on it!",
-      "buildYourOwn": "Build Your Own",
-      "buildDesc": "Mix and match sections freely",
       "editCurrent": "Edit Current Invitation",
       "editDesc": "Change colors, fonts, content",
       "basicsMissing": "Add your names, date and place to see them in every design.",
@@ -763,9 +761,9 @@
             "envelope": "envelope animation",
             "doors": "opening doors animation",
             "curtain": "curtain animation",
-            "heart": "heart animation",
+            "waves": "waves animation",
+            "typography": "animated names",
             "gallery": "photo gallery",
-            "wax": "wax seal animation",
             "intro": "an opening animation with one tap"
           }
         },
@@ -2629,6 +2627,7 @@
     "and": "&",
     "tapToEnter": "Tap any photo to enter",
     "tapToOpen": "Tap to open",
+    "skipIntro": "Skip",
     "heroQuote": "Forever begins now.",
     "weddingDetails": "Wedding Details",
     "celebrationOfLove": "A celebration of love in the City of Light",
@@ -2729,7 +2728,38 @@
       "typeRequired": "Type is required"
     }
   },
+  "music": {
+    "title": "Music",
+    "none": "No music",
+    "listen": "Listen",
+    "stop": "Stop",
+    "listenNamed": "Listen: {name}",
+    "stopNamed": "Stop: {name}",
+    "play": "Play music",
+    "sound": "Music",
+    "hint": "Guests hear it once they open the invitation, and can turn it off.",
+    "failed": "The song could not be played. Try again.",
+    "creditLabel": "Music",
+    "adapted": "adapted",
+    "kinds": {
+      "strings": "Strings",
+      "guitar": "Guitar",
+      "calmPiano": "Calm piano",
+      "romanticPiano": "Romantic piano",
+      "guitarCello": "Guitar and cello",
+      "ceremonial": "Ceremonial",
+      "cheerfulPiano": "Cheerful piano"
+    }
+  },
   "editSection": {
+    "entries": {
+      "envelope": "Envelope",
+      "doors": "Doors",
+      "curtain": "Curtain",
+      "waves": "Waves",
+      "typography": "Typography",
+      "gallery": "Photo gallery"
+    },
     "collage": "Edit Collage",
     "hero": "Edit cover photo",
     "details": "Edit event details",
@@ -2980,7 +3010,7 @@
       "listLabel": "Designs for this event",
       "currentBadge": "Current",
       "confirmTitle": "Replace your own design?",
-      "confirmBody": "The colours, fonts, layouts and opening you set in your own design will be replaced by those of {name}. Once saved, they cannot be brought back. Your content stays.",
+      "confirmBody": "The colours, fonts, layouts and opening you set in your own design will be replaced by those of {name}. Once saved, they cannot be brought back. Your content stays. After that you cannot go back to “Build Your Own”.",
       "confirmYes": "Use {name}",
       "confirmNo": "Keep my design",
       "switched": "Design changed to {name}. All your content is kept.",
@@ -4581,11 +4611,6 @@
     "message": "Thank you for your response. We've recorded your RSVP and look forward to celebrating with you.",
     "guests": "Guests",
     "back": "Back to the invitation"
-  },
-  "editEntry": {
-    "type": "Type",
-    "design": "Design",
-    "title": "Edit entry"
   },
   "faq": {
     "heroTitle": "Everything worth knowing before you start",

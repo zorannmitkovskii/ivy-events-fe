@@ -90,7 +90,7 @@ test.describe('phone', () => {
 
     // The collage is listed with the gallery opening, and opens in the sheet too.
     await openSection(sheet, 'entry')
-    await sheet.locator('[data-open-section="entry"] select').selectOption('gallery')
+    await sheet.locator('[data-open-section="entry"] [data-intro="gallery"]').click()
     await openSection(sheet, 'collage')
     await expect(sheet.getByTestId('photo-panel-collage')).toBeVisible()
     expect(await sideScroll(page)).toBeLessThanOrEqual(0)

@@ -31,7 +31,7 @@ const EditInfoPanel = (await import('@/components/invitations/shared/EditInfoPan
 const EditAgendaModal = (await import('@/components/modals/EditAgendaModal.vue')).default
 const EditRsvpModal = (await import('@/components/modals/EditRsvpModal.vue')).default
 const EditFontsModal = (await import('@/components/modals/EditFontsModal.vue')).default
-const EditEntryModal = (await import('@/components/modals/EditEntryModal.vue')).default
+const IntroPicker = (await import('@/components/invitations/animated/IntroPicker.vue')).default
 const AddOurStoryModal = (await import('@/components/modals/AddOurStoryModal.vue')).default
 const DateInput = (await import('@/components/generic/DateInput.vue')).default
 const { useWeddingInvitation } = await import('@/composables/useWeddingInvitation')
@@ -347,13 +347,12 @@ describe('labels and errors tied to their fields', () => {
     const pressed = fonts.findAll('.font-btn[aria-pressed="true"]').map((b) => b.text())
     expect(pressed).toEqual(['✓ Lora', '✓ Lato'])
     expect(fonts.findAll('[role="group"]')).toHaveLength(2)
-    const entry = mount(EditEntryModal, {
-      props: { open: true, liveEdit: true, currentType: 'heart', currentDesign: 'pulse' },
-      global: { plugins: [i18n], provide: { editPanelMode: ref(true) } },
+    const entry = mount(IntroPicker, {
+      props: { intros: [{ id: 'envelope', name: 'Envelope' }, { id: 'waves', name: 'Waves' }], current: 'waves' },
+      global: { plugins: [i18n] },
     })
-    expect(entry.findAll('.design-card[aria-pressed="true"]').map((b) => b.text())).toEqual(['✓ Pulse'])
-    const select = entry.get('select').element
-    expect(entry.get(`label[for="${select.id}"]`).exists()).toBe(true)
+    expect(entry.findAll('button[aria-pressed="true"]').map((b) => b.text())).toEqual(['✓ Waves'])
+    expect(entry.get('[role="group"]').attributes('aria-label')).toBeTruthy()
   })
 
   it('story: the photo picker and "show title" are buttons the keyboard can use', async () => {

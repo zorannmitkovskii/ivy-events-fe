@@ -15,7 +15,7 @@ import { linkedEventId, selectEventFromLink, refuseEventLink, settleEventLinkNot
 
 // Marketing (keep eager for above-the-fold)
 import HomePage from "@/pages/marketing/HomePage.vue";
-import { isKnownDesign } from "@/router/knownDesigns";
+import { isKnownDesign, startsNewBuilder } from "@/router/knownDesigns";
 
 const NotFoundPage = () => import("@/pages/NotFoundPage.vue");
 const DEFAULT_LANG = "mk";
@@ -153,7 +153,7 @@ const routes = [
       },
       { path: "account-deleted", name: "accountDeleted", component: () => import("@/pages/account/AccountDeletedPage.vue"), meta: { seo: "private" } },
       { path: "event-invitations", name: "EventInvitationsPage", component: EventInvitationsPage },
-      { path: "invitation-builder", name: "InvitationBuilderPage", redirect: to => ({ path: `/${to.params.lang}/invitations/my-wedding`, query: { edit: 'true' } }) },
+      { path: "invitation-builder", name: "InvitationBuilderPage", redirect: to => ({ name: "EventInvitationsPage", params: { lang: to.params.lang } }) },
 
       // RSVP
       { path: "rsvp-success", name: "RsvpSuccessSubmitPage", component: RsvpSuccessSubmitPage, meta: { seo: "private" } },
@@ -523,6 +523,10 @@ router.beforeEach(async (to) => {
   if (DESIGN_ROUTES.has(to.name)) {
     const refused = refuseUnknownDesign(to);
     if (refused !== true) return refused;
+    // "Build your own" is not offered for new invitations (TD-07 §5).
+    if (startsNewBuilder(to)) {
+      return { name: "EventInvitationsPage", params: { lang: to.params.lang }, replace: true };
+    }
   }
   startLoading();
   const lang = to.params.lang || "mk";

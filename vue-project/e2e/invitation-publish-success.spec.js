@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
+import { openingIn } from './support/opening.js'
 
 /**
  * INV-701 — the success screen after publishing.
@@ -99,7 +100,7 @@ test.describe('INV-701 publish success screen', () => {
     await guestPage.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))
     await guestPage.route('**/public/invitation-page/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: 'null' }))
     await guestPage.goto(publicUrl)
-    await expect(guestPage.getByText(/Допрете за отворање/)).toBeVisible()
+    await expect(openingIn(guestPage).locator('#skip')).toBeVisible()
     await expect(guestPage).toHaveURL(publicUrl)
     expect(await guestPage.evaluate(() => localStorage.getItem('access_token'))).toBeNull()
     await guest.close()

@@ -14,7 +14,7 @@ import en from '@/i18n/locales/en.json'
  */
 
 const svc = vi.hoisted(() => ({
-  getAllAdminUsers: vi.fn(),
+  getAdminUsersPage: vi.fn(),
   getAdminUser: vi.fn(),
   createAdminUser: vi.fn(),
   updateAdminUser: vi.fn(),
@@ -55,7 +55,7 @@ async function tick(wrapper, role, on = true) {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  svc.getAllAdminUsers.mockResolvedValue([])
+  svc.getAdminUsersPage.mockResolvedValue({ items: [], nextFirst: 0, hasMore: false })
   svc.createAdminUser.mockResolvedValue({})
   svc.updateAdminUser.mockResolvedValue({})
   svc.getAllAgencies.mockResolvedValue([AGENCY])
@@ -145,7 +145,7 @@ describe('the links a role needs', () => {
   })
 
   it('shows the links a user already has when editing', async () => {
-    svc.getAllAdminUsers.mockResolvedValue([{ id: 'u1', firstName: 'Ана', lastName: 'П', email: 'a@x.mk', roles: ['VENDOR_MEMBER'], enabled: true }])
+    svc.getAdminUsersPage.mockResolvedValue({ items: [{ id: 'u1', firstName: 'Ана', lastName: 'П', email: 'a@x.mk', roles: ['VENDOR_MEMBER'], enabled: true }], nextFirst: 1, hasMore: false })
     svc.getAdminUser.mockResolvedValue({ id: 'u1', firstName: 'Ана', lastName: 'П', email: 'a@x.mk', roles: ['VENDOR_MEMBER'], vendorId: 'v-1' })
     const wrapper = mount(UserDirectory, {
       props: { title: 'Users', roleOptions: ROLES, linkRoles: true },

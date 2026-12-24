@@ -1,3 +1,5 @@
+import { normalizeEntry } from '@/config/entryCatalog.js';
+import { trackOfTheme } from '@/config/musicTracks.js';
 import { ref, computed, watch } from 'vue';
 import { mediaService } from '@/services/media.service';
 import { buildMapUrl } from '@/utils/invitation';
@@ -409,12 +411,13 @@ export function createInvitationContent(ctx) {
     const savedFor = data.invitationName || data.invitation?.invitationName || null;
     const ownLook = applyDesign || !savedFor || savedFor === currentDesign;
     if (data.theme && ownLook) ctx.applySavedLook(data.theme, { families: applyDesign });
+    if (data.theme) ctx.musicTrack.value = trackOfTheme(data.theme);
 
     if (data.rsvpConfig) Object.assign(rsvpConfig, data.rsvpConfig);
 
     if (data.entry && ownLook) {
-      entryType.value  = data.entry.type   || entryType.value;
-      entryDesign.value = data.entry.design || entryDesign.value;
+      // An opening saved before TD-07 is drawn as the nearest one of today's.
+      if (data.entry.type) ({ type: entryType.value, design: entryDesign.value } = normalizeEntry(data.entry));
     }
 
     if (data.sectionOrder) {

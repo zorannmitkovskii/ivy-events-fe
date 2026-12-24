@@ -102,8 +102,8 @@
         </div>
       </template>
 
-      <template v-if="filtered.length > 0" #footer>
-        <ListPager v-model:page="page" :total-pages="totalPages" :from="startIndex" :to="endIndex" :total="filtered.length" />
+      <template v-if="users.length > 0" #footer>
+        <ListPager v-model:page="page" :total-pages="totalPages" :from="startIndex" :to="endIndex" :total="users.length" :more="hasMore" />
       </template>
     </DataTable>
 
@@ -116,7 +116,10 @@
         </div>
 
         <div class="dialog-body">
-          <div class="form-grid">
+          <p v-if="userLoading" class="form-loading" role="status">{{ t('userDirectory.loading') }}</p>
+          <!-- Closed until the user has arrived: what was ticked before that was
+               overwritten by the answer, or saved over the roles they hold. -->
+          <fieldset class="form-grid" :disabled="!formReady">
             <div class="form-group">
               <label>{{ t('userDirectory.firstName') }} <span class="req">*</span></label>
               <input v-model="form.firstName" type="text" :placeholder="t('userDirectory.placeholders.firstName')" class="form-input" />
@@ -211,7 +214,7 @@
                 </span>
               </div>
             </div>
-          </div>
+          </fieldset>
         </div>
 
         <!-- Outside the scrolling body: a refusal for a field at the top was
@@ -220,7 +223,7 @@
 
         <div class="dialog-footer">
           <button class="btn-cancel" @click="closeDialog">{{ t('userDirectory.cancel') }}</button>
-          <button class="btn-save" :disabled="saving" @click="save">
+          <button class="btn-save" :disabled="saving || !formReady" @click="save">
             {{ saving ? t('userDirectory.saving') : (editingId ? t('userDirectory.update') : t('userDirectory.createAction')) }}
           </button>
         </div>
@@ -246,13 +249,13 @@
  */
 import { confirmDialog } from '@/composables/useConfirm'
 import Toolbar from '@/components/ui/Toolbar.vue'
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
 import { useI18n } from 'vue-i18n'
-import { getAllAdminUsers, getAdminUser, createAdminUser, updateAdminUser, deleteUser, getAllAgencies } from '@/services/userService'
+import { getAdminUsersPage, getAdminUser, createAdminUser, updateAdminUser, deleteUser, getAllAgencies } from '@/services/userService'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
 import { eventsService } from '@/services/events.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -326,21 +329,62 @@ async function fetchEvents() {
   }
 }
 
-async function fetchUsers() {
+/**
+ * The search and the filters are the server's, and the list comes in parts:
+ * the first one here, the next when somebody pages past what is loaded.
+ */
+const hasMore = ref(false)
+let nextFirst = 0
+/** Only the latest question may fill the table; a slow earlier one is dropped. */
+let listRequest = 0
+/** The server refuses a longer search. */
+const MAX_SEARCH = 100
+
+function listParams() {
+  const params = {}
+  const text = searchQuery.value.trim().slice(0, MAX_SEARCH)
+  if (text) params.search = text
+  if (roleFilter.value) params.role = roleFilter.value
+  if (props.showPackages && packageFilter.value) params.packageType = packageFilter.value
+  return params
+}
+
+async function loadUsers(first) {
+  const request = ++listRequest
   loading.value = true
   loadError.value = ''
   try {
-    const params = {}
-    if (roleFilter.value) params.role = roleFilter.value
-    if (props.showPackages && packageFilter.value) params.packageType = packageFilter.value
-    const list = await getAllAdminUsers(params)
-    users.value = Array.isArray(list) ? list : []
+    let loaded = first === 0 ? [] : users.value
+    let more = true
+    // A filtered part can be shorter than the page that asked for it.
+    while (more && loaded.length < page.value * perPage) {
+      const answer = await getAdminUsersPage(listParams(), first)
+      if (request !== listRequest) return
+      loaded = [...loaded, ...answer.items]
+      first = answer.nextFirst
+      more = answer.hasMore
+    }
+    users.value = loaded
+    nextFirst = first
+    hasMore.value = more
+    page.value = Math.min(page.value, totalPages.value)
   } catch (e) {
+    if (request !== listRequest) return
     loadError.value = `${t('userDirectory.loadFailed')} ${getErrorMessage(e)}`
     users.value = []
+    hasMore.value = false
   } finally {
-    loading.value = false
+    if (request === listRequest) loading.value = false
   }
+}
+
+const fetchUsers = () => loadUsers(0)
+
+/** One row fewer on the server too, so the next part starts one earlier. */
+function dropUser(id) {
+  users.value = users.value.filter(u => u.id !== id)
+  nextFirst = Math.max(0, nextFirst - 1)
+  page.value = Math.min(page.value, totalPages.value)
 }
 
 onMounted(fetchUsers)
@@ -350,36 +394,42 @@ const searchQuery = ref('')
 const roleFilter = ref('')
 const packageFilter = ref('')
 
-watch([searchQuery, roleFilter, packageFilter], () => { page.value = 1 })
-watch([roleFilter, packageFilter], () => { fetchUsers() })
+/** Long enough to finish a word, short enough not to be noticed. */
+const SEARCH_DELAY_MS = 300
+let searchTimer = null
 
-const filtered = computed(() => {
-  let result = users.value
-  if (searchQuery.value) {
-    const q = searchQuery.value.toLowerCase()
-    result = result.filter(u => {
-      const name = `${u.firstName || ''} ${u.lastName || ''}`.toLowerCase()
-      const email = (u.email || '').toLowerCase()
-      return name.includes(q) || email.includes(q)
-    })
-  }
-  return result
+function reload() {
+  clearTimeout(searchTimer)
+  page.value = 1
+  fetchUsers()
+}
+
+watch([roleFilter, packageFilter], reload)
+watch(searchQuery, () => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(reload, SEARCH_DELAY_MS)
 })
+onBeforeUnmount(() => clearTimeout(searchTimer))
 
 /* ---- pagination ---- */
 const page = ref(1)
 const perPage = 10
 
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / perPage)))
+/** One page past the loaded ones while the server has more: opening it loads them. */
+const totalPages = computed(() => Math.max(1, Math.ceil(users.value.length / perPage) + (hasMore.value ? 1 : 0)))
 const paginated = computed(() =>
-  filtered.value.slice((page.value - 1) * perPage, page.value * perPage)
+  users.value.slice((page.value - 1) * perPage, page.value * perPage)
 )
 const startIndex = computed(() =>
-  filtered.value.length === 0 ? 0 : (page.value - 1) * perPage + 1
+  users.value.length === 0 ? 0 : (page.value - 1) * perPage + 1
 )
 const endIndex = computed(() =>
-  Math.min(page.value * perPage, filtered.value.length)
+  Math.min(page.value * perPage, users.value.length)
 )
+
+watch(page, (now) => {
+  if (hasMore.value && !loading.value && now * perPage > users.value.length) loadUsers(nextFirst)
+})
 
 
 /* ---- selection ---- */
@@ -419,7 +469,7 @@ async function bulkDelete() {
   for (const id of ids) {
     try {
       await deleteUser(id)
-      users.value = users.value.filter(u => u.id !== id)
+      dropUser(id)
     } catch (e) {
       console.error(`Failed to delete user ${id}:`, e)
     }
@@ -540,7 +590,17 @@ const defaultForm = () => ({
 
 const form = ref(defaultForm())
 
+/** The user being edited is still on the way. */
+const userLoading = ref(false)
+/** False while they are, and after a failed load: saving then would write the defaults over their roles. */
+const formReady = ref(true)
+/** The answer for a dialog that was closed, or opened for somebody else, is dropped. */
+let userRequest = 0
+
 function openCreate() {
+  userRequest++
+  userLoading.value = false
+  formReady.value = true
   editingId.value = null
   form.value = defaultForm()
   formError.value = ''
@@ -552,6 +612,9 @@ function openCreate() {
 }
 
 async function openEdit(user) {
+  const request = ++userRequest
+  userLoading.value = true
+  formReady.value = false
   editingId.value = user.id
   formError.value = ''
   eventSearch.value = ''
@@ -563,6 +626,7 @@ async function openEdit(user) {
 
   try {
     const full = await getAdminUser(user.id)
+    if (request !== userRequest) return
     form.value = {
       firstName: full.firstName || '',
       lastName: full.lastName || '',
@@ -575,18 +639,23 @@ async function openEdit(user) {
       newOrganizationName: '',
       vendorId: full.vendorId || ''
     }
+    formReady.value = true
   } catch {
-    formError.value = t('userDirectory.loadUserFailed')
+    if (request === userRequest) formError.value = t('userDirectory.loadUserFailed')
+  } finally {
+    if (request === userRequest) userLoading.value = false
   }
 }
 
 function closeDialog() {
+  userRequest++
   dialogOpen.value = false
   editingId.value = null
   formError.value = ''
 }
 
 async function save() {
+  if (!formReady.value) return
   formError.value = ''
 
   if (!form.value.firstName.trim()) { formError.value = t('userDirectory.firstNameRequired'); return }
@@ -630,7 +699,7 @@ async function remove(user) {
   if (!(await confirmDialog(t('userDirectory.confirmDelete', { name: `${user.firstName} ${user.lastName}` }), { danger: true }))) return
   try {
     await deleteUser(user.id)
-    users.value = users.value.filter(u => u.id !== user.id)
+    dropUser(user.id)
   } catch (e) {
     console.error('Failed to delete user:', e)
   }
@@ -832,7 +901,11 @@ defineExpose({ openCreate })
   /* minmax(0, …): a column may shrink below its content. Plain 1fr let the
      row of role checkboxes push the dialog 300px wider than the screen. */
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px;
+  /* It is a fieldset, for one switch over every field. */
+  min-width: 0; margin: 0; padding: 0; border: 0;
 }
+.form-grid:disabled { opacity: 0.6; }
+.form-loading { margin: 0 0 12px; font-size: 13px; color: var(--ink-2); }
 
 .form-group { display: flex; flex-direction: column; gap: 4px; }
 .form-group--full { grid-column: 1 / -1; }

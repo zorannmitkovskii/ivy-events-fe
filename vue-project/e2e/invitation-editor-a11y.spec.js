@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { tapOpening } from './support/opening.js'
 
 /**
  * INV-503 — keyboard and screen reader support in the invitation editor.
@@ -95,7 +96,7 @@ test.describe('desktop, keyboard only', () => {
     await expect(sw).toHaveAttribute('aria-checked', 'true')
 
     // "Edit programme" on the preview: the section opens and the focus is on its way back.
-    await page.getByText(/Tap to open/).first().click({ force: true })
+    await tapOpening(page)
     await page.getByRole('button', { name: 'Edit programme' }).focus()
     await page.keyboard.press('Enter')
     await expect(sidebar.locator('[data-open-section="agendaList"]')).toBeVisible()

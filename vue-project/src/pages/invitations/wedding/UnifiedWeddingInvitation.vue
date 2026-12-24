@@ -18,7 +18,9 @@
     <AnimatedInvitation
       v-if="isAnimated && !loading"
       v-bind="animated"
-      @enter="showEntry = false"
+      :music="plays ? musicTrack : ''"
+      @tap="startMusic"
+      @enter="onEntered"
       @edit="({ key }) => editLayoutRef?.requestSection(key, { height: 'half' })"
     />
 
@@ -29,22 +31,24 @@
       v-if="isSectionVisible('entry')"
       ref="entryRef"
       :type="entryType"
-      :design="entryDesign"
       :visible="showEntry"
+      :lang="route.params.lang || 'mk'"
+      :content="entryContent"
+      :dear="entryDear"
+      :colours="entryPaint"
       :photos="config.galleryPhotos"
-      :bride-name="config.brideName"
-      :groom-name="config.groomName"
-      :wedding-date="shownWeddingDate"
       :tap-label="t('invitation.tapToOpen')"
       :is-edit-mode="isEditMode"
       :edit-label="t('editSection.entry')"
-      @enter="showEntry = false"
+      @tap="startMusic"
+      @fading="onUncovering"
+      @enter="onEntered"
       @edit="editLayoutRef?.requestSection('entry')"
     />
 
     <!-- Hero. A section's "Edit" button (like any click in it) opens it
          through the editor layout's click on [data-edit-section]. -->
-    <div v-show="!entryActive" data-edit-section="hero" :class="{ 'section--editing': isEditMode && activeRootSection === 'hero' }" style="position:relative;">
+    <div v-show="!entryActive || entryOpening" data-edit-section="hero" :class="{ 'section--editing': isEditMode && activeRootSection === 'hero' }" style="position:relative;">
     <SectionEditButton :visible="isEditMode" :label="t('editSection.hero')" variant="dark" />
     <component
       v-if="heroComponent"
@@ -55,12 +59,12 @@
 
     <!-- Decorations -->
     <template v-for="dec in preset.decorations" :key="dec">
-      <DiamondDivider v-if="dec === 'diamond-divider'" v-show="!entryActive" />
-      <OrnamentDivider v-if="dec === 'ornament-divider'" v-show="!entryActive" />
+      <DiamondDivider v-if="dec === 'diamond-divider'" v-show="!entryActive || entryOpening" />
+      <OrnamentDivider v-if="dec === 'ornament-divider'" v-show="!entryActive || entryOpening" />
     </template>
 
     <!-- Event Details (dynamic component) -->
-    <section v-show="!entryActive" v-if="isSectionVisible('details')" data-edit-section="details" :class="['section section--alt', { 'section--editing': isEditMode && activeRootSection === 'details' }]" data-reveal style="position:relative;">
+    <section v-show="!entryActive || entryOpening" v-if="isSectionVisible('details')" data-edit-section="details" :class="['section section--alt', { 'section--editing': isEditMode && activeRootSection === 'details' }]" data-reveal style="position:relative;">
       <SectionEditButton :visible="isEditMode" :label="t('editSection.details')" />
       <div class="section-inner">
         <component
@@ -98,7 +102,7 @@
 
     <!-- Schedule -->
     <!-- INV-402: an empty programme is left out for guests; the editor says it is empty. -->
-    <section v-if="(isEditMode || (showAgenda && (isPrivate || isDesignDemo) && sectionHasContent.agendaList)) && isSectionVisible('agendaList')" v-show="!entryActive" data-edit-section="agendaList" :class="['section section--base', { 'section--editing': isEditMode && activeRootSection === 'agendaList' }]" data-reveal style="position:relative;">
+    <section v-if="(isEditMode || (showAgenda && (isPrivate || isDesignDemo) && sectionHasContent.agendaList)) && isSectionVisible('agendaList')" v-show="!entryActive || entryOpening" data-edit-section="agendaList" :class="['section section--base', { 'section--editing': isEditMode && activeRootSection === 'agendaList' }]" data-reveal style="position:relative;">
       <SectionEditButton :visible="isEditMode" :label="t('editSection.agenda')" />
       <div class="section-inner">
         <p v-if="!sectionHasContent.agendaList" class="section-empty-hint" data-testid="preview-empty-hint">{{ t('editSection.sectionStates.previewEmpty') }}</p>
@@ -115,7 +119,7 @@
     </section>
 
     <!-- Our Story -->
-    <section v-if="(isEditMode || (showOurStory && sectionHasContent.ourStoryList)) && isSectionVisible('ourStoryList')" v-show="!entryActive" data-edit-section="ourStoryList" :class="['section section--alt', { 'section--editing': isEditMode && activeRootSection === 'ourStoryList' }]" data-reveal style="position:relative;">
+    <section v-if="(isEditMode || (showOurStory && sectionHasContent.ourStoryList)) && isSectionVisible('ourStoryList')" v-show="!entryActive || entryOpening" data-edit-section="ourStoryList" :class="['section section--alt', { 'section--editing': isEditMode && activeRootSection === 'ourStoryList' }]" data-reveal style="position:relative;">
       <SectionEditButton :visible="isEditMode" :label="t('editSection.ourStory')" />
       <div class="section-inner">
         <p v-if="!sectionHasContent.ourStoryList" class="section-empty-hint" data-testid="preview-empty-hint">{{ t('editSection.sectionStates.previewEmpty') }}</p>
@@ -136,7 +140,7 @@
     </section>
 
     <!-- RSVP -->
-    <section v-show="!entryActive" v-if="isSectionVisible('rsvp')" id="rsvp-section" data-edit-section="rsvp" :class="['section section--base', { 'section--editing': isEditMode && activeRootSection === 'rsvp' }]" data-reveal style="position:relative;">
+    <section v-show="!entryActive || entryOpening" v-if="isSectionVisible('rsvp')" id="rsvp-section" data-edit-section="rsvp" :class="['section section--base', { 'section--editing': isEditMode && activeRootSection === 'rsvp' }]" data-reveal style="position:relative;">
       <SectionEditButton :visible="isEditMode" :label="t('editSection.rsvp')" />
       <div class="section-inner">
         <div class="rsvp-header">
@@ -183,13 +187,16 @@
       </div>
     </section>
 
+    <MusicCredit v-if="plays" v-show="!entryActive || entryOpening" :track-id="musicTrack" />
     </div>
+
+    <InvitationMusic v-if="plays && !loading" ref="musicRef" :track="musicTrack" :covered="entryActive" />
   </div>
   </InvitationEditor>
 </template>
 
 <script setup>
-import { computed, watch, onBeforeUnmount } from 'vue';
+import { computed, ref, watch, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
 import { useWeddingInvitation } from '@/composables/useWeddingInvitation';
@@ -203,7 +210,12 @@ import { useAnimatedInvitation } from '@/composables/invitation/useAnimatedInvit
 import InvitationEditor from '@/components/invitations/editor/InvitationEditor.vue';
 import InvitationEntry from '@/components/invitations/entries/InvitationEntry.vue';
 import RsvpForm from '@/components/invitations/shared/RsvpForm.vue';
+import InvitationMusic from '@/components/invitations/shared/InvitationMusic.vue';
+import MusicCredit from '@/components/invitations/shared/MusicCredit.vue';
 import InvitationLanguageSwitch from '@/components/invitations/shared/InvitationLanguageSwitch.vue';
+import { entryColours } from '@/config/entryCatalog.js';
+import { buildContent, greetingFor } from '@/animated/content.js';
+import { rememberEntrySeen } from '@/utils/entrySeen';
 import AnimatedInvitation from '@/components/invitations/animated/AnimatedInvitation.vue';
 import DiamondDivider from '@/components/invitations/wedding/decorations/DiamondDivider.vue';
 import OrnamentDivider from '@/components/invitations/wedding/decorations/OrnamentDivider.vue';
@@ -222,7 +234,7 @@ const inv = useWeddingInvitation(preset.value);
 // Re-export for template usage
 const {
   rootRef, entryRef, loading, config, palette, fonts, buttonStyle, cardStyle, rsvpConfig,
-  showEntry, entryActive, showAgenda, showOurStory, entryType, entryDesign, rootBg,
+  eventId, isGuestVisit, showEntry, entryActive, showAgenda, showOurStory, entryType, musicTrack, rootBg,
   heroFamily, detailsFamily, scheduleFamily, storyFamily,
   isEditMode, activeRootSection, isDraftPreview,
   isSectionVisible, sectionHasContent, isPrivate, isDesignDemo, backendData,
@@ -277,6 +289,34 @@ const { isAnimated, animated } = useAnimatedInvitation({
   inv, designId, isGuestPreview, eventNotActive,
   send: (payload) => (isEmbedPreview.value || isGuestPreview.value ? sendSampleRsvp() : onRsvpSubmit(payload, { stay: true })),
 });
+
+// The opening of the designs built from components (config/entryCatalog.js).
+const entryContent = computed(() => buildContent({
+  config, details: [], agenda: [], lang: route.params.lang || 'mk', t,
+}));
+const entryDear = computed(() => greetingFor(invitedPeople.value, route.params.lang || 'mk'));
+const entryPaint = computed(() => entryColours({ rootBg: rootBg.value, palette, cardStyle }, entryType.value));
+// The opening began to uncover the invitation: it is drawn from here on.
+const entryOpening = ref(false);
+watch(showEntry, () => { entryOpening.value = false; });
+
+// Remembered as soon as the invitation shows, not when the fade ends: a guest
+// who reloads in between has seen it too.
+function onUncovering() {
+  entryOpening.value = true;
+  if (isGuestVisit()) rememberEntrySeen(eventId);
+}
+
+// The song plays for guests and in "preview as guest", never while editing or
+// in the catalogue's small preview.
+const plays = computed(() => !isEditMode.value && !isEmbedPreview.value);
+const musicRef = ref(null);
+function startMusic() { musicRef.value?.start(); }
+
+function onEntered() {
+  showEntry.value = false;
+  if (isGuestVisit()) rememberEntrySeen(eventId);
+}
 
 // Lock scroll while entry overlay is active
 watch(entryActive, (active) => {

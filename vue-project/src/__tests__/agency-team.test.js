@@ -27,7 +27,7 @@ const { getAdminUsers, getAdminUser, createAdminUser, updateAdminUser, deleteUse
   }))
 
 vi.mock('@/services/userService', () => ({
-  getAllAdminUsers: (...args) => getAdminUsers(...args),
+  getAdminUsersPage: (...args) => Promise.resolve(getAdminUsers(...args)).then((items) => ({ items, nextFirst: items.length, hasMore: false })),
   getAdminUser: (...args) => getAdminUser(...args),
   createAdminUser: (...args) => createAdminUser(...args),
   updateAdminUser: (...args) => updateAdminUser(...args),

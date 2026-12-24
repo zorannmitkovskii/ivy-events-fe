@@ -71,6 +71,7 @@ body{overflow:hidden;font-variant-numeric:lining-nums;font-family:"Cormorant Gar
   background-image:var(--noise),var(--mottle),linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,0) 70%);background-size:260px 260px,900px 900px,100% 100%}
 .seal{position:absolute;left:50%;top:100%;width:calc(var(--w)*.25);aspect-ratio:1;transform:translate(-50%,-46%) translateZ(1px);backface-visibility:hidden;-webkit-backface-visibility:hidden;
   filter:drop-shadow(5px 9px 7px rgba(0,0,0,.4)) drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
+.seal .mono{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500}
 .seal svg{width:100%;height:100%;display:block;overflow:visible}
 
 /* натписот на затворениот плик */
@@ -202,7 +203,8 @@ body{overflow:hidden;font-variant-numeric:lining-nums;font-family:"Cormorant Gar
         <circle cx="100" cy="100" r="60" fill="url(#gold2)" filter="url(#press)"/>
         <circle cx="100" cy="100" r="60" fill="none" style="stroke:var(--w4)" stroke-opacity=".55" stroke-width="2.5"/>
         <circle cx="100" cy="100" r="62.5" fill="none" style="stroke:var(--w1)" stroke-opacity=".45" stroke-width="1.2"/>
-        <path d="M100 132 C72 110 62 96 66 82 C70 69 88 64 100 79 C112 64 130 69 134 82 C138 96 128 110 100 132 Z"
+        <text class="mono" x="100" y="100" text-anchor="middle" dominant-baseline="central" style="fill:var(--w7)" filter="url(#emboss)"></text>
+        <path class="heart" d="M100 132 C72 110 62 96 66 82 C70 69 88 64 100 79 C112 64 130 69 134 82 C138 96 128 110 100 132 Z"
               fill="none" style="stroke:var(--w7)" stroke-width="3.2" stroke-linejoin="round" filter="url(#emboss)"/>
       </svg>
     </div>
@@ -225,6 +227,9 @@ body{overflow:hidden;font-variant-numeric:lining-nums;font-family:"Cormorant Gar
   if(EMBED)root.classList.add('embed');if(P.still)root.classList.add('still');
   const NM=P.esc(D.bride)+(D.groom?' <span class="nw"><span class="amp">&amp;</span>&nbsp;'+P.esc(D.groom)+'</span>':'');
   document.querySelectorAll('[data-names]').forEach(el=>{el.innerHTML=NM});
+  // иницијалите на печатот; без имиња останува срцето
+  const IN=(D.initials||[]).slice(0,2),mono=document.querySelector('.seal .mono'),heart=document.querySelector('.seal .heart');
+  if(IN.length){mono.textContent=IN.join('');mono.style.fontSize=IN.length>1?'52px':'70px';if(IN.length>1)mono.style.letterSpacing='3px';heart.remove()}else mono.remove();
   if(!D.dateText)document.querySelectorAll('[data-k=dateText]').forEach(el=>el.remove());
   // долги имиња: намали додека не ги собере
   const fitNames=()=>document.querySelectorAll('[data-names]').forEach(el=>{el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize),i=0;

@@ -100,7 +100,7 @@ export function useWeddingInvitation(preset) {
 
   const {
     rootRef, entryRef, editsOnPhone,
-    showEntry, showAgenda, showOurStory, entryType, entryDesign,
+    isGuestVisit, showEntry, showAgenda, showOurStory, entryType, entryDesign, musicTrack,
     heroFamily, detailsFamily, scheduleFamily, storyFamily,
     rootBg, palette, fonts, buttonStyle, cardStyle, spacingPreset, rsvpConfig,
     config, backendData,
@@ -111,7 +111,7 @@ export function useWeddingInvitation(preset) {
     onHeroFamilyChange, onDetailsFamilyChange, onScheduleFamilyChange, onStoryFamilyChange,
     colorFields, shadows, contrastCardBg, rootStyle,
     extractFontName, loadGoogleFont,
-    onEntryChange, onColorsChange, onFontsChange,
+    onEntryChange, onMusicChange, onColorsChange, onFontsChange,
     saveThemeToDraft, loadThemeFromDraft, resetToPreset,
     isPrivate, isDesignDemo, heroEventData, photos, heroFile, ourStoryFiles, collageFiles,
     pickPhoto, removePhoto, restorePhoto, brokenPhoto,
@@ -232,7 +232,7 @@ export function useWeddingInvitation(preset) {
 
     // State
     loading, config, palette, fonts, buttonStyle, cardStyle, spacingPreset, rsvpConfig,
-    showEntry, entryActive, showAgenda, showOurStory, entryType, entryDesign, rootBg,
+    isGuestVisit, showEntry, entryActive, showAgenda, showOurStory, entryType, entryDesign, musicTrack, onMusicChange, rootBg,
     heroFamily, detailsFamily, scheduleFamily, storyFamily,
     onHeroFamilyChange, onDetailsFamilyChange, onScheduleFamilyChange, onStoryFamilyChange,
 

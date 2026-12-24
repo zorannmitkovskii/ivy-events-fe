@@ -1,175 +1,86 @@
 <template>
-  <div v-if="visible" class="entry-overlay" :class="{ 'entry-fading': entryFading }" @click="enterSite">
-    <slot name="edit-button" />
-    <div v-if="photos.length" class="collage-grid" :class="{ 'collage-zooming': collageZooming }">
-      <div
-        v-for="(photo, i) in photos"
-        :key="i"
-        class="collage-item"
-      >
-        <img :src="photo.thumbUrl || photo.url" :alt="photo.alt" loading="eager" />
-      </div>
-    </div>
-
-    <div class="entry-card" :class="{ 'entry-card-fading': collageZooming }">
-      <h1 class="entry-names">{{ brideName }} & {{ groomName }}</h1>
-      <p class="entry-date">{{ weddingDate }}</p>
-      <div class="entry-bounce">
-        <p class="entry-hint">{{ tapLabel }}</p>
-      </div>
-    </div>
-  </div>
+  <EntryShell ref="shell" :colours="colours" :label="tapLabel" :is-edit-mode="isEditMode" :play-ms="900" @tap="emit('tap')" @enter="emit('enter')" @fading="emit('fading')">
+    <template #edit-button><slot name="edit-button" /></template>
+    <template #default="{ playing }">
+      <span v-if="photos.length" class="collage" :class="{ 'collage--playing': playing }" data-testid="entry-collage">
+        <span v-for="(photo, i) in photos" :key="i" class="collage__item">
+          <img :src="photo.thumbUrl || photo.url" :alt="photo.alt || ''" loading="eager" />
+        </span>
+      </span>
+      <span class="card" :class="{ 'card--playing': playing }">
+        <span v-if="dear" class="card__dear">{{ dear }}</span>
+        <span class="card__names">{{ content.bride }}<template v-if="content.groom">{{ ' ' }}<span class="card__tail">&amp; {{ content.groom }}</span></template></span>
+        <span v-if="content.dateText" class="card__date">{{ content.dateText }}</span>
+        <span class="card__tap">{{ tapLabel }}</span>
+      </span>
+    </template>
+  </EntryShell>
 </template>
 
 <script setup>
+/** The couple's collage photos; the only place that draws them (TD-06 §3). */
 import { ref } from 'vue';
+import EntryShell from '../EntryShell.vue';
 
-const props = defineProps({
-  visible: { type: Boolean, default: true },
+defineProps({
   photos: { type: Array, default: () => [] },
-  brideName: { type: String, required: true },
-  groomName: { type: String, required: true },
-  weddingDate: { type: String, required: true },
-  tapLabel: { type: String, default: 'Tap to enter' },
+  content: { type: Object, required: true },
+  dear: { type: String, default: '' },
+  colours: { type: Object, required: true },
+  tapLabel: { type: String, default: '' },
+  isEditMode: { type: Boolean, default: false },
 });
-
-const emit = defineEmits(['enter', 'fading']);
-
-const collageZooming = ref(false);
-const entryFading = ref(false);
-
-function enterSite() {
-  if (collageZooming.value) return;
-  collageZooming.value = true;
-  setTimeout(() => {
-    entryFading.value = true;
-    emit('fading');
-    setTimeout(() => {
-      emit('enter');
-    }, 800);
-  }, 600);
-}
-
-defineExpose({ enterSite });
+const emit = defineEmits(['tap', 'enter', 'fading']);
+const shell = ref(null);
+defineExpose({ enterSite: () => shell.value?.enterSite() });
 </script>
 
 <style scoped>
-.entry-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: #1c1917;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.8s ease;
-}
-.entry-overlay.entry-fading {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.collage-grid {
+.collage {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
   gap: 4px;
   padding: 4px;
-  background: #f5f5f4;
-  transition: transform 0.8s ease-in-out, opacity 0.8s ease;
-}
-.collage-grid.collage-zooming {
-  transform: scale(1.5);
-  opacity: 0;
-}
-
-@container (min-width: 768px) {
-  .collage-grid {
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    gap: 8px;
-    padding: 8px;
-  }
-}
-
-.collage-item {
-  position: relative;
   overflow: hidden;
-  border-radius: 4px;
-  cursor: pointer;
-  background: #e7e5e4;
-  transition: transform 0.5s ease, filter 0.5s ease;
+  transition: transform 1s ease-in-out;
 }
-.collage-item:hover {
-  transform: scale(1.03);
-  filter: brightness(1.1);
-  z-index: 10;
-}
-.collage-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.entry-card {
+.collage--playing { transform: scale(1.35); }
+.collage__item { position: relative; overflow: hidden; border-radius: 4px; min-height: 0; }
+/* An odd number of photos leaves no hole in the grid. */
+.collage__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.collage__item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.card {
   position: absolute;
-  z-index: 20;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 32px;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
+  gap: 12px;
+  width: max-content;
+  max-width: min(420px, calc(100% - 32px));
+  padding: 28px 24px;
   border-radius: 12px;
-  box-shadow: 0 4px 20px -2px rgba(150, 140, 130, 0.1);
-  max-width: 420px;
-  margin: 0 16px;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+  background: var(--e-paper);
+  color: var(--e-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: opacity 0.4s ease;
 }
-.entry-card-fading {
-  opacity: 0;
-}
-.entry-names {
-  font-family: var(--font-display);
-  font-size: 40px;
-  color: #1c1917;
-  margin: 0 0 8px;
-  letter-spacing: 0.5px;
-}
-.entry-date {
-  font-family: var(--font-body, 'Lato', sans-serif);
-  font-size: 18px;
-  color: #57534e;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  margin: 0 0 24px;
-}
-.entry-bounce {
-  animation: bounce-entry 2s ease infinite;
-}
-.entry-hint {
-  font-family: var(--font-body, 'Lato', sans-serif);
-  font-size: 14px;
-  color: #78716c;
-  font-style: italic;
-  margin: 0;
-}
-@keyframes bounce-entry {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-
+.card--playing { opacity: 0; }
+.card__dear { font-family: var(--font-body); font-size: 16px; font-style: italic; }
+.card__names { font-family: var(--font-heading); font-size: 34px; line-height: 1.15; }
+.card__tail { display: inline-block; }
+.card__date { font-family: var(--font-body); font-size: 16px; }
+.card__tap { margin-top: 8px; font-family: var(--font-body); font-size: 15px; }
 @container (min-width: 768px) {
-  .entry-names { font-size: 48px; }
-}
-
-@container (max-width: 767px) {
-  .entry-names { font-size: 32px; }
-  .entry-card { padding: 24px 20px; }
+  .collage { grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; }
+  .collage__item:last-child:nth-child(odd) { grid-column: auto; }
+  .collage__item:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .collage__item:last-child:nth-child(3n + 2) { grid-column: span 2; }
+  .card__names { font-size: 46px; }
 }
 </style>

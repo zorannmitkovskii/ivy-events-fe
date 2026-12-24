@@ -29,8 +29,7 @@ export default {
   cardStyle: { sectionBg: '#fdf2f2', cardBg: '#ffffff', cardShadow: 'subtle', cardRadius: '4px', cardBorder: '1px' },
 
   // Entry defaults
-  entryType: 'door',
-  entryDesign: 'french-doors',
+  entryType: 'doors',
 
   // Root styling
   rootBg: '#fdf2f2',

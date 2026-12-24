@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import QRCode from 'qrcode'
 import { signIn } from './support/session.js'
+import { openingIn } from './support/opening.js'
 
 /**
  * INV-702 — sharing the published invitation from the success screen: copy
@@ -107,7 +108,7 @@ test.describe('INV-702 copy link and QR code', () => {
     await guestPage.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))
     await guestPage.route('**/public/invitation-page/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: 'null' }))
     await guestPage.goto(publicUrl)
-    await expect(guestPage.getByText(/Допрете за отворање/)).toBeVisible()
+    await expect(openingIn(guestPage).locator('#skip')).toBeVisible()
     await expect(guestPage).toHaveURL(publicUrl)
     await guest.close()
   })

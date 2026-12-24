@@ -14,6 +14,7 @@
  */
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
 import { ANIMATED_FAMILY, isAnimatedDesign } from '@/animated';
+import { ANIMATED_ORDER } from '@/animated/order.js';
 
 /*
  * Per family, as UnifiedWeddingInvitation renders it by default:
@@ -35,19 +36,9 @@ const FAMILY_TRAITS = {
   [ANIMATED_FAMILY]: { layout: 'animated', story: 'textAndGallery', programme: 'withMaps' },
 };
 
-/** The opening animation, from the preset's entry type/design (InvitationEntry). */
+/** The opening animation (config/entryCatalog.js; an animated design's is 'intro'). */
 function openingOf(preset) {
-  const design = preset.entryDesign || '';
-  if (design.includes('curtain')) return 'curtain';
-  switch (preset.entryType) {
-    case 'envelop': return 'envelope';
-    case 'door': return 'doors';
-    case 'heart': return 'heart';
-    case 'gallery': return 'gallery';
-    case 'wax': return 'wax';
-    case 'intro': return 'intro';
-    default: return '';
-  }
+  return preset.entryType || '';
 }
 
 /** The order the traits are listed in on a card. */
@@ -65,6 +56,28 @@ export function defaultThumbnail(path) {
   const id = String(path || '').split('/').filter(Boolean).pop() || '';
   if (!id) return '';
   return `/thumbnails/${id}.${isAnimatedDesign(id) ? 'webp' : 'svg'}`;
+}
+
+const idOfPath = (path) => String(path || '').split('/').filter(Boolean).pop() || '';
+
+/**
+ * Templates with the animated designs in their set order (animated/order.js).
+ *
+ * Only they move, and only among the places they already hold: every other
+ * template stays where the list had it, so each page keeps its own placing of
+ * the older designs. An animated design with no place in the order follows
+ * the ones that have one.
+ */
+export function inRankOrder(templates = []) {
+  const rank = (tpl) => {
+    const at = ANIMATED_ORDER.indexOf(idOfPath(tpl?.path));
+    return at === -1 ? ANIMATED_ORDER.length : at;
+  };
+  const list = [...templates];
+  const places = list.flatMap((tpl, i) => (isAnimatedDesign(idOfPath(tpl?.path)) ? [i] : []));
+  const ranked = places.map((i) => list[i]).sort((a, b) => rank(a) - rank(b));
+  places.forEach((place, n) => { list[place] = ranked[n]; });
+  return list;
 }
 
 /**

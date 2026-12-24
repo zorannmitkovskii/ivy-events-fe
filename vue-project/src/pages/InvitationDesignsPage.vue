@@ -41,10 +41,11 @@
               <!-- A thumbnail whose file is gone falls back to the tinted card
                    instead of a broken image with its alt text showing. -->
               <img
-                v-if="design.thumbnailImage && !brokenThumbs[design.thumbnailImage]"
-                :src="publicImageUrl(design.thumbnailImage)"
+                v-if="thumbOf(design) && !brokenThumbs[thumbOf(design)]"
+                :src="thumbOf(design)"
                 :alt="design.name"
-                @error="brokenThumbs[design.thumbnailImage] = true"
+                loading="lazy"
+                @error="brokenThumbs[thumbOf(design)] = true"
               />
               <template v-else>
                 <small>{{ categoryLabel(design.eventCategory) }}</small>
@@ -90,6 +91,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { publicImageUrl } from '@/utils/publicImage'
+import { defaultThumbnail, inRankOrder } from '@/utils/templateCatalog'
 import SitePage from '@/layouts/SitePage.vue'
 import { invitationTemplateService } from '@/services/invitationTemplate.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -169,6 +171,14 @@ function categoryLabel(value) {
   return key ? t(key) : value
 }
 
+/**
+ * The card's picture: the one an admin uploaded, else the design's own cover
+ * (`public/thumbnails`), as on the onboarding catalogue.
+ */
+function thumbOf(design) {
+  return publicImageUrl(design.thumbnailImage) || defaultThumbnail(design.path)
+}
+
 function toneFor(design, index) {
   return CATEGORY_TONES[design.eventCategory] || TONE_CYCLE[index % TONE_CYCLE.length]
 }
@@ -187,7 +197,7 @@ function previewTo(design) {
 onMounted(async () => {
   try {
     const response = await invitationTemplateService.listAllActive()
-    designs.value = response?.data ?? response ?? []
+    designs.value = inRankOrder(response?.data ?? response ?? [])
   } catch (failure) {
     error.value = getErrorMessage(failure)
   } finally {

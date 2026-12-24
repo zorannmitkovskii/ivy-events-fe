@@ -541,8 +541,6 @@
       "back": "Kthehu te detajet",
       "loading": "Duke ngarkuar ftesat...",
       "emptyState": "Asnjë dizajn ftesash nuk është i disponueshëm për këtë kategori ende. Po punojmë për këtë!",
-      "buildYourOwn": "Ndërto tënden",
-      "buildDesc": "Kombino seksionet lirisht",
       "editCurrent": "Redakto ftesën aktuale",
       "editDesc": "Ndrysho ngjyrat, shkronjat, përmbajtjen",
       "basicsMissing": "Shtoni emrat, datën dhe vendin për t’i parë në çdo dizajn.",
@@ -591,9 +589,9 @@
             "envelope": "animacion me zarf",
             "doors": "animacion me dyer që hapen",
             "curtain": "animacion me perde",
-            "heart": "animacion me zemër",
+            "waves": "animacion me valë",
+            "typography": "emra të animuar",
             "gallery": "galeri fotosh",
-            "wax": "animacion me vulë dylli",
             "intro": "animacion hyrës me një prekje"
           }
         },
@@ -2533,7 +2531,8 @@
     "theGroom": "Dhëndri",
     "and": "&",
     "tapToEnter": "Prekni një foto për të hyrë",
-    "tapToOpen": "Prekni foton për të hapur",
+    "tapToOpen": "Prekni për ta hapur",
+    "skipIntro": "Kalo",
     "heroQuote": "Përgjithmonë fillon tani.",
     "weddingDetails": "Detajet e dasmës",
     "celebrationOfLove": "Një festim i dashurisë në Qytetin e Dritës",
@@ -2634,7 +2633,38 @@
       "typeRequired": "Lloji është i detyrueshëm"
     }
   },
+  "music": {
+    "title": "Muzika",
+    "none": "Pa muzikë",
+    "listen": "Dëgjo",
+    "stop": "Ndalo",
+    "listenNamed": "Dëgjo: {name}",
+    "stopNamed": "Ndalo: {name}",
+    "play": "Lësho muzikën",
+    "sound": "Muzika",
+    "hint": "I ftuari e dëgjon pasi ta hapë ftesën dhe mund ta ndalë.",
+    "failed": "Kënga nuk mund të luhej. Provoni përsëri.",
+    "creditLabel": "Muzika",
+    "adapted": "e përshtatur",
+    "kinds": {
+      "strings": "Harqe",
+      "guitar": "Kitarë",
+      "calmPiano": "Piano e qetë",
+      "romanticPiano": "Piano romantike",
+      "guitarCello": "Kitarë dhe violonçel",
+      "ceremonial": "Solemne",
+      "cheerfulPiano": "Piano e gëzuar"
+    }
+  },
   "editSection": {
+    "entries": {
+      "envelope": "Zarf",
+      "doors": "Dyer",
+      "curtain": "Perde",
+      "waves": "Valë",
+      "typography": "Tipografi",
+      "gallery": "Galeri me foto"
+    },
     "collage": "Ndrysho kolazhin",
     "hero": "Ndrysho foton kryesore",
     "details": "Ndrysho detajet e eventit",
@@ -2885,7 +2915,7 @@
       "listLabel": "Dizajnet për këtë event",
       "currentBadge": "Aktual",
       "confirmTitle": "Të zëvendësohet dizajni juaj?",
-      "confirmBody": "Ngjyrat, shkronjat, paraqitjet dhe hapja që vendosët në dizajnin tuaj do të zëvendësohen me ato të {name}. Pasi të ruhet, nuk mund të kthehen. Përmbajtja mbetet.",
+      "confirmBody": "Ngjyrat, shkronjat, paraqitjet dhe hapja që vendosët në dizajnin tuaj do të zëvendësohen me ato të {name}. Pasi të ruhet, nuk mund të kthehen. Përmbajtja mbetet. Pas kësaj nuk mund të ktheheni te „Ndërto tënden“.",
       "confirmYes": "Përdor {name}",
       "confirmNo": "Mbaj dizajnin tim",
       "switched": "Dizajni u ndryshua në {name}. E gjithë përmbajtja juaj u ruajt.",
@@ -4585,11 +4615,6 @@
     "message": "Faleminderit. E regjistruam përgjigjen tuaj dhe presim të festojmë bashkë.",
     "guests": "Mysafirët",
     "back": "Kthehu te ftesa"
-  },
-  "editEntry": {
-    "type": "Lloji",
-    "design": "Dizajni",
-    "title": "Redakto zërin"
   },
   "faq": {
     "heroTitle": "Gjithçka që duhet ta dini para se të filloni",

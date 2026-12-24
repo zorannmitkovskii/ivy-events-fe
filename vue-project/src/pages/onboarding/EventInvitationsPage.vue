@@ -49,8 +49,8 @@
       </section>
 
       <!-- Quick actions row -->
-      <div v-if="categoryChosen" class="quick-actions">
-        <button v-if="fromDashboard && currentInvitationPath" class="action-card action-card--edit" @click="onEditCurrent">
+      <div v-if="categoryChosen && fromDashboard && currentInvitationPath" class="quick-actions">
+        <button class="action-card action-card--edit" @click="onEditCurrent">
           <div class="action-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>
@@ -59,19 +59,6 @@
           <div class="action-text">
             <span class="action-title">{{ $t('onboarding.invitations.editCurrent') }}</span>
             <span class="action-desc">{{ $t('onboarding.invitations.editDesc') || 'Change colors, fonts, content' }}</span>
-          </div>
-          <svg class="action-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-
-        <button class="action-card action-card--build" @click="onOpenBuilder">
-          <div class="action-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
-            </svg>
-          </div>
-          <div class="action-text">
-            <span class="action-title">{{ $t('onboarding.invitations.buildYourOwn') }}</span>
-            <span class="action-desc">{{ $t('onboarding.invitations.buildDesc') || 'Mix and match sections freely' }}</span>
           </div>
           <svg class="action-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
@@ -155,7 +142,7 @@ import { EventCategoryEnum } from '@/enums/EventCategory';
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js';
 import { invitationTemplateService } from '@/services/invitationTemplate.service';
 import { basicsDisplayName, hasBasics, normalizeBasics } from '@/utils/eventBasics';
-import { defaultThumbnail, templateTraits, allShareRendererSections } from '@/utils/templateCatalog';
+import { defaultThumbnail, inRankOrder, templateTraits, allShareRendererSections } from '@/utils/templateCatalog';
 import { hasOwnDetails } from '@/utils/creationSteps';
 import { draftStore } from '@/store/invitationDraft.store';
 import TemplatePreviewDialog from '@/components/onboarding/TemplatePreviewDialog.vue';
@@ -248,7 +235,8 @@ const loadFailed = ref(false);
  * the code knows, else the server's as typed, else none.
  */
 const filteredInvitations = computed(() => {
-  const mapped = templates.value.map(tpl => {
+  // Oldest first, as before; the animated designs in their set order.
+  const mapped = inRankOrder([...templates.value].reverse()).map(tpl => {
     const known = templateTraits(tpl.path);
     return {
       id: tpl.id,
@@ -257,7 +245,7 @@ const filteredInvitations = computed(() => {
       traits: known ? known.traits : [],
       thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || defaultThumbnail(tpl.path),
     };
-  }).reverse();
+  });
   // Put the selected invitation first
   const sel = onboardingStore.invitationName;
   if (sel) {
@@ -410,14 +398,6 @@ function onEditCurrent() {
   const eventId = onboardingStore.eventId || route.query.eventId || '';
   const url = `/${lang.value}/${path}?edit=true${eventId ? '&eventId=' + eventId : ''}`;
   router.push(url);
-}
-
-function onOpenBuilder() {
-  if (fromDashboard.value) {
-    router.push({ name: 'InvitationBuilderPage', params: { lang: lang.value } });
-    return;
-  }
-  router.push(editorPath('invitations/my-wedding', { edit: 'true' }));
 }
 
 function onBack() {
@@ -707,7 +687,6 @@ async function onContinue() {
   flex-shrink: 0;
 }
 .action-card--edit .action-icon { background: #ecfdf5; color: #059669; }
-.action-card--build .action-icon { background: #f0f9ff; color: #0284c7; }
 
 .action-text { flex: 1; min-width: 0; }
 .action-title { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
