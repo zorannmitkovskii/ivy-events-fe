@@ -13,7 +13,7 @@
  */
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
 import { ANIMATED_FAMILY } from '@/animated';
-import { defaultThumbnail, presetIdOf, templateTraits } from '@/utils/templateCatalog';
+import { defaultThumbnail, inRankOrder, presetIdOf, templateTraits } from '@/utils/templateCatalog';
 import { isExampleItem } from '@/utils/creationSteps';
 import { publicImageUrl } from '@/utils/publicImage';
 
@@ -131,7 +131,7 @@ export function countOwnSlots(size, ...sources) {
 export function switchableDesigns(templates = []) {
   const seen = new Set();
   const out = [];
-  for (const tpl of templates || []) {
+  for (const tpl of inRankOrder(templates || [])) {
     if (!tpl || tpl.active === false) continue;
     const presetId = presetIdOf(tpl.path);
     if (!presetId || seen.has(presetId)) continue;

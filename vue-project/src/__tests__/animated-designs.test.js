@@ -6,7 +6,8 @@ import {
 } from '@/animated'
 import { composePage, loadDesignPage, loadIntroPage } from '@/animated/pages.js'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
-import { defaultThumbnail } from '@/utils/templateCatalog'
+import { ANIMATED_ORDER } from '@/animated/order.js'
+import { defaultThumbnail, inRankOrder } from '@/utils/templateCatalog'
 import { hiddenContentFor, photoSectionsDrawn } from '@/utils/designSwitch'
 
 const ids = Object.keys(ANIMATED_DESIGNS)
@@ -104,5 +105,27 @@ describe('the editor', () => {
     const look = { storyFamily: 'animated', entryType: 'intro', entryVisible: false }
     expect(photoSectionsDrawn(look)).toEqual({ storyPhotos: false, collagePhotos: true })
     expect(hiddenContentFor(look, { collagePhotos: 3, storyDates: 2, chapterPhotos: 1 }).map((h) => h.kind)).toEqual(['chapterPhotos'])
+  })
+})
+
+describe('every design', () => {
+  it('has a cover picture', () => {
+    for (const id of Object.keys(DESIGN_PRESETS)) {
+      expect(fs.existsSync(file('public', defaultThumbnail(`invitations/${id}`).slice(1))), id).toBe(true)
+    }
+  })
+})
+
+describe('the order the animated designs are offered in', () => {
+  it('places every design exactly once', () => {
+    expect([...ANIMATED_ORDER].sort()).toEqual([...ids].sort())
+  })
+
+  it('moves only the animated designs, among the places they hold', () => {
+    const tpl = (id) => ({ path: `invitations/${id}` })
+    const listed = ['rose-marble', 'coastal-breeze', 'minimal', 'editorial', 'magazine-cover'].map(tpl)
+    expect(inRankOrder(listed).map((t) => t.path.split('/')[1]))
+      .toEqual(['magazine-cover', 'coastal-breeze', 'minimal', 'editorial', 'rose-marble'])
+    expect(listed[0].path).toBe('invitations/rose-marble')
   })
 })

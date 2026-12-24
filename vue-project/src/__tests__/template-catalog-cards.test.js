@@ -174,7 +174,7 @@ describe('the cards', () => {
     await flushPromises()
     const card = cardByName(wrapper, 'Coastal Breeze')
     const img = card.find('img.thumbnail')
-    expect(img.attributes('src')).toBe('/thumbnails/coastal-breeze.svg')
+    expect(img.attributes('src')).toBe('/thumbnails/coastal-breeze.webp')
     expect(img.attributes('alt')).toBe('')
     await img.trigger('error')
     expect(card.find('img.thumbnail').exists()).toBe(false)

@@ -55,7 +55,7 @@ export function presetIdOf(path) {
 export function defaultThumbnail(path) {
   const id = String(path || '').split('/').filter(Boolean).pop() || '';
   if (!id) return '';
-  return `/thumbnails/${id}.${isAnimatedDesign(id) ? 'webp' : 'svg'}`;
+  return `/thumbnails/${id}.webp`;
 }
 
 const idOfPath = (path) => String(path || '').split('/').filter(Boolean).pop() || '';
