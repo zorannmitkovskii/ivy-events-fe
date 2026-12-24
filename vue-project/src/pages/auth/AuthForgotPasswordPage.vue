@@ -140,7 +140,7 @@
 
 <script setup>
 import { computed, ref } from "vue";
-import { RouterLink, useRoute } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import AuthShell from "@/components/auth/AuthShell.vue";
 import AuthCard from "@/components/auth/AuthCard.vue";
@@ -152,6 +152,7 @@ import { getErrorMessage } from "@/services/apiError";
 
 const { t } = useI18n();
 const route = useRoute();
+const router = useRouter();
 const lang = computed(() => route.params.lang || 'mk');
 
 const step = ref('email'); // 'email' | 'code' | 'done'
@@ -203,11 +204,25 @@ async function onConfirmReset() {
   isLoading.value = true;
   try {
     await confirmPasswordReset(email.value, code.value, newPassword.value);
-    step.value = 'done';
   } catch (e) {
-    formError.value = getErrorMessage(e, { 400: t('auth.forgot.invalidCode'), 401: t('auth.forgot.invalidCode'), 422: t('auth.forgot.invalidCode') });
+    formError.value = getErrorMessage(e, {
+      400: t('auth.forgot.invalidCode'),
+      401: t('auth.forgot.invalidCode'),
+      422: t('auth.forgot.invalidCode'),
+      429: t('auth.tooManyAttempts'),
+    });
+    return;
   } finally {
     isLoading.value = false;
+  }
+
+  // The reset signs every device out, so the flow ends on the login page,
+  // which says so. The success step stays as the fallback if that fails.
+  step.value = 'done';
+  try {
+    await router.replace({ name: 'login', params: { lang: lang.value }, query: { reset: '1' } });
+  } catch {
+    // The success step is on screen, with its link to the login page.
   }
 }
 </script>

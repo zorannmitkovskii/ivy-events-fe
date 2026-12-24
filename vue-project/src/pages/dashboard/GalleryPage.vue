@@ -62,11 +62,13 @@
       </template>
     </DashboardToolbar>
 
+    <p v-if="error && images.length > 0" class="gallery-error" role="alert" data-testid="gallery-error">{{ error }}</p>
+
     <div v-if="initialLoading" class="d-card d-card-pad">
       {{ t("gallery.loading") }}
     </div>
 
-    <div v-else-if="error && images.length === 0" class="d-card d-card-pad">
+    <div v-else-if="error && images.length === 0" class="d-card d-card-pad" role="alert" data-testid="gallery-error">
       <div class="empty-title">{{ t("gallery.errorTitle") }}</div>
       <div class="empty-sub">{{ error }}</div>
     </div>
@@ -152,7 +154,7 @@
 
 <script setup>
 import { confirmDialog } from "@/composables/useConfirm";
-import { getErrorMessage } from "@/services/apiError";
+import { galleryErrorMessage } from "@/utils/galleryErrors";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
@@ -248,6 +250,11 @@ function unwrap(data) {
   };
 }
 
+/** IVA-4.4: the four gallery answers have their own texts; the reader here is the couple. */
+function getErrorMessage(e) {
+  return galleryErrorMessage(e, { host: true });
+}
+
 const VIDEO_EXTENSIONS = /\.(mp4|mov|webm|avi|mkv|m4v)(\?|$)/i;
 
 function isVideo(item) {
@@ -308,6 +315,7 @@ function triggerDownload(blob, filename) {
 async function downloadAll() {
   if (downloading.value) return;
   downloading.value = "all";
+  error.value = null;
   try {
     const blob = await mediaService.downloadAll(getEventId());
     triggerDownload(blob, "gallery.zip");
@@ -321,6 +329,7 @@ async function downloadAll() {
 async function downloadSelected() {
   if (downloading.value || selectedIds.size === 0) return;
   downloading.value = "selected";
+  error.value = null;
   try {
     const ids = Array.from(selectedIds);
     const blob = await mediaService.downloadSelected(ids, getEventId());
@@ -391,6 +400,14 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.gallery-error {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fdecea;
+  color: #8a1c1c;
+  font-size: 14px;
+}
 .no-access-card {
   text-align: center;
   padding: 48px 24px;

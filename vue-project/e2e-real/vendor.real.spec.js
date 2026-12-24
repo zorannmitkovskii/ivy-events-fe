@@ -1,7 +1,7 @@
 // A vendor, end to end on the real stack (FD-05): signup → code → portal draft
 // → profile + 3 photos → submit → the administrator approves → no banner.
 import { test, expect } from '@playwright/test'
-import { API, ADMIN, uniqueEmail, submitAndVerify, apiLogin, bearer, pageToken, mailTo, PASSWORD } from './real.js'
+import { API, ADMIN, uniqueEmail, submitAndVerifyOnCodePage, apiLogin, bearer, pageToken, mailTo, PASSWORD } from './real.js'
 
 const FILLER = { TEXT: 'Тест', LONG_TEXT: 'Опис за тест на целиот тек.', NUMBER: '5', MONEY: '500', URL: 'https://example.com', TAGS: 'класичен' }
 
@@ -22,7 +22,7 @@ test('a vendor signs up, completes the profile, is approved and goes live', asyn
   await page.getByLabel('Лозинка', { exact: true }).fill(PASSWORD)
   await page.getByLabel(/Потврди Лозинка/i).fill(PASSWORD)
   await page.locator('input[type="checkbox"]').first().check()
-  await submitAndVerify(page, request, 'mk', email, since)
+  await submitAndVerifyOnCodePage(page, request, 'mk', email, since)
 
   await expect(page).toHaveURL(/\/mk\/vendor\/home/)
   const banner = page.getByTestId('vendor-status')

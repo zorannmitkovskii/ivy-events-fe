@@ -36,9 +36,11 @@
     <!-- Table Card -->
     <DataTable
       :columns="columns"
-      :rows="paginated"
+      :rows="events"
       row-key="id"
       :loading="loading"
+      :error="loadError"
+      :error-title="t('adminEvents.loadFailed')"
       :empty-title="t('adminEvents.empty')"
     >
       <template #head-checkbox>
@@ -94,8 +96,8 @@
         </button>
         </div>
       </template>
-      <template v-if="filtered.length" #footer>
-        <ListPager v-model:page="page" :total-pages="totalPages" :from="startIndex" :to="endIndex" :total="filtered.length" />
+      <template v-if="total > 0" #footer>
+        <ListPager v-model:page="page" :total-pages="totalPages" :from="startIndex" :to="endIndex" :total="total" />
       </template>
     </DataTable>
 
@@ -317,68 +319,107 @@ const columns = computed(() => [
 ])
 
 const { t } = useI18n();
-import { ref, computed, onMounted, watch } from "vue";
-import { useRoute } from "vue-router";
+import { ref, reactive, computed, onBeforeUnmount, onMounted, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { eventsService } from "@/services/events.service";
+import { adminEventsSource } from "@/services/pagedSources";
 import { invitationTemplateService } from "@/services/invitationTemplate.service";
 import { EventCategoryEnum } from "@/enums/EventCategory";
 import { getErrorMessage } from "@/services/apiError";
 import AuthLocationInput from "@/components/auth/AuthLocationInput.vue";
 
 const categoryOptions = Object.values(EventCategoryEnum);
+/** The rows of the page on screen: the server pages the list (IVA-12.4). */
 const events = ref([]);
+const paginated = events;
 const loading = ref(true);
+const loadError = ref("");
 const templates = ref([]);
 
-async function fetchEvents() {
+/* ---- filters and paging, kept in the address ---- */
+// CPay round 2 (5): the payments console links an event here as ?q=<name>.
+const route = useRoute();
+const router = useRouter();
+const inAddress = (key) => (typeof route?.query?.[key] === "string" ? route.query[key] : "");
+
+const searchQuery = ref(inAddress("q"));
+const selectedCategory = ref(categoryOptions.includes(inAddress("category")) ? inAddress("category") : "");
+const page = ref(Math.max(1, Number.parseInt(inAddress("page"), 10) || 1));
+const perPage = 10;
+const SEARCH_DEBOUNCE_MS = 300;
+
+const total = ref(0);
+const totalPages = ref(1);
+const startIndex = computed(() => (total.value === 0 ? 0 : (page.value - 1) * perPage + 1));
+const endIndex = computed(() => Math.min((page.value - 1) * perPage + events.value.length, total.value));
+
+const source = adminEventsSource();
+/** Only the newest answer counts: a slow page must not overwrite the one asked for after it. */
+let asked = 0;
+
+/** @param fresh something was created, changed or deleted: a whole list held for an old server is stale */
+async function fetchEvents({ fresh = false } = {}) {
+  const turn = ++asked;
   loading.value = true;
+  loadError.value = "";
   try {
-    const data = await eventsService.getAll();
-    events.value = Array.isArray(data) ? data : [];
+    if (fresh) source.invalidate();
+    const found = await source.load({
+      q: searchQuery.value.trim(),
+      categoryType: selectedCategory.value,
+      page: page.value - 1,
+      size: perPage,
+    });
+    if (turn !== asked) return;
+    events.value = found.content;
+    total.value = found.totalElements;
+    totalPages.value = Math.max(1, found.totalPages);
+    // The last row of the last page was just deleted: step back to a page that exists.
+    if (page.value > totalPages.value) page.value = totalPages.value;
   } catch (e) {
+    if (turn !== asked) return;
     console.error("Failed to load events:", e);
     events.value = [];
+    total.value = 0;
+    totalPages.value = 1;
+    loadError.value = getErrorMessage(e);
   } finally {
-    loading.value = false;
+    if (turn === asked) loading.value = false;
   }
 }
 
-onMounted(fetchEvents);
+/** The address follows the screen; defaults are left out so a plain link stays plain. */
+function writeAddress() {
+  if (!router?.replace) return;
+  const query = { ...route.query };
+  const put = (key, value) => (value ? (query[key] = value) : delete query[key]);
+  put("q", searchQuery.value.trim());
+  put("category", selectedCategory.value);
+  put("page", page.value > 1 ? String(page.value) : "");
+  router.replace({ query })?.catch?.(() => {});
+}
 
-/* ---- filters ---- */
-// CPay round 2 (5): the payments console links an event here as ?q=<name>.
-const initialSearch = useRoute()?.query?.q;
-const searchQuery = ref(typeof initialSearch === "string" ? initialSearch : "");
-const selectedCategory = ref("");
+function reload() {
+  writeAddress();
+  return fetchEvents();
+}
 
-watch([searchQuery, selectedCategory], () => { page.value = 1; });
+/** A new filter starts from its first page. */
+function filtersChanged() {
+  if (page.value === 1) reload();
+  else page.value = 1;
+}
 
-const filtered = computed(() => {
-  let result = events.value;
-  if (searchQuery.value) {
-    const q = searchQuery.value.toLowerCase();
-    result = result.filter(e => (e.name || "").toLowerCase().includes(q));
-  }
-  if (selectedCategory.value) {
-    result = result.filter(e => e.categoryType === selectedCategory.value);
-  }
-  return result;
+onMounted(() => fetchEvents());
+watch(page, reload);
+watch(selectedCategory, filtersChanged);
+
+let searchTimer = null;
+watch(searchQuery, () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(filtersChanged, SEARCH_DEBOUNCE_MS);
 });
-
-/* ---- pagination ---- */
-const page = ref(1);
-const perPage = 10;
-
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / perPage)));
-const paginated = computed(() =>
-  filtered.value.slice((page.value - 1) * perPage, page.value * perPage)
-);
-const startIndex = computed(() =>
-  filtered.value.length === 0 ? 0 : (page.value - 1) * perPage + 1
-);
-const endIndex = computed(() =>
-  Math.min(page.value * perPage, filtered.value.length)
-);
+onBeforeUnmount(() => clearTimeout(searchTimer));
 
 
 /* ---- selection ---- */
@@ -420,9 +461,8 @@ async function bulkDelete() {
   bulkError.value = "";
   try {
     await eventsService.bulkDelete(ids);
-    const idSet = new Set(ids);
-    events.value = events.value.filter(e => !idSet.has(e.id));
     selected.value = new Set();
+    await fetchEvents({ fresh: true });
   } catch (e) {
     bulkError.value = getErrorMessage(e);
   }
@@ -548,11 +588,12 @@ async function save() {
     if (editingId.value) {
       const updated = await eventsService.update(editingId.value, payload);
       const idx = events.value.findIndex(e => e.id === editingId.value);
-      if (idx !== -1) events.value[idx] = { ...events.value[idx], ...updated };
+      if (idx !== -1) events.value[idx] = { ...events.value[idx], ...updated }; source.invalidate();
     } else {
-      const result = await eventsService.createAdmin(payload);
-      const created = result?.data ?? result;
-      events.value.unshift(created);
+      await eventsService.createAdmin(payload);
+      // Newest first: the new event is on the first page.
+      if (page.value === 1) await fetchEvents({ fresh: true });
+      else { source.invalidate(); page.value = 1; }
     }
     closeDialog();
   } catch (e) {
@@ -598,7 +639,7 @@ async function activateEvent() {
     const result = await eventsService.activateEvent(activateTarget.value.id, activatePackageType.value);
     const updated = result?.data ?? result;
     const idx = events.value.findIndex(e => e.id === activateTarget.value.id);
-    if (idx !== -1) events.value[idx] = { ...events.value[idx], ...updated };
+    if (idx !== -1) events.value[idx] = { ...events.value[idx], ...updated }; source.invalidate();
     closeActivateDialog();
   } catch (e) {
     activateError.value = getErrorMessage(e);
@@ -644,8 +685,23 @@ const storagePct = computed(() => {
   return (detail.value.storageUsedBytes / active.storageLimitBytes) * 100;
 });
 
+/**
+ * QR codes are drawn in the browser (IVA-4.4): the gallery address carries
+ * the link's token now, and handing it to an outside QR service would give
+ * the gallery away.
+ */
+const qrImages = reactive({});
+const qrAsked = new Set();
 function qrUrl(text) {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(text)}`;
+  if (!text) return "";
+  if (!qrAsked.has(text)) {
+    qrAsked.add(text);
+    import("qrcode")
+      .then((QRCode) => QRCode.toDataURL(text, { width: 150, margin: 1 }))
+      .then((dataUrl) => { qrImages[text] = dataUrl; })
+      .catch(() => {});
+  }
+  return qrImages[text] || "";
 }
 
 function formatDateTime(dt) {
@@ -661,7 +717,7 @@ async function remove(ev) {
   deleteError.value = "";
   try {
     await eventsService.remove(ev.id);
-    events.value = events.value.filter(e => e.id !== ev.id);
+    await fetchEvents({ fresh: true });
   } catch (e) {
     deleteError.value = getErrorMessage(e);
   }

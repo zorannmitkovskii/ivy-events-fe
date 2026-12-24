@@ -14,8 +14,8 @@ import sq from '@/i18n/locales/sq.json'
 
 const ADMIN_SCREENS = [
   'dashboard', 'events', 'packages', 'payments', 'users', 'organizers', 'settings', 'reviews',
-  'vendor-queue', 'contacts', 'faq', 'invitation-templates', 'email-templates', 'email-send',
-  'blog', 'tags', 'content-analytics', 'site-analytics',
+  'vendor-queue', 'contacts', 'faq', 'invitation-templates', 'email-templates', 'email-send', 'mail-outbox',
+  'blog', 'tags', 'content-analytics', 'site-analytics', 'audit-log',
 ]
 
 const MAX_ITEMS_PER_TAB = 4

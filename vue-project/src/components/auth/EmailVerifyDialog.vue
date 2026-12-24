@@ -98,7 +98,7 @@ async function onConfirm() {
     await confirmEmailCode(code.value);
   } catch (e) {
     const bad = t("auth.verify.badCode");
-    error.value = getErrorMessage(e, { 400: bad, 401: bad, 422: bad });
+    error.value = getErrorMessage(e, { 400: bad, 401: bad, 422: bad, 429: t("auth.tooManyAttempts") });
   } finally {
     loading.value = false;
   }

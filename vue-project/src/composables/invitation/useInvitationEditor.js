@@ -12,6 +12,7 @@ import { invitationTemplateService } from '@/services/invitationTemplate.service
 import {
   BUILDER_DESIGN_ID, switchableDesigns, designName, hiddenContentFor, ownStoryCounts,
 } from '@/utils/designSwitch';
+import { isAnimatedDesign, lookOfVariant, variantOfLook, variantsOf, introsOf, introFor, INTRO_ENTRY_TYPE } from '@/animated';
 import {
   CUSTOM_THEME_PALETTES, HERO_FAMILY_OPTIONS, DETAILS_FAMILY_OPTIONS, SCHEDULE_FAMILY_OPTIONS,
   STORY_FAMILY_OPTIONS, STORY_FIELD_CONFIGS,
@@ -62,7 +63,7 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     undoEdit, redoEdit, onHistoryRestored,
     isSectionVisible, sectionHasContent,
     eventId, isPrivate, backendData, agenda, eventDetails, ourStory, photos, loading,
-    contrastCardBg, t, OUR_STORY_FIELD_CONFIG,
+    contrastCardBg, t, OUR_STORY_FIELD_CONFIG, entryDesign, onEntryChange, setSectionShown,
   } = inv;
 
   // "Edit entry" on the overlay opens the entry section through the editor
@@ -77,6 +78,10 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
 
   // "HH:mm" of the start, when one is set (INV-104).
   const weddingTimeValue = computed(() => /T(\d{2}:\d{2})/.exec(config.weddingDateTime || '')?.[1] || '');
+
+  // A whole-page design (src/animated): four colourings and its own openings
+  // in place of the free colours, fonts and the list of entries.
+  const isAnimated = computed(() => isAnimatedDesign(designId.value));
 
   const PHONE_MAX = 767;
   const previewDevice = ref(
@@ -120,9 +125,9 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
       ownDetails: eventDetails.items.value.filter((i) => !isExampleItem(i, 'eventDetails')).length,
       photos: {
         heroOwn: photos.slot('hero', 0).own,
-        storyDrawn: storyImageMax.value,
+        storyDrawn: isAnimated.value ? 0 : storyImageMax.value,
         storyOwn: ownPhotoCount('story', storyImageMax.value),
-        collageDrawn: entryType.value === 'gallery',
+        collageDrawn: !isAnimated.value && entryType.value === 'gallery',
         collageOwn: collageOwnCount.value,
       },
       designHidden: hiddenContent.value,
@@ -522,6 +527,37 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     markDirty();
   }
 
+  /* ---- Animated designs: colouring and opening ----------------------- */
+  const animatedVariants = computed(() => variantsOf(designId.value, route.params.lang || 'mk'));
+  const animatedVariant = computed(() => variantOfLook(designId.value, { rootBg: rootBg.value, palette }));
+  const animatedIntros = computed(() => introsOf(designId.value, route.params.lang || 'mk'));
+  // '' = no animation: the opening's section is off, as its switch leaves it.
+  const animatedIntro = computed(() => (isSectionVisible('entry') ? introFor(designId.value, entryType.value, entryDesign.value) : ''));
+
+  function applyVariant(number) {
+    const look = lookOfVariant(designId.value, number);
+    if (!look) return;
+    rootBg.value = look.rootBg;
+    Object.assign(palette, look.palette);
+    Object.assign(cardStyle, look.cardStyle);
+    Object.assign(buttonStyle, look.buttonStyle);
+    markDirty();
+  }
+
+  /** An opening picked in the editor; it plays once, to be seen. */
+  async function pickIntro(id) {
+    if (!id) {
+      setSectionShown('entry', false);
+      return;
+    }
+    if (!isSectionVisible('entry')) setSectionShown('entry', true);
+    onEntryChange({ type: INTRO_ENTRY_TYPE, design: id });
+    // The same one again: closed first, so it starts over.
+    showEntry.value = false;
+    await nextTick();
+    showEntry.value = true;
+  }
+
   /* ---- Undo / redo (INV-801) ----------------------------------------- */
   // After undo / redo the colours on screen may be another theme's (or none):
   // the theme marked chosen follows them, and a typed code not applied goes.
@@ -658,5 +694,6 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     individualColorFields, colorInputId, paletteHeadingId, onHexChange, colorContrastChecks, onIndividualColorChange,
     HERO_FAMILY_OPTIONS, DETAILS_FAMILY_OPTIONS, SCHEDULE_FAMILY_OPTIONS, STORY_FAMILY_OPTIONS,
     storyFieldConfig, storyMaxItems,
+    isAnimated, animatedVariants, animatedVariant, applyVariant, animatedIntros, animatedIntro, pickIntro,
   };
 }

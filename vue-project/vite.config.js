@@ -28,6 +28,8 @@ export default defineConfig({
       manifest: false, // public/manifest.json is already the source of truth
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,ico,woff2}'],
+        // The animated invitations' pages: megabytes nobody needs at the door.
+        globIgnores: ['**/node_modules/**/*', 'assets/animated/**'],
         // Any route falls back to the shell so a refresh with no signal opens
         // the app rather than the browser's dinosaur.
         navigateFallback: '/index.html',
@@ -56,6 +58,13 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
+      // Each language is a lazy chunk in the app (IVA-16.1). Unit tests import
+      // the i18n instance and read from it at once, so under vitest the message
+      // source is swapped for the one that has all three up front. It has to
+      // stand BEFORE '@': aliases are tried in order and '@' also matches it.
+      ...(process.env.VITEST
+        ? { '@/i18n/messages': fileURLToPath(new URL('./src/i18n/messages.eager.js', import.meta.url)) }
+        : {}),
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
@@ -70,6 +79,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
+        // Each animated page is its own chunk, kept apart so the service
+        // worker can leave them out of its precache (globIgnores above).
+        chunkFileNames: (chunk) => (/[\\/]src[\\/]animated[\\/](pages|runtime)[\\/]/.test(chunk.facadeModuleId || '')
+          ? 'assets/animated/[name]-[hash].js' : 'assets/[name]-[hash].js'),
         manualChunks: {
           'vendor-vue': ['vue', 'vue-router', 'vue-i18n'],
           'vendor-http': ['axios'],

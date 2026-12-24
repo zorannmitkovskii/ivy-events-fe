@@ -10,6 +10,8 @@ import mk from '@/i18n/locales/mk.json'
 
 const registry = vi.hoisted(() => ({
   agencyRegistryService: {
+    // A server before IVA-12 has no paged registry: these tests run on the old list.
+    page: vi.fn(async () => { throw Object.assign(new Error('HTTP 404'), { status: 404 }) }),
     list: vi.fn(),
     approve: vi.fn(async () => ({ success: true })),
     reject: vi.fn(async () => ({ success: true })),
@@ -34,7 +36,7 @@ vi.mock('@/pages/adminDashboard/AdminOrganizersPage.vue', () => ({ default: { te
 vi.mock('vue-router', async () => ({
   ...(await vi.importActual('vue-router')),
   useRoute: () => ({ params: { lang: 'mk' }, query: {} }),
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, replace: vi.fn(async () => {}) }),
 }))
 
 const AdminAgenciesPage = (await import('@/pages/adminDashboard/AdminAgenciesPage.vue')).default

@@ -30,6 +30,8 @@ export const ADMIN_SECTIONS = [
       item('dashboard', 'dashboard', DashIcons.overview),
       item('siteAnalytics', 'site-analytics', DashIcons.reports),
       item('settings', 'settings', DashIcons.settings),
+      // Who did what and when (IVA-8.3); the backend privilege is `admin:audit-log`.
+      item('auditLog', 'audit-log', DashIcons.tasks),
     ],
   },
   {
@@ -66,6 +68,7 @@ export const ADMIN_SECTIONS = [
       item('contacts', 'contacts', DashIcons.messages),
       item('emailTemplates', 'email-templates', DashIcons.postEvent),
       item('emailSend', 'email-send', DashIcons.messages),
+      item('mailOutbox', 'mail-outbox', DashIcons.postEvent),
     ],
   },
 ]

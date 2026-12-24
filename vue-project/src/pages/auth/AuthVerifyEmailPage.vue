@@ -58,6 +58,14 @@
         <button class="link" type="button" @click="onChangeEmail">
           {{ $t('auth.verify.changeEmail') }}
         </button>
+
+        <!-- The sign-up answer does not say whether the address had an account (IVA-3.4). -->
+        <p v-if="!signedIn" class="have-account" data-testid="verify-have-account">
+          {{ $t('auth.verify.haveAccount') }}
+          <button class="link" type="button" data-testid="verify-sign-in" @click="onSignIn">
+            {{ $t('auth.verify.signIn') }}
+          </button>
+        </p>
       </div>
     </AuthCard>
   </AuthShell>
@@ -89,6 +97,8 @@ const lang = computed(() => route.params.lang || "mk");
 
 const email = computed(() => onboardingStore.email || "");
 const code = ref("");
+/** Signed-in accounts come here for the code only; they know they have one. */
+const signedIn = isAuthenticated();
 const loading = ref(false);
 const error = ref("");
 
@@ -232,7 +242,12 @@ async function onVerify() {
     // the couple's flow on the first screen they ever saw.
     await router.push(await landingAfterAuth(lang.value));
   } catch (e) {
-    error.value = getErrorMessage(e, { 400: t("auth.verify.badCode"), 401: t("auth.verify.badCode"), 422: t("auth.verify.badCode") });
+    error.value = getErrorMessage(e, {
+      400: t("auth.verify.badCode"),
+      401: t("auth.verify.badCode"),
+      422: t("auth.verify.badCode"),
+      429: t("auth.tooManyAttempts"),
+    });
   } finally {
     loading.value = false;
   }
@@ -279,6 +294,11 @@ async function onResend() {
   }
 }
 
+function onSignIn() {
+  clearTempCredentials();
+  router.push({ name: "login", params: { lang: lang.value } });
+}
+
 function onChangeEmail() {
   router.push({ name: "signup", params: { lang: lang.value } });
 }
@@ -300,6 +320,12 @@ function onChangeEmail() {
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.have-account {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
 }
 
 .oauth-loading {

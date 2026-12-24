@@ -151,6 +151,22 @@ describe('publishing and paying wait for the code', () => {
     expect(http.post).not.toHaveBeenCalled()
   })
 
+  it('too many wrong codes (429) says to wait about 15 minutes', async () => {
+    signIn({ email_verified: false })
+    auth.verifyEmail.mockRejectedValue(new ApiError({ status: 429, errorCode: 'TOO_MANY_REQUESTS', message: 'x' }))
+    mountIt(EmailVerifyDialog)
+
+    cpayService.initPayment({ eventId: 'ev-1' }).catch(() => {})
+    await flushPromises()
+    await typeCode('000000')
+    click('email-verify-confirm')
+    await flushPromises()
+
+    expect(document.querySelector('[data-testid="email-verify-error"]').textContent)
+      .toBe(i18n.global.t('auth.tooManyAttempts'))
+    expect(emailVerificationState.open).toBe(true)
+  })
+
   it('closing the dialog stops the payment with a message that names the reason', async () => {
     signIn({ email_verified: false })
     mountIt(EmailVerifyDialog)

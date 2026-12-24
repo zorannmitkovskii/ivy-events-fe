@@ -61,7 +61,10 @@ async function stubApi(page, { statusFails = false } = {}) {
             success: false, message: 'conflict',
             data: {
               status: 409, errorCode: 'CONFLICT_OBJECT_ALREADY_EXISTS', type: 'conflict',
-              detail: 'Организацијата мора да има барем еден ORG_ADMIN',
+              // In the reader's language (the page is opened in English): a
+              // sentence in another language is replaced by the text for the
+              // code (apiError.js, inReadersLanguage).
+              detail: 'The organization must keep at least one ORG_ADMIN',
             },
           }),
         })

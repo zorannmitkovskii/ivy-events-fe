@@ -73,7 +73,10 @@ async function save() {
     current.value = next.value = repeat.value = ''
     done.value = true
   } catch (failure) {
-    error.value = getErrorMessage(failure, { 401: t('account.password.wrong') })
+    error.value = getErrorMessage(failure, {
+      401: t('account.password.wrong'),
+      429: t('auth.tooManyAttempts'),
+    })
   } finally {
     saving.value = false
   }

@@ -42,6 +42,14 @@
 
       <p v-if="orderRef" class="order-id">{{ t("cpay.orderId") }}: {{ orderRef }}</p>
 
+      <!-- IVA-10.4: while the payment waits, the buyer can ask for its state. -->
+      <PaymentStatusCheck
+        v-if="showPaymentCheck"
+        class="result-check"
+        :reference="orderRef"
+        @paid="onCheckedPaid"
+      />
+
       <div class="result-actions">
         <button
           v-if="phase === 'slow' || phase === 'error'"
@@ -96,7 +104,7 @@
 import { ref, computed, onMounted, watch, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { isAuthenticated } from "@/services/auth.service";
+import { isAuthenticated, refreshAccessToken } from "@/services/auth.service";
 import { getErrorMessage } from "@/services/apiError";
 import { onboardingStore, setEventId, setEventStatus } from "@/store/onboarding.store";
 import { usePublishConfirmation } from "@/composables/usePublishConfirmation";
@@ -104,6 +112,7 @@ import { safePublicUrl, editorLocation } from "@/utils/publishOutcome";
 import PublishedInvitation from "@/components/payment/PublishedInvitation.vue";
 import InvitationShare from "@/components/payment/InvitationShare.vue";
 import RsvpNextStep from "@/components/payment/RsvpNextStep.vue";
+import PaymentStatusCheck from "@/components/payment/PaymentStatusCheck.vue";
 
 /**
  * INV-701 — where the organizer lands after CPay.
@@ -206,6 +215,24 @@ const failedReason = computed(() => {
   return ["FAILED", "CANCELED", "EXPIRED"].includes(status) ? t(`cpay.publish.failedReason.${status}`) : "";
 });
 const errorText = computed(() => (error.value ? getErrorMessage(error.value) : ""));
+// IVA-10.4: offered while nothing is settled yet. The status is public, so a
+// buyer whose session ended in the meantime can still ask.
+const showPaymentCheck = computed(() => !!orderRef.value && ["confirming", "slow", "signedOut"].includes(phase.value));
+
+/** The check said "paid": let the page confirm what the payment published or bought. */
+function onCheckedPaid() {
+  if (signedIn) check();
+}
+
+/** The packages are a claim of the token; a fresh one shows them without a page reload. */
+async function reloadEntitlements() {
+  try {
+    await refreshAccessToken();
+  } catch {
+    // The next scheduled refresh brings the claim.
+  }
+}
+
 const showDashboard = computed(() => !["loading", "confirming", "signedOut"].includes(phase.value));
 
 async function checkAgain() {
@@ -239,6 +266,7 @@ watch(phase, async (now, before) => {
     selectThisEvent();
     setEventStatus("ACTIVE");
   }
+  if (now !== before && (now === "published" || now === "paid")) reloadEntitlements();
   if (now === before || now === "loading" || now === "confirming") return;
   await nextTick();
   headingRef.value?.focus?.();
@@ -331,6 +359,8 @@ onMounted(() => {
   border-radius: 8px;
   margin: 0 0 16px;
 }
+
+.result-check { margin: 0 0 16px; }
 
 .result-actions {
   display: flex;

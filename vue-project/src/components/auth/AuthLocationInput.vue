@@ -508,7 +508,13 @@ function loadGoogleMaps() {
   if (window.google?.maps?.places) return Promise.resolve(true);
   if (mapsLoaderPromise) return mapsLoaderPromise;
 
-  const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+  // The container's runtime value first (/public/env.js), the one baked in at
+  // build time second. With the runtime one in place the image no longer has
+  // to be built with a .env inside it (IVA-14.5).
+  const runtimeKey = typeof window !== "undefined" ? window.__ENV__?.VITE_GOOGLE_MAPS_API_KEY : "";
+  const key = (typeof runtimeKey === "string" && runtimeKey.trim() && !/\$\{[^}]+\}/.test(runtimeKey))
+    ? runtimeKey.trim()
+    : import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
   if (!key) {
     console.warn("Google Maps API key missing. Autocomplete disabled.");
     return Promise.resolve(false);

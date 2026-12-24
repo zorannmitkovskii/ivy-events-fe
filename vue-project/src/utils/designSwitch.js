@@ -12,7 +12,8 @@
  * really draws, so the editor can explain it instead of letting it vanish.
  */
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
-import { presetIdOf, templateTraits } from '@/utils/templateCatalog';
+import { ANIMATED_FAMILY } from '@/animated';
+import { defaultThumbnail, presetIdOf, templateTraits } from '@/utils/templateCatalog';
 import { isExampleItem } from '@/utils/creationSteps';
 import { publicImageUrl } from '@/utils/publicImage';
 
@@ -29,6 +30,8 @@ export const BUILDER_DESIGN_ID = 'my-wedding';
  *    photos or dates.
  *  - Editorial: chapter title, date and text plus up to 4 story photos; the
  *    renderer always passes story photos, so chapter photos are not drawn.
+ *  - Animated designs: chapter title, date and text; their own gallery takes
+ *    the collage photos.
  */
 const STORY_RENDERING = {
   coastal:   { storyPhotos: 0, chapterPhotos: true,  dates: true },
@@ -37,6 +40,7 @@ const STORY_RENDERING = {
   parisian:  { storyPhotos: 1, chapterPhotos: false, dates: false },
   persian:   { storyPhotos: 4, chapterPhotos: false, dates: false },
   editorial: { storyPhotos: 4, chapterPhotos: false, dates: true },
+  [ANIMATED_FAMILY]: { storyPhotos: 0, chapterPhotos: false, dates: true },
 };
 
 /**
@@ -50,8 +54,9 @@ export function photoSectionsDrawn(look = {}) {
   const story = STORY_RENDERING[look.storyFamily] || STORY_RENDERING.coastal;
   return {
     storyPhotos: story.storyPhotos > 0,
-    // Collage photos are drawn only by the gallery opening (InvitationEntry).
-    collagePhotos: look.entryType === 'gallery' && look.entryVisible !== false,
+    // Collage photos are drawn by the gallery opening (InvitationEntry) and by
+    // the animated designs' gallery.
+    collagePhotos: look.storyFamily === ANIMATED_FAMILY || (look.entryType === 'gallery' && look.entryVisible !== false),
   };
 }
 
@@ -136,7 +141,7 @@ export function switchableDesigns(templates = []) {
       templateId: tpl.id || presetId,
       name: tpl.name || DESIGN_PRESETS[presetId].name,
       descriptionKey: templateTraits(tpl.path)?.descriptionKey || '',
-      thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || `/thumbnails/${presetId}.svg`,
+      thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || defaultThumbnail(tpl.path),
     });
   }
   return out;

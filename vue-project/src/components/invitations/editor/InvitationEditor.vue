@@ -130,7 +130,9 @@
 
     <!-- Opening animation -->
     <template v-if="isEditMode" #section-entry>
+      <IntroPicker v-if="isAnimated" :intros="animatedIntros" :current="animatedIntro" @select="pickIntro" />
       <EditEntryModal
+        v-else
         :open="true"
         :live-edit="true"
         :current-type="entryType"
@@ -322,7 +324,7 @@
         <SectionStateNotice v-if="eventLoad === 'failed'" kind="event" state="failed" :busy="saveStatus === 'saving'" @retry="retrySave" />
         <template v-else>
           <div class="story-images-header-row">
-            <span class="story-image-label">{{ t('editSection.collage') }} ({{ collageOwnCount }}/{{ COLLAGE_MAX }})</span>
+            <span class="story-image-label">{{ isAnimated ? t('animated.gallery') : t('editSection.collage') }} ({{ collageOwnCount }}/{{ COLLAGE_MAX }})</span>
           </div>
           <p class="photo-limits">{{ t('editSection.photos.limits') }}</p>
           <div class="story-images-grid-edit">
@@ -389,7 +391,8 @@
         />
 
         <h3 class="look-panel__heading">{{ t('editSection.controls.colors') }}</h3>
-        <div class="theme-palette-picker">
+        <VariantPicker v-if="isAnimated" :variants="animatedVariants" :current="animatedVariant" @select="applyVariant" />
+        <div v-else class="theme-palette-picker">
           <!-- Preset palettes -->
           <p :id="paletteHeadingId" class="palette-picker-label">{{ t('editSection.chooseTheme') }}</p>
           <!-- INV-503: the chosen theme is pressed and ticked, not only outlined -->
@@ -460,8 +463,9 @@
           </div>
         </div>
 
-        <h3 class="look-panel__heading">{{ t('editSection.controls.fonts') }}</h3>
+        <h3 v-if="!isAnimated" class="look-panel__heading">{{ t('editSection.controls.fonts') }}</h3>
         <EditFontsModal
+          v-if="!isAnimated"
           :open="true"
           :live-edit="true"
           :current-heading="extractFontName(fonts.heading)"
@@ -511,6 +515,8 @@ import InvitationEditLayout from '@/components/invitations/shared/InvitationEdit
 
 // Edit modal imports
 import EditEntryModal from '@/components/modals/EditEntryModal.vue';
+import IntroPicker from '@/components/invitations/animated/IntroPicker.vue';
+import VariantPicker from '@/components/invitations/animated/VariantPicker.vue';
 import EditFontsModal from '@/components/modals/EditFontsModal.vue';
 import EditDetailsModal from '@/components/modals/EditDetailsModal.vue';
 import AddEventDetailModal from '@/components/modals/AddEventDetailModal.vue';
@@ -594,6 +600,7 @@ const {
   individualColorFields, colorInputId, paletteHeadingId, onHexChange, colorContrastChecks, onIndividualColorChange,
   HERO_FAMILY_OPTIONS, DETAILS_FAMILY_OPTIONS, SCHEDULE_FAMILY_OPTIONS, STORY_FAMILY_OPTIONS,
   storyFieldConfig, storyMaxItems,
+  isAnimated, animatedVariants, animatedVariant, applyVariant, animatedIntros, animatedIntro, pickIntro,
 } = props.editor;
 
 /* ---- Opening and closing sections (TD-06 §3) ---------------------- */

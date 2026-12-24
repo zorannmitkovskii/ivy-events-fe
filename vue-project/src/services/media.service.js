@@ -3,7 +3,72 @@ import axios from "axios";
 import backendApi from "@/services/backendApi";
 import { api } from "@/services/api";
 import { baseUrl } from "@/services/baseUrl";
+import { extractApiError } from "@/services/apiError";
+import { galleryLinkService } from "@/services/galleryLink.service";
 import { withRetry, runInBackgroundWithRetry } from "@/utils/retry";
+
+/** IVA-4.4: the header every /public/media call carries (TD-10 §7). */
+export const GALLERY_TOKEN_HEADER = "X-Gallery-Token";
+
+function currentLang() {
+  const locale = i18n.global.locale;
+  return (typeof locale === "string" ? locale : locale?.value) || "mk";
+}
+
+/**
+ * What a gallery call needs besides its own arguments: the token (given by
+ * the caller, else from the page address, else asked for the signed-in
+ * couple) and the language the server should answer errors in.
+ */
+async function galleryAccess(eventId, token) {
+  const resolved = token ?? (await galleryLinkService.resolveToken(eventId));
+  return {
+    headers: resolved ? { [GALLERY_TOKEN_HEADER]: resolved } : {},
+    params: { eventId, lang: currentLang() },
+  };
+}
+
+function errorCodeOf(error) {
+  return error?.errorCode || error?.response?.data?.data?.errorCode || error?.response?.data?.errorCode || "";
+}
+
+/** A refused ZIP arrives as a Blob, because a Blob was asked for: read the JSON inside. */
+async function readBlobError(error) {
+  const body = error?.response?.data;
+  if (typeof Blob === "undefined" || !(body instanceof Blob)) return error;
+  try {
+    error.response.data = JSON.parse(await body.text());
+  } catch {
+    return error;
+  }
+  return extractApiError(error) || error;
+}
+
+/**
+ * Runs a gallery call. When the server says the link is not valid and the
+ * token was one the server gave this signed-in person, the link was renewed
+ * meanwhile (another tab, the partner): ask once more and repeat.
+ */
+async function withGallery(eventId, token, call) {
+  try {
+    return await call(await galleryAccess(eventId, token));
+  } catch (raw) {
+    const error = await readBlobError(raw);
+    if (token == null && errorCodeOf(error) === "GALLERY_LINK_INVALID" && galleryLinkService.canRefresh(eventId)) {
+      const before = galleryLinkService.cachedToken(eventId);
+      galleryLinkService.forget(eventId);
+      const fresh = await galleryLinkService.resolveToken(eventId);
+      if (fresh && fresh !== before) {
+        try {
+          return await call(await galleryAccess(eventId, fresh));
+        } catch (again) {
+          throw await readBlobError(again);
+        }
+      }
+    }
+    throw error;
+  }
+}
 
 function buildMediaUpload(files, eventId) {
   const fileList = Array.isArray(files) ? files : [files];
@@ -12,15 +77,15 @@ function buildMediaUpload(files, eventId) {
   return { formData, fileList };
 }
 
-async function postMediaUpload(formData, eventId, fileList) {
+async function postMediaUpload(formData, eventId, fileList, access) {
   try {
     const res = await axios.post(
       `${baseUrl}/public/media/upload`,
       formData,
       {
-        params: { eventId },
+        params: access.params,
         timeout: 5 * 60 * 1000,
-        headers: { "Content-Type": "multipart/form-data" },
+        headers: { "Content-Type": "multipart/form-data", ...access.headers },
       }
     );
     return res.data;
@@ -41,6 +106,8 @@ async function postMediaUpload(formData, eventId, fileList) {
     if (detail) {
       const e = new Error(detail);
       e.response = err.response;
+      e.status = err.response?.status;
+      e.errorCode = errorCodeOf(err);
       throw e;
     }
     throw err;
@@ -48,25 +115,30 @@ async function postMediaUpload(formData, eventId, fileList) {
 }
 
 export const mediaService = {
-  async list(eventId, { page = 0, size = 30 } = {}) {
-    const res = await backendApi.get("/public/media", {
-      params: { eventId, page, size }
+  /** `token`: leave out to have it found (page address, or the signed-in couple's link). */
+  async list(eventId, { page = 0, size = 30, token } = {}) {
+    return withGallery(eventId, token, async (access) => {
+      const res = await backendApi.get("/public/media", {
+        params: { ...access.params, page, size },
+        headers: access.headers,
+      });
+      return res.data;
     });
-    return res.data;
   },
 
-  async upload(files, eventId) {
+  async upload(files, eventId, { token } = {}) {
     const { formData, fileList } = buildMediaUpload(files, eventId);
-    return withRetry(() => postMediaUpload(formData, eventId, fileList), { retries: 2 });
+    return withGallery(eventId, token, (access) =>
+      withRetry(() => postMediaUpload(formData, eventId, fileList, access), { retries: 2 })
+    );
   },
 
-  uploadInBackground(files, eventId, { onSuccess, onError } = {}) {
+  uploadInBackground(files, eventId, { onSuccess, onError, token } = {}) {
     const { formData, fileList } = buildMediaUpload(files, eventId);
-    runInBackgroundWithRetry(() => postMediaUpload(formData, eventId, fileList), {
-      onSuccess,
-      onError,
-      retries: 2,
-    });
+    runInBackgroundWithRetry(
+      async () => postMediaUpload(formData, eventId, fileList, await galleryAccess(eventId, token)),
+      { onSuccess, onError, retries: 2 }
+    );
   },
 
   // Deleting needs the host's token (only whoever manages the event may), so
@@ -84,24 +156,36 @@ export const mediaService = {
     return api.post(`${baseUrl}/public/media/delete/selected`, fileIds);
   },
 
-  downloadOneUrl(fileId, eventId) {
-    return `${baseUrl}/public/media/download/${encodeURIComponent(fileId)}?eventId=${encodeURIComponent(eventId)}`;
+  /**
+   * A plain link cannot send a header, so the token rides in `t`. Synchronous
+   * (it sits in a template): it uses the token already found by `list`.
+   */
+  downloadOneUrl(fileId, eventId, token) {
+    const known = token ?? galleryLinkService.cachedToken(eventId);
+    const base = `${baseUrl}/public/media/download/${encodeURIComponent(fileId)}?eventId=${encodeURIComponent(eventId)}`;
+    return known ? `${base}&t=${encodeURIComponent(known)}` : base;
   },
 
-  async downloadAll(eventId) {
-    const res = await backendApi.get("/public/media/download/all", {
-      params: { eventId },
-      responseType: "blob"
+  async downloadAll(eventId, { token } = {}) {
+    return withGallery(eventId, token, async (access) => {
+      const res = await backendApi.get("/public/media/download/all", {
+        params: access.params,
+        headers: access.headers,
+        responseType: "blob"
+      });
+      return res.data;
     });
-    return res.data;
   },
 
-  async downloadSelected(fileIds, eventId) {
-    const res = await backendApi.post("/public/media/download/selected", fileIds, {
-      params: { eventId },
-      responseType: "blob"
+  async downloadSelected(fileIds, eventId, { token } = {}) {
+    return withGallery(eventId, token, async (access) => {
+      const res = await backendApi.post("/public/media/download/selected", fileIds, {
+        params: access.params,
+        headers: access.headers,
+        responseType: "blob"
+      });
+      return res.data;
     });
-    return res.data;
   }
 };
 

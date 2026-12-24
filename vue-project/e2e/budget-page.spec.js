@@ -61,12 +61,15 @@ test('the budget is named in Macedonian and an expense can be removed after aski
   const expense = page.getByTestId('budget-expense')
   await expect(expense).toContainText('Сала Александрија')
 
-  page.once('dialog', (d) => d.dismiss())
+  // The application's own question (AppConfirm), not the browser's box.
   await expense.getByRole('button', { name: 'Избриши' }).click()
+  await expect(page.getByTestId('confirm-text')).toContainText('Сала Александрија')
+  await page.getByTestId('confirm-cancel').click()
+  await expect(page.getByTestId('confirm-text')).toHaveCount(0)
   await page.waitForTimeout(300)
   expect(deleted).toBe(false)
 
-  page.once('dialog', (d) => d.accept())
   await expense.getByRole('button', { name: 'Избриши' }).click()
+  await page.getByTestId('confirm-ok').click()
   await expect.poll(() => deleted).toBe(true)
 })

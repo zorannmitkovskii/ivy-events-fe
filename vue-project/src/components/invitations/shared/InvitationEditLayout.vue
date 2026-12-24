@@ -303,10 +303,10 @@ function closeSheet() {
  * the entry overlay, a note of the guest preview). On a phone the sheet opens
  * at it. With `focus`, the keyboard lands on the open section.
  */
-function requestSection(key, { focus = false } = {}) {
+function requestSection(key, { focus = false, height = 'full' } = {}) {
   if (!props.editMode || !props.sections.some((s) => s.key === key)) return;
   if (props.activeSection !== key) emit('select-section', key);
-  if (!isDesktop.value && !showMobilePicker.value) openSheet('full');
+  if (!isDesktop.value && !showMobilePicker.value) openSheet(height);
   if (focus) {
     nextTick(() => nextTick(() => document.querySelector(`[data-open-section="${key}"] [data-testid="section-back"]`)?.focus()));
   }

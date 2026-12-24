@@ -143,10 +143,12 @@ export function useWeddingInvitation(preset) {
    * it and keeps the answers. Swallowing it here was what made the form thank
    * a guest whose reply never arrived.
    */
-  async function onRsvpSubmit(payload) {
+  /** @param stay the invitation thanks the guest itself: no "received" page after it */
+  async function onRsvpSubmit(payload, { stay = false } = {}) {
     if (!eventId) return;
     if (personal.invitedPeople.value.length) await personal.reply(payload, locale.value);
     else await rsvpService.submitRsvp(eventId, payload);
+    if (stay) return;
     const names = payload.guests ? payload.guests.map(g => g.fullName) : [];
     router.push({
       name: 'RsvpSuccessSubmitPage',

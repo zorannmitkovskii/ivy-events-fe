@@ -54,9 +54,32 @@
         <LinkCard
           :title="t('invitationLinks.gallery')"
           :description="t('invitationLinks.galleryDesc')"
-          :url="event.galleryUrl || ''"
+          :url="galleryUrl"
           qr-file-name="gallery-qr-code.png"
-        />
+        >
+          <!-- IVA-4.4: a new token for the link; the old ones stop working. -->
+          <template v-if="canRenewGallery" #footer>
+            <div class="gallery-renew" data-testid="gallery-renew">
+              <p v-if="galleryLink?.legacy" class="gallery-renew-note" data-testid="gallery-legacy-note">
+                {{ t('galleryAccess.legacyNote') }}
+              </p>
+              <p v-else class="gallery-renew-note">{{ t('galleryAccess.renewHint') }}</p>
+              <button
+                type="button"
+                class="gallery-renew-btn"
+                :disabled="renewing"
+                data-testid="gallery-renew-button"
+                @click="renewGalleryLink"
+              >
+                <i class="bi bi-arrow-repeat"></i>
+                {{ renewing ? t('galleryAccess.renewing') : t('galleryAccess.renew') }}
+              </button>
+              <p v-if="renewMessage" class="gallery-renew-msg" :class="{ 'is-error': renewFailed }" role="status" data-testid="gallery-renew-result">
+                {{ renewMessage }}
+              </p>
+            </div>
+          </template>
+        </LinkCard>
 
         <!-- Table Lookup (hidden for Gallery) -->
         <LinkCard
@@ -84,6 +107,8 @@ import ButtonMain from "@/components/generic/ButtonMain.vue";
 import LinkCard from "@/components/dashboard/settings/LinkCard.vue";
 import { eventAddressService, invitationLinkFor } from "@/services/eventAddress.service";
 import { getErrorMessage } from "@/services/apiError";
+import { galleryLinkService } from "@/services/galleryLink.service";
+import { confirmDialog } from "@/composables/useConfirm";
 
 const { t, locale } = useI18n();
 const router = useRouter();
@@ -102,6 +127,41 @@ const isInactive = computed(() => {
   const s = event.value?.status || onboardingStore.eventStatus || '';
   return s !== 'ACTIVE';
 });
+
+/**
+ * IVA-4.4: `{ galleryUrl, token, legacy }` from the gallery-link endpoint.
+ * Null on a server from before it (404) or when it could not be read: then
+ * the event's own address is shown and there is nothing to renew.
+ */
+const galleryLink = ref(null);
+const renewing = ref(false);
+const renewMessage = ref("");
+const renewFailed = ref(false);
+const galleryUrl = computed(() => galleryLink.value?.galleryUrl || event.value?.galleryUrl || "");
+const canRenewGallery = computed(() => !!galleryLink.value && !!eventId.value && event.value?.id !== "demo");
+
+async function renewGalleryLink() {
+  if (renewing.value) return;
+  const yes = await confirmDialog(t("galleryAccess.renewConfirm"), {
+    confirmLabel: t("galleryAccess.renewConfirmAction"),
+    danger: true,
+  });
+  if (!yes) return;
+  renewing.value = true;
+  renewMessage.value = "";
+  renewFailed.value = false;
+  try {
+    const link = await galleryLinkService.renew(eventId.value);
+    if (link) galleryLink.value = link;
+    renewMessage.value = t("galleryAccess.renewed");
+  } catch (e) {
+    renewFailed.value = true;
+    const status = e?.status ?? e?.response?.status;
+    renewMessage.value = status === 403 ? getErrorMessage(e) : t("galleryAccess.renewFailed");
+  } finally {
+    renewing.value = false;
+  }
+}
 
 const closeFriendsUrl = computed(() => {
   if (event.value?.privateInvitationUrl) return event.value.privateInvitationUrl;
@@ -159,6 +219,7 @@ async function loadEvent() {
     };
     // Best effort: without it the ordinary invitation address is shown, which still works.
     address.value = await eventAddressService.get(eventId.value).catch(() => null);
+    galleryLink.value = await galleryLinkService.get(eventId.value).catch(() => null);
 
     const cat = data?.categoryType || data?.category || "";
     if (cat) {
@@ -198,6 +259,35 @@ onMounted(loadEvent);
 .s-card-pad {
   padding: 20px 24px;
 }
+
+.gallery-renew {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--dash-cream-border);
+}
+.gallery-renew-note {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--dash-muted);
+}
+.gallery-renew-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--dash-cream-border);
+  background: #fff;
+  color: var(--dash-charcoal);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gallery-renew-btn:disabled { opacity: 0.6; cursor: progress; }
+.gallery-renew-msg { margin: 10px 0 0; font-size: 13px; color: #2e7d32; }
+.gallery-renew-msg.is-error { color: #b71c1c; }
 
 .empty-title {
   font-family: var(--font-display);

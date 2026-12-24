@@ -155,7 +155,7 @@ import { EventCategoryEnum } from '@/enums/EventCategory';
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js';
 import { invitationTemplateService } from '@/services/invitationTemplate.service';
 import { basicsDisplayName, hasBasics, normalizeBasics } from '@/utils/eventBasics';
-import { templateTraits, allShareRendererSections } from '@/utils/templateCatalog';
+import { defaultThumbnail, templateTraits, allShareRendererSections } from '@/utils/templateCatalog';
 import { hasOwnDetails } from '@/utils/creationSteps';
 import { draftStore } from '@/store/invitationDraft.store';
 import TemplatePreviewDialog from '@/components/onboarding/TemplatePreviewDialog.vue';
@@ -255,7 +255,7 @@ const filteredInvitations = computed(() => {
       name: tpl.name,
       subtitle: known ? t(known.descriptionKey) : (tpl.description || ''),
       traits: known ? known.traits : [],
-      thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || (tpl.path ? `/thumbnails/${tpl.path.split('/').pop()}.svg` : ''),
+      thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || defaultThumbnail(tpl.path),
     };
   }).reverse();
   // Put the selected invitation first

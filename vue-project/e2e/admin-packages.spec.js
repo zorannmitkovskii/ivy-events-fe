@@ -73,9 +73,12 @@ test('editing a package loads it, and saving sends the new price', async ({ page
 test('deleting a package asks first, then removes it from the list', async ({ page }) => {
   const calls = await stubApi(page)
   await page.goto('/en/admin/packages')
-  page.once('dialog', (confirm) => confirm.accept())
 
   await page.locator('tbody tr', { hasText: 'Basic' }).locator('.action-btn--danger').click()
+  // The application's own question (AppConfirm), not the browser's box.
+  await expect(page.getByTestId('confirm-text')).toContainText('Basic')
+  expect(calls.some((c) => c.method === 'DELETE')).toBe(false)
+  await page.getByTestId('confirm-ok').click()
 
   await expect.poll(() => calls.some((c) => c.method === 'DELETE' && c.path === '/packages/p2')).toBe(true)
   await expect(page.locator('tbody tr', { hasText: 'Basic' })).toHaveCount(0)
@@ -100,9 +103,11 @@ test('the package list and form speak Macedonian: names for codes, no English la
   await expect(dialog.locator('.btn-save')).toHaveText('Зачувај')
   await expect(dialog).not.toContainText('Discount')
 
-  let asked = ''
-  page.once('dialog', (confirm) => { asked = confirm.message(); confirm.dismiss() })
   await dialog.locator('.btn-cancel').click()
   await page.locator('tbody tr', { hasText: 'Basic' }).locator('.action-btn--danger').click()
-  await expect.poll(() => asked).toBe('Да се избрише пакетот „Basic“?')
+  await expect(page.getByTestId('confirm-text')).toHaveText('Да се избрише пакетот „Basic“?')
+  await expect(page.getByTestId('confirm-ok')).toHaveText('Избриши')
+  await page.getByTestId('confirm-cancel').click()
+  await expect(page.getByTestId('confirm-text')).toHaveCount(0)
+  await expect(page.locator('tbody tr', { hasText: 'Basic' })).toHaveCount(1)
 })

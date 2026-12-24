@@ -29,6 +29,16 @@ export const SPACING_MAP = {
  *
  * @param ctx the invitation's shared context (useWeddingInvitation)
  */
+/**
+ * A design opened as a plain example ("Open example" in the catalogue, a
+ * design link): no event, not the editor, no draft preview. It shows the
+ * design's own demo couple and look, never the names or colours kept in this
+ * browser from the person's own draft or basics (QA 24.12).
+ */
+function isCatalogueExampleRoute(query) {
+  return !query.eventId && query.edit !== 'true' && query.new !== '1' && query.preview !== '1';
+}
+
 export function createInvitationLook(ctx) {
   const {
     t, route, markDirty, editEventId, showEntry,
@@ -36,6 +46,7 @@ export function createInvitationLook(ctx) {
     rootBg, palette, fonts, buttonStyle, cardStyle, spacingPreset, rsvpConfig,
     getSectionState, loadSectionState,
   } = ctx;
+  const isCatalogueExample = () => isCatalogueExampleRoute(route.query || {});
 
   function onHeroFamilyChange(family) {
     heroFamily.value = family;
@@ -324,7 +335,7 @@ export function createInvitationLook(ctx) {
           layouts:    invConfig.sectionLayouts || {},
         };
       }
-    } else if (!isAuthenticated() || !editEventId.value) {
+    } else if ((!isAuthenticated() || !editEventId.value) && !isCatalogueExample()) {
       // Guest (or a new event not created yet): from localStorage draft
       theme        = getDraftTheme();
       sectionState = getDraftSectionState();

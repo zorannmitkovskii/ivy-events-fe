@@ -20,6 +20,8 @@
       </template>
     </Toolbar>
 
+    <p v-if="toggleError" class="toggle-error" role="alert">{{ toggleError }}</p>
+
     <!-- Table Card -->
     <DataTable
       :columns="columns"
@@ -52,7 +54,16 @@
       </template>
 
       <template #cell-active="{ row }">
-        <StatusPill :tone="row.active ? 'ok' : 'neutral'">{{ row.active ? 'Active' : 'Inactive' }}</StatusPill>
+        <button
+          type="button" role="switch" class="switch" data-testid="toggle-active"
+          :aria-checked="String(!!row.active)"
+          :aria-label="$t('admin.invitationTemplates.toggle', { name: row.name })"
+          :disabled="togglingId === row.id"
+          @click="toggleActive(row)"
+        >
+          <span class="switch__track" aria-hidden="true"><span class="switch__thumb" /></span>
+          {{ row.active ? $t('admin.invitationTemplates.on') : $t('admin.invitationTemplates.off') }}
+        </button>
       </template>
 
       <template #cell-actions="{ row }">
@@ -300,6 +311,32 @@ async function saveForm() {
   }
 }
 
+/* ---- switch on / off, straight from the list ---- */
+const togglingId = ref(null);
+const toggleError = ref("");
+
+async function toggleActive(row) {
+  if (togglingId.value) return;
+  togglingId.value = row.id;
+  toggleError.value = "";
+  const active = !row.active;
+  try {
+    // No thumbnail in the form: the server keeps the one it has.
+    const fd = new FormData();
+    fd.append("name", row.name || "");
+    fd.append("path", row.path || "");
+    fd.append("eventCategory", row.eventCategory || "");
+    fd.append("active", String(active));
+    await invitationTemplateService.update(row.id, fd, { headers: { "Content-Type": "multipart/form-data" } });
+    row.active = active;
+  } catch (e) {
+    console.error("Failed to switch invitation template:", e);
+    toggleError.value = tt("admin.invitationTemplates.toggleFailed", { name: row.name });
+  } finally {
+    togglingId.value = null;
+  }
+}
+
 /* ---- delete ---- */
 async function confirmDelete(row) {
   if (!(await confirmDialog(tt("adminCommon.confirmDelete", { name: row.name }), { danger: true }))) return;
@@ -353,6 +390,19 @@ async function confirmDelete(row) {
 
 .cell-title { font-weight: 600; color: var(--brand-main); }
 .text-mono { font-size: 13px; color: var(--ink-3); font-family: monospace; }
+
+.switch {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 4px;
+  border: none; border-radius: 8px; background: none; color: var(--ink-2);
+  font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+}
+.switch:disabled { opacity: 0.5; cursor: progress; }
+.switch:focus-visible { outline: 2px solid var(--brand-main); outline-offset: 2px; }
+.switch__track { width: 36px; height: 20px; padding: 2px; border-radius: 10px; background: var(--ink-4); transition: background 0.15s; }
+.switch__thumb { display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.switch[aria-checked="true"] .switch__track { background: var(--brand-main); }
+.switch[aria-checked="true"] .switch__thumb { transform: translateX(16px); }
+.toggle-error { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: 14px; }
 
 .td-actions { text-align: right; }
 /* Always visible: DataTable rows carry no hover class, and touch screens have no hover. */

@@ -14,7 +14,15 @@
       <div class="loading-spinner"></div>
     </div>
 
-    <div v-show="!loading">
+    <!-- A whole-page design (src/animated): it draws everything itself. -->
+    <AnimatedInvitation
+      v-if="isAnimated && !loading"
+      v-bind="animated"
+      @enter="showEntry = false"
+      @edit="({ key }) => editLayoutRef?.requestSection(key, { height: 'half' })"
+    />
+
+    <div v-else-if="!isAnimated" v-show="!loading">
 
     <!-- ENTRY OVERLAY -->
     <InvitationEntry
@@ -189,12 +197,14 @@ import { useInvitationEditor } from '@/composables/invitation/useInvitationEdito
 import { HERO_COMPONENTS, DETAILS_COMPONENTS, SCHEDULE_COMPONENTS, STORY_COMPONENTS } from '@/components/invitations/wedding/heroes/index.js';
 import { formatWeddingDateFull } from '@/utils/date.js';
 import { readableText } from '@/utils/contrast.js';
+import { useAnimatedInvitation } from '@/composables/invitation/useAnimatedInvitation';
 
 // Shared component imports
 import InvitationEditor from '@/components/invitations/editor/InvitationEditor.vue';
 import InvitationEntry from '@/components/invitations/entries/InvitationEntry.vue';
 import RsvpForm from '@/components/invitations/shared/RsvpForm.vue';
 import InvitationLanguageSwitch from '@/components/invitations/shared/InvitationLanguageSwitch.vue';
+import AnimatedInvitation from '@/components/invitations/animated/AnimatedInvitation.vue';
 import DiamondDivider from '@/components/invitations/wedding/decorations/DiamondDivider.vue';
 import OrnamentDivider from '@/components/invitations/wedding/decorations/OrnamentDivider.vue';
 import SectionEditButton from '@/components/invitations/shared/SectionEditButton.vue';
@@ -261,6 +271,12 @@ const editor = useInvitationEditor({
   inv, preset, designId, isBuilder, isEmbedPreview, isGuestPreview, eventNotActive,
 });
 const { editLayoutRef } = editor;
+
+// The animated designs (src/animated): what their page is drawn from.
+const { isAnimated, animated } = useAnimatedInvitation({
+  inv, designId, isGuestPreview, eventNotActive,
+  send: (payload) => (isEmbedPreview.value || isGuestPreview.value ? sendSampleRsvp() : onRsvpSubmit(payload, { stay: true })),
+});
 
 // Lock scroll while entry overlay is active
 watch(entryActive, (active) => {

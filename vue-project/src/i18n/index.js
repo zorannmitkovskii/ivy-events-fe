@@ -1,14 +1,17 @@
 import { createI18n } from "vue-i18n";
-import mk from "./locales/mk.json";
-import en from "./locales/en.json";
-import sq from "./locales/sq.json";
+import { loaders, preloaded } from "@/i18n/messages";
 
-const messages = { mk, en, sq };
+export const SUPPORTED_LOCALES = ["mk", "en", "sq"];
+
+/** Missing keys fall back to Macedonian, the language every text is written in first. */
+const FALLBACK_LOCALE = "mk";
+
+const isSupported = (code) => SUPPORTED_LOCALES.includes(code);
 
 function detectLocale() {
   try {
     const saved = localStorage.getItem("lang");
-    if (saved && messages[saved]) return saved;
+    if (saved && isSupported(saved)) return saved;
   } catch (_) {}
 
   const nav =
@@ -17,22 +20,62 @@ function detectLocale() {
       : "mk";
 
   const short = nav.split("-")[0];
-  return messages[short] ? short : "mk";
+  return isSupported(short) ? short : "mk";
+}
+
+/**
+ * The language of the address (`/:lang(mk|en|sq)/...`), else the saved or the
+ * browser's one. Used before the router exists, to know which file to fetch
+ * before the first paint.
+ */
+export function initialLocale() {
+  try {
+    const first = window.location.pathname.split("/")[1];
+    if (isSupported(first)) return first;
+  } catch (_) {}
+  return detectLocale();
 }
 
 const i18n = createI18n({
   legacy: false, // ✅ REQUIRED for useI18n()
   locale: detectLocale(),
-  fallbackLocale: "en",
-  messages
+  // The fallback's messages are NOT fetched (that would be a second language
+  // file for every visitor). The three files carry the same keys, which
+  // i18n-locale-parity.test.js holds them to; the fallback matters only where
+  // Macedonian happens to be loaded already.
+  fallbackLocale: FALLBACK_LOCALE,
+  messages: preloaded || {},
 });
 
-export function setLocale(newLocale) {
-  if (!messages[newLocale]) {
-    console.warn(`[i18n] Unsupported locale: ${newLocale}`);
-    return;
-  }
+const loaded = new Set(preloaded ? Object.keys(preloaded) : []);
+const loading = new Map();
 
+export function isLocaleLoaded(code) {
+  return loaded.has(code);
+}
+
+/**
+ * Fetches one language's messages (once) and hands them to vue-i18n.
+ * Resolves to true when the language is ready to be switched to.
+ */
+export function loadLocaleMessages(code) {
+  if (!isSupported(code)) return Promise.resolve(false);
+  if (loaded.has(code)) return Promise.resolve(true);
+  if (loading.has(code)) return loading.get(code);
+
+  const job = loaders[code]()
+    .then((mod) => {
+      i18n.global.setLocaleMessage(code, mod.default || mod);
+      loaded.add(code);
+      return true;
+    })
+    .finally(() => loading.delete(code));
+
+  loading.set(code, job);
+  return job;
+}
+
+function applyLocale(newLocale) {
   i18n.global.locale.value = newLocale;
 
   // The document has to say which language it is in (IVY-1204). `index.html`
@@ -46,6 +89,35 @@ export function setLocale(newLocale) {
   try {
     localStorage.setItem("lang", newLocale);
   } catch (_) {}
+}
+
+/**
+ * Switches the language. The switch happens only once the messages are there,
+ * so the screen never shows raw keys: until then it stays in the language it
+ * was in. Synchronous when the language is already loaded; always returns a
+ * promise the router can wait on.
+ */
+export function setLocale(newLocale) {
+  if (!isSupported(newLocale)) {
+    console.warn(`[i18n] Unsupported locale: ${newLocale}`);
+    return Promise.resolve(false);
+  }
+
+  if (loaded.has(newLocale)) {
+    applyLocale(newLocale);
+    return Promise.resolve(true);
+  }
+
+  return loadLocaleMessages(newLocale)
+    .then(() => {
+      applyLocale(newLocale);
+      return true;
+    })
+    .catch((err) => {
+      // Offline, or a deploy removed the chunk: keep the language on screen.
+      console.warn(`[i18n] Could not load locale ${newLocale}`, err);
+      return false;
+    });
 }
 
 // Optional helper if you ever want direct usage (not required)

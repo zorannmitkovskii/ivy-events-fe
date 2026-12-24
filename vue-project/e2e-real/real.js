@@ -65,6 +65,21 @@ export async function confirmFromBanner(page, request, lang, email, since) {
   return mail
 }
 
+/**
+ * A vendor's signup: the code page comes first (the portal profile is opened
+ * only for a confirmed e-mail), then the app goes on by itself.
+ */
+export async function submitAndVerifyOnCodePage(page, request, lang, email, since) {
+  await page.locator('form button[type="submit"]').click()
+  await expect(page).toHaveURL(new RegExp(`/${lang}/auth/verify-email`))
+  const { code, mail } = await codeFor(request, email, { since })
+  await page.locator('form.auth-form .field__input').fill(code)
+  await page.locator('form.auth-form button[type="submit"]').click()
+  await expect(page).not.toHaveURL(/\/auth\/(signup|verify-email)/)
+  await expect.poll(() => pageToken(page)).toBeTruthy()
+  return mail
+}
+
 /** Signup, then the code — the account ends where signup landed it, confirmed. */
 export async function submitAndVerify(page, request, lang, email, since) {
   await submitSignup(page)

@@ -1,11 +1,12 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router/router.js'
-import { initKeycloak, keycloak } from '@/auth/keycloak'
-import i18n from '@/i18n'
+import i18n, { initialLocale, loadLocaleMessages, setLocale } from '@/i18n'
+import { installChunkReload } from '@/utils/chunkReload'
 import './services/auth.service'
 import './services/events.service'
-import { registerServiceWorker, showUpdatePrompt } from '@/services/pwa'
+import { registerServiceWorkerWhenSignedIn, showUpdatePrompt } from '@/services/pwa'
+import { isAuthenticated } from '@/services/auth.service'
 import { installSiteAnalytics, trackClientError } from '@/composables/useSiteAnalytics'
 import { installLocaleDateFallback } from '@/utils/localeDate'
 
@@ -57,19 +58,25 @@ import './assets/styles/ivy/auth.css'
 import './assets/styles/ivy/bridge.css'
 
 async function bootstrap() {
+  // A tab left open across a deploy asks for chunks that no longer exist
+  // (IVA-16.2). Installed first, so it also covers the language file below.
+  installChunkReload(router);
+
+  // Only the language on screen is downloaded (IVA-16.1), and it has to be
+  // there before the first paint or the page would flash raw keys. The address
+  // says which one (/mk/..., /en/..., /sq/...). A failed download must not stop
+  // the app: the router asks again on its first navigation.
+  const lang = initialLocale();
   try {
-    await initKeycloak();
+    await loadLocaleMessages(lang);
+    await setLocale(lang);
   } catch (err) {
-    // Do not block app startup if Keycloak (auth server) is unreachable or misconfigured in local dev
-    // The app will continue to work; routes that require auth should redirect to /login where BE handles login
-    const msg = err && (err.message || err.toString());
-    console.warn('[Keycloak] init failed. Continuing without SSO. Error:', msg);
-    console.debug('[Keycloak] Full error object:', err);
+    console.warn('[i18n] initial language failed to load', err);
   }
+
   const app = createApp(App);
   app.use(router);
   app.use(i18n);
-  app.config.globalProperties.$keycloak = keycloak;
   // A component that throws is an error a visitor saw. Counted for the traffic
   // dashboard (only with consent), and still logged as Vue would have.
   app.config.errorHandler = (err) => {
@@ -85,8 +92,9 @@ async function bootstrap() {
 
   // Offline check-in (IVY-602). After mount, not before: a service worker is
   // not worth delaying first paint for, and a registration that fails must not
-  // stop the app loading.
-  registerServiceWorker({
+  // stop the app loading. Only for somebody signed in (IVA-16.3): a guest
+  // reading an invitation must not download the app's whole precache list.
+  registerServiceWorkerWhenSignedIn(router, isAuthenticated, {
     // Offered, not forced, and above all not silent. This used to only write to
     // the console, on the belief that the new build would load "next time the
     // tab is opened fresh" — a waiting worker in fact activates only once every

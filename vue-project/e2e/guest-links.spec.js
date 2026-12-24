@@ -100,7 +100,10 @@ test('a guest answers on their own link, in their own language', async ({ page }
   await expect(page.locator('html')).toHaveAttribute('lang', 'sq')
 
   // As in rsvp-answer.spec: the envelope is animated, so never "stable".
-  await page.getByText(sq.invitation.tapToOpen).click({ force: true })
+  // force does not wait, so first wait for the envelope to be back after the switch.
+  const tap = page.getByText(sq.invitation.tapToOpen)
+  await expect(tap).toBeVisible()
+  await tap.click({ force: true })
   const form = page.locator('form.form')
   await form.scrollIntoViewIfNeeded()
   await expect(form.getByText('Агим')).toBeVisible()

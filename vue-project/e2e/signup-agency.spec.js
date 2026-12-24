@@ -61,9 +61,10 @@ async function signUp(page) {
   await page.getByLabel('Потврди Лозинка').fill('Lozinka1!')
   await page.locator('input[type="checkbox"]').first().check()
   await page.locator('form button[type="submit"]').click()
-  await expect(page).toHaveURL(/\/mk\/auth\/verify-email/)
-  await page.locator('input').first().fill('123456')
-  await page.locator('form').first().evaluate((form) => form.requestSubmit())
+  // Signed in straight away with the password just chosen: the code is asked
+  // for only before publishing and paying, not here (AuthSignupPage,
+  // signInAfterSignup). The code page is the fallback for a refused sign-in.
+  await expect(page).not.toHaveURL(/\/auth\/(signup|verify-email)/)
 }
 
 test('an agency applies, waits with a personal account, and gets its workspace on approval', async ({ page }) => {

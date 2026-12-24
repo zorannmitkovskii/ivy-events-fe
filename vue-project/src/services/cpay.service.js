@@ -30,6 +30,22 @@ export const cpayService = {
   },
 
   /**
+   * A payment for this event that still waits for the bank, started on any
+   * device: `{ reference, startedAt }`, or null when there is none. A server
+   * from before the endpoint answers 404, which also means none.
+   */
+  async getPendingPayment(eventId) {
+    try {
+      const res = await api.get(`/events/${encodeURIComponent(eventId)}/payments/pending`);
+      const pending = res && typeof res === "object" && "data" in res ? res.data : res;
+      return pending && typeof pending.reference === "string" && pending.reference ? pending : null;
+    } catch (e) {
+      if ((e?.status ?? e?.response?.status) === 404) return null;
+      throw e;
+    }
+  },
+
+  /**
    * INV-701 — the payment and the invitation it publishes, as the server has
    * confirmed them: `{ paymentStatus, eventId, eventStatus, published,
    * publicUrl, design }`. Signed in; only for whoever manages the event.

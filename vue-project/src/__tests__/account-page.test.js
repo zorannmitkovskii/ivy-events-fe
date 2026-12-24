@@ -118,6 +118,15 @@ describe('password', () => {
     expect(w.text()).toContain('Тековната лозинка не е точна.')
   })
 
+  it('says to wait about 15 minutes after too many attempts (429)', async () => {
+    auth.changeOwnPassword.mockRejectedValue({ status: 429 })
+    const w = show(PasswordForm, { account: person() })
+    await fill(w, 'old', 'Nova-1234!', 'Nova-1234!')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(w.text()).toContain('Премногу обиди. Обидете се повторно за околу 15 минути.')
+  })
+
   it('names every rule a password breaks', () => {
     expect(passwordProblems('')).toEqual(['length', 'uppercase', 'lowercase', 'digit', 'special'])
     expect(passwordProblems('Nova-1234!')).toEqual([])

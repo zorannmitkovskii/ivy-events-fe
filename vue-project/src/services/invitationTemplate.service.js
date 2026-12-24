@@ -7,9 +7,9 @@ export const invitationTemplateService = {
     return api.post("/invitation-templates", payload, config);
   },
 
-  /** List all invitation templates (admin) */
+  /** Every invitation template, the switched-off ones too (admin) */
   listAll() {
-    return api.get("/invitation-templates");
+    return api.get("/invitation-templates/all");
   },
 
   /** Get a single template by id (admin) */

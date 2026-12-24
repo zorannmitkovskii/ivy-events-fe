@@ -1,8 +1,18 @@
 import { api } from "@/services/api";
+import { compactParams } from "@/services/pagedList";
 
 export const eventsService = {
   getAll() {
     return api.get("/events");
+  },
+
+  /**
+   * Every event on the platform a page at a time, for the administrator
+   * (IVA-12.4). `sort` is createdAt, name, date or status, with `,asc` or
+   * `,desc`; empty filters are left out.
+   */
+  adminPage({ q, status, categoryType, page = 0, size = 50, sort } = {}) {
+    return api.get("/events/page", { params: compactParams({ q, status, categoryType, page, size, sort }) });
   },
 
   /**
@@ -28,6 +38,11 @@ export const eventsService = {
 
   getById(eventId) {
     return api.get(`/events/${encodeURIComponent(eventId)}`);
+  },
+
+  /** What the signed-in user may do on this event: { canEditInvitation, scopes } (TD-06 §10). */
+  myAccess(eventId) {
+    return api.get(`/events/${encodeURIComponent(eventId)}/my-access`);
   },
 
   getOverview(eventId) {

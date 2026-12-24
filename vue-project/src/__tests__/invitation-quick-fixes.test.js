@@ -69,7 +69,9 @@ describe("each design's demo", () => {
   it('is set in a place in Macedonia, with its own photo', () => {
     const places = presets.map((p) => p.defaultConfig.location)
     expect(places).not.toContain('Paris, France')
-    expect(new Set(presets.map((p) => p.defaultConfig.heroPhotoUrl)).size).toBe(presets.length)
+    // The animated designs share one demo couple and photo.
+    const own = presets.filter((p) => p.family !== 'animated')
+    expect(new Set(own.map((p) => p.defaultConfig.heroPhotoUrl)).size).toBe(own.length)
   })
 
   it('has a story, a programme and the details with a place', () => {

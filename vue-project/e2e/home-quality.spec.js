@@ -9,17 +9,24 @@ import { test, expect } from '@playwright/test'
  * reads and it said the wrong word for months.
  */
 
-test('the headline promises events, not invitations twice', async ({ page }) => {
-  for (const [lang, tail] of [['mk', 'настани'], ['en', 'events'], ['sq', 'ngjarje']]) {
+test('the headline is written in each language and does not say the same noun twice', async ({ page }) => {
+  // The hero is a carousel of categories now (HeroCarousel), so the headline
+  // is the first slide's own title and no longer ends in "events". What still
+  // holds: it is translated, and it does not repeat its closing noun.
+  const seen = new Set()
+  for (const lang of ['mk', 'en', 'sq']) {
     await page.goto(`/${lang}`)
     const h1 = (await page.locator('h1').first().innerText()).replace(/\s+/g, ' ').trim()
 
-    expect(h1, `${lang} headline`).toContain(tail)
+    expect(h1.length, `${lang} headline`).toBeGreaterThan(8)
+    expect(h1, `${lang} headline is a raw key`).not.toMatch(/^home\./)
+    seen.add(h1)
     // "invitations … invitations" was the bug: the same noun ending both halves.
     const words = h1.toLowerCase().match(/[\p{L}]+/gu) || []
     const last = words[words.length - 1]
     expect(words.filter((w) => w === last).length, `${lang} repeats "${last}"`).toBe(1)
   }
+  expect(seen.size, 'one headline per language').toBe(3)
 })
 
 test('a keyboard does not walk the hidden mobile menu', async ({ page }) => {
@@ -40,8 +47,13 @@ test('the controls in the header row share a height and a corner', async ({ page
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/mk')
 
+  // Waited for rather than sampled: the header mounts after the first paint.
+  await expect(page.locator('.header .header-actions .btn')).toBeVisible()
+  // The redesigned header (Header.vue): the language pill and the call to
+  // action are the boxed controls; "Најави се" is a plain text link with no
+  // box of its own, so it is not part of this comparison.
   const boxes = await page.evaluate(() =>
-    ['.btn-outline', '.btn-fill', '.lang-toggle']
+    ['.header .header-actions .langs', '.header .header-actions .btn']
       .map((sel) => document.querySelector(sel))
       .filter(Boolean)
       .map((el) => ({

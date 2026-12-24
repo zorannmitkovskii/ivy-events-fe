@@ -47,7 +47,7 @@ beforeEach(() => {
 
 describe('the admin sidebar', () => {
   it('shows only the console tab on the dashboard', () => {
-    expect(labels(render('/en/admin/dashboard'))).toEqual(['Dashboard', 'Site traffic', 'Settings'])
+    expect(labels(render('/en/admin/dashboard'))).toEqual(['Dashboard', 'Site traffic', 'Settings', 'Audit log'])
   })
 
   it('shows the users tab on the organizers screen', () => {

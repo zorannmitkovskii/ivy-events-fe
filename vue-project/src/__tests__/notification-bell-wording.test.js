@@ -19,6 +19,8 @@ const items = [
 
 vi.mock('@/services/notifications.service', () => ({
   notificationsService: {
+    // No paged endpoint, as on a server before IVA-12: the bell falls back to the whole list.
+    page: vi.fn(async () => undefined),
     list: vi.fn(async () => items),
     getUnreadCount: vi.fn(async () => ({ count: 0 })),
     markAsRead: vi.fn(async () => ({})),

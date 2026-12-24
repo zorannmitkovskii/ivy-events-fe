@@ -466,6 +466,10 @@ const routes = [
           { path: "invitation-templates", name: "admin.invitationTemplates", component: () => import("@/pages/adminDashboard/AdminInvitationTemplatesPage.vue") },
           { path: "email-templates", name: "admin.emailTemplates", component: () => import("@/pages/adminDashboard/AdminEmailTemplatesPage.vue") },
           { path: "email-send", name: "admin.emailSend", component: () => import("@/pages/adminDashboard/AdminEmailSendPage.vue") },
+          // The mail queue: what waits, what failed and why (IVA-1.5).
+          { path: "mail-outbox", name: "admin.mailOutbox", component: () => import("@/pages/adminDashboard/AdminMailOutboxPage.vue") },
+          // The audit log: who did what, to which record and when (IVA-8.3).
+          { path: "audit-log", name: "admin.auditLog", component: () => import("@/pages/adminDashboard/AdminAuditLogPage.vue") },
 
           // EDITORIAL (IVY-901..906). The blog CMS replaced the single-page
           // editor at /admin/content; that address still lands somewhere.
@@ -522,7 +526,10 @@ router.beforeEach(async (to) => {
   }
   startLoading();
   const lang = to.params.lang || "mk";
-  setLocale(lang);
+  // Waits for the language file (IVA-16.1): each language is its own chunk now,
+  // and the page must not render in raw keys while it arrives. Instant when the
+  // language is already loaded.
+  await setLocale(lang);
 
   // On `<label>.ivyevents.mk` the address belongs to somebody — a supplier or
   // a couple — not to the marketplace. Which of the two is the registry's

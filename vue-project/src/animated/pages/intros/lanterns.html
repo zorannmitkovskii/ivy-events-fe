@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лампиони</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Alice&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Виолетов самрак",sw:["#4a2f62","#e98a3c","#fbf3ea"],t:{scene:"#4a2f62",paper:"#fbf3ea",ink:"#3a2236",accent:"#8a4f70",metal:"#e2a15c",soft:"#f8dfcf"}},
+ {name:"Борова ноќ",sw:["#1f3a3a","#d9a85a","#f6f1e4"],t:{scene:"#1f3a3a",paper:"#f8f4e8",ink:"#1f3230",accent:"#3f6a5c",metal:"#d9a85a",soft:"#e6efe2"}},
+ {name:"Длабоко сина",sw:["#1c2c52","#e7b46a","#f4f1ea"],t:{scene:"#1c2c52",paper:"#f7f5ef",ink:"#1c2744",accent:"#44608f",metal:"#e0b070",soft:"#e3e9f3"}},
+ {name:"Златен час",sw:["#f2dcc3","#c77a55","#5b3a3a"],t:{scene:"#f2dcc3",paper:"#fffaf2",ink:"#4f3233",accent:"#c77a55",metal:"#c08a45",soft:"#fbeedd"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#stage:focus-visible::after{content:"";position:absolute;inset:6px;border:2px solid var(--t-metal);border-radius:8px;z-index:50;pointer-events:none}
+[data-k]:empty{display:none!important}
+.nw{white-space:nowrap}
+.skip{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:rgba(14,14,16,.5);
+  border:1px solid rgba(255,255,255,.35);padding:11px 16px;border-radius:30px;cursor:pointer;transition:opacity .5s}
+.skip{top:max(56px,calc(env(safe-area-inset-top) + 48px))}
+.embed .skip,.bye .skip,.done .skip,.outro .skip{opacity:0;pointer-events:none}
+.bye #stage{opacity:0;transition:opacity .55s ease}
+.done #stage{visibility:hidden}
+.mir *,.mir *::before,.mir *::after{animation:none!important}
+:root{--hs:clamp(78px,20vw,118px)}
+@media (max-height:700px){:root{--hs:clamp(64px,12svh,86px)}}
+body{font-family:Alice,Georgia,serif;color:var(--t-onscene)}
+.sky,.night,.stars{position:absolute;inset:0;pointer-events:none}
+.sky{background:linear-gradient(180deg,var(--s0) 0%,var(--t-scene) 26%,var(--t-scene) 44%,color-mix(in srgb,var(--s2) 30%,var(--t-scene)) 56%,var(--s2) 67%,var(--s3) 78%,var(--s4) 86%)}
+.night{opacity:0;transition:opacity 2.4s ease .2s;background:linear-gradient(180deg,var(--n0) 0%,var(--n1) 45%,var(--n2) 70%,var(--n3) 86%)}
+.go .night{opacity:1}
+.stars{bottom:40%;opacity:var(--st);transition:opacity 2s ease .6s}
+.stars i{position:absolute;border-radius:50%;background:#fff}
+.go .stars{opacity:.95}
+.land{position:absolute;left:0;right:0;bottom:-1px;height:34svh;pointer-events:none;z-index:2}
+.land svg{overflow:visible;position:absolute;inset:0;width:100%;height:100%}
+.glint{position:absolute;left:50%;bottom:9svh;width:min(60vw,640px);height:10svh;transform:translateX(-50%);z-index:2;pointer-events:none;opacity:.4;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,190,110,.55),rgba(255,190,110,0) 65%);transition:opacity 1.6s ease}
+.go .glint{opacity:1}
+/* крај: погледот се крева со лампионите, небото се топи и останува поканата */
+.outro .sky,.outro .night,.outro .stars{opacity:0;transition:opacity 1.5s ease}
+.outro .land,.outro .glint{opacity:0;transform:translateY(38%);transition:transform 1.6s cubic-bezier(.5,0,.7,.6),opacity 1.3s ease .1s}
+.outro .glint{transform:translate(-50%,38%)}
+#air{position:absolute;inset:0;z-index:3;pointer-events:none;transition:opacity .7s ease}
+.last #air{opacity:0}
+.lan{position:absolute;left:0;top:0;width:var(--s);height:calc(var(--s)*1.24);will-change:transform}
+.lan .g{position:absolute;inset:-75%;border-radius:50%;background:radial-gradient(circle,rgba(255,176,88,.42) 0,rgba(255,160,70,.16) 36%,rgba(255,150,60,0) 68%);opacity:.25;transition:opacity 1.2s ease}
+.lan .p{position:absolute;inset:0;border-radius:40% 40% 21% 21%/30% 30% 12% 12%;overflow:hidden;
+  background:radial-gradient(ellipse 80% 72% at 50% 86%,#fffbe0 0%,#ffe29a 20%,#fbb35a 44%,#e0793a 70%,#b04c26 92%,#96401f 100%);
+  box-shadow:inset 0 calc(var(--s)*-.05) calc(var(--s)*.1) rgba(120,40,10,.35);filter:brightness(.66) saturate(.72);transition:filter 1.2s ease}
+.lan .p::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(90,30,8,.42) 0%,transparent 17%,rgba(120,50,15,.2) 25.5%,rgba(255,240,200,.18) 27%,transparent 40%,transparent 60%,rgba(255,240,200,.18) 73%,rgba(120,50,15,.2) 74.5%,transparent 83%,rgba(90,30,8,.42) 100%),
+  linear-gradient(180deg,rgba(255,235,200,.2),transparent 22%)}
+.lan .r{position:absolute;left:12%;right:12%;bottom:-2.5%;height:6%;border-radius:50%;background:#5e2512;box-shadow:0 1px 0 rgba(255,190,110,.6) inset}
+.go .lan .p{filter:none}.go .lan .g{opacity:1}
+.lan .f{position:absolute;left:50%;bottom:1%;width:18%;height:16%;margin-left:-9%;border-radius:50% 50% 50% 50%/64% 64% 36% 36%;background:radial-gradient(ellipse at 50% 65%,#fff 20%,#ffe39a 48%,rgba(255,150,60,0) 74%);opacity:.6;animation:flk .5s ease-in-out infinite alternate}
+.go .lan .f{opacity:1}
+@keyframes flk{to{transform:scale(.86,1.12)}}
+.hero{--s:var(--hs);z-index:5}
+.dt{position:absolute;left:0;right:0;top:21%;text-align:center;font-family:Manrope,sans-serif;font-weight:600;color:#5c200b;line-height:1.08;font-size:calc(var(--s)*.125);letter-spacing:.02em}
+.dt b{display:block;font-family:"Yeseva One",serif;font-weight:400;font-size:calc(var(--s)*.4);line-height:1;font-feature-settings:"lnum"}
+.dt span{display:block}
+.closed{position:absolute;left:0;right:0;top:19svh;z-index:4;text-align:center;padding:0 22px;transition:opacity .8s ease,transform 1.2s ease}
+.go .closed{opacity:0;transform:translateY(-20px)}
+.dear{font-size:clamp(18px,4.6vw,22px)}
+.names{font-family:"Yeseva One",serif;font-size:calc(clamp(38px,10.5vw,66px)*var(--nf,1));line-height:1.1;margin:.2em 0 .24em}
+.date{font-family:Manrope,sans-serif;font-weight:600;font-size:clamp(11px,2.8vw,13px);letter-spacing:.2em;line-height:1.6;text-transform:uppercase;text-wrap:balance}
+.tap{margin-top:20px;font-family:Manrope,sans-serif;font-weight:600;font-size:12px;letter-spacing:.17em;text-transform:uppercase;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.74}50%{opacity:1}}
+.amp{font-family:Alice,serif;font-style:italic;color:var(--t-metal-scene)}
+.skip{font-family:Manrope,sans-serif;font-weight:500}
+</style>
+</head>
+<body>
+<div id="stage" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="sky"></div><div class="night"></div><div class="stars" id="stars"></div>
+  <div class="land" aria-hidden="true">
+    <svg viewBox="0 0 1000 340" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--l1)"/><stop offset=".3" style="stop-color:var(--l2)"/><stop offset="1" style="stop-color:var(--l3)"/></linearGradient>
+        <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--h0)"/><stop offset="1" style="stop-color:var(--h1)"/></linearGradient>
+        <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--h1)"/><stop offset="1" style="stop-color:var(--h2)"/></linearGradient>
+      </defs>
+      <path d="M0 150 C80 120 150 110 240 128 C320 142 380 100 470 96 C560 92 620 130 700 120 C790 108 860 80 1000 96 V228 H0Z" fill="url(#h1)" opacity=".85"/>
+      <path d="M0 196 C90 170 170 160 260 176 C340 190 420 166 520 170 C600 174 640 150 700 142 C760 134 830 150 900 168 C950 180 980 186 1000 188 V230 H0Z" fill="url(#h2)"/>
+      <g fill="var(--h2)" transform="translate(600 119)">
+        <rect x="0" y="22" width="46" height="24"/><rect x="12" y="10" width="22" height="14"/><path d="M14 10 Q23 -4 32 10Z"/><rect x="22" y="-14" width="2" height="12"/><rect x="18" y="-10" width="10" height="2"/><path d="M-6 26 H52 L44 18 H2Z"/>
+        <rect x="9" y="30" width="4" height="8" rx="2" fill="#ffcf7a" opacity=".8"/><rect x="33" y="30" width="4" height="8" rx="2" fill="#ffcf7a" opacity=".8"/><rect x="21" y="14" width="4" height="6" rx="2" fill="#ffcf7a" opacity=".7"/>
+      </g>
+      <rect y="226" width="1000" height="116" fill="url(#lake)"/>
+      <g stroke="#ffd9a0" stroke-opacity=".32" stroke-width="1.2" stroke-linecap="round"><path d="M420 250 H580"/><path d="M380 268 H520"/><path d="M500 286 H660"/><path d="M440 306 H560"/><path d="M540 260 H600"/><path d="M400 296 H440"/></g>
+      <path d="M0 226 H1000" stroke="#ffd9a0" stroke-opacity=".35"/>
+    </svg>
+  </div>
+  <div class="glint"></div>
+  <div class="closed" id="closed">
+    <div class="dear" data-k="dear"></div>
+    <div class="names" data-names></div>
+    <div class="date" data-k="dateText"></div>
+    <div class="tap">Допрете за отворање</div>
+  </div>
+  <div id="air" aria-hidden="true"><div class="lan hero" id="hero"><div class="g"></div><div class="p"></div><i class="r"></i><div class="dt" id="dt"></div><i class="f"></i></div></div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,T=P.theme,root=document.documentElement,$=id=>document.getElementById(id);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1',STILL=P.still;
+  if(EMBED||STILL)root.classList.add('mir');
+  if(EMBED)root.classList.add('embed');
+  const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+  const rgba=(h,a)=>{h=h.replace('#','');return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`};
+  // имиња: „&“ останува со второто име, големината се прилагодува за да се соберат
+  document.querySelectorAll('[data-names]').forEach(el=>{
+    el.innerHTML=`<span class="nw">${P.esc(D.bride)}</span>`+(D.groom?` <span class="nw"><span class="amp">&amp;</span>&nbsp;${P.esc(D.groom)}</span>`:'');
+  });
+  function fitNames(){document.querySelectorAll('[data-names]').forEach(el=>{
+    el.style.setProperty('--nf',1);const cs=getComputedStyle(el),w=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const m=Math.max(...[...el.children].map(c=>c.offsetWidth));if(m>w)el.style.setProperty('--nf',(w/m*.98).toFixed(3))})}
+  const fonts=document.fonts?document.fonts.ready:Promise.resolve();
+  fitNames();fonts.then(fitNames);
+  const stage=$('stage'),skip=$('skip'),timers=[];
+  const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+  let started=false,done=false,raf=0,bye=false;
+  function finish(){if(done)return;done=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);root.classList.add('done');P.finish()}
+  function leave(){if(done||bye)return;bye=started=true;P.open();root.classList.add('bye');setTimeout(finish,600)}
+  function tap(){if(started||EMBED)return;started=true;if(STILL)return leave();root.classList.add('go');play()}
+  // дупка во позадината низ која се гледа вистинската покана
+  function hole(el,x,y,r,soft){const m=r<=0?'none':`radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px,transparent ${Math.max(0,r-soft).toFixed(1)}px,#000 ${r.toFixed(1)}px)`;
+    el.style.webkitMaskImage=m;el.style.maskImage=m}
+  stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+  skip.addEventListener('click',e=>{e.stopPropagation();if(!EMBED)leave()});
+
+  // самрак од палетата; пламенот и хартијата на лампионите остануваат природни
+  const M=P.mix,set=(k,v)=>root.style.setProperty(k,v),dark=T.dark,ember=M(T.metal,'#f08a4c',.5),N=dark?M(T.scene,'#04040e',.5):M(M(T.accent,T.ink,.62),'#0a0a1c',.42);
+  set('--s0',dark?M(T.scene,'#000008',.34):M(T.scene,T.accent,.1));set('--s2',M(T.scene,ember,dark?.42:.24));set('--s3',M(T.scene,ember,dark?.8:.52));set('--s4',M(ember,'#ffe2ae',.5));
+  set('--n0',M(N,'#02020a',.55));set('--n1',N);set('--n2',M(N,ember,.24));set('--n3',M(N,ember,.62));
+  set('--h0',M(N,ember,.34));set('--h1',M(N,ember,.08));set('--h2',M(N,'#000000',.42));set('--l1',M(N,ember,.42));set('--l2',M(N,ember,.12));set('--l3',M(N,'#000000',.34));set('--st',dark?.4:0);
+  const st=$('stars');for(let i=0;i<70;i++){const e=document.createElement('i'),r=.6+Math.pow(Math.random(),4)*1.7;e.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;top:${(Math.pow(Math.random(),1.3)*100).toFixed(1)}%;width:${r}px;height:${r}px;opacity:${rnd(.35,1).toFixed(2)}`;st.appendChild(e)}
+  if(D.day)$('dt').innerHTML=`<b>${P.esc(D.day)}</b><span>${P.esc(D.monthShort||D.month)}</span><span>${P.esc(D.year)}</span>`;
+  else $('dt').innerHTML=`<b style="margin-top:.35em;font-size:calc(var(--s)*.3)">${P.esc((D.initials||[]).filter(Boolean).join(' & '))}</b>`;
+
+  const air=$('air'),hero=$('hero'),shore=[];
+  function lan(s,x,y){const e=document.createElement('div');e.className='lan';e.style.setProperty('--s',s.toFixed(1)+'px');e.innerHTML='<div class="g"></div><div class="p"></div><i class="r"></i><i class="f"></i>';e.style.transform=`translate(${x}px,${y}px)`;air.insertBefore(e,hero);return e}
+  const home=()=>{const s=hero.offsetWidth;return[innerWidth/2-s/2,innerHeight*.835-s*1.24]};
+  function place(){
+    shore.splice(0).forEach(o=>o.el.remove());const W=innerWidth,H=innerHeight,k=Math.min(1.4,Math.max(.85,W/420)),sp=Math.min(W,760);
+    [[-.25,40,.835],[.27,36,.85],[-.42,28,.815],[.43,30,.822],[.14,24,.80],[-.12,22,.798]].forEach(([dx,s,b])=>{const z=s*k,x=W/2+dx*sp-z/2,y=H*b-z*1.24;shore.push({el:lan(z,x,y),s:z,x,y})});
+    const[x,y]=home();hero.style.transform=`translate(${x}px,${y}px)`;
+  }
+  function rise(el,x,y,s,delay,dur,sway){
+    const y1=-s*2.6,d=y1-y,r=sway>0?3:-3;
+    el.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x+sway}px,${y+d*.3}px) rotate(${r}deg)`,offset:.35},{transform:`translate(${x-sway*.5}px,${y+d*.68}px) rotate(${-r*.7}deg)`,offset:.7},{transform:`translate(${x+sway*.4}px,${y1}px)`}],{duration:dur,delay,easing:'cubic-bezier(.4,0,.75,.85)',fill:'both'});
+  }
+  function play(){
+    const W=innerWidth,H=innerHeight,k=Math.min(1.4,Math.max(.85,W/420));
+    shore.forEach((o,i)=>rise(o.el,o.x,o.y,o.s,350+i*170,rnd(4000,5000),rnd(14,34)*(i%2?1:-1)));
+    const[hx,hy]=home(),hs=hero.offsetWidth,my=H*.36-hs*.6;
+    // главниот лампион со датумот: застанува пред гледачот, па продолжува нагоре
+    hero.animate([{transform:`translate(${hx}px,${hy}px)`,easing:'cubic-bezier(.45,0,.3,1)'},{transform:`translate(${hx+10}px,${my}px) rotate(1.5deg) scale(1.42)`,offset:.44,easing:'ease-in-out'},{transform:`translate(${hx-6}px,${my-16}px) rotate(-1.5deg) scale(1.46)`,offset:.62,easing:'cubic-bezier(.5,0,.8,.7)'},{transform:`translate(${hx-14}px,${-hs*2.6}px) scale(1.5)`}],{duration:5300,delay:250,fill:'both'});
+    const n=W<600?22:40;for(let i=0;i<n;i++)at(300+i*(2500/n),()=>{const s=(12+Math.pow(Math.random(),1.6)*34)*k,x=rnd(W*.02,W*.98)-s/2,y=H*rnd(.8,.9),e=lan(s,x,y);e.style.opacity=0;e.animate([{opacity:0},{opacity:(.6+s/110).toFixed(2)}],{duration:500,fill:'forwards'});rise(e,x,y,s,0,rnd(3300,4600)*Math.pow(30/s,.22),rnd(14,46)*(Math.random()<.5?-1:1))});
+    at(3150,()=>{P.open();root.classList.add('outro')});at(5450,()=>root.classList.add('last'));at(6150,finish);
+  }
+  place();fonts.then(()=>{if(!started)place()});addEventListener('resize',()=>{if(!started){fitNames();place()}});
+  stage.addEventListener('click',tap);
+})();
+</script>
+</body>
+</html>

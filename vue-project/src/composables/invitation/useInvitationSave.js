@@ -16,6 +16,7 @@ import { buildEventFullPayload } from '@/utils/buildEventFullPayload';
 import { agendaApi } from '@/services/agenda.service.js';
 import { eventDetailsService } from '@/services/eventDetails.service.js';
 import { ourStoryApi } from '@/services/ourStory.service.js';
+import { eventsService } from '@/services/events.service';
 import { discardLocalDraft } from '@/utils/creationDraft';
 import { startLoading, stopLoading } from '@/store/loading.store';
 import { withoutUnsavedExamples } from '@/utils/creationSteps';
@@ -279,15 +280,29 @@ export function createInvitationSave(ctx) {
   const lastSyncedAt = autosave.lastSyncedAt;
 
   /* ---- Edit rights (TD-06 §10) ------------------------------------ */
-  // The FE is not told the caller's scopes on an event (no call answers
-  // "may I write?"), so the server's refusal is the signal: a save or an item
-  // request answered 403 means this person may look but not edit. The editor
-  // then shows the invitation as a preview with a note instead of the list.
+  // GET /events/{id}/my-access says up front whether this person may edit,
+  // so the editor opens as a preview with a note instead of the list. A save
+  // or an item request answered 403 still counts too (rights can change
+  // while the editor is open). The server checks every change regardless.
   const editRefused = ref(false);
   function noteEditRefused(err) {
     if ((err?.status ?? err?.response?.status) === 403) editRefused.value = true;
   }
   watch(autosave.lastError, noteEditRefused);
+  watch(
+    () => (isEditMode.value && isAuthenticated() ? editEventId.value : null),
+    async (eventId) => {
+      if (!eventId) return;
+      try {
+        const res = await eventsService.myAccess(eventId);
+        const access = res?.data?.data ?? res?.data ?? res;
+        if (eventId === editEventId.value && access?.canEditInvitation === false) editRefused.value = true;
+      } catch {
+        // No answer (offline, older server): fall back to the first refused save.
+      }
+    },
+    { immediate: true },
+  );
   const canEditInvitation = computed(() => !editRefused.value);
 
   /** Which "saved on this device" it is — the message differs. */

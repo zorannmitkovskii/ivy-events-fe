@@ -14,6 +14,7 @@ const NOW = new Date().toISOString()
 
 const notices = vi.hoisted(() => ({ items: [] }))
 const notificationsService = vi.hoisted(() => ({
+  page: vi.fn(),
   list: vi.fn(),
   getUnreadCount: vi.fn(async () => ({ count: 0 })),
   markAsRead: vi.fn(async () => ({})),

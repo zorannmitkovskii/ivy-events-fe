@@ -10,7 +10,7 @@ vi.mock('@/services/taskMail.service', () => ({ taskMailService: taskMail }))
 const push = vi.hoisted(() => vi.fn())
 const route = vi.hoisted(() => ({ params: { lang: 'en' }, query: {} }))
 vi.mock('vue-router', async (original) => ({ ...(await original()), useRouter: () => ({ push }), useRoute: () => route }))
-const bell = vi.hoisted(() => ({ list: vi.fn(), getUnreadCount: vi.fn(), markAsRead: vi.fn(), markAllAsRead: vi.fn() }))
+const bell = vi.hoisted(() => ({ page: vi.fn(), list: vi.fn(), getUnreadCount: vi.fn(), markAsRead: vi.fn(), markAllAsRead: vi.fn() }))
 vi.mock('@/services/notifications.service', () => ({ notificationsService: bell }))
 
 const { onboardingStore } = await import('@/store/onboarding.store')

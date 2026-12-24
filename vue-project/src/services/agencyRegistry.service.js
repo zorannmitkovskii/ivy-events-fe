@@ -1,4 +1,5 @@
 import { api } from "@/services/api";
+import { compactParams } from "@/services/pagedList";
 
 /**
  * Agencies as a business: signup, the owner's own status, and the
@@ -29,6 +30,15 @@ export const agencyRegistryService = {
     const params = {};
     if (status) params.status = status;
     return api.get("/admin/agencies/registry", { params });
+  },
+
+  /**
+   * The registry a page at a time, with the per-status counts beside it
+   * (IVA-12.4). `q` is part of the name, city, phone, or the owner's name or
+   * e-mail; `sort` is createdAt, name, city or status, with `,asc` or `,desc`.
+   */
+  page({ status, q, page = 0, size = 50, sort } = {}) {
+    return api.get("/admin/agencies/registry/page", { params: compactParams({ status, q, page, size, sort }) });
   },
 
   approve(id) {

@@ -6,6 +6,14 @@
         <p class="subtitle">{{ t('galleryUpload.subtitle') }}</p>
       </div>
 
+      <!-- IVA-4.4: a link from before the couple renewed it. Nothing below
+           would work, so say so instead of offering an upload that fails. -->
+      <div v-if="linkInvalid" class="link-invalid" role="alert" data-testid="gallery-link-invalid">
+        <strong>{{ t('galleryAccess.linkInvalidTitle') }}</strong>
+        <p>{{ t('galleryAccess.linkInvalid') }}</p>
+      </div>
+
+      <template v-else>
       <div
         class="dropzone"
         :class="{ active: isDragging }"
@@ -70,13 +78,14 @@
       </div>
 
       <!-- Error message -->
-      <p v-if="error" class="error-msg">{{ error }}</p>
+      <p v-if="error" class="error-msg" role="alert" data-testid="gallery-upload-error">{{ error }}</p>
+      </template>
     </div>
   </div>
 </template>
 
 <script setup>
-import { getErrorMessage } from '@/services/apiError';
+import { galleryErrorCode, galleryErrorMessage } from '@/utils/galleryErrors';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -87,6 +96,9 @@ const { t } = useI18n();
 const route = useRoute();
 
 const eventId = computed(() => route.query.eventId || '');
+/** IVA-4.4: the gallery link's token, sent with every call (TD-10 §7). */
+const galleryToken = computed(() => (typeof route.query.t === 'string' ? route.query.t : ''));
+const linkInvalid = ref(false);
 
 const fileInput = ref(null);
 const selectedFiles = ref([]);
@@ -161,12 +173,13 @@ function removeFile(index) {
 onMounted(async () => {
   if (!eventId.value) return;
   try {
-    const data = await mediaService.list(eventId.value, { page: 0, size: 1 });
+    const data = await mediaService.list(eventId.value, { page: 0, size: 1, token: galleryToken.value });
     const inner = data?.data ?? data;
     existingImageCount.value = inner?.totalElements ?? 0;
     isDraft.value = inner?.eventStatus === "DRAFT";
-  } catch {
-    // proceed without limit info
+  } catch (e) {
+    // Anything but a refused link: proceed without limit info.
+    if (galleryErrorCode(e) === 'GALLERY_LINK_INVALID') linkInvalid.value = true;
   }
 });
 
@@ -192,14 +205,15 @@ async function upload() {
   success.value = false;
 
   try {
-    await mediaService.upload(selectedFiles.value, eventId.value);
+    await mediaService.upload(selectedFiles.value, eventId.value, { token: galleryToken.value });
     // Clean up previews
     previews.value.forEach(p => { if (p.url) URL.revokeObjectURL(p.url); });
     selectedFiles.value = [];
     previews.value = [];
     success.value = true;
   } catch (e) {
-    error.value = getErrorMessage(e);
+    if (galleryErrorCode(e) === 'GALLERY_LINK_INVALID') linkInvalid.value = true;
+    error.value = galleryErrorMessage(e);
   } finally {
     uploading.value = false;
   }
@@ -374,6 +388,16 @@ async function upload() {
   font-size: 14px;
   text-align: center;
 }
+
+.link-invalid {
+  padding: 20px;
+  border-radius: 12px;
+  background: #fdecea;
+  color: #8a1c1c;
+  text-align: center;
+}
+.link-invalid strong { display: block; font-size: 16px; margin-bottom: 6px; }
+.link-invalid p { margin: 0; font-size: 14px; }
 
 .error-msg {
   margin-top: 12px;

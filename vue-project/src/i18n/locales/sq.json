@@ -363,6 +363,8 @@
     }
   },
   "auth": {
+    "tooManyAttempts": "Shumë përpjekje. Provoni përsëri pas rreth 15 minutash.",
+    "passwordResetDone": "Fjalëkalimi u ndryshua dhe u çkyçët nga të gjitha pajisjet. Hyni me fjalëkalimin e ri.",
     "brand": "Ivy Events",
     "common": {
       "orContinue": "ose vazhdo me",
@@ -415,6 +417,8 @@
       "cta": "Verifiko email-in",
       "resend": "Ridërgo kodin",
       "changeEmail": "Ndrysho adresën e email-it",
+      "haveAccount": "Keni tashmë llogari me këtë adresë? Atëherë ju dërguam një email pa kod.",
+      "signIn": "Hyni",
       "resent": "Dërguam një kod të ri te {email}. Kodi i mëparshëm nuk vlen më.",
       "resendIn": "Dërgo përsëri pas {s} s",
       "resendFailed": "Kodi nuk mund të dërgohet tani. Provoni përsëri.",
@@ -563,13 +567,15 @@
             "split": "foto pranë emrave",
             "fullPhoto": "foto në gjithë gjerësinë me emrat sipër",
             "glassPanel": "foto me panel xhami",
-            "editorial": "ndarje si në revistë"
+            "editorial": "ndarje si në revistë",
+            "animated": "ftesë e animuar nga fillimi në fund"
           },
           "story": {
             "label": "Historia",
             "photoPerChapter": "një foto për çdo kapitull",
             "onePhoto": "një foto me tekst",
-            "textAndPhotos": "kapituj me tekst dhe deri në 4 foto"
+            "textAndPhotos": "kapituj me tekst dhe deri në 4 foto",
+            "textAndGallery": "kapituj dhe galeri deri në 6 fotografi"
           },
           "programme": {
             "label": "Programi",
@@ -577,7 +583,8 @@
             "alternating": "vijë kohore e alternuar",
             "vertical": "vijë kohore vertikale",
             "horizontal": "vijë kohore horizontale",
-            "table": "tabelë"
+            "table": "tabelë",
+            "withMaps": "sipas orëve, me hartë dhe kalendar"
           },
           "opening": {
             "label": "Hapja",
@@ -586,7 +593,8 @@
             "curtain": "animacion me perde",
             "heart": "animacion me zemër",
             "gallery": "galeri fotosh",
-            "wax": "animacion me vulë dylli"
+            "wax": "animacion me vulë dylli",
+            "intro": "animacion hyrës me një prekje"
           }
         },
         "designs": {
@@ -595,7 +603,32 @@
           "persian-wedding": "Rozë dhe livando me tekst rozë të errët, zbulohet pas një perdeje të kuqe.",
           "elegant-chateau": "Tone të ngrohta gri-kafe dhe rëre, hapet përmes dyerve baroke.",
           "modern-collage": "E kuqe-rozë e fortë mbi gur të butë, hapet nga një zarf me vulë blu dhe të kuqe.",
-          "editorial": "Gri plumbi dhe gri me qoshe të mprehta, si faqe reviste, hapet përmes dyerve të bardha."
+          "editorial": "Gri plumbi dhe gri me qoshe të mprehta, si faqe reviste, hapet përmes dyerve të bardha.",
+          "ohrid": "Letër e bardhë, blu liqeni dhe perla, me valë mes pjesëve.",
+          "minimal": "Pa zbukurime: emra të mëdhenj, shumë hapësirë e bardhë dhe një ngjyrë.",
+          "velvet-gold": "Ftesë solemne mbrëmjeje prej kadifeje me vija të arta.",
+          "watercolor-bloom": "Lule në akuarel, ngjyra të buta dhe shkrim dore.",
+          "mediterranean": "Limonë, pllaka blu, diell dhe gëlqere e bardhë.",
+          "rustic": "Dru, letër kraft, spango dhe bimë të thata.",
+          "art-deco": "Gjeometri e viteve njëzet në ngjyrë të errët dhe ar.",
+          "boho": "Terrakotë, harqe dhe lule të thata.",
+          "magazine-cover": "Si kopertinë reviste: fotografi e madhe dhe kolona.",
+          "winter-tale": "Argjend, blu akull dhe flokë dëbore.",
+          "spring-garden": "Ngjyra pastel, lule dhe dritë.",
+          "vineyard": "Rrush, gjethe hardhie dhe ngjyra e verës.",
+          "scrapbook": "Fotografi, shirit ngjitës, stikera dhe shkrim dore.",
+          "rose-marble": "Mermer i bardhë me ar rozë.",
+          "japanese-calm": "Qershi në lulëzim, letër dhe qetësi.",
+          "tropical": "Det, palma dhe plazh.",
+          "retro-seventies": "Shkronja të rrumbullakosura dhe ngjyra të ngrohta të viteve shtatëdhjetë.",
+          "french-garden": "Kështjellë franceze: krem, gjelbërim dhe kaligrafi.",
+          "night-sky": "Hëna dhe yjet në qiell të errët.",
+          "mountain-lodge": "Kasolle mali: pishë, dru dhe gjelbërim.",
+          "city-lights": "Mbrëmje qyteti: silueta e Shkupit dhe drita të ngrohta.",
+          "classic-mono": "Fotografi bardhezi, shkronja të holla serif dhe pak ngjyrë.",
+          "blush-pearls": "Tyl, perla dhe rozë e butë.",
+          "eucalyptus": "Degë eukalipti dhe e gjelbër e qetë.",
+          "parchment": "Pergamenë e vjetër, shkrim dore dhe vula dylli."
         }
       },
       "previewDialog": {
@@ -1161,6 +1194,9 @@
     }
   },
   "guests": {
+    "shownOf": "Shfaqen {shown} nga {total} mysafirë",
+    "matches": "Përputhen: {n}. Familjet shfaqen të plota.",
+    "clearFilters": "Pastro filtrat",
     "title": "Mysafirët",
     "subtitle": "Menaxhoni mysafirët e ngjarjes dhe caktimet e tavolinave",
     "addGuest": "Shto Mysafir",
@@ -1501,6 +1537,8 @@
       "invitationTemplates": "Ftesat",
       "emailTemplates": "Shabllonet Email",
       "emailSend": "Dërgo Email",
+      "auditLog": "Regjistri i veprimeve",
+      "mailOutbox": "Radha e mesazheve",
       "contentAnalytics": "Konvertimet",
       "siteAnalytics": "Trafiku",
       "organizers": "Agjencitë",
@@ -1596,7 +1634,11 @@
       "active": "Aktive",
       "uploadHint": "Kliko për të ngarkuar një imazh",
       "removeImage": "Hiq imazhin",
-      "selectCategory": "Zgjidh një kategori"
+      "selectCategory": "Zgjidh një kategori",
+      "on": "Aktive",
+      "off": "Joaktive",
+      "toggle": "Ftesa „{name}“: e disponueshme për çiftet",
+      "toggleFailed": "„{name}“ nuk u ndryshua. Provoni përsëri."
     },
     "emailTemplates": {
       "title": "Shabllonet Email",
@@ -2037,6 +2079,16 @@
     "keepEditing": "Vazhdo redaktimin"
   },
   "cpay": {
+    "check": {
+      "button": "Kontrollo pagesën",
+      "checking": "Po kontrollohet…",
+      "paid": "Pagesa u pranua. Paketa është aktive.",
+      "pending": "Ende presim konfirmimin nga banka. Kontrolloni përsëri pas disa minutash.",
+      "failed": "Pagesa nuk pati sukses ose ka skaduar. Mund të provoni përsëri.",
+      "notFound": "Nuk gjetëm pagesë me këtë referencë.",
+      "error": "Nuk mundëm ta kontrollojmë pagesën. Provoni përsëri.",
+      "pendingNotice": "Keni një pagesë që ende pret konfirmim (porosia {ref})."
+    },
     "pay": "Paguaj me cPay",
     "upgrade": "Përmirëso",
     "redirecting": "Duke ridrejtuar...",
@@ -2377,6 +2429,23 @@
     "contactName": "Emri i Kontaktit",
     "contactEmail": "Email i Kontaktit",
     "contactPhone": "Telefoni i Kontaktit"
+  },
+  "galleryAccess": {
+    "linkInvalidTitle": "Linku i galerisë nuk është i vlefshëm",
+    "linkInvalid": "Ky link ose kod QR nuk funksionon më. Kërkoni nga mikpritësit linkun e ri të galerisë.",
+    "linkInvalidHost": "Linku i galerisë ka ndryshuar. Ringarkoni faqen.",
+    "rateLimited": "Shumë kërkesa në një kohë të shkurtër. Prisni pak dhe provoni përsëri.",
+    "zipBusy": "Galeria po shkarkohet tashmë. Prisni që shkarkimi të përfundojë dhe provoni përsëri.",
+    "zipTooLarge": "Galeria është shumë e madhe për një shkarkim. Zgjidhni më pak foto dhe shkarkojini pjesë-pjesë.",
+    "zipTooLargeSizes": "Përzgjedhja ({requested}) është më e madhe se sa lejohet për një shkarkim ({max}). Zgjidhni më pak foto dhe shkarkojini pjesë-pjesë.",
+    "renew": "Përtërije linkun",
+    "renewing": "Po përtërihet…",
+    "renewConfirm": "Të përtërihet linku i galerisë? Linqet e vjetra dhe kodet QR të shtypura nuk do të funksionojnë më. Mysafirëve do t'u duhet linku i ri ose kodi i ri QR.",
+    "renewConfirmAction": "Përtërije linkun",
+    "renewed": "Linku u përtëri. Ndani linkun e ri dhe kodin e ri QR.",
+    "renewFailed": "Linku nuk mund të përtërihej. Provoni përsëri.",
+    "renewHint": "Nëse linku ka arritur te dikush që nuk duhet ta shohë galerinë, përtërijeni. Linqet e vjetra dhe kodet QR nuk do të funksionojnë më.",
+    "legacyNote": "Ky është një link i llojit të vjetër: funksionon pa kod sekret. Për një galeri më të sigurt, përtërijeni dhe ndani të riun."
   },
   "galleryUpload": {
     "title": "Ndani Momentet Tuaja",
@@ -3357,6 +3426,7 @@
     "asHousehold": "si familje — bashkë ose aspak"
   },
   "checkin": {
+    "unsentOnSignOut": "Kjo pajisje ka {n} mbërritje që ende nuk janë dërguar. Ato mbeten të ruajtura dhe dërgohen kur të hyni përsëri me të njëjtën llogari. Nëse hyn një llogari tjetër, ato fshihen. Të dilni?",
     "title": "Regjistrimi i mysafirëve",
     "subtitle": "Skano një kod ose gjej sipas emrit. Funksionon edhe pa internet.",
     "online": "Online",
@@ -3568,6 +3638,69 @@
     "saveAddress": "Ruaj adresën",
     "status": {
       "APPROVED": "I miratuar. Profili është publik."
+    }
+  },
+  "auditLog": {
+    "title": "Regjistri i veprimeve",
+    "subtitle": "Kush bëri çfarë, në cilin regjistrim dhe kur. Më të rejat janë të parat.",
+    "loading": "Po ngarkohet…",
+    "empty": "Nuk ka regjistrime për këta filtra.",
+    "showDetails": "Shfaq",
+    "hideDetails": "Fshih",
+    "filterByEvent": "Filtro sipas kësaj ngjarjeje",
+    "filter": {
+      "eventId": "ID e ngjarjes",
+      "actorId": "Përdoruesi (ID)",
+      "action": "Veprimi",
+      "entityType": "Lloji i regjistrimit",
+      "from": "Nga data",
+      "to": "Deri më datë",
+      "apply": "Filtro",
+      "clear": "Pastro",
+      "badPeriod": "Data e fillimit është pas datës së mbarimit."
+    },
+    "th": {
+      "occurredAt": "Koha",
+      "actor": "Përdoruesi",
+      "action": "Veprimi",
+      "entity": "Regjistrimi",
+      "eventId": "Ngjarja",
+      "ip": "Adresa IP",
+      "details": "Detajet"
+    },
+    "pager": {
+      "label": "Faqet",
+      "prev": "E mëparshmja",
+      "next": "E ardhshmja",
+      "status": "Faqja {page} nga {pages} · gjithsej {total}"
+    }
+  },
+  "mailOutbox": {
+    "title": "Radha e mesazheve",
+    "subtitle": "Mesazhet që sistemi i dërgon vetë: kujtesa, njoftime dhe lajmërime. Këtu shihet sa presin dhe cilat dështuan.",
+    "loading": "Po ngarkohet…",
+    "failedTitle": "Mesazhe të dështuara",
+    "noFailed": "Nuk ka mesazhe të dështuara.",
+    "retry": "Dërgo sërish",
+    "status": {
+      "PENDING": "Në pritje",
+      "SENT": "Të dërguara",
+      "FAILED": "Të dështuara",
+      "SKIPPED": "Të anashkaluara"
+    },
+    "kind": {
+      "RSVP_REMINDER": "Kujtesë për përgjigje",
+      "ANNOUNCEMENT": "Njoftim",
+      "POST_EVENT": "Mesazh pas ngjarjes",
+      "INQUIRY_REMINDER": "Kujtesë për kërkesë",
+      "NOTIFICATION": "Lajmërim"
+    },
+    "th": {
+      "kind": "Lloji",
+      "to": "Marrësi",
+      "reason": "Arsyeja",
+      "attempts": "Përpjekje",
+      "createdAt": "Krijuar"
     }
   },
   "vendorQueue": {
@@ -4354,6 +4487,7 @@
     "confirmDelete": "Të fshihet paketa „{name}“?"
   },
   "adminEvents": {
+    "loadFailed": "Ngjarjet nuk mund të ngarkoheshin",
     "title": "Ngjarjet",
     "subtitle": "Të gjitha ngjarjet e platformës, në të gjitha agjencitë.",
     "search": "Kërko ngjarje...",
@@ -4706,7 +4840,8 @@
         "UNSIGNED_FIELDS": "Përgjigjja e bankës nuk i nënshkroi fushat e detyrueshme ({detail})",
         "INVALID_SIGNATURE": "Përgjigjja e bankës kishte nënshkrim të pavlefshëm",
         "EXPIRED": "Skaduar — zëvendësuar nga një pagesë më e re, pa përgjigje nga banka",
-        "CPAY_REF_REUSED": "Referenca CPay është përdorur tashmë për një pagesë tjetër ({detail}) — nuk u shënua si e paguar"
+        "CPAY_REF_REUSED": "Referenca CPay është përdorur tashmë për një pagesë tjetër ({detail}) — nuk u shënua si e paguar",
+        "PENDING_TOO_LONG": "Pret më gjatë se zakonisht, pa përgjigje nga banka"
       },
       "dialog": {
         "paidTitle": "Shëno si të paguar dhe aktivizo",
@@ -6393,7 +6528,10 @@
     "loadFailed": "Furnitorët nuk u ngarkuan."
   },
   "listPager": {
-    "label": "Faqet"
+    "label": "Faqet",
+    "showMore": "Shfaq më shumë",
+    "loadingMore": "Duke ngarkuar…",
+    "shownOf": "{shown} nga {total}"
   },
   "eventAddress": {
     "title": "Adresa e ftesës",
@@ -6975,5 +7113,13 @@
     "editInInvitation": "Ndrysho në ftesë",
     "hint": "Kjo është ajo që të ftuarit shohin në ftesë. Ndryshohet vetëm në redaktuesin e ftesës.",
     "emptyHint": "Shtojeni në redaktuesin e ftesës."
+  },
+  "animated": {
+    "colours": "Ngjyra e dizajnit",
+    "noIntro": "Pa animacion",
+    "introHint": "I ftuari prek një herë: animacioni nis dhe hap ftesën.",
+    "gallery": "Galeria",
+    "failed": "Ftesa nuk u ngarkua. Kontrolloni lidhjen dhe provoni përsëri.",
+    "retry": "Provo përsëri"
   }
 }

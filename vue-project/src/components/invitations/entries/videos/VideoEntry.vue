@@ -5,9 +5,10 @@
       ref="videoEl"
       class="entry-video"
       :src="videoSrc"
+      :poster="posterSrc"
       muted
       playsinline
-      preload="auto"
+      preload="metadata"
     />
     <div v-if="!playing" class="tap-overlay">
       <h1 class="entry-names">{{ brideName }}<template v-if="groomName">{{ " " }}<span class="names-tail">&amp; {{ groomName }}</span></template></h1>
@@ -27,6 +28,24 @@ const videoModules = import.meta.glob('./*.mp4', {
   import: 'default',
 });
 const v = (name) => videoModules[`./${name}`];
+
+/*
+  One still per video, its first frame (IVA-16.4). The guest sees the closed
+  doors at once from a small image; the video itself (720p, under 1 MB) is
+  fetched when they tap. Before, `preload="auto"` plus a play/pause trick pulled
+  5 to 12 MB just to paint that first frame.
+*/
+const posterModules = import.meta.glob('./*.jpg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const POSTER_BY_VIDEO = Object.fromEntries(
+  Object.keys(videoModules).map((path) => [
+    videoModules[path],
+    posterModules[path.replace(/\.mp4$/, '.jpg')] || '',
+  ])
+);
 
 const VIDEO_MAP = {
   // Doors
@@ -58,53 +77,29 @@ const props = defineProps({
 
 const emit = defineEmits(['enter', 'fading']);
 
+/** How long a tap waits for the video to start before going on without it. */
+const MAX_WAIT_MS = 2500;
+
 /* ── which video to show (provided by InvitationEntry) ──── */
 const entryDesign = inject('entryDesign', ref('1'));
 
 const firstVideo = Object.values(VIDEO_MAP)[0] || '';
 const videoSrc = computed(() => VIDEO_MAP[entryDesign.value] || firstVideo);
+const posterSrc = computed(() => POSTER_BY_VIDEO[videoSrc.value] || undefined);
 
 /* ── state ────────────────────────────────────────────────── */
 const videoEl = ref(null);
 const playing = ref(false);
 const fading = ref(false);
 
-/* ── show first frame (iOS needs brief play+pause) ───────── */
-function renderFirstFrame(video) {
-  if (!video || playing.value) return;
-  // Briefly play to force iOS to render the frame, then pause
-  const p = video.play();
-  if (p && p.then) {
-    p.then(() => {
-      if (!playing.value) {
-        video.pause();
-        video.currentTime = 0;
-      }
-    }).catch(() => {
-      // Fallback for browsers that block even muted autoplay
-      video.currentTime = 0.001;
-    });
-  }
-}
-
-watch(videoEl, (video) => {
-  if (!video) return;
-  if (video.readyState >= 2) {
-    renderFirstFrame(video);
-  } else {
-    video.addEventListener('loadeddata', () => renderFirstFrame(video), { once: true });
-  }
-});
-
 /* ── reset when video changes (edit-mode preview) ────────── */
+// The poster is the first frame, so nothing has to be played to show it.
 watch(videoSrc, () => {
   playing.value = false;
   fading.value = false;
   const video = videoEl.value;
   if (video) {
     video.pause();
-    video.currentTime = 0;
-    video.addEventListener('loadeddata', () => renderFirstFrame(video), { once: true });
     video.load();
   }
 });
@@ -115,20 +110,37 @@ function enterSite() {
   playing.value = true;
 
   const video = videoEl.value;
-  if (video) {
-    video.currentTime = 0;
-    video.play().catch(() => {});
-  }
 
   // 3 s of playback, then 1 s fade-out  ≈ 4 s total
-  setTimeout(() => {
-    fading.value = true;
-    emit('fading');
+  let started = false;
+  const startCountdown = () => {
+    if (started) return;
+    started = true;
     setTimeout(() => {
-      if (video) video.pause();
-      emit('enter');
-    }, 1000);
-  }, 3000);
+      fading.value = true;
+      emit('fading');
+      setTimeout(() => {
+        if (video) video.pause();
+        emit('enter');
+      }, 1000);
+    }, 3000);
+  };
+
+  if (!video) {
+    startCountdown();
+    return;
+  }
+
+  // The video is fetched now, on the tap. Count the 3 s from the moment it
+  // really plays, so a slow connection still sees the doors open; but never
+  // hold the guest longer than MAX_WAIT_MS at a still picture.
+  video.addEventListener('playing', startCountdown, { once: true });
+  setTimeout(startCountdown, MAX_WAIT_MS);
+  try {
+    if (video.readyState >= 1) video.currentTime = 0;
+  } catch (_) { /* not seekable yet: it starts from 0 anyway */ }
+  const p = video.play();
+  if (p && p.catch) p.catch(() => startCountdown());
 }
 
 defineExpose({ enterSite });

@@ -57,13 +57,13 @@ test('the administrator top bar offers the console tabs, each with its own sideb
   const tabs = page.locator('header.top .roles a')
   const sidebar = page.locator('nav.snav a')
   await expect(tabs).toHaveText(['Admin', 'Users', 'Events', 'Content', 'Messages'])
-  await expect(sidebar).toHaveText(['Dashboard', 'Site traffic', 'Settings'])
+  await expect(sidebar).toHaveText(['Dashboard', 'Site traffic', 'Settings', 'Audit log'])
 
   await tabs.filter({ hasText: 'Users' }).click()
 
   await expect(page).toHaveURL(/\/en\/admin\/users$/)
   await expect(page.locator('header.top .roles a[aria-current="page"]')).toHaveText('Users')
-  await expect(sidebar).toHaveText(['Users', 'Organizers', 'Professional queue', 'Reviews'])
+  await expect(sidebar).toHaveText(['Users', 'Agencies', 'Professional queue', 'Reviews'])
 })
 
 test('the content tab opens the blog and stays marked while a post is being written', async ({ page }) => {

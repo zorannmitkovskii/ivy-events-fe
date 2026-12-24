@@ -8,6 +8,7 @@ import { claimOnboardingFor } from '@/store/onboarding.store';
 import { decodeJwtPayload } from '@/services/jwt';
 import { takeCodeVerifier } from '@/services/googleOAuth';
 import { refreshTokens } from '@/services/tokenRefresh';
+import { endSession, claimCheckInQueueFor } from '@/services/session';
 
 export function isAuthenticated() {
   return !!localStorage.getItem("access_token");
@@ -31,6 +32,8 @@ export function getUsername() {
 // from the backend; see eventSelection.service.js.
 
 export function getPackages() {
+  // Read so a computed over the packages follows a refreshed token (IVA-10.4).
+  void tokenVersion.value;
   const claims = parseToken();
   if (!claims) return [];
   const pkgs = claims.packages;
@@ -59,61 +62,16 @@ export function getFullName() {
   return name || claims.preferred_username || null;
 }
 
-export function logout() {
-  // Silently end the Keycloak session via hidden iframe before clearing tokens
-  silentKeycloakLogout();
-
-  localStorage.removeItem("access_token");
-  localStorage.removeItem("refresh_token");
-  localStorage.removeItem("id_token");
-  localStorage.removeItem("onboarding_state_v1");
-  // The marker too. Left behind, the next sign-in compares against a subject
-  // whose state is already gone and skips a clear it no longer needs — harmless
-  // today, and exactly the sort of half-cleared pair that stops being harmless.
-  localStorage.removeItem("onboarding_owner_v1");
-  localStorage.removeItem("ivy_vendor_signup");
-  sessionStorage.clear();
-
-  // The check-in device holds a guest list and unsent arrivals in IndexedDB
-  // (IVY-602). A venue tablet handed to the next shift must not still be
-  // carrying the last event's names. Fire-and-forget: signing out cannot be
-  // made to wait on a database that will not open, and a failure here must not
-  // leave somebody signed in.
-  clearCheckInDevice();
-}
-
-function clearCheckInDevice() {
-  import("@/services/checkinQueue")
-    .then(({ checkinQueue }) => checkinQueue.clearAll())
-    // Nothing to clear, or no IndexedDB in this browser. Either way, signing
-    // out has already happened and there is nothing to report.
-    .catch(() => null);
-}
-
 /**
- * Silently ends the Keycloak SSO session using a hidden iframe.
- * The id_token_hint lets Keycloak skip the confirmation screen.
+ * Signs out. Everything is cleared in `endSession` (services/session.js), the
+ * same function the session-expiry branch in api.js uses, so the two ways a
+ * session ends leave the browser in the same state (IVA-14.2).
+ *
+ * Returns at once; the promise settles when the check-in device has been
+ * released too (unsent arrivals are kept for the same account, see session.js).
  */
-function silentKeycloakLogout() {
-  const idToken = localStorage.getItem("id_token");
-  if (!idToken) return;
-
-  const env = getRuntimeEnv();
-  const appEnv = (env.APP_ENV || detectDefaultEnvFromLocation()).toString().toLowerCase();
-  const keycloakUrl = appEnv !== 'local'
-    ? computeKeycloakBaseUrl(appEnv)
-    : (env.VITE_KEYCLOAK_URL || computeKeycloakBaseUrl(appEnv));
-  const realm = appEnv !== 'local' ? 'event-app' : (env.VITE_KEYCLOAK_REALM || 'event-app');
-
-  const logoutUrl =
-    `${keycloakUrl}/realms/${realm}/protocol/openid-connect/logout` +
-    `?id_token_hint=${encodeURIComponent(idToken)}`;
-
-  const iframe = document.createElement('iframe');
-  iframe.style.display = 'none';
-  iframe.src = logoutUrl;
-  document.body.appendChild(iframe);
-  setTimeout(() => { try { iframe.remove(); } catch (_) {} }, 5000);
+export function logout() {
+  return endSession({ reason: 'logout' });
 }
 
 // Register new user via public endpoint
@@ -165,6 +123,8 @@ export async function loginWithCredentials(email, password) {
   // second account on the same machine — handed the next person the previous
   // one's eventId, and their first save went to somebody else's event.
   claimOnboardingFor(getUserId());
+  // Unsent check-in arrivals left by another account go; one's own stay.
+  claimCheckInQueueFor(getUserId());
 
   scheduleProactiveRefresh();
   return data;
@@ -265,6 +225,9 @@ export async function exchangeOAuthCode(code, redirectUri) {
   if (data.access_token) localStorage.setItem('access_token', data.access_token);
   if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
   if (data.id_token) localStorage.setItem('id_token', data.id_token);
+
+  // As after a password sign-in: another account's unsent arrivals go.
+  claimCheckInQueueFor(getUserId());
 
   scheduleProactiveRefresh();
   return data;

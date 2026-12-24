@@ -322,6 +322,7 @@ export function createInvitationContent(ctx) {
           time:        timePeriod ? `${timeValue} ${timePeriod}` : timeValue,
           timeValue,
           timePeriod,
+          type:        typeKey,
           title:       typeKey ? t('agenda.types.' + typeKey) : '',
           description: a.description || '',
         };
@@ -640,6 +641,7 @@ export function createInvitationContent(ctx) {
           time:        timePeriod ? `${timeValue} ${timePeriod}` : timeValue,
           timeValue,
           timePeriod,
+          type:        typeKey,
           title:       typeKey ? t('agenda.types.' + typeKey) : '',
           description: a.description || '',
         };

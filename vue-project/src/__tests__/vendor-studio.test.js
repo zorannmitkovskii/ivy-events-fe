@@ -14,6 +14,8 @@ import en from '@/i18n/locales/en.json'
 
 const service = vi.hoisted(() => ({
   home: vi.fn(),
+  // No paged inbox, as on a server before IVA-12: the screen falls back to the old list.
+  inboxPage: vi.fn(),
   inbox: vi.fn(),
   metrics: vi.fn(),
   thread: vi.fn(),
@@ -33,7 +35,7 @@ vi.mock('@/services/publicCatalog.service', () => ({
 vi.mock('vue-router', async () => ({
   ...(await vi.importActual('vue-router')),
   useRoute: () => ({ params: { lang: 'en' }, query: {} }),
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(async () => {}) }),
 }))
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })

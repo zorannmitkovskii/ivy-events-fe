@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { pushInApp } from './support/app.js'
 
 /**
  * The public site's defects from the QA pass of 2026-12-18, as a visitor
@@ -28,9 +29,7 @@ test('moving from a real design to an invented one inside the app is still a 404
   await expect(page.getByTestId('not-found')).toHaveCount(0)
 
   // Same route, only :design changes: a beforeEnter guard would not run here.
-  await page.evaluate(() =>
-    document.querySelector('#app').__vue_app__.config.globalProperties.$router.push('/mk/invitations/nepostoi-xyz'),
-  )
+  await pushInApp(page, '/mk/invitations/nepostoi-xyz')
   await expect(page.getByTestId('not-found')).toBeVisible()
   await expect(page).toHaveURL(/\/mk\/invitations\/nepostoi-xyz$/)
 })

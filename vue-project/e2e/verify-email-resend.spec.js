@@ -40,6 +40,14 @@ test('sends a new code and waits before the next one', async ({ page }) => {
   await expect(button).toHaveText(/Испрати повторно за \d+ с/)
 })
 
+test('tells somebody who already had an account where to go', async ({ page }) => {
+  await onVerifyPage(page)
+
+  await expect(page.getByTestId('verify-have-account')).toContainText('Веќе имате сметка со оваа адреса?')
+  await page.getByTestId('verify-sign-in').click()
+  await expect(page).toHaveURL(/\/mk\/auth\/login/)
+})
+
 test('says so when the server refuses too many requests', async ({ page }) => {
   await page.route('**/public/auth/verify-email/resend', (route) => json(route, { success: false }, 429))
   await onVerifyPage(page)

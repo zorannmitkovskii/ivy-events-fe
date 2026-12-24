@@ -8,12 +8,14 @@ import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
 import { onboardingStore } from "@/store/onboarding.store";
 import { useAuthUser } from "@/composables/useAuthUser";
-import { getPackages } from "@/services/auth.service";
+import { getPackages, refreshAccessToken } from "@/services/auth.service";
 import { cpayService } from "@/services/cpay.service";
 import { redirectToCpay } from "@/utils/redirectToCpay";
 import { getErrorMessage } from "@/services/apiError";
 import publicApi from "@/services/backendApi";
 import PricingFeature from "@/components/cards/PricingFeature.vue";
+import PaymentStatusCheck from "@/components/payment/PaymentStatusCheck.vue";
+import { paymentCheckOutcome, lastOrderRef, forgetLastOrderRef, LAST_ORDER_REF_KEY } from "@/utils/paymentCheck";
 import { eventsService } from "@/services/events.service";
 import {
   serverPublishProblems, fixTarget, editorFixLocation, publishFailureKind,
@@ -30,7 +32,13 @@ const error = ref(null);
 
 const isGalleryEvent = computed(() => onboardingStore.selectedCategory === "GALLERY");
 
-const userPkgs = computed(() => getPackages() || []);
+// The packages are a claim of the token: `entitlementsVersion` moves when a
+// fresh token was fetched, so what is shown follows it without a page reload.
+const entitlementsVersion = ref(0);
+const userPkgs = computed(() => {
+  void entitlementsVersion.value;
+  return getPackages() || [];
+});
 const hasInvPremium = computed(() => userPkgs.value.includes("INV_PREMIUM"));
 const hasInvPro = computed(() => userPkgs.value.includes("INV_PRO"));
 
@@ -237,7 +245,7 @@ async function checkout() {
     const fields = data.fields;
 
     const orderRef = fields?.Details2 || fields?.details2 || "";
-    if (orderRef) sessionStorage.setItem("cpay:lastOrderRef", orderRef);
+    if (orderRef) sessionStorage.setItem(LAST_ORDER_REF_KEY, orderRef);
 
     redirectToCpay(paymentUrl, fields);
   } catch (e) {
@@ -259,6 +267,9 @@ async function checkout() {
       checkoutError.value = time
         ? t("packages.checkoutIssue.inProgress", { time })
         : t("packages.checkoutIssue.inProgressSoon");
+      // The payment in progress is the one this tab started: offer to check it.
+      pendingPaymentRef.value = lastOrderRef();
+      pendingSettled.value = false;
     } else if (kind === "discountInvalid") {
       clearDiscount();
       checkoutError.value = t("packages.checkoutIssue.discountInvalid");
@@ -267,6 +278,79 @@ async function checkout() {
     }
     checkoutFailure.value = kind === "notReady" ? null : kind;
     checkoutLoading.value = false;
+  }
+}
+
+/* ---- IVA-10.4: "Check my payment" ---- */
+// The page knows a waiting payment only by the reference the checkout kept in
+// this tab (sessionStorage). When there is one and the server says it is still
+// PENDING, the notice with the button is shown.
+const pendingPaymentRef = ref("");
+/** The check answered paid or failed: the "still waiting" line no longer holds. */
+const pendingSettled = ref(false);
+
+/** A fresh token (the packages are its claim), then the lists that depend on it. */
+async function reloadEntitlements() {
+  try {
+    await refreshAccessToken();
+  } catch {
+    // The payment is settled either way; the next scheduled refresh brings the claim.
+  }
+  entitlementsVersion.value++;
+  await Promise.all([fetchPackages(), fetchAddOns()]);
+}
+
+async function onPaymentPaid() {
+  pendingSettled.value = true;
+  forgetLastOrderRef();
+  cart.value = [];
+  checkoutError.value = null;
+  checkoutFailure.value = null;
+  await reloadEntitlements();
+}
+
+function onPaymentFailed() {
+  // Nothing waits any more: a new payment may start.
+  pendingSettled.value = true;
+  forgetLastOrderRef();
+  checkoutError.value = null;
+  checkoutFailure.value = null;
+}
+
+/**
+ * A payment started on another device (or in a tab since closed) leaves no
+ * reference here; the server knows it by the event. A server from before the
+ * endpoint (404) and any failure both mean "none known".
+ */
+async function lookForPaymentFromElsewhere() {
+  const id = eventId.value || authEventId.value;
+  if (!id) return;
+  try {
+    const pending = await cpayService.getPendingPayment(id);
+    const reference = pending?.reference || "";
+    if (/^[A-Za-z0-9_-]{1,64}$/.test(reference) && !pendingPaymentRef.value) {
+      pendingPaymentRef.value = reference;
+      pendingSettled.value = false;
+    }
+  } catch {
+    // The page stands without the notice.
+  }
+}
+
+async function lookForPendingPayment() {
+  const reference = lastOrderRef();
+  if (!reference) return lookForPaymentFromElsewhere();
+  try {
+    const res = await cpayService.getPaymentStatus(reference);
+    const outcome = paymentCheckOutcome(res && typeof res === "object" && "data" in res ? res.data : res);
+    if (outcome === "pending") pendingPaymentRef.value = reference;
+    else if (outcome === "paid") {
+      // Paid while the buyer was away from this page: show what it bought.
+      forgetLastOrderRef();
+      await reloadEntitlements();
+    } else if (outcome === "failed") forgetLastOrderRef();
+  } catch {
+    // Unknown reference or no connection: the page stands without the notice.
   }
 }
 
@@ -400,6 +484,7 @@ onMounted(() => {
   else if (hasInvPremium.value) activeTab.value = "gallery";
   fetchPackages();
   fetchAddOns();
+  lookForPendingPayment();
 });
 </script>
 
@@ -411,6 +496,12 @@ onMounted(() => {
         <h1 class="dash-page-title">{{ t("packages.title") }}</h1>
         <p class="dash-page-subtitle">{{ t("packages.subtitle") }}</p>
       </div>
+    </div>
+
+    <!-- IVA-10.4: a payment started from this tab that the bank has not confirmed yet -->
+    <div v-if="pendingPaymentRef" class="pending-payment" data-testid="pending-payment">
+      <p v-if="!pendingSettled" class="pending-payment__text">{{ t("cpay.check.pendingNotice", { ref: pendingPaymentRef }) }}</p>
+      <PaymentStatusCheck :reference="pendingPaymentRef" @paid="onPaymentPaid" @failed="onPaymentFailed" />
     </div>
 
     <!-- Cart -->
@@ -654,6 +745,19 @@ onMounted(() => {
   padding: 20px 24px;
   margin-bottom: 24px;
 }
+
+.pending-payment {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--dash-cream-card);
+  border-radius: var(--dash-radius);
+  border: 1px solid var(--dash-cream-border);
+  padding: 16px 24px;
+  margin-bottom: 16px;
+}
+.pending-payment__text { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
 
 .cart-section--empty {
   padding: 16px 24px;

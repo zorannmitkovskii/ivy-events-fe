@@ -176,6 +176,21 @@ export const checkinQueue = {
     await tx(STORE_ROSTER, 'readwrite', store => store.clear())
   },
 
+  /**
+   * Every arrival on this device the server does not have yet, for any event:
+   * waiting to be sent, or refused and waiting for a person. What must not be
+   * thrown away without anybody knowing (IVA-14.2).
+   */
+  async unsentCount() {
+    const all = await tx(STORE_QUEUE, 'readonly', store => store.getAll())
+    return (all || []).length
+  },
+
+  /** The guest list only; the unsent arrivals stay. */
+  async clearRoster() {
+    await tx(STORE_ROSTER, 'readwrite', store => store.clear())
+  },
+
   /** Exposed for tests and for showing the device id in a support screen. */
   deviceId,
 }

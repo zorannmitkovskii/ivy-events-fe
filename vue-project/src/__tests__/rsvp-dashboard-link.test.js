@@ -24,7 +24,8 @@ vi.mock('@/services/events.service', () => ({
   eventsService: { getAll: (...a) => getAll(...a), getById: async () => null },
 }))
 vi.mock('@/services/guests.service', () => ({
-  guestsService: { list: (...a) => listGuests(...a) },
+  // A server without the paged endpoint: the page falls back to the whole list.
+  guestsService: { householdPage: async () => ({ success: true, data: null }), list: (...a) => listGuests(...a) },
 }))
 vi.mock('@/services/tables.service', () => ({
   tablesService: { getTables: (...a) => getTables(...a) },

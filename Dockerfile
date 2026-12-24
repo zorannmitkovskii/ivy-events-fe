@@ -10,6 +10,15 @@ RUN npm ci
 COPY vue-project/ ./
 RUN npm run build
 
+# Ready-made HTML for vendor profiles and blog posts (IVA-16.6), for crawlers
+# that run no JavaScript. Only where the build is told which API to read; an
+# API that does not answer leaves the pages out and never fails the build.
+ARG PRERENDER_API_BASE=""
+RUN if [ -n "$PRERENDER_API_BASE" ]; then \
+      timeout 300 npm run prerender || echo "[prerender] vendors left out"; \
+      timeout 300 npm run prerender:blog || echo "[prerender] blog left out"; \
+    fi
+
 
 # =========================
 # Runtime stage (Nginx)
@@ -24,6 +33,10 @@ COPY --from=build /frontend/dist /usr/share/nginx/html
 
 # Copy static resources (e.g., favicon/logo) referenced from index.html
 COPY vue-project/resources /usr/share/nginx/html/resources
+
+# The CSP include is written by the entrypoint at start; it must exist before
+# that so `nginx -t` and a start without the entrypoint both work.
+RUN mkdir -p /etc/nginx/ivy && : > /etc/nginx/ivy/csp.conf
 
 # Copy nginx config (simple static server)
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf

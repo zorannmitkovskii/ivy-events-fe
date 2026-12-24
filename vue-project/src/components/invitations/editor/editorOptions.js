@@ -60,6 +60,8 @@ export const STORY_FIELD_CONFIGS = {
   chateau: { title: { show: true, required: true }, type: { show: false }, description: { show: true, required: false }, date: { show: false }, imageUrl: { show: true, required: false } },
   // editorial: chapters → title + date label + description text
   editorial: { title: { show: true, required: true }, type: { show: false }, description: { show: true, required: true }, date: { show: true }, imageUrl: { show: false } },
+  // animated pages: chapters → title, year and text
+  animated: { title: { show: true, required: true }, type: { show: false }, description: { show: true, required: true }, date: { show: true }, imageUrl: { show: false } },
 };
 
 export const STORY_FAMILY_OPTIONS = [

@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * End-to-end tests against the REAL local stack (no stubs): FE → IAM → Kafka →
- * notification-service, IAM → Keycloak, BE → IAM role grants.
+ * End-to-end tests against the REAL local stack (no stubs): FE → IAM → its mail
+ * queue → mail provider, IAM → Keycloak, BE → IAM role grants.
  *
  * Start the stack with the fake mailbox first (zm-local-setup):
  *   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build

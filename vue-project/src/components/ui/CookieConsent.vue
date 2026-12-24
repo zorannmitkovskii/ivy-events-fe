@@ -69,7 +69,7 @@ function decline() {
   z-index: 1080;
   left: 16px;
   right: 16px;
-  bottom: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-wrap: wrap;
   gap: 12px 20px;

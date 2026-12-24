@@ -61,12 +61,11 @@ const props = defineProps({
   /** There is an event to import into; the demo list has none. */
   canImport: { type: Boolean, default: false }
 });
-const emit = defineEmits(["update:modelValue", "add", "import", "remind", "sendSeats", "export", "apply"]);
+const emit = defineEmits(["update:modelValue", "add", "import", "remind", "sendSeats", "export"]);
 
 const tableOptions = computed(() => props.tables || []);
 
 function update(key, value) {
   emit("update:modelValue", { ...props.modelValue, [key]: value });
-  emit("apply");
 }
 </script>

@@ -99,6 +99,7 @@ import DashNavItem from '@/components/dashboard/shell/DashNavItem.vue'
 import SidebarAccount from '@/components/sidebar/SidebarAccount.vue'
 import { DashIcons } from '@/utils/dashIcons.js'
 import { getFullName, logout, getPackages, hasRole } from '@/services/auth.service'
+import { unsentCheckInCount } from '@/services/session'
 import { onboardingStore, clearOnboarding } from '@/store/onboarding.store'
 import { EventCategoryEnum } from '@/enums/EventCategory.js'
 import { eventsService } from '@/services/events.service'
@@ -284,7 +285,11 @@ function goToPackages() {
 function goToSupport() {
   router.push(`/${lang.value}/dashboard/events/support`)
 }
-function signOut() {
+async function signOut() {
+  // Arrivals recorded at the door and not sent yet are not thrown away
+  // without a word (IVA-14.2): the person is told what happens to them.
+  const unsent = await unsentCheckInCount()
+  if (unsent > 0 && !window.confirm(t('checkin.unsentOnSignOut', { n: unsent }))) return
   logout()
   clearOnboarding()
   router.push(`/${lang.value}/auth/login`)

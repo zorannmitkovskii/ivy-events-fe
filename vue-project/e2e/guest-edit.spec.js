@@ -59,8 +59,11 @@ test('the edit form shows what was saved and sends what the server reads', async
   await row.getByRole('button', { name: 'Измени' }).click()
 
   const dialog = page.getByRole('dialog', { name: /гостин/i })
-  await expect(dialog.locator('input').nth(1)).toHaveValue('070111222')
-  await dialog.locator('input').first().fill('Ана Петрова')
+  // The text fields: the form now starts with the person / household choice,
+  // two radio inputs that are not what this test is about.
+  const fields = dialog.locator('input.input')
+  await expect(fields.nth(1)).toHaveValue('070111222')
+  await fields.first().fill('Ана Петрова')
   await dialog.getByRole('button', { name: 'Зачувај' }).click()
 
   await expect.poll(() => sent.put).not.toBeNull()
@@ -98,14 +101,18 @@ test('removing a guest asks first, and cancelling keeps them', async ({ page }) 
   const sent = await openGuests(page)
   const row = page.locator('tbody tr', { hasText: 'Ана' }).first()
 
-  page.once('dialog', (d) => d.dismiss())
+  // The application's own question (AppConfirm), not the browser's box.
+  const question = page.getByTestId('confirm-text')
   await row.getByRole('button', { name: 'Избриши' }).click()
+  await expect(question).toContainText('Ана')
+  await page.getByTestId('confirm-cancel').click()
+  await expect(question).toHaveCount(0)
   await page.waitForTimeout(300)
   expect(sent.deleted).toBe(false)
+  await expect(row).toBeVisible()
 
-  let question = ''
-  page.once('dialog', (d) => { question = d.message(); d.accept() })
   await row.getByRole('button', { name: 'Избриши' }).click()
+  await expect(question).toContainText('Ана')
+  await page.getByTestId('confirm-ok').click()
   await expect.poll(() => sent.deleted).toBe(true)
-  expect(question).toContain('Ана')
 })

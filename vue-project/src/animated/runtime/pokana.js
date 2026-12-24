@@ -1,0 +1,371 @@
+/* Заедничка основа за сите entry-а и покани во колекцијата.
+   Податоците на парот се на ЕДНО место (POKANA.data); страниците ги пополнуваат од тука.
+   Слика: POKANA.photo() дава URL на насловната слика или null („без слика“),
+          POKANA.photos() дава листа за галерија ([] кога е „без слика“). */
+(function () {
+  const U = (id, w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w || 1600}&q=72`;
+  // 6-те лиценцирани (Unsplash) фотографии што IvyEvents веќе ги користи
+  const PHOTO_IDS = [
+    'photo-1519741497674-611481863552',
+    'photo-1583939003579-730e3918a45a',
+    'photo-1606800052052-a08af7148866',
+    'photo-1522673607200-164d1b6ce486',
+    'photo-1591604466107-ec97de577aff',
+    'photo-1516589178581-6cd7833ae3b2'
+  ];
+
+  // Контекст од домаќинот (IvyEvents): frameElement.__ivy. Сам за себе (колекцијата) сè доаѓа од URL.
+  let ctx = null;
+  try { ctx = (window.frameElement && window.frameElement.__ivy) || null; } catch (e) { ctx = null; }
+
+  let data = {
+    bride: 'Ива', groom: 'Петар', initials: ['И', 'П'],
+    dateISO: '2027-09-18T12:00:00+02:00',
+    weekday: 'Сабота', day: '18', month: 'септември', monthShort: 'СЕП', year: '2027',
+    dateText: 'Сабота · 18 септември 2027', dateNum: '18 · 09 · 2027',
+    place: 'Скопје', venue: 'Ресторан покрај Вардар', rsvpBy: '1 август 2027',
+    program: [
+      { time: '12:00', title: 'Граѓански брак', where: 'Општина Центар, Скопје', s: '20270918T100000Z', e: '20270918T110000Z' },
+      { time: '13:30', title: 'Црковен венчален обред', where: 'Соборен храм „Св. Климент Охридски“, Скопје', s: '20270918T113000Z', e: '20270918T123000Z' },
+      { time: '19:00', title: 'Свадбена веселба', where: 'Ресторан покрај Вардар, Скопје', s: '20270918T170000Z', e: '20270918T230000Z' }
+    ],
+    story: [
+      { yr: '2019', title: 'Првата средба', text: 'Едно летно попладне на кејот во Охрид, иста клупа, ист залез и разговор што траеше до полноќ.' },
+      { yr: '2022', title: 'Заеднички дом', text: 'Мал стан во Скопје, многу книги, едно маче и недела наутро секогаш со кафе на балконот.' },
+      { yr: '2026', title: 'Да', text: 'На истата клупа во Охрид, на истиот залез. Одговорот беше пред прашањето да заврши.' }
+    ],
+    details: [
+      { title: 'Облекување', text: 'Свечено. Нежни бои добредојдени, белата ја оставаме за невестата.' },
+      { title: 'Паркинг', text: 'Бесплатен паркинг покрај ресторанот, од 18:30.' },
+      { title: 'Подарок', text: 'Најголем подарок ни е вашето присуство.' }
+    ]
+  };
+  if (ctx && ctx.data) data = ctx.data;
+  data.names = data.groom ? `${data.bride} & ${data.groom}` : data.bride;
+
+  const qs = new URLSearchParams(location.search);
+  const g = (qs.get('g') || '').trim().slice(0, 60);
+  const LANG = (ctx && ctx.lang) || qs.get('lang') || 'mk';
+  document.documentElement.lang = LANG;
+  // превод: клуч е македонскиот текст; shared/prevod.js -> window.PREVOD = { 'Програма': ['Programi', 'Programme'] }
+  function tr(t) {
+    if (LANG === 'mk') return t;
+    const e = (window.PREVOD || {})[String(t).replace(/\s+/g, ' ').trim()];
+    return e ? e[LANG === 'sq' ? 0 : 1] : t;
+  }
+  function trNode(root) {
+    if (LANG === 'mk' || !root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+    while (w.nextNode()) list.push(w.currentNode);
+    list.forEach(n => {
+      const v = n.nodeValue, k = v.trim(), pn = n.parentNode && n.parentNode.nodeName.toUpperCase();
+      if (!k || pn === 'STYLE' || pn === 'SCRIPT') return;
+      const x = tr(k); if (x !== k) n.nodeValue = v.replace(k, () => x);
+    });
+    const els = root.querySelectorAll ? [root, ...root.querySelectorAll('[aria-label],[placeholder],[title]')] : [];
+    els.forEach(el => ['aria-label', 'placeholder', 'title'].forEach(a => {
+      const v = el.getAttribute && el.getAttribute(a); if (v && tr(v) !== v) el.setAttribute(a, tr(v));
+    }));
+  }
+  if (LANG !== 'mk') new MutationObserver(ms => ms.forEach(m => {
+    if (m.type === 'characterData') { const p = m.target.parentNode; if (p) trNode(p); }
+    m.addedNodes.forEach(n => n.nodeType === 1 ? trNode(n) : n.nodeType === 3 && n.parentNode && trNode(n.parentNode));
+  })).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+
+  const dear = (ctx && ctx.dear) || (g ? `Драги ${g},` : 'Драги гости,');
+
+  /* ---------- бои: страницата во <head> дава window.BOI = [{ name, sw:[..], vars:{..}, t:{..} } x4] ---------- */
+  const hex = c => { c = String(c).replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&'); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
+  const toHex = a => '#' + a.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+  const mix = (a, b, k) => { const x = hex(a), y = hex(b); return toHex(x.map((v, i) => v + (y[i] - v) * k)); };
+  const lum = c => { const f = hex(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  // боја што се чита врз bg: ја зајакнува c додека контрастот не стигне min
+  function readable(c, bg, min) {
+    const to = contrast('#ffffff', bg) > contrast('#111111', bg) ? '#ffffff' : '#111111';
+    let x = c; for (let i = 0; i <= 10 && contrast(x, bg) < (min || 4.5); i++) x = mix(c, to, i / 10); return x;
+  }
+  const boja = Math.max(1, Math.min(4, parseInt((ctx && ctx.boja) || qs.get('boja') || '1', 10) || 1));
+  // t = { scene, paper, ink, accent, metal, soft } -> CSS --t-*; entry-ата ги користат само овие
+  let theme = null;
+  (function applyBoi() {
+    const B = window.BOI || [], b = B[boja - 1] || B[0], st = document.documentElement.style;
+    if (b && b.vars) Object.entries(b.vars).forEach(([k, v]) => st.setProperty(k, v));
+    let t = (ctx && ctx.t) || (b && b.t) || null;
+    try { if (!ctx && qs.get('t')) t = JSON.parse(qs.get('t')); } catch (e) { /* остани на своите */ }
+    if (!t) return;
+    theme = t = Object.assign({}, t);
+    t.dark = lum(t.scene) < .22;
+    const set = (k, v) => { t[k] = v; };
+    ['scene', 'paper', 'accent', 'metal', 'soft'].forEach(k => { set(k + 'D', mix(t[k], '#000000', .32)); set(k + 'L', mix(t[k], '#ffffff', .32)); });
+    set('onscene', readable(t.dark ? t.soft : t.ink, t.scene, 5));
+    set('onaccent', readable(t.paper, t.accent, 4.6));
+    set('metalInk', readable(t.metal, t.paper, 4.5));     // метал како боја на текст врз хартија
+    set('metalScene', readable(t.metal, t.scene, 4.5));   // метал како боја на текст врз сцената
+    Object.entries(t).forEach(([k, v]) => { if (typeof v === 'string') st.setProperty('--t-' + k.replace(/([A-Z])/g, '-$1').toLowerCase(), v); });
+  })();
+
+  /* ---------- врска со домаќинот: intro (entry) + покана ---------- */
+  const inHost = window.parent !== window && qs.get('embed') !== '1';
+  const post = (type, more) => { if (inHost) window.parent.postMessage(Object.assign({ pk: type }, more), '*'); };
+  let opened = false, finished = false;
+  // entry: поканата под intro-то почнува да се гледа (своите анимации ги почнува сега)
+  function open() { if (opened) return; opened = true; post('open'); }
+  // entry: intro-то е проѕирно/готово, домаќинот го трга
+  function finish() { if (finished) return; open(); finished = true; post('finish'); }
+  // покана: fn се вика кога насловната навистина ќе се види (веднаш ако нема intro)
+  let waiting = !!((ctx && ctx.wait) || qs.get('cekaj') === '1'), queue = [];
+  const start = fn => waiting ? queue.push(fn) : fn();
+  function go() { if (!waiting) return; waiting = false; queue.splice(0).forEach(f => f()); }
+  addEventListener('message', e => { if (e.source === window.parent && e.data && e.data.pk === 'go') go(); });
+  const still = !!(ctx && ctx.still) || matchMedia('(prefers-reduced-motion: reduce)').matches; // без движење: сè веднаш видливо
+
+  // избор на слика: ?foto=none|0..5|own, па localStorage, па дифолт '0'
+  function choice() {
+    const q = qs.get('foto');
+    if (q !== null) return q;
+    try { return localStorage.getItem('pk-foto') || '0'; } catch (e) { return '0'; }
+  }
+  function own() { try { return localStorage.getItem('pk-foto-own'); } catch (e) { return null; } }
+  function photo(w) {
+    if (ctx) return ctx.photo || null;
+    const c = choice();
+    if (c === 'none') return null;
+    if (c === 'own') return own() || U(PHOTO_IDS[0], w);
+    const i = Math.max(0, Math.min(PHOTO_IDS.length - 1, parseInt(c, 10) || 0));
+    return U(PHOTO_IDS[i], w);
+  }
+  function photos(w) {
+    if (ctx) return ctx.photos || [];
+    const c = choice();
+    if (c === 'none') return [];
+    const list = PHOTO_IDS.map(id => U(id, w || 900));
+    const first = photo(w || 900);
+    return [first, ...list.filter(u => u !== first)];
+  }
+
+  // пополнување: <span data-k="bride"></span>, data-k="dear", "names", "dateText", "place" ...
+  function fill(root) {
+    (root || document).querySelectorAll('[data-k]').forEach(el => {
+      const k = el.dataset.k;
+      const v = k === 'dear' ? dear : k === 'i1' ? data.initials[0] : k === 'i2' ? data.initials[1] : data[k];
+      if (typeof v === 'string') el.textContent = v;
+    });
+    // <img data-photo> / <div data-photo-bg>: се кријат кога е „без слика“
+    const p = photo();
+    (root || document).querySelectorAll('img[data-photo]').forEach(img => {
+      if (p) img.src = p; else img.remove();
+    });
+    (root || document).querySelectorAll('[data-photo-bg]').forEach(el => {
+      if (p) el.style.backgroundImage = `url("${p}")`; else el.classList.add('no-photo');
+    });
+    document.documentElement.classList.toggle('has-photo', !!p);
+    document.documentElement.classList.toggle('no-photo', !p);
+  }
+
+  // откривање при скролање: [data-r] добива класа .in
+  // Се мери со getBoundingClientRect, не со IntersectionObserver: тој ги смета елементите
+  // сокриени со clip-path за невидливи, па никогаш не би се откриле.
+  function reveal(sel, opts) {
+    if (waiting) return start(() => reveal(sel, opts));
+    if (still) return document.querySelectorAll(sel || '[data-r]').forEach(el => el.classList.add('in'));
+    const part = (opts && opts.threshold) || .16;
+    let els = [...document.querySelectorAll(sel || '[data-r]')], asked = false;
+    function check() {
+      asked = false;
+      const H = innerHeight, end = scrollY + H >= document.documentElement.scrollHeight - 4;
+      const line = end ? H : H * .92; // на дното на страницата се открива сè што се гледа
+      els = els.filter(el => {
+        if (!el.getClientRects().length) return true;
+        const r = el.getBoundingClientRect();
+        const seen = Math.min(r.bottom, line) - Math.max(r.top, 0);
+        const ok = seen >= 0 && seen >= part * Math.min(r.height, H) && r.right >= 0 && r.left <= innerWidth;
+        if (ok) el.classList.add('in');
+        return !ok;
+      });
+      if (!els.length) stop();
+    }
+    const ask = () => { if (!asked) { asked = true; requestAnimationFrame(check); } };
+    const ro = window.ResizeObserver ? new ResizeObserver(ask) : null;
+    function stop() { removeEventListener('scroll', ask, true); removeEventListener('resize', ask); if (ro) ro.disconnect(); }
+    addEventListener('scroll', ask, { passive: true, capture: true });
+    addEventListener('resize', ask);
+    if (ro) ro.observe(document.body);
+    requestAnimationFrame(ask);
+  }
+
+  // одбројување: countdown(fn) повикува fn({d,h,m,s}) секоја секунда
+  function countdown(fn) {
+    const T = Date.parse(data.dateISO) || 0;
+    const t = () => {
+      const x = Math.max(0, T - Date.now()) / 1000;
+      fn({ d: Math.floor(x / 86400), h: Math.floor(x % 86400 / 3600), m: Math.floor(x % 3600 / 60), s: Math.floor(x % 60) });
+    };
+    t(); return setInterval(t, 1000);
+  }
+
+  // настан од програмата: мапа само ако има место, календар само ако има време (s/e)
+  const hasMap = ev => !!(ev && (ev.map || (!ctx && ev.where)));
+  const hasCal = ev => !!(ev && ev.s && ev.e);
+  const mapOf = ev => (ev && ev.map) || mapUrl(ev && ev.where);
+  const mapUrl = loc => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(loc);
+  const gcalUrl = ev => 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
+    encodeURIComponent(ev.title + ' · ' + data.names) + '&dates=' + ev.s + '/' + ev.e +
+    '&location=' + encodeURIComponent(ev.where || '');
+  function ics(ev) {
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//pokana//MK', 'BEGIN:VEVENT', 'UID:' + ev.s + '@pokana',
+      'DTSTAMP:' + ev.s, 'DTSTART:' + ev.s, 'DTEND:' + ev.e, 'SUMMARY:' + ev.title + ' · ' + data.names,
+      'LOCATION:' + (ev.where || '').replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' }));
+    a.download = 'pokana.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  /* RSVP. Обврзни куки во страницата: [data-a="yes"|"no"], <label> со input[name=name],
+     [data-yes-only] со <label> за select[name=guests] и <label> за input[name=diet], textarea[name=msg],
+     type=submit, [data-thanks] со [data-thx-t] и [data-thx-s].
+     Дополнителните полиња (придружници, исхрана, контакт, луѓето од личниот линк) се клонови на
+     label-ите од страницата, па секогаш го имаат нејзиниот изглед. */
+  function rsvp(form, onDone) {
+    let ans = null, busy = false;
+    const R = (ctx && ctx.rsvp) || {}, people = R.people || [], max = Math.max(1, Math.min(10, R.max || 5));
+    const yes = form.querySelector('[data-yes-only]');
+    const nameL = form.elements['name'].closest('label'), selL = (form.querySelector('select[name=guests]') || form.querySelector('select')).closest('label');
+    const dietL = form.elements['diet'].closest('label'), msg = form.elements['msg'];
+    const setCap = (l, t) => { // натписот е првиот текст во label-от што не е поле
+      const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() && !n.parentNode.closest('select,textarea,button,svg') ? 1 : 2 });
+      if (w.nextNode()) w.currentNode.nodeValue = tr(t);
+      l.querySelectorAll('[placeholder]').forEach(x => { x.placeholder = ''; });
+    };
+    const clone = (src, cap, name) => {
+      const l = src.cloneNode(true), f = l.querySelector('input,select');
+      l.removeAttribute('for'); l.removeAttribute('id'); f.removeAttribute('id'); f.name = name; f.required = false; f.classList.remove('err');
+      if (f.tagName === 'INPUT') { f.value = ''; f.removeAttribute('autocomplete'); }
+      setCap(l, cap); return l;
+    };
+    const options = (l, list, val) => { const f = l.querySelector('select'); f.innerHTML = ''; list.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = tr(t); f.appendChild(o); }); f.value = val || list[0][0]; return l; };
+    const DIET = [['', 'Без посебни барања'], ['vegetarian', 'Вегетаријанска'], ['vegan', 'Веганска'], ['chicken', 'Пилешко'], ['fish', 'Риба'], ['gluten_free', 'Без глутен'], ['other', 'Друго']];
+    const diet = (l, k, p) => [options(clone(selL, 'Исхрана', 'd' + k), DIET, p && DIET.some(x => x[0] === p.dietary) ? p.dietary : ''), (() => { const a = clone(dietL, 'Алергии (ако има)', 'al' + k); a.querySelector('input').value = (p && p.allergies) || ''; return a; })()];
+    const head = t => { const h = document.createElement('p'); h.className = 'pk-who'; h.textContent = t; h.style.cssText = 'margin:22px 0 -6px;font-weight:600;font-size:1.05em'; return h; };
+    const box = document.createElement('div');
+    let err = null;
+    const showErr = t => { if (!err) { err = document.createElement('p'); err.setAttribute('role', 'alert'); err.style.cssText = 'margin:14px 0 0;font-size:.95em;line-height:1.4'; form.querySelector('[type=submit]').before(err); } err.textContent = t ? tr(t) : ''; };
+
+    if (people.length) { // личен линк: имињата се познати
+      nameL.hidden = true; nameL.style.display = 'none'; form.elements['name'].value = people[0].name;
+      selL.style.display = 'none'; dietL.style.display = 'none';
+      people.forEach((p, i) => {
+        box.appendChild(head(p.name));
+        if (people.length > 1) box.appendChild(options(clone(selL, 'Доаѓа?', 'at' + i), [['1', 'Доаѓа'], ['0', 'Не доаѓа']], p.status === 'DECLINED' ? '0' : '1'));
+        diet(box, 'p' + i, p).forEach(x => { x.style.display = ''; box.appendChild(x); });
+      });
+      box.querySelectorAll('label').forEach(l => { l.style.display = ''; });
+    }
+    // колку придружници: полиња по човек
+    const extra = document.createElement('div');
+    function companions(n, first) {
+      const old = {}; extra.querySelectorAll('input,select').forEach(f => { old[f.name] = f.value; });
+      extra.innerHTML = '';
+      if (first) diet(extra, 'g0').forEach(x => extra.appendChild(x));
+      for (let i = 1; i <= n; i++) {
+        extra.appendChild(clone(nameL, 'Име и презиме на придружник', 'n' + i));
+        extra.appendChild(options(clone(selL, 'Возраст', 'c' + i), [['0', 'Возрасен'], ['1', 'Дете']]));
+        diet(extra, 'g' + i).forEach(x => extra.appendChild(x));
+      }
+      extra.querySelectorAll('label').forEach(l => { l.hidden = false; l.style.display = ''; });
+      extra.querySelectorAll('input,select').forEach(f => { if (old[f.name] !== undefined) f.value = old[f.name]; });
+    }
+    if (ctx) {
+      dietL.style.display = 'none';
+      const s = selL.querySelector('select');
+      if (people.length) {
+        selL.style.display = ''; setCap(selL, 'Дополнителни придружници');
+        options(selL, [0, 1, 2, 3, 4, 5].map(n => [String(n), String(n)]));
+        selL.before(box); selL.after(extra);
+        s.addEventListener('change', () => companions(+s.value, false));
+      } else {
+        options(selL, Array.from({ length: max }, (_, i) => [String(i + 1), String(i + 1)]));
+        selL.after(extra); companions(0, true);
+        s.addEventListener('change', () => companions(+s.value - 1, true));
+        const how = options(clone(selL, 'Како да ве известиме?', 'how'), [['', 'Не е потребно'], ['email', 'Е-пошта'], ['phone', 'Телефон']]);
+        const via = clone(nameL, 'Е-пошта', 'via'); via.style.display = 'none';
+        extra.after(how, via);
+        how.querySelector('select').addEventListener('change', e => { const v = e.target.value; via.style.display = v ? '' : 'none'; setCap(via, v === 'phone' ? 'Телефон' : 'Е-пошта'); via.querySelector('input').type = v === 'phone' ? 'tel' : 'email'; });
+      }
+      if (R.closed) { showErr('Одговорите сè уште не се отворени.'); form.querySelector('[type=submit]').disabled = true; }
+    }
+
+    const pick = a => {
+      ans = a;
+      form.querySelectorAll('[data-a]').forEach(x => { x.classList.toggle('on', x.dataset.a === a); x.setAttribute('aria-pressed', x.dataset.a === a); });
+      if (yes) yes.hidden = ans !== 'yes';
+      form.classList.add('answered');
+    };
+    form.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => pick(b.dataset.a)));
+    if (people.length) { if (people.some(p => p.status === 'CONFIRMED')) pick('yes'); else if (people.every(p => p.status === 'DECLINED')) pick('no'); }
+
+    form.setAttribute('novalidate', '');
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); if (busy || R.closed) return;
+      const f = form.elements['name'], n = f.value.trim();
+      if (!ans) return showErr('Изберете дали ќе дојдете.');
+      if (!n) { f.focus(); f.classList.add('err'); return showErr('Напишете го вашето име.'); }
+      f.classList.remove('err'); showErr('');
+      const val = k => (form.elements[k] ? form.elements[k].value.trim() : ''), yesA = ans === 'yes';
+      if (ctx && R.send) {
+        const guests = people.length
+          ? people.map((p, i) => ({ guestId: p.guestId, attending: yesA && val('at' + i) !== '0', fullName: p.name, isChild: yesA && !!p.child, dietary: yesA ? val('dp' + i) : '', allergies: yesA ? val('alp' + i) : '' }))
+          : [{ fullName: n, isChild: false, dietary: yesA ? val('dg0') : '', allergies: yesA ? val('alg0') : '' }];
+        if (yesA) for (let i = 1; form.elements['n' + i]; i++) if (val('n' + i)) guests.push({ fullName: val('n' + i), isChild: val('c' + i) === '1', dietary: val('dg' + i), allergies: val('alg' + i) });
+        const how = yesA && !people.length ? val('how') : '';
+        busy = true; const b = form.querySelector('[type=submit]'); b.disabled = true;
+        try {
+          await R.send({ guests, notificationType: how, email: how === 'email' ? val('via') : '', phone: how === 'phone' ? val('via') : '', attendance: yesA ? 'accept' : 'decline', message: msg ? msg.value.trim() : '' });
+        } catch (x) { showErr((x && x.pkText) || 'Одговорот не е испратен. Обидете се повторно.'); return; } finally { busy = false; b.disabled = false; }
+      }
+      const first = n.split(' ')[0];
+      const m = ans === 'no'
+        ? { t: tr('Ви благодариме што ни јавивте'), s: tr('Ќе ни недостасувате') + (first ? ', ' + first : '') + '.' }
+        : { t: tr('Ви благодариме') + (first ? ', ' + first : '') + '!', s: !data.day ? tr('Се гледаме!') : LANG === 'en' ? 'See you on ' + data.month + ' ' + data.day + '.' : tr('Се гледаме на') + ' ' + data.day + ' ' + data.month + '.' };
+      const th = form.querySelector('[data-thanks]');
+      if (th) {
+        const t = th.querySelector('[data-thx-t]'), s = th.querySelector('[data-thx-s]');
+        if (t) t.textContent = m.t; if (s) s.textContent = m.s;
+        th.classList.add('show');
+      }
+      form.classList.add('sent');
+      const top = form.getBoundingClientRect().top; if (top < 0) scrollBy({ top: top - 40, behavior: 'smooth' });
+      if (onDone) onDone(ans, m);
+    });
+  }
+
+  /* Делови: <… data-sec="hero|greet|count|story|program|gallery|info|rsvp|foot">.
+     Празен или исклучен дел се крие (ctx.hide или ?bez=story,info); во уредувачот клик на дел го отвора неговото поле. */
+  function sections() {
+    const off = ((ctx && ctx.hide) || (qs.get('bez') || '').split(',')).filter(Boolean);
+    const st = document.createElement('style');
+    st.textContent = off.map(k => `[data-sec="${k}"]{display:none!important}`).join('') +
+      (ctx && ctx.edit ? '[data-sec]{cursor:pointer}[data-sec]:hover{outline:2px dashed rgba(90,130,220,.8);outline-offset:-4px}' : '');
+    document.head.appendChild(st);
+    if (ctx && ctx.edit) document.addEventListener('click', e => {
+      const el = e.target.closest && e.target.closest('[data-sec]'); if (!el) return;
+      e.preventDefault(); e.stopPropagation();
+      const it = e.target.closest('[data-item]');
+      post('edit', { sec: el.dataset.sec, item: it ? it.dataset.item : null });
+    }, true);
+  }
+
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  window.POKANA = { data, dear, guest: g, PHOTO_IDS, photoUrl: U, choice, photo, photos, fill, reveal, countdown, mapUrl, mapOf, hasMap, hasCal, gcalUrl, ics, rsvp,
+    lang: LANG, tr, esc, boja, theme, mix, readable, contrast, open, finish, start, go, still, embedded: !!ctx };
+  if (document.readyState !== 'loading') fill(); else document.addEventListener('DOMContentLoaded', () => fill());
+  // во srcdoc „#дел“ би ја отворил страницата на домаќинот: скроламе сами; надворешен линк секогаш во нов таб
+  document.addEventListener('click', e => {
+    const l = e.target.closest && e.target.closest('a[href]'); if (!l || e.defaultPrevented) return;
+    const h = l.getAttribute('href');
+    if (h[0] === '#') { e.preventDefault(); const d = h.length > 1 && document.getElementById(h.slice(1)); if (d) d.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); }
+    else if (/^https?:/.test(h)) { l.target = '_blank'; l.rel = 'noopener'; }
+  });
+  const last = () => { sections(); trNode(document.documentElement); setTimeout(() => post('ready'), 0); };
+  if (document.readyState === 'complete') last(); else document.addEventListener('DOMContentLoaded', last);
+})();

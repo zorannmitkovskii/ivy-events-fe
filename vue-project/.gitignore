@@ -39,6 +39,10 @@ __screenshots__/
 # Ignore test runtime env file (managed on server, not in Git)
 .env.test
 
+# Real values never go into git (IVA-14.5); .env.example carries the names.
+.env
+.env.prod
+
 # Playwright
 /test-results/
 /playwright-report/

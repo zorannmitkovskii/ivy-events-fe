@@ -110,9 +110,13 @@ async function signUp(page) {
   await page.getByLabel('Потврди Лозинка').fill('Lozinka1!')
   await page.locator('input[type="checkbox"]').first().check()
   await page.locator('form button[type="submit"]').click()
+  // A vendor enters the code first: the server opens the portal profile only
+  // for a confirmed e-mail (403 before it). Other accounts are signed in
+  // straight away; see signup-agency.spec.js.
   await expect(page).toHaveURL(/\/mk\/auth\/verify-email/)
-  await page.locator('input').first().fill('123456')
-  await page.locator('form').first().evaluate((form) => form.requestSubmit())
+  await page.locator('form.auth-form .field__input').fill('123456')
+  await page.locator('form.auth-form button[type="submit"]').click()
+  await expect(page).not.toHaveURL(/\/auth\/(signup|verify-email)/)
 }
 
 const signedIn = (page, roles, lang = 'mk') => signIn(page, { userId: USER, eventId: 'none', lang, roles })

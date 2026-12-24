@@ -16,7 +16,7 @@
 
     <template v-else>
       <!-- Summary Stat Cards -->
-      <div class="summary-row" v-if="items.length > 0">
+      <div class="summary-row" v-if="totals.total > 0">
         <div class="summary-card">
           <div class="sc-accent accent-sage"></div>
           <div class="sc-icon ic-sage">&#128101;</div>
@@ -48,14 +48,13 @@
         :tables="tables"
         :sending="sending"
         :exporting="exporting"
-        :has-guests="items.length > 0"
+        :has-guests="totals.total > 0"
         :can-import="!isDemo"
         @add="openCreateModal"
         @import="importOpen = true"
-        @remind="remindOpen = true"
+        @remind="onRemind"
         @sendSeats="onSendSeats"
         @export="onExport"
-        @apply="applyFilters"
       />
 
       <!--
@@ -87,17 +86,25 @@
       </section>
 
       <div v-else-if="items.length === 0" class="d-card d-card-pad empty-state" data-testid="guests-no-match">
-        <div class="empty-title">{{ t("guests.rsvpEmpty.noMatch") }}</div>
+        <div class="empty-title" role="status">{{ t("guests.rsvpEmpty.noMatch") }}</div>
+        <div class="empty-actions">
+          <ButtonMain variant="outline" data-testid="guests-clear-filters" @click="filters = { ...GUEST_FILTERS }">
+            {{ t("guests.clearFilters") }}
+          </ButtonMain>
+        </div>
       </div>
 
       <template v-else>
         <p v-if="noRepliesYet" class="rsvp-waiting" data-testid="guests-no-replies">
           {{ t("guests.rsvpEmpty.noReplies") }}
         </p>
+        <p v-if="filtered" class="list-note" role="status" data-testid="guests-matches">
+          {{ t("guests.matches", { n: matches }) }}
+        </p>
         <GuestsTable
           :rows="items"
-          :all-rows="allGuests"
-          :filtered="items.length < allGuests.length"
+          :filtered="filtered"
+          :aria-busy="refreshing"
           :tables="tables"
           :totals="totals"
           :sent="sent"
@@ -109,6 +116,15 @@
           @remove-household="openDeleteHousehold"
           @edit="openEditModal"
         />
+        <div v-if="hasMore" class="list-more">
+          <span class="list-note" data-testid="guests-shown">
+            {{ t("guests.shownOf", { shown: items.length, total: listed }) }}
+          </span>
+          <p v-if="moreError" class="list-error" role="alert">{{ moreError }}</p>
+          <ButtonMain variant="outline" :disabled="loadingMore || refreshing" data-testid="guests-more" @click="loadMore">
+            {{ loadingMore ? t("listPager.loadingMore") : t("listPager.showMore") }}
+          </ButtonMain>
+        </div>
       </template>
 
       <p class="guests-who" data-testid="guests-who">
@@ -139,7 +155,7 @@
       v-if="eventId"
       :open="remindOpen"
       :event-id="eventId"
-      :guests="allGuests"
+      :guests="everybody"
       @close="remindOpen = false"
       @send="(guest) => openSend({ guest, kind: 'REMINDER' })"
       @sent="loadSent"
@@ -166,7 +182,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { useGuests } from "@/composables/useGuests";
+import { GUEST_FILTERS, useGuests } from "@/composables/useGuests";
 import { guestsService } from "@/services/guests.service";
 import { onboardingStore } from "@/store/onboarding.store";
 
@@ -189,6 +205,8 @@ const toast = useToast();
 const modalOpen = ref(false);
 const importOpen = ref(false);
 const remindOpen = ref(false);
+/** The whole list, read when a reminder is about to go to it. */
+const everybody = ref([]);
 /** `{ guest, kind }` while the couple is sending somebody their link. */
 const messageToSend = ref(null);
 const guestSaveError = ref("");
@@ -202,16 +220,43 @@ const eventId = computed(() => onboardingStore.eventId);
 
 const { sent, canSend, invitationUrl, eventName, loadSent } = useGuestMessages(eventId);
 
+/** The filters live in the address, so a reload or a shared link opens the same list. */
+function filtersInAddress() {
+  const { q, rsvp, table } = route.query;
+  return {
+    ...(typeof q === "string" && { q }),
+    ...(["confirmed", "pending", "declined"].includes(rsvp) && { rsvp }),
+    ...(typeof table === "string" && table && { table })
+  };
+}
+
+function keepInAddress(chosen) {
+  const query = { ...route.query };
+  for (const [key, none] of Object.entries(GUEST_FILTERS)) {
+    const value = chosen[key].trim();
+    if (value === none) delete query[key];
+    else query[key] = value;
+  }
+  router.replace({ query });
+}
+
 const {
   items,
-  allGuests,
   tables,
   totals,
+  listed,
+  matches,
   filters,
+  filtered,
   loading,
+  refreshing,
+  loadingMore,
+  hasMore,
   error,
+  moreError,
   run,
-  applyFilters,
+  loadMore,
+  loadEverybody,
   addGuest,
   updateGuest,
   updateTable,
@@ -219,12 +264,12 @@ const {
   saveHousehold,
   removeHousehold,
   isDemo
-} = useGuests();
+} = useGuests({ initialFilters: filtersInAddress(), onFilters: keepInAddress });
 
-/** Editing anybody in a household opens the whole of it. */
+/** Editing anybody in a household opens the whole of it: a page never holds a part. */
 const editingMembers = computed(() => {
   const key = editingGuest.value?.householdKey;
-  return key ? allGuests.value.filter((g) => g.householdKey === key) : null;
+  return key ? items.value.filter((g) => g.householdKey === key) : null;
 });
 
 // INV-703: nobody on the list at all (filters do not matter), and — once
@@ -239,7 +284,8 @@ const noRepliesYet = computed(() =>
 watch(() => route.query.action, (action) => {
   if (action === "add") {
     openCreateModal();
-    router.replace({ ...route, query: {} });
+    const { action: _done, ...query } = route.query;
+    router.replace({ query });
   }
 }, { immediate: true });
 
@@ -300,6 +346,16 @@ async function onDeleteHousehold(withMembers) {
     deleteHouseholdError.value = getErrorMessage(failure);
   } finally {
     deletingHousehold.value = false;
+  }
+}
+
+/** Everybody who has not answered, not only those on screen. */
+async function onRemind() {
+  try {
+    everybody.value = await loadEverybody();
+    remindOpen.value = true;
+  } catch (e) {
+    toast.error(getErrorMessage(e));
   }
 }
 
@@ -413,6 +469,26 @@ async function onRemove(guestId) {
   background: var(--dash-cream-card);
   font-size: 13px;
   color: var(--dash-charcoal);
+}
+
+.list-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dash-muted);
+}
+
+.list-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0;
+}
+
+.list-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--danger, #b3261e);
 }
 
 .guests-who {

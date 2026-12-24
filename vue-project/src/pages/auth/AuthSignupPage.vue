@@ -612,7 +612,12 @@ async function onRegister() {
     // Signed in straight away: the code e-mail is on its way, and the app asks
     // for it only before publishing and paying (a banner reminds meanwhile).
     // Waiting on the code here lost everybody whose mail was late or in spam.
-    const signedIn = await signInAfterSignup(email.value.trim(), password.value);
+    // A vendor enters the code first: the portal profile is opened only for
+    // a confirmed e-mail (the server refuses the start with 403 before it),
+    // so the code page signs in and opens the profile after the code.
+    const signedIn = accountType.value === VENDOR
+      ? null
+      : await signInAfterSignup(email.value.trim(), password.value);
     if (signedIn) {
       await router.push(signedIn.next);
       return;

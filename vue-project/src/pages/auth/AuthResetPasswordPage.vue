@@ -68,6 +68,7 @@
 <script setup>
 import { getErrorMessage } from "@/services/apiError";
 import { computed, ref, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import AuthShell from "@/components/auth/AuthShell.vue";
 import AuthCard from "@/components/auth/AuthCard.vue";
@@ -77,6 +78,7 @@ import ButtonMain from "@/components/generic/ButtonMain.vue";
 import { changePassword, loginWithCredentials } from "@/services/auth.service";
 import { landingAfterAuth } from "@/router/landing";
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const lang = computed(() => route.params.lang || 'mk');
@@ -125,7 +127,7 @@ async function onReset() {
 
     await router.push(await landingAfterAuth(lang.value));
   } catch (e) {
-    formError.value = getErrorMessage(e);
+    formError.value = getErrorMessage(e, { 429: t("auth.tooManyAttempts") });
   } finally {
     isLoading.value = false;
   }

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
 import { openInfo } from './support/editor.js'
+import { pushInApp } from './support/app.js'
 
 /**
  * INV-502 — unsaved changes and the exit guard, in a real browser: one
@@ -55,15 +56,8 @@ const status = (page) => page.getByTestId('save-status').first()
 const brideInput = (page) => page.locator('.info-panel input.input').first()
 const dialog = (page) => page.getByRole('alertdialog')
 
-/** An in-app navigation, as a link in the app would make it. */
-function goInApp(page, path) {
-  return page.evaluate(async (to) => {
-    const router = document.querySelector("#app").__vue_app__.config.globalProperties.$router
-    // The first navigation finishes with a replace; push after it.
-    await router.isReady()
-    router.push(to).catch(() => {})
-  }, path)
-}
+/** An in-app navigation, as a link in the app would make it (waits for the app to mount). */
+const goInApp = pushInApp
 
 async function setup(page, { lang = 'en', failSaves = 0 } = {}) {
   await page.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))

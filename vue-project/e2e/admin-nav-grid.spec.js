@@ -164,6 +164,9 @@ test('Enter and Space both activate a card', async ({ page }) => {
   await page.locator('.nav-card').nth(1).focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/en\/admin\/organizers$/)
+  // The screen opens on the agencies; the people in them are its second view.
+  await expect(page.getByRole('heading', { name: 'Agencies' })).toBeVisible()
+  await page.getByTestId('view-people').click()
   await expect(page.getByText('ana@agency.mk')).toBeVisible()
 
   await openDashboard(page)

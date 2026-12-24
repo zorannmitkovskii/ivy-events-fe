@@ -73,9 +73,9 @@ export async function signIn(page, { userId, eventId, lang = 'mk', roles = ['ORG
 
 /** Every `admin:<path>` screen, in the order of `adminSections.js`. */
 const ADMIN_PRIVILEGES = [
-  'dashboard', 'site-analytics', 'settings',
+  'dashboard', 'site-analytics', 'settings', 'audit-log',
   'users', 'organizers', 'vendor-queue', 'reviews',
   'events', 'packages', 'payments', 'invitation-templates',
   'blog', 'tags', 'content-analytics', 'faq',
-  'contacts', 'email-templates', 'email-send',
+  'contacts', 'email-templates', 'email-send', 'mail-outbox',
 ].map((path) => `admin:${path}`)

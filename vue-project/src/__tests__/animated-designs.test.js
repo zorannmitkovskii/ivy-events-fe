@@ -1,0 +1,108 @@
+import { describe, it, expect } from 'vitest'
+import fs from 'node:fs'
+import path from 'node:path'
+import {
+  ANIMATED_DESIGNS, ANIMATED_INTROS, introFor, introsOf, isAnimatedDesign, lookOfVariant, variantOfLook, variantsOf,
+} from '@/animated'
+import { composePage, loadDesignPage, loadIntroPage } from '@/animated/pages.js'
+import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
+import { defaultThumbnail } from '@/utils/templateCatalog'
+import { hiddenContentFor, photoSectionsDrawn } from '@/utils/designSwitch'
+
+const ids = Object.keys(ANIMATED_DESIGNS)
+const file = (...p) => path.resolve(process.cwd(), ...p)
+
+describe('every animated design', () => {
+  it('is a preset, with its page, picture, four colourings and its own openings', () => {
+    expect(ids).toHaveLength(25)
+    for (const id of ids) {
+      expect(DESIGN_PRESETS[id].family, id).toBe('animated')
+      expect(fs.existsSync(file('src/animated/pages/designs', `${id}.html`)), id).toBe(true)
+      expect(fs.existsSync(file('public', defaultThumbnail(`invitations/${id}`).slice(1))), `${id} thumbnail`).toBe(true)
+      expect(ANIMATED_DESIGNS[id].variants, id).toHaveLength(4)
+      expect(new Set(ANIMATED_DESIGNS[id].intros).size, id).toBeGreaterThanOrEqual(3)
+      for (const intro of ANIMATED_DESIGNS[id].intros) {
+        expect(ANIMATED_INTROS[intro], intro).toBeTruthy()
+        expect(fs.existsSync(file('src/animated/pages/intros', `${intro}.html`)), intro).toBe(true)
+      }
+    }
+  })
+
+  it('keeps each colouring apart when it is saved as colours', () => {
+    for (const id of ids) {
+      for (const n of [1, 2, 3, 4]) expect(variantOfLook(id, lookOfVariant(id, n)), `${id} ${n}`).toBe(n)
+    }
+  })
+
+  it('has colourings and openings named in mk, sq and en', () => {
+    for (const lang of ['mk', 'sq', 'en']) {
+      for (const id of ids) {
+        for (const v of variantsOf(id, lang)) {
+          expect(v.name, `${id} ${v.number} ${lang}`).toBeTruthy()
+          if (lang !== 'mk') expect(v.name, `${id} ${v.number} ${lang}`).not.toMatch(/[а-ш]/i)
+        }
+        for (const i of introsOf(id, lang)) expect(i.name).toBeTruthy()
+      }
+    }
+  })
+})
+
+describe('the saved look', () => {
+  it('opens in the nearest colouring when a shade was retouched since', () => {
+    const [id] = ids
+    const look = lookOfVariant(id, 3)
+    const nudge = (hex) => `#${(parseInt(hex.slice(1), 16) ^ 0x010101).toString(16).padStart(6, '0')}`
+    expect(variantOfLook(id, { rootBg: nudge(look.rootBg), palette: { ...look.palette, accent: nudge(look.palette.accent) } })).toBe(3)
+  })
+
+  it('falls back to the first colouring and the default opening', () => {
+    const [id] = ids
+    expect(variantOfLook(id, {})).toBe(1)
+    expect(introFor(id, 'envelop', 'white-gold-seal')).toBe(ANIMATED_DESIGNS[id].intros[0])
+    expect(introFor(id, 'intro', ANIMATED_DESIGNS[id].intros[2])).toBe(ANIMATED_DESIGNS[id].intros[2])
+  })
+
+  it('knows only its own designs', () => {
+    expect(isAnimatedDesign('coastal-breeze')).toBe(false)
+    expect(isAnimatedDesign('')).toBe(false)
+    expect(isAnimatedDesign('constructor')).toBe(false)
+  })
+})
+
+describe('the pages', () => {
+  it('get their runtime inline, and the translations only in another language', async () => {
+    const [id] = ids
+    const mk = await loadDesignPage(id, 'mk')
+    expect(mk).toContain('window.POKANA')
+    expect(mk).not.toMatch(/<script[^>]*src=/)
+    expect(mk).not.toContain('window.PREVOD=')
+    const intro = await loadIntroPage(ANIMATED_DESIGNS[id].intros[0], 'en')
+    expect(intro).toContain('window.PREVOD=')
+    await expect(loadDesignPage('nema', 'mk')).rejects.toThrow('unknown animated page')
+  })
+
+  it('never close the page\'s own script early', () => {
+    const page = '<head><script src="../shared/pokana.js"></script></head>'
+    const out = composePage(page, 'const x = "</script>$&"')
+    expect(out).toBe('<head><script>const x = "<\\/script>$&"</script></head>')
+    expect(() => composePage('<head></head>', 'x')).toThrow('without its runtime')
+  })
+
+  it('load nothing but fonts from outside', () => {
+    for (const dir of ['designs', 'intros']) {
+      for (const f of fs.readdirSync(file('src/animated/pages', dir))) {
+        const html = fs.readFileSync(file('src/animated/pages', dir, f), 'utf8')
+        const hosts = [...html.matchAll(/(?:src|href)="(https?:\/\/[^/"]+)/g)].map((m) => m[1])
+        expect(hosts.filter((h) => !/^https:\/\/fonts\.(googleapis|gstatic)\.com$/.test(h)), f).toEqual([])
+      }
+    }
+  })
+})
+
+describe('the editor', () => {
+  it('lists the gallery photos of an animated design, whatever its opening', () => {
+    const look = { storyFamily: 'animated', entryType: 'intro', entryVisible: false }
+    expect(photoSectionsDrawn(look)).toEqual({ storyPhotos: false, collagePhotos: true })
+    expect(hiddenContentFor(look, { collagePhotos: 3, storyDates: 2, chapterPhotos: 1 }).map((h) => h.kind)).toEqual(['chapterPhotos'])
+  })
+})

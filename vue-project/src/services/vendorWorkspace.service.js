@@ -18,6 +18,11 @@ export const vendorWorkspaceService = {
     return api.get("/vendor-portal/inbox", { params: compact(filters) });
   },
 
+  /** The same inbox a page at a time, newest first (IVA-12.4). */
+  inboxPage({ workflow, source, q, page = 0, size = 50 } = {}) {
+    return api.get("/vendor-portal/inbox/page", { params: compact({ workflow, source, q, page, size }) });
+  },
+
   metrics() {
     return api.get("/vendor-portal/inbox/metrics");
   },

@@ -31,6 +31,9 @@
     <div v-else class="link-card-empty">
       {{ t('invitationLinks.noLink') }}
     </div>
+
+    <!-- What only this link can do (the gallery link: "renew"). -->
+    <slot name="footer" />
   </div>
 </template>
 

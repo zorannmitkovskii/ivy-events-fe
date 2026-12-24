@@ -107,5 +107,75 @@ chmod 644 "$ENV_FILE"
 # Print the resulting env.js for debugging
 echo "[entrypoint] Final env.js:" && cat "$ENV_FILE" || true
 
+# ── Content-Security-Policy, report-only (IVA-14.3) ─────────────────────────
+# The policy names the backends, and those differ per environment, so it is
+# written here and not baked into the image. Report-only: the browser logs what
+# the policy WOULD block and blocks nothing. Enforcing is IVA-14.4.
+CSP_FILE=/etc/nginx/ivy/csp.conf
+
+# scheme://host[:port] of a URL; empty for anything that is not http(s).
+origin_of() {
+  printf '%s' "$1" | sed -n 's#^\(https\{0,1\}://[^/ ;"]*\).*#\1#p'
+}
+
+write_csp() {
+  # In test and prod the app derives its backends from the hostname
+  # (services/baseUrl.js, iamBaseUrl.js, env.js), so those are named outright;
+  # the variables are added on top and matter locally.
+  case "$APP_ENV_LOWER" in
+    test)            ROOT_BACKENDS="https://api.test.ivyevents.mk https://iam.test.ivyevents.mk https://auth.test.ivyevents.mk" ;;
+    prod|production) ROOT_BACKENDS="https://api.ivyevents.mk https://iam.ivyevents.mk https://auth.ivyevents.mk" ;;
+    *)               ROOT_BACKENDS="http://localhost:8081 http://localhost:8282 http://localhost:8181" ;;
+  esac
+  API_O="$(origin_of "$VITE_API_BASE_URL")"
+  IAM_O="$(origin_of "$VITE_IAM_BASE_URL")"
+  KC_O="$(origin_of "$VITE_KEYCLOAK_URL")"
+  case "$APP_ENV_LOWER" in
+    test)            KC_ROOT="https://auth.test.ivyevents.mk" ;;
+    prod|production) KC_ROOT="https://auth.ivyevents.mk" ;;
+    *)               KC_ROOT="http://localhost:8181" ;;
+  esac
+  # Unique, space separated.
+  BACKENDS="$(printf '%s\n' $ROOT_BACKENDS $API_O $IAM_O $KC_O | awk 'NF && !seen[$0]++' | tr '\n' ' ' | sed 's/ $//')"
+  KEYCLOAK="$(printf '%s\n' $KC_ROOT $KC_O | awk 'NF && !seen[$0]++' | tr '\n' ' ' | sed 's/ $//')"
+
+  # A quote, a semicolon or a dollar in a value would break out of the nginx
+  # string. Origins never contain them; if one does, write no policy at all.
+  case "$BACKENDS$KEYCLOAK" in
+    *\"*|*\;*|*\$*|*\\*|*\'*) echo "[entrypoint] CSP skipped: unexpected character in a backend URL"; : > "$CSP_FILE"; return 0 ;;
+  esac
+
+  GA="https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com"
+  IMAGES="https://*.amazonaws.com https://images.unsplash.com https://api.qrserver.com https://maps.gstatic.com https://maps.googleapis.com https://*.googleusercontent.com"
+
+  POLICY="default-src 'self'"
+  POLICY="$POLICY; script-src 'self' https://maps.googleapis.com https://www.googletagmanager.com"
+  POLICY="$POLICY; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"
+  POLICY="$POLICY; font-src 'self' data: https://fonts.gstatic.com"
+  POLICY="$POLICY; img-src 'self' data: blob: $BACKENDS $IMAGES $GA"
+  POLICY="$POLICY; media-src 'self' blob: $BACKENDS https://*.amazonaws.com"
+  POLICY="$POLICY; connect-src 'self' $BACKENDS https://maps.googleapis.com https://places.googleapis.com https://*.amazonaws.com $GA"
+  POLICY="$POLICY; frame-src 'self' $KEYCLOAK"
+  POLICY="$POLICY; form-action 'self' https://*.cpay.com.mk $KEYCLOAK"
+  POLICY="$POLICY; worker-src 'self'"
+  POLICY="$POLICY; manifest-src 'self'"
+  POLICY="$POLICY; object-src 'none'"
+  POLICY="$POLICY; base-uri 'self'"
+  POLICY="$POLICY; frame-ancestors 'self'"
+
+  printf 'add_header Content-Security-Policy-Report-Only "%s" always;\n' "$POLICY" > "$CSP_FILE"
+}
+
+mkdir -p /etc/nginx/ivy
+: > "$CSP_FILE"
+# Never let the policy stop the site: any failure leaves the file empty, and a
+# file nginx refuses is emptied again before the real start.
+( write_csp ) || { echo "[entrypoint] CSP not written"; : > "$CSP_FILE"; }
+if ! nginx -t >/dev/null 2>&1; then
+  echo "[entrypoint] nginx refused the CSP file, starting without it"
+  : > "$CSP_FILE"
+fi
+echo "[entrypoint] CSP (report-only):" && cat "$CSP_FILE" || true
+
 # Start nginx in foreground
 exec nginx -g 'daemon off;'

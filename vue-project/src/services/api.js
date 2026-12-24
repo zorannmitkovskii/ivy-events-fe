@@ -2,6 +2,7 @@ import axios from "axios";
 import { decodeJwtPayload } from "@/services/jwt";
 import { baseUrl } from "./baseUrl";
 import { refreshTokens, SessionExpiredError } from "./tokenRefresh";
+import { endSession } from "./session";
 import { trackApiError } from "@/composables/useSiteAnalytics";
 
 function getToken() {
@@ -88,13 +89,19 @@ apiClient.interceptors.response.use(
         if (!(refreshError instanceof SessionExpiredError)) {
           return Promise.reject(error);
         }
-        // Clear tokens and redirect to login
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("refresh_token");
-        localStorage.removeItem("id_token");
+        // The same clearing as a manual sign-out (IVA-14.2): tokens,
+        // onboarding state, sessionStorage, the selected event. Unsent
+        // check-in arrivals are kept for the same account (session.js).
+        // Waited for, briefly: the redirect below unloads the page, and an
+        // IndexedDB clear cut off half way would leave the guest list behind.
+        await Promise.race([
+          endSession({ reason: "expired" }).catch(() => null),
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ]);
 
         // Redirect to login page
-        const lang = window.location.pathname.split("/")[1] || "mk";
+        const first = window.location.pathname.split("/")[1];
+        const lang = ["mk", "en", "sq"].includes(first) ? first : "mk";
         window.location.href = `/${lang}/auth/login`;
         return new Promise(() => {}); // never resolves – page is navigating away
       } finally {

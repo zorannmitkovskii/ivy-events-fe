@@ -196,6 +196,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
    — the panel carries the switch there. */
 .langs {
   display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  /* As tall as the "Make an invitation" button beside it (.btn-sm, 42px). */
+  min-height: 42px;
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: 999px;

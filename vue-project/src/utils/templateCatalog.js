@@ -13,6 +13,7 @@
  * description as typed, if there is one.
  */
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
+import { ANIMATED_FAMILY, isAnimatedDesign } from '@/animated';
 
 /*
  * Per family, as UnifiedWeddingInvitation renders it by default:
@@ -30,6 +31,8 @@ const FAMILY_TRAITS = {
   parisian:  { layout: 'fullPhoto',  story: 'onePhoto',        programme: 'alternating' },
   persian:   { layout: 'glassPanel', story: 'textAndPhotos',   programme: 'vertical' },
   editorial: { layout: 'editorial',  story: 'textAndPhotos',   programme: 'table' },
+  // One page that draws all of it itself (AnimatedInvitation).
+  [ANIMATED_FAMILY]: { layout: 'animated', story: 'textAndGallery', programme: 'withMaps' },
 };
 
 /** The opening animation, from the preset's entry type/design (InvitationEntry). */
@@ -42,6 +45,7 @@ function openingOf(preset) {
     case 'heart': return 'heart';
     case 'gallery': return 'gallery';
     case 'wax': return 'wax';
+    case 'intro': return 'intro';
     default: return '';
   }
 }
@@ -54,6 +58,13 @@ export function presetIdOf(path) {
   if (!path) return '';
   const id = String(path).split('/').filter(Boolean).pop() || '';
   return Object.prototype.hasOwnProperty.call(DESIGN_PRESETS, id) ? id : '';
+}
+
+/** The picture of a design the server has none for. */
+export function defaultThumbnail(path) {
+  const id = String(path || '').split('/').filter(Boolean).pop() || '';
+  if (!id) return '';
+  return `/thumbnails/${id}.${isAnimatedDesign(id) ? 'webp' : 'svg'}`;
 }
 
 /**

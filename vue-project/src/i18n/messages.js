@@ -1,0 +1,18 @@
+/**
+ * Where the translations come from (IVA-16.1).
+ *
+ * One file per language, each its own chunk: a visitor downloads the language
+ * they read and not the other two (the three together were 958 KB of JSON
+ * inside the main bundle).
+ *
+ * Unit tests get `messages.eager.js` in place of this file (see the `test.alias`
+ * in vite.config.js), so `import i18n from '@/i18n'` still has every language
+ * the moment it is imported.
+ */
+export const preloaded = null;
+
+export const loaders = {
+  mk: () => import("./locales/mk.json"),
+  en: () => import("./locales/en.json"),
+  sq: () => import("./locales/sq.json"),
+};

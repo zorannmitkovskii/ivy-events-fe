@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Соѕвездие</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Полноќно сина",sw:["#141c44","#e8d6a8","#e6eaf7"],t:{scene:"#141c44",paper:"#f7f7fc",ink:"#1a2148",accent:"#3a4a8c",metal:"#e0c88e",soft:"#e6eaf7"}},
+ {name:"Виолетова маглина",sw:["#2b1a46","#d9b3c6","#f3e8f3"],t:{scene:"#2b1a46",paper:"#fbf7fb",ink:"#33204f",accent:"#7a4c92",metal:"#dcb6b0",soft:"#f1e6f2"}},
+ {name:"Поларна светлина",sw:["#0e2d33","#9fd3bd","#ecf5f0"],t:{scene:"#0e2d33",paper:"#f7fbf9",ink:"#123238",accent:"#2f7f73",metal:"#cfd9b4",soft:"#e3f1ea"}},
+ {name:"Пред зора",sw:["#e9dfe4","#5b4a78","#c49a6c"],t:{scene:"#e9dfe4",paper:"#fffdfc",ink:"#3a2f55",accent:"#6a5790",metal:"#c49a6c",soft:"#f6eef0"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#stage:focus-visible::after{content:"";position:absolute;inset:6px;border:2px solid var(--t-metal);border-radius:8px;z-index:50;pointer-events:none}
+[data-k]:empty{display:none!important}
+.nw{white-space:nowrap}
+.skip{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:rgba(14,14,16,.5);
+  border:1px solid rgba(255,255,255,.35);padding:11px 16px;border-radius:30px;cursor:pointer;transition:opacity .5s}
+.skip{top:max(56px,calc(env(safe-area-inset-top) + 48px))}
+.embed .skip,.bye .skip,.done .skip,.outro .skip{opacity:0;pointer-events:none}
+.bye #stage{opacity:0;transition:opacity .55s ease}
+.done #stage{visibility:hidden}
+.mir *,.mir *::before,.mir *::after{animation:none!important}
+body{font-family:Spectral,Georgia,serif;color:var(--tx)}
+#sky,#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{background:var(--sky)}
+.outro #sky{opacity:0;transform:scale(1.16);transition:opacity 1.25s ease,transform 1.5s cubic-bezier(.4,0,.6,1)}
+.outro #fx{opacity:0;transform:scale(1.32);transition:opacity .95s ease .12s,transform 1.5s cubic-bezier(.45,0,.7,1)}
+.closed{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;transition:opacity .9s ease,filter .9s ease}
+.closed::before{content:"";position:absolute;left:0;right:0;top:50%;height:360px;transform:translateY(-50%);background:radial-gradient(closest-side,var(--sky),transparent);opacity:.55;z-index:-1}
+.go .closed{opacity:0;filter:blur(6px)}
+.dear{font-style:italic;font-weight:300;font-size:clamp(18px,4.6vw,22px)}
+.names{width:100%;font-weight:300;font-size:calc(clamp(42px,11.5vw,72px)*var(--nf,1));line-height:1.08;margin:.16em 0 .22em;text-shadow:0 0 26px color-mix(in srgb,var(--tx) 45%,transparent)}
+.date{font-family:Jost,Raleway,sans-serif;font-size:clamp(12px,3.1vw,14px);letter-spacing:.22em;line-height:1.6;text-transform:uppercase;text-wrap:balance}
+.tap{margin-top:28px;font-family:Jost,Raleway,sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.8}50%{opacity:1}}
+.amp{font-style:italic;color:var(--gold)}
+.skip{font-family:Jost,Raleway,sans-serif}
+</style>
+</head>
+<body>
+<div id="stage" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="closed">
+    <div class="dear" data-k="dear"></div>
+    <div class="names" data-names></div>
+    <div class="date" data-k="dateText"></div>
+    <div class="tap">Допрете за отворање</div>
+  </div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,T=P.theme,root=document.documentElement,$=id=>document.getElementById(id);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1',STILL=P.still;
+  if(EMBED||STILL)root.classList.add('mir');
+  if(EMBED)root.classList.add('embed');
+  const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+  const rgba=(h,a)=>{h=h.replace('#','');return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`};
+  // имиња: „&“ останува со второто име, големината се прилагодува за да се соберат
+  document.querySelectorAll('[data-names]').forEach(el=>{
+    el.innerHTML=`<span class="nw">${P.esc(D.bride)}</span>`+(D.groom?` <span class="nw"><span class="amp">&amp;</span>&nbsp;${P.esc(D.groom)}</span>`:'');
+  });
+  function fitNames(){document.querySelectorAll('[data-names]').forEach(el=>{
+    el.style.setProperty('--nf',1);const cs=getComputedStyle(el),w=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const m=Math.max(...[...el.children].map(c=>c.offsetWidth));if(m>w)el.style.setProperty('--nf',(w/m*.98).toFixed(3))})}
+  const fonts=document.fonts?document.fonts.ready:Promise.resolve();
+  fitNames();fonts.then(fitNames);
+  const stage=$('stage'),skip=$('skip'),timers=[];
+  const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+  let started=false,done=false,raf=0,bye=false;
+  function finish(){if(done)return;done=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);root.classList.add('done');P.finish()}
+  function leave(){if(done||bye)return;bye=started=true;P.open();root.classList.add('bye');setTimeout(finish,600)}
+  function tap(){if(started||EMBED)return;started=true;if(STILL)return leave();root.classList.add('go');play()}
+  // дупка во позадината низ која се гледа вистинската покана
+  function hole(el,x,y,r,soft){const m=r<=0?'none':`radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px,transparent ${Math.max(0,r-soft).toFixed(1)}px,#000 ${r.toFixed(1)}px)`;
+    el.style.webkitMaskImage=m;el.style.maskImage=m}
+  stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+  skip.addEventListener('click',e=>{e.stopPropagation();if(!EMBED)leave()});
+
+  // небото е секогаш темно, обоено од палетата
+  const sky=T.dark?P.mix(T.scene,'#04060f',.34):P.mix(P.mix(T.accent,T.ink,.55),'#070915',.6),tx=P.readable(T.soft,sky,9),gold=P.readable(T.metalL,sky,7);
+  root.style.setProperty('--sky',sky);root.style.setProperty('--tx',tx);root.style.setProperty('--gold',gold);
+  const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+  const cs=$('sky'),cf=$('fx'),fx=cf.getContext('2d');let W,H,dpr,tw=[],shoot=null;
+  const TEMP=['#a9bfff','#c6d4ff','#e4eaff','#ffffff','#ffffff','#fff6ec','#ffe6c8','#ffd2a0'];
+  // ѕвезда како на фотографија: мало прегорено јадро и мек обоен ореол
+  const halo=TEMP.concat(gold).map(c=>{const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+    r.addColorStop(0,'#fff');r.addColorStop(.09,'rgba(255,255,255,.95)');r.addColorStop(.17,rgba(c,.5));r.addColorStop(.38,rgba(c,.13));r.addColorStop(1,rgba(c,0));g.fillStyle=r;g.fillRect(0,0,64,64);return k});
+  const star=(g,x,y,r,a,h)=>{g.globalAlpha=Math.min(1,a);g.drawImage(halo[h],x-r,y-r,r*2,r*2)};
+
+  function drawSky(){
+    dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+    [cs,cf].forEach(c=>{c.width=W*dpr;c.height=H*dpr});fx.setTransform(dpr,0,0,dpr,0,0);
+    const g=cs.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+    const l=g.createLinearGradient(0,0,0,H);l.addColorStop(0,P.mix(sky,'#000000',.5));l.addColorStop(.5,P.mix(sky,'#000000',.12));l.addColorStop(.82,P.mix(sky,T.accent,.2));l.addColorStop(1,P.mix(sky,P.mix(T.accent,T.metal,.4),.42));
+    g.fillStyle=l;g.fillRect(0,0,W,H);
+    // млечен пат: шум по дијагонала, светло јадро и темни прашински траки
+    const q=Math.max(2.4,Math.sqrt(W*H/130000)),w=Math.ceil(W/q),h=Math.ceil(H/q),m=document.createElement('canvas');m.width=w;m.height=h;const mg=m.getContext('2d'),im=mg.createImageData(w,h),d=im.data;
+    const L=new Float32Array(4096).map(()=>Math.random()),n1=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const f=(a,b)=>L[((b&63)<<6)|(a&63)];return(f(i,j)*(1-u)+f(i+1,j)*u)*(1-v)+(f(i,j+1)*(1-u)+f(i+1,j+1)*u)*v};
+    const fb=(x,y)=>{let s=0,a=.5;for(let k=0;k<5;k++){s+=a*n1(x,y);x=x*2.03+11;y=y*2.03+5;a*=.5}return s/.97};
+    const S=Math.min(W,H),ang=-1.02,ca=Math.cos(ang),sa=Math.sin(ang),bw=Math.max(110,S*.27),cool=rgb(P.mix('#b9c8ff',T.accentL,.3)),warm=rgb(P.mix('#ffe2c2',T.metalL,.3)),dens=new Float32Array(w*h);
+    const x0=W*.56,y0=H*.42;
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+      const px=x*q-x0,py=y*q-y0,al=px*ca+py*sa,ac=-px*sa+py*ca+(fb(al/210+9,3.3)-.5)*bw*1.3,u=ac/bw,c=fb(px/125+20,py/125+20),f=fb(px/38+40,py/38+7);
+      const lane=Math.exp(-Math.pow((u+.06+(c-.5)*1.1)/.2,2))*smooth((f-.3)*2.6);
+      let b=Math.exp(-u*u*1.35)*(.2+c*.95+(f-.5)*.55)*(1-lane*.82)+Math.exp(-u*u*.22)*.1;b=Math.max(0,b);dens[i]=b;
+      const wk=clamp(Math.exp(-u*u*3)*1.1*(.35+c),0,1),o=i*4;for(let k=0;k<3;k++)d[o+k]=cool[k]+(warm[k]-cool[k])*wk;d[o+3]=Math.min(150,b*108)}
+    mg.putImageData(im,0,0);g.globalCompositeOperation='screen';g.imageSmoothingQuality='high';g.drawImage(m,0,0,W,H);
+    // ѕвезди: многу слаби, малку силни (како на вистинско небо), погусти во млечниот пат
+    g.globalCompositeOperation='lighter';tw=[];const N=Math.round(W*H/120);
+    for(let i=0;i<N;i++){const x=Math.random()*W,y=Math.random()*H,b=dens[Math.min(h-1,y/q|0)*w+Math.min(w-1,x/q|0)];if(Math.random()>.2+b*1.15)continue;
+      const mag=Math.pow(Math.random(),9),low=1-.55*Math.pow(y/H,4),c=TEMP[Math.random()*8|0];
+      if(mag<.05){g.globalAlpha=(.16+Math.random()*.46)*low;g.fillStyle=c;const s=.45+Math.random()*.5;g.fillRect(x,y,s,s)}
+      else if(mag<.32){g.globalAlpha=(.5+mag)*low;g.fillStyle=c;g.beginPath();g.arc(x,y,.5+mag*1.5,0,6.283);g.fill()}
+      else if(tw.length<W*H/9500)tw.push({x,y,r:2.8+mag*mag*8.5,a:(.45+mag*.5)*low,h:Math.random()*8|0,p:Math.random()*6.28,s:1.4+Math.random()*3})}
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    const v=g.createRadialGradient(W/2,H*.48,S*.3,W/2,H*.5,Math.hypot(W,H)*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=v;g.fillRect(0,0,W,H);
+  }
+
+  /* Соѕвездието: буквата се црта со тенок фонт, се стеснува до оска широка една точка
+     и од таа оска се вадат ѕвезди и линии. Работи за секоја буква, кирилична или латинична. */
+  function skeleton(ch){
+    const N=190,k=document.createElement('canvas');k.width=N*1.7;k.height=N*1.5;const o=k.getContext('2d',{willReadFrequently:true});
+    o.font=`300 ${N}px Jost,Raleway,"Segoe UI",sans-serif`;o.fillStyle='#000';o.fillText(ch,N*.3,N*1.12);
+    const w=k.width,h=k.height,d=o.getImageData(0,0,w,h).data,p=new Uint8Array(w*h);for(let i=0;i<p.length;i++)p[i]=d[i*4+3]>110?1:0;
+    for(let i=0;i<w;i++)p[i]=p[(h-1)*w+i]=0;for(let j=0;j<h;j++)p[j*w]=p[j*w+w-1]=0;
+    const nb=i=>[p[i-w],p[i-w+1],p[i+1],p[i+w+1],p[i+w],p[i+w-1],p[i-1],p[i-w-1]];
+    for(let ch=true;ch;){ch=false;for(let st=0;st<2;st++){const del=[];for(let i=w;i<p.length-w;i++){if(!p[i])continue;const n=nb(i),b=n.reduce((a,c)=>a+c,0);if(b<2||b>6)continue;
+      let a=0;for(let z=0;z<8;z++)if(!n[z]&&n[(z+1)%8])a++;if(a!==1)continue;
+      if(st?n[0]*n[2]*n[6]||n[0]*n[4]*n[6]:n[0]*n[2]*n[4]||n[2]*n[4]*n[6])continue;del.push(i)}if(del.length){ch=true;del.forEach(i=>p[i]=0)}}}
+    // скали -> дијагонали, за секоја точка да има само вистински соседи
+    for(let i=w;i<p.length-w;i++)if(p[i]){const n=nb(i);if((n[0]&&n[2]&&!n[5]&&!n[4]&&!n[6])||(n[2]&&n[4]&&!n[7]&&!n[0]&&!n[6])||(n[4]&&n[6]&&!n[1]&&!n[0]&&!n[2])||(n[6]&&n[0]&&!n[3]&&!n[2]&&!n[4]))p[i]=0}
+    const off=[-w,-w+1,1,w+1,w,w-1,-1,-w-1],adj=i=>off.map(q=>i+q).filter(j=>p[j]),px=[];for(let i=0;i<p.length;i++)if(p[i])px.push(i);
+    const cl=new Map(),C=[],xy=i=>[i%w,i/w|0];
+    const cluster=s=>{const id=C.length,m=[],q=[s];cl.set(s,id);while(q.length){const i=q.pop();m.push(i);adj(i).forEach(j=>{if(!cl.has(j)&&adj(j).length!==2){cl.set(j,id);q.push(j)}})}
+      C.push({x:m.reduce((a,i)=>a+i%w,0)/m.length,y:m.reduce((a,i)=>a+(i/w|0),0)/m.length,m,deg:0})};
+    px.forEach(i=>{if(!cl.has(i)&&adj(i).length!==2)cluster(i)});
+    const used=new Set(),paths=[];
+    const trace=(id,s)=>{let prev=-1,cur=s;const pts=[[C[id].x,C[id].y]];while(true){if(cl.has(cur)){const e=cl.get(cur);pts.push([C[e].x,C[e].y]);return{a:id,b:e,pts}}
+      if(used.has(cur))return null;used.add(cur);pts.push(xy(cur));const nx=adj(cur).filter(j=>j!==prev&&!(cl.has(j)&&cl.get(j)===id&&pts.length<4)&&!used.has(j));if(!nx.length)return{a:id,b:-1,pts};prev=cur;cur=nx.find(j=>cl.has(j))||nx[0]}};
+    const run=id=>C[id].m.forEach(i=>adj(i).forEach(j=>{if(!cl.has(j)&&!used.has(j)){const t=trace(id,j);if(t)paths.push(t)}}));
+    for(let i=0;i<C.length;i++)run(i);
+    px.forEach(i=>{if(!cl.has(i)&&!used.has(i)){cl.set(i,C.length);const[x,y]=xy(i);C.push({x,y,m:[i],deg:0});run(C.length-1)}}); // затворен круг (О)
+    paths.forEach(t=>{C[t.a].deg++;if(t.b>=0)C[t.b].deg++;t.len=t.pts.reduce((s,q,i)=>i?s+Math.hypot(q[0]-t.pts[i-1][0],q[1]-t.pts[i-1][1]):0,0)});
+    const keep=paths.filter(t=>!(t.len<13&&t.b>=0&&t.a!==t.b&&(C[t.a].deg===1)!==(C[t.b].deg===1)));
+    // остар агол (И, М, А, V): тенкото крило од стеснувањето се собира во самиот врв на буквата
+    const dir=(t,c)=>{const a=t.a===c?t.pts:t.pts.slice().reverse(),q=a[Math.min(28,a.length-1)];return[q[0]-C[c].x,q[1]-C[c].y]};
+    for(const t of keep.slice()){if(t.len>44||t.b<0||t.a===t.b)continue;const e=C[t.a].deg===1?t.a:t.b,c=e===t.a?t.b:t.a;if(C[e].deg!==1||C[c].deg!==3)continue;
+      const o=keep.filter(z=>z!==t&&(z.a===c||z.b===c));if(o.length!==2||o[0].a===o[0].b)continue;const[p1,q1]=dir(o[0],c),[p2,q2]=dir(o[1],c);
+      if((p1*p2+q1*q2)/(Math.hypot(p1,q1)*Math.hypot(p2,q2)||1)<.55)continue;
+      keep.splice(keep.indexOf(t),1);o.forEach(z=>{const cut=Math.min(26,z.pts.length>>1),tip=[C[e].x,C[e].y];z.pts=z.a===c?[tip].concat(z.pts.slice(cut)):z.pts.slice(0,-cut).concat([tip])})}
+    // Douglas–Peucker, па ѕвезди на рамни растојанија
+    const rdp=(a,e)=>{let m=0,k=0;const[x1,y1]=a[0],[x2,y2]=a[a.length-1],l=Math.hypot(x2-x1,y2-y1);for(let i=1;i<a.length-1;i++){const z=l<2?Math.hypot(a[i][0]-x1,a[i][1]-y1):Math.abs((x2-x1)*(y1-a[i][1])-(x1-a[i][0])*(y2-y1))/l;if(z>m){m=z;k=i}}
+      return m>e?rdp(a.slice(0,k+1),e).slice(0,-1).concat(rdp(a.slice(k),e)):[a[0],a[a.length-1]]};
+    const segs=keep.map(t=>{const r=rdp(t.pts,3),nr=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<17;if(r.length>2&&nr(r[0],r[1]))r.splice(1,1);if(r.length>2&&nr(r[r.length-1],r[r.length-2]))r.splice(-2,1);const o=[r[0]];for(let i=1;i<r.length;i++){const[a,b]=[r[i-1],r[i]],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/46));for(let z=1;z<=n;z++)o.push([a[0]+(b[0]-a[0])*z/n,a[1]+(b[1]-a[1])*z/n])}return o});
+    const solo=C.filter(c=>!c.deg).map(c=>[c.x,c.y]),all=segs.flat().concat(solo);
+    if(!all.length)return null;const xs=all.map(a=>a[0]),ys=all.map(a=>a[1]);
+    return{segs,solo,x0:Math.min(...xs),x1:Math.max(...xs),base:N*1.12,cap:N*.7,N};
+  }
+  let nodes=[],lines=[],dust=[],amp=null;
+  function build(){
+    const ini=(D.initials||[]).filter(Boolean).slice(0,2).map(c=>String(c).trim().toUpperCase()),G=(ini.length?ini:[D.bride[0]]).map(skeleton).filter(Boolean);
+    const cap=G.length?G[0].cap:130,gw=G.map(g=>g.x1-g.x0),gap=G.length>1?cap*1.02:0,tot=gw.reduce((a,b)=>a+b,0)+gap;
+    const s=Math.min(Math.min(W*.8,680)/tot,Math.min(H*.27,250)/cap),y=H*.47+cap*s/2;let x=W/2-tot*s/2;
+    nodes=[];lines=[];dust=[];const at=new Map(),pool=tw.length?tw:[{x:W/2,y:0}];
+    const node=(X,Y,big)=>{const k=Math.round(X/4)+':'+Math.round(Y/4);if(at.has(k))return at.get(k);const q=pool[Math.random()*pool.length|0],n={x:X,y:Y,sx:q.x,sy:q.y,cx:(q.x+X)/2+rnd(-110,110),cy:(q.y+Y)/2+rnd(-110,110),d:rnd(0,.5),p:rnd(0,6.28),r:big?rnd(10,12.5):rnd(6.4,8.6),h:Math.random()<.28?8:1+(Math.random()*6|0)};at.set(k,n);nodes.push(n);return n};
+    G.forEach((g,i)=>{const mx=v=>x+(v-g.x0)*s,my=v=>y+(v-g.base)*s;
+      g.solo.forEach(a=>node(mx(a[0]),my(a[1]),true));
+      g.segs.forEach(o=>o.forEach((a,j)=>{const n=node(mx(a[0]),my(a[1]),j===0||j===o.length-1);if(!j){g.p=n;return}if(n===g.p)return;const l={a:g.p,b:n,t:clamp((a[0]-g.x0)/(g.x1-g.x0||1)*.45+i*.3+Math.random()*.12,0,.95)};lines.push(l);
+        const len=Math.hypot(n.x-g.p.x,n.y-g.p.y);for(let z=0;z<len/3.6;z++){const f=Math.random(),e=(Math.random()+Math.random()-1)*3.4;dust.push({x:g.p.x+(n.x-g.p.x)*f+e,y:g.p.y+(n.y-g.p.y)*f+e*(Math.random()-.5)*2,t:l.t+f*.1,a:rnd(.25,.9),s:rnd(.5,1.25),c:TEMP[Math.random()*8|0]})}
+        g.p=n}));
+      x+=gw[i]*s+(i<G.length-1?gap*s:0)});
+    amp=G.length>1?{x:W/2-tot*s/2+gw[0]*s+gap*s/2,y:y-cap*s*.46,f:cap*s*.62}:null;
+  }
+  let t0=0;
+  function frame(now){
+    const tt=now/1000,t=t0?(now-t0)/1000:0;fx.clearRect(0,0,W,H);fx.globalCompositeOperation='lighter';
+    for(const s of tw)star(fx,s.x,s.y,s.r,s.a*(.8+.2*Math.sin(tt*s.s+s.p)*Math.sin(tt*s.s*.37+s.p)),s.h);
+    if(shoot){const k=(tt-shoot.t)/.9;if(k>1)shoot=null;else{const e=k*(2-k),x=shoot.x+shoot.dx*e,y=shoot.y+shoot.dy*e,q=.34*Math.sin(Math.PI*k),g=fx.createLinearGradient(x,y,x-shoot.dx*q,y-shoot.dy*q);
+      g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(200,215,255,0)');fx.globalAlpha=Math.sin(Math.PI*k);fx.strokeStyle=g;fx.lineWidth=1.4;fx.beginPath();fx.moveTo(x,y);fx.lineTo(x-shoot.dx*q,y-shoot.dy*q);fx.stroke()}}
+    else if(!t0&&Math.random()<.003)shoot={x:rnd(W*.1,W*.9),y:rnd(0,H*.25),dx:rnd(150,300)*(Math.random()<.5?-1:1),dy:rnd(70,150),t:tt};
+    if(t0){
+      const lt=(t-1.35)/1.15,pass=(w,a,c)=>{fx.lineWidth=w;fx.strokeStyle=c;fx.lineCap='round';fx.globalAlpha=a;fx.beginPath();for(const l of lines){const k=smooth((lt-l.t*.7)/.34);if(k<=0)continue;fx.moveTo(l.a.x,l.a.y);fx.lineTo(l.a.x+(l.b.x-l.a.x)*k,l.a.y+(l.b.y-l.a.y)*k)}fx.stroke()};
+      if(lt>0){const f=1+.35*smooth((t-2.6)/.5);pass(13,.055*f,tx);pass(6,.1*f,tx);pass(1.5,.72,P.mix(tx,'#ffffff',.4));
+        for(const p of dust){const a=smooth((lt-p.t*.7)/.4);if(a<=0)continue;fx.globalAlpha=p.a*a;fx.fillStyle=p.c;fx.fillRect(p.x,p.y,p.s,p.s)}
+        if(amp){fx.globalAlpha=.92*smooth((lt-.35)/.5);fx.font=`italic 300 ${amp.f}px Spectral,serif`;fx.textAlign='center';fx.textBaseline='middle';fx.fillStyle=gold;fx.shadowColor=gold;fx.shadowBlur=14*dpr;fx.fillText('&',amp.x,amp.y);fx.shadowBlur=0}}
+      for(const s of nodes){const k=smooth((t-s.d)/1.25),u=1-k,x=u*u*s.sx+2*u*k*s.cx+k*k*s.x,y=u*u*s.sy+2*u*k*s.cy+k*k*s.y,pop=1+.45*Math.exp(-Math.pow((t-s.d-1.35)/.16,2));
+        star(fx,x,y,(4+(s.r-4)*k)*pop,.95+.05*Math.sin(tt*3+s.p),s.h);if(k>=1){fx.globalAlpha=.95;fx.fillStyle='#fff';fx.beginPath();fx.arc(x,y,s.r*.15,0,6.283);fx.fill()}}
+    }
+    fx.globalAlpha=1;fx.globalCompositeOperation='source-over';
+    if(!done&&!EMBED&&!STILL)raf=requestAnimationFrame(frame);
+  }
+  function play(){shoot=null;fitNames();build();t0=performance.now();at(3750,()=>{P.open();root.classList.add('outro')});at(5250,finish)}
+  drawSky();frame(performance.now());
+  addEventListener('resize',()=>{if(!started){fitNames();drawSky();if(EMBED||STILL)frame(performance.now())}});
+  const need=document.fonts?Promise.race([Promise.all([document.fonts.load('300 150px Jost',(D.initials||[]).join('')||'A'),document.fonts.load('italic 300 80px Spectral','&')]),new Promise(r=>setTimeout(r,2500))]):Promise.resolve();
+  let ok=false;need.catch(()=>{}).then(()=>{ok=true;if(started&&!t0&&!bye&&!STILL)play0()});
+  const play0=play;play=()=>{if(ok)play0()};
+  stage.addEventListener('click',tap);
+})();
+</script>
+</body>
+</html>

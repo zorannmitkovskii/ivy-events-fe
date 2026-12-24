@@ -1,0 +1,97 @@
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import { ANIMATED_GALLERY_MAX, introFor, isAnimatedDesign, variantOfLook } from '@/animated';
+import { buildContent, greetingFor, hiddenParts, onlyEntered } from '@/animated/content.js';
+import { withoutUnsavedExamples } from '@/utils/creationSteps';
+
+/**
+ * What an animated design's page is drawn from: the open invitation's state as
+ * the props of AnimatedInvitation.vue.
+ *
+ * Guests see only the event's own content. The design's examples (photos,
+ * story, programme) show where the other designs show them too: on the design's
+ * own demo and in the editor, never in place of something the couple left out.
+ *
+ * @param {object} p
+ * @param {object} p.inv            useWeddingInvitation's object
+ * @param {import('vue').Ref} p.designId        the route's design
+ * @param {import('vue').Ref} p.isGuestPreview  the editor's "preview as guest"
+ * @param {import('vue').Ref} p.eventNotActive  the event takes no replies
+ * @param {Function} p.send         sends a reply; resolves once it is stored
+ */
+export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotActive, send }) {
+  const route = useRoute();
+  const {
+    config, rootBg, palette, rsvpConfig, showEntry, entryType, entryDesign,
+    showAgenda, showOurStory, isEditMode, isPrivate, isDesignDemo, isSectionVisible, sectionHasContent,
+    eventDetails, photos, backendData, invitedPeople, t,
+  } = inv;
+
+  const isAnimated = computed(() => isAnimatedDesign(designId.value));
+  const lang = computed(() => route.params.lang || 'mk');
+  const showsExamples = computed(() => isEditMode.value || isDesignDemo.value);
+
+  const details = computed(() => {
+    if (!isSectionVisible('details')) return [];
+    const items = eventDetails.items.value;
+    if (items.length) return showsExamples.value ? items : withoutUnsavedExamples(items, 'eventDetails');
+    return backendData.value?.weddingDetails || [];
+  });
+
+  // As the other designs: the programme is on the private link only (TD-06 О5).
+  const agenda = computed(() =>
+    ((isEditMode.value || (showAgenda.value && (isPrivate.value || isDesignDemo.value))) && isSectionVisible('agendaList')
+      ? config.scheduleEvents || [] : []));
+
+  const stories = computed(() =>
+    ((isEditMode.value || (showOurStory.value && sectionHasContent.value.ourStoryList)) && isSectionVisible('ourStoryList')
+      ? config.stories || [] : []));
+
+  const heroPhoto = computed(() => {
+    if (showsExamples.value) return config.heroPhotoUrl || null;
+    const own = photos.slot('hero', 0);
+    return (own.own && own.url) || backendData.value?.event?.heroImageUrl || null;
+  });
+
+  const gallery = computed(() => {
+    const own = [];
+    for (let i = 0; i < ANIMATED_GALLERY_MAX; i++) {
+      const slot = photos.slot('collage', i);
+      if (slot.own && slot.url) own.push(slot.url);
+    }
+    if (own.length || !showsExamples.value) return own;
+    return (config.galleryPhotos || []).slice(0, ANIMATED_GALLERY_MAX).map((p) => p.url).filter(Boolean);
+  });
+
+  const content = computed(() => buildContent({
+    config: showsExamples.value || isGuestPreview.value ? config : onlyEntered(config, backendData.value || {}),
+    details: details.value,
+    agenda: agenda.value,
+    stories: stories.value,
+    rsvpDeadline: rsvpConfig.deadline || backendData.value?.event?.rsvpDeadline || '',
+    lang: lang.value,
+    t,
+  }));
+
+  const animated = computed(() => (isAnimated.value ? {
+    design: designId.value,
+    variant: variantOfLook(designId.value, { rootBg: rootBg.value, palette }),
+    intro: isSectionVisible('entry') ? introFor(designId.value, entryType.value, entryDesign.value) : '',
+    introVisible: showEntry.value,
+    lang: lang.value,
+    content: content.value,
+    dear: greetingFor(invitedPeople.value, lang.value),
+    hide: hiddenParts(content.value, { photos: gallery.value, rsvp: isSectionVisible('rsvp') }),
+    photo: heroPhoto.value,
+    photos: gallery.value,
+    isEditMode: isEditMode.value,
+    title: [config.brideName, config.groomName].filter(Boolean).join(' & '),
+    invitedPeople: invitedPeople.value,
+    maxGuests: Number(rsvpConfig.maxGuests) || 5,
+    // Nothing is sent from a preview, so its form stays open to be tried.
+    rsvpClosed: !!eventNotActive.value && !isGuestPreview.value,
+    send,
+  } : {}));
+
+  return { isAnimated, animated };
+}

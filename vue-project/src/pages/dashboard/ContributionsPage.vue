@@ -123,6 +123,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { contributionsService } from '@/services/contributions.service'
+import { galleryLinkService } from '@/services/galleryLink.service'
 import { useAuthUser } from '@/composables/useAuthUser'
 import { baseUrl } from '@/services/baseUrl'
 import { publicImageUrl } from '@/utils/publicImage'
@@ -150,13 +151,19 @@ const settings = reactive({
 
 const enabledTypes = ref([])
 
-const wallHref = computed(() => `/${locale.value}/wall?event=${encodeURIComponent(eventId || '')}`)
+/** IVA-4.4: the wall builds the gallery QR itself, so it is handed the link's token. */
+const galleryToken = ref('')
+const wallHref = computed(() => {
+  const base = `/${locale.value}/wall?event=${encodeURIComponent(eventId || '')}`
+  return galleryToken.value ? `${base}&t=${encodeURIComponent(galleryToken.value)}` : base
+})
 
 function unwrap(response) {
   return response?.data ?? response ?? null
 }
 
 onMounted(async () => {
+  if (eventId) galleryLinkService.resolveToken(eventId).then((token) => { galleryToken.value = token || '' })
   await loadSettings()
   await load()
 })

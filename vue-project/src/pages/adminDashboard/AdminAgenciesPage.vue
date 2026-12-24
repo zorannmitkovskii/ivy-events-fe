@@ -53,7 +53,7 @@
 
       <DataTable
         :columns="columns"
-        :rows="visibleRows"
+        :rows="rows"
         row-key="id"
         :loading="loading"
         :error="error"
@@ -122,6 +122,9 @@
             </template>
           </div>
         </template>
+        <template v-if="total > 0" #footer>
+          <ListPager v-model:page="page" :total-pages="totalPages" :from="fromRow" :to="toRow" :total="total" />
+        </template>
       </DataTable>
     </template>
 
@@ -179,23 +182,42 @@
  * part only the administrator can move. An approval needs the owner to have
  * confirmed their email; the button says so instead of failing.
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
 import DataTable from '@/components/ui/DataTable.vue'
+import ListPager from '@/components/ui/ListPager.vue'
 import AdminOrganizersPage from '@/pages/adminDashboard/AdminOrganizersPage.vue'
-import { agencyRegistryService, unwrap } from '@/services/agencyRegistry.service'
+import { agencyRegistryService } from '@/services/agencyRegistry.service'
+import { agencyRegistrySource } from '@/services/pagedSources'
 import { getErrorMessage } from '@/services/apiError'
 
 const TABS = ['PENDING', 'ACTIVE', 'SUSPENDED', 'REJECTED', 'ALL']
 const TONES = { PENDING: 'warn', ACTIVE: 'ok', SUSPENDED: 'error', REJECTED: 'neutral' }
+/** Each row costs the server a look in Keycloak for its owner, so a page is short. */
+const PAGE_SIZE = 20
+const SEARCH_DEBOUNCE_MS = 300
 
 const { t, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
 
+/**
+ * The tab, the search and the page live in the address (IVA-12.4), so a
+ * reload or a shared link opens the same rows.
+ */
+const queryText = (key) => (typeof route.query?.[key] === 'string' ? route.query[key] : '')
+const statusInAddress = TABS.includes(queryText('status').toUpperCase()) ? queryText('status').toUpperCase() : ''
+
+const source = agencyRegistrySource()
 const view = ref('agencies')
-const status = ref('PENDING')
+const status = ref(statusInAddress || 'PENDING')
+const page = ref(Math.max(1, Number.parseInt(queryText('page'), 10) || 1))
+const total = ref(0)
+const totalPages = ref(1)
 const rows = ref([])
 const counts = ref(null)
 const loading = ref(true)
@@ -203,7 +225,7 @@ const error = ref('')
 const actionError = ref('')
 const notice = ref('')
 const busy = ref(null)
-const search = ref('')
+const search = ref(queryText('q'))
 const decision = ref(null)
 const editing = ref(null)
 
@@ -223,42 +245,87 @@ const columns = computed(() => [
   { key: 'actions', label: t('adminAgencies.columns.actions'), align: 'right' },
 ])
 
-const visibleRows = computed(() => {
-  const query = search.value.trim().toLowerCase()
-  if (!query) return rows.value
-  return rows.value.filter((row) =>
-    [row.name, row.city, row.ownerName, row.ownerEmail, row.phone]
-      .some((value) => String(value || '').toLowerCase().includes(query)))
-})
+const fromRow = computed(() => (total.value === 0 ? 0 : (page.value - 1) * PAGE_SIZE + 1))
+const toRow = computed(() => Math.min((page.value - 1) * PAGE_SIZE + rows.value.length, total.value))
 
 onMounted(async () => {
   await load()
   // Nothing waiting: open on the working agencies rather than an empty tab.
-  if (status.value === 'PENDING' && counts.value && counts.value.pending === 0 && counts.value.active > 0) {
+  // Not when the address asked for this tab, or a search is what emptied it.
+  if (!statusInAddress && !search.value.trim() && status.value === 'PENDING'
+      && counts.value && counts.value.pending === 0 && counts.value.active > 0) {
     selectTab('ACTIVE')
   }
 })
 
+/** Only the newest answer counts: a slow page must not overwrite the one asked for after it. */
+let asked = 0
+
 async function load() {
+  const turn = ++asked
   loading.value = true
   error.value = ''
   try {
-    const data = unwrap(await agencyRegistryService.list(status.value === 'ALL' ? null : status.value))
-    rows.value = data?.items || []
-    counts.value = data?.counts || null
+    // An action changed the registry: the whole list held for an old server is stale.
+    source.invalidate()
+    const found = await source.load({
+      status: status.value === 'ALL' ? '' : status.value,
+      q: search.value.trim(),
+      page: page.value - 1,
+      size: PAGE_SIZE,
+    })
+    if (turn !== asked) return
+    rows.value = found.content
+    counts.value = found.counts || null
+    total.value = found.totalElements
+    totalPages.value = Math.max(1, found.totalPages)
+    // The last row of the last page was just decided on: step back to a page that exists.
+    if (page.value > totalPages.value) page.value = totalPages.value
   } catch (e) {
+    if (turn !== asked) return
     error.value = getErrorMessage(e)
     rows.value = []
+    total.value = 0
+    totalPages.value = 1
   } finally {
-    loading.value = false
+    if (turn === asked) loading.value = false
   }
+}
+
+/** The address follows the screen; defaults are left out so a plain link stays plain. */
+function writeAddress() {
+  const query = { ...route.query }
+  const put = (key, value) => (value ? (query[key] = value) : delete query[key])
+  put('status', status.value === 'PENDING' ? '' : status.value)
+  put('q', search.value.trim())
+  put('page', page.value > 1 ? String(page.value) : '')
+  router.replace({ query })?.catch?.(() => {})
 }
 
 function selectTab(tab) {
   if (status.value === tab) return
   status.value = tab
-  load()
+  if (page.value === 1) reload()
+  else page.value = 1
 }
+
+function reload() {
+  writeAddress()
+  return load()
+}
+
+watch(page, reload)
+
+let searchTimer = null
+watch(search, () => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    if (page.value === 1) reload()
+    else page.value = 1
+  }, SEARCH_DEBOUNCE_MS)
+})
+
+onBeforeUnmount(() => clearTimeout(searchTimer))
 
 function countOf(tab) {
   if (!counts.value) return null

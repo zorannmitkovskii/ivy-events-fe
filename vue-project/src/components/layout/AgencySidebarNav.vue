@@ -60,6 +60,7 @@ import DashNavItem from '@/components/dashboard/shell/DashNavItem.vue'
 import SidebarAccount from '@/components/sidebar/SidebarAccount.vue'
 import { DashIcons } from '@/utils/dashIcons.js'
 import { getFullName, getUserId, logout } from '@/services/auth.service'
+import { unsentCheckInCount } from '@/services/session'
 import { crmService } from '@/services/crm.service'
 import { usePrivileges } from '@/composables/usePrivileges'
 import { useAgencyRole } from '@/composables/useAgencyRole'
@@ -230,7 +231,10 @@ function goTo(path) {
   router.push(at(path))
 }
 
-function signOut() {
+async function signOut() {
+  // As in the couple's sidebar: unsent check-in arrivals are announced.
+  const unsent = await unsentCheckInCount()
+  if (unsent > 0 && !window.confirm(t('checkin.unsentOnSignOut', { n: unsent }))) return
   logout()
   router.push(at('auth/login'))
 }

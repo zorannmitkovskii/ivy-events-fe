@@ -1,4 +1,5 @@
 import { api } from "@/services/api";
+import { compactParams } from "@/services/pagedList";
 
 /**
  * What the guest form holds, in the shape the server reads.
@@ -49,6 +50,16 @@ export const guestsService = {
     if (eventId) params.eventId = eventId;
     if (tableId) params.tableId = tableId;
     return api.get("/guests", { params });
+  },
+
+  /**
+   * One page of the guest list with every household whole, and the totals of
+   * the whole event. `list` stays for what needs everybody at once.
+   *
+   * @param {{status?: string, tableId?: string, q?: string, page?: number, size?: number}} params
+   */
+  householdPage(eventId, params) {
+    return api.get("/guests/page/households", { params: compactParams({ eventId, ...params }) });
   },
 
   listPerTable(eventId, tableId) {

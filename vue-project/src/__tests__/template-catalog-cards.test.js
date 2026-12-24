@@ -89,7 +89,8 @@ describe('what a design has — only what the code draws', () => {
   })
 
   it('describes only families the renderer has components for', () => {
-    for (const family of Object.keys(FAMILY_TRAITS_FOR_TEST)) {
+    // The animated designs are drawn by one component of their own.
+    for (const family of Object.keys(FAMILY_TRAITS_FOR_TEST).filter((f) => f !== 'animated')) {
       expect(HERO_COMPONENTS[family], family).toBeTruthy()
       expect(SCHEDULE_COMPONENTS[family], family).toBeTruthy()
       expect(STORY_COMPONENTS[family], family).toBeTruthy()

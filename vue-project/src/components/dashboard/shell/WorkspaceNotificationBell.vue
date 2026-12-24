@@ -30,6 +30,11 @@
             <small>{{ formatTime(item.createdAt) }}</small>
           </div>
         </li>
+        <li v-if="hasMore" class="wbell-more-row">
+          <button type="button" class="wbell-more" data-testid="wbell-more" :disabled="loadingMore" @click.stop="loadMore">
+            {{ loadingMore ? t('listPager.loadingMore') : t('listPager.showMore') }}
+          </button>
+        </li>
       </ul>
     </div>
   </div>
@@ -56,6 +61,7 @@ const MINUTE_MS = 60000
 const HOUR_MIN = 60
 const DAY_HOURS = 24
 const POLL_MS = 60000
+const PAGE_SIZE = 20
 /** The templates that mean something went wrong, drawn with the warning dot. */
 const WARNINGS = ['BOOKING_CANCELLED_CRITICAL_', 'AGENCY_TASKS_OVERDUE', 'AGENCY_EVENT_DEADLINE']
 
@@ -66,6 +72,10 @@ const open = ref(false)
 const items = ref([])
 const unread = ref(0)
 const loading = ref(false)
+/** Older notices are still on the server (IVA-12.4). */
+const hasMore = ref(false)
+const loadingMore = ref(false)
+let nextPage = 1
 let poll = null
 const { load: loadTaskStatuses, statusOf, setStatus } = useTaskStatuses()
 
@@ -90,14 +100,47 @@ async function loadCount() {
 async function loadPage() {
   loading.value = true
   try {
-    const page = unwrapData(await workspaceInboxService.page())
+    const page = unwrapData(await workspaceInboxService.page(0, PAGE_SIZE))
     items.value = Array.isArray(page?.items) ? page.items : []
     unread.value = page?.unread ?? unread.value
+    hasMore.value = moreAfter(page, 0)
+    nextPage = 1
     if (items.value.some(isActionable)) await loadTaskStatuses(() => tasksService.workspace())
   } catch {
     items.value = []
+    hasMore.value = false
   } finally {
     loading.value = false
+  }
+}
+
+/**
+ * Whether the server holds more than what is shown. `totalPages` came with
+ * IVA-12; a server before it sends only `total`, which says the same.
+ */
+function moreAfter(page, index) {
+  if (!page) return false
+  if (Number.isFinite(page.totalPages)) return index + 1 < page.totalPages
+  return Number.isFinite(page.total) && items.value.length < page.total
+}
+
+async function loadMore() {
+  if (loadingMore.value || !hasMore.value) return
+  loadingMore.value = true
+  try {
+    const index = nextPage
+    const page = unwrapData(await workspaceInboxService.page(index, PAGE_SIZE))
+    const rows = Array.isArray(page?.items) ? page.items : []
+    // A notice that arrived meanwhile pushes one row onto the next page.
+    const shown = new Set(items.value.map((item) => item.id))
+    items.value.push(...rows.filter((item) => !shown.has(item.id)))
+    nextPage = index + 1
+    hasMore.value = rows.length > 0 && moreAfter(page, index)
+    if (rows.some(isActionable)) await loadTaskStatuses(() => tasksService.workspace())
+  } catch {
+    // What is shown stays; the button is still there to try again.
+  } finally {
+    loadingMore.value = false
   }
 }
 
@@ -230,6 +273,30 @@ onBeforeUnmount(() => {
   padding: 10px;
   border-radius: 10px;
   cursor: pointer;
+}
+
+.wbell-list li.wbell-more-row {
+  display: block;
+  padding: 8px 12px;
+  cursor: default;
+  text-align: center;
+}
+
+.wbell-list .wbell-more {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line, #e5e0d6);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.wbell-list .wbell-more:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .wbell-list li:hover {

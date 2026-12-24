@@ -51,10 +51,10 @@
 
       <div class="inbox">
         <div class="list" role="list">
-          <p v-if="loading && !items.length" class="empty">{{ t('common.loading') }}</p>
-          <p v-else-if="!items.length" class="empty">{{ t('vendorWork.inbox.none') }}</p>
+          <p v-if="loading && !listed.length" class="empty">{{ t('common.loading') }}</p>
+          <p v-else-if="!listed.length" class="empty">{{ t('vendorWork.inbox.none') }}</p>
           <button
-            v-for="inquiry in items"
+            v-for="inquiry in listed"
             :key="inquiry.id"
             type="button"
             role="listitem"
@@ -69,6 +69,12 @@
             </span>
             <span :class="['pill', TONE[inquiry.workflowStatus]]">{{ t(`vendorWork.workflow.${inquiry.workflowStatus || 'NEW'}`) }}</span>
           </button>
+          <div v-if="hasMore" class="more">
+            <small class="muted">{{ t('listPager.shownOf', { shown: items.length, total }) }}</small>
+            <button type="button" class="btn btn-ghost btn-xs" data-testid="inbox-more" :disabled="loadingMore" @click="loadMore">
+              {{ loadingMore ? t('listPager.loadingMore') : t('listPager.showMore') }}
+            </button>
+          </div>
         </div>
 
         <div v-if="selected" class="detail">
@@ -152,12 +158,13 @@
  * Inquiries from the public microsite and from Ivy Events sit side by side,
  * told apart by their source.
  */
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import VendorQuotePanel from '@/components/deals/VendorQuotePanel.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
+import { vendorInboxSource } from '@/services/pagedSources'
 import { getErrorMessage } from '@/services/apiError'
 import { inquiriesService } from '@/services/inquiries.service'
 import { usePrivileges } from '@/composables/usePrivileges'
@@ -167,13 +174,33 @@ const WORKFLOW = ['NEW', 'IN_CONVERSATION', 'ANSWERED', 'BOOKED', 'CLOSED']
 const SOURCES = ['MICROSITE', 'DIRECTORY', 'IVY']
 const TONE = { NEW: 'red', IN_CONVERSATION: 'amber', ANSWERED: 'green', BOOKED: 'green', CLOSED: 'slate' }
 const SEARCH_DEBOUNCE_MS = 250
+/** A screenful and a half; the rest comes with "show more" (IVA-12.4). */
+const PAGE_SIZE = 30
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const { can } = usePrivileges()
 
-const filters = reactive({ q: '', workflow: String(route.query.workflow || ''), source: '' })
+/** A filter out of the address, when it is one the screen offers. */
+const inAddress = (key, allowed) => {
+  const value = typeof route.query?.[key] === 'string' ? route.query[key] : ''
+  return !allowed || allowed.includes(value) ? value : ''
+}
+
+const filters = reactive({
+  q: inAddress('q'),
+  workflow: inAddress('workflow', WORKFLOW),
+  source: inAddress('source', SOURCES),
+})
+const source = vendorInboxSource()
 const items = ref([])
+const total = ref(0)
+const totalPages = ref(0)
+const loadedPages = ref(0)
+const loadingMore = ref(false)
+/** An inquiry opened by link that is further down than the pages loaded so far. */
+const pinned = ref(null)
 const metrics = ref(null)
 const thread = ref([])
 const selectedId = ref(route.query.inquiry ? String(route.query.inquiry) : null)
@@ -182,7 +209,16 @@ const loading = ref(false)
 const sending = ref(false)
 const error = ref('')
 
-const selected = computed(() => items.value.find((inquiry) => inquiry.id === selectedId.value) || null)
+const hasMore = computed(() => loadedPages.value < totalPages.value)
+
+/** The loaded pages, with the linked inquiry on top while it is not among them. */
+const listed = computed(() =>
+  pinned.value && !items.value.some((inquiry) => inquiry.id === pinned.value.id)
+    ? [pinned.value, ...items.value]
+    : items.value,
+)
+
+const selected = computed(() => listed.value.find((inquiry) => inquiry.id === selectedId.value) || null)
 
 /** The moves the vendor makes by hand — everything but where it already is and "new". */
 const manualTargets = computed(() =>
@@ -199,19 +235,92 @@ const medianLabel = computed(() =>
 
 const day = (value) => (value ? formatDay(value, locale.value) : '')
 
-async function loadList() {
+const pageQuery = (page) => ({ ...filters, page, size: PAGE_SIZE })
+
+/** Only the newest answer counts: a slow search must not overwrite the one typed after it. */
+let asked = 0
+
+/**
+ * The list from its first page. After a reply or a decision (`keepPages`) the
+ * pages already on screen are read again, so the list does not jump back to
+ * its first thirty rows under the person's hand.
+ */
+async function loadList({ keepPages = false } = {}) {
+  const turn = ++asked
   loading.value = true
   error.value = ''
   try {
-    items.value = unwrap(await vendorWorkspaceService.inbox({ ...filters })) ?? []
-    if (!items.value.some((inquiry) => inquiry.id === selectedId.value)) {
-      selectedId.value = items.value[0]?.id ?? null
+    source.invalidate()
+    const wanted = keepPages ? Math.max(1, loadedPages.value) : 1
+    const rows = []
+    let found = null
+    let read = 0
+    while (read < wanted) {
+      found = await source.load(pageQuery(read))
+      rows.push(...found.content)
+      read += 1
+      if (read >= found.totalPages) break
     }
+    if (turn !== asked) return
+    items.value = distinct(rows)
+    total.value = found.totalElements
+    totalPages.value = found.totalPages
+    loadedPages.value = read
+    await keepSelection()
+  } catch (failure) {
+    if (turn === asked) error.value = getErrorMessage(failure)
+  } finally {
+    if (turn === asked) loading.value = false
+  }
+}
+
+async function loadMore() {
+  if (loadingMore.value || !hasMore.value) return
+  const turn = asked
+  loadingMore.value = true
+  try {
+    const found = await source.load(pageQuery(loadedPages.value))
+    // The filters changed while this page was on its way: it belongs to the old list.
+    if (turn !== asked) return
+    // An inquiry that arrived meanwhile pushes one row onto the next page.
+    items.value = distinct([...items.value, ...found.content])
+    total.value = found.totalElements
+    totalPages.value = found.totalPages
+    loadedPages.value += 1
   } catch (failure) {
     error.value = getErrorMessage(failure)
   } finally {
-    loading.value = false
+    loadingMore.value = false
   }
+}
+
+function distinct(rows) {
+  const seen = new Set()
+  return rows.filter((inquiry) => !seen.has(inquiry.id) && seen.add(inquiry.id))
+}
+
+/**
+ * The open inquiry stays open when it is still listed. One opened by link may
+ * be further down than the first page: it is looked up in the whole inbox
+ * (there is no endpoint for one inquiry) and shown on top. Anything else
+ * falls to the first row.
+ */
+async function keepSelection() {
+  const id = selectedId.value
+  if (listed.value.some((inquiry) => inquiry.id === id)) return
+  if (id && String(route.query?.inquiry || '') === id) {
+    try {
+      const everything = unwrap(await vendorWorkspaceService.inbox({})) ?? []
+      const linked = Array.isArray(everything) ? everything.find((inquiry) => inquiry.id === id) : null
+      if (linked) {
+        pinned.value = linked
+        return
+      }
+    } catch {
+      // The link is not worth an error: the first row opens instead.
+    }
+  }
+  selectedId.value = items.value[0]?.id ?? null
 }
 
 async function loadMetrics() {
@@ -222,7 +331,7 @@ async function loadMetrics() {
   }
 }
 
-const refresh = () => Promise.all([loadList(), loadMetrics()])
+const refresh = () => Promise.all([loadList({ keepPages: true }), loadMetrics()])
 
 async function loadThread() {
   thread.value = []
@@ -247,7 +356,7 @@ async function sendReply() {
   try {
     await vendorWorkspaceService.reply(selected.value.id, body)
     replyBody.value = ''
-    await Promise.all([loadList(), loadMetrics(), loadThread()])
+    await Promise.all([loadList({ keepPages: true }), loadMetrics(), loadThread()])
   } catch (failure) {
     error.value = getErrorMessage(failure)
   } finally {
@@ -271,7 +380,7 @@ async function decide(decision) {
   try {
     await inquiriesService.respond(selected.value.id, decision, replyBody.value.trim() || null)
     replyBody.value = ''
-    await Promise.all([loadList(), loadMetrics(), loadThread()])
+    await Promise.all([loadList({ keepPages: true }), loadMetrics(), loadThread()])
   } catch (failure) {
     error.value = getErrorMessage(failure)
   }
@@ -283,6 +392,7 @@ async function moveTo(status) {
   try {
     const updated = unwrap(await vendorWorkspaceService.setWorkflow(selected.value.id, status))
     items.value = items.value.map((inquiry) => (inquiry.id === updated.id ? { ...inquiry, ...updated } : inquiry))
+    if (pinned.value?.id === updated.id) pinned.value = { ...pinned.value, ...updated }
     await loadMetrics()
   } catch (failure) {
     error.value = getErrorMessage(failure)
@@ -295,17 +405,35 @@ function humanMinutes(minutes) {
   return hours < 48 ? t('vendorWork.inbox.hours', { n: hours }) : t('vendorWork.inbox.days', { n: Math.round(hours / 24) })
 }
 
+/** The filters live in the address (IVA-12.4), so a reload or a shared link opens the same list. */
+function filtersChanged() {
+  const query = { ...route.query }
+  for (const key of ['q', 'workflow', 'source']) {
+    const value = String(filters[key] || '').trim()
+    if (value) query[key] = value
+    else delete query[key]
+  }
+  router.replace({ query })?.catch?.(() => {})
+  // The linked inquiry was on top of the unfiltered list; a filter decides for itself.
+  pinned.value = null
+  return loadList()
+}
+
 let searchTimer
 watch(() => filters.q, () => {
   clearTimeout(searchTimer)
-  searchTimer = setTimeout(loadList, SEARCH_DEBOUNCE_MS)
+  searchTimer = setTimeout(filtersChanged, SEARCH_DEBOUNCE_MS)
 })
-watch(() => [filters.workflow, filters.source], loadList)
+watch(() => [filters.workflow, filters.source], filtersChanged)
 watch(selectedId, loadThread)
 // The top-bar search opens an inquiry by link, also while the inbox is showing.
-watch(() => route.query.inquiry, (id) => {
-  if (id) selectedId.value = String(id)
+watch(() => route.query.inquiry, async (id) => {
+  if (!id) return
+  selectedId.value = String(id)
+  await keepSelection()
 })
+
+onBeforeUnmount(() => clearTimeout(searchTimer))
 
 onMounted(async () => {
   await Promise.all([loadList(), loadMetrics()])
@@ -395,6 +523,15 @@ onMounted(async () => {
   background: none;
   text-align: left;
   color: inherit;
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
 }
 
 .request:hover,

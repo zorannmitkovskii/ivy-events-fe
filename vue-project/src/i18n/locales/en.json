@@ -462,6 +462,8 @@
     }
   },
   "auth": {
+    "tooManyAttempts": "Too many attempts. Try again in about 15 minutes.",
+    "passwordResetDone": "Your password has been changed and you were signed out on every device. Sign in with the new password.",
     "brand": "Ivy Events",
     "common": {
       "orContinue": "or continue with",
@@ -514,6 +516,8 @@
       "cta": "Verify email",
       "resend": "Resend code",
       "changeEmail": "Change email address",
+      "haveAccount": "Already have an account with this address? Then we sent you a message without a code.",
+      "signIn": "Sign in",
       "resent": "We sent a new code to {email}. The previous code no longer works.",
       "resendIn": "Resend in {s}s",
       "resendFailed": "The code could not be sent right now. Please try again.",
@@ -735,13 +739,15 @@
             "split": "photo beside the names",
             "fullPhoto": "full-width photo with the names over it",
             "glassPanel": "photo with a glass panel",
-            "editorial": "magazine-style split"
+            "editorial": "magazine-style split",
+            "animated": "an invitation animated from start to finish"
           },
           "story": {
             "label": "Story",
             "photoPerChapter": "a photo for each chapter",
             "onePhoto": "one photo with text",
-            "textAndPhotos": "text chapters and up to 4 photos"
+            "textAndPhotos": "text chapters and up to 4 photos",
+            "textAndGallery": "chapters and a gallery of up to 6 photos"
           },
           "programme": {
             "label": "Programme",
@@ -749,7 +755,8 @@
             "alternating": "alternating timeline",
             "vertical": "vertical timeline",
             "horizontal": "horizontal timeline",
-            "table": "table"
+            "table": "table",
+            "withMaps": "by the hour, with map and calendar"
           },
           "opening": {
             "label": "Opening",
@@ -758,7 +765,8 @@
             "curtain": "curtain animation",
             "heart": "heart animation",
             "gallery": "photo gallery",
-            "wax": "wax seal animation"
+            "wax": "wax seal animation",
+            "intro": "an opening animation with one tap"
           }
         },
         "designs": {
@@ -767,7 +775,32 @@
           "persian-wedding": "Pink and lavender with deep rose text, revealed behind a red curtain.",
           "elegant-chateau": "Warm taupe and sand tones, opened through baroque doors.",
           "modern-collage": "Bold rose red on soft stone, opened from an envelope with a blue and red seal.",
-          "editorial": "Slate and grey with sharp corners, like a magazine page, opened through white doors."
+          "editorial": "Slate and grey with sharp corners, like a magazine page, opened through white doors.",
+          "ohrid": "White paper, lake blue and pearl, with waves between the parts.",
+          "minimal": "No ornaments: large names, a lot of white space and one colour.",
+          "velvet-gold": "A formal evening invitation in velvet with gold lines.",
+          "watercolor-bloom": "Watercolour flowers, soft colours and handwriting.",
+          "mediterranean": "Lemons, blue tiles, sunshine and whitewash.",
+          "rustic": "Wood, kraft paper, twine and dried plants.",
+          "art-deco": "Twenties geometry in a dark colour and gold.",
+          "boho": "Terracotta, arches and dried flowers.",
+          "magazine-cover": "Like a magazine cover: one large photo and columns.",
+          "winter-tale": "Silver, icy blue and snowflakes.",
+          "spring-garden": "Pastels, flowers and light.",
+          "vineyard": "Grapes, vine leaves and the colour of wine.",
+          "scrapbook": "Photos, tape, stickers and handwriting.",
+          "rose-marble": "White marble with rose gold.",
+          "japanese-calm": "Cherry blossom, paper and calm.",
+          "tropical": "Sea, palms and a beach.",
+          "retro-seventies": "Rounded letters and warm colours of the seventies.",
+          "french-garden": "A French château: cream, greenery and calligraphy.",
+          "night-sky": "The moon and stars on a dark sky.",
+          "mountain-lodge": "A mountain lodge: pine, wood and greenery.",
+          "city-lights": "An evening in the city: the Skopje skyline and warm lights.",
+          "classic-mono": "Black-and-white photo, a thin serif and a touch of colour.",
+          "blush-pearls": "Tulle, pearls and soft pink.",
+          "eucalyptus": "Eucalyptus branches and a calm green.",
+          "parchment": "Old parchment, handwriting and wax seals."
         }
       },
       "previewDialog": {
@@ -1256,6 +1289,9 @@
     }
   },
   "guests": {
+    "shownOf": "Showing {shown} of {total} guests",
+    "matches": "Matches: {n}. Families are shown whole.",
+    "clearFilters": "Clear filters",
     "title": "Guests",
     "subtitle": "Manage your event guests and table assignments",
     "addGuest": "Add Guest",
@@ -1596,6 +1632,8 @@
       "invitationTemplates": "Invitations",
       "emailTemplates": "Email Templates",
       "emailSend": "Send Emails",
+      "auditLog": "Audit log",
+      "mailOutbox": "Mail queue",
       "contentAnalytics": "Conversions",
       "siteAnalytics": "Site traffic",
       "organizers": "Agencies",
@@ -1691,7 +1729,11 @@
       "active": "Active",
       "uploadHint": "Click to upload an image",
       "removeImage": "Remove image",
-      "selectCategory": "Select a category"
+      "selectCategory": "Select a category",
+      "on": "On",
+      "off": "Off",
+      "toggle": "Design “{name}”: offered to couples",
+      "toggleFailed": "“{name}” was not changed. Try again."
     },
     "emailTemplates": {
       "title": "Email Templates",
@@ -2132,6 +2174,16 @@
     "keepEditing": "Keep editing"
   },
   "cpay": {
+    "check": {
+      "button": "Check my payment",
+      "checking": "Checking…",
+      "paid": "Your payment has been received. The package is active.",
+      "pending": "We are still waiting for the bank to confirm. Check again in a few minutes.",
+      "failed": "The payment did not succeed or has expired. You can try again.",
+      "notFound": "We could not find a payment with this reference.",
+      "error": "We could not check the payment. Please try again.",
+      "pendingNotice": "You have a payment that is still waiting for confirmation (order {ref})."
+    },
     "pay": "Pay with cPay",
     "upgrade": "Upgrade",
     "redirecting": "Redirecting...",
@@ -2472,6 +2524,23 @@
     "contactName": "Contact Name",
     "contactEmail": "Contact Email",
     "contactPhone": "Contact Phone"
+  },
+  "galleryAccess": {
+    "linkInvalidTitle": "This gallery link is not valid",
+    "linkInvalid": "This link or QR code no longer works. Ask the hosts for the new gallery link.",
+    "linkInvalidHost": "The gallery link has changed. Reload the page.",
+    "rateLimited": "Too many requests in a short time. Wait a little and try again.",
+    "zipBusy": "The gallery is already being downloaded. Wait for that download to finish and try again.",
+    "zipTooLarge": "The gallery is too large for one download. Select fewer photos and download them in parts.",
+    "zipTooLargeSizes": "The selection ({requested}) is larger than one download allows ({max}). Select fewer photos and download them in parts.",
+    "renew": "Renew the link",
+    "renewing": "Renewing…",
+    "renewConfirm": "Renew the gallery link? Old links and QR codes that are already printed will stop working. Guests will need the new link or the new QR code.",
+    "renewConfirmAction": "Renew the link",
+    "renewed": "The link is renewed. Share the new link and the new QR code.",
+    "renewFailed": "The link could not be renewed. Try again.",
+    "renewHint": "If the link reached somebody who should not see the gallery, renew it. Old links and QR codes will stop working.",
+    "legacyNote": "This is an older link: it works without a secret code. For a safer gallery, renew it and share the new one."
   },
   "galleryUpload": {
     "title": "Share Your Moments",
@@ -3353,6 +3422,7 @@
     "asHousehold": "as a household — together or not at all"
   },
   "checkin": {
+    "unsentOnSignOut": "This device holds {n} arrivals that have not been sent yet. They stay saved and are sent when you sign in again with the same account. If another account signs in, they are deleted. Sign out?",
     "title": "Guest check-in",
     "subtitle": "Scan a code or find someone by name. Works without a connection.",
     "online": "Online",
@@ -3564,6 +3634,69 @@
     "saveAddress": "Save address",
     "status": {
       "APPROVED": "Approved. Your profile is public."
+    }
+  },
+  "auditLog": {
+    "title": "Audit log",
+    "subtitle": "Who did what, to which record and when. Newest first.",
+    "loading": "Loading…",
+    "empty": "No entries for these filters.",
+    "showDetails": "Show",
+    "hideDetails": "Hide",
+    "filterByEvent": "Filter by this event",
+    "filter": {
+      "eventId": "Event ID",
+      "actorId": "User (ID)",
+      "action": "Action",
+      "entityType": "Record type",
+      "from": "From date",
+      "to": "To date",
+      "apply": "Filter",
+      "clear": "Clear",
+      "badPeriod": "The start date is after the end date."
+    },
+    "th": {
+      "occurredAt": "Time",
+      "actor": "User",
+      "action": "Action",
+      "entity": "Record",
+      "eventId": "Event",
+      "ip": "IP address",
+      "details": "Details"
+    },
+    "pager": {
+      "label": "Pages",
+      "prev": "Previous",
+      "next": "Next",
+      "status": "Page {page} of {pages} · {total} in total"
+    }
+  },
+  "mailOutbox": {
+    "title": "Mail queue",
+    "subtitle": "The mails the system sends on its own: reminders, announcements and notifications. See how many are waiting and which failed.",
+    "loading": "Loading…",
+    "failedTitle": "Failed mails",
+    "noFailed": "No failed mails.",
+    "retry": "Send again",
+    "status": {
+      "PENDING": "Waiting",
+      "SENT": "Sent",
+      "FAILED": "Failed",
+      "SKIPPED": "Skipped"
+    },
+    "kind": {
+      "RSVP_REMINDER": "RSVP reminder",
+      "ANNOUNCEMENT": "Announcement",
+      "POST_EVENT": "Post-event mail",
+      "INQUIRY_REMINDER": "Inquiry reminder",
+      "NOTIFICATION": "Notification"
+    },
+    "th": {
+      "kind": "Kind",
+      "to": "Recipient",
+      "reason": "Reason",
+      "attempts": "Attempts",
+      "createdAt": "Created"
     }
   },
   "vendorQueue": {
@@ -4350,6 +4483,7 @@
     "confirmDelete": "Delete package \"{name}\"?"
   },
   "adminEvents": {
+    "loadFailed": "The events could not be loaded",
     "title": "Events",
     "subtitle": "Manage and monitor all events on the platform",
     "search": "Search events...",
@@ -4702,7 +4836,8 @@
         "UNSIGNED_FIELDS": "The bank's answer did not sign the required fields ({detail})",
         "INVALID_SIGNATURE": "The bank's answer had an invalid signature",
         "EXPIRED": "Expired — replaced by a newer payment, no answer from the bank",
-        "CPAY_REF_REUSED": "The CPay reference was already used for another payment ({detail}) — not marked paid"
+        "CPAY_REF_REUSED": "The CPay reference was already used for another payment ({detail}) — not marked paid",
+        "PENDING_TOO_LONG": "Waiting longer than expected, no answer from the bank"
       },
       "dialog": {
         "paidTitle": "Mark as paid and activate",
@@ -6389,7 +6524,10 @@
     "loadFailed": "Vendors could not be loaded."
   },
   "listPager": {
-    "label": "Pages"
+    "label": "Pages",
+    "showMore": "Show more",
+    "loadingMore": "Loading…",
+    "shownOf": "{shown} of {total}"
   },
   "eventAddress": {
     "title": "Invitation address",
@@ -6971,5 +7109,13 @@
     "editInInvitation": "Edit in the invitation",
     "hint": "This is what guests see in the invitation. It is changed only in the invitation editor.",
     "emptyHint": "Add it in the invitation editor."
+  },
+  "animated": {
+    "colours": "The design's colours",
+    "noIntro": "No animation",
+    "introHint": "The guest taps once: the animation plays and opens the invitation.",
+    "gallery": "Gallery",
+    "failed": "The invitation did not load. Check your connection and try again.",
+    "retry": "Try again"
   }
 }

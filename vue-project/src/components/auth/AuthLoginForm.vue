@@ -1,6 +1,9 @@
 <template>
   <form class="auth-form" @submit.prevent="onSubmit">
     <DraftAuthNotice />
+    <p v-if="passwordResetDone" class="auth-notice" role="status" data-testid="password-reset-done">
+      {{ $t('auth.passwordResetDone') }}
+    </p>
     <AuthInput
       v-model="email"
       :label="$t('auth.fields.email')"
@@ -82,6 +85,8 @@ const email = ref(route.query.email || '');
 const password = ref('');
 const isLoading = ref(false);
 const formError = ref('');
+// The reset flow ends here: every device was signed out, this one included.
+const passwordResetDone = computed(() => route.query.reset === '1');
 
 const canSubmit = computed(() => {
   return email.value.trim().length > 0 && password.value.length > 0 && !isLoading.value;
@@ -115,7 +120,10 @@ async function onSubmit() {
 
     await router.push(await landingAfterAuth(lang.value, route.query.redirect));
   } catch (e) {
-    formError.value = getErrorMessage(e, { 401: t('auth.login.badCredentials') });
+    formError.value = getErrorMessage(e, {
+      401: t('auth.login.badCredentials'),
+      429: t('auth.tooManyAttempts'),
+    });
   } finally {
     isLoading.value = false;
   }
@@ -131,5 +139,13 @@ function onGoogle() {
 .auth-submit-btn {
   width: 100%;
   justify-content: center;
+}
+.auth-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #1b5e20;
+  background: #e8f5e9;
 }
 </style>

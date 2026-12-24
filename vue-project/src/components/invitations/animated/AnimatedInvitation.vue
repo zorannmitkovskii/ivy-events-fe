@@ -1,0 +1,333 @@
+<template>
+  <!-- The page scrolls inside its own frame: `fixed` is the screen for a guest,
+       and the device frame in the editor and the previews (it is transformed). -->
+  <div class="animated" data-testid="animated-invitation" :data-design="design" :data-variant="variant">
+    <div ref="pageHost" class="animated__layer" />
+    <div v-show="introShown" ref="introHost" class="animated__layer" data-testid="animated-intro" />
+    <div v-if="isEditMode && introShown" class="animated__edit-intro">
+      <SectionEditButton :visible="true" :label="t('editSection.entry')" variant="dark" @click="emit('edit', { key: 'entry' })" />
+    </div>
+    <p v-if="failed" class="animated__failed" role="alert">
+      {{ t('animated.failed') }}
+      <button type="button" @click="drawAll">{{ t('animated.retry') }}</button>
+    </p>
+  </div>
+</template>
+
+<script setup>
+/*
+ * An animated invitation (src/animated): the design's page in an iframe of this
+ * origin, and over it the intro's page, which is see-through and uncovers it.
+ *
+ * One tap: the intro plays by itself to the end. It says when the invitation
+ * under it starts to show ("open": its cover begins its entrance) and when
+ * nothing of the intro is left ("finish": it is taken away).
+ *
+ * The pages read their content from `frameElement.__ivy`, set before the page
+ * is loaded, and talk back with messages. In the editor a change draws the page
+ * again behind the one on screen and swaps them, at the same scroll place.
+ */
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import SectionEditButton from '@/components/invitations/shared/SectionEditButton.vue';
+import { loadDesignPage, loadIntroPage } from '@/animated/pages.js';
+import { introColours } from '@/animated';
+
+const props = defineProps({
+  design: { type: String, required: true },
+  /** The colouring, 1–4. */
+  variant: { type: Number, default: 1 },
+  /** The intro's id; '' = the invitation opens by itself. */
+  intro: { type: String, default: '' },
+  introVisible: { type: Boolean, default: false },
+  lang: { type: String, default: 'mk' },
+  /** animated/content.js: the page's data, greeting, and the parts left out. */
+  content: { type: Object, required: true },
+  dear: { type: String, default: '' },
+  hide: { type: Array, default: () => [] },
+  photo: { type: String, default: null },
+  photos: { type: Array, default: () => [] },
+  isEditMode: { type: Boolean, default: false },
+  /** The invitation's own title, for a screen reader. */
+  title: { type: String, default: '' },
+  invitedPeople: { type: Array, default: () => [] },
+  maxGuests: { type: Number, default: 5 },
+  rsvpClosed: { type: Boolean, default: false },
+  /** Sends a reply; resolves once it is stored (as RsvpForm's). */
+  send: { type: Function, required: true },
+});
+const emit = defineEmits(['enter', 'edit']);
+const { t } = useI18n();
+
+// An intro that does not come up in this time never blocks the invitation.
+const INTRO_READY_MS = 8000;
+const REDRAW_MS = 350;
+
+const pageHost = ref(null);
+const introHost = ref(null);
+const introShown = ref(false);
+const failed = ref(false);
+
+let page = null;    // the invitation's frame on screen
+let nextPage = null; // the one being drawn behind it
+let introFrame = null;
+let introTimer = 0;
+let redrawTimer = 0;
+let pageRun = 0;
+let introRun = 0;
+
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+function context(extra) {
+  return {
+    lang: props.lang,
+    data: plain(props.content),
+    dear: props.dear,
+    boja: props.variant,
+    photo: props.photo || null,
+    photos: [...props.photos],
+    hide: [...props.hide],
+    ...extra,
+  };
+}
+
+function createFrame(host, html, ctx, title) {
+  const frame = document.createElement('iframe');
+  frame.className = 'animated__frame';
+  frame.title = title;
+  frame.setAttribute('allow', 'clipboard-write');
+  // Before the page is loaded: its first script reads it.
+  frame.__ivy = ctx;
+  frame.srcdoc = html;
+  host.appendChild(frame);
+  return frame;
+}
+
+/** What the server's refusal means, in the guest's language (as RsvpForm). */
+async function sendReply(payload) {
+  try {
+    await props.send(payload);
+  } catch (e) {
+    const status = e?.status ?? e?.response?.status;
+    const key = status === 429 ? 'invitation.rsvpTooMany'
+      : status === 422 ? 'invitation.rsvpClosed'
+      : props.invitedPeople.length && status === 403 ? 'invitation.linkRefused' : 'invitation.rsvpError';
+    throw Object.assign(new Error('rsvp'), { pkText: t(key) });
+  }
+}
+
+async function drawPage() {
+  const run = ++pageRun;
+  try {
+    const html = await loadDesignPage(props.design, props.lang);
+    if (run !== pageRun || !pageHost.value) return;
+    nextPage?.remove();
+    const waits = !props.isEditMode && introShown.value;
+    nextPage = createFrame(pageHost.value, html, context({
+      wait: waits,
+      // In the editor nothing moves: a redraw would replay the animations.
+      still: props.isEditMode,
+      edit: props.isEditMode,
+      rsvp: {
+        people: plain(props.invitedPeople), max: props.maxGuests, closed: props.rsvpClosed, send: sendReply,
+      },
+    }), props.title);
+    nextPage.classList.add('animated__frame--next');
+    failed.value = false;
+  } catch (e) {
+    if (run !== pageRun) return;
+    console.error('Animated invitation could not be drawn:', e);
+    failed.value = true;
+    closeIntro();
+  }
+}
+
+function showNextPage() {
+  const scroll = page?.contentWindow?.scrollY || 0;
+  if (scroll) nextPage.contentWindow.scrollTo({ top: scroll, behavior: 'instant' });
+  const old = page;
+  page = nextPage;
+  nextPage = null;
+  page.classList.remove('animated__frame--next');
+  old?.remove();
+  // The intro was over (or skipped) before this page was ready.
+  if (!introShown.value) letPageStart();
+}
+
+function letPageStart() {
+  page?.contentWindow?.postMessage({ pk: 'go' }, '*');
+}
+
+async function drawIntro() {
+  const run = ++introRun;
+  clearTimeout(introTimer);
+  introFrame?.remove();
+  introFrame = null;
+  introShown.value = !!props.intro && props.introVisible;
+  if (!introShown.value) return;
+  introTimer = setTimeout(finishIntro, INTRO_READY_MS);
+  try {
+    const html = await loadIntroPage(props.intro, props.lang);
+    if (run !== introRun || !introHost.value) return;
+    introFrame = createFrame(introHost.value, html, context({ t: introColours(props.design, props.variant) }), t('invitation.tapToOpen'));
+  } catch (e) {
+    if (run !== introRun) return;
+    console.error('Intro could not be drawn:', e);
+    finishIntro();
+  }
+}
+
+/** Takes the intro away without telling the page it was watched. */
+function closeIntro() {
+  introRun++;
+  clearTimeout(introTimer);
+  introFrame?.remove();
+  introFrame = null;
+  introShown.value = false;
+}
+
+function finishIntro() {
+  if (!introShown.value) return;
+  closeIntro();
+  letPageStart();
+  // The keyboard goes on in the invitation, not in a frame that is gone.
+  if (!props.isEditMode) page?.focus({ preventScroll: true });
+  emit('enter');
+}
+
+function drawAll() {
+  drawIntro();
+  drawPage();
+}
+
+function onMessage(e) {
+  const type = e.data?.pk;
+  if (!type || !e.source) return;
+  if (introFrame && e.source === introFrame.contentWindow) {
+    if (type === 'ready') clearTimeout(introTimer);
+    else if (type === 'open') letPageStart();
+    else if (type === 'finish') finishIntro();
+    return;
+  }
+  if (nextPage && e.source === nextPage.contentWindow) {
+    if (type === 'ready') showNextPage();
+    return;
+  }
+  if (page && e.source === page.contentWindow && type === 'edit') {
+    emit('edit', { key: sectionOf(e.data), sec: e.data.sec });
+  }
+}
+
+/** The editor's section behind a part of the page. */
+function sectionOf({ sec, item }) {
+  if (sec === 'program') return item === 'agenda' ? 'agendaList' : item === 'info' ? 'info' : 'details';
+  return { hero: 'hero', story: 'ourStoryList', gallery: 'collage', rsvp: 'rsvp' }[sec] || 'info';
+}
+
+function redraw() {
+  clearTimeout(redrawTimer);
+  redrawTimer = setTimeout(drawPage, REDRAW_MS);
+}
+
+onMounted(() => {
+  window.addEventListener('message', onMessage);
+  drawAll();
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('message', onMessage);
+  clearTimeout(introTimer);
+  clearTimeout(redrawTimer);
+  pageRun++;
+  introRun++;
+});
+
+// What the page is drawn from. Compared as text: the content is computed anew
+// on every edit, also when nothing in it changed.
+watch(
+  () => JSON.stringify([
+    props.design, props.variant, props.lang, props.content, props.dear, props.hide, props.photo, props.photos,
+    props.isEditMode, props.invitedPeople, props.maxGuests, props.rsvpClosed,
+  ]),
+  redraw,
+);
+watch(() => [props.intro, props.introVisible], ([intro, visible], [oldIntro, wasVisible]) => {
+  // "enter" from here comes back as introVisible = false: already gone.
+  if (intro === oldIntro && visible === wasVisible) return;
+  if (!visible || !intro) {
+    if (introShown.value) finishIntro();
+    return;
+  }
+  drawIntro();
+});
+// The closed intro shows the names and the colours too: typed under it, drawn again.
+let introRedrawTimer = 0;
+watch(
+  () => JSON.stringify([props.design, props.variant, props.lang, props.content.bride, props.content.groom, props.content.dateText, props.dear, props.photo]),
+  () => {
+    if (!introShown.value) return;
+    clearTimeout(introRedrawTimer);
+    introRedrawTimer = setTimeout(() => { if (introShown.value) drawIntro(); }, REDRAW_MS);
+  },
+);
+onBeforeUnmount(() => clearTimeout(introRedrawTimer));
+</script>
+
+<style scoped>
+.animated {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--root-bg, #fff);
+}
+.animated__layer {
+  position: absolute;
+  inset: 0;
+}
+.animated :deep(.animated__frame) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color-scheme: normal;
+}
+.animated :deep(.animated__frame--next) {
+  opacity: 0;
+  pointer-events: none;
+}
+.animated__edit-intro {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  z-index: 2;
+}
+.animated__edit-intro :deep(.section-edit-btn) {
+  /* The intro's own "Skip" is on the right. */
+  right: auto;
+  left: 12px;
+}
+.animated__failed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--theme-text, #1f2937);
+}
+.animated__failed button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+</style>

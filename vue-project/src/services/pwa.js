@@ -44,6 +44,43 @@ export function registerServiceWorker({ onUpdateAvailable, onOfflineReady } = {}
 }
 
 /**
+ * Registers the worker only for somebody who is signed in (IVA-16.3).
+ *
+ * <p>The worker exists for offline check-in, and check-in is behind sign-in. A
+ * guest opening one invitation has no use for it, yet the worker made every
+ * guest's phone download the whole precache list (over 400 files, about
+ * 4.5 MB) in the background. Staff and couples still get all of it, so the
+ * door keeps working without signal after one visit with signal.
+ *
+ * <p>Checked at start and after every navigation, because signing in does not
+ * reload the page. Registered at most once per page load. A worker a browser
+ * already has is left alone: taking it away from a tablet at a door, because
+ * its session happened to expire, would be the worse mistake.
+ *
+ * @param router    the app router (for `afterEach`)
+ * @param isSignedIn () => boolean
+ * @param register  the registration itself; replaced in tests
+ */
+export function registerServiceWorkerWhenSignedIn(router, isSignedIn, options = {}, register = registerServiceWorker) {
+  // Dev has no worker to register; this path only removes a stale one.
+  if (import.meta.env.DEV) return register(options)
+
+  let started = false
+  const tryStart = () => {
+    if (started) return
+    let signedIn = false
+    try { signedIn = !!isSignedIn() } catch { signedIn = false }
+    if (!signedIn) return
+    started = true
+    register(options)
+  }
+
+  tryStart()
+  router?.afterEach?.(() => tryStart())
+  return null
+}
+
+/**
  * Removes a worker left behind by a production build of this origin.
  *
  * <p>The caches go too. Unregistering alone leaves the workbox precache in

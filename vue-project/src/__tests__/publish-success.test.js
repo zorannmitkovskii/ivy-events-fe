@@ -318,6 +318,41 @@ describe('PaymentResultPage', () => {
     wrapper.unmount()
   })
 
+  it('IVA-10.4: "Check my payment" says still waiting, then paid — and the page confirms the publication', async () => {
+    getPublication.mockResolvedValue(pending)
+    const { wrapper } = await mountPage()
+    await flushPromises()
+
+    publicGet.mockResolvedValueOnce({ data: 'PENDING' })
+    await $(wrapper, 'payment-check-button').trigger('click')
+    await flushPromises()
+    expect(publicGet).toHaveBeenCalledWith('/api/payments/ab12cd34ef/status')
+    expect($(wrapper, 'payment-check-result').text()).toBe(en.cpay.check.pending)
+    expect($(wrapper, 'payment-result-title').text()).toBe('Confirming publication')
+
+    publicGet.mockResolvedValueOnce({ data: 'SUCCESS' })
+    getPublication.mockResolvedValue(published)
+    await $(wrapper, 'payment-check-button').trigger('click')
+    await flushPromises()
+    expect($(wrapper, 'payment-result-title').text()).toBe('Your invitation is published')
+    // Settled: nothing left to check.
+    expect($(wrapper, 'payment-check').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('IVA-10.4: signed out, the public status can still be asked; a failed payment says so', async () => {
+    signedIn = false
+    const { wrapper } = await mountPage({ ref: 'ab12cd34ef' }, 'mk')
+    await flushPromises()
+
+    publicGet.mockResolvedValueOnce({ data: 'EXPIRED' })
+    await $(wrapper, 'payment-check-button').trigger('click')
+    await flushPromises()
+    expect($(wrapper, 'payment-check-result').text()).toBe(mk.cpay.check.failed)
+    expect(getPublication).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
   it('a check that keeps failing is an error with Try again, not a payment failure', async () => {
     getPublication.mockRejectedValue(new Error('Network Error'))
     const { wrapper } = await mountPage()

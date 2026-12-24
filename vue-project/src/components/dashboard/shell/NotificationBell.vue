@@ -49,6 +49,17 @@
             <small>{{ formatTime(n.createdAt) }}</small>
           </div>
         </li>
+        <li v-if="notificationStore.hasMore" class="more-row">
+          <button
+            type="button"
+            class="more"
+            data-testid="notifications-more"
+            :disabled="notificationStore.loadingMore"
+            @click.stop="onShowMore"
+          >
+            {{ notificationStore.loadingMore ? t('listPager.loadingMore') : t('listPager.showMore') }}
+          </button>
+        </li>
       </ul>
     </div>
   </div>
@@ -66,6 +77,7 @@ import TaskReminderActions from '@/components/dashboard/shell/TaskReminderAction
 import {
   notificationStore,
   fetchNotifications,
+  fetchMoreNotifications,
   fetchUnreadCount,
   markAsRead,
   markAllAsRead,
@@ -152,6 +164,14 @@ function onNotifClick(n) {
 
 function onMarkAllRead() {
   if (eventId.value) markAllAsRead(eventId.value)
+}
+
+/** The next page under the list; a reminder on it may need its task's status too. */
+async function onShowMore() {
+  const id = eventId.value
+  if (!id) return
+  await fetchMoreNotifications(id)
+  await loadStatusesFor(id)
 }
 
 /**
@@ -285,6 +305,30 @@ onBeforeUnmount(() => {
   padding: 10px;
   border-radius: 10px;
   cursor: pointer;
+}
+
+.panel-list li.more-row {
+  display: block;
+  padding: 8px 12px;
+  cursor: default;
+  text-align: center;
+}
+
+.panel-list .more {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line, #e5e0d6);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.panel-list .more:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .panel-list li:hover {

@@ -1,6 +1,7 @@
 import { computed, watch } from 'vue';
 import { useSectionState } from '@/composables/useSectionState';
 import { photoSectionsDrawn } from '@/utils/designSwitch';
+import { ANIMATED_FAMILY } from '@/animated';
 
 /**
  * The invitation's sections (TD-06 §9): the editor's list of them, their
@@ -125,12 +126,15 @@ export function createInvitationSections(ctx) {
     // still closes with the overlay when it was open (as before).
     watch(showEntry, (visible) => {
       if (!isEditMode.value || visible) return;
+      // An animated opening is watched to its end while choosing between them.
+      if (storyFamily.value === ANIMATED_FAMILY) return;
       if (activeRootSection.value === 'entry') toggleSection('entry');
     });
 
-    // Show collage section only when gallery entry is selected
-    watch(entryType, (type) => {
-      sectionVisibility.value = { ...sectionVisibility.value, collage: type === 'gallery' };
+    // The collage section shows with the gallery opening, and with the
+    // animated designs, whose own gallery draws the same photos.
+    watch([entryType, storyFamily], ([type, family]) => {
+      sectionVisibility.value = { ...sectionVisibility.value, collage: type === 'gallery' || family === ANIMATED_FAMILY };
     }, { immediate: true });
   }
 

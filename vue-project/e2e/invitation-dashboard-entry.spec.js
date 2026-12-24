@@ -122,6 +122,24 @@ test.describe('desktop', () => {
     })
   }
 
+  test('without the right to edit, the note is there as soon as the editor opens (my-access)', async ({ page }) => {
+    await stubApi(page)
+    await page.route(`**/v1/api/events/${EVENT}/my-access`, (route) => route.fulfill(json({ canEditInvitation: false, scopes: ['event:read'] })))
+    await signIn(page, { userId: USER, eventId: EVENT, lang: 'mk', roles: ['USER'] })
+    await page.goto(editorUrl('mk', 'info'))
+    await expect(page.getByTestId('editor-no-rights')).toHaveText('Немате право да ја уредувате поканата', { timeout: 10000 })
+    await expect(page.locator('aside.edit-sidebar')).toHaveCount(0)
+  })
+
+  test('with the right to edit, the editor opens as usual', async ({ page }) => {
+    await stubApi(page)
+    await page.route(`**/v1/api/events/${EVENT}/my-access`, (route) => route.fulfill(json({ canEditInvitation: true, scopes: ['event:read', 'event:write'] })))
+    await signIn(page, { userId: USER, eventId: EVENT, lang: 'mk', roles: ['USER'] })
+    await page.goto(editorUrl('mk', 'info'))
+    await expect(page.locator('aside.edit-sidebar [data-info-field="brideName"]')).toBeVisible()
+    await expect(page.getByTestId('editor-no-rights')).toHaveCount(0)
+  })
+
   test('someone the server refuses an edit sees the invitation as a preview, with a note', async ({ page }) => {
     await stubApi(page, { full: (route) => route.fulfill(json({ success: false, message: 'Forbidden' }, 403)) })
     await signIn(page, { userId: USER, eventId: EVENT, lang: 'mk', roles: ['USER'] })

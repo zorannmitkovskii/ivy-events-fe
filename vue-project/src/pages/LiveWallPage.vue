@@ -29,6 +29,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { contributionsService } from '@/services/contributions.service'
+import { galleryLinkService, galleryPageUrl } from '@/services/galleryLink.service'
 import { publicImageUrl } from '@/utils/publicImage'
 import { wallScreen } from '@/utils/wallPages'
 
@@ -88,9 +89,14 @@ async function showUploadQr() {
     const response = await contributionsService.publicSettings(eventId)
     if (!(response?.data ?? response)?.showGalleryPhotos) return
     const lang = route.params.lang || 'mk'
+    // IVA-4.4: the QR must carry the gallery link's token, or the guest who
+    // scans it is refused. The dashboard's "open the wall" puts it in `t`;
+    // a wall opened from an older bookmark asks for it when the couple is
+    // signed in on this screen.
+    const token = (typeof route.query.t === 'string' && route.query.t)
+      || await galleryLinkService.resolveToken(eventId)
     const QRCode = await import('qrcode')
-    uploadQr.value = await QRCode.toDataURL(
-      `${window.location.origin}/${lang}/gallery?eventId=${encodeURIComponent(eventId)}`, { width: 320, margin: 2 })
+    uploadQr.value = await QRCode.toDataURL(galleryPageUrl(eventId, lang, token), { width: 320, margin: 2 })
   } catch {
     // The wall is worth showing without it.
   }
