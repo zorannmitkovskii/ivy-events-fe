@@ -11,6 +11,13 @@ const church = { type: 'CHURCH', time: '16:00', location: { venueName: 'Св. К
 const party = { type: 'RECEPTION', time: '19:00', location: null }
 
 describe('the content of an animated invitation', () => {
+  it("has the couple's initials, or one person's name and surname", () => {
+    const of = (brideName, groomName = '') => buildContent({ config: { ...config, brideName, groomName }, t }).initials
+    expect(of('Ива', 'Петар')).toEqual(['И', 'П'])
+    expect(of('Ана Петровска')).toEqual(['А', 'П'])
+    expect(of('Дипломирање на Ана')).toEqual(['Д'])
+  })
+
   it('writes the date in the language of the invitation', () => {
     const mk = buildContent({ config, details: [], agenda: [], lang: 'mk', t })
     expect(mk).toMatchObject({ weekday: 'Сабота', day: '18', month: 'септември', year: '2027', dateNum: '18 · 09 · 2027' })
@@ -26,6 +33,12 @@ describe('the content of an animated invitation', () => {
     const c = buildContent({ config: { ...config, brideName: 'ѓорѓи', groomName: '' }, lang: 'mk', t })
     expect(c.initials).toEqual(['Ѓ'])
     expect(c.groom).toBe('')
+  })
+
+  it('has the child\'s name and the time, and an age only when there is one', () => {
+    const birthday = { ...config, brideName: 'Мила', groomName: '' }
+    expect(buildContent({ config: birthday, lang: 'mk', t })).toMatchObject({ name: 'Мила', time: '17:00', age: '' })
+    expect(buildContent({ config: { ...birthday, celebratedAge: 5 }, lang: 'mk', t }).age).toBe('5')
   })
 
   it('leaves the date out when there is none', () => {
@@ -81,9 +94,15 @@ describe('the programme', () => {
 describe('what is left out', () => {
   it('is every part with nothing in it, and a reply that is switched off', () => {
     const empty = buildContent({ config: { weddingDateTime: '' }, lang: 'mk', t })
-    expect(hiddenParts(empty, { rsvp: false })).toEqual(['count', 'story', 'program', 'gallery', 'info', 'rsvp'])
+    expect(hiddenParts(empty, { rsvp: false })).toEqual(['count', 'story', 'program', 'speakers', 'gallery', 'info', 'rsvp'])
     const full = buildContent({ config, details: [church], stories: [{ title: 'А' }], lang: 'mk', t })
-    expect(hiddenParts(full, { photos: ['a.jpg'] })).toEqual(['info'])
+    expect(hiddenParts(full, { photos: ['a.jpg'] })).toEqual(['speakers', 'info'])
+    const companyInfo = { company: ' Вардар Тек ', kind: 'Конференција', tagline: '', speakers: [{ name: 'Ана' }, { name: ' ' }] }
+    const corporate = buildContent({ config: { ...config, companyInfo }, lang: 'mk', t })
+    expect(corporate).toMatchObject({
+      company: 'Вардар Тек', kind: 'Конференција', tagline: '', speakers: [{ name: 'Ана', role: '', text: '' }],
+    })
+    expect(hiddenParts(corporate)).not.toContain('speakers')
   })
 })
 
@@ -110,6 +129,26 @@ describe('the greeting', () => {
     expect(greetingFor(people('Ана', 'Марко', 'Петар'), 'en')).toBe('Dear Ана, Марко and Петар,')
     expect(greetingFor(people('Agim Aliu'), 'sq')).toBe('I/E dashur Agim,')
     expect(greetingFor(people('A', 'B', 'C', 'D', 'E'), 'sq')).toBe('Të dashur A, B, C…')
+  })
+  it('is formal for a company\'s event', () => {
+    const formal = { formal: true }
+    expect(greetingFor(people('Елена Стојанова'), 'mk', formal)).toBe('Почитуван/а Елена Стојанова,')
+    expect(greetingFor(people('Ана А', 'Марко Б'), 'sq', formal)).toBe('Të nderuar Ана А dhe Марко Б,')
+    expect([greetingFor([], 'mk', formal), greetingFor([], 'sq', formal), greetingFor([], 'en', formal)])
+      .toEqual(['Почитувани,', 'Të nderuar,', 'Dear guests,'])
+  })
+  it('is for the friends at a child\'s birthday', () => {
+    const friends = { friends: true }
+    expect(['mk', 'sq', 'en', 'de'].map((l) => greetingFor([], l, friends)))
+      .toEqual(['Драги другарчиња,', 'Të dashur miq,', 'Dear friends,', 'Dear friends,'])
+    expect(greetingFor(people('Елена Стојанова'), 'mk', friends)).toBe('Драги Елена,')
+  })
+
+  it('is for the friends at a grown-up\'s birthday', () => {
+    const friends = { friends: 'adults' }
+    expect(['mk', 'sq', 'en', 'de'].map((l) => greetingFor([], l, friends)))
+      .toEqual(['Драги пријатели,', 'Të dashur miq,', 'Dear friends,', 'Dear friends,'])
+    expect(greetingFor(people('Елена Стојанова'), 'mk', friends)).toBe('Драги Елена,')
   })
   it('is for the guests on the shared link', () => {
     expect([greetingFor([], 'mk'), greetingFor([], 'sq'), greetingFor([], 'en')]).toEqual(['Драги гости,', 'Të dashur mysafirë,', 'Dear guests,'])

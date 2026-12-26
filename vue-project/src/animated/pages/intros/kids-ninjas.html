@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лизгачки врати</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kelly+Slab&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Ноќна стража",sw:["#141a3c","#ffd66b","#f0483f"],t:{scene:"#141a3c",paper:"#fbf3e1",ink:"#221a2e",accent:"#e8433f",metal:"#ffd66b",soft:"#e6e8fa"}},
+ {name:"Црешов цвет",sw:["#ffe0e8","#d92f6a","#5b2a6e"],t:{scene:"#ffd3de",paper:"#fffaf5",ink:"#3a1428",accent:"#d92f6a",metal:"#ffd978",soft:"#fff0f4"}},
+ {name:"Бамбусова шума",sw:["#0f3b2e","#ffe58a","#ff7a3d"],t:{scene:"#0f3b2e",paper:"#f8f5df",ink:"#173026",accent:"#e95f24",metal:"#ffe58a",soft:"#e2f2dc"}},
+ {name:"Дневен тренинг",sw:["#e6edf2","#e23d2e","#262d3a"],t:{scene:"#cfdbe6",paper:"#ffffff",ink:"#1d2733",accent:"#d93424",metal:"#ffd257",soft:"#eef3f7"}}
+];
+</script>
+<style>
+:root{--wood:color-mix(in srgb,var(--t-ink) 78%,#8a4b2a);--top:max(84px,11svh);--bot:12svh;--suit:color-mix(in srgb,var(--t-ink) 72%,#2b3f9c);
+ --shu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M50 0L64 36L100 50L64 64L50 100L36 64L0 50L36 36ZM50 41a9 9 0 1 0 .01 0z'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:var(--t-ink)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .5s ease}
+/* врати: пар 1 = хартија, пар 2 = насликани */
+.dr{position:absolute;top:calc(var(--top) - 2px);bottom:calc(var(--bot) - 2px);width:calc(50% + 1px);overflow:hidden;will-change:transform}
+.dr.l{left:0}.dr.r{right:0}
+.p1{background:radial-gradient(circle at var(--gx) 46%,#fff 0,var(--t-paper) 40%,color-mix(in srgb,var(--t-paper) 82%,var(--t-metal)) 100%);border:12px solid var(--wood)}
+.p1.l{--gx:100%;border-right-width:7px}.p1.r{--gx:0%;border-left-width:7px}
+.p1 .grid{position:absolute;inset:0;--g:color-mix(in srgb,var(--wood) 80%,transparent);background:repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 4px),var(--g) calc(33.33% - 4px) 33.33%),repeating-linear-gradient(180deg,transparent 0 calc(16.66% - 4px),var(--g) calc(16.66% - 4px) 16.66%);opacity:.75}
+.p1 svg{position:absolute;width:min(62vw,46svh);bottom:-3%;fill:var(--t-ink);opacity:.16;animation:sh 5s ease-in-out infinite alternate}
+.p1.r svg{left:0}
+.p1.l svg{left:-14%;bottom:auto;top:-4%;width:min(56vw,40svh);transform-origin:0 0}
+@keyframes sh{to{transform:translateX(-5%) rotate(1.5deg)}}
+.hd{position:absolute;top:50%;width:14px;height:54px;border-radius:8px;background:var(--t-metal);border:3px solid var(--wood)}
+.l .hd{right:9px}.r .hd{left:9px}
+.p2{background:var(--t-accent);border:10px solid var(--wood)}
+.p2.l{border-right-width:5px}.p2.r{border-left-width:5px}
+.p2 i{position:absolute;top:46%;width:min(88vw,52svh);aspect-ratio:1;border-radius:50%;background:var(--t-metal);translate:0 -50%}
+.p2.l i{right:-5px;transform:translateX(50%)}.p2.r i{left:-5px;transform:translateX(-50%)}
+.p2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:radial-gradient(circle at 50% 100%,transparent 0 13px,color-mix(in srgb,var(--t-accent) 72%,#000) 14px 17px,transparent 18px 27px,color-mix(in srgb,var(--t-accent) 72%,#000) 28px 31px,transparent 32px) 0 0/72px 36px}
+.beam{position:absolute;left:0;right:0;top:0;height:var(--top);background:linear-gradient(180deg,var(--t-scene) 0 calc(100% - 22px),var(--wood) calc(100% - 22px));box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:var(--bot);background:linear-gradient(180deg,var(--wood) 0 14px,transparent 14px),repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.18) 118px 121px),var(--t-scene)}
+.lamp{position:absolute;top:0;width:clamp(44px,12vw,66px);transform-origin:50% 0;animation:sw 3.4s ease-in-out infinite alternate;z-index:4}
+.lamp svg{display:block;width:100%;overflow:visible}
+@keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+/* натпис: две половини, пресечени дијагонално */
+.half{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;padding-bottom:3svh}
+.card{position:relative;width:min(84vw,460px);background:var(--t-paper);border:6px solid var(--wood);border-radius:10px;padding:26px 16px 24px;text-align:center;box-shadow:inset 0 0 0 5px var(--t-paper),inset 0 0 0 8px var(--t-metal),0 12px 26px rgba(0,0,0,.28)}
+.dear{font:800 clamp(15px,4.2vw,19px)/1.3 Manrope,sans-serif}
+.name{font:400 min(26vw,132px,calc(136vw/var(--n,4)))/1.1 "Kelly Slab",sans-serif;color:var(--t-ink);margin:.04em 0 .1em;overflow-wrap:anywhere;text-shadow:0 4px 0 color-mix(in srgb,var(--t-accent) 45%,transparent)}
+.date{display:inline-block;font:800 clamp(14px,4vw,18px)/1.3 Manrope,sans-serif;background:var(--wood);color:var(--t-paper);padding:.45em .9em;border-radius:8px}
+.a{clip-path:polygon(-20% -20%,120% -20%,120% 34%,-20% 66%)}.b{clip-path:polygon(-20% 66%,120% 34%,120% 120%,-20% 120%)}
+.closed .b{visibility:hidden}.closed .a{clip-path:none}
+.star{position:absolute;left:50%;top:50%;width:min(34vw,190px);aspect-ratio:1;margin:calc(min(34vw,190px)/-2);opacity:0;filter:drop-shadow(0 6px 0 rgba(0,0,0,.3));transform:translate(-90vw,34svh)}
+.star i{display:block;width:100%;height:100%;background:linear-gradient(135deg,var(--t-metal-l),var(--t-metal) 50%,var(--t-metal-d));-webkit-mask:var(--shu) center/contain no-repeat;mask:var(--shu) center/contain no-repeat}
+.slash{position:absolute;left:-20%;right:-20%;top:50%;height:10px;margin-top:-5px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);transform:rotate(var(--ang,-20deg)) scaleX(0);transform-origin:0 50%;border-radius:9px;opacity:0}
+.nin{position:absolute;left:50%;top:calc(var(--top) + (100svh - var(--top) - var(--bot))*.47);width:min(66vw,40svh,380px);margin-left:calc(min(66vw,40svh,380px)/-2);transform:translateY(-50%) scale(0) rotate(-300deg);opacity:0;overflow:visible}
+.tap{position:absolute;left:50%;bottom:max(3svh,calc(env(safe-area-inset-bottom) + 10px));translate:-50% 0;width:max-content;max-width:92%;font:800 clamp(16px,4.3vw,19px)/1 Manrope,sans-serif;padding:.85em 1.4em;border-radius:12px;background:var(--t-metal);color:var(--t-ink);box-shadow:0 5px 0 rgba(0,0,0,.3);animation:pulse 1.6s ease-in-out infinite;transition:opacity .25s;z-index:5}
+@keyframes pulse{50%{transform:scale(1.07)}}
+/* редослед */
+.s1 .tap{opacity:0;animation:none}
+.s1 .star{opacity:1;transform:translate(90vw,-34svh);transition:transform .75s linear}
+.s1 .star i{animation:sp .22s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.s1 .slash{animation:sl .75s ease-out .2s both}
+@keyframes sl{0%{opacity:1;transform:rotate(var(--ang)) scaleX(0)}45%{opacity:1;transform:rotate(var(--ang)) scaleX(1)}100%{opacity:0;transform:rotate(var(--ang)) scaleX(1) scaleY(.1)}}
+.s2 .a{transform:translate(9vw,-120svh) rotate(16deg);transition:transform .95s cubic-bezier(.5,-.25,.8,.6)}
+.s2 .b{transform:translate(-9vw,120svh) rotate(-16deg);transition:transform .95s cubic-bezier(.5,-.25,.8,.6)}
+.s3 .p1.l,.s5 .p2.l{transform:translateX(-101%)}.s3 .p1.r,.s5 .p2.r{transform:translateX(101%)}
+.s3 .p1{transition:transform .85s cubic-bezier(.6,-.12,.3,1)}
+.s4 .nin{opacity:1;transform:translateY(-50%);transition:transform .7s cubic-bezier(.2,.9,.3,1.35),opacity .1s}
+.s5 .nin{transform:translateY(-130svh) rotate(25deg);transition:transform .7s cubic-bezier(.5,-.5,.8,.6)}
+.s5 .p2{transition:transform 1.15s cubic-bezier(.6,-.1,.3,1) .3s}
+.s5 .beam,.s5 .lamp{transform:translateY(-130%);animation:none;transition:transform .8s ease-in .75s}
+.s5 .lamp{transform:translateY(-190%)}
+.s5 .floor{transform:translateY(110%);transition:transform .8s ease-in .75s}
+.out.scene{opacity:0}
+.skip{position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 50px));right:max(12px,env(safe-area-inset-right));z-index:60;font:800 12px/1 Manrope,sans-serif;color:#fff;background:rgba(15,14,30,.68);border:1px solid rgba(255,255,255,.45);padding:12px 16px;border-radius:10px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="leaf" viewBox="0 0 300 380"><path d="M20-10h26v400H20zM78-10h16v300H78z"/><path d="M46 90q80-70 150-10-80 44-150 10zM46 112q80 4 118 74-84-6-118-74zM94 210q70-50 122 0-66 34-122 0zM46 290q70-40 120 8-70 24-120-8z"/></symbol>
+ <symbol id="shad" viewBox="0 0 200 230"><path d="M144 56c22-14 42-10 54 2-18 0-28 8-40 16 14 8 24 14 26 28-14-10-28-12-42-18z"/><path d="M110 166l40 12 12 14-12 14-48-14zM82 164l-34 24-8 14 16 8 44-26zM72 126L42 96l-14-12 10-14 12 8 38 30zM128 128l36 10 14 14-14 12-42-4z"/><path d="M64 122q36-18 72 0l6 46q-42 16-84 0z"/><circle cx="100" cy="76" r="54"/></symbol>
+</defs></svg>
+<div class="scene closed" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="dr p2 l"><i></i></div><div class="dr p2 r"><i></i></div>
+  <svg class="nin" viewBox="0 0 200 230" aria-hidden="true">
+    <path d="M144 56c22-14 42-10 54 2-18 0-28 8-40 16z" fill="var(--t-accent)"/><path d="M146 68c22 2 34 16 38 34-14-10-28-12-42-18z" fill="var(--t-accent-d)"/>
+    <path d="M110 166l40 12-4 24-44-12z" fill="var(--suit)"/><path d="M82 164l-34 24 12 20 40-26z" fill="var(--suit)"/>
+    <ellipse cx="52" cy="200" rx="15" ry="10" fill="var(--t-accent-d)"/><ellipse cx="150" cy="192" rx="10" ry="15" fill="var(--t-accent-d)"/>
+    <path d="M72 126l-38-32 14-16 40 30z" fill="var(--suit)"/><path d="M128 128l36 14-6 18-38-12z" fill="var(--suit)"/>
+    <circle cx="38" cy="84" r="12" fill="#ffd9b3"/><circle cx="166" cy="152" r="12" fill="#ffd9b3"/>
+    <path d="M64 122q36-18 72 0l6 46q-42 16-84 0z" fill="var(--suit)"/><path d="M59 148q41 14 82 0l2 14q-42 14-85 0z" fill="var(--t-accent)"/><rect x="90" y="150" width="20" height="18" rx="5" fill="var(--t-accent-d)"/>
+    <circle cx="100" cy="76" r="54" fill="var(--suit)"/><path d="M100 22a54 54 0 0 1 0 108a70 70 0 0 0 0-108z" fill="#000" opacity=".16"/>
+    <rect x="58" y="64" width="84" height="40" rx="20" fill="#ffd9b3"/><ellipse cx="83" cy="85" rx="7.500" ry="9" fill="#1b1420"/><ellipse cx="117" cy="85" rx="7.500" ry="9" fill="#1b1420"/><circle cx="85.500" cy="81.500" r="2.800" fill="#fff"/><circle cx="119.500" cy="81.500" r="2.800" fill="#fff"/>
+    <circle cx="69" cy="95" r="6" fill="#ff8f8f" opacity=".55"/><circle cx="131" cy="95" r="6" fill="#ff8f8f" opacity=".55"/><path d="M47 58q53-24 106 0l-1 14q-52-22-104 0z" fill="var(--t-accent)"/>
+  </svg>
+  <div class="dr p1 l"><svg viewBox="0 0 300 380" aria-hidden="true"><use href="#leaf"/></svg><div class="grid"></div><b class="hd"></b></div>
+  <div class="dr p1 r"><svg viewBox="0 0 200 230" aria-hidden="true"><use href="#shad"/></svg><div class="grid"></div><b class="hd"></b></div>
+  <div class="beam"></div><div class="floor"></div>
+  <div class="lamp" style="left:max(6%,calc(50% - 420px));top:52px"><svg viewBox="0 0 60 104" aria-hidden="true"><path d="M30-60V12" stroke="var(--wood)" stroke-width="3"/><rect x="16" y="8" width="28" height="9" rx="3" fill="var(--wood)"/><rect x="3" y="16" width="54" height="60" rx="24" fill="var(--t-accent)"/><path d="M6 32h48M3 46h54M6 60h48" stroke="#000" stroke-opacity=".16" stroke-width="3"/><path d="M14 34q2-10 10-12" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="16" y="75" width="28" height="8" rx="3" fill="var(--wood)"/><path d="M30 83v18" stroke="var(--t-metal)" stroke-width="6" stroke-linecap="round"/></svg></div>
+  <div class="half a" id="ha"><div class="card">
+    <p class="dear" data-k="dear"></p>
+    <p class="name" data-k="name"></p>
+    <p class="date" data-k="dateText"></p>
+  </div></div>
+  <div class="slash"></div>
+  <div class="star"><i></i></div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,R=document.documentElement,$=i=>document.getElementById(i),sc=$('scene');
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  if(EMBED)R.classList.add('embed');
+  P.fill();
+  if(!D.dateText)document.querySelector('.date').hidden=true;
+  R.style.setProperty('--n',Math.max(5,String(D.name||'').length));
+  let started=false,done=false;const T=[],at=(ms,fn)=>T.push(setTimeout(fn,ms));
+  function end(fast){
+    if(done)return;done=true;T.forEach(clearTimeout);R.classList.add('done');P.open();
+    if(fast){sc.classList.add('out');setTimeout(P.finish,550)}else P.finish();
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end(true);
+    // аголот на резот е точно по патеката на ѕвездата и по работ на двете половини
+    sc.style.setProperty('--ang',-Math.atan2(innerHeight*.32,innerWidth*1.4)*180/Math.PI+'deg');
+    const b=$('ha').cloneNode(true);b.id='';b.className='half b';b.setAttribute('aria-hidden','true');$('ha').after(b);
+    sc.classList.add('s1');                                   // ѕвездата лета
+    at(420,()=>{sc.classList.remove('closed');void b.offsetWidth;sc.classList.add('s2')}); // натписот е пресечен
+    at(1050,()=>sc.classList.add('s3'));                      // хартиените врати
+    at(1450,()=>sc.classList.add('s4'));                      // нинџата скока пред месечината
+    at(2700,()=>{P.open();sc.classList.add('s5')});           // нинџата исчезнува, вторите врати ја откриваат поканата
+    at(4320,()=>end(false));
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('skip').addEventListener('click',()=>{started=true;end(true)});
+})();
+</script>
+</body>
+</html>

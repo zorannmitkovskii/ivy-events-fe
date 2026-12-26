@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Црвен килим · Покана за матура</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+  {name:"Црвено кадифе",sw:["#a3122a","#d9b46a","#0b0a0a"],
+   vars:{},
+   t:{scene:"#0b0a0a",paper:"#f7efe0",ink:"#2a0a10",accent:"#a3122a",metal:"#d9b46a",soft:"#f1e2c6"}},
+  {name:"Кралско сино и сребро",sw:["#1c3f9c","#d3d9e3","#070a13"],
+   vars:{"--bk":"#070a13","--bk2":"#0f1422","--vk":"#1c3f9c","--vkd":"#0b1c4e","--vkl":"#3f67cf","--gold":"#d3d9e3","--goldl":"#ffffff","--goldd":"#7f8a9c","--cream":"#eef1f6","--soft":"#aab2c2","--onmetal":"#0b1020",
+     "--gg":"linear-gradient(100deg,#8b95a8 0%,#cfd6e0 20%,#ffffff 42%,#e2e7ee 55%,#98a2b4 78%,#d7dde6 100%)"},
+   t:{scene:"#070a13",paper:"#f4f6fa",ink:"#0d1836",accent:"#1c3f9c",metal:"#c3cad6",soft:"#e3e8f2"}},
+  {name:"Смарагд и злато",sw:["#0c5c3e","#dcbb72","#06100c"],
+   vars:{"--bk":"#06100c","--bk2":"#0d1a15","--vk":"#0c5c3e","--vkd":"#052a1c","--vkl":"#23875f","--gold":"#dcbb72","--goldl":"#f8e7b4","--goldd":"#977534","--cream":"#f3eedd","--soft":"#b0b8a6","--onmetal":"#0b1a12"},
+   t:{scene:"#06100c",paper:"#f7f3e4",ink:"#0f2c20",accent:"#0c5c3e",metal:"#dcbb72",soft:"#ece6cd"}},
+  {name:"Виолетова и розово злато",sw:["#5c2070","#e6b59d","#0e0812"],
+   vars:{"--bk":"#0e0812","--bk2":"#1a1020","--vk":"#5c2070","--vkd":"#2a0c35","--vkl":"#8a3ea2","--gold":"#e6b59d","--goldl":"#fde4d6","--goldd":"#a97560","--cream":"#f7ebe7","--soft":"#bfaeb8","--onmetal":"#220c2a",
+     "--gg":"linear-gradient(100deg,#b27d67 0%,#dfa98f 20%,#ffeadf 42%,#f0c4ad 55%,#b98570 78%,#e6b59d 100%)"},
+   t:{scene:"#0e0812",paper:"#fbf2ef",ink:"#33123e",accent:"#5c2070",metal:"#e6b59d",soft:"#f3e2df"}}
+];
+</script>
+<style>
+:root{--bk:#0b0a0a;--bk2:#171313;--vk:#a3122a;--vkd:#55060f;--vkl:#d23a4f;--gold:#d9b46a;--goldl:#f8e6b0;--goldd:#93702e;--cream:#f6eddc;--soft:#bcb0a0;--onmetal:#1c1206;
+  --gg:linear-gradient(100deg,#a8823c 0%,#d9b46a 20%,#fff3cf 42%,#ecd08e 55%,#a8823c 78%,#dcb96f 100%);
+  --ease:cubic-bezier(.2,.8,.2,1);--pad:clamp(22px,6vw,64px);
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bk)}
+body{background:var(--bk);color:var(--cream);font-family:Jost,system-ui,sans-serif;font-size:17px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.w{display:inline-block;white-space:nowrap}
+.foil{background:var(--gg);background-size:220% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.cap{font:500 12px Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
+svg .g1{stop-color:var(--goldd)}svg .g2{stop-color:var(--gold)}svg .g3{stop-color:var(--goldl)}
+svg .v1{stop-color:var(--vkd)}svg .v2{stop-color:var(--vk)}svg .v3{stop-color:var(--vkl)}
+
+/* откривање: рефлекторот се пали */
+[data-r]{opacity:0;transform:translateY(28px) scale(.985);filter:blur(5px);transition:opacity .9s ease var(--d,0s),transform 1.1s var(--ease) var(--d,0s),filter .9s ease var(--d,0s)}
+[data-r].in{opacity:1;transform:none;filter:none}
+
+/* ---------- насловна ---------- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:74px 0 0;overflow:hidden;
+  background:radial-gradient(120% 60% at 50% -8%,rgba(255,236,190,.16),transparent 60%),radial-gradient(70% 40% at 50% 62%,color-mix(in srgb,var(--vk) 30%,transparent),transparent 70%),var(--bk)}
+.ph{position:absolute;inset:0 0 34% 0;background:center 22%/cover no-repeat;filter:saturate(.92) brightness(.92);-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent);opacity:0;transform:scale(1.08);transition:opacity 1.6s ease,transform 3s var(--ease)}
+.ph.no-photo{display:none}
+.go .ph{opacity:1;transform:none}
+.has-photo .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.12) 16%,rgba(0,0,0,.34) 34%,rgba(0,0,0,.5) 52%,transparent 70%);z-index:1}
+.htx{position:relative;z-index:3;padding:0 var(--pad);width:100%;max-width:980px}
+.htx>*{opacity:0;transform:translateY(18px);transition:opacity 1s ease var(--d,0s),transform 1.2s var(--ease) var(--d,0s)}
+.go .htx>*{opacity:1;transform:none}
+.medal{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle at 35% 28%,var(--bk2),var(--bk) 70%);box-shadow:0 0 0 1.5px var(--gold),0 0 0 5px var(--bk),0 0 0 6px var(--goldd),0 10px 30px rgba(0,0,0,.6)}
+.medal span{font:italic 500 25px/1 "Playfair Display",serif;letter-spacing:.02em;padding-bottom:3px}
+.medal i{font-style:normal;font-size:.5em;vertical-align:middle;margin:0 .22em;-webkit-text-fill-color:var(--gold)}
+.hero h1{font:italic 500 clamp(46px,min(14.5vw,11svh),118px)/1.02 "Playfair Display",serif;letter-spacing:-.01em;margin:12px 0 10px;padding:0 .12em .08em;text-shadow:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.55))}
+.hero h1 .amp{font-style:italic;font-weight:400;font-size:.7em;margin-right:.1em}
+.sch{font:400 clamp(15px,4vw,18px)/1.35 Jost,sans-serif;color:var(--cream);letter-spacing:.04em}
+.meta{font:400 13px/1.5 Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin-top:4px}
+.meta span:not([hidden])~span:not([hidden])::before{content:"·";margin:0 .7em;color:var(--gold)}
+.has-photo .sch,.has-photo .meta{text-shadow:0 1px 10px rgba(0,0,0,.9)}.has-photo .meta{color:var(--cream)}
+.scene{position:relative;z-index:2;width:100%;height:min(46svh,92vw);margin-top:auto;flex:none}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+#carpet{transform-box:view-box;transform-origin:200px 70px;transform:scaleY(.02);opacity:0;transition:transform 1.5s cubic-bezier(.3,.7,.2,1) .15s,opacity .4s ease .15s}
+.go #carpet{transform:none;opacity:1}
+.post{opacity:0;transition:opacity .8s ease var(--d,0s)}
+.go .post{opacity:1}
+.rope{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease var(--d,0s)}
+.go .rope{stroke-dashoffset:0}
+.when{position:absolute;z-index:3;left:50%;bottom:clamp(18px,4svh,36px);transform:translateX(-50%);width:min(68%,calc(min(46svh,92vw)*.72));opacity:0;transition:opacity 1s ease 1.4s}
+.go .when{opacity:1}
+.when .d{font:500 clamp(19px,5.4vw,25px)/1.2 "Playfair Display",serif;color:var(--cream);text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.when .v{font:400 14px/1.35 Jost,sans-serif;color:var(--cream);margin-top:7px;opacity:.94}
+.when .p{font:500 11px Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--goldl);margin-top:6px}
+/* блицеви */
+.fl{position:absolute;z-index:2;width:110px;height:110px;margin:-55px;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#fff 0,rgba(255,255,255,.85) 5%,rgba(255,244,214,.28) 20%,transparent 58%);animation:fl var(--t,5.5s) linear var(--w,0s) infinite}
+.fl::before,.fl::after{content:"";position:absolute;left:-35%;right:-35%;top:calc(50% - 1px);height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent)}
+.fl::after{transform:rotate(90deg)}
+@keyframes fl{0%,16%,100%{opacity:0;transform:scale(.35)}1.5%{opacity:1;transform:scale(1)}5%{opacity:.15;transform:scale(.7)}7%{opacity:.85;transform:scale(.9)}}
+.bok{position:absolute;z-index:1;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.5),rgba(255,236,190,.12) 45%,transparent 70%);pointer-events:none}
+
+/* ---------- делови ---------- */
+.sec{position:relative;padding:clamp(64px,10vw,116px) var(--pad);text-align:center}
+.in1{max-width:1040px;margin:0 auto}
+h2{font:italic 500 clamp(36px,9vw,62px)/1.05 "Playfair Display",serif;margin:10px 0 0;padding-bottom:.08em}
+.star{display:block;width:22px;height:22px;margin:0 auto 12px;fill:var(--gold)}
+.hd{margin-bottom:clamp(30px,6vw,52px)}
+.hd .sub{color:var(--soft);margin-top:8px;font-size:16px;letter-spacing:.06em}
+
+/* поздрав */
+.greet{background:radial-gradient(80% 50% at 50% 0,rgba(255,236,190,.07),transparent 70%)}
+.greet .dear{font:italic 400 clamp(26px,6.6vw,38px)/1.2 "Playfair Display",serif;padding-bottom:.1em}
+.greet .txt{font:400 clamp(25px,6.4vw,42px)/1.25 "Playfair Display",serif;color:var(--cream);max-width:19ch;margin:18px auto 0;text-wrap:balance}
+.greet .sub{color:var(--soft);max-width:34ch;margin:18px auto 0;font-size:clamp(16px,2vw,19px)}
+.swag{display:block;width:min(270px,74%);height:auto;margin:clamp(34px,6vw,54px) auto 0;overflow:visible}
+
+/* одбројување: маркиза со сијалички */
+.marq{position:relative;max-width:660px;margin:0 auto;padding:48px 30px 44px;border-radius:14px;background:linear-gradient(var(--bk2),var(--bk));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent),0 24px 60px rgba(0,0,0,.55)}
+.marq::before,.marq::after{content:"";position:absolute;inset:0;border-radius:14px;padding:24px;pointer-events:none;
+  background:radial-gradient(circle,var(--goldl) 0,var(--gold) 2.4px,color-mix(in srgb,var(--gold) 30%,transparent) 4px,transparent 6.5px) 0 0/40px 40px round;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:bulb 1.6s steps(1) infinite}
+.marq::after{background-position:20px 20px;animation-delay:-.8s}
+.marq::before,.marq::after{background-size:24px 24px;background-position:0 0}
+.marq::after{filter:brightness(.55)}
+@keyframes bulb{0%{opacity:1}50%{opacity:.45}}
+.marq .cap{display:block;margin-bottom:18px}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cd div{position:relative}
+.cd div+div::before{content:"";position:absolute;left:-2px;top:14%;bottom:26%;width:1px;background:linear-gradient(transparent,var(--goldd),transparent)}
+.cd b{display:block;font:500 clamp(38px,11.5vw,76px)/1 "Playfair Display",serif;font-variant-numeric:tabular-nums lining-nums;padding-bottom:6px}
+.cd span{font:500 11px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+
+/* четири години: ѕвезди на тротоарот */
+.story{display:grid;gap:14px;text-align:left;max-width:560px;margin:0 auto}
+.chap{position:relative;display:grid;grid-template-columns:86px 1fr;gap:16px;align-items:center;padding:18px 18px 18px 12px;border-radius:6px;
+  background:var(--noise),linear-gradient(135deg,var(--bk2),color-mix(in srgb,var(--bk2) 60%,var(--bk)));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 1px 0 rgba(255,255,255,.08),0 14px 34px rgba(0,0,0,.5)}
+.chap .st{position:relative;width:86px;height:86px}
+.chap .st svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.chap .st b{position:absolute;inset:0;display:grid;place-items:center;padding-top:5px;font:600 15px Jost,sans-serif;letter-spacing:.04em;color:var(--onmetal)}
+.chap h3{font:italic 500 clamp(22px,5.6vw,27px)/1.15 "Playfair Display",serif;color:var(--goldl);margin-bottom:5px}
+.chap p{color:var(--cream);font-size:16px;line-height:1.5;opacity:.92}
+@media(min-width:900px){.story{max-width:none;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}.chap{grid-template-columns:1fr;text-align:center;justify-items:center;padding:30px 24px;align-items:start}.chap .st{width:104px;height:104px}}
+
+/* програма: кадифена завеса */
+.velvet{color:var(--cream);background:var(--noise),repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0,rgba(0,0,0,.05) 26px,rgba(255,255,255,.09) 48px,rgba(0,0,0,.08) 70px,rgba(0,0,0,.34) 104px),linear-gradient(var(--vkl) -30%,var(--vk) 22%,var(--vkd) 115%)}
+.velvet::before,.velvet::after{content:"";position:absolute;left:0;right:0;height:7px;background:var(--gg);box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.velvet::before{top:0}.velvet::after{bottom:0}
+.velvet .cap{color:var(--goldl)}
+.velvet h2{color:var(--cream)}
+.velvet .hd .sub{color:var(--cream);opacity:.9}
+.prog{max-width:620px;margin:0 auto;display:grid}
+.ev{padding:26px 0;position:relative}
+.ev+.ev::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--goldl),transparent);opacity:.7}
+.ev .t{font:500 clamp(40px,11vw,58px)/1 "Playfair Display",serif;color:var(--goldl);font-variant-numeric:lining-nums;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.ev h3{font:italic 500 clamp(23px,6vw,30px)/1.2 "Playfair Display",serif;margin-top:8px}
+.ev .wh{font-size:16px;margin-top:4px;opacity:.95}
+.ev .nt{font-size:15px;margin-top:6px;opacity:.9;max-width:44ch;margin-left:auto;margin-right:auto}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:16px}
+.btn{font:500 13.5px Jost,sans-serif;letter-spacing:.06em;color:var(--cream);text-decoration:none;background:rgba(0,0,0,.26);border:1px solid var(--goldl);border-radius:40px;min-height:44px;padding:0 18px;display:inline-flex;align-items:center;cursor:pointer;transition:background .25s,color .25s}
+.btn:hover,.btn:focus-visible{background:var(--goldl);color:var(--onmetal);outline:none}
+
+/* галерија: врамени постери */
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:920px;margin:0 auto}
+.gal figure{aspect-ratio:4/5;padding:5px;background:var(--gg);box-shadow:0 18px 40px rgba(0,0,0,.6);position:relative}
+.gal figure::after{content:"";position:absolute;inset:5px;box-shadow:inset 0 0 0 3px var(--bk),inset 0 0 0 4px var(--gold);pointer-events:none}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal.odd figure:first-child{grid-column:1/-1;aspect-ratio:5/4}
+.gal[data-n="1"]{grid-template-columns:minmax(0,420px);justify-content:center}
+@media(min-width:900px){.gal{grid-template-columns:repeat(3,1fr);gap:22px}.gal.odd figure:first-child{grid-column:auto;aspect-ratio:4/5}.gal[data-n="2"],.gal[data-n="4"]{grid-template-columns:repeat(2,minmax(0,340px));justify-content:center}}
+
+/* детали: пропусници */
+.det{display:grid;gap:18px;max-width:420px;margin:0 auto}
+@media(min-width:900px){.det{max-width:none;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.det[data-n="1"]{grid-template-columns:minmax(0,440px);justify-content:center}}
+.dc{position:relative;padding:34px 24px 30px;background:linear-gradient(160deg,var(--bk2),var(--bk));box-shadow:inset 0 0 0 1px var(--goldd),inset 0 0 0 5px var(--bk),inset 0 0 0 6px color-mix(in srgb,var(--gold) 55%,transparent),0 18px 40px rgba(0,0,0,.5)}
+.dc .n{font:500 11px Jost,sans-serif;letter-spacing:.3em;color:var(--gold);margin-bottom:10px}
+.dc h3{font:italic 500 26px/1.15 "Playfair Display",serif;padding-bottom:.1em;margin-bottom:8px}
+.dc p{color:var(--cream);opacity:.9;font-size:16px}
+.dc::before,.dc::after{content:"";position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--bk);box-shadow:inset 0 0 0 1px var(--goldd)}
+.dc::before{left:-8px}.dc::after{right:-8px}
+
+/* одговор */
+.rs{background:radial-gradient(70% 46% at 50% 0,color-mix(in srgb,var(--vk) 34%,transparent),transparent 72%)}
+.rsvp{max-width:520px;margin:0 auto;text-align:center}
+.q{font:italic 500 clamp(34px,9vw,56px)/1.08 "Playfair Display",serif;padding-bottom:.1em;margin:10px 0 24px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn button{font:500 16px Jost,sans-serif;min-height:58px;padding:8px 10px;border-radius:4px;border:1px solid var(--gold);background:transparent;color:var(--cream);cursor:pointer;transition:background .3s,color .3s,box-shadow .3s}
+.yn button.on{background:var(--gg);color:var(--onmetal);border-color:transparent;box-shadow:0 10px 30px color-mix(in srgb,var(--gold) 30%,transparent)}
+.more{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .7s var(--ease),opacity .5s}
+.more>div{overflow:hidden;min-height:0}
+.rsvp.answered .more{grid-template-rows:1fr;opacity:1;visibility:visible}
+.f{display:block;margin-top:24px;text-align:left;font:500 11.5px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:4px;font:400 19px Jost,sans-serif;letter-spacing:0;text-transform:none;color:var(--cream);padding:10px 0;min-height:46px;border:0;border-bottom:1px solid var(--soft);background:transparent;outline:none;border-radius:0}
+.f textarea{resize:vertical;line-height:1.4}
+.f select option{background:var(--bk2);color:var(--cream)}
+.f input:focus,.f select:focus,.f textarea:focus{border-bottom-color:var(--goldl);box-shadow:0 1px 0 var(--goldl)}
+.f input.err{border-bottom:2px solid #ff8f8f}
+.rsvp [role=alert]{color:#ffb4b4;text-align:left}
+.send{margin-top:32px;width:100%;min-height:60px;border:0;border-radius:4px;cursor:pointer;font:600 15px Jost,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#fff;
+  background:var(--noise),linear-gradient(var(--vkl) -40%,var(--vk) 40%,var(--vkd) 130%);box-shadow:inset 0 0 0 1px var(--goldl),0 14px 34px rgba(0,0,0,.5);transition:filter .25s,transform .25s}
+.send:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.thx{display:none;padding:26px 0 8px}
+.thx.show{display:block;animation:thx 1s var(--ease) both}
+@keyframes thx{from{opacity:0;transform:scale(.94)}}
+.thx svg{width:54px;height:54px;fill:var(--gold);margin-bottom:12px}
+.thx h3{font:italic 500 clamp(32px,8vw,48px)/1.1 "Playfair Display",serif;padding-bottom:.1em}
+.thx p{color:var(--cream);margin-top:10px;font-size:18px}
+.rsvp.sent .q,.rsvp.sent .yn,.rsvp.sent .more,.rsvp.sent>.cap,.rsvp.sent>.star{display:none}
+
+/* крај */
+footer{position:relative;text-align:center;padding:clamp(70px,11vw,120px) var(--pad) clamp(44px,7vw,70px);overflow:hidden}
+footer .love{font:italic 400 clamp(22px,5.6vw,30px) "Playfair Display",serif;color:var(--cream)}
+footer .nm{font:italic 500 clamp(40px,12vw,92px)/1.04 "Playfair Display",serif;padding:0 .1em .1em;margin:8px 0 22px}
+footer .nm .amp{font-size:.7em;font-weight:400}
+footer .by{font:400 14px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--cream);margin-top:26px}
+footer .by b{font-weight:600;color:var(--goldl);white-space:nowrap}
+footer .medal{margin-bottom:0}
+
+.embed body{overflow:hidden}
+.embed *,.embed *::before,.embed *::after,.still *,.still *::before,.still *::after{transition:none!important;animation:none!important}
+.still .fl,.embed .fl{opacity:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-r]{opacity:1!important;transform:none!important;filter:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gPost" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="g1"/><stop offset=".3" class="g3"/><stop offset=".55" class="g2"/><stop offset="1" class="g1"/></linearGradient>
+    <radialGradient id="gBall" cx=".35" cy=".3" r=".8"><stop offset="0" class="g3"/><stop offset=".45" class="g2"/><stop offset="1" class="g1"/></radialGradient>
+    <linearGradient id="gStar" x1="0" x2="1" y1="0" y2="1"><stop offset="0" class="g3"/><stop offset=".5" class="g2"/><stop offset="1" class="g1"/></linearGradient>
+    <linearGradient id="gCarpet" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="v1"/><stop offset=".45" class="v2"/><stop offset="1" class="v3"/></linearGradient>
+    <linearGradient id="gRope" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="v3"/><stop offset=".5" class="v2"/><stop offset="1" class="v1"/></linearGradient>
+    <symbol id="post" viewBox="-24 -152 48 160" overflow="visible">
+      <ellipse cx="0" cy="3" rx="24" ry="5" fill="#000" opacity=".5"/>
+      <path d="M-20 0a20 6 0 0 0 40 0c0-6-9-9-13-10h-14c-4 1-13 4-13 10z" fill="url(#gPost)"/>
+      <ellipse cx="0" cy="-10" rx="7" ry="2" fill="url(#gBall)"/>
+      <rect x="-3.6" y="-128" width="7.2" height="118" fill="url(#gPost)"/>
+      <rect x="-6" y="-131" width="12" height="5" rx="2" fill="url(#gPost)"/>
+      <rect x="-4.5" y="-124" width="9" height="3" rx="1.5" fill="url(#gPost)" opacity=".8"/>
+      <circle cx="0" cy="-140" r="9.5" fill="url(#gBall)"/>
+      <circle cx="-3" cy="-143.5" r="2.4" fill="#fff" opacity=".75"/>
+    </symbol>
+    <symbol id="st5" viewBox="0 0 100 100"><path d="M50 4l13.2 28.6 31.3 3.7-23.2 21.4 6.2 30.9L50 73.2 22.5 88.6l6.2-30.9L5.5 36.3l31.3-3.7z"/></symbol>
+    <filter id="pile" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.3 .8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .7 -.2"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  </defs>
+</svg>
+
+<header class="hero" data-sec="hero">
+  <div class="ph" data-photo-bg></div>
+  <i class="bok" style="left:8%;top:44%;width:70px;height:70px"></i><i class="bok" style="right:6%;top:38%;width:96px;height:96px;opacity:.7"></i><i class="bok" style="left:22%;top:52%;width:40px;height:40px;opacity:.8"></i><i class="bok" style="right:24%;top:50%;width:34px;height:34px"></i><i class="bok" style="left:-4%;top:60%;width:120px;height:120px;opacity:.45"></i><i class="bok" style="right:-6%;top:64%;width:130px;height:130px;opacity:.4"></i>
+  <i class="fl" style="left:12%;top:48%;--w:.9s;--t:5.2s"></i><i class="fl" style="left:86%;top:44%;--w:2.1s;--t:6.4s"></i><i class="fl" style="left:28%;top:56%;--w:3.4s;--t:7.1s"></i><i class="fl" style="left:74%;top:58%;--w:1.5s;--t:4.6s"></i><i class="fl" style="left:5%;top:66%;--w:4.4s;--t:6s"></i><i class="fl" style="left:95%;top:70%;--w:2.9s;--t:5.6s"></i>
+  <div class="htx">
+    <div class="medal" id="mono" style="--d:.1s"></div>
+    <p class="cap" id="evn" style="--d:.25s"></p>
+    <h1 id="cnames" class="foil" style="--d:.4s"></h1>
+    <p class="sch" data-k="school" style="--d:.6s"></p>
+    <p class="meta" data-opt style="--d:.7s"><span data-k="klas"></span><span data-k="generation"></span></p>
+  </div>
+  <div class="scene">
+    <svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <ellipse cx="200" cy="330" rx="230" ry="46" fill="#000" opacity=".5"/>
+      <g id="carpet">
+        <polygon points="176,70 224,70 352,362 48,362" fill="url(#gCarpet)"/>
+        <polygon points="176,70 224,70 352,362 48,362" fill="#000" filter="url(#pile)" opacity=".55"/>
+        <polygon points="196,70 204,70 232,362 168,362" fill="#fff" opacity=".06"/>
+        <path d="M176 70L48 362M224 70L352 362" stroke="var(--vkd)" stroke-width="3" opacity=".8"/>
+        <path d="M178.5 70L57 362M221.5 70L343 362" stroke="var(--gold)" stroke-width=".9" opacity=".65"/>
+      </g>
+      <g class="post" style="--d:1.2s"><use href="#post" x="136.500" y="104.5" width="9" height="30"/><use href="#post" x="254.500" y="104.5" width="9" height="30"/></g>
+      <path class="rope" pathLength="1" style="--d:1.25s" d="M109 141Q126 143 141 109" fill="none" stroke="url(#gRope)" stroke-width="3.2" stroke-linecap="round"/>
+      <path class="rope" pathLength="1" style="--d:1.25s" d="M291 141Q274 143 259 109" fill="none" stroke="url(#gRope)" stroke-width="3.2" stroke-linecap="round"/>
+      <g class="post" style="--d:1s"><use href="#post" x="99" y="124" width="20" height="66.700"/><use href="#post" x="281" y="124" width="20" height="66.700"/></g>
+      <path class="rope" pathLength="1" style="--d:1.05s" d="M36 204Q76 222 109 142" fill="none" stroke="url(#gRope)" stroke-width="7" stroke-linecap="round"/>
+      <path class="rope" pathLength="1" style="--d:1.05s" d="M364 204Q324 222 291 142" fill="none" stroke="url(#gRope)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M36 204Q76 222 109 142" class="rope" pathLength="1" style="--d:1.15s" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.6" stroke-linecap="round" transform="translate(0 -2)"/>
+      <path d="M364 204Q324 222 291 142" class="rope" pathLength="1" style="--d:1.15s" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.6" stroke-linecap="round" transform="translate(0 -2)"/>
+      <g class="post" style="--d:.8s"><use href="#post" x="14" y="184" width="44" height="146.700"/><use href="#post" x="342" y="184" width="44" height="146.700"/></g>
+      <path class="rope" pathLength="1" style="--d:.9s" d="M36 205Q20 300 -40 290" fill="none" stroke="url(#gRope)" stroke-width="10" stroke-linecap="round"/>
+      <path class="rope" pathLength="1" style="--d:.9s" d="M364 205Q380 300 440 290" fill="none" stroke="url(#gRope)" stroke-width="10" stroke-linecap="round"/>
+    </svg>
+    <div class="when"><p class="d" data-k="dateText"></p><p class="v" data-k="venue"></p><p class="p" data-k="place"></p></div>
+  </div>
+</header>
+
+<section class="sec greet" data-sec="greet">
+  <div class="in1">
+    <svg class="star" data-r><use href="#st5"/></svg>
+    <p class="dear foil" data-k="dear" data-r></p>
+    <p class="txt" data-r style="--d:.12s">Со радост ве поканувам на мојата матурска вечер.</p>
+    <p class="sub" data-r style="--d:.24s">Една вечер, еден црвен килим и сите луѓе што ми значат. Дојдете да ја прославиме заедно.</p>
+    <svg class="swag" data-r style="--d:.3s" viewBox="0 0 270 96" aria-hidden="true">
+      <path d="M26 30Q135 118 244 30" fill="none" stroke="url(#gRope)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M26 28Q135 114 244 28" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>
+      <use href="#post" x="13" y="6" width="26" height="86.700"/><use href="#post" x="231" y="6" width="26" height="86.700"/>
+    </svg>
+  </div>
+</section>
+
+<section class="sec" data-sec="count">
+  <div class="marq" data-r>
+    <span class="cap">Премиерата почнува за</span>
+    <div class="cd">
+      <div><b class="foil" id="cd">0</b><span>дена</span></div>
+      <div><b class="foil" id="ch">00</b><span>часа</span></div>
+      <div><b class="foil" id="cm">00</b><span>минути</span></div>
+      <div><b class="foil" id="cs">00</b><span>секунди</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" data-sec="story">
+  <div class="in1">
+    <div class="hd" data-r><svg class="star"><use href="#st5"/></svg><p class="cap">Патот до килимот</p><h2 class="foil">Четири години</h2></div>
+    <div class="story" id="story"></div>
+  </div>
+</section>
+
+<section class="sec velvet" data-sec="program">
+  <div class="in1">
+    <div class="hd" data-r><p class="cap">Програма</p><h2>Големата вечер</h2><p class="sub" data-k="dateText"></p></div>
+    <div class="prog" id="prog"></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="gallery">
+  <div class="in1">
+    <div class="hd" data-r><svg class="star"><use href="#st5"/></svg><p class="cap">Фотографии</p><h2 class="foil">Пред камерите</h2></div>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="info">
+  <div class="in1">
+    <div class="hd" data-r><svg class="star"><use href="#st5"/></svg><p class="cap">Детали</p><h2 class="foil">Добро е да знаете</h2></div>
+    <div class="det" id="det"></div>
+  </div>
+</section>
+
+<section class="sec rs" data-sec="rsvp">
+  <form class="rsvp" id="rsvp" data-r novalidate>
+    <svg class="star"><use href="#st5"/></svg>
+    <p class="cap">Листа на гости</p>
+    <p class="q foil">Дали ќе дојдете?</p>
+    <div class="yn"><button type="button" data-a="yes">Да, со радост</button><button type="button" data-a="no">За жал, не</button></div>
+    <div class="more"><div>
+      <label class="f">Име и презиме<input name="name" autocomplete="name" required></label>
+      <div data-yes-only hidden>
+        <label class="f">Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label class="f">Исхрана или алергии<input name="diet"></label>
+      </div>
+      <label class="f">Порака<textarea name="msg" rows="2"></textarea></label>
+      <button type="submit" class="send">Испрати</button>
+    </div></div>
+    <div class="thx" data-thanks><svg><use href="#st5"/></svg><h3 class="foil" data-thx-t></h3><p data-thx-s></p></div>
+  </form>
+</section>
+
+<footer class="velvet" data-sec="foot">
+  <div data-r>
+    <p class="love">Ве очекувам,</p>
+    <div class="nm" id="fnames"></div>
+    <div class="medal" id="mono2"></div>
+    <p class="by" data-opt><span>Потврдете до</span> <b data-k="rsvpBy"></b></p>
+  </div>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+const P=POKANA,D=P.data,X=P.esc,$=s=>document.querySelector(s),R=document.documentElement;
+const still=P.still||R.classList.contains('embed');if(still)R.classList.add('still');
+const names=D.groom?`<span class="w">${X(D.bride)}</span> <span class="w"><span class="amp">&amp;</span> ${X(D.groom)}</span>`
+  :X(D.names).split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ');
+function fit(el){const go=()=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),n=0;
+  while(el.scrollWidth>el.clientWidth+1&&n++<40){fs*=.95;el.style.fontSize=fs.toFixed(1)+'px';}};
+  go();if(document.fonts)document.fonts.ready.then(go);addEventListener('resize',go);}
+$('#cnames').innerHTML=$('#fnames').innerHTML=names;fit($('#cnames'));fit($('#fnames'));
+const ini=(D.initials||[]).filter(Boolean).map(X);
+$('#mono').innerHTML=$('#mono2').innerHTML=`<span class="foil">${ini.join('<i>·</i>')}</span>`;
+if(!ini.length){$('#mono').hidden=true;$('#mono2').hidden=true;}
+$('#evn').textContent=D.eventName||P.tr('Матурска вечер');
+const opt=(v,a,b)=>v?a+X(v)+b:'',it=e=>`data-item="${X(e.item||'')}"`,note=e=>e.text&&e.text!==e.where?e.text:'';
+const acts=(e,i)=>{let a='';
+  if(P.hasMap(e))a+=`<a class="btn" href="${X(P.mapOf(e))}" target="_blank" rel="noopener">Мапа</a>`;
+  if(P.hasCal(e))a+=`<a class="btn" href="${X(P.gcalUrl(e))}" target="_blank" rel="noopener">Google календар</a><button type="button" class="btn" data-ics="${i}">Apple / Outlook</button>`;
+  return a?`<div class="acts">${a}</div>`:'';};
+const story=D.story||[],prog=D.program||[],det=D.details||[],ph=P.photos();
+$('#story').innerHTML=story.map((c,i)=>`<div class="chap" data-r ${it(c)} style="--d:${(i%3)*.1}s"><div class="st"><svg fill="url(#gStar)"><use href="#st5"/></svg><b>${X(c.yr||String(i+1))}</b></div><div>${opt(c.title,'<h3>','</h3>')}${opt(c.text,'<p>','</p>')}</div></div>`).join('');
+$('#prog').innerHTML=prog.map((e,i)=>`<div class="ev" data-r ${it(e)}>${opt(e.time,'<div class="t">','</div>')}${opt(e.title,'<h3>','</h3>')}${opt(e.where,'<p class="wh">','</p>')}${opt(note(e),'<p class="nt">','</p>')}${acts(e,i)}</div>`).join('');
+const g=$('#gal');g.dataset.n=ph.length;if(ph.length%2&&ph.length>1)g.classList.add('odd');
+g.innerHTML=ph.map((u,i)=>`<figure data-r style="--d:${(i%2)*.1}s"><img src="${X(u)}" alt="" loading="lazy"></figure>`).join('');
+$('#det').dataset.n=det.length;
+$('#det').innerHTML=det.map((d,i)=>`<div class="dc" data-r ${it(d)} style="--d:${(i%3)*.1}s"><div class="n">№ ${String(i+1).padStart(2,'0')}</div>${opt(d.title,'<h3 class="foil">','</h3>')}${opt(d.text,'<p>','</p>')}</div>`).join('');
+[['story',story],['program',prog],['gallery',ph],['info',det]].forEach(([s,l])=>{if(!l.length)$(`[data-sec=${s}]`).remove();});
+if(!D.dateISO)$('[data-sec=count]').remove();
+P.fill();
+document.querySelectorAll('[data-k]').forEach(el=>{if(!el.textContent.trim())el.hidden=true;});
+document.querySelectorAll('[data-opt]').forEach(el=>{if(![...el.querySelectorAll('[data-k]')].some(k=>!k.hidden))el.hidden=true;});
+document.querySelectorAll('[data-ics]').forEach(b=>b.addEventListener('click',()=>P.ics(prog[+b.dataset.ics])));
+const pad=(n,k)=>k==='d'?String(n):String(n).padStart(2,'0');
+P.countdown(t=>['d','h','m','s'].forEach(k=>{const el=$('#c'+k);if(el)el.textContent=pad(t[k],k);}));
+P.rsvp($('#rsvp'));
+if(still){document.querySelectorAll('[data-r]').forEach(e=>e.classList.add('in'));document.body.classList.add('go');}
+else{P.reveal();P.start(()=>setTimeout(()=>document.body.classList.add('go'),60));}
+})();
+</script>
+</body>
+</html>

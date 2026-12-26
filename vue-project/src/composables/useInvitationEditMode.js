@@ -122,13 +122,16 @@ export function useInvitationEditMode() {
   /**
    * Asks before the editor is left with changes that leaving would lose.
    *
-   *  opts.isUnsaved()    — whether leaving now loses something (default: a
-   *                        change made in this visit that no save cleared).
+   *  opts.isUnsaved(to)  — whether leaving now (for `to`; none when the tab
+   *                        closes) needs the question (default: a change made
+   *                        in this visit that no save cleared).
    *  opts.settle()       — writes what is pending first (the autosave flush);
    *                        a change it saves needs no question.
    *  opts.beforeUnload() — the same, synchronously, for a closing tab.
    *  opts.confirmLeave() — resolves true to leave (after "Save and exit" or
    *                        "Discard"), false to keep editing.
+   *  opts.staysOnPage(to, from) — whether a navigation keeps this editor
+   *                        (default: the same route record).
    *  opts.message        — the text for the plain `window.confirm` fallback,
    *                        used only when no `confirmLeave` is given.
    *
@@ -139,6 +142,7 @@ export function useInvitationEditMode() {
     if (removeUnsavedGuard) return removeUnsavedGuard;
     const isUnsaved = opts.isUnsaved || (() => changed.value);
     const confirmLeave = opts.confirmLeave || (() => window.confirm(opts.message || ''));
+    const stays = opts.staysOnPage || staysOnPage;
     let asking = false;
 
     const onBeforeUnload = (e) => {
@@ -152,7 +156,7 @@ export function useInvitationEditMode() {
     window.addEventListener('beforeunload', onBeforeUnload);
 
     const removeGuard = router.beforeEach(async (to, from) => {
-      if (!changed.value || staysOnPage(to, from)) return true;
+      if (!changed.value || stays(to, from)) return true;
       // Another navigation while the question is open: that one is answered first.
       if (asking) return false;
       asking = true;
@@ -160,7 +164,7 @@ export function useInvitationEditMode() {
         if (opts.settle) {
           try { await opts.settle(); } catch (err) { console.warn('[editMode] save before leaving failed', err); }
         }
-        if (!isUnsaved()) return true;
+        if (!isUnsaved(to)) return true;
         const leave = await confirmLeave(to);
         if (!leave) return false;
         clearDirty();
@@ -846,6 +850,7 @@ export function useInvitationEditMode() {
     clearDirty,
     toggleSection,
     setupUnsavedGuard,
+    staysOnPage,
     saveFullEvent,
     saving,
     onChange,

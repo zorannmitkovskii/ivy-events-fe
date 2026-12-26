@@ -5,6 +5,8 @@
   <div ref="rootRef" class="unified-invitation" :class="[preset.id, { 'edit-active': isEditMode }]" :style="rootStyle">
     <!-- INV-202: inside the catalogue's preview — says what is only an example -->
     <InvitationLanguageSwitch v-if="!isEditMode && !isEmbedPreview && !isGuestPreview" />
+    <!-- FD-06a §3: a visitor looking at a design can edit it right away -->
+    <DemoEditCta v-if="showDemoEdit" />
     <p v-if="isEmbedPreview" class="sample-preview-badge" data-testid="sample-preview-badge">
       {{ t('editSection.samplePreview.badge') }}
     </p>
@@ -213,6 +215,8 @@ import RsvpForm from '@/components/invitations/shared/RsvpForm.vue';
 import InvitationMusic from '@/components/invitations/shared/InvitationMusic.vue';
 import MusicCredit from '@/components/invitations/shared/MusicCredit.vue';
 import InvitationLanguageSwitch from '@/components/invitations/shared/InvitationLanguageSwitch.vue';
+import DemoEditCta from '@/components/invitations/shared/DemoEditCta.vue';
+import { isAuthenticated } from '@/services/auth.service';
 import { entryColours } from '@/config/entryCatalog.js';
 import { buildContent, greetingFor } from '@/animated/content.js';
 import { rememberEntrySeen } from '@/utils/entrySeen';
@@ -259,6 +263,14 @@ const shownWeddingDate = computed(() => {
  */
 const isEmbedPreview = computed(() => route.query.embed === '1' && route.query.preview === '1' && !isEditMode.value);
 async function sendSampleRsvp() { /* a preview: nothing is sent */ }
+
+// FD-06a §3: "Edit this invitation" on a design's own demo, for a visitor who
+// is not signed in. Never on a real invitation (it has an event), in the
+// catalogue's small preview, or for the builder (no longer started, TD-07 §5).
+const showDemoEdit = computed(() =>
+  isDesignDemo.value && route.query.embed !== '1' && !isBuilder.value
+    // A design made for another kind of event would be saved as a wedding.
+    && !!DESIGN_PRESETS[designId.value] && !DESIGN_PRESETS[designId.value].category && !isAuthenticated());
 
 /* ---- The final preview as a guest (INV-602) ------------------------ */
 // The editor's own "preview as guest" (INV-104, ?preview=1): this page, its

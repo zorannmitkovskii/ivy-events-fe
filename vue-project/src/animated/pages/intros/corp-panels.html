@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Панели</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Теракота и петрол",sw:["#d9633f","#17474f","#f3e6d2"],t:{scene:"#17474f",paper:"#faf3e7",ink:"#17343a",accent:"#d9633f",metal:"#e0a944",soft:"#f3e6d2"}},
+ {name:"Кобалт и жолта",sw:["#2349c4","#f4c63d","#f1f3f9"],t:{scene:"#e3e7f2",paper:"#ffffff",ink:"#14224f",accent:"#2349c4",metal:"#f4c63d",soft:"#f1f3f9"}},
+ {name:"Слива и праскова",sw:["#4b2142","#ef9a76","#fbeee6"],t:{scene:"#4b2142",paper:"#fdf4ee",ink:"#3c1934",accent:"#ef9a76",metal:"#c9a05a",soft:"#fbe3d6"}},
+ {name:"Маслинка и крем",sw:["#6d7442","#e9e1cb","#c2572f"],t:{scene:"#e9e1cb",paper:"#fffcf3",ink:"#2d3119",accent:"#6d7442",metal:"#c2572f",soft:"#f5efdf"}}
+];
+</script>
+<style>
+:root{
+  /* боја нанесена со валјак: ситна зрнеста кора */
+  --paint:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4' stitchTiles='stitch' result='t'/%3E%3CfeDiffuseLighting in='t' surfaceScale='.9' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Geologica,system-ui,sans-serif}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;transition:opacity .5s ease}
+.pn{position:absolute;inset:0;will-change:transform;transform:scale(var(--s0,1));transition:transform 1.25s cubic-bezier(.62,0,.18,1)}
+.pn svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.tx{position:absolute;left:0;right:0;color:var(--ptx)}
+.tx>*:empty{display:none}
+.dear{font-weight:400;font-size:clamp(14px,3.9vw,18px)}
+.ttl{margin-top:.35em;font-weight:700;font-size:clamp(33px,10vw,76px);line-height:1.02;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:break-word}
+.co{margin-top:1em;font-weight:600;font-size:clamp(14px,3.8vw,18px)}
+.dt{margin-top:.25em;font-weight:400;font-size:clamp(14px,3.8vw,18px)}
+.tap{position:absolute;white-space:nowrap;font-weight:600;font-size:clamp(14px,3.8vw,16px);line-height:1;padding:1em 1.6em;border-radius:99px;color:var(--t-ink);background:var(--t-paper);animation:pulse 2.4s ease-in-out infinite;transition:opacity .3s}
+@keyframes pulse{0%,100%{box-shadow:0 5px 14px rgba(0,0,0,.24),0 0 0 0 color-mix(in srgb,var(--t-paper) 65%,transparent)}55%{box-shadow:0 5px 14px rgba(0,0,0,.24),0 0 0 12px color-mix(in srgb,var(--t-paper) 0%,transparent)}}
+.go .tap{animation:none}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font:400 12px/1 Geologica,sans-serif;color:#fff;background:rgba(16,18,22,.58);border:1px solid rgba(255,255,255,.3);padding:11px 15px;border-radius:30px;cursor:pointer;transition:opacity .4s,background .2s}
+.skip:hover{background:rgba(16,18,22,.8)}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.out.scene{opacity:0}
+.embed *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div id="st"></div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,T=P.theme,root=document.documentElement,$=i=>document.getElementById(i),esc=P.esc;
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const sc=$('scene'),box=$('st'),skip=$('skip');
+  const paint=getComputedStyle(root).getPropertyValue('--paint').trim().replace(/^url\(["']?|["']?\)$/g,'');
+  // шест бои од палетата; соседните панели секогаш се разликуваат
+  const K={paper:T.paper,soft:P.mix(T.soft,T.metal,.16),acc:T.accent,met:T.metal,scn:T.scene,ink:P.mix(T.ink,T.scene,T.dark?.2:.06),tint:P.mix(T.accent,T.paper,.52)};
+  if(P.contrast(K.scn,K.ink)<1.5)K.ink=P.mix(T.accent,'#ffffff',.18);
+  let PN=[];
+  /* панел: тврда плоча со дебелина (светол раб, темен раб, сенка врз следната) */
+  function panel(d,col,o){return Object.assign({d,col},o)}
+  function build(){
+    const W=innerWidth,H=innerHeight,wide=W/H>1.15,o=30,R=Math.min(W,H);
+    const full=`M${-o} ${-o}H${W+o}V${H+o}H${-o}Z`;
+    let L;
+    if(!wide){
+      const a=H*.60,r=W*.5;
+      L=[
+        // позадина во две крила: последна се дели
+        panel(`M${-o} ${-o}H${W/2+.6}V${H+o}H${-o}Z`,K.soft,{to:[-1.12,0],flat:1}),
+        panel(`M${W/2-.6} ${-o}H${W+o}V${H+o}H${W/2-.6}Z`,K.soft,{to:[1.12,0],flat:1}),
+        panel(`M${W+o} ${-o}V${H*.62}A${W*.98} ${W*.98} 0 0 1 ${W*.1} ${-o}Z`,K.met,{to:[.5,-1.05]}),
+        panel(`M${-o} ${H*.02}L${W*.74} ${H*.31}V${H+o}H${-o}Z`,K.scn,{to:[-1.1,.1]}),
+        panel(`M${W+o} ${H*.17}V${H+o}H${W*.42}V${H*.17+W*.29+o/2}A${W*.29+o/2} ${W*.29+o/2} 0 0 1 ${W*.71+o/2} ${H*.17}Z`,K.tint,{to:[1.05,0]}),
+        panel(`M${-o} ${a}A${r+o} ${r+o} 0 0 1 ${W+o} ${a}V${H+o}H${-o}Z`,K.ink,{to:[0,1.1]}),
+        panel(`M${-o} ${H*.315}H${W*.9}V${H*.70}H${-o}Z`,K.paper,{to:[-1.12,0],text:[W*.075,H*.315,W*.78,H*.385]}),
+        panel(`M${-o} ${H+o}V${H*.70}H${W*.36}L${W+o} ${H*.93}V${H+o}Z`,K.acc,{to:[.1,1.05],tap:[W*.075,H*.865]})
+      ];
+    }else{
+      L=[
+        panel(`M${-o} ${-o}H${W/2+.6}V${H+o}H${-o}Z`,K.soft,{to:[-1.12,0],flat:1}),
+        panel(`M${W/2-.6} ${-o}H${W+o}V${H+o}H${W/2-.6}Z`,K.soft,{to:[1.12,0],flat:1}),
+        panel(`M${W+o} ${-o}V${H*.9}A${H*.95} ${H*.95} 0 0 1 ${W-H*.95} ${-o}Z`,K.met,{to:[.7,-1.05]}),
+        panel(`M${-o} ${-o}H${W*.3}L${W*.62} ${H+o}H${-o}Z`,K.scn,{to:[-1.05,0]}),
+        panel(`M${W+o} ${H+o}H${W*.66}V${H*.36+W*.12}A${W*.12} ${W*.12} 0 0 1 ${W*.9} ${H*.36+W*.12}V${H*.62}H${W+o}Z`,K.tint,{to:[.6,1.05]}),
+        panel(`M${W*.42} ${H+o}A${H*.44} ${H*.44} 0 0 1 ${W*.42+H*.88} ${H+o}Z`,K.ink,{to:[0,1.1]}),
+        panel(`M${-o} ${H*.2}H${W*.63}V${H*.74}H${-o}Z`,K.paper,{to:[-1.1,0],text:[W*.075,H*.2,W*.52,H*.54]}),
+        panel(`M${-o} ${H+o}V${H*.74}H${W*.3}L${W*.44} ${H+o}Z`,K.acc,{to:[-.2,1.05],tap:[W*.075,H*.84]})
+      ];
+    }
+    PN=L;
+    box.innerHTML=L.map((p,i)=>{
+      const h=T.dark?.34:.24,sh=p.flat?'':`<g fill="#0a0c10"><path d="${p.d}" opacity="${h*.5}" transform="translate(3 5)" filter="url(#b1)"/><path d="${p.d}" opacity="${h}" transform="translate(7 14)" filter="url(#b2)"/></g>`;
+      const tx=p.text?`<div class="tx" style="left:${p.text[0]}px;top:${p.text[1]}px;width:${p.text[2]}px;height:${p.text[3]}px;--ptx:${P.readable(T.ink,p.col,7)};display:flex;flex-direction:column;justify-content:center;transform-origin:0 50%"><p class="dear">${esc(P.dear)}</p><h1 class="ttl">${esc(D.title)}</h1><p class="co">${esc(D.company)}</p><p class="dt">${esc(D.dateText)}</p></div>`:'';
+      const tp=p.tap?`<div class="tap" style="left:${p.tap[0]}px;top:${p.tap[1]}px">${esc(P.tr('Допрете за отворање'))}</div>`:'';
+      return `<div class="pn" data-i="${i}"><svg aria-hidden="true"><defs><clipPath id="c${i}"><path d="${p.d}"/></clipPath>${i===0?`<filter id="b1" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter><filter id="b2" x="-8%" y="-8%" width="116%" height="116%"><feGaussianBlur stdDeviation="16"/></filter><pattern id="pt" width="260" height="260" patternUnits="userSpaceOnUse"><image href="${paint}" width="260" height="260"/></pattern><linearGradient id="lt" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H}"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>`:''}</defs>
+        ${sh}<path d="${p.d}" fill="${p.col}"/><path d="${p.d}" fill="url(#pt)" opacity=".2" style="mix-blend-mode:soft-light"/><path d="${p.d}" fill="url(#lt)"/>
+        ${p.flat?'':`<g clip-path="url(#c${i})" fill="none"><path d="${p.d}" stroke="#000" stroke-opacity=".22" stroke-width="5" transform="translate(-1.5 -1.5)"/><path d="${p.d}" stroke="#fff" stroke-opacity=".5" stroke-width="3" transform="translate(1.2 1.2)"/></g>`}</svg>${tx}${tp}</div>`}).join('');
+    // насловот мора да собере во својот панел
+    const t=box.querySelector('.tx'),h1=t.querySelector('.ttl');let fs=parseFloat(getComputedStyle(h1).fontSize);
+    const need=()=>[...t.children].reduce((a,e)=>a+e.offsetHeight+(parseFloat(getComputedStyle(e).marginTop)||0),0);
+    while(fs>24&&(need()>t.clientHeight-28||h1.scrollWidth>t.clientWidth+1)){fs-=1.5;h1.style.fontSize=fs+'px'}
+  }
+  build();if(document.fonts)document.fonts.ready.then(()=>{if(!started)build()});
+  let started=false,done=false;const TM=[];const at=(ms,fn)=>TM.push(setTimeout(fn,ms));
+  const onR=()=>{if(!started)build()};addEventListener('resize',onR);
+  function stop(){TM.forEach(clearTimeout);removeEventListener('resize',onR);root.classList.add('done')}
+  function end(){if(done)return;done=true;stop();P.open();sc.classList.add('out');setTimeout(()=>{sc.style.display='none';P.finish()},520)}
+  function play(){
+    if(started||EMBED)return;started=true;if(P.still)return end();
+    sc.classList.add('go');
+    const els=[...box.querySelectorAll('.pn')],n=els.length,W=innerWidth,H=innerHeight,GAP=330;
+    // од најблискиот кон најдалечниот; оние зад него чекорат кон гледачот
+    for(let i=n-1;i>=2;i--){const k=n-1-i;at(60+k*GAP,()=>{
+      const p=PN[i];els[i].style.transform=`translate3d(${(p.to[0]*(W+60)).toFixed(0)}px,${(p.to[1]*(H+60)).toFixed(0)}px,0) scale(1.12)`;
+      for(let j=2;j<i;j++)els[j].style.transform=`scale(${(1+(k+1)*.022).toFixed(3)})`;
+      at(1270,()=>{els[i].style.visibility='hidden'})})}
+    const last=60+(n-2)*GAP+190;
+    at(last,()=>{P.open();[0,1].forEach(i=>{els[i].style.transition='transform 1.5s cubic-bezier(.7,0,.2,1)';els[i].style.transform=`translate3d(${(PN[i].to[0]*(W/2+50)).toFixed(0)}px,0,0)`})});
+    at(last+1530,()=>{done=true;stop();sc.style.display='none';P.finish()});
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  skip.addEventListener('click',e=>{e.stopPropagation();started=true;end()});
+})();
+</script>
+</body>
+</html>

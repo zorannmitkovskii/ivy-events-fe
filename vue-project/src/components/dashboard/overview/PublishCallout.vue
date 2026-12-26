@@ -21,16 +21,18 @@ import { useI18n } from 'vue-i18n'
 import { usePublishPrice } from '@/composables/usePublishPrice'
 
 /** The step after saving: the invitation is not public until it is published. */
-defineProps({
+const props = defineProps({
   title: { type: String, default: '' },
   headingTag: { type: String, default: 'h2' },
+  /** The event's category: its packages give the price. */
+  category: { type: String, default: '' },
 })
 
 const { t, locale } = useI18n()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 const titleId = `${useId()}-title`
-const price = usePublishPrice(locale)
+const price = usePublishPrice(locale, () => props.category)
 </script>
 
 <style scoped>

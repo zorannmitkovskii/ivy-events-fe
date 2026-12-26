@@ -253,7 +253,7 @@ function onMessage(e) {
 /** The editor's section behind a part of the page. */
 function sectionOf({ sec, item }) {
   if (sec === 'program') return item === 'agenda' ? 'agendaList' : item === 'info' ? 'info' : 'details';
-  return { hero: 'hero', story: 'ourStoryList', gallery: 'collage', rsvp: 'rsvp' }[sec] || 'info';
+  return { hero: 'hero', story: 'ourStoryList', gallery: 'collage', rsvp: 'rsvp', speakers: 'company' }[sec] || 'info';
 }
 
 function redraw() {
@@ -296,7 +296,7 @@ watch(() => [props.intro, props.introVisible], ([intro, visible], [oldIntro, was
 // The closed intro shows the names and the colours too: typed under it, drawn again.
 let introRedrawTimer = 0;
 watch(
-  () => JSON.stringify([props.design, props.variant, props.lang, props.content.bride, props.content.groom, props.content.dateText, props.dear, props.photo]),
+  () => JSON.stringify([props.design, props.variant, props.lang, props.content.bride, props.content.groom, props.content.age, props.content.dateText, props.content.company, props.content.kind, props.content.tagline, props.content.school, props.content.klas, props.content.generation, props.dear, props.photo]),
   () => {
     if (!introShown.value) return;
     clearTimeout(introRedrawTimer);

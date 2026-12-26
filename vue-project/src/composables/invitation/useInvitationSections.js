@@ -2,6 +2,7 @@ import { computed, watch } from 'vue';
 import { useSectionState } from '@/composables/useSectionState';
 import { photoSectionsDrawn } from '@/utils/designSwitch';
 import { ANIMATED_FAMILY } from '@/animated';
+import { ANIMATED_DESIGNS } from '@/animated/catalog.js';
 
 /**
  * The invitation's sections (TD-06 §9): the editor's list of them, their
@@ -11,7 +12,7 @@ import { ANIMATED_FAMILY } from '@/animated';
  */
 export function createInvitationSections(ctx) {
   const {
-    t, config, serverStoryImageCount, markDirty,
+    t, route, preset, config, serverStoryImageCount, markDirty,
     showEntry, entryType, storyFamily, isEditMode, toggleSection, activeRootSection,
   } = ctx;
 
@@ -39,8 +40,13 @@ export function createInvitationSections(ctx) {
   // the design switch's warning (photoSectionsDrawn / hiddenContentFor).
   const INFO_SECTION = { key: 'info', get label() { return t('editSection.controls.info'); }, mandatory: true, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' };
   const LOOK_SECTION = { key: 'look', get label() { return t('editSection.controls.look'); }, mandatory: true, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="19" cy="13" r="2.5"/><circle cx="14.5" cy="19.5" r="2.5"/><circle cx="6" cy="17" r="2.5"/><circle cx="4.5" cy="9.5" r="2.5"/></svg>' };
-  const EDITOR_SECTION_ORDER = ['info', 'hero', 'entry', 'details', 'agendaList', 'ourStoryList', 'ourStoryImages', 'collage', 'rsvp', 'look'];
-  const sectionDef = (key) => (key === 'info' ? INFO_SECTION : key === 'look' ? LOOK_SECTION : SIDEBAR_SECTIONS.find((s) => s.key === key));
+  // Drawn by the corporate designs only.
+  const COMPANY_SECTION = { key: 'company', get label() { return t('editSection.controls.company'); }, mandatory: true, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="3" y1="13" x2="21" y2="13"/></svg>' };
+  // Drawn by the prom designs only.
+  const SCHOOL_SECTION = { key: 'school', get label() { return t('editSection.controls.school'); }, mandatory: true, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' };
+  const designCategory = () => ANIMATED_DESIGNS[route?.params?.design || route?.query?.design || preset?.id]?.category;
+  const EDITOR_SECTION_ORDER = ['info', 'company', 'school', 'hero', 'entry', 'details', 'agendaList', 'ourStoryList', 'ourStoryImages', 'collage', 'rsvp', 'look'];
+  const sectionDef = (key) => (key === 'info' ? INFO_SECTION : key === 'company' ? COMPANY_SECTION : key === 'school' ? SCHOOL_SECTION : key === 'look' ? LOOK_SECTION : SIDEBAR_SECTIONS.find((s) => s.key === key));
 
   const editorSections = computed(() => {
     const drawn = photoSectionsDrawn({
@@ -49,7 +55,7 @@ export function createInvitationSections(ctx) {
       entryVisible: sectionVisibility.value.entry !== false,
     });
     return EDITOR_SECTION_ORDER
-      .filter((key) => (key === 'ourStoryImages' ? drawn.storyPhotos : key === 'collage' ? drawn.collagePhotos : true))
+      .filter((key) => (key === 'company' ? designCategory() === 'CORPORATE' : key === 'school' ? designCategory() === 'PROM' : key === 'ourStoryImages' ? drawn.storyPhotos : key === 'collage' ? drawn.collagePhotos : true))
       .map(sectionDef);
   });
 

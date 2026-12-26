@@ -8,7 +8,7 @@
   </div>
   <div v-else class="page">
     <!-- The next step while the invitation is still a draft -->
-    <PublishCallout v-if="event.canPublish" />
+    <PublishCallout v-if="event.canPublish" :category="event.category" />
     <SetupChecklist
       v-if="showSetup"
       :has-design="event.hasDesign"

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Покана · Лебеди</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,400;0,500;1,400;1,500;1,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Бисерно утро",sw:["#5f9cc6","#fbf4ee","#c3a06c"],vars:{},t:{scene:"#dbe7ef",paper:"#fdfeff",ink:"#1f3c55",accent:"#3f83b1",metal:"#bf9c68",soft:"#f0f5f9"}},
+ {name:"Розова зора",sw:["#d98f9c","#fdeae2","#7d8fc4"],vars:{"--s1":"#d9b3cc","--s2":"#f6cfcb","--s3":"#fdeee4","--m1":"#d3a9bf","--m2":"#b48bad","--m3":"#8a6f9e","--m4":"#735a8c","--w1":"#f7d9d6","--w2":"#d3a3c0","--w3":"#7f7fb6","--sun":"#fff0d2","--pg":"#fdf5f4","--pg2":"#fbe7e6","--ink":"#4b2f4d","--mut":"#755877","--onsky":"#7a3156","--onsky2":"#54304f","--hd":"#94405f","--acc":"#a34a6c","--btn":"#a34a6c","--line":"#dba6b4","--met":"#b98457","--deep":"#6a5c98","--card":"#fffcfb","--shade":"#b9a5c6","--haze":"#f1d5d8"},t:{scene:"#f7d9d6",paper:"#fffcfb",ink:"#4b2f4d",accent:"#a85f86",metal:"#c08e5e",soft:"#fdf0ee"}},
+ {name:"Тиркизно езеро",sw:["#1fa0ae","#e9f8f4","#d2ab62"],vars:{"--s1":"#9fdce4","--s2":"#d3f0ee","--s3":"#fbfaee","--m1":"#93cbd2","--m2":"#5eaeb9","--m3":"#3d939d","--m4":"#2f7f86","--w1":"#bfeceb","--w2":"#3dbcc6","--w3":"#0f8596","--sun":"#fff5cf","--pg":"#f2fbfa","--pg2":"#d9f2f1","--ink":"#12434b","--mut":"#3d686e","--onsky":"#0a5562","--onsky2":"#12434b","--hd":"#0b6c79","--acc":"#0b7483","--btn":"#0b7483","--line":"#7cc9ce","--met":"#c29a4e","--deep":"#0c6a79","--card":"#fdfffe","--shade":"#96bfca","--haze":"#cdeeec"},t:{scene:"#c6ebeb",paper:"#fdfffe",ink:"#12434b",accent:"#14899a",metal:"#c29a4e",soft:"#eafaf8"}},
+ {name:"Месечина",sw:["#173463","#7fa6d8","#e8dcb4"],vars:{"--s1":"#0f2350","--s2":"#26498a","--s3":"#6f94cb","--m1":"#3d62a2","--m2":"#2b4d8a","--m3":"#1c386d","--m4":"#152c59","--w1":"#5a83c0","--w2":"#28549a","--w3":"#122f66","--sun":"#fdf3cf","--night":"1","--onsky":"#fdf6dc","--onsky2":"#eef4ff","--pg":"#122750","--pg2":"#1b3a72","--ink":"#eaf1fb","--mut":"#bfd0ea","--hd":"#f3e7bd","--acc":"#f0dfa6","--btn":"#e9d796","--btnT":"#122750","--line":"#5f86bf","--met":"#e3cd8c","--deep":"#0f2857","--card":"#1c3a70","--fld":"#152e5d","--shade":"#7f9ccc","--haze":"#4a6fa9","--mist":"#26498a"},t:{scene:"#16305f",paper:"#f8fafe",ink:"#16305f",accent:"#3f6fb4",metal:"#e3cd8c",soft:"#dfe9f7"}}
+];
+</script>
+<style>
+:root{
+  --s1:#a9c8e2;--s2:#dbe8f1;--s3:#fcf4ed;--m1:#a6bed4;--m2:#86a7c4;--m3:#688dac;--m4:#527c9b;--w1:#cfdfea;--w2:#79b1d8;--w3:#2a76ab;--sun:#fff3dc;--night:0;
+  --pg:#f6fafc;--pg2:#e2edf4;--ink:#21394e;--mut:#4d667b;--hd:#235f8c;--onsky:#1c4c74;--onsky2:#21425e;--acc:#256795;--btn:#256795;--btnT:#fff;--line:#a9c6da;--met:#a9854c;--deep:#1c5a89;--card:#fff;--fld:color-mix(in srgb,var(--pg2) 45%,#fff);--shade:#9fb6cd;--haze:#d5e2ea;--mist:var(--s3);
+  --silk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Cfilter id='a' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='turbulence' baseFrequency='.003 .016' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -3.4 0 0 0 .62'/%3E%3C/filter%3E%3Crect width='800' height='600' filter='url(%23a)'/%3E%3C/svg%3E");
+  --ease:cubic-bezier(.25,.6,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--pg)}
+body{color:var(--ink);background:var(--pg);font:400 17.5px/1.7 Literata,Georgia,serif;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-align:center}
+[hidden]{display:none!important}
+img,canvas,svg{display:block}
+.ci,.h{font-family:"Cormorant Infant",Georgia,serif}
+.w{position:relative;width:min(100% - 44px,540px);margin-inline:auto}
+.silk,.silk>*{position:relative}.silk::before{content:"";position:absolute;inset:0;background:var(--silk);opacity:calc(.9 - var(--night)*.82);pointer-events:none}
+.h{font-weight:500;font-style:italic;font-size:clamp(42px,12vw,64px);line-height:1.05;color:var(--hd)}
+.sub{color:var(--mut);font-size:17px;margin-top:8px}
+
+/* НАСЛОВНА: езеро во утро, имињата во небото, лебедите прават срце */
+.hero{position:relative;height:100svh;min-height:600px;max-height:1100px;overflow:hidden;background:linear-gradient(var(--s1),var(--s2) 38%,var(--s3) 60%,var(--w2) 78%,var(--w3))}
+.hero>.lk{position:absolute;inset:0;width:100%;height:100%}
+.ph{position:absolute;left:0;right:0;top:0;height:51%;background-size:cover;background-position:50% 38%;-webkit-mask:linear-gradient(#000 52%,rgba(0,0,0,.45) 69%,transparent 85%);mask:linear-gradient(#000 52%,rgba(0,0,0,.45) 69%,transparent 85%)}
+.veil{position:absolute;left:-10%;right:-10%;top:33%;height:32%;background:radial-gradient(closest-side,var(--mist),color-mix(in srgb,var(--mist) 82%,transparent) 48%,transparent);opacity:.94}
+.no-photo .veil{opacity:0}
+.ti{position:absolute;left:0;right:0;top:calc(13% + 14px);padding:0 20px;z-index:4;color:var(--onsky2)}
+.has-photo .ti{top:auto;bottom:42%}
+.kick{font-size:clamp(16px,4.3vw,18.5px);line-height:1.5}
+.names{font:italic 500 clamp(64px,20vw,132px)/.9 "Cormorant Infant",serif;color:var(--onsky);margin:10px 0 12px;letter-spacing:-.01em}
+.has-photo .names{font-size:clamp(56px,17vw,112px);margin:2px 0 8px}
+.names span{display:inline-block;white-space:nowrap}
+.names i{font-weight:400;font-size:.62em;color:var(--met);margin-right:.14em}
+.when{font:500 clamp(20px,5.4vw,25px)/1.3 "Cormorant Infant",serif}
+.at{font-size:16.5px;opacity:.95}
+.pair{position:absolute;left:50%;top:81%;--u:min(.212vw,.12svh,1.15px);width:0;height:0;z-index:3}
+.sw{position:absolute;width:calc(var(--u)*400);top:calc(var(--u)*-262);will-change:transform}
+.sw canvas{width:100%;height:auto}
+.sw.l{left:calc(var(--u)*-374)}
+.sw.r{right:calc(var(--u)*-374)}
+.sw.r canvas{transform:scaleX(-1)}
+.hero .sw.l{transform:translateX(-62vw)}.hero .sw.r{transform:translateX(62vw)}
+.posle .hero .sw{transform:none!important;transition:none!important}
+.hero .sw{transition:transform 3.6s cubic-bezier(.16,.62,.25,1) .1s}
+.play .hero .sw{transform:none}
+.sw>div{animation:bob 6s ease-in-out infinite}.sw.r>div{animation-delay:-3s}
+@keyframes bob{50%{transform:translateY(2.5px)}}
+.mono{position:absolute;left:0;top:calc(var(--u)*-128);transform:translate(-50%,-50%);font:italic 600 calc(var(--u)*52)/1 "Cormorant Infant",serif;color:var(--onsky);white-space:nowrap;text-shadow:0 0 10px var(--mist),0 0 18px var(--mist);opacity:0;transition:opacity 1.4s ease 2.9s}
+.play .mono,.foot .mono{opacity:1}
+.rd{position:absolute;z-index:5;bottom:-10px;width:min(38vw,300px);transform-origin:20% 100%;animation:sway 7s ease-in-out infinite;pointer-events:none}
+.rd.l{left:-7vw}.rd.r{right:-9vw;width:min(30vw,250px);--fx:-1;transform:scaleX(-1);animation-delay:-3.5s}
+@keyframes sway{50%{transform:scaleX(var(--fx,1)) skewX(1.6deg)}}
+.fog{position:absolute;left:-30%;width:160%;top:54%;height:13%;z-index:2;background:radial-gradient(closest-side,color-mix(in srgb,var(--s3) 82%,transparent),transparent);opacity:calc(.8 - var(--night)*.45);animation:fog 16s ease-in-out infinite alternate}
+@keyframes fog{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+.ti>*{opacity:0;transform:translateY(16px);transition:opacity 1.5s ease,transform 1.5s var(--ease)}
+.play .ti>*{opacity:1;transform:none}.ti>*:nth-child(1){transition-delay:.5s}.ti>*:nth-child(2){transition-delay:.7s}.ti>*:nth-child(3){transition-delay:1.05s}.ti>*:nth-child(4){transition-delay:1.2s}
+
+/* ПОЗДРАВ: перо што паднало меѓу зборовите */
+.greet{padding:86px 0 84px}
+.greet canvas{width:92px;height:212px;margin:0 auto -4px;transform:rotate(24deg);filter:drop-shadow(-8px 16px 9px color-mix(in srgb,var(--deep) 34%,transparent)) drop-shadow(0 1px 1px color-mix(in srgb,var(--deep) 40%,transparent))}
+.greet h2{font:italic 500 clamp(38px,10.6vw,56px)/1.1 "Cormorant Infant",serif;color:var(--hd)}
+.greet p{margin-top:16px}
+
+/* ОДБРОЈУВАЊЕ: кругови на вода */
+.count{position:relative;padding:120px 0 130px;color:#fff;overflow:hidden}
+.count>canvas{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:linear-gradient(transparent,#000 22%,#000 82%,transparent);mask:linear-gradient(transparent,#000 22%,#000 82%,transparent)}
+.pond{position:relative;width:min(88vw,420px);aspect-ratio:1;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pond::before{content:"";position:absolute;inset:-7%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--deep) 92%,transparent) 55%,color-mix(in srgb,var(--deep) 62%,transparent) 76%,transparent)}
+.pond i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);box-shadow:0 0 0 5px rgba(255,255,255,.07),inset 0 4px 10px rgba(255,255,255,.22),inset 0 -6px 14px rgba(0,20,50,.25);animation:rip 6s cubic-bezier(.2,.5,.4,1) infinite;opacity:0}
+.pond i:nth-child(2){animation-delay:-2s}.pond i:nth-child(3){animation-delay:-4s}
+@keyframes rip{0%{transform:scale(.18);opacity:0}18%{opacity:.9}100%{transform:scale(1.08);opacity:0}}
+.pond>*{position:relative}
+.pond i{position:absolute}
+.pond h2{font:italic 500 30px/1.1 "Cormorant Infant",serif}
+.pond .d{font:500 clamp(96px,29vw,142px)/.86 "Cormorant Infant",serif;margin-top:6px}
+.pond .dl{font-size:17px;line-height:1.3}
+.pond .t{display:flex;gap:20px;margin-top:14px}
+.pond .t b{display:block;font:500 36px/1 "Cormorant Infant",serif}
+.pond .t span{font-size:15px;line-height:1.3;display:block}
+
+/* ПРИКАЗНА: локвањи */
+.story{padding:40px 0 70px;overflow:hidden}
+.pl{position:relative;display:grid;grid-template-columns:138px 1fr;gap:18px;align-items:center;text-align:left;margin-top:34px}
+.pl:nth-child(even){grid-template-columns:1fr 138px;text-align:right}.pl:nth-child(even) .pad{order:2}
+.pl.nx{grid-template-columns:1fr!important;text-align:center!important}
+.pad{position:relative;width:138px;height:138px}
+.pad::before,.pad::after{content:"";position:absolute;left:50%;top:54%;width:176px;height:150px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid var(--line);opacity:.75}
+.pad::after{width:226px;height:196px;opacity:.38}
+.pad svg{position:absolute;inset:0;z-index:1;overflow:visible}
+.pad b{position:absolute;z-index:2;left:0;right:0;top:40%;text-align:center;font:600 37px/1 "Cormorant Infant",serif;color:#fff;text-shadow:0 1px 5px rgba(5,40,20,.75)}
+.pad b.lg{font-size:21px}
+.pl h3{font:italic 600 28px/1.1 "Cormorant Infant",serif;color:var(--hd)}
+.pl p{margin-top:5px;line-height:1.58;font-size:16.5px}
+
+/* ПРОГРАМА: времето се огледува во водата */
+.prog{padding:80px 0 60px}
+.ev{margin-top:52px}
+.ev .tm{position:relative;font:500 clamp(78px,23vw,112px)/.74 "Cormorant Infant",serif;color:var(--hd);height:1.2em;overflow:hidden;font-variant-numeric:lining-nums}
+.ev .tm span{display:block;height:.70em;line-height:.76em}
+.ev .tm .rf{transform:scaleY(-1);opacity:.42;-webkit-mask:linear-gradient(transparent 32%,#000);mask:linear-gradient(transparent 32%,#000);filter:blur(.6px)}
+.ev .tm::after{content:"";position:absolute;left:0;right:0;top:.70em;height:9px;margin-top:-4px;background:radial-gradient(50% 50% at 50% 50%,var(--line),color-mix(in srgb,var(--line) 40%,transparent) 55%,transparent);clip-path:polygon(0 46%,20% 38%,34% 50%,50% 36%,68% 48%,82% 38%,100% 48%,100% 58%,80% 56%,64% 64%,48% 54%,30% 66%,16% 54%,0 60%)}
+.ev h3{font:italic 600 31px/1.12 "Cormorant Infant",serif;color:var(--ink);margin-top:-6px}
+.ev p{margin-top:6px;line-height:1.5;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.acts :is(a,button){all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:14px;background:color-mix(in srgb,var(--line) 32%,var(--card));color:var(--ink);font:500 15px/1.2 Literata,serif;transition:background .3s,color .3s}
+.acts :is(a,button):hover{background:var(--btn);color:var(--btnT)}
+:is(.acts a,.acts button,.yn button,.send):focus-visible{outline:2.5px solid var(--met);outline-offset:3px}
+
+/* ГАЛЕРИЈА: фотографии со одраз */
+.gal{padding:80px 0 30px}
+.gs{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px max(22px,calc(50vw - 420px)) 0;scrollbar-width:none;overscroll-behavior-x:contain}
+.gs::-webkit-scrollbar{display:none}
+.gs figure{flex:none;width:min(72vw,310px);scroll-snap-align:center}
+.gs img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.gs .a{border-radius:14px 14px 0 0}
+.gs .rf{height:118px;overflow:hidden;margin-top:2px;opacity:.55;-webkit-mask:linear-gradient(#000,transparent 92%);mask:linear-gradient(#000,transparent 92%)}
+.gs .rf img{transform:scaleY(-1);filter:blur(1.3px)}
+
+/* ДЕТАЛИ */
+.info{padding:70px 0 80px}
+.dt{position:relative;margin-top:26px;padding:26px 118px 28px 26px;text-align:left;border-radius:30px;background:linear-gradient(140deg,var(--card),color-mix(in srgb,var(--pg2) 60%,var(--card)));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff calc((1 - var(--night))*100%),transparent),0 1px 2px color-mix(in srgb,var(--deep) 22%,transparent),0 20px 30px -20px color-mix(in srgb,var(--deep) 55%,transparent);min-height:128px;display:flex;flex-direction:column;justify-content:center}
+.dt h3{font:italic 600 29px/1.1 "Cormorant Infant",serif;color:var(--hd)}
+.dt p{margin-top:5px;line-height:1.55}
+.dt .ic{position:absolute;right:16px;bottom:12px;width:92px;height:auto}
+.dt canvas.ic{filter:drop-shadow(-3px 5px 4px color-mix(in srgb,var(--deep) 35%,transparent))}
+.dt .ic.fe{width:58px;right:32px;bottom:10px;transform:rotate(18deg)}
+.dt .ic.re{width:88px;right:14px;bottom:0;border-radius:0 0 30px 0}
+
+/* RSVP: лебедот плови на работ од картичката */
+.rs{position:relative;padding:80px 0 110px;background:linear-gradient(var(--pg),var(--pg2))}
+.box{position:relative;margin-top:calc(262px*.62 + 26px)}
+.box .solo{position:absolute;left:50%;bottom:calc(100% - 4px);width:248px;margin-left:-124px;height:auto}
+form{position:relative;background:var(--card);border-radius:30px;padding:34px 24px 32px;text-align:left;box-shadow:0 34px 50px -26px color-mix(in srgb,var(--deep) 60%,transparent),0 2px 4px color-mix(in srgb,var(--deep) 16%,transparent)}
+.q{font:italic 600 33px/1.1 "Cormorant Infant",serif;color:var(--hd);text-align:center}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.yn button{all:unset;box-sizing:border-box;cursor:pointer;min-height:54px;display:grid;place-items:center;text-align:center;padding:4px 8px;border-radius:16px;background:color-mix(in srgb,var(--line) 34%,var(--card));color:var(--ink);font:500 16.5px/1.2 Literata,serif;transition:background .3s,color .3s}
+.yn button.on{background:var(--btn);color:var(--btnT)}
+.rest{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .8s var(--ease),opacity .6s,visibility 0s .8s}
+.rest>div{overflow:hidden;min-height:0;padding:0 3px}
+.answered .rest{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+form label{display:block;margin-top:18px;font-weight:500;font-size:15.5px;color:var(--ink)}
+form :is(input,select,textarea){display:block;width:100%;margin-top:6px;min-height:50px;padding:11px 15px;font:400 17px/1.4 Literata,serif;color:var(--ink);background:var(--fld);border:1.2px solid var(--line);border-radius:15px;outline:none;-webkit-appearance:none;appearance:none}
+form select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+form option{color:#222}
+form :is(input,select,textarea):focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--line) 50%,transparent)}
+form input.err{border-color:#c0392b}
+.send{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:58px;margin:24px 0 3px;text-align:center;border-radius:18px;background:var(--btn);color:var(--btnT);font:500 18px/58px Literata,serif;box-shadow:0 12px 20px -10px color-mix(in srgb,var(--deep) 80%,transparent);transition:filter .3s}
+.send:hover{filter:brightness(1.1)}
+.sent .q,.sent .yn,.sent .rest{display:none}
+[data-thanks]{display:none;text-align:center;padding:10px 0}[data-thanks].show{display:block}
+[data-thanks] svg{width:110px;height:auto;margin:0 auto 10px}
+[data-thx-t]{display:block;font:italic 600 34px/1.1 "Cormorant Infant",serif;color:var(--hd)}
+[data-thx-s]{display:block;margin-top:8px}
+
+/* КРАЈ */
+.foot{position:relative;overflow:hidden;background:var(--pg2);padding:50px 20px 0}
+.foot .fn{font:italic 500 clamp(46px,13vw,72px)/1 "Cormorant Infant",serif;color:var(--hd);margin-top:4px}
+.foot .fn span{display:inline-block;white-space:nowrap}.foot .fn i{font-size:.66em;color:var(--met);margin-right:.14em}
+.foot .by{margin-top:14px}
+.end{position:relative;height:420px;margin:0 -20px}
+.end .lk{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
+.end .pair{top:68%}
+
+[data-r]{opacity:0;transform:translateY(24px);transition:opacity 1.3s ease,transform 1.4s var(--ease)}
+[data-r].in{opacity:1;transform:none}
+.greet canvas[data-r]{transform:translate(70px,-90px) rotate(-38deg);transition-duration:1s,2.6s}.greet canvas[data-r].in{transform:rotate(24deg)}
+.pad[data-r]{transform:scale(.6)}.pad[data-r].in{transform:none}
+.end[data-r]{transform:none}
+.end[data-r] .sw{transition:transform 2.6s cubic-bezier(.16,.62,.25,1) .2s}.end[data-r]:not(.in) .l{transform:translateX(-50vw)}.end[data-r]:not(.in) .r{transform:translateX(50vw)}
+.box .solo{transition:transform 2.4s cubic-bezier(.2,.6,.3,1) .2s}.box[data-r]:not(.in) .solo{transform:translateX(-46px)}
+.still [data-r]{opacity:1!important;transform:none!important}.still .greet canvas{transform:rotate(24deg)!important}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+.still .sw{transform:none!important}.still .ti>*,.still .mono{opacity:1!important}.still .ti>*{transform:none!important}.still .pond i{opacity:.7}.still .pond i:nth-child(2){transform:scale(.8)}.still .pond i:nth-child(3){transform:scale(1.04);opacity:.35}
+@media(max-height:700px){.ti{top:78px}.names{font-size:clamp(50px,16vw,90px)}.has-photo .names{font-size:clamp(44px,14vw,80px)}.has-photo .ti{bottom:45%}.has-photo .kick{display:none}}
+@media(min-width:760px){
+  body{font-size:18.5px}.w{width:min(100% - 80px,700px)}
+  .pair{--u:min(.115svh,1.15px)}.rd{width:min(20vw,38svh)}.rd.l{left:-2vw}.rd.r{right:-2vw;width:min(17vw,32svh)}
+  .names{font-size:min(12vw,15svh)}.has-photo .names{font-size:min(9vw,11.5svh)}.has-photo .kick{display:none}
+  .ti{top:12%}.ph{height:47%;background-position:50% 42%}
+  .has-photo .ti{bottom:43.5%}
+  .count{padding:150px 0}
+  .pl{gap:34px}.pl p{font-size:18px}
+  .dt{padding:32px 150px 34px 36px}form{max-width:560px;margin-inline:auto;padding:44px 44px 40px}
+  .end{height:560px}
+  .gs{justify-content:safe center}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="lp" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#a5cf7c"/><stop offset=".45" stop-color="#5f9e5a"/><stop offset="1" stop-color="#26694a"/></radialGradient>
+  <linearGradient id="pt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fdeef1"/><stop offset="1" stop-color="#eaa9ba"/></linearGradient>
+  <linearGradient id="pt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f6d3da"/></linearGradient>
+  <path id="pe" d="M0 0C-9-9-10-25 0-39 10-25 9-9 0 0z"/>
+  <symbol id="lily" viewBox="-48 -52 96 74"><ellipse cx="0" cy="12" rx="42" ry="8" fill="#0d3b46" opacity=".22"/>
+    <g fill="url(#pt)" stroke="#e39bb0" stroke-width=".5" stroke-opacity=".7"><use href="#pe" transform="translate(0 8) rotate(-82) scale(1.02 1.05)"/><use href="#pe" transform="translate(0 8) rotate(82) scale(1.02 1.05)"/><use href="#pe" transform="translate(0 7) rotate(-58) scale(1.1 1.16)"/><use href="#pe" transform="translate(0 7) rotate(58) scale(1.1 1.16)"/><use href="#pe" transform="translate(0 6) rotate(-31) scale(1.12 1.24)"/><use href="#pe" transform="translate(0 6) rotate(31) scale(1.12 1.24)"/><use href="#pe" transform="translate(0 6) scale(1.12 1.3)"/></g>
+    <g fill="url(#pt2)" stroke="#e39bb0" stroke-width=".5" stroke-opacity=".6"><use href="#pe" transform="translate(0 9) rotate(-66) scale(.92 .86)"/><use href="#pe" transform="translate(0 9) rotate(66) scale(.92 .86)"/><use href="#pe" transform="translate(0 9) rotate(-40) scale(.95 .95)"/><use href="#pe" transform="translate(0 9) rotate(40) scale(.95 .95)"/><use href="#pe" transform="translate(0 10) rotate(-15) scale(.92 .92)"/><use href="#pe" transform="translate(0 10) rotate(15) scale(.92 .92)"/></g>
+    <g stroke="#e8a92f" stroke-width="1.5" stroke-linecap="round"><path d="M0 6V-11M-3 6L-7-9M3 6L7-9M-5 6L-13-4M5 6L13-4"/></g><g fill="#f7cf55"><circle cx="0" cy="-12" r="2"/><circle cx="-7.500" cy="-10" r="2"/><circle cx="7.500" cy="-10" r="2"/><circle cx="-14" cy="-5" r="1.800"/><circle cx="14" cy="-5" r="1.800"/></g>
+    <g fill="url(#pt2)" stroke="#e39bb0" stroke-width=".5" stroke-opacity=".6"><use href="#pe" transform="translate(-3 13) rotate(-52) scale(.8 .58)"/><use href="#pe" transform="translate(3 13) rotate(52) scale(.8 .58)"/><use href="#pe" transform="translate(0 14) rotate(-14) scale(.9 .48)"/><use href="#pe" transform="translate(0 14) rotate(16) scale(.9 .48)"/></g></symbol>
+  <symbol id="leaf" viewBox="0 0 138 138"><path d="M73 74L118 24C138 48 138 88 116 110 90 136 46 136 22 110-2 84 2 44 28 22 50 4 82 2 104 14z" fill="#0b3440" opacity=".25" transform="translate(3 6)"/><path d="M73 74L116 23C136 46 136 87 114 109 89 133 46 133 23 108-1 83 3 44 28 22 50 4 82 2 102 13z" fill="url(#lp)"/><g fill="none" stroke="#d7efb4" stroke-opacity=".5" stroke-width="1"><path d="M73 74L128 66M73 74L122 98M73 74L96 124M73 74L66 128M73 74L36 118M73 74L12 94M73 74L6 64M73 74L20 34M73 74L46 14M73 74L78 6"/><path stroke-opacity=".28" d="M104 78l20 6M90 104l18 12M68 104l12 22M50 102L48 124M34 86l-14 16M30 68L8 80M36 46L12 48M58 32L34 24M76 32l-14-22"/></g><path d="M102 13C82 2 50 4 28 22 3 44-1 83 23 108 46 133 89 133 114 109 136 87 136 46 116 23" fill="none" stroke="#e8f6c4" stroke-opacity=".55" stroke-width="1.6"/></symbol>
+</defs></svg>
+
+<header class="hero" data-sec="hero" id="hero">
+  <canvas class="lk" id="lk" aria-hidden="true"></canvas>
+  <div class="ph" data-photo-bg></div><div class="veil"></div>
+  <div class="fog"></div>
+  <div class="ti">
+    <p class="kick">Еден покрај друг, за цел живот</p>
+    <h1 class="names" id="nm"></h1>
+    <p class="when" data-k="dateText"></p>
+    <p class="at" data-k="place"></p>
+  </div>
+  <div class="pair" aria-hidden="true"><div class="sw l"><div></div></div><div class="sw r"><div></div></div><div class="mono" data-mono></div></div>
+  <canvas class="rd l" data-reeds="31" width="300" height="520" aria-hidden="true"></canvas><canvas class="rd r" data-reeds="87" width="300" height="520" aria-hidden="true"></canvas>
+</header>
+
+<section class="greet silk" data-sec="greet"><div class="w">
+  <canvas id="fe" data-r width="184" height="424" aria-hidden="true"></canvas>
+  <h2 data-r data-k="dear"></h2>
+  <p data-r>Велат дека лебедот го бира својот пар еднаш и останува со него засекогаш. И ние избравме.</p>
+  <p data-r>Со радост ве покануваме на нашата венчавка, да го започнеме тој пат заедно со вас.</p>
+</div></section>
+
+<section class="count" data-sec="count"><canvas id="wk" width="520" height="760" aria-hidden="true"></canvas>
+  <div class="pond" data-r><i></i><i></i><i></i>
+    <h2>Уште малку</h2>
+    <b class="d" data-cd="d">0</b><span class="dl">дена</span>
+    <div class="t"><div><b data-cd="h">0</b><span>часа</span></div><div><b data-cd="m">0</b><span>минути</span></div><div><b data-cd="s">0</b><span>секунди</span></div></div>
+  </div>
+</section>
+
+<section class="story silk" data-sec="story"><div class="w">
+  <h2 class="h" data-r>Нашата приказна</h2>
+  <div id="pls"></div>
+</div></section>
+
+<section class="prog silk" data-sec="program"><div class="w">
+  <h2 class="h" data-r>Програма</h2>
+  <div id="evs"></div>
+</div></section>
+
+<section class="gal silk" data-sec="gallery" id="gal">
+  <h2 class="h" data-r>Галерија</h2><p class="sub" data-r>Повлечете за уште слики</p>
+  <div class="gs" id="gs" data-r></div>
+</section>
+
+<section class="info silk" data-sec="info"><div class="w">
+  <h2 class="h" data-r>Детали</h2>
+  <div id="dts"></div>
+</div></section>
+
+<section class="rs" data-sec="rsvp"><div class="w">
+  <h2 class="h" data-r>Потврдете доаѓање</h2>
+  <p class="sub" data-r>Ќе ни биде мило да знаеме дека сте тука.</p>
+  <div class="box" data-r><canvas class="solo" id="solo" aria-hidden="true"></canvas>
+  <form id="rf" novalidate>
+    <p class="q">Дали ќе дојдете?</p>
+    <div class="yn"><button type="button" data-a="yes">Да, со радост</button><button type="button" data-a="no">За жал, не</button></div>
+    <div class="rest"><div>
+      <label>Име и презиме<input name="name" autocomplete="name"></label>
+      <div data-yes-only hidden>
+        <label>Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Исхрана или алергии<input name="diet"></label>
+      </div>
+      <label>Порака за младенците<textarea name="msg" rows="3"></textarea></label>
+      <button type="submit" class="send">Испрати</button>
+    </div></div>
+    <div data-thanks><svg viewBox="-48 -52 96 74"><use href="#lily" x="-48" y="-52" width="96" height="74"/></svg><b data-thx-t></b><span data-thx-s></span></div>
+  </form></div>
+</div></section>
+
+<footer class="foot" data-sec="foot">
+  <p data-r>Со љубов,</p>
+  <p class="fn" id="fn" data-r></p>
+  <p class="by" data-r data-by><span>Ве молиме одговорете до</span> <span data-k="rsvpBy"></span></p>
+  <div class="end" data-r aria-hidden="true"><canvas class="lk" id="lk2"></canvas>
+    <div class="pair"><div class="sw l"><div></div></div><div class="sw r"><div></div></div><div class="mono" data-mono></div></div></div>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>
+/* Лебед (профил, свртен надесно) и езеро. Единици 400x300, водена линија y=262. */
+const LEBED=(()=>{
+  const hx=c=>{c=c.trim().replace('#','');return[0,2,4].map(i=>parseInt(c.substr(i,2),16))},mx=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+  const st=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)},rg=(c,a)=>`rgba(${c.map(v=>Math.max(0,Math.min(255,v))|0).join(',')},${a==null?1:a})`,R=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+  const pm=new Uint8Array(512),g=new Float32Array(256);{const r=R(99);for(let i=0;i<256;i++){pm[i]=i;g[i]=r()*2-1}for(let i=255;i>0;i--){const j=r()*(i+1)|0,t=pm[i];pm[i]=pm[j];pm[j]=t}for(let i=0;i<256;i++)pm[i+256]=pm[i]}
+  const n2=(x,y)=>{let X=Math.floor(x),Y=Math.floor(y);x-=X;y-=Y;X&=255;Y&=255;x=x*x*(3-2*x);y=y*y*(3-2*y);const a=pm[X]+Y,b=pm[X+1]+Y,A=g[pm[a]],B=g[pm[b]],C=g[pm[a+1]],E=g[pm[b+1]];return A+(B-A)*x+(C-A+(A-B-C+E)*x)*y};
+  // Catmull-Rom
+  const sp=(P,t)=>{const n=P.length-1,i=Math.min(n-1,t*n|0),u=t*n-i,p=k=>P[Math.max(0,Math.min(n,k))],a=p(i-1),b=p(i),c=p(i+1),d=p(i+2);return[0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u*u+(3*b[k]-a[k]-3*c[k]+d[k])*u*u*u))};
+  const WL=262;
+  function bird(x,o){const W=hx(o.white||'#ffffff'),S=hx(o.shade||'#9db4cc'),Dk=mx(S,hx(o.deep||'#4d6b8d'),.55),Wm=hx(o.warm||'#fff3e6'),r=R(o.seed||7),bow=o.bow==null?1:o.bow;
+    // едно перо: од корен до врв, заоблено, со сенка кон коренот и тенка дршка
+    const fe=(x0,y0,x1,y1,w,cv,lt,al)=>{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,mxx=(x0+x1)/2+nx*cv,my=(y0+y1)/2+ny*cv;
+      const P=(t,s)=>{const u=1-t,X=u*u*x0+2*u*t*mxx+t*t*x1,Y=u*u*y0+2*u*t*my+t*t*y1,q=w*.5*Math.sqrt(Math.max(0,Math.sin(Math.PI*Math.pow(t,.72)*.5+.02)))*(t>.86?Math.sqrt(Math.max(0,1-Math.pow((t-.86)/.14,2))):1);return[X+nx*q*s,Y+ny*q*s]};
+      const G=x.createLinearGradient(x0,y0,x1,y1),c=mx(S,W,lt);G.addColorStop(0,rg(mx(Dk,c,.62)));G.addColorStop(.45,rg(mx(c,W,.35)));G.addColorStop(.92,rg(mx(W,Wm,.35)));G.addColorStop(1,rg(W));
+      x.beginPath();for(let i=0;i<=26;i++){const p=P(Math.sin(i/26*1.5708),-1);x[i?'lineTo':'moveTo'](p[0],p[1])}for(let i=26;i>=0;i--){const p=P(Math.sin(i/26*1.5708),1);x.lineTo(p[0],p[1])}x.closePath();
+      x.save();x.shadowColor=rg(Dk,.55);x.shadowBlur=3.2*o.k;x.shadowOffsetX=.5*o.k;x.shadowOffsetY=2*o.k;x.fillStyle=G;x.globalAlpha=al||1;x.fill();x.restore();
+      x.strokeStyle=rg(S,.35);x.lineWidth=.5;x.stroke();
+      x.strokeStyle=rg(S,.5);x.lineWidth=.55;x.beginPath();x.moveTo(x0,y0);x.quadraticCurveTo(mxx,my,x1-dx*.05,y1-dy*.05);x.stroke();
+      if(w>9)for(let i=0;i<9;i++){const t=.2+i*.085,a=P(t,0),b=P(Math.min(.98,t+.12),i%2?.85:-.85);x.strokeStyle=rg(S,.2);x.lineWidth=.45;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}};
+    // опашка
+    for(let i=0;i<7;i++)fe(120+i*3,226+i*2,44+i*7,205+i*7.5,17,-3,.72);
+    // тело
+    const bd=()=>{x.beginPath();x.moveTo(70,228);x.bezierCurveTo(110,190,200,168,268,180);x.bezierCurveTo(330,188,372,212,374,240);x.bezierCurveTo(374,258,352,WL+6,320,WL+6);x.lineTo(130,WL+6);x.bezierCurveTo(100,WL+4,82,248,70,228);x.closePath()};
+    let G=x.createLinearGradient(0,175,0,WL+6);G.addColorStop(0,rg(W));G.addColorStop(.42,rg(mx(W,Wm,.5)));G.addColorStop(.74,rg(mx(W,S,.5)));G.addColorStop(1,rg(mx(S,Dk,.35)));bd();x.fillStyle=G;x.fill();
+    x.save();bd();x.clip();for(let i=0;i<150;i++){const t=r(),X=250+t*122,Y=188+r()*74,l=7+r()*6,a=1.9-.8*t+(r()-.5)*.3;x.strokeStyle=rg(r()<.55?W:S,.34);x.lineWidth=1.5;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(a)*l*.5+2,Y+Math.sin(a)*l*.5,X+Math.cos(a)*l,Y+Math.sin(a)*l);x.stroke()}
+    G=x.createLinearGradient(0,240,0,WL+6);G.addColorStop(0,rg(Dk,0));G.addColorStop(1,rg(hx(o.water||'#4d86b0'),.42));x.fillStyle=G;x.fillRect(0,230,400,60);x.restore();
+    // крила: далечно, па блиското во три реда
+    const row=(n,A,B,w0,w1,cv,l0,l1)=>{for(let i=0;i<n;i++){const t=i/(n-1),a=sp(A,t),b=sp(B,t);fe(a[0],a[1],b[0]+(r()-.5)*2,b[1]+(r()-.5)*2,w0+(w1-w0)*t,cv*(1-t*.4),l0+(l1-l0)*t)}};
+    row(8,[[210,190],[240,186],[262,190]],[[92,150],[130,116],[190,112]],24,19,-14,.38,.5);
+    row(12,[[196,236],[220,216],[262,200],[290,204]],[[48,196],[66,150],[112,122],[186,128]],27,21,-17,.62,.95);
+    row(11,[[214,240],[238,222],[270,210],[296,214]],[[104,214],[118,180],[154,156],[214,156]],23,18,-11,.72,1);
+    row(10,[[236,242],[254,230],[280,220],[304,226]],[[158,226],[166,204],[194,186],[240,184]],20,16,-7,.8,1);
+    row(9,[[258,244],[272,236],[292,230],[312,236]],[[204,234],[210,220],[230,208],[264,206]],17,14,-4,.88,1);
+    row(8,[[278,246],[290,242],[304,240],[320,246]],[[242,240],[246,230],[262,224],[288,222]],14,12,-3,.92,1);
+    // врат
+    const N=o.neck||[[322,276],[316,226],[284,172],[264,116],[280,68],[318,50],[350,70]],w=t=>70*Math.pow(1-t,2.7)+26-3.5*t;
+    const M=70,C=[],T=[];for(let i=0;i<=M;i++)C.push(sp(N,i/M));for(let i=0;i<=M;i++){const a=C[Math.max(0,i-1)],b=C[Math.min(M,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);T.push([-(b[1]-a[1])/l,(b[0]-a[0])/l])}
+    const rib=(a,b,c)=>{x.beginPath();for(let i=0;i<=M;i++){const q=w(i/M)*.5*a;x[i?'lineTo':'moveTo'](C[i][0]+T[i][0]*q,C[i][1]+T[i][1]*q)}for(let i=M;i>=0;i--){const q=w(i/M)*.5*b;x.lineTo(C[i][0]+T[i][0]*q,C[i][1]+T[i][1]*q)}x.closePath();x.fillStyle=c;x.fill()};
+    x.save();x.shadowColor=rg(Dk,.45);x.shadowBlur=7*o.k;x.shadowOffsetX=-2*o.k;x.shadowOffsetY=2*o.k;rib(-1,1,rg(mx(S,W,.4)));x.restore();
+    for(let k=0;k<26;k++){const a=-1+k/13,li=Math.max(0,1-Math.pow(Math.abs(a+.34)/1.34,2.2));rib(a,Math.min(1,a+.12),rg(mx(mx(Dk,S,.55),mx(W,Wm,a<0?.25:0),st(0,.75,li))))}
+    // раб на светлина од спротивната страна и ситни пердувчиња
+    rib(.86,1,rg(W,.35));
+    for(let i=0;i<620;i++){const t=r()*.97,j=t*M|0,s=(r()*2-1)*.84,q=w(t)*.5*s,a=Math.atan2(-T[j][0],T[j][1])+Math.PI+s*.35,l=4+5*(1-t);x.strokeStyle=rg(r()<.5?W:S,.17);x.lineWidth=.8;x.beginPath();const X=C[j][0]+T[j][0]*q,Y=C[j][1]+T[j][1]*q;x.moveTo(X,Y);x.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l);x.stroke()}
+    // спој на вратот со градите
+    x.save();bd();x.clip();G=x.createRadialGradient(330,214,4,332,222,48);G.addColorStop(0,rg(W,.95));G.addColorStop(.5,rg(mx(W,Wm,.4),.6));G.addColorStop(1,rg(W,0));x.fillStyle=G;x.fillRect(270,180,120,90);x.restore();
+    // глава и клун
+    const e=N[N.length-1],a=o.head==null?.86:o.head;x.save();x.translate(e[0],e[1]);x.rotate(a);x.scale(.92,.92);
+    G=x.createRadialGradient(-8,-6,4,-6,-2,30);G.addColorStop(0,rg(W));G.addColorStop(.55,rg(mx(W,Wm,.4)));G.addColorStop(1,rg(mx(W,S,.42)));x.fillStyle=G;x.beginPath();x.moveTo(-20,-9);x.bezierCurveTo(-12,-18,8,-17,17,-8);x.bezierCurveTo(21,-3,20,6,12,10);x.bezierCurveTo(2,14,-12,14,-20,9);x.closePath();x.fill();
+    const bk=x.createLinearGradient(0,-7,0,9);bk.addColorStop(0,'#f8b06a');bk.addColorStop(.45,'#ec7d33');bk.addColorStop(1,'#b9521c');x.fillStyle=bk;x.beginPath();x.moveTo(15,-6);x.bezierCurveTo(26,-5,36,1,44,3);x.bezierCurveTo(47,4.5,46,7.5,42,8);x.bezierCurveTo(32,9.5,22,9,13,8.5);x.closePath();x.fill();
+    x.strokeStyle='rgba(70,25,5,.7)';x.lineWidth=.8;x.beginPath();x.moveTo(14,5.5);x.quadraticCurveTo(30,6,43,5.6);x.stroke();x.fillStyle='#22201f';x.beginPath();x.ellipse(44,5.4,2.6,2,.2,0,7);x.fill();
+    x.beginPath();x.moveTo(5,-4);x.quadraticCurveTo(11,-11,17,-10);x.quadraticCurveTo(23,-9.5,21,-4);x.quadraticCurveTo(17,-3,17,8.8);x.quadraticCurveTo(13,9,12,6);x.quadraticCurveTo(13,-1,5,-4);x.fill();
+    x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.ellipse(16.5,-8.2,2.4,1,.2,0,7);x.fill();x.fillStyle='#15110f';x.beginPath();x.arc(4,-3.6,2.7,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(3.3,-4.5,.8,0,7);x.fill();x.restore();
+  }
+  /* лебед со одраз во платно: горе птицата, под водената линија одразот со бранчиња */
+  function sprite(o){const k=o.k||2,c=document.createElement('canvas');c.width=400*k;c.height=(WL+(o.refl===0?6:130))*k;const x=c.getContext('2d');
+    const b=document.createElement('canvas');b.width=400*k;b.height=(WL+8)*k;const y=b.getContext('2d');y.scale(k,k);bird(y,Object.assign({k},o));
+    if(o.refl!==0){const H=124*k,w0=hx(o.water||'#4d86b0');for(let j=0;j<H;j++){const d=j/k,q=d/124,sy=(WL-2)*k-j*1.32;if(sy<0)break;const dx=(n2(j/k*.33,3)*1.7+n2(j/k*.11,9)*3.2)*k*(0.25+q*2.1);x.globalAlpha=.72*Math.pow(1-q,1.15);x.drawImage(b,0,sy,b.width,1,dx,(WL-1)*k+j,b.width,1.6)}
+      x.globalCompositeOperation='source-atop';x.globalAlpha=1;const G=x.createLinearGradient(0,WL*k,0,(WL+124)*k);G.addColorStop(0,rg(w0,.30));G.addColorStop(1,rg(w0,.62));x.fillStyle=G;x.fillRect(0,WL*k-k,c.width,H+k);x.globalCompositeOperation='source-over'}
+    x.drawImage(b,0,0,b.width,(WL)*k,0,0,b.width,(WL)*k);
+    // бранчиња околу телото
+    x.save();x.scale(k,k);x.lineCap='round';for(let i=0;i<9;i++){const y0=WL-1+i*3.6,h=150+i*13,cx=224;x.strokeStyle=`rgba(255,255,255,${(.75-.075*i).toFixed(2)})`;x.lineWidth=1.5-.1*i;x.beginPath();for(let s=0;s<=40;s++){const u=s/40*2-1,X=cx+u*h,Y=y0+(1-u*u)*(2+i*.55)+n2(s*.4,i*3)*1.1;if(X<2||X>398)continue;if(n2(s*.33+i*5,i)>.28){x.stroke();x.beginPath();x.moveTo(X,Y)}else x.lineTo(X,Y)}x.stroke()}x.restore();
+    return c}
+  /* езеро: небо, планини, шума, вода со одраз. o:{s1..s3 небо, m1 m2 m3 планини, w1 w2 w3 вода, sun, sx, sy, hz (0..1 водена линија), night} */
+  function lake(cv,o){const W=cv.width,H=cv.height,x=cv.getContext('2d'),yw=Math.round(H*o.hz),u=W/Math.min(W,H*.62),k=H/844;
+    let G=x.createLinearGradient(0,0,0,yw);G.addColorStop(0,o.s1);G.addColorStop(.62,o.s2);G.addColorStop(1,o.s3);x.fillStyle=G;x.fillRect(0,0,W,yw+2);
+    const X0=W*(o.sx||.5),Y0=yw*(o.sy||.72),sun=hx(o.sun);G=x.createRadialGradient(X0,Y0,0,X0,Y0,H*.42);G.addColorStop(0,rg(sun,.95));G.addColorStop(.10,rg(sun,.6));G.addColorStop(.4,rg(sun,.2));G.addColorStop(1,rg(sun,0));x.fillStyle=G;x.fillRect(0,0,W,yw+2);
+    // облаци/измаглица во тенки слоеви
+    for(let i=0;i<46;i++){const yy=yw*(.12+.75*Math.abs(n2(i*3.7,2))),xx=W*(.5+.75*n2(i*1.9,7)),w=W*(.22+.35*Math.abs(n2(i,40))),h=(5+16*Math.abs(n2(i*2.3,60)))*k;x.save();x.translate(xx,yy);x.scale(w,h);G=x.createRadialGradient(0,0,0,0,0,1);const a=o.night?.10:.34;G.addColorStop(0,rg(hx(o.s3),a));G.addColorStop(1,rg(hx(o.s3),0));x.fillStyle=G;x.fillRect(-1,-1,2,2);x.restore()}
+    if(o.night){const r=R(17);for(let i=0;i<120;i++){x.fillStyle=`rgba(255,255,255,${(.25+r()*.7).toFixed(2)})`;x.beginPath();x.arc(r()*W,r()*yw*.8,(.5+r()*1.1)*k,0,7);x.fill()}G=x.createRadialGradient(X0-9*k,Y0-9*k,2,X0,Y0,34*k);G.addColorStop(0,'#fffef6');G.addColorStop(.8,'#f3ecd6');G.addColorStop(1,'#d9d2bd');x.fillStyle=G;x.beginPath();x.arc(X0,Y0,32*k,0,7);x.fill();x.fillStyle='rgba(170,165,150,.28)';[[-8,-4,8],[9,6,6],[2,-14,4],[-5,13,5]].forEach(m=>{x.beginPath();x.arc(X0+m[0]*k,Y0+m[1]*k,m[2]*k,0,7);x.fill()})}
+    // планини во три слоја, секој со магла во подножјето
+    const hill=(col,base,amp,f,sd,mist)=>{x.beginPath();x.moveTo(0,yw+2);for(let i=0;i<=W;i+=3){const q=i/k/390;let h=n2(q*f+sd,sd)*.6+n2(q*f*2.3+sd,sd+9)*.28+n2(q*f*6+sd,sd+20)*.10+n2(q*f*17,sd+33)*.03;x.lineTo(i,yw-(base+amp*(.5+h))*k)}x.lineTo(W,yw+2);x.closePath();const g2=x.createLinearGradient(0,yw-(base+amp)*k,0,yw);g2.addColorStop(0,col);g2.addColorStop(1,mist);x.fillStyle=g2;x.fill()};
+    const ms=rg(mx(hx(o.s3),hx(o.m1),.12));hill(o.m1,44,86,1.5,3,ms);hill(o.m2,24,62,2.1,11,ms);hill(o.m3,8,36,2.8,25,rg(mx(hx(o.m3),hx(o.s3),.55)));
+    // шума на брегот
+    for(let i=0;i<W;i+=2.2*k){const q=i/k/390,h=Math.max(0,(n2(q*3.4+50,1)+.32))*24*k*(.65+.5*Math.abs(n2(i/k*.21,5)));if(h<1.5*k)continue;x.fillStyle=rg(mx(hx(o.m3),hx(o.m4||o.m3),.5+.5*n2(i,8)),.92);x.beginPath();x.moveTo(i-2.4*k,yw+1);x.quadraticCurveTo(i-1.4*k,yw-h*.7,i,yw-h);x.quadraticCurveTo(i+1.4*k,yw-h*.7,i+2.4*k,yw+1);x.fill()}
+    G=x.createLinearGradient(0,yw-34*k,0,yw+2);G.addColorStop(0,rg(hx(o.s3),0));G.addColorStop(1,rg(hx(o.s3),o.night?.3:.72));x.fillStyle=G;x.fillRect(0,yw-34*k,W,36*k);
+    // вода: одраз на се горе + бранчиња по перспектива
+    const src=x.getImageData(0,0,W,yw).data,hh=H-yw,im=x.createImageData(W,hh),D=im.data,w1=hx(o.w1),w2=hx(o.w2),w3=hx(o.w3);
+    for(let j=0;j<hh;j++){const q=j/hh,d=j/k,z=1/(d+9),fr=.80-.62*Math.pow(q,.55),fx=z*1.45,ly=26*Math.log(d+9),base=q<.4?mx(w1,w2,q/.4):mx(w2,w3,(q-.4)/.6),am=(1.5+11*q)*k,gl=Math.exp(-Math.pow(q*1.5,2));
+      for(let i=0;i<W;i++){const px=(i-W/2)/k,a=n2(px*fx+60,ly*1.0),b=n2(px*fx*2.7+9,ly*2.3+40),s=a*.62+b*.38;let sy=yw-1-j*(yw/hh)*.72-Math.abs(s)*am*2.4,sx=i+b*am*1.4;sy=sy<0?0:sy|0;sx=sx<0?0:sx>=W?W-1:sx|0;const p=(sy*W+sx)*4,t=(j*W+i)*4;
+        const f=Math.max(.04,Math.min(.95,fr+s*.34)),sh=1+s*.10;let hl=s>.40?(s-.40)*2.4*(1-q*.35):0;const col=Math.exp(-Math.pow((i-X0)/(W*(.05+.13*q)),2))*(.30+(s>.05?.55:0))*(o.night?.9:.55)*(1-q*.55);
+        for(let c=0;c<3;c++){let v=(base[c]*(1-f)+src[p+c]*f)*sh;v+=(255-v)*hl*.55;v+=(sun[c]-v)*Math.min(.9,col);D[t+c]=v}D[t+3]=255}}
+    x.putImageData(im,0,yw);
+    G=x.createLinearGradient(0,yw-3*k,0,yw+30*k);G.addColorStop(0,rg(hx(o.s3),o.night?.2:.6));G.addColorStop(1,rg(hx(o.s3),0));x.fillStyle=G;x.fillRect(0,yw-3*k,W,34*k)}
+  // бело меко перо
+  function pero(cv,o){const W=cv.width,H=cv.height,x=cv.getContext('2d'),r=R(23),S=hx(o.shade),Wt=[255,255,255];x.lineCap='round';const cx=t=>W*(.5+.13*Math.sin(t*2.6-.7)),y=t=>H*(.97-.93*t);
+    for(let i=0;i<560;i++){const t=i/560*.97+.03,s=i%2?1:-1,L=W*.43*Math.pow(Math.sin(Math.PI*Math.pow(t,.62)*.96+.05),.75)*(.86+r()*.18),dn=t<.24,a=dn?1.25+(r()-.5)*.9:.86-.45*t,li=.35+.65*r();let px=cx(t),py=y(t);const cu=dn?(r()-.5)*2:-.45;
+      for(let j=1;j<=7;j++){const q=j/7,an=a+cu*q,nx=px+s*Math.sin(an)*L/7*1.05,ny=py-Math.cos(an)*L/7*1.05,c=mx(mx(S,Wt,.35+.4*q),Wt,li*.7+(s<0?.2:0));x.strokeStyle=rg(c,dn?.5*(1-q*.6):.95*(1-st(.85,1,q)*.5));x.lineWidth=dn?1.1:1.7;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();px=nx;py=ny}}
+    for(const[l,c]of[[3,mx(S,Wt,.2)],[1.5,Wt]]){x.strokeStyle=rg(c);x.lineWidth=l;x.beginPath();for(let i=0;i<=30;i++){const t=i/30;x[i?'lineTo':'moveTo'](cx(t),y(t)+(i?0:H*.02))}x.stroke()}}
+  // трска: ленти што се стеснуваат и кафени класови
+  function reeds(cv,o){const W=cv.width,H=cv.height,x=cv.getContext('2d'),r=R(o.seed||31),A=hx(o.c1||'#5d7f45'),B=hx(o.c2||'#b9c46a'),Z=hx(o.haze||'#cfdfe6');
+    const n=o.n||44;for(let i=0;i<n;i++){const d=i/n,bx=W*(.04+.72*Math.pow(r(),1.25)),h=H*(.42+.55*r())*(1-.45*bx/W),ln=(r()-.32)*W*.62,w=(2.6+3.6*r())*W/300,c=mx(mx(A,B,r()*.7),Z,(1-d)*.55),br=r()<.3;
+      const tx=bx+ln,ty=H-h,kx=bx+ln*.12,ky=H-h*.62;const G=x.createLinearGradient(bx,H,tx,ty);G.addColorStop(0,rg(mx(c,[18,40,30],.42)));G.addColorStop(.5,rg(c));G.addColorStop(1,rg(mx(c,B,.5)));x.fillStyle=G;
+      x.beginPath();x.moveTo(bx-w,H+2);x.quadraticCurveTo(kx-w*.8,ky,tx,ty);x.quadraticCurveTo(kx+w*.8,ky,bx+w,H+2);x.closePath();x.fill();x.strokeStyle=rg(mx(c,[255,255,240],.5),.5);x.lineWidth=.8;x.beginPath();x.moveTo(bx,H);x.quadraticCurveTo(kx,ky,tx,ty);x.stroke();
+      if(br&&i>n*.3){const sx=bx+W*.03,l=H*(.6+.34*r())*(1-.35*bx/W),ex=sx+W*(.05+.1*r()),ey=H-l,g2=mx(c,A,.4);x.strokeStyle=rg(g2);x.lineWidth=2.4*W/300;x.beginPath();x.moveTo(sx,H);x.quadraticCurveTo(sx,H-l*.6,ex,ey);x.stroke();
+        const an=Math.atan2(ey-(H-l*.6),ex-sx);x.save();x.translate(ex,ey);x.rotate(an+1.5708);const cw=6.2*W/300,cl=46*W/300,C=x.createLinearGradient(-cw,0,cw,0);C.addColorStop(0,'#8a5a34');C.addColorStop(.35,'#a9744a');C.addColorStop(1,'#573417');x.fillStyle=C;x.beginPath();x.roundRect(-cw,0,cw*2,cl,cw);x.fill();for(let q=0;q<70;q++){x.fillStyle=r()<.5?'rgba(255,220,170,.22)':'rgba(40,20,5,.25)';x.fillRect((r()*2-1)*cw*.9,2+r()*(cl-5),1.1,1.6)}x.strokeStyle=rg(g2);x.lineWidth=1.5*W/300;x.beginPath();x.moveTo(0,0);x.lineTo(0,-20*W/300);x.stroke();x.restore()}}}
+  return{reeds,sprite,lake,pero,n2,WL}})();
+(function(){
+  const P=POKANA,D=P.data,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=P.esc,root=document.documentElement;
+  if(P.still)root.classList.add('still');
+  const cs=getComputedStyle(root),v=k=>cs.getPropertyValue('--'+k).trim();
+  const opt=(t,c,x)=>x?`<${t}${c?` class="${c}"`:''}>${esc(x)}</${t}>`:'';
+  P.fill();
+  $$('[data-k]').forEach(e=>{if(e.dataset.k!=='dear'&&!D[e.dataset.k])e.hidden=true});
+  if(!D.rsvpBy)$$('[data-by]').forEach(e=>e.hidden=true);
+  const nm=`<span>${esc(D.bride)}</span>${D.groom?` <span><i>&amp;</i>${esc(D.groom)}</span>`:''}`;$('#nm').innerHTML=nm;$('#fn').innerHTML=nm;
+  $$('[data-mono]').forEach(e=>e.textContent=D.initials.filter(Boolean).join(' · '));
+  const fit=()=>['#nm','#fn'].forEach(s=>{const el=$(s);el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize);while(f>26&&[...el.children].some(c=>c.offsetWidth>el.clientWidth-6)){f-=2;el.style.fontSize=f+'px'}});
+  fit();addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);
+
+  /* езерото се пресметува за големината на екранот */
+  const night=v('night')==='1',L={night,sun:v('sun')};['s1','s2','s3','m1','m2','m3','m4','w1','w2','w3'].forEach(k=>L[k]=v(k));
+  const lk=$('#lk'),hero=$('#hero');let lw=0;
+  const lake=()=>{const w=hero.clientWidth,h=hero.clientHeight;if(w===lw)return;lw=w;const k=Math.min(w>900?1:1.35,1280/w);lk.width=w*k|0;lk.height=h*k|0;
+    LEBED.lake(lk,Object.assign({hz:.63,sx:night?.8:.5,sy:night?.15:.74},L));const c=$('#lk2');c.width=lk.width;c.height=lk.height;c.getContext('2d').drawImage(lk,0,0)};
+  lake();addEventListener('resize',lake);
+  const so={shade:v('shade'),water:v('w2'),deep:v('deep'),warm:night?'#e6eefb':'#fff4e8',white:night?'#f3f7ff':'#ffffff'},A=LEBED.sprite(Object.assign({k:2},so));
+  $$('.sw>div').forEach(e=>{const c=document.createElement('canvas');c.width=A.width;c.height=A.height;c.getContext('2d').drawImage(A,0,0);e.append(c)});
+  const rd=$$('[data-reeds]');rd.forEach(c=>LEBED.reeds(c,{seed:+c.dataset.reeds,c1:night?'#2f5a5e':'#5f8745',c2:night?'#7fa79a':'#c2cb72',haze:v('haze')}));
+
+  const cd={};$$('[data-cd]').forEach(e=>cd[e.dataset.cd]=e);
+  P.countdown(t=>{for(const k in cd)cd[k].textContent=String(t[k]).padStart(k==='d'?1:2,'0')});
+
+  $('#pls').innerHTML=D.story.map((s,i)=>`<article class="pl${s.yr?'':' nx'}" data-item="${esc(s.item)}">${s.yr?`<div class="pad" data-r><svg viewBox="0 0 138 138" aria-hidden="true"><use href="#leaf" width="138" height="138" transform="rotate(${[0,-70,75][i%3]} 69 69)"/><use href="#lily" x="${[72,-10,30][i%3]}" y="${[92,92,96][i%3]}" width="76" height="59"/></svg><b${String(s.yr).length>5?' class="lg"':''}>${esc(s.yr)}</b></div>`:''}<div data-r>${opt('h3','',s.title)}${opt('p','',s.text)}</div></article>`).join('');
+
+  $('#evs').innerHTML=D.program.map((ev,i)=>{const m=P.hasMap(ev),c=P.hasCal(ev);
+    return `<article class="ev" data-r data-item="${esc(ev.item||'')}">${ev.time?`<div class="tm"><span>${esc(ev.time)}</span><span class="rf" aria-hidden="true">${esc(ev.time)}</span></div>`:''}${opt('h3','',ev.title)}${opt('p','',ev.where)}${ev.text!==ev.where?opt('p','',ev.text):''}${m||c?`<div class="acts">${m?`<a href="${esc(P.mapOf(ev))}" target="_blank" rel="noopener">Мапа</a>`:''}${c?`<a href="${esc(P.gcalUrl(ev))}" target="_blank" rel="noopener">Google календар</a><button type="button" data-ics="${i}">Apple / Outlook</button>`:''}</div>`:''}</article>`}).join('');
+  $('#evs').addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(D.program[+b.dataset.ics])});
+
+  const list=P.photos();if(!list.length)$('#gal').remove();
+  else $('#gs').innerHTML=list.map(u=>`<figure><img class="a" src="${esc(u)}" alt="" loading="lazy"><div class="rf" aria-hidden="true"><img src="${esc(u)}" alt="" loading="lazy"></div></figure>`).join('');
+
+  const ic=['<canvas class="ic fe" width="184" height="424" aria-hidden="true"></canvas>','<svg class="ic" viewBox="0 0 96 74" aria-hidden="true"><use href="#lily" width="96" height="74"/></svg>','<canvas class="ic re" width="180" height="230" aria-hidden="true"></canvas>'];
+  $('#dts').innerHTML=D.details.map((d,i)=>`<article class="dt" data-r data-item="${esc(d.item)}">${opt('h3','',d.title)}${opt('p','',d.text)}${ic[i%3]}</article>`).join('');
+  [['story',D.story],['program',D.program],['info',D.details]].forEach(([k,l])=>{if(!l.length)$(`[data-sec="${k}"]`).hidden=true});
+
+  const jobs=[
+    ()=>{LEBED.pero($('#fe'),{shade:v('shade')});$$('.ic.fe').forEach(c=>c.getContext('2d').drawImage($('#fe'),0,0))},
+    ()=>{const c=$('#wk'),k=Math.min(1.35,1100/c.clientWidth);c.width=c.clientWidth*k|0;c.height=c.clientHeight*k|0;LEBED.lake(c,Object.assign({hz:.2},L,{night:false,s1:v('w1'),s2:v('w1'),s3:v('w1'),m1:v('w1'),m2:v('w1'),m3:v('w2'),m4:v('w2')}))},
+    ()=>{const c=$('#solo'),S=LEBED.sprite(Object.assign({k:2,refl:0},so));c.width=S.width;c.height=S.height;c.getContext('2d').drawImage(S,0,0)},
+    ()=>$$('.ic.re').forEach(c=>{const x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);LEBED.reeds(c,{seed:55,n:26,c1:night?'#4a7f7c':'#5f8745',c2:night?'#a5c7b4':'#c2cb72',haze:v('haze')})})];
+  const run=()=>{const j=jobs.shift();if(j){j();setTimeout(run,20)}};if(P.still)jobs.splice(0).forEach(j=>j());else setTimeout(run,60);
+
+  P.rsvp($('#rf'));
+  // ако пред поканата има intro, лебедите веќе се на своето место (intro-то ги остава точно тука)
+  let odma=false;P.start(()=>{odma=true;requestAnimationFrame(()=>document.body.classList.add('play'))});if(!odma)root.classList.add('posle');
+  if(P.still)document.body.classList.add('play');
+  P.reveal();
+})();
+</script>
+</body>
+</html>

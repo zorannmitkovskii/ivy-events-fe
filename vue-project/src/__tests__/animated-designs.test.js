@@ -15,7 +15,7 @@ const file = (...p) => path.resolve(process.cwd(), ...p)
 
 describe('every animated design', () => {
   it('is a preset, with its page, picture, four colourings and its own openings', () => {
-    expect(ids).toHaveLength(25)
+    expect(ids).toHaveLength(290)
     for (const id of ids) {
       expect(DESIGN_PRESETS[id].family, id).toBe('animated')
       expect(fs.existsSync(file('src/animated/pages/designs', `${id}.html`)), id).toBe(true)
@@ -44,6 +44,111 @@ describe('every animated design', () => {
         }
         for (const i of introsOf(id, lang)) expect(i.name).toBeTruthy()
       }
+    }
+  })
+})
+
+describe('the graduation designs', () => {
+  const grad = ids.filter((id) => ANIMATED_DESIGNS[id].category === 'GRADUATION')
+
+  it('are 20, and their demo shows no couple and no wedding photo', () => {
+    expect(grad).toHaveLength(20)
+    for (const id of grad) {
+      const { category, defaultConfig, defaultItems } = DESIGN_PRESETS[id]
+      expect(category, id).toBe('GRADUATION')
+      expect(defaultConfig.groomName, id).toBe('')
+      expect(defaultConfig.heroPhotoUrl, id).toBe('')
+      expect(defaultConfig.galleryPhotos, id).toEqual([])
+      expect(defaultItems.ourStory, id).toEqual([])
+    }
+  })
+
+  it('leave the wedding designs with the wedding demo', () => {
+    expect(DESIGN_PRESETS.ohrid.category).toBe('')
+    expect(DESIGN_PRESETS.ohrid.defaultConfig.groomName).toBeTruthy()
+  })
+})
+
+describe('the prom designs', () => {
+  const prom = ids.filter((id) => ANIMATED_DESIGNS[id].category === 'PROM')
+
+  it('are 20, and their demo is one person with no wedding photo', () => {
+    expect(prom).toHaveLength(20)
+    for (const id of prom) {
+      const { category, defaultConfig, defaultItems } = DESIGN_PRESETS[id]
+      expect(id).toMatch(/^prom-/)
+      expect(category, id).toBe('PROM')
+      expect(defaultConfig.brideName, id).toBeTruthy()
+      expect(defaultConfig.groomName, id).toBe('')
+      expect(defaultConfig.heroPhotoUrl, id).toBe('')
+      expect(defaultConfig.galleryPhotos, id).toEqual([])
+      expect(defaultItems.ourStory, id).toEqual([])
+    }
+  })
+})
+
+describe('the birthday designs', () => {
+  const birthdays = ids.filter((id) => ANIMATED_DESIGNS[id].category === 'BIRTHDAY')
+  const kids = birthdays.filter((id) => !ANIMATED_DESIGNS[id].group)
+  const adults = birthdays.filter((id) => ANIMATED_DESIGNS[id].group === 'adult')
+
+  it('for grown-ups are 55, with their own demo: no child, no playroom', () => {
+    expect(adults).toHaveLength(55)
+    const child = DESIGN_PRESETS[kids[0]].defaultConfig
+    for (const id of adults) {
+      const { category, defaultConfig, defaultItems } = DESIGN_PRESETS[id]
+      expect(id).toMatch(/^bday-/)
+      expect(category, id).toBe('BIRTHDAY')
+      expect(defaultConfig.brideName, id).toBeTruthy()
+      expect(defaultConfig.brideName, id).not.toBe(child.brideName)
+      expect(defaultConfig.venue, id).not.toBe(child.venue)
+      expect(defaultConfig.groomName, id).toBe('')
+      expect(defaultConfig.heroPhotoUrl, id).toBe('')
+      expect(defaultConfig.galleryPhotos, id).toEqual([])
+      expect(defaultItems.ourStory, id).toEqual([])
+      expect(ANIMATED_DESIGNS[id].intros[0], id).toBe(id)
+    }
+  })
+
+  it('for children are 70, and their demo is one child with no wedding photo', () => {
+    expect(kids).toHaveLength(70)
+    for (const id of kids) {
+      const { category, defaultConfig, defaultItems } = DESIGN_PRESETS[id]
+      expect(id).toMatch(/^kids-/)
+      expect(category, id).toBe('BIRTHDAY')
+      expect(defaultConfig.brideName, id).toBeTruthy()
+      expect(defaultConfig.groomName, id).toBe('')
+      expect(defaultConfig.heroPhotoUrl, id).toBe('')
+      expect(defaultConfig.galleryPhotos, id).toEqual([])
+      expect(defaultItems.ourStory, id).toEqual([])
+    }
+  })
+
+  it('offer an opening drawn in its own characters\' colours only with its own design', () => {
+    for (const id of kids) {
+      const [own, ...others] = ANIMATED_DESIGNS[id].intros
+      expect(own, id).toBe(id)
+      for (const intro of others) {
+        expect(ANIMATED_DESIGNS[intro].variants.some((v) => v.t.vars), `${id}: ${intro}`).toBe(false)
+      }
+    }
+  })
+})
+
+describe('the corporate designs', () => {
+  const corp = ids.filter((id) => ANIMATED_DESIGNS[id].category === 'CORPORATE')
+
+  it('are 50, and their demo is an event with no couple and no wedding photo', () => {
+    expect(corp).toHaveLength(50)
+    for (const id of corp) {
+      const { category, defaultConfig, defaultItems } = DESIGN_PRESETS[id]
+      expect(id).toMatch(/^corp-/)
+      expect(category, id).toBe('CORPORATE')
+      expect(defaultConfig.brideName, id).toBeTruthy()
+      expect(defaultConfig.groomName, id).toBe('')
+      expect(defaultConfig.heroPhotoUrl, id).toBe('')
+      expect(defaultConfig.galleryPhotos, id).toEqual([])
+      expect(defaultItems.ourStory, id).toEqual([])
     }
   })
 })

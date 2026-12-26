@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Балонот пука</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&family=Shantell+Sans:wght@800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Весело небо",sw:["#52b7f2","#d9323c","#ffc92e"],t:{scene:"#8fd3f8",paper:"#ffffff",ink:"#123a66",accent:"#d9323c",metal:"#ffc92e",soft:"#e6f5fe"}},
+ {name:"Зајдисонце",sw:["#ff9a76","#b5316f","#ffd05c"],
+  t:{scene:"#ffb491",paper:"#fffaf5",ink:"#5a1f40",accent:"#b5316f",metal:"#ffd05c",soft:"#fff0e1"}},
+ {name:"Пастелно утро",sw:["#b4e8d5","#7a55bb","#ffb0c4"],
+  t:{scene:"#b4e8d5",paper:"#ffffff",ink:"#34305f",accent:"#7a55bb",metal:"#ffd16e",soft:"#effbf5"}},
+ {name:"Ноќно летање",sw:["#2a1d69","#ff7fa8","#ffd45e"],
+  t:{scene:"#2a1d69",paper:"#fbf8ff",ink:"#2f2070",accent:"#ff7fa8",metal:"#ffd45e",soft:"#ece5ff"}}
+];
+</script>
+<style>
+:root{--fb:Manrope,system-ui,sans-serif;--cl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='62'%3E%3Cpath d='M0 62V42a30 30 0 0 1 50-20a45 45 0 0 1 80-4a38 38 0 0 1 66 8a34 34 0 0 1 60-2a48 48 0 0 1 84 0a32 32 0 0 1 60 18V62z'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:var(--fb);color:var(--t-onscene)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .5s ease}
+svg{display:block;overflow:visible}
+.out.scene{opacity:0}
+.tap{position:absolute;left:50%;bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 0;width:max-content;max-width:92%;font:800 clamp(15px,4vw,18px)/1 var(--fb);padding:.85em 1.5em;border-radius:99px;background:var(--t-metal);color:var(--t-ink);box-shadow:0 5px 0 rgba(0,0,0,.22);animation:pulse 1.5s ease-in-out infinite;transition:opacity .3s;z-index:6}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.s1 .tap{opacity:0;animation:none}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font:800 11px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(30,20,45,.6);border:1px solid rgba(255,255,255,.5);padding:12px 16px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+.world{position:absolute;inset:0;background:linear-gradient(180deg,var(--t-scene),var(--t-scene-l) 90%)}
+.cloud{position:absolute;left:0;right:0;bottom:0;height:17svh;background:var(--t-paper)}
+.cloud::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 2px);height:62px;background:inherit;-webkit-mask:var(--cl) 50% 100%/400px 62px repeat-x;mask:var(--cl) 50% 100%/400px 62px repeat-x}
+.txt{position:absolute;left:0;right:0;top:max(94px,12.5svh);padding:0 16px;text-align:center;transition:opacity .35s ease,transform .35s ease}
+.dear{font:800 clamp(14px,3.9vw,18px)/1.3 var(--fb)}
+.name{font:800 clamp(38px,19vw,116px)/1.1 'Shantell Sans',Manrope,sans-serif;overflow-wrap:anywhere}
+.date{font:800 clamp(15px,4.1vw,20px)/1.3 var(--fb)}
+.pic{position:absolute;left:50%;bottom:calc(max(22px,env(safe-area-inset-bottom) + 14px) + 62px);width:min(92vw,54svh);translate:-50% 0}
+.b{transform-box:view-box;transform-origin:180px 130px;transition:transform .42s cubic-bezier(.3,1.9,.5,1);transform:scale(var(--k,1))}
+.idle{transform-box:view-box;transform-origin:180px 250px;animation:sway 2.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.pump{transition:transform .2s ease}
+.ph{transition:transform .2s cubic-bezier(.4,0,.6,1)}
+.ph.dn{transform:translateY(33px)}
+.hh{transform-box:view-box;transform-origin:312px 392px;transition:transform .2s cubic-bezier(.4,0,.6,1)}
+.hh.dn{transform:scaleY(.7)}
+.dark .world{background:linear-gradient(180deg,var(--t-scene-d),var(--t-scene) 50%,color-mix(in srgb,var(--t-scene) 62%,var(--t-accent)))}
+.wow{opacity:0}
+.s1 .idle{animation:none}
+.s1 .txt{opacity:0;transform:translateY(-20px)}
+.s2 .idle{animation:tre .07s linear infinite alternate}
+@keyframes tre{from{transform:translate(-3px,1px) rotate(-1deg)}to{transform:translate(3px,-1px) rotate(1deg)}}
+.s2 .smile{opacity:0}.s2 .wow{opacity:1}
+.s3 .b{transition:transform .5s cubic-bezier(.7,0,.9,.6)}
+.s3 .fc{opacity:0;transition:opacity .25s ease .1s}
+.s4 .world{display:none}
+.sh{position:absolute;inset:0;background:var(--t-accent);opacity:0;pointer-events:none}
+.s4 .sh{opacity:1}
+.s5 .sh{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.25);transition:transform 1.15s cubic-bezier(.35,.35,.6,1)}
+#cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .55s ease}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="world">
+    <div class="cloud"></div>
+    <div class="txt"><p class="dear" data-k="dear"></p><p class="name" data-k="name"></p><p class="date" data-k="dateText"></p></div>
+    <div class="pic"><svg viewBox="0 0 360 400" aria-hidden="true" id="pic"></svg></div>
+    <div class="tap">Допрете за отворање</div>
+  </div>
+  <div id="shs"></div>
+  <canvas id="cf"></canvas>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,th=P.theme,R=document.documentElement,$=s=>document.querySelector(s);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1',sc=$('#scene');
+  if(EMBED)R.classList.add('embed');
+  if(th&&th.dark)R.classList.add('dark');
+  if(!D.dateText)$('.date').hidden=true;
+  const L=[...(D.name||'')].length,AGE=D.age&&D.age.length<3?D.age:'';
+  let started=false,done=false;const T=[],at=(ms,fn)=>T.push(setTimeout(fn,ms)),cls=(ms,c)=>at(ms,()=>sc.classList.add(c));
+  // еже што лета: рака нагоре кај (0,0)
+  const hedge=()=>{let z='';for(let i=0;i<40;i++){const a=i*Math.PI/20,r=i%2?31:41;z+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(48+Math.sin(a)*r).toFixed(1)}
+    return `<path d="${z}Z" fill="#7a4d38" stroke="#7a4d38" stroke-width="4" stroke-linejoin="round"/><g fill="none" stroke="#e7bd93" stroke-width="10" stroke-linecap="round"><path d="M14 58Q12 26 0 3"/><path d="M-19 60q-12 2-17-8"/></g><path d="M-12 82l-5 14M12 82l5 14" stroke="#e7bd93" stroke-width="11" stroke-linecap="round"/><ellipse cy="60" rx="24" ry="26" fill="#ffe3c2"/><circle cx="-17" cy="24" r="8" fill="#e7bd93"/><circle cx="19" cy="24" r="8" fill="#e7bd93"/><path d="M-25 46Q-22 28 0 28T25 46Q22 62 0 63T-25 46Z" fill="#ffe3c2"/><circle cx="-10" cy="43" r="3.8" fill="#2b1a1a"/><circle cx="10" cy="43" r="3.8" fill="#2b1a1a"/><circle cx="-9" cy="41.6" r="1.2" fill="#fff"/><circle cx="11" cy="41.6" r="1.2" fill="#fff"/><ellipse cy="50" rx="5" ry="3.8" fill="#2b1a1a"/><path d="M-6 56q6 6 12 0" stroke="#2b1a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="-18" cy="51" r="4" fill="#ff7d7d" opacity=".5"/><circle cx="18" cy="51" r="4" fill="#ff7d7d" opacity=".5"/>`};
+  // балон со центар (x,y), ширина 2r
+  const bal=(x,y,r,f,sm)=>`<path d="M${x} ${y-r*1.12}C${x+r*.62} ${y-r*1.12} ${x+r} ${y-r*.62} ${x+r} ${y-r*.08}C${x+r} ${y+r*.6} ${x+r*.42} ${y+r*1.05} ${x} ${y+r*1.2}C${x-r*.42} ${y+r*1.05} ${x-r} ${y+r*.6} ${x-r} ${y-r*.08}C${x-r} ${y-r*.62} ${x-r*.62} ${y-r*1.12} ${x} ${y-r*1.12}Z" fill="${f}"/><path d="M${x+r*.5} ${y-r*.96}C${x+r*.86} ${y-r*.7} ${x+r} ${y-r*.4} ${x+r} ${y-r*.08}C${x+r} ${y+r*.6} ${x+r*.42} ${y+r*1.05} ${x} ${y+r*1.2}C${x+r*.5} ${y+r*.8} ${x+r*.86} ${y+r*.1} ${x+r*.5} ${y-r*.96}Z" fill="#000" opacity=".1"/><path d="M${x-7-r*.04} ${y+r*1.2+11+r*.03}L${x} ${y+r*1.13}L${x+7+r*.04} ${y+r*1.2+11+r*.03}Z" fill="${f}" stroke="${f}" stroke-width="3" stroke-linejoin="round"/><path d="M${x-r*.72} ${y-r*.3}Q${x-r*.62} ${y-r*.72} ${x-r*.3} ${y-r*.86}" stroke="#fff" stroke-width="${r*.12}" stroke-linecap="round" fill="none" opacity=".6"/>${sm?`<circle cx="${x-r*.3}" cy="${y}" r="${r*.09}" fill="#2b1a2e"/><circle cx="${x+r*.3}" cy="${y}" r="${r*.09}" fill="#2b1a2e"/><path d="M${x-r*.18} ${y+r*.2}q${r*.18} ${r*.22} ${r*.36} 0" stroke="#2b1a2e" stroke-width="${r*.08}" fill="none" stroke-linecap="round"/><circle cx="${x-r*.52}" cy="${y+r*.2}" r="${r*.12}" fill="#fff" opacity=".35"/><circle cx="${x+r*.52}" cy="${y+r*.2}" r="${r*.12}" fill="#fff" opacity=".35"/>`:''}`;
+  if(L>5)$('.name').style.fontSize=`clamp(30px,${Math.min(19,124/L).toFixed(1)}vw,${Math.min(116,1050/L)|0}px)`;
+  const ink='#2b1a2e',eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="${ink}"/><circle cx="${x+2.6}" cy="${y-3}" r="2.6" fill="#fff"/>`,fy=AGE?104:128;
+  // балон врзан на пумпа; еже ја притиска рачката
+  $('#pic').innerHTML=`<path d="M180 256Q172 318 160 340T226 370" fill="none" stroke="var(--t-ink)" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+   <g transform="translate(-46 0)"><g class="ph" id="ph"><rect x="262" y="284" width="8" height="60" rx="4" fill="var(--t-soft-d)"/><rect x="238" y="276" width="56" height="14" rx="7" fill="var(--t-accent)"/></g>
+   <rect x="248" y="330" width="36" height="56" rx="8" fill="var(--t-metal)"/><rect x="248" y="342" width="36" height="9" fill="var(--t-accent)"/><rect x="232" y="380" width="68" height="13" rx="6.5" fill="var(--t-ink)"/></g>
+   <g class="hh" id="hh"><g transform="translate(312 296) scale(-1 1)">${hedge().replace('M14 58Q12 26 0 3','M16 60Q48 40 66 -10')}</g></g>
+   <g class="b" id="b"><g class="idle">${bal(180,140,86,'var(--t-accent)')}
+     <g class="fc">${eye(154,fy)}${eye(206,fy)}<path class="smile" d="M164 ${fy+16}q16 19 32 0" stroke="${ink}" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse class="wow" cx="180" cy="${fy+24}" rx="9" ry="12" fill="${ink}"/><circle cx="134" cy="${fy+17}" r="10" fill="#fff" opacity=".35"/><circle cx="226" cy="${fy+17}" r="10" fill="#fff" opacity=".35"/>
+     ${AGE?`<text x="180" y="208" text-anchor="middle" font-family="'Shantell Sans',sans-serif" font-weight="800" font-size="72" fill="${P.contrast(th.paper,th.accent)>=3?th.paper:th.ink}">${P.esc(AGE)}</text>`:''}</g></g></g>`;
+  const b=$('#b'),ph=[$('#ph'),$('#hh')],k=v=>b.style.setProperty('--k',v);
+  // парчиња од пукнатиот балон: сектори околу средината, со назабени рабови
+  function shards(){
+    const W=innerWidth,H=innerHeight,cx=W/2,cy=H*.5,R=Math.hypot(W,H),n=13,rays=[];
+    for(let i=0;i<n;i++){const a=(i+(i%3)*.16)/n*Math.PI*2,p=[];for(let j=0;j<=6;j++){const r=R*j/6*.62+(j===6?R*.4:0),o=(j%2?1:-1)*(j&&j<6?.09:0);p.push([cx+Math.cos(a+o)*r,cy+Math.sin(a+o)*r])}rays.push({a,p})}
+    rays.forEach((u,i)=>{const v=rays[(i+1)%n],e=document.createElement('div'),va=v.a<u.a?v.a+Math.PI*2:v.a,m=(u.a+va)/2,q=[...u.p,...v.p.slice().reverse()];
+      const mx=Math.cos(m)*R*.3+cx,my=Math.sin(m)*R*.3+cy;
+      e.className='sh';e.style.cssText=`clip-path:polygon(${q.map(c=>c[0].toFixed(1)+'px '+c[1].toFixed(1)+'px').join(',')});transform-origin:${mx}px ${my}px;--x:${(Math.cos(m)*R*.72).toFixed(0)}px;--y:${(Math.sin(m)*R*.72).toFixed(0)}px;--r:${(i%2?1:-1)*(70+i*9)}deg;background:${i%3===1?'var(--t-accent)':i%3?P.mix(th.accent,'#000000',.05):P.mix(th.accent,'#ffffff',.07)}`;$('#shs').appendChild(e)});
+  }
+  // конфети
+  const cv=$('#cf'),g=cv.getContext('2d');let raf=0,W,H,ps=[],t0=0;
+  function confetti(){
+    const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.scale(d,d);
+    const cl=[th.accent,th.metal,th.paper,P.mix(th.accent,th.metal,.5),P.mix(th.accent,'#ffffff',.4)],k=Math.min(1.5,Math.max(W,H)/844);
+    ps=Array.from({length:150},(_,i)=>{const a=-Math.PI/2+(Math.random()-.5)*2.5,v=(420+Math.random()*760)*k;return{x:W/2,y:H*.5,vx:Math.cos(a)*v*(W>H?1.3:.62),vy:Math.sin(a)*v,r:Math.random()*6,w:Math.random()*9-4.5,s:6+Math.random()*7,c:cl[i%5],o:i%4===0}});
+    t0=performance.now();let last=t0;
+    raf=requestAnimationFrame(function f(n){const q=Math.min(.04,(n-last)/1000);last=n;g.clearRect(0,0,W,H);
+      for(const p of ps){p.vx*=1-1.3*q;p.vy=p.vy*(1-1.5*q)+900*q;p.x+=p.vx*q;p.y+=p.vy*q;p.r+=p.w*q;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;if(p.o){g.beginPath();g.arc(0,0,p.s*.55,0,7);g.fill()}else{g.scale(1,Math.cos(p.r*2.3));g.fillRect(-p.s/2,-p.s/3.4,p.s,p.s/1.7)}g.restore()}
+      raf=requestAnimationFrame(f)});
+  }
+  function run(){
+    const puff=(t,s)=>{at(t,()=>ph.forEach(e=>e.classList.add('dn')));at(t+110,()=>k(s));at(t+270,()=>ph.forEach(e=>e.classList.remove('dn')))};
+    puff(80,1.28);puff(600,1.62);puff(1120,2.05);
+    cls(1560,'s2');                                            // се тресе: до крај е надуен
+    at(1960,()=>{shards();sc.classList.add('s3');k((Math.hypot(innerWidth,innerHeight)*1.25/($('#pic').getBoundingClientRect().width*86/360)).toFixed(1))});
+    at(2480,()=>{confetti();end(false)});                      // ПУК
+  }
+  function last(){sc.classList.add('s4');requestAnimationFrame(()=>requestAnimationFrame(()=>sc.classList.add('s5')));
+    setTimeout(()=>{cv.style.opacity=0},1900);setTimeout(()=>{cancelAnimationFrame(raf);P.finish()},2450)}
+  function end(fast){
+    if(done)return;done=true;T.forEach(clearTimeout);R.classList.add('done');P.open();
+    if(fast){sc.classList.add('out');setTimeout(P.finish,550)}else last();
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end(true);
+    sc.classList.add('s1');run();
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('#skip').addEventListener('click',()=>{started=true;end(true)});
+})();
+</script>
+</body>
+</html>

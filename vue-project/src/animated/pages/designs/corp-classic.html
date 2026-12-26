@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Покана · Корпоративна класика</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@500;600&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Тегет и злато",sw:["#0e1a33","#c9a45c","#f7f1e3"],vars:{},
+  t:{scene:"#0e1a33",paper:"#f7f1e3",ink:"#16213a",accent:"#1c2f58",metal:"#c9a45c",soft:"#f1e9d6"}},
+ {name:"Бордо и злато",sw:["#3a0f1c","#cfa765","#f8f0e4"],
+  vars:{"--bg":"#3a0f1c","--bg2":"#4d1727","--band":"#2c0a14","--on":"#f6ebdc","--onm":"#d9c2b4","--paper":"#f8f0e4","--paper2":"#f0e2d0","--ink":"#3a0f1c","--inkm":"#6a4a4a","--gold":"#cfa765","--goldL":"#edd3a0","--goldD":"#80591f","--line":"rgba(207,167,101,.55)"},
+  t:{scene:"#3a0f1c",paper:"#f8f0e4",ink:"#3a0f1c",accent:"#5a1a2c",metal:"#cfa765",soft:"#f3e6d8"}},
+ {name:"Шумско зелена и месинг",sw:["#0f2a24","#c2a15a","#f4f0e2"],
+  vars:{"--bg":"#0f2a24","--bg2":"#173a32","--band":"#0a1f1a","--on":"#eef0e0","--onm":"#bccabb","--paper":"#f4f0e2","--paper2":"#e8e4d0","--ink":"#12302a","--inkm":"#4a5c53","--gold":"#c2a15a","--goldL":"#e3cd92","--goldD":"#77591d","--line":"rgba(194,161,90,.55)"},
+  t:{scene:"#0f2a24",paper:"#f4f0e2",ink:"#12302a",accent:"#1d4a3f",metal:"#c2a15a",soft:"#ecead8"}},
+ {name:"Слонова коска и тегет",sw:["#f3ecdc","#16213a","#a8813a"],
+  vars:{"--bg":"#f3ecdc","--bg2":"#e9dfc8","--band":"#16213a","--on":"#16213a","--onm":"#4a5268","--paper":"#fffcf4","--paper2":"#f6efdf","--ink":"#16213a","--inkm":"#4d566b","--gold":"#a8813a","--goldL":"#7d5d22","--goldD":"#7d5d22","--line":"rgba(168,129,58,.6)","--pat":".05","--foil1":"#7d5d22","--foil2":"#a8813a","--foil3":"#8a6728"},
+  t:{scene:"#f3ecdc",paper:"#fffcf4",ink:"#16213a",accent:"#16213a",metal:"#a8813a",soft:"#f6efdf"}}
+];
+</script>
+<style>
+:root{
+  --bg:#0e1a33;--bg2:#15264b;--band:#0a1428;--on:#f3ebd9;--onm:#bdbcb6;
+  --paper:#f7f1e3;--paper2:#eee5d0;--ink:#16213a;--inkm:#4d566b;
+  --gold:#c9a45c;--goldL:#e9d29c;--goldD:#7d5d22;--line:rgba(201,164,92,.55);
+  --foil1:#b08a44;--foil2:#f0dca8;--foil3:#c9a45c;--pat:.035;
+  --bandOn:#f3ebd9;--bandGold:#d9bb7a;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:Spectral,Georgia,serif;font-size:17px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:inherit}
+.sc{font-family:"Cormorant SC",serif;font-weight:600;letter-spacing:.24em;text-transform:lowercase;font-variant-numeric:lining-nums}
+.foil{background:linear-gradient(105deg,var(--foil1) 0%,var(--foil2) 38%,var(--foil3) 62%,var(--foil1) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- COVER ---------- */
+.cover{position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;
+  padding:calc(78px + env(safe-area-inset-top)) 34px calc(64px + env(safe-area-inset-bottom));color:var(--on);
+  background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 62%)}
+.cover::before{content:"";position:absolute;inset:0;background-image:var(--grain);mix-blend-mode:overlay;opacity:.9;pointer-events:none}
+.cover .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5;filter:saturate(.6)}
+.cover .scrim{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 62%,transparent),color-mix(in srgb,var(--bg) 86%,transparent) 55%,var(--bg))}
+.no-photo .cover .scrim{display:none}
+.bigros{position:absolute;left:50%;top:50%;width:min(170vw,1180px);aspect-ratio:1;transform:translate(-50%,-50%);opacity:calc(var(--pat) * 4.2);pointer-events:none;animation:spin 240s linear infinite}
+.has-photo .bigros{opacity:calc(var(--pat) * 2.4)}
+.frame{position:absolute;inset:max(12px,env(safe-area-inset-top)) 12px 12px;border:1px solid var(--line);pointer-events:none;animation:fade 1.6s ease .1s both}
+.frame::after{content:"";position:absolute;inset:6px;border:1px solid var(--line);opacity:.55}
+.frame svg{position:absolute;width:44px;height:44px;fill:none;stroke:var(--gold);stroke-width:1}
+.frame .c1{left:-1px;top:-1px}.frame .c2{right:-1px;top:-1px;transform:scaleX(-1)}
+.frame .c3{left:-1px;bottom:-1px;transform:scaleY(-1)}.frame .c4{right:-1px;bottom:-1px;transform:scale(-1)}
+.frame svg rect{fill:var(--bg);stroke:none}
+.c-in{position:relative;width:100%;max-width:900px}
+.crest{width:clamp(132px,40vw,196px);height:auto;display:block;margin:0 auto 14px;overflow:visible;animation:crest 2s var(--ease) .2s both}
+.crest .ros{transform-origin:100px 100px;animation:spin 90s linear infinite}
+.c-comp{font-size:clamp(14px,3.9vw,18px);letter-spacing:.34em;color:var(--goldL);animation:up 1.2s var(--ease) .5s both}
+.rule{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px auto;color:var(--gold)}
+.rule i{height:1px;width:min(22vw,110px);background:linear-gradient(90deg,transparent,var(--gold))}
+.rule i:last-child{transform:scaleX(-1)}
+.rule svg{width:11px;height:11px;fill:currentColor;flex:none}
+.cover .rule{animation:grow 1.3s var(--ease) .75s both}
+.c-kind{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(19px,5.2vw,25px);color:var(--onm);animation:up 1.2s var(--ease) .9s both}
+.c-title{font-family:"Cormorant Garamond",serif;font-weight:500;line-height:1.02;letter-spacing:.01em;margin:10px 0 6px;overflow-wrap:break-word;
+  font-size:clamp(2.7rem,12.4vw,6.2rem);animation:title 1.7s var(--ease) 1.05s both}
+.c-title.long{font-size:clamp(2.2rem,10vw,5rem)}
+.c-date{font-size:clamp(14px,3.9vw,18px);letter-spacing:.2em;color:var(--goldL);animation:up 1.2s var(--ease) 1.6s both}
+.c-place{margin-top:8px;font-size:16px;color:var(--on);animation:up 1.2s var(--ease) 1.75s both}
+.c-place span+span::before{content:"·";margin:0 .5em;color:var(--gold)}
+.c-tag{margin:18px auto 0;max-width:30ch;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(18px,4.8vw,22px);line-height:1.35;color:var(--onm);animation:up 1.2s var(--ease) 1.95s both}
+.cover .rule.r2{animation-delay:1.45s}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes grow{from{opacity:0;transform:scaleX(.2)}}
+@keyframes title{from{opacity:0;transform:translateY(22px);letter-spacing:.08em;filter:blur(6px)}}
+@keyframes crest{from{opacity:0;transform:scale(.8) rotate(-24deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bigros{animation-name:spin2}
+@keyframes spin2{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* ---------- SECTIONS ---------- */
+.sec{position:relative;padding:74px 22px}
+.sec.alt{background:var(--paper2)}
+.wrap{max-width:1040px;margin:0 auto}
+.hd{text-align:center;margin-bottom:38px}
+.hd .sc{font-size:14px;color:var(--goldD)}
+.hd h2{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(2rem,7.6vw,3rem);line-height:1.1;margin-top:6px}
+.hd .rule{margin:14px auto 0}
+.hd .rule i{width:54px}
+
+/* greet */
+.letter{position:relative;max-width:660px;margin:0 auto;text-align:center;padding:46px 26px 42px;border:1px solid var(--line);background:var(--paper);box-shadow:0 1px 0 #fff inset,0 24px 50px -34px rgba(0,0,0,.45)}
+.letter::before{content:"";position:absolute;inset:6px;border:1px solid var(--line);opacity:.5;pointer-events:none}
+.letter .dear{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(1.7rem,6.6vw,2.3rem);line-height:1.2;color:var(--ink)}
+.letter .lead{margin-top:16px;font-size:18px;color:var(--inkm)}
+.letter .sig{margin-top:22px;font-size:14px;color:var(--goldD)}
+.sec.greet{background:var(--paper2)}
+
+/* count */
+.band{background:var(--band);color:var(--bandOn);padding:54px 22px;text-align:center;position:relative}
+.band::before{content:"";position:absolute;inset:0;background-image:var(--grain);mix-blend-mode:overlay;pointer-events:none}
+.band .sc{font-size:14px;color:var(--bandGold)}
+.cd{position:relative;display:flex;justify-content:center;margin-top:16px}
+.cd .u{flex:0 1 150px;padding:4px 6px}
+.cd .u+.u{border-left:1px solid color-mix(in srgb,var(--bandGold) 45%,transparent)}
+.cd b{display:block;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(2.5rem,11vw,4.2rem);line-height:1;font-variant-numeric:lining-nums tabular-nums;color:var(--bandOn)}
+.cd span{font-family:"Cormorant SC",serif;font-weight:600;letter-spacing:.2em;font-size:13px;color:var(--bandGold)}
+
+/* story */
+.story{display:grid;gap:0}
+.st{text-align:center;padding:26px 10px}
+.st+.st{border-top:1px solid var(--line)}
+.st .n{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(4rem,19vw,6rem);line-height:.95;font-variant-numeric:lining-nums;display:inline-block;padding:0 .06em}
+.st .n.lg{font-size:clamp(2.2rem,10vw,3.2rem);line-height:1.1}
+.st h3{font-size:15px;color:var(--ink);margin-top:8px;font-family:"Cormorant SC",serif;font-weight:600;letter-spacing:.2em;text-transform:lowercase}
+.st p{max-width:34ch;margin:8px auto 0;color:var(--inkm)}
+
+/* program */
+.menu{position:relative;max-width:880px;margin:0 auto;background:var(--paper);border:1px solid var(--line);padding:10px 20px;box-shadow:0 24px 50px -36px rgba(0,0,0,.45)}
+.menu::before{content:"";position:absolute;inset:6px;border:1px solid var(--line);opacity:.5;pointer-events:none}
+.ev{position:relative;display:grid;grid-template-columns:66px 1fr;column-gap:14px;padding:18px 0}
+.ev+.ev{border-top:1px solid color-mix(in srgb,var(--gold) 34%,transparent)}
+.ev .tm{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.55rem;line-height:1.15;color:var(--goldD);font-variant-numeric:lining-nums tabular-nums}
+.ev h3{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.42rem;line-height:1.18}
+.ev .w{font-style:italic;font-size:15.5px;color:var(--inkm);margin-top:3px;line-height:1.4}
+.ev .x{font-size:15.5px;color:var(--inkm);margin-top:3px;line-height:1.45}
+.ev .bd{min-width:0}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 8px;border:1px solid var(--line);background:none;color:var(--goldD);
+  font-family:"Cormorant SC",serif;font-weight:600;font-size:12.5px;letter-spacing:.04em;white-space:nowrap;text-transform:lowercase;text-decoration:none;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:var(--paper);border-color:var(--ink);outline:none}
+
+/* speakers */
+.spk{display:grid;gap:14px;max-width:1040px;margin:0 auto}
+.sp{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;padding:16px;background:var(--paper);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.sp .av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,var(--bg2),var(--bg));color:var(--goldL);
+  font-family:"Cormorant Garamond",serif;font-weight:500;font-size:1.7rem;letter-spacing:.04em;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--gold),0 0 0 7px var(--paper),0 0 0 8px var(--line)}
+.sp h3{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.4rem;line-height:1.15}
+.sp .ro{font-size:14.5px;color:var(--inkm);line-height:1.35;margin-top:2px}
+.sp .tp{font-style:italic;font-size:15.5px;color:var(--goldD);line-height:1.35;margin-top:6px}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gal figure{aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);padding:5px;background:var(--paper)}
+.gal figure:first-child{grid-column:1/-1;aspect-ratio:16/9}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* info */
+.dets{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.det{text-align:center;padding:26px 20px 24px;border-top:2px solid var(--gold);background:var(--paper);box-shadow:0 18px 40px -34px rgba(0,0,0,.5)}
+.det svg{width:22px;height:22px;fill:var(--gold);display:block;margin:0 auto 8px}
+.det h3{font-family:"Cormorant SC",serif;font-weight:600;letter-spacing:.2em;text-transform:lowercase;font-size:16px}
+.det p{color:var(--inkm);margin-top:6px;overflow-wrap:anywhere}
+
+/* rsvp */
+.rs{background:var(--band);padding:74px 16px;position:relative}
+.rs::before{content:"";position:absolute;inset:0;background-image:var(--grain);mix-blend-mode:overlay;pointer-events:none}
+.rs .hd .sc{color:var(--bandGold)}.rs .hd h2{color:var(--bandOn)}
+.rs .hd p{color:var(--bandOn);opacity:.82;margin-top:10px;font-size:16px}
+.rs .hd p span+span{white-space:nowrap}
+form.card{position:relative;max-width:600px;margin:0 auto;background:var(--paper);color:var(--ink);padding:34px 22px 30px;border:1px solid var(--gold);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+form.card::before{content:"";position:absolute;inset:6px;border:1px solid var(--line);opacity:.6;pointer-events:none}
+form.card>*{position:relative}
+.q{text-align:center;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.6rem;line-height:1.2}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.yn button{min-height:54px;padding:8px 6px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-family:"Cormorant SC",serif;font-weight:600;letter-spacing:.08em;text-transform:lowercase;font-size:16px;line-height:1.15;cursor:pointer;transition:background .35s,color .35s}
+.yn button.on{background:var(--ink);color:var(--paper)}
+.rest{display:grid;grid-template-rows:0fr;transition:grid-template-rows .8s var(--ease),opacity .8s ease;opacity:0}
+.rest>div{overflow:hidden;min-height:0}
+.answered .rest{grid-template-rows:1fr;opacity:1}
+.f{display:block;margin-top:20px;font-family:"Cormorant SC",serif;font-weight:600;letter-spacing:.14em;text-transform:lowercase;font-size:14px;color:var(--goldD)}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:0;background:#fff;color:var(--ink);
+  font:400 17px/1.4 Spectral,serif;letter-spacing:0;text-transform:none;min-height:48px}
+.f textarea{min-height:96px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.f input.err{border-color:#b3261e;background:#fff4f2}
+.f select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23777' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.send{display:block;width:100%;margin-top:24px;min-height:56px;border:0;cursor:pointer;background:var(--ink);color:var(--paper);
+  font-family:"Cormorant SC",serif;font-weight:600;letter-spacing:.3em;text-transform:lowercase;font-size:18px;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--gold);transition:filter .3s}
+.send:hover{filter:brightness(1.25)}
+[role=alert]{color:#a3221b}
+[data-thanks]{display:none;text-align:center;padding:14px 0 6px}
+[data-thanks].show{display:block;animation:up 1s var(--ease) both}
+[data-thanks] svg{width:74px;height:74px;display:block;margin:0 auto 12px;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+[data-thanks].show svg path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s var(--ease) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+[data-thx-t]{display:block;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:2rem;line-height:1.15}
+[data-thx-s]{display:block;font-style:italic;color:var(--inkm);margin-top:6px}
+.sent .q,.sent .yn,.sent .rest{display:none}
+
+/* foot */
+.foot{background:var(--band);color:var(--bandOn);text-align:center;padding:8px 22px calc(64px + env(safe-area-inset-bottom));position:relative}
+.foot .rule{margin:0 auto 34px;color:var(--bandGold)}
+.foot .rule i{background:linear-gradient(90deg,transparent,var(--bandGold))}
+.foot .crest{width:92px;animation:none}
+.foot .ft{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(1.8rem,7vw,2.6rem);line-height:1.1;overflow-wrap:break-word}
+.foot .resp{font-style:italic;margin-top:14px;opacity:.85}
+.foot .co{font-size:17px;color:var(--bandGold);margin-top:2px}
+.foot .by{font-size:14.5px;opacity:.75;margin-top:22px}
+
+/* reveal */
+[data-r]{opacity:0;transform:translateY(20px);transition:opacity 1.2s var(--ease),transform 1.3s var(--ease)}
+[data-r].in{opacity:1;transform:none}
+.d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}
+.hd .rule{transition:transform 1.3s var(--ease) .2s,opacity 1.2s}
+.hd[data-r]:not(.in) .rule{transform:scaleX(.2)}
+
+@media (min-width:760px){
+  .cover{padding:90px 70px 80px}
+  .frame{inset:22px}
+  .frame::after{inset:8px}
+  .sec{padding:104px 40px}.rs{padding:104px 40px}
+  .letter{padding:64px 60px 58px}
+  .story{grid-auto-flow:column;grid-auto-columns:1fr}
+  .st{padding:10px 26px}
+  .st+.st{border-top:0;border-left:1px solid var(--line)}
+  .menu{padding:16px 40px}
+  .ev{grid-template-columns:96px 1fr}
+  .ev .tm{font-size:1.9rem}
+  .btn{padding:0 13px;font-size:13.5px;letter-spacing:.1em}
+  .spk{grid-template-columns:repeat(2,1fr);gap:18px}
+  form.card{padding:48px 48px 42px}
+}
+@media (min-width:1020px){
+  .ev{grid-template-columns:104px 1fr auto;align-items:center}
+  .ev .acts{grid-column:auto;margin-top:0;justify-content:flex-end;flex-wrap:nowrap}
+  .spk{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .sp{grid-template-columns:1fr;justify-items:center;text-align:center;padding:30px 18px 24px}
+  .sp .av{width:88px;height:88px;font-size:2rem;margin-bottom:8px}
+}
+html.embed .cover *{animation-delay:0s!important;animation-duration:.01s!important}
+html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
+html.still [data-r]{opacity:1;transform:none}
+html.still [data-thanks] svg path{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-r]{opacity:1;transform:none}[data-thanks] svg path{stroke-dashoffset:0!important}}
+body:not(.play) .cover *,body:not(.play) .cover *::before,body:not(.play) .cover *::after{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gfoil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:var(--foil1)"/><stop offset=".45" style="stop-color:var(--foil2)"/><stop offset=".7" style="stop-color:var(--foil3)"/><stop offset="1" style="stop-color:var(--foil1)"/>
+    </linearGradient>
+    <symbol id="corner" viewBox="0 0 44 44"><rect x="0" y="0" width="15" height="15"/><path d="M.5 30V15.5h15V.5H30M.5 15.5a15 15 0 0 0 15-15M5 22V19.5h14.5V5H22"/><path d="M10 6.5l3.5 3.5-3.5 3.5L6.5 10z" fill="var(--gold)" stroke="none"/></symbol>
+    <symbol id="dia" viewBox="0 0 12 12"><path d="M6 0l6 6-6 6-6-6z"/></symbol>
+    <symbol id="crest" viewBox="0 0 200 200">
+      <g class="ros" fill="none" stroke="url(#gfoil)" stroke-width=".55" data-ros="26"></g>
+      <circle cx="100" cy="100" r="97" fill="none" stroke="url(#gfoil)" stroke-width="1"/>
+      <circle cx="100" cy="100" r="92.5" fill="none" stroke="url(#gfoil)" stroke-width="2.2" stroke-dasharray=".1 5.7" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="47" style="fill:var(--cb,var(--bg))"/>
+      <circle cx="100" cy="100" r="47" fill="none" stroke="url(#gfoil)" stroke-width="1.4"/>
+      <circle cx="100" cy="100" r="42.5" fill="none" stroke="url(#gfoil)" stroke-width=".6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="cover" data-sec="hero">
+  <img class="ph" data-photo alt="">
+  <div class="scrim"></div>
+  <svg class="bigros" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="var(--gold)" stroke-width=".22" data-ros="40"></g></svg>
+  <div class="frame" aria-hidden="true"><svg class="c1"><use href="#corner"/></svg><svg class="c2"><use href="#corner"/></svg><svg class="c3"><use href="#corner"/></svg><svg class="c4"><use href="#corner"/></svg></div>
+  <div class="c-in">
+    <svg class="crest" viewBox="0 0 200 200" aria-hidden="true">
+      <use href="#crest"/>
+      <text class="mono" x="100" y="117" text-anchor="middle" font-family="Cormorant Garamond" font-weight="500" font-size="50" fill="url(#gfoil)" letter-spacing="1"></text>
+    </svg>
+    <div class="c-comp sc" data-k="company"></div>
+    <div class="rule" aria-hidden="true"><i></i><svg><use href="#dia"/></svg><i></i></div>
+    <p class="c-kind" data-k="kind"></p>
+    <h1 class="c-title" id="ct" data-k="title"></h1>
+    <div class="rule r2" aria-hidden="true"><i></i><svg><use href="#dia"/></svg><i></i></div>
+    <p class="c-date sc" data-k="dateText"></p>
+    <p class="c-place" data-row><span data-k="venue"></span><span data-k="place"></span></p>
+    <p class="c-tag" data-k="tagline"></p>
+  </div>
+</header>
+
+<section class="sec greet" data-sec="greet">
+  <div class="letter" data-r>
+    <p class="dear" data-k="dear"></p>
+    <p class="lead">Имаме чест да Ве поканиме да бидете наш гостин. Вашето присуство ќе му даде посебна вредност на настанот и ќе ни причини искрено задоволство.</p>
+    <div class="rule" aria-hidden="true"><i></i><svg><use href="#dia"/></svg><i></i></div>
+    <p class="sig sc" data-k="company"></p>
+  </div>
+</section>
+
+<section class="band" data-sec="count">
+  <div class="sc" data-r>до почетокот остануваат</div>
+  <div class="cd" data-r>
+    <div class="u"><b data-cd="d">0</b><span>дена</span></div>
+    <div class="u"><b data-cd="h">0</b><span>часа</span></div>
+    <div class="u"><b data-cd="m">0</b><span>минути</span></div>
+    <div class="u"><b data-cd="s">0</b><span>секунди</span></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="story">
+  <div class="wrap">
+    <div class="hd" data-r><div class="sc">за настанот</div><h2>Што Ве очекува</h2><div class="rule" aria-hidden="true"><i></i><svg><use href="#dia"/></svg><i></i></div></div>
+    <div class="story" id="story"></div>
+  </div>
+</section>
+
+<section class="sec alt" data-sec="program">
+  <div class="wrap">
+    <div class="hd" data-r><div class="sc">агенда</div><h2>Тек на настанот</h2><div class="rule" aria-hidden="true"><i></i><svg><use href="#dia"/></svg><i></i></div></div>
+    <div class="menu" id="prog" data-r></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="speakers">
+  <div class="wrap">
+    <div class="hd" data-r><div class="sc">говорници</div><h2>Ќе Ви се обратат</h2><div class="rule" aria-hidden="true"><i></i><svg><use href="#dia"/></svg><i></i></div></div>
+    <div class="spk" id="spk"></div>
+  </div>
+</section>
+
+<section class="sec alt" id="gallery" data-sec="gallery">
+  <div class="wrap">
+    <div class="hd" data-r><div class="sc">галерија</div><h2>Местото и атмосферата</h2><div class="rule" aria-hidden="true"><i></i><svg><use href="#dia"/></svg><i></i></div></div>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="info">
+  <div class="wrap">
+    <div class="hd" data-r><div class="sc">корисни информации</div><h2>Пред да дојдете</h2><div class="rule" aria-hidden="true"><i></i><svg><use href="#dia"/></svg><i></i></div></div>
+    <div class="dets" id="dets"></div>
+  </div>
+</section>
+
+<section class="rs" data-sec="rsvp">
+  <div class="hd" data-r><div class="sc">регистрација</div><h2>Потврдете присуство</h2>
+    <p data-by><span>Ве молиме потврдете до</span> <span data-k="rsvpBy"></span></p></div>
+  <form class="card" id="rf" data-r novalidate>
+    <p class="q">Дали ќе присуствувате?</p>
+    <div class="yn"><button type="button" data-a="yes">Да, ќе присуствувам</button><button type="button" data-a="no">За жал, не</button></div>
+    <div class="rest"><div>
+      <label class="f">Име и презиме<input name="name" autocomplete="name"></label>
+      <div data-yes-only hidden>
+        <label class="f">Број на лица<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label class="f">Исхрана или алергии<input name="diet"></label>
+      </div>
+      <label class="f">Порака за организаторот<textarea name="msg" rows="3"></textarea></label>
+      <button type="submit" class="send">Потврди</button>
+    </div></div>
+    <div data-thanks><svg viewBox="0 0 80 80"><path pathLength="1" d="M40 4a36 36 0 1 0 .1 0"/><path pathLength="1" d="M24 41l11 11 21-23"/></svg><b data-thx-t></b><span data-thx-s></span></div>
+  </form>
+</section>
+
+<footer class="foot" data-sec="foot">
+  <div class="rule" aria-hidden="true"><i></i><svg><use href="#dia"/></svg><i></i></div>
+  <svg class="crest" viewBox="0 0 200 200" aria-hidden="true" style="--cb:var(--band)" data-r>
+    <use href="#crest"/>
+    <text class="mono" x="100" y="117" text-anchor="middle" font-family="Cormorant Garamond" font-weight="500" font-size="50" fill="url(#gfoil)" letter-spacing="1"></text>
+  </svg>
+  <p class="ft" data-k="title" data-r></p>
+  <p class="resp" data-r>Со почит,</p>
+  <p class="co sc" data-k="company" data-r></p>
+  <p class="by" data-by data-r><span>Ве молиме потврдете до</span> <span data-k="rsvpBy"></span></p>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=P.esc,H=document.documentElement;
+  if(P.still)H.classList.add('still');
+  if(/[?&]embed=1/.test(location.search))H.classList.add('embed');
+  const opt=(tag,cls,v)=>v?`<${tag} class="${cls}">${esc(v)}</${tag}>`:'';
+  // гилош-розета
+  $$('[data-ros]').forEach(g=>{const n=+g.dataset.ros;let s='';for(let i=0;i<n;i++)s+=`<ellipse cx="100" cy="100" rx="88" ry="${n>30?40:31}" transform="rotate(${(180/n*i).toFixed(2)} 100 100)"/>`;g.innerHTML=s});
+  P.fill();
+  $$('[data-k]').forEach(e=>{if(!e.textContent.trim())e.hidden=true});
+  $$('[data-row]').forEach(r=>{if(![...r.querySelectorAll('[data-k]')].some(e=>!e.hidden))r.hidden=true});
+  if(!D.rsvpBy)$$('[data-by]').forEach(e=>e.hidden=true);
+  const mono=(D.initials||[]).filter(Boolean).join('');
+  $$('.mono').forEach(t=>{t.textContent=mono;if(mono.length>1)t.setAttribute('font-size','42')});
+  if((D.title||'').length>22)$('#ct').classList.add('long');
+
+  const cd={};$$('[data-cd]').forEach(e=>cd[e.dataset.cd]=e);
+  P.countdown(t=>{for(const k in cd)cd[k].textContent=k==='d'?t[k]:String(t[k]).padStart(2,'0')});
+
+  $('#story').innerHTML=D.story.map((s,i)=>`<article class="st" data-r data-item="${esc(s.item||'')}">${s.yr?`<div class="n foil${String(s.yr).length>5?' lg':''}">${esc(s.yr)}</div>`:''}${opt('h3','',s.title)}${opt('p','',s.text)}</article>`).join('');
+
+  const acts=(ev,i)=>{const m=P.hasMap(ev),c=P.hasCal(ev);return m||c?`<div class="acts">${m?`<a class="btn" href="${esc(P.mapOf(ev))}" target="_blank" rel="noopener">Мапа</a>`:''}${c?`<a class="btn" href="${esc(P.gcalUrl(ev))}" target="_blank" rel="noopener">Google календар</a><button type="button" class="btn" data-ics="${i}">Apple / Outlook</button>`:''}</div>`:''};
+  $('#prog').innerHTML=D.program.map((ev,i)=>`<div class="ev" data-item="${esc(ev.item||'')}"><div class="tm">${esc(ev.time||'')}</div><div class="bd">${opt('h3','',ev.title)}${opt('p','w',ev.where)}${ev.text&&ev.text!==ev.where?opt('p','x',ev.text):''}</div>${acts(ev,i)}</div>`).join('');
+  $('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(D.program[+b.dataset.ics])});
+
+  const ini=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+  $('#spk').innerHTML=D.speakers.map((s,i)=>`<article class="sp d${i%4}" data-r data-item="${esc(s.item||'')}"><div class="av" aria-hidden="true">${esc(ini(s.name))}</div><div>${opt('h3','',s.name)}${opt('p','ro',s.role)}${opt('p','tp',s.text)}</div></article>`).join('');
+
+  const ph=P.photos();
+  if(!ph.length)$('#gallery').remove();
+  else $('#gal').innerHTML=ph.map((u,i)=>`<figure data-r class="d${i%2}"><img src="${esc(u)}" alt="" loading="lazy"></figure>`).join('');
+
+  $('#dets').innerHTML=D.details.map((d,i)=>`<article class="det d${i%3}" data-r data-item="${esc(d.item||'')}"><svg aria-hidden="true"><use href="#dia"/></svg>${opt('h3','',d.title)}${opt('p','',d.text)}</article>`).join('');
+
+  [['story',D.story],['program',D.program],['speakers',D.speakers],['info',D.details]].forEach(([k,l])=>{if(!l||!l.length){const s=$(`[data-sec="${k}"]`);if(s)s.hidden=true}});
+  P.rsvp($('#rf'));
+  P.start(()=>document.body.classList.add('play'));
+  P.reveal();
+})();
+</script>
+</body>
+</html>

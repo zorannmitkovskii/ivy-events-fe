@@ -55,11 +55,12 @@ export function prePublishCheck(notes = []) {
 }
 
 // The server's field → reason (ApiError.validationErrors), in the Info panel's order.
-const SERVER_BASICS_ORDER = ['brideName', 'groomName', 'title', 'date', 'time', 'timezone', 'location'];
+const SERVER_BASICS_ORDER = ['brideName', 'groomName', 'title', 'celebratedAge', 'date', 'time', 'timezone', 'location'];
 
 /** The basics message for a server reason — the ones the Info panel shows. */
 function basicsMessageKey(field, reason) {
   if (field === 'date' && reason === 'past') return 'onboarding.eventBasics.errors.past';
+  if (field === 'celebratedAge') return 'editSection.celebratedAge.error';
   return `onboarding.eventBasics.errors.${field}`;
 }
 

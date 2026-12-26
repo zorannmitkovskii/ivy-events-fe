@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Цветна градина</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Podkova:wght@800&family=Mulish:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Лалиња",sw:["#e4f5dc","#cf2f5b","#ffcf4a"],vars:{},
+  t:{scene:"#cfeec6",paper:"#fffdf5",ink:"#1f4a33",accent:"#cf2f5b",metal:"#ffcf4a",soft:"#eef9e8"}},
+ {name:"Лаванда",sw:["#ece8fc","#6a4bc4","#ff9dbf"],vars:{"--bg":"#ece8fc","--bg2":"#dcd4f8","--panel":"#fffdff","--line":"#c6b9ee","--ink":"#2d2257","--mute":"#574b80","--acc":"#6a4bc4","--acc2":"#ff8fb4","--acc3":"#ffd25e","--hl":"#5a3bb2","--field":"#f6f3fe","--leaf":"#55a98c","--leaf2":"#3a8069","--pot":"#5fb0c9","--pot2":"#4392ab","--wood":"#c79a78","--wood2":"#a87b59"},
+  t:{scene:"#d9d0f8",paper:"#fffdff",ink:"#2d2257",accent:"#6a4bc4",metal:"#ffd25e",soft:"#f3f0fe"}},
+ {name:"Синчец и лимон",sw:["#fff6cc","#1d66b5","#ffab2e"],vars:{"--bg":"#fff6cc","--bg2":"#ffeb9c","--panel":"#fffef8","--line":"#e8d07c","--ink":"#173a5e","--mute":"#47617d","--acc":"#1d66b5","--acc2":"#ff9d3c","--acc3":"#ffc928","--hl":"#17579c","--field":"#fffae3","--leaf":"#5aa845","--leaf2":"#3f8430","--pot":"#f28a5c","--pot2":"#d56e42","--wood":"#c99a63","--wood2":"#a97b46"},
+  t:{scene:"#ffeb9c",paper:"#fffef8",ink:"#173a5e",accent:"#1d66b5",metal:"#ffb52e",soft:"#fff8dc"}},
+ {name:"Градина навечер",sw:["#12343a","#ff8f7d","#ffd66e"],vars:{"--bg":"#12343a","--bg2":"#184650","--panel":"#1f5059","--line":"#3c7a80","--ink":"#f4fbf0","--mute":"#c9e2d9","--acc":"#ff8f7d","--acc2":"#c98bf0","--acc3":"#ffd66e","--hl":"#ffd66e","--onacc":"#3a1510","--field":"#184249","--leaf":"#4fae7a","--leaf2":"#357f5c","--pot":"#d5774e","--pot2":"#b35d38","--wood":"#8a5f45","--wood2":"#6d4932"},
+  t:{scene:"#12343a",paper:"#fbfff4",ink:"#164048",accent:"#ff8f7d",metal:"#ffd66e",soft:"#def2e6"}}
+];
+</script>
+<style>
+:root{--bg:#e4f5dc;--bg2:#cdecc2;--panel:#fffdf5;--line:#b4d8a6;--ink:#1f4a33;--mute:#44664f;--acc:#cf2f5b;--acc2:#ff9250;--acc3:#ffcf4a;--hl:#b3244c;--onacc:#fff;--field:#f5fbef;--leaf:#4ea35c;--leaf2:#357d45;--pot:#dd7a4e;--pot2:#bd5f36;--wood:#c08d62;--wood2:#9d6c45;
+  --fb:Mulish,system-ui,sans-serif;--fh:Podkova,Georgia,serif;--fw:800;--br:12px;--ir:12px;--sb:22px;--rv:translateY(34px) scale(.95)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{font:500 17px/1.55 var(--fb);color:var(--ink);background:var(--bg);overflow-x:hidden;position:relative}
+h1,h2,h3{font-family:var(--fh);font-weight:var(--fw);line-height:1.15}
+section,footer{position:relative;padding:clamp(48px,10vw,84px) max(20px,env(safe-area-inset-left))}
+.w{max-width:680px;margin:0 auto;position:relative}
+svg{overflow:visible}
+h2{font-size:clamp(28px,7.6vw,44px);text-align:center;color:var(--hl);margin-bottom:clamp(26px,6vw,40px);overflow-wrap:anywhere}
+h3{font-size:clamp(19px,5vw,23px);line-height:1.2;margin-bottom:4px}
+.facts,.prog{list-style:none}
+.facts small{font-weight:800;color:var(--hl)}
+.facts p,.prog p,.info p{color:var(--mute)}
+.prog .wh{color:var(--ink);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns:empty{display:none}
+.btns a,.btns button{font:800 14px/1 var(--fb);min-height:42px;display:inline-flex;align-items:center;padding:0 15px;border-radius:var(--br);border:2px solid var(--line);background:var(--field);color:var(--ink);text-decoration:none;cursor:pointer}
+.btns a:first-child{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.q{font:var(--fw) clamp(22px,6vw,28px)/1.2 var(--fh);color:var(--hl);text-align:center;margin-bottom:18px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans button{font:800 16px/1.15 var(--fb);min-height:60px;border-radius:var(--br);border:3px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;padding:8px;transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .2s}
+.ans button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);transform:scale(1.04)}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s ease}
+.more>div{overflow:hidden;min-height:0;padding:0 4px;margin:0 -4px}
+.answered .more{grid-template-rows:1fr}
+label{display:block;margin-top:16px;font-weight:800;font-size:15px}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:600 16px/1.3 var(--fb);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:var(--ir);padding:12px 15px;min-height:48px}
+textarea{min-height:92px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--acc2);outline-offset:0}
+input.err{border-color:var(--hl)}
+form [type=submit]{width:100%;margin:20px 0 7px;min-height:58px;border:0;border-radius:var(--br);background:var(--acc);color:var(--onacc);font:var(--fw) var(--sb)/1 var(--fh);cursor:pointer;box-shadow:0 6px 0 color-mix(in srgb,var(--acc) 62%,#000)}
+form [type=submit]:active{translate:0 3px;box-shadow:0 3px 0 color-mix(in srgb,var(--acc) 62%,#000)}
+[data-thanks]{display:none;text-align:center;padding:10px 0}
+[data-thanks].show{display:block;animation:pop .6s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+[data-thx-t]{font:var(--fw) clamp(24px,6.6vw,32px)/1.2 var(--fh);color:var(--hl)}
+[data-thx-s]{margin-top:8px;font-size:18px}
+.sent .q,.sent .ans,.sent .more{display:none}
+footer{text-align:center;padding-bottom:max(56px,env(safe-area-inset-bottom))}
+footer .bye{font:var(--fw) clamp(29px,8.2vw,48px)/1.12 var(--fh);color:var(--hl)}
+footer .n{font:800 21px/1.3 var(--fb);margin:8px 0 14px;overflow-wrap:anywhere}
+.hero{min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero h1{max-width:100%;overflow-wrap:anywhere}
+[data-r]{opacity:0;transform:var(--rv);transition:opacity .55s ease,transform .75s cubic-bezier(.3,1.5,.5,1)}
+[data-r].in{opacity:1;transform:none}
+.wv{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(18px,5vw,40px);display:block}
+/* насловна: полица со саксии */
+.hero{padding:66px 0 0;background:radial-gradient(circle at 50% 58%,color-mix(in srgb,var(--acc3) 38%,transparent),transparent 58%),var(--bg)}
+.hero>*{position:relative;z-index:2}
+.kick{font:800 clamp(14px,3.8vw,18px)/1.2 var(--fb);color:var(--leaf2);padding:0 20px}
+.go .kick,.kick{color:color-mix(in srgb,var(--leaf2) 60%,var(--ink))}
+.hero h1{color:var(--hl);line-height:1;padding:.08em 12px .06em}
+.when{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;padding:4px 20px 0;font:800 clamp(16px,4.4vw,21px)/1.4 var(--fb)}
+.when i{font-style:normal;color:var(--hl)}
+.gd{flex:1 1 0;min-height:330px;width:100%;display:block;margin-bottom:-3px}
+.shelf{width:100%;z-index:3!important;background:linear-gradient(var(--wood) 0 62%,var(--wood2) 62%);padding:0 16px;height:clamp(66px,17vw,92px);display:flex;align-items:flex-start;justify-content:center}
+.agew{font:800 clamp(20px,5.6vw,28px)/1 var(--fh);color:#40210f;background:#fff3d9;border-radius:10px;padding:11px 22px 12px;margin-top:-13px;box-shadow:0 5px 0 rgba(0,0,0,.2);rotate:-1.5deg}
+.bf{position:absolute!important;width:clamp(44px,12vw,74px)}
+.bf svg,.bf{display:block}
+.bf svg{animation:flap .5s ease-in-out infinite alternate;width:100%}
+@keyframes flap{to{transform:scaleX(.62)}}
+.bf{animation:hov 5s ease-in-out infinite alternate}
+@keyframes hov{to{translate:16px -14px}}
+.sway{animation:sw 3.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sw{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.hero .kick,.hero h1,.hero .when,.hero .agew{opacity:0;transform:translateY(-22px);transition:opacity .5s ease,transform .7s cubic-bezier(.3,1.5,.5,1)}
+.grow{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.3,1.25,.5,1) .25s}
+.bloom{transform:scale(0) rotate(-80deg);transform-box:fill-box;transform-origin:50% 50%;transition:transform 1s cubic-bezier(.3,1.4,.5,1) .85s}
+.pt{transform:translateY(60px) scale(.8);opacity:0;transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+.bf{opacity:0;transition:opacity .6s ease 1.3s}
+.go .kick,.go .hero h1,.go .hero .when,.go .hero .agew{opacity:1;transform:none}
+.go .hero h1{transition-delay:.1s}.go .hero .when{transition-delay:.2s}.go .hero .agew{transition-delay:.5s}
+.go .grow,.go .bloom,.go .pt{transform:none;opacity:1}.go .bf{opacity:1}
+/* поздрав: кесичка со семе */
+.pk{position:relative;max-width:440px;margin:0 auto;background:var(--panel);text-align:center;padding:0 26px 34px;filter:drop-shadow(0 10px 0 color-mix(in srgb,var(--line) 80%,transparent));clip-path:polygon(0 12px,4% 0,8% 12px,12% 0,16% 12px,20% 0,24% 12px,28% 0,32% 12px,36% 0,40% 12px,44% 0,48% 12px,52% 0,56% 12px,60% 0,64% 12px,68% 0,72% 12px,76% 0,80% 12px,84% 0,88% 12px,92% 0,96% 12px,100% 0,100% 100%,0 100%)}
+.pk .bn{margin:0 -26px 22px;background:var(--acc);height:178px;padding-top:30px;display:flex;justify-content:center;gap:4px;overflow:hidden}
+.pk .bn svg{width:74px;height:172px}
+.pk .bn svg:nth-child(2){margin-top:-8px;width:84px;height:190px}
+.greet .d{font:800 clamp(25px,6.8vw,34px)/1.15 var(--fh);color:var(--hl);margin-bottom:10px}
+.greet p{font-size:clamp(17px,4.6vw,20px)}
+/* одбројување: саксии */
+.count,.pr{background:var(--bg2)}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,3vw,22px);max-width:540px;margin:0 auto;align-items:end;padding-bottom:16px;border-bottom:0}
+.cd{position:relative}.cd::after{content:"";position:absolute;left:-14px;right:-14px;bottom:0;height:16px;border-radius:6px;background:var(--wood)}
+.cd div{position:relative;text-align:center;color:#fff;background:var(--pot);clip-path:none;padding:30px 0 12px;border-radius:4px 4px 16px 16px;margin:0 5px}
+.cd div::before{content:"";position:absolute;left:-7px;right:-7px;top:0;height:20px;border-radius:7px;background:var(--pot2)}
+.cd svg{position:absolute;left:0;width:100%;bottom:calc(100% - 4px);height:auto}
+.cd b,.cd span{display:block;color:#40210f;background:#fff3d9;margin:0 7px}
+.cd b{font:800 clamp(24px,7.4vw,38px)/1 var(--fh);border-radius:8px 8px 0 0;padding-top:7px}
+.cd span{font:800 clamp(10.5px,2.8vw,13px)/1.2 var(--fb);border-radius:0 0 8px 8px;padding:1px 0 7px}
+.count .w{padding-bottom:6px}.count h2{margin-bottom:112px}
+/* малку за: дрвени етикети */
+.facts{display:grid;gap:18px}
+.facts li{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:12px;background:var(--panel);border-radius:0 18px 18px 0;padding:18px 20px 18px 34px;clip-path:polygon(30px 0,100% 0,100% 100%,30px 100%,0 50%);min-height:118px}
+.facts li:nth-child(even){margin-left:18px}.facts li:nth-child(odd){margin-right:18px}
+.facts svg{width:86px;height:86px}
+/* програма: ластарка */
+.prog li{position:relative;padding:0 0 38px 116px;min-height:128px}
+.prog li::before{content:"";position:absolute;left:45px;top:40px;bottom:-40px;width:8px;border-radius:8px;background:var(--leaf2)}
+.prog li:last-child::before{bottom:14px}
+.prog li::after{content:"";position:absolute;left:51px;top:122px;width:34px;height:19px;background:var(--leaf);border-radius:2px 100% 0 100%}
+.prog li:nth-child(even)::after{left:13px;border-radius:100% 0 100% 2px}
+.fw{position:absolute;left:0;top:0;width:98px;height:98px;--c:var(--acc);z-index:1}
+.prog li:nth-child(3n+2) .fw{--c:var(--acc2)}.prog li:nth-child(3n) .fw{--c:var(--acc3)}
+.fw i{position:absolute;inset:0;background:var(--c);clip-path:url(#flo)}
+.fw time,.fw svg{position:absolute;inset:20px;border-radius:50%;background:var(--panel);color:var(--ink);display:grid;place-items:center;font:800 18px/1 var(--fh)}
+.fw svg{inset:26px;width:46px;height:46px}
+.pb{background:var(--panel);border-radius:18px;padding:18px}
+/* галерија: цветови */
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:14px;justify-items:center}
+.gal div{position:relative;width:100%;max-width:250px;aspect-ratio:1;background:var(--acc);clip-path:url(#flo)}
+.gal div:nth-child(3n+2){background:var(--acc2)}.gal div:nth-child(3n){background:var(--acc3)}
+.gal img{position:absolute;inset:6%;width:88%;height:88%;object-fit:cover;clip-path:url(#flo)}
+/* детали: леи со ограда */
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:36px 16px;padding-top:14px}
+.info article{position:relative;background:var(--panel);border-radius:0 0 18px 18px;padding:74px 20px 22px;text-align:center}
+.info article>svg{position:absolute;left:50%;top:-28px;margin-left:-48px;width:96px;height:96px;z-index:1}
+.info article::before{content:"";position:absolute;left:0;right:0;top:0;height:56px;background:linear-gradient(transparent 20px,var(--wood2) 20px 27px,transparent 27px 40px,var(--wood2) 40px 47px,transparent 47px),conic-gradient(from 135deg at 50% 0,var(--wood) 90deg,transparent 0) 50% 0/24px 12px repeat-x;border-bottom:0}
+.info article::after{content:"";position:absolute;left:0;right:0;top:12px;height:44px;background:repeating-linear-gradient(90deg,transparent 0 3px,var(--wood) 3px 21px,transparent 21px 24px);background-size:24px 100%;background-position:50% 0}
+.info h3{color:var(--hl)}
+/* одговор */
+.rs{background:var(--bg2);padding-bottom:0}
+.rs .w{max-width:580px}
+.bx{position:relative;background:var(--panel);border-radius:26px;padding:28px 22px 24px;margin-top:86px;z-index:1}
+.bx>svg{position:absolute;right:14px;bottom:calc(100% - 12px);width:128px;height:94px}
+.bx>svg+svg{right:auto;left:26px;bottom:calc(100% - 4px);width:44px;height:102px}
+.rs::after{content:"";display:block;height:86px}
+.rs h2{margin-bottom:14px}
+/* крај: леа лалиња */
+footer{background:var(--bg2);padding:0}
+.soil{position:relative;background:var(--leaf2);color:#fff;padding:34px 20px max(46px,env(safe-area-inset-bottom))}
+.row{display:flex;justify-content:center;align-items:flex-end;gap:clamp(2px,1.6vw,16px);margin-bottom:-6px;padding-top:12px}
+.row svg{width:clamp(38px,11.5vw,66px);height:auto;aspect-ratio:60/140}
+.row span:nth-child(even) svg{width:clamp(32px,9.5vw,54px)}
+.soil .bye,.soil .n,.soil p{color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.still [data-r]{opacity:1!important;transform:none!important}
+.still *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="tul" viewBox="0 0 60 140"><path d="M30 56V142" stroke="var(--leaf2)" stroke-width="6" stroke-linecap="round"/><path d="M30 134Q2 116 6 76Q28 92 30 134ZM31 138Q56 124 55 88Q34 100 31 138Z" fill="var(--leaf)"/><path d="M9 20Q4 60 30 62T51 20Q42 24 38 32L30 6L22 32Q18 24 9 20Z" fill="var(--c,var(--acc))"/><path d="M30 6Q48 34 30 62Q12 34 30 6Z" fill="#fff" opacity=".24"/></symbol>
+<symbol id="fly" viewBox="0 0 80 64"><path d="M38 34C26 0 0 0 4 22c2 12 18 18 34 12zM42 34C54 0 80 0 76 22c-2 12-18 18-34 12z" fill="var(--c,var(--acc2))"/><path d="M38 34C22 34 12 44 18 54c8 10 20-4 20-20zM42 34c16 0 26 10 20 20-8 10-20-4-20-20z" fill="var(--acc3)"/><circle cx="18" cy="18" r="5" fill="#fff" opacity=".7"/><circle cx="62" cy="18" r="5" fill="#fff" opacity=".7"/><path d="M36 14q-3-9-9-10M44 14q3-9 9-10" stroke="#3b2420" stroke-width="2.6" fill="none" stroke-linecap="round"/><rect x="36.5" y="13" width="7" height="40" rx="3.5" fill="#3b2420"/></symbol>
+<symbol id="can" viewBox="0 0 170 124"><path d="M120 48q42-4 38 30-4 28-36 24" fill="none" stroke="var(--cn2,var(--acc3))" stroke-width="11" stroke-linecap="round"/><path d="M58 96L22 44l12-8 28 34z" fill="var(--cn,var(--acc2))"/><path d="M58 96L22 44l5-3 34 45z" fill="#000" opacity=".12"/><rect x="2" y="26" width="44" height="17" rx="8" transform="rotate(-52 24 34)" fill="var(--cn2,var(--acc3))"/><path d="M54 40h70l8 70q1 10-9 10H57q-10 0-9-10z" fill="var(--cn,var(--acc2))"/><path d="M108 40h16l8 70q1 10-9 10h-16q8-4 7-14z" fill="#000" opacity=".12"/><path d="M60 40q29-34 58 0" fill="none" stroke="var(--cn2,var(--acc3))" stroke-width="9"/><rect x="48" y="35" width="82" height="13" rx="6.5" fill="var(--cn2,var(--acc3))"/><circle cx="74" cy="78" r="5.4" fill="#2c1a22"/><circle cx="102" cy="78" r="5.4" fill="#2c1a22"/><circle cx="75.8" cy="76" r="1.8" fill="#fff"/><circle cx="103.800" cy="76" r="1.8" fill="#fff"/><path d="M80 87q8 9 16 0" stroke="#2c1a22" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="64" cy="88" r="6" fill="#fff" opacity=".35"/><circle cx="112" cy="88" r="6" fill="#fff" opacity=".35"/></symbol>
+<clipPath id="flo" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".3"/><circle cx=".5" cy=".2" r=".2"/><circle cx=".712" cy=".288" r=".2"/><circle cx=".8" cy=".5" r=".2"/><circle cx=".712" cy=".712" r=".2"/><circle cx=".5" cy=".8" r=".2"/><circle cx=".288" cy=".712" r=".2"/><circle cx=".2" cy=".5" r=".2"/><circle cx=".288" cy=".288" r=".2"/></clipPath>
+</defs></svg>
+<section class="hero" data-sec="hero" id="hero">
+  <span class="bf" style="left:6%;top:37%" aria-hidden="true"><svg viewBox="0 0 80 64"><use href="#fly"/></svg></span>
+  <span class="bf" style="right:5%;top:42%;animation-delay:-2s;width:clamp(36px,9.500vw,58px);--c:var(--acc)" aria-hidden="true"><svg viewBox="0 0 80 64" style="animation-delay:-.2s"><use href="#fly"/></svg></span>
+  <p class="kick">Во мојата градина цвета забава</p>
+  <h1 data-k="name" id="nm"></h1>
+  <p class="when" id="when"><span data-k="dateText" data-hide="dateText"></span><i data-k="time" data-hide="time"></i><span data-k="place" data-hide="place"></span></p>
+  <svg class="gd" id="gd" viewBox="0 0 390 480" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+  <div class="shelf"><p class="agew" id="agew"><span>Полни</span> <b data-k="age"></b> <span data-yr>години</span></p></div>
+</section>
+
+<section class="greet" data-sec="greet"><div class="w"><div data-r><div class="pk">
+  <div class="bn" aria-hidden="true"><svg viewBox="0 0 60 140" style="--c:var(--acc3)" aria-hidden="true"><use href="#tul"/></svg><svg viewBox="0 0 60 140" style="--c:var(--panel)" aria-hidden="true"><use href="#tul"/></svg><svg viewBox="0 0 60 140" style="--c:var(--acc2)" aria-hidden="true"><use href="#tul"/></svg></div>
+  <p class="d" data-k="dear"></p>
+  <p>Засадив една голема желба: сите вие на мојот роденден! Дојдете да си играме, да се смееме и заедно да гледаме како расте забавата.</p>
+</div></div></div></section>
+
+<section class="count" data-sec="count"><div class="w">
+  <h2 data-r>Уште малку и ќе процвета</h2>
+  <div class="cd" data-r id="cdw"><div><b id="cd">0</b><span>дена</span></div><div><b id="ch">0</b><span>часа</span></div><div><b id="cm">0</b><span>минути</span></div><div><b id="cs">0</b><span>секунди</span></div></div>
+</div></section>
+
+<section class="st" data-sec="story"><div class="w">
+  <h2 data-r><span>Малку за</span> <span data-k="name"></span></h2>
+  <ul class="facts" id="story"></ul>
+</div></section>
+
+<section class="pr" data-sec="program"><div class="w">
+  <h2 data-r>Што расте тој ден</h2>
+  <ol class="prog" id="prog"></ol>
+</div></section>
+
+<section class="ga" data-sec="gallery"><div class="w">
+  <h2 data-r>Букет слики</h2>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="de" data-sec="info"><div class="w">
+  <h2 data-r>Мали градинарски совети</h2>
+  <div class="info" id="info"></div>
+</div></section>
+
+<section class="rs" data-sec="rsvp"><div class="w">
+  <h2 data-r>Да ви засадиме место?</h2>
+  <div class="bx" data-r><svg viewBox="0 0 170 124" aria-hidden="true"><use href="#can"/></svg><svg viewBox="0 0 60 140" style="--c:var(--acc)" aria-hidden="true"><use href="#tul"/></svg><form id="rsvp">
+    <p class="q">Дали ќе дојдете?</p>
+    <div class="ans"><button type="button" data-a="yes">Да, доаѓаме!</button><button type="button" data-a="no">За жал, не</button></div>
+    <div class="more"><div>
+      <label>Име и презиме<input name="name" autocomplete="name"></label>
+      <div data-yes-only hidden>
+        <label>Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Алергии или посебна исхрана<input name="diet"></label>
+      </div>
+      <label>Порака или честитка<textarea name="msg"></textarea></label>
+      <button type="submit">Испрати</button>
+    </div></div>
+    <div data-thanks><p data-thx-t></p><p data-thx-s></p></div>
+  </form></div>
+</div></section>
+
+<footer data-sec="foot"><div class="row" id="row" aria-hidden="true"></div><div class="soil">
+  <p class="bye" data-r>До скоро, во градината!</p>
+  <p class="n" data-k="name" data-r></p>
+  <p data-r data-hide="rsvpBy"><span>Ве молиме одговорете до</span> <span data-k="rsvpBy"></span></p></div>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>Object.assign(window.PREVOD||{},{"година":["vjeç",""]})</script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,E=P.esc,T=P.tr,$=s=>document.querySelector(s),R=document.documentElement;
+  const off=k=>{const s=$(`[data-sec="${k}"]`);if(s)s.style.display='none'};
+  document.querySelectorAll('[data-hide]').forEach(el=>{if(!D[el.dataset.hide])el.hidden=true});
+  if(!D.dateText&&!D.time&&!D.place)$('#when').hidden=true;
+  if(D.age)$('[data-yr]').textContent=T(D.age==='1'?'година':'години');else $('#agew').hidden=true;
+  const L=[...(D.name||'')].length,ph=P.photo(900),AGE=D.age&&D.age.length<3?D.age:'';
+  const size=(vw,k,px,kp)=>{$('#nm').style.fontSize=`clamp(24px,${Math.min(vw,k/Math.max(L,1)).toFixed(1)}vw,${Math.min(px,kp/Math.max(L,1))|0}px)`};
+
+  size(21,118,124,1000);
+  const use=(id,vb,st)=>`<svg viewBox="${vb}" style="${st||''}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const petals=(n,rx,ry,d,f,o=0)=>Array.from({length:n},(_,i)=>`<ellipse cx="0" cy="${-d}" rx="${rx}" ry="${ry}" fill="${f}" transform="rotate(${o+i*360/n})"/>`).join('');
+  const smile=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><circle cx="-19" r="5.6" fill="#3a1b10"/><circle cx="19" r="5.6" fill="#3a1b10"/><circle cx="-17" cy="-2" r="1.9" fill="#fff"/><circle cx="21" cy="-2" r="1.9" fill="#fff"/><path d="M-10 9q10 13 20 0Z" fill="#3a1b10" stroke="#3a1b10" stroke-width="3" stroke-linejoin="round"/><circle cx="-33" cy="9" r="7" fill="#fff" opacity=".32"/><circle cx="33" cy="9" r="7" fill="#fff" opacity=".32"/></g>`;
+  const pot=(x,y,w,h,c,c2)=>`<path d="M${x-w/2+6} ${y+12}H${x+w/2-6}L${x+w/2-16} ${y+h-8}Q${x+w/2-18} ${y+h} ${x+w/2-28} ${y+h}H${x-w/2+28}Q${x-w/2+18} ${y+h} ${x-w/2+16} ${y+h-8}Z" fill="${c}"/><path d="M${x+w/2-30} ${y+20}h24L${x+w/2-16} ${y+h-8}Q${x+w/2-18} ${y+h} ${x+w/2-28} ${y+h}h-14q10-4 12-14z" fill="#000" opacity=".1"/><rect x="${x-w/2-4}" y="${y}" width="${w+8}" height="${Math.max(20,h*.2)}" rx="8" fill="${c2}"/><path d="M${x-w/2+8} ${y+7}h${w*.3}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>`;
+  const mid=ph?`<clipPath id="pc"><circle r="65"/></clipPath><circle r="72" fill="var(--acc3)"/><image href="${E(ph)}" x="-65" y="-65" width="130" height="130" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>`
+    :`<circle r="66" fill="var(--acc3)"/><circle r="66" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="1 15" stroke-linecap="round" opacity=".8" transform="scale(.88)"/>${AGE?`<text y="${AGE.length>1?31:37}" text-anchor="middle" font-family="Podkova,serif" font-weight="800" font-size="${AGE.length>1?88:106}" fill="#40210f">${E(AGE)}</text>`:smile(0,-4,1.35)}`;
+  const tl=(x,y,h,c,dl)=>`<g class="grow"><svg x="${x-h*.214}" y="${y-h}" width="${h*.428}" height="${h}" viewBox="0 0 60 140" style="--c:${c}"><g class="sway" style="animation-delay:${dl}s"><use href="#tul"/></g></svg></g>`;
+  $('#gd').innerHTML=`
+    ${tl(44,372,150,'var(--acc2)',-1)}${tl(80,374,116,'var(--acc3)',-2)}<g class="pt">${pot(60,364,92,116,'var(--acc)','color-mix(in srgb,var(--acc) 78%,#000)')}<circle cx="60" cy="432" r="7" fill="var(--acc3)"/>${[0,72,144,216,288].map(a=>`<circle cx="60" cy="418" r="8" fill="#fff" transform="rotate(${a} 60 432)"/>`).join('')}<circle cx="60" cy="432" r="7" fill="var(--acc3)"/></g>
+    <g class="grow"><path d="M195 356Q188 260 195 160" stroke="var(--leaf2)" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M193 346Q126 342 112 286Q176 280 193 346ZM196 352Q262 344 276 292Q212 290 196 352Z" fill="var(--leaf)"/><path d="M193 346Q160 318 134 304M196 352Q226 324 254 310" stroke="var(--leaf2)" stroke-width="3.500" fill="none" stroke-linecap="round"/></g>
+    <g class="pt" style="transition-delay:.08s">${pot(195,344,164,136,'var(--pot)','var(--pot2)')}${ph&&AGE?`<ellipse cx="195" cy="424" rx="44" ry="36" fill="#fff3d9"/><text x="195" y="446" text-anchor="middle" font-family="Podkova,serif" font-weight="800" font-size="${AGE.length>1?54:62}" fill="#b3244c">${E(AGE)}</text>`:smile(195,418,1.25)}</g>
+    <g transform="translate(195 142)"><g class="bloom">${petals(9,37,50,84,'var(--acc)')}${petals(9,27,38,72,'color-mix(in srgb,var(--acc) 62%,#fff)',20)}${mid}</g></g>
+    <g class="pt" style="transition-delay:.16s"><svg x="276" y="398" width="108" height="86" viewBox="0 0 170 124"><use href="#can"/></svg></g>`;
+  const g=(h)=>`<path d="M40 100V${100-h}" stroke="var(--leaf2)" stroke-width="6" stroke-linecap="round"/><path d="M40 ${104-h*.45}q-26 0-26-20 22-2 26 20zM40 ${98-h*.45}q26 0 26-20-22-2-26 20z" fill="var(--leaf)"/>`;
+  const cs=[g(26),g(44)+`<path d="M29 58q0-22 11-30 11 8 11 30-11 8-22 0z" fill="var(--acc)"/>`,`<svg x="17" y="-7" width="46" height="107" viewBox="0 0 60 140" style="--c:var(--acc2)"><use href="#tul"/></svg>`,g(62)+`<g transform="translate(40 26)">${petals(8,8,12,17,'var(--acc)')}<circle r="11" fill="var(--acc3)"/></g>`];
+  document.querySelectorAll('#cdw>div').forEach((d,i)=>d.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 80 100" aria-hidden="true">${cs[i]}</svg>`));
+  const daisy=(c)=>`<svg viewBox="-50 -50 100 100" aria-hidden="true">${petals(9,13,19,30,c)}<circle r="19" fill="var(--acc3)"/><circle cx="-6" cy="-2" r="2.600" fill="#3a1b10"/><circle cx="6" cy="-2" r="2.600" fill="#3a1b10"/><path d="M-5 5q5 6 10 0" stroke="#3a1b10" stroke-width="2.400" fill="none" stroke-linecap="round"/></svg>`;
+  const IS=[daisy('var(--acc)'),use('can','0 0 170 124'),use('fly','0 0 80 64'),use('tul','0 0 60 140','--c:var(--acc2)')];
+  const icS=i=>IS[i%4];
+  const icP=(t)=>`<span class="fw"><i></i>${t||'<svg viewBox="-50 -50 100 100"></svg>'}</span>`;
+  const icG=()=>'';
+  const icD=i=>[use('fly','0 0 80 64','--c:var(--acc)'),use('can','0 0 170 124'),daisy('var(--acc2)')][i%3];
+  $('#row').innerHTML=['acc','acc3','acc2','acc','acc2','acc3','acc'].map((c,i)=>`<span>${use('tul','0 0 60 140',`--c:var(--${c})`)}</span>`).join('');
+
+  P.countdown(t=>{$('#cd').textContent=t.d;$('#ch').textContent=t.h;$('#cm').textContent=t.m;$('#cs').textContent=t.s});
+  const story=D.story||[];if(!story.length)off('story');
+  $('#story').innerHTML=story.map((s,i)=>`<li data-r data-item="${E(s.item||'')}">${icS(i)}<div>${s.yr?`<small>${E(s.yr)}</small>`:''}${s.title?`<h3>${E(s.title)}</h3>`:''}${s.text?`<p>${E(s.text)}</p>`:''}</div></li>`).join('');
+  const prog=D.program||[];if(!prog.length)off('program');
+  $('#prog').innerHTML=prog.map((ev,i)=>`<li data-r data-item="${E(ev.item||'')}">${icP(ev.time?`<time>${E(ev.time)}</time>`:'',i)}<div class="pb"><h3>${E(ev.title)}</h3>${ev.where?`<p class="wh">${E(ev.where)}</p>`:''}${ev.text&&ev.text!==ev.where?`<p>${E(ev.text)}</p>`:''}<div class="btns">${P.hasMap(ev)?`<a href="${E(P.mapOf(ev))}">${T('Мапа')}</a>`:''}${P.hasCal(ev)?`<a href="${E(P.gcalUrl(ev))}">${T('Google календар')}</a><button type="button" data-ics="${i}">${T('Apple / Outlook')}</button>`:''}</div></div></li>`).join('');
+  $('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(prog[+b.dataset.ics])});
+  const pics=P.photos(700);if(!pics.length)off('gallery');
+  $('#gal').innerHTML=pics.map((u,i)=>`<div data-r>${icG(i)}<img src="${E(u)}" alt="" loading="lazy"></div>`).join('');
+  const det=D.details||[];if(!det.length)off('info');
+  $('#info').innerHTML=det.map((d,i)=>`<article data-r data-item="${E(d.item||'')}">${icD(i)}<div>${d.title?`<h3>${E(d.title)}</h3>`:''}${d.text?`<p>${E(d.text)}</p>`:''}</div></article>`).join('');
+  P.rsvp($('#rsvp'));
+  if(P.still)R.classList.add('go','still');
+  P.start(()=>R.classList.add('go'));
+  P.reveal();
+})();
+</script>
+</body>
+</html>

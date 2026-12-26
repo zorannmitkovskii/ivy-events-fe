@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Диплома во рамка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+SC:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Тегет и злато",sw:["#1b2a47","#c9a24a","#f6f1e4"],t:{scene:"#1b2a47",paper:"#f8f3e6",ink:"#1b2238",accent:"#22386a",metal:"#c9a24a",soft:"#efe6cf"}},
+ {name:"Слонова коска",sw:["#e8dfcd","#7a1f2b","#b8924a"],t:{scene:"#e8dfcd",paper:"#fdf9f0",ink:"#3a1a1f",accent:"#7a1f2b",metal:"#b8924a",soft:"#f6ead9"}},
+ {name:"Шумско зелена",sw:["#1d3329","#c7a561","#f7f2e3"],t:{scene:"#1d3329",paper:"#f9f5e8",ink:"#1c3127",accent:"#2a4a3b",metal:"#c7a561",soft:"#efe7cf"}},
+ {name:"Сиво и сребро",sw:["#dfe3e6","#2c3e55","#a9b3bb"],t:{scene:"#dde2e6",paper:"#ffffff",ink:"#1f2c3d",accent:"#2c3e55",metal:"#a3aeb7",soft:"#eef2f5"}}
+];
+</script>
+<style>
+:root{--W:100vw;--H:100svh;--fw:min(86vw,52svh,470px);--S:2.3;
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .08 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --g0:color-mix(in srgb,var(--t-metal-d) 62%,#1a1206);--g1:var(--t-metal-d);--g2:var(--t-metal);--g3:var(--t-metal-l);--g4:color-mix(in srgb,var(--t-metal-l) 55%,#fffbe8)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:"Cormorant Garamond",Georgia,serif;color:var(--t-ink)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0;
+  transform-origin:50% 47%;transition:transform 2.3s cubic-bezier(.62,0,.3,1),opacity .5s ease}
+/* ѕид со отвор зад хартијата */
+.wall{position:absolute;inset:0;
+  background:radial-gradient(150% 100% at 30% 8%,color-mix(in srgb,var(--t-scene) 62%,var(--t-scene-l)) 0%,var(--t-scene) 46%,color-mix(in srgb,var(--t-scene) 62%,var(--t-scene-d)) 100%);
+  -webkit-mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:0 0,calc(var(--W)/2 - var(--fw)*.3933) calc(var(--H)*.47 - var(--fw)*.56);mask-position:0 0,calc(var(--W)/2 - var(--fw)*.3933) calc(var(--H)*.47 - var(--fw)*.56);
+  -webkit-mask-size:100% 100%,calc(var(--fw)*.7867) calc(var(--fw)*1.12);mask-size:100% 100%,calc(var(--fw)*.7867) calc(var(--fw)*1.12);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+.wall::before{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.55}
+/* лајсна на ѕидот */
+.wall::after{content:"";position:absolute;left:0;right:0;top:calc(var(--H)*.47 + var(--fw)*.92);height:calc(var(--fw)*.05);min-height:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 22%,rgba(0,0,0,.1) 60%,rgba(0,0,0,.28));
+  box-shadow:0 5px 9px rgba(0,0,0,.22),0 -1px 0 rgba(255,255,255,.1)}
+.frame{position:absolute;left:50%;top:47%;width:var(--fw);height:calc(var(--fw)*1.33333);translate:-50% -50%;
+  box-shadow:calc(var(--fw)*.012) calc(var(--fw)*.05) calc(var(--fw)*.1) rgba(0,0,0,.45),calc(var(--fw)*.004) calc(var(--fw)*.012) calc(var(--fw)*.02) rgba(0,0,0,.4)}
+.paper{position:absolute;left:11.6%;right:11.6%;top:8.7%;bottom:8.7%;background-color:var(--t-paper);
+  background-image:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,0) 52%,color-mix(in srgb,var(--t-metal) 22%,transparent) 100%),var(--noise);
+  transition:opacity 1s ease .75s}
+.in{position:absolute;inset:6.2% 7.4%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:8% 7% 6%;border:1px solid var(--t-metal-ink);outline:1px solid color-mix(in srgb,var(--t-metal-ink) 55%,transparent);outline-offset:3px;transition:opacity .55s ease .3s}
+.in i{position:absolute;width:7px;height:7px;background:var(--t-paper);border:1px solid var(--t-metal-ink);rotate:45deg}
+.in i:nth-of-type(1){left:-4px;top:-4px}.in i:nth-of-type(2){right:-4px;top:-4px}.in i:nth-of-type(3){left:-4px;bottom:-4px}.in i:nth-of-type(4){right:-4px;bottom:-4px}
+.crest{width:38%;max-width:96px;height:auto;flex:none;color:var(--t-metal-ink)}
+.dear{margin-top:.7em;font-family:"Cormorant SC",serif;font-weight:600;font-size:clamp(11px,calc(var(--fw)*.036),16px);letter-spacing:.16em;color:var(--t-metal-ink)}
+.name{margin:.18em 0 .05em;width:100%;font-family:"Great Vibes","Cormorant Garamond",cursive;font-weight:400;font-size:clamp(30px,calc(var(--fw)*.125),58px);line-height:1.08;color:var(--t-ink);overflow-wrap:break-word}
+.deg{font-style:italic;font-size:clamp(11px,calc(var(--fw)*.037),16px);line-height:1.25;color:var(--t-ink);opacity:.86;max-width:94%}
+.rule{display:block;width:44%;height:1px;margin:.75em 0 .6em;background:linear-gradient(90deg,transparent,var(--t-metal-ink) 25%,var(--t-metal-ink) 75%,transparent)}
+.date{font-family:"Cormorant SC",serif;font-weight:600;font-size:clamp(11px,calc(var(--fw)*.037),16px);letter-spacing:.12em;color:var(--t-ink)}
+.seal{width:calc(var(--fw)*.17);height:auto;margin-top:.8em;flex:none;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.mold{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* стакло */
+.glass{position:absolute;left:7.6%;right:7.6%;top:5.7%;bottom:5.7%;overflow:hidden;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,0) 14%,rgba(255,255,255,.2) 27%,rgba(255,255,255,.06) 36%,rgba(255,255,255,0) 37%,rgba(255,255,255,0) 62%,rgba(255,255,255,.1) 70%,rgba(255,255,255,0) 78%),linear-gradient(180deg,rgba(200,225,235,.07),rgba(200,225,235,.02));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transform-origin:50% 100%;
+  transition:transform 1.1s cubic-bezier(.5,0,.25,1),opacity .7s ease .42s,box-shadow .4s}
+.glass::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .4s;background:linear-gradient(158deg,rgba(255,255,255,.55),rgba(255,255,255,.1) 38%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.3))}
+.glass::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:42%;transform:translateX(-160%) skewX(-20deg);
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.2) 30%,rgba(255,255,255,.92) 50%,rgba(255,255,255,.2) 70%,rgba(255,255,255,0))}
+.star{position:absolute;left:23%;top:17%;width:calc(var(--fw)*.2);height:calc(var(--fw)*.2);translate:-50% -50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,#fff 0,rgba(255,255,255,.85) 6%,rgba(255,255,255,0) 34%),conic-gradient(from 0deg,rgba(255,255,255,0) 0 43deg,#fff 45deg,rgba(255,255,255,0) 47deg 133deg,#fff 135deg,rgba(255,255,255,0) 137deg 223deg,#fff 225deg,rgba(255,255,255,0) 227deg 313deg,#fff 315deg,rgba(255,255,255,0) 317deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 68%);mask:radial-gradient(circle,#000 0,transparent 68%)}
+.tap{position:absolute;left:50%;top:calc(var(--H)*.47 + var(--fw)*.6667 + 20px);translate:-50% 0;width:max-content;max-width:92%;padding:.42em 1.25em .5em;border-radius:99px;
+  font-style:italic;font-size:clamp(16px,4.1vw,19px);color:var(--t-ink);background:var(--t-paper);box-shadow:0 5px 16px rgba(0,0,0,.28),inset 0 0 0 1px color-mix(in srgb,var(--t-metal) 60%,transparent);
+  animation:pulse 2.4s ease-in-out infinite;transition:opacity .45s}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes glint{to{transform:translateX(330%) skewX(-20deg)}}
+@keyframes star{0%{opacity:0;scale:.3;rotate:0deg}45%{opacity:1;scale:1}100%{opacity:0;scale:.5;rotate:70deg}}
+.idle .glass::after{animation:glint 1.5s ease-in-out 1.2s 1 both}
+.s1 .tap{opacity:0;animation:none}
+.s1 .glass::after{animation:glint .85s cubic-bezier(.4,0,.3,1) both}
+.s1 .star{animation:star .95s ease-out .2s both}
+.s2 .glass{transform:perspective(900px) translateY(-46%) rotateX(30deg) scale(1.2);opacity:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 30px 40px rgba(0,0,0,.25)}
+.s2 .glass::before{opacity:1}
+.s3.scene{transform:scale(var(--S))}
+.s3 .in,.s3 .paper{opacity:0}
+.out.scene{opacity:0}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font:600 11px/1 "Cormorant SC",serif;letter-spacing:.2em;color:#fff;background:rgba(14,14,18,.5);border:1px solid rgba(255,255,255,.35);
+  padding:10px 16px;border-radius:30px;cursor:pointer;transition:opacity .5s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene idle" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање">
+  <div class="wall"></div>
+  <div class="frame">
+    <div class="paper"><div class="in">
+      <i></i><i></i><i></i><i></i>
+      <svg class="crest" viewBox="0 0 96 34" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M48 4 68 12 48 20 28 12Z" fill="currentColor" fill-opacity=".14"/><path d="M36 15.4v7.2c6.5 4.6 17.5 4.6 24 0v-7.2"/><path d="M68 12v10.5"/><path d="M68 22.5l-1.6 6h3.2z" fill="currentColor"/>
+        <path d="M2 14h17M77 14h17" stroke-width=".8"/><path d="M19 14l3-2.6 3 2.6-3 2.6zM71 14l3-2.6 3 2.6-3 2.6z" stroke-width=".8"/>
+      </svg>
+      <p class="dear" data-k="dear"></p>
+      <h1 class="name" id="name" data-k="names"></h1>
+      <p class="deg" data-k="degree"></p>
+      <span class="rule"></span>
+      <p class="date" data-k="dateText"></p>
+      <svg class="seal" viewBox="-30 -30 60 76" aria-hidden="true">
+        <defs><radialGradient id="sg" cx=".36" cy=".3" r=".8"><stop offset="0" style="stop-color:var(--g4)"/><stop offset=".45" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g1)"/></radialGradient></defs>
+        <path d="M-13 8-19 43-10 37-4 44 2 12Z" style="fill:var(--t-accent)"/><path d="M13 8 19 43 10 37 4 44-2 12Z" style="fill:var(--t-accent-d)"/>
+        <polygon id="burst" fill="url(#sg)"/>
+        <circle r="18.5" fill="none" style="stroke:var(--g1)" stroke-width=".9"/><circle r="16.3" fill="none" style="stroke:var(--g4)" stroke-width=".6"/>
+        <path d="M0-9 12-4 0 1-12-4Z M-7-1.6v5c4 3 10 3 14 0v-5 M12-4v7" fill="none" style="stroke:var(--g0)" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M-9 9.500q9 4 18 0" fill="none" style="stroke:var(--g0)" stroke-width=".9"/>
+      </svg>
+    </div></div>
+    <svg class="mold" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="pt" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24">
+          <stop offset="0" style="stop-color:var(--g0)"/><stop offset=".07" style="stop-color:var(--g4)"/><stop offset=".17" style="stop-color:var(--g3)"/><stop offset=".3" style="stop-color:var(--g2)"/>
+          <stop offset=".46" style="stop-color:var(--g0)"/><stop offset=".56" style="stop-color:var(--g1)"/><stop offset=".68" style="stop-color:var(--g3)"/><stop offset=".76" style="stop-color:var(--g2)"/>
+          <stop offset=".8" style="stop-color:var(--g0)"/><stop offset=".86" style="stop-color:var(--g4)"/><stop offset=".93" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g0)"/>
+        </linearGradient>
+        <linearGradient id="pb" href="#pt" x1="0" y1="400" x2="0" y2="376"/><linearGradient id="pl" href="#pt" x1="0" y1="0" x2="24" y2="0"/><linearGradient id="pr" href="#pt" x1="300" y1="0" x2="276" y2="0"/>
+        <linearGradient id="shv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+        <linearGradient id="shh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+        <linearGradient id="fil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g4)"/><stop offset=".5" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g1)"/></linearGradient>
+        <filter id="gt" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .8 0 0 0 1.1 -.42"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+        <filter id="mt" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 -.1"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+        <g id="co"><path d="M4 4Q17 7 22 22Q7 17 4 4Z"/><path d="M25 5q15-3 28 5q-11 0-16 6q-4-7-12-11z"/><path d="M5 25q-3 15 5 28q0-11 6-16q-7-4-11-12z"/><circle cx="60" cy="12" r="2.2"/><circle cx="12" cy="60" r="2.2"/></g>
+      </defs>
+      <!-- паспарту -->
+      <path id="mat" fill-rule="evenodd" d="M22 22H278V378H22ZM40 40V360H260V40Z" style="fill:var(--t-accent)"/>
+      <use href="#mat" filter="url(#mt)" fill="#000"/>
+      <rect x="24" y="24" width="252" height="9" fill="url(#shv)"/><rect x="24" y="24" width="8" height="352" fill="url(#shh)"/>
+      <rect x="38.6" y="38.6" width="222.800" height="322.800" fill="none" stroke="url(#fil)" stroke-width="2.6"/>
+      <rect x="40.300" y="40.300" width="219.400" height="319.400" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".7"/>
+      <rect x="40" y="40" width="220" height="6" fill="url(#shv)" opacity=".5"/><rect x="40" y="40" width="5" height="320" fill="url(#shh)" opacity=".5"/>
+      <!-- позлатена лајсна, четири страни со агли под 45° -->
+      <polygon points="0,0 300,0 276,24 24,24" fill="url(#pt)"/><polygon points="300,0 300,400 276,376 276,24" fill="url(#pr)"/>
+      <polygon points="300,400 0,400 24,376 276,376" fill="url(#pb)"/><polygon points="0,400 0,0 24,24 24,376" fill="url(#pl)"/>
+      <polygon points="0,0 300,0 276,24 24,24" fill="#fff" opacity=".1"/><polygon points="300,0 300,400 276,376 276,24" fill="#000" opacity=".16"/><polygon points="300,400 0,400 24,376 276,376" fill="#000" opacity=".27"/>
+      <path fill-rule="evenodd" d="M0 0H300V400H0ZM24 24V376H276V24Z" filter="url(#gt)" opacity=".3"/>
+      <g fill="none" stroke-linecap="round" stroke-dasharray=".1 4.6"><rect x="21.300" y="21.500" width="258" height="358" stroke="#000" stroke-opacity=".5" stroke-width="2.6"/><rect x="20.600" y="20.600" width="258.800" height="358.800" style="stroke:var(--g4)" stroke-width="2.2"/></g>
+      <g id="cs"><g transform="translate(.7 .9)" fill="#000" opacity=".45"><use href="#co"/></g><use href="#co" fill="url(#fil)" style="stroke:var(--g0)" stroke-width=".35"/></g>
+      <use href="#cs" transform="translate(300 0) scale(-1 1)"/><use href="#cs" transform="translate(0 400) scale(1 -1)"/><use href="#cs" transform="translate(300 400) scale(-1 -1)"/>
+      <path d="M0 0L24 24M300 0L276 24M0 400L24 376M300 400L276 376" stroke="#000" stroke-opacity=".3" stroke-width=".5"/>
+    </svg>
+    <div class="glass"></div>
+    <div class="star"></div>
+  </div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,root=document.documentElement,sc=document.getElementById('scene'),skip=document.getElementById('skip');
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  document.querySelectorAll('[data-k]').forEach(el=>{if(!D[el.dataset.k]&&el.dataset.k!=='dear')el.style.display='none'});
+  if(!D.dateText)document.querySelector('.rule').style.display='none';
+  // назабен златен печат
+  let pts='';for(let i=0;i<48;i++){const r=i%2?21.2:24,a=i*Math.PI/24;pts+=(r*Math.cos(a)).toFixed(2)+','+(r*Math.sin(a)).toFixed(2)+' '}
+  document.getElementById('burst').setAttribute('points',pts);
+  const name=document.getElementById('name'),box=document.querySelector('.in');
+  function size(){
+    const W=sc.clientWidth,H=sc.clientHeight;root.style.setProperty('--W',W+'px');root.style.setProperty('--H',H+'px');
+    const fw=document.querySelector('.frame').offsetWidth;
+    root.style.setProperty('--S',(Math.max(W/(fw*.84),H/(fw*1.3333*.88))*1.06).toFixed(3));
+    name.style.fontSize='';let s=parseFloat(getComputedStyle(name).fontSize);
+    const cr=box.querySelector('.crest');
+    while(s>17&&(name.scrollWidth>name.clientWidth+1||cr.getBoundingClientRect().top<box.getBoundingClientRect().top+6)){s-=1;name.style.fontSize=s+'px'}
+  }
+  size();addEventListener('resize',size);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
+
+  let started=false,done=false;const T=[],at=(ms,fn)=>T.push(setTimeout(fn,ms));
+  function end(){if(done)return;done=true;T.forEach(clearTimeout);root.classList.add('done');P.open();sc.classList.add('out');setTimeout(P.finish,520)}
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end();
+    sc.classList.remove('idle');sc.classList.add('s1');
+    at(760,()=>sc.classList.add('s2'));
+    at(1750,()=>sc.classList.add('s3'));
+    at(2450,P.open);
+    at(4080,()=>{done=true;root.classList.add('done');P.finish()});
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  skip.addEventListener('click',()=>{started=true;end()});
+})();
+</script>
+</body>
+</html>

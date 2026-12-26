@@ -86,7 +86,7 @@ describe('links into the editor', () => {
   })
 
   it('name the editor sections the dashboard links to', () => {
-    expect(Object.keys(EDITOR_SECTION_LINKS)).toEqual(['info', 'hero', 'entry', 'details', 'agendaList', 'story', 'storyPhotos', 'collage', 'rsvp', 'look'])
+    expect(Object.keys(EDITOR_SECTION_LINKS)).toEqual(['info', 'company', 'school', 'hero', 'entry', 'details', 'agendaList', 'story', 'storyPhotos', 'collage', 'rsvp', 'look'])
     expect(EDITOR_SECTION_LINKS.story).toBe('ourStoryList')
     expect(EDITOR_SECTION_LINKS.storyPhotos).toBe('ourStoryImages')
   })

@@ -61,7 +61,7 @@ export function useWeddingInvitation(preset) {
     handleOurStorySave, handleOurStoryUpdate, handleOurStoryDelete,
     handleItemCreate, dropExamplesOf,
     loadEditData, fetchInvitationConfig, eventLang,
-    dirty, changed, previewMode, markDirty, clearDirty, toggleSection, setupUnsavedGuard,
+    dirty, changed, previewMode, markDirty, clearDirty, toggleSection, setupUnsavedGuard, staysOnPage,
     saveFullEvent, saving,
     onChange, adoptSavedIds, eventId: editEventId, setEditTracker, currentIdOf, rememberId,
     sectionLoad, failedSections, isSectionLoaded, whenSectionsSettled, retryFailedSections,
@@ -81,7 +81,7 @@ export function useWeddingInvitation(preset) {
     handleOurStorySave, handleOurStoryUpdate, handleOurStoryDelete,
     handleItemCreate, dropExamplesOf,
     loadEditData, fetchInvitationConfig, eventLang,
-    dirty, changed, previewMode, markDirty, clearDirty, toggleSection, setupUnsavedGuard,
+    dirty, changed, previewMode, markDirty, clearDirty, toggleSection, setupUnsavedGuard, staysOnPage,
     saveFullEvent, saving,
     onChange, adoptSavedIds, editEventId, setEditTracker, currentIdOf, rememberId,
     sectionLoad, failedSections, isSectionLoaded, whenSectionsSettled, retryFailedSections,
@@ -115,7 +115,7 @@ export function useWeddingInvitation(preset) {
     saveThemeToDraft, loadThemeFromDraft, resetToPreset,
     isPrivate, isDesignDemo, heroEventData, photos, heroFile, ourStoryFiles, collageFiles,
     pickPhoto, removePhoto, restorePhoto, brokenPhoto,
-    onHeroChange, basicsKnown, onInfoChange, onRsvpChange,
+    onHeroChange, basicsKnown, onInfoChange, onCompanyChange, onSchoolChange, onRsvpChange,
     onDetailsAdd, onDetailsEdit, onDetailsDelete,
     onAgendaAdd, onAgendaEdit, onAgendaDelete,
     onOurStoryAdd, onOurStoryEdit, onOurStoryDelete,
@@ -125,6 +125,7 @@ export function useWeddingInvitation(preset) {
     resumeMode, resumeConflict, photosToReAdd, saveDraftAsNewEvent, keepDraftForLater, discardDraft,
     savedNotice, dismissSavedNotice, dismissPhotosNotice, flushBeforeLeaving,
     leavePrompt, saveAndLeave, discardAndLeave, stayInEditor, guardLeaving,
+    leaveKeepingDraft, authInsteadOfLeaving,
     openGuestPreview, backToEditor, isDraftPreview,
     historyState, undoEdit, redoEdit, onHistoryRestored, forgetStyleHistory, editHistory,
     newItem, addListItem, changeListItem, closeListItem, deleteListItem, flushItemEdits,
@@ -250,6 +251,8 @@ export function useWeddingInvitation(preset) {
     openGuestPreview, backToEditor, isDraftPreview, flushBeforeLeaving,
     // INV-502: leaving with unsaved changes
     leavePrompt, saveAndLeave, discardAndLeave, stayInEditor,
+    // FD-06a §4: a guest leaving the flow
+    leaveKeepingDraft, authInsteadOfLeaving,
     // TD-06 §4: a new list entry, created when opened, saved by itself
     newItem, addListItem, changeListItem, closeListItem, deleteListItem, flushItemEdits,
     // TD-06 §7: the invitation's own language (not the screen's)
@@ -281,7 +284,7 @@ export function useWeddingInvitation(preset) {
     SHADOW_MAP, SPACING_MAP,
 
     // Handlers
-    onEntryChange, onHeroChange, onInfoChange,
+    onEntryChange, onHeroChange, onInfoChange, onCompanyChange, onSchoolChange,
     onColorsChange, onFontsChange, onRsvpChange,
     onGlobalSave,
     onDetailsAdd, onDetailsEdit, onDetailsDelete,

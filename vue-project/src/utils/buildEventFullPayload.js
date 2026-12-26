@@ -5,6 +5,9 @@
  */
 import { DEFAULT_ENTRY } from "@/config/entryCatalog.js";
 import { getUsername } from "@/services/auth.service";
+import { enteredCompanyInfo, hasCompanyInfo } from "@/utils/companyInfo";
+import { ageOf } from "@/utils/celebratedAge";
+import { enteredSchoolInfo, hasSchoolInfo } from "@/utils/schoolInfo";
 
 /**
  * What an existing event's editor reads from the event itself
@@ -16,7 +19,7 @@ import { getUsername } from "@/services/auth.service";
 export const EVENT_READ_FIELDS = Object.freeze([
   "name", "categoryType", "date", "time", "timezone",
   "groomName", "brideName", "groom", "bride",
-  "location", "message", "messageI18n",
+  "location", "message", "messageI18n", "companyInfo", "celebratedAge", "schoolInfo",
   "showAgenda", "showOurStory", "showEventDetails",
   "rsvpConfig", "entry", "theme",
   "sectionOrder", "sectionVisibility", "sectionLayouts",
@@ -113,6 +116,19 @@ export function buildEventFullPayload({
 
     message: config.heroLabel || "",
     messageI18n: null,
+
+    // Sent emptied too for a corporate event, so what was removed is cleared.
+    ...(categoryType === "CORPORATE" || hasCompanyInfo(config.companyInfo)
+      ? { companyInfo: enteredCompanyInfo(config.companyInfo) }
+      : {}),
+    // 0 = emptied, so the server clears it (left out = unchanged).
+    ...(categoryType === "BIRTHDAY" || ageOf(config.celebratedAge)
+      ? { celebratedAge: ageOf(config.celebratedAge) || 0 }
+      : {}),
+    // The same for a prom.
+    ...(categoryType === "PROM" || hasSchoolInfo(config.schoolInfo)
+      ? { schoolInfo: enteredSchoolInfo(config.schoolInfo) }
+      : {}),
 
     showAgenda: visMap.agendaList !== false,
     showOurStory: visMap.ourStoryList !== false,

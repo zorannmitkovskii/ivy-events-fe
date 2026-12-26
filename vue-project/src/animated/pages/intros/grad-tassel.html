@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ресата</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Црна и злато",sw:["#f2ede3","#1c1c20","#c19a45"],t:{scene:"#f1ebe0",paper:"#fffdf8",ink:"#1c1c20",accent:"#1f1f24",metal:"#b8903c",soft:"#f8f3e8"}},
+ {name:"Полноќна",sw:["#0f1730","#23386e","#d9b45f"],t:{scene:"#0f1730",paper:"#f6f1e4",ink:"#131c38",accent:"#22366b",metal:"#d9b45f",soft:"#ece4cd"}},
+ {name:"Вишна",sw:["#f5ebe6","#6d1626","#b98f45"],t:{scene:"#f4e9e3",paper:"#fffaf5",ink:"#451019",accent:"#6d1626",metal:"#b0863b",soft:"#faf1ec"}},
+ {name:"Графит и сребро",sw:["#1b1d21","#3a3f48","#c9ced6"],t:{scene:"#1b1d21",paper:"#f4f5f7",ink:"#1d2026",accent:"#3a3f48",metal:"#c9ced6",soft:"#e6e9ee"}}
+];
+</script>
+<style>
+:root{--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --a:min(42vw,30svh,250px);--cy:calc(72px + var(--a)*.3);--h:min(56svh,calc(var(--a)*2.9))}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Forum,Georgia,serif;color:var(--t-onscene)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;transition:opacity .5s ease}
+.scene.out{opacity:0}
+.lift{position:absolute;inset:0;transition:transform .95s cubic-bezier(.6,0,.9,.5)}
+.up .lift{transform:translateY(calc(-1*(var(--cy) + var(--a) + var(--h) + 60px)))}
+.bg{position:absolute;inset:0;background:linear-gradient(180deg,var(--t-scene-l),var(--t-scene) 45%,var(--t-scene-d) 135%)}
+.bg::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.55}
+.bg .vl{position:absolute;left:9vw;top:calc(var(--cy) + var(--a)*.62 + 18px);bottom:max(11svh,74px);width:1px;background:linear-gradient(180deg,var(--t-metal-scene),color-mix(in srgb,var(--t-metal-scene) 20%,transparent))}
+.txt{position:absolute;left:calc(9vw + 20px);right:17vw;top:calc(var(--cy) + var(--a)*.62 + clamp(22px,8svh,90px))}
+.dear{font-family:Manrope,sans-serif;font-weight:600;font-size:clamp(10.5px,2.9vw,13px);letter-spacing:.26em;text-transform:uppercase;color:var(--t-metal-scene)}
+.n{margin-top:.5em;font-weight:400;font-size:clamp(34px,10.6vw,68px);line-height:1.04;overflow-wrap:anywhere;max-width:9.5em}
+.deg{margin-top:1em;max-width:22em;font-family:Manrope,sans-serif;font-size:clamp(12px,3.2vw,15px);line-height:1.5;opacity:.82}
+.d{margin-top:1.5em;font-family:Manrope,sans-serif;font-weight:600;font-size:clamp(11px,3vw,14px);letter-spacing:.2em;text-transform:uppercase}
+.tap{position:absolute;left:calc(9vw + 20px);bottom:max(6.5svh,34px);font-family:Manrope,sans-serif;font-weight:600;font-size:clamp(11px,3vw,13px);letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;gap:12px;
+  padding:.9em 1.3em;border-radius:4px;color:var(--t-onaccent);background:var(--t-accent);box-shadow:0 6px 16px rgba(0,0,0,.26),inset 0 0 0 1px rgba(255,255,255,.14);animation:pulse 2.4s ease-in-out infinite;transition:opacity .4s}
+.tap::after{content:"";width:22px;height:1px;background:currentColor;box-shadow:0 0 0 0 currentColor}
+@keyframes pulse{0%,100%{translate:0 0}50%{translate:5px 0}}
+.go .tap{animation:none}
+/* капата */
+.capw{position:absolute;left:50%;top:var(--cy);width:0;height:0}
+.capsvg{position:absolute;left:calc(var(--a)*-1.06);top:calc(var(--a)*-.36);width:calc(var(--a)*2.12);height:calc(var(--a)*1.06);overflow:visible;filter:drop-shadow(0 calc(var(--a)*.06) calc(var(--a)*.07) rgba(0,0,0,.34))}
+.s1{position:absolute;left:0;top:calc(var(--a)*-.012);width:var(--a);height:calc(var(--a)*.024);border-radius:9px;transform-origin:0 50%;
+  background:linear-gradient(180deg,var(--t-metal-l),var(--t-metal) 50%,var(--t-metal-d));box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.s2{position:absolute;left:calc(var(--h)*-.05);top:0;width:calc(var(--h)*.1);height:var(--h);transform-origin:50% 0;filter:drop-shadow(3px 5px 4px rgba(0,0,0,.28))}
+.s2 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.s2.idle svg{transform-origin:50% 0;animation:sway 4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}
+.thr{position:absolute;left:calc(50% - 1px);top:99%;width:2px;height:220vmax;opacity:0;background:linear-gradient(180deg,var(--t-metal),color-mix(in srgb,var(--t-metal) 35%,transparent) 30%,color-mix(in srgb,var(--t-metal) 12%,transparent));box-shadow:0 0 8px color-mix(in srgb,var(--t-metal) 60%,transparent)}
+.btn{position:absolute;left:calc(var(--a)*-.062);top:calc(var(--a)*-.036);width:calc(var(--a)*.124);height:calc(var(--a)*.072);border-radius:50%;
+  background:radial-gradient(ellipse at 38% 30%,var(--t-accent-l),var(--t-accent) 50%,var(--t-accent-d));box-shadow:0 2px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14)}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font-family:Manrope,sans-serif;font-weight:600;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:#fff;background:rgba(14,14,18,.5);border:1px solid rgba(255,255,255,.34);padding:10px 16px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed .tap,.embed .s2.idle svg{animation:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање">
+  <div class="lift">
+    <div class="bg" id="bg">
+      <i class="vl"></i>
+      <div class="txt">
+        <p class="dear" data-k="dear"></p>
+        <h1 class="n" data-k="names"></h1>
+        <p class="deg" data-k="degree"></p>
+        <p class="d" data-k="dateText"></p>
+      </div>
+      <div class="tap">Допрете за отворање</div>
+    </div>
+    <div class="capw" id="capw">
+      <svg class="capsvg" viewBox="-106 -36 212 106" aria-hidden="true">
+        <defs>
+          <linearGradient id="cr" x1="0" x2="1"><stop offset="0" style="stop-color:var(--t-accent-d)"/><stop offset=".28" style="stop-color:var(--t-accent-l)"/><stop offset=".56" style="stop-color:var(--t-accent)"/><stop offset="1" style="stop-color:var(--t-accent-d)"/></linearGradient>
+          <linearGradient id="crs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+          <linearGradient id="bd" x1=".1" y1="0" x2=".8" y2="1"><stop offset="0" style="stop-color:var(--t-accent-l)"/><stop offset=".5" style="stop-color:var(--t-accent)"/><stop offset="1" style="stop-color:var(--t-accent-d)"/></linearGradient>
+          <radialGradient id="bh" cx=".34" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path d="M-50 4L-48 42A48 15 0 0 0 48 42L50 4Z" fill="url(#cr)"/>
+        <path d="M-50 4L-48 42A48 15 0 0 0 48 42L50 4Z" fill="url(#crs)"/>
+        <path d="M-48 36A48 15 0 0 0 48 36" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".8"/>
+        <path d="M-100 0L0 30 100 0V5L0 35-100 5Z" style="fill:color-mix(in srgb,var(--t-accent-d) 66%,#000)"/>
+        <path d="M-100 0L0-30 100 0 0 30Z" fill="url(#bd)"/>
+        <path d="M-100 0L0-30 100 0 0 30Z" fill="url(#bh)"/>
+        <path d="M-100 0L0-30 100 0 0 30Z" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".6"/>
+      </svg>
+      <div class="s1" id="s1"></div>
+      <div class="s2 idle" id="s2">
+        <svg viewBox="0 0 40 400" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--t-metal-d)"/><stop offset=".4" style="stop-color:var(--t-metal-l)"/><stop offset="1" style="stop-color:var(--t-metal-d)"/></linearGradient></defs>
+          <path d="M20 0V250" style="stroke:var(--t-metal)" stroke-width="2.6"/><path d="M20 0V250" style="stroke:var(--t-metal-l)" stroke-width=".9" stroke-dasharray="3 4"/>
+          <ellipse cx="20" cy="262" rx="8" ry="15" fill="url(#tg)"/>
+          <rect x="11" y="273" width="18" height="9" rx="3" style="fill:var(--t-metal-d)"/><rect x="11" y="275.5" width="18" height="1.6" style="fill:var(--t-metal-l)" opacity=".7"/>
+          <path d="M11.5 281Q5 340 4 398H36Q35 340 28.5 281Z" fill="url(#tg)"/>
+          <path d="M14 283Q9 340 8.5 398M17 283Q14 340 13.5 398M20 283V398M23 283Q26 340 26.5 398M26 283Q31 340 31.5 398M29.5 300Q33 350 33.6 398M10.5 300Q7 350 6.4 398" fill="none" style="stroke:var(--t-metal-d)" stroke-width=".8" opacity=".75"/>
+        </svg>
+        <i class="thr" id="thr"></i>
+      </div>
+      <div class="btn"></div>
+    </div>
+  </div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,root=document.documentElement,$=id=>document.getElementById(id);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  if(EMBED)root.classList.add('embed');
+  document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(k!=='dear'&&!D[k])el.hidden=true});
+  const sc=$('scene'),bg=$('bg'),capw=$('capw'),s1=$('s1'),s2=$('s2'),thr=$('thr'),R=Math.PI/180;
+  let started=false,done=false,raf=0,A=170,open=false;const T=[];
+  const at=(ms,fn)=>T.push(setTimeout(fn,ms));
+  // th = агол на врвката од копчето (90 десно, 0 долу, -90 лево), ph = агол на ресата што виси
+  function pose(th,ph){
+    const jx=A*Math.sin(th*R),jy=A*Math.cos(th*R);
+    s1.style.transform=`rotate(${90-th}deg)`;
+    s2.style.transform=`translate(${jx}px,${jy}px) rotate(${-ph}deg)`;
+    return [jx,jy];
+  }
+  function size(){A=Math.min(innerWidth*.42,innerHeight*.3,250);if(!started)pose(90,0)}
+  size();addEventListener('resize',size);
+  const E={io:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,o:x=>1-Math.pow(1-x,3),q:x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+  function kf(t,a){if(t<=a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(t<=a[i][0]){const p=a[i-1],q=a[i];return p[1]+(q[1]-p[1])*(q[2]||E.io)((t-p[0])/(q[0]-p[0]))}return a[a.length-1][1]}
+  const TH=[[0,90],[.3,97,E.o],[2,-98,E.q],[2.4,-87],[2.8,-91.5],[3.1,-90]];
+  function end(fade){if(done)return;done=true;cancelAnimationFrame(raf);T.forEach(clearTimeout);root.classList.add('done');P.open();
+    if(fade){sc.classList.add('out');setTimeout(P.finish,520)}else{sc.style.display='none';P.finish()}}
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end(true);
+    sc.classList.add('go');s2.classList.remove('idle');thr.style.opacity=1;
+    const c=capw.getBoundingClientRect(),px=c.left,py=c.top,F=3*Math.max(innerWidth,innerHeight),t0=performance.now();
+    at(320,P.open);
+    (function fr(now){
+      if(done)return;const t=Math.max(0,(now-t0)/1000),th=kf(t,TH),w=(th-kf(t-.03,TH))/.03;
+      let ph=th*(1-Math.pow(Math.min(1,Math.abs(th)/90),2))*.8-w*.07;
+      if(t>2){const u=t-2;ph+=-62*Math.exp(-2.1*u)*Math.sin(5.6*u)}
+      const j=pose(th,ph);
+      if(!open&&t>2.28){open=true;thr.style.transition='opacity .5s';thr.style.opacity=0}
+      if(open)bg.style.clipPath=`polygon(0 0,100% 0,100% ${py}px,0 ${py}px)`;
+      else if(t>.3){const jx=px+j[0],jy=py+j[1],tx=jx+F*Math.sin(ph*R),ty=jy+F*Math.cos(ph*R);
+        bg.style.clipPath=`polygon(${px}px ${py}px,${jx}px ${jy}px,${tx}px ${ty}px,${px-F}px ${py+F}px,${px-F}px ${py-F}px,${px+F}px ${py-F}px,${px+F}px ${py}px)`}
+      if(t<4.05)raf=requestAnimationFrame(fr);
+    })(t0);
+    at(3100,()=>sc.classList.add('up'));
+    at(4070,()=>end(false));
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('skip').addEventListener('click',e=>{e.stopPropagation();started=true;end(true)});
+})();
+</script>
+</body>
+</html>

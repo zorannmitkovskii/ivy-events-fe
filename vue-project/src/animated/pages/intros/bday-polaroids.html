@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Се развива</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {"name":"Смарагден ѕид","sw":["#1f4a43","#fffaf0","#f0b04a"],"t":{"scene":"#1f4a43","paper":"#fffaf0","ink":"#24322e","accent":"#e2683f","metal":"#f0b04a","soft":"#f4efdf"}},
+ {"name":"Овес и теракота","sw":["#eadfce","#b5472b","#5f7a5c"],"t":{"scene":"#eadfce","paper":"#fffdf7","ink":"#3a271d","accent":"#b5472b","metal":"#e2a03c","soft":"#fbf5ea"}},
+ {"name":"Прашлива роза","sw":["#e4b3b0","#8c2347","#fffaf5"],"t":{"scene":"#e9bfba","paper":"#fffaf5","ink":"#4b1629","accent":"#c9566d","metal":"#f0a878","soft":"#fdeee9"}},
+ {"name":"Полноќно сина","sw":["#1c2742","#f5efe2","#7fb3c8"],"t":{"scene":"#1c2742","paper":"#fbf8f0","ink":"#1c2742","accent":"#4f86a8","metal":"#f2c866","soft":"#e9eef2"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;color:var(--t-onscene)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.scene.out{opacity:0;transition:opacity .5s ease}
+.name{white-space:nowrap}
+.skip{position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font:600 13px/1 system-ui,"Segoe UI",sans-serif;color:#fff;background:rgba(16,16,18,.62);border:1px solid rgba(255,255,255,.4);padding:13px 16px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.scene.out{transition-duration:.45s!important}}
+:root{--c:min(80vw,42svh,430px);--f:min(74vw,42svh,440px);--k1:var(--t-soft);--k2:var(--t-accent);--k3:var(--t-metal);--k4:var(--t-paper)}
+body{font:800 18px/1.3 Nunito,system-ui,sans-serif}
+.bgd{position:absolute;inset:0;background:var(--t-scene)}
+.txt{position:absolute;left:18px;right:18px;top:max(106px,13svh);text-align:center;transition:opacity .35s,transform .5s}
+.dear{font-size:clamp(18px,4.9vw,23px)}
+.name{font:400 clamp(66px,21vw,130px)/1.16 "Marck Script",cursive;color:var(--t-onscene)}
+.date{font-size:clamp(18px,4.8vw,22px);color:var(--t-metal-scene)}
+/* апарат: телото е над сликата, а процепот е зад неа */
+.cam{position:absolute;left:50%;bottom:max(100px,14svh);width:var(--c);margin-left:calc(var(--c)/-2);z-index:4;transition:transform .8s cubic-bezier(.6,0,.4,1)}
+.cam svg{display:block;width:100%}
+.cam::after{content:"";position:absolute;left:14%;right:14%;bottom:-3%;height:9%;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(9px);z-index:-1}
+.fl{position:absolute;left:71%;top:25%;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,250,225,.75) 32%,transparent 70%);opacity:0;transform:scale(.4)}
+.glow{position:absolute;inset:0;background:#fffdf4;opacity:0;pointer-events:none;z-index:6}
+/* полароид: рамка со вистински отвор; позадината околу неа е огромна сенка, па низ отворот се гледа поканата */
+.pol{position:absolute;left:50%;top:44%;width:var(--f);height:calc(var(--f)*1.2);margin:calc(var(--f)*-.6) 0 0 calc(var(--f)/-2);z-index:2;visibility:hidden;transform-origin:50% calc(50% - var(--f)*.055)}
+.pol .hole{position:absolute;inset:0;box-shadow:0 0 0 260vmax var(--t-scene)}
+.pol .fr{position:absolute;inset:0;border:solid var(--t-paper);border-width:calc(var(--f)*.07) calc(var(--f)*.07) calc(var(--f)*.27);border-radius:4px;box-shadow:0 20px 34px -12px rgba(0,0,0,.5);clip-path:polygon(-20% -20%,120% -20%,120% 130%,-20% 130%,-20% -20%,7% 5.83%,7% 77.500%,93% 77.500%,93% 5.83%,7% 5.83%)}
+.pol .ph{position:absolute;left:7%;right:7%;top:5.8%;bottom:22.4%;overflow:hidden;background:#2d3230}
+.pol .ph svg{position:absolute;inset:0;width:100%;height:100%}
+.pol .ph text{font:900 88px Nunito,sans-serif}
+.pol .un{position:absolute;inset:0;background:linear-gradient(160deg,#59615c,#23282a 60%,#3b3a3f)}
+.cap{position:absolute;left:4%;right:4%;bottom:0;height:22%;display:flex;align-items:center;justify-content:center;font:400 calc(var(--f)*.13)/1 "Marck Script",cursive;color:var(--t-ink);opacity:0;white-space:nowrap}
+.tap{position:absolute;left:50%;bottom:max(20px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 0;z-index:5;width:max-content;max-width:94%;font-weight:900;font-size:clamp(18px,4.9vw,21px);line-height:1;padding:16px 26px;border-radius:40px;background:var(--t-metal);color:#231a14;box-shadow:0 6px 14px rgba(0,0,0,.25);animation:pulse 1.7s ease-in-out infinite;transition:opacity .3s}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.s1 .tap{opacity:0}
+.s1 .fl{animation:fl .55s ease-out}
+.s1 .glow{animation:gl .6s ease-out}
+@keyframes fl{25%{opacity:1;transform:scale(3.4)}100%{opacity:0;transform:scale(4)}}
+@keyframes gl{20%{opacity:.42}100%{opacity:0}}
+.s1 .cam{animation:kick .4s ease-out}
+@keyframes kick{30%{transform:translateY(6px) scale(.985)}100%{transform:none}}
+.s2 .txt{opacity:0;transform:translateY(-24px)}
+.s2 .pol{visibility:visible;animation:out .95s cubic-bezier(.3,.1,.3,1) both}
+.s2 .pol .hole{visibility:hidden}
+@keyframes out{from{transform:translateY(var(--dy)) scale(.6)}to{transform:none}}
+.s3 .cam{transform:translateY(70svh)}
+.s3 .pol .un{opacity:0;transition:opacity 1.15s ease .15s}
+.s3 .cap{opacity:1;transition:opacity .6s ease .9s}
+.s4 .bgd,.s4 .txt,.s4 .tap,.s4 .cam,.s4 .glow{display:none}
+.s4 .pol{animation:none;transform:scale(var(--z));transition:transform 1.3s cubic-bezier(.6,0,.3,1) .4s}
+.s4 .pol .hole{visibility:visible}
+.s4 .pol .ph{opacity:0;transition:opacity .6s ease}
+@media(min-width:860px){.txt{left:5vw;right:54vw;top:30svh}.cam{left:72%;bottom:19svh;--c:min(36vw,60svh)}.tap{left:25.5vw;bottom:22svh}:root{--f:min(36vw,58svh)}.pol{top:47%}.s2 .pol{left:50%}
+ @keyframes out{from{transform:translate(22vw,var(--dy)) scale(.45)}to{transform:translate(22vw,-13vh) scale(.68)}}
+ .s3 .pol{animation:mid .8s cubic-bezier(.5,0,.2,1) both}@keyframes mid{from{transform:translate(22vw,-13vh) scale(.68)}to{transform:none}}.s4 .pol{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f28a6a"/><stop offset=".55" stop-color="#ffc58a"/><stop offset="1" stop-color="#ffe3b5"/></linearGradient>
+    <linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16244a"/><stop offset="1" stop-color="#5b5a92"/></linearGradient>
+    <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb8c9"/><stop offset="1" stop-color="#d9eedd"/></linearGradient>
+    <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c2f45"/><stop offset="1" stop-color="#c25b57"/></linearGradient>
+    <radialGradient id="gl0"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <symbol id="c-sun" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#gs)"/><circle cx="50" cy="48" r="15" fill="#fff0c9"/><path d="M0 62l18-20 12 12 16-22 20 24 12-10 22 18v36H0z" fill="#a4576a"/><path d="M0 66l24-10 20 9 26-11 30 12v34H0z" fill="#6d3a5b"/><rect y="70" width="100" height="30" fill="#e8926f"/><path d="M0 70h100v5H0z" fill="#53304f"/><path d="M34 80h32M40 86h20M30 92h40" stroke="#fff0c9" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></symbol>
+  <symbol id="c-night" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#gn)"/><circle cx="76" cy="20" r="9" fill="#fbeec4"/><g fill="#fff" opacity=".85"><circle cx="14" cy="14" r=".9"/><circle cx="34" cy="8" r=".7"/><circle cx="52" cy="22" r=".9"/><circle cx="24" cy="30" r=".7"/><circle cx="90" cy="38" r=".8"/></g><path d="M0 60h12V46h14v18h8V38h15v24h10V50h13v12h9V42h13v18h6v40H0z" fill="#25305c"/><path d="M0 74h9V62h16v14h12V66h12v10h13V60h16v14h10v-8h12v34H0z" fill="#141c3c"/><path fill="#ffd479" d="M15 50h3v4h-3zM21 50h3v4h-3zM38 43h3v4h-3zM44 50h3v4h-3zM85 47h3v4h-3zM91 54h3v4h-3zM63 55h3v4h-3zM13 67h3v4h-3zM19 74h3v4h-3zM66 65h3v4h-3zM72 72h3v4h-3zM41 71h3v4h-3zM92 71h3v4h-3z"/></symbol>
+  <symbol id="c-road" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#gd)"/><circle cx="22" cy="22" r="9" fill="#fff3c4"/><path d="M62 22q4-7 11-3 7-5 11 3 6 0 6 5H56q0-5 6-5z" fill="#fff" opacity=".9"/><path d="M0 58q20-20 44-6 24-18 56 2v46H0z" fill="#5c9a7c"/><path d="M0 70q30-16 58-2 22-10 42 0v32H0z" fill="#3c7763"/><path d="M58 60q-4 8-16 14-16 10-14 26h36q-6-14 0-24 6-8 0-16z" fill="#4b4a55"/><path d="M59 64l-2 4M53 73l-4 5M47 85l-1 8" stroke="#ffe9b0" stroke-width="1.8" stroke-linecap="round"/><path d="M12 72v-12M12 62l-6 6h12zM12 56l-5 6h10zM84 70v-10M84 60l-6 7h12zM84 54l-5 6h10z" fill="#24524a" stroke="#24524a" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="c-cake" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#gw)"/><path d="M0 14q25 14 50 4t50 0" fill="none" stroke="#3f1626" stroke-width="1"/><path d="M8 18l9 2-5 9zM48 18l9-2-3 9zM86 15l9 2-5 8z" fill="#ffd98f"/><path d="M28 21l9-1-4 9zM68 15l9 0-4 9z" fill="#f7efe0"/><circle cx="50" cy="42" r="26" fill="url(#gl0)"/><rect y="80" width="100" height="20" fill="#f3e4cc"/><path d="M0 80h100v3H0z" fill="#d8bf9d"/><ellipse cx="50" cy="83" rx="34" ry="4" fill="#fff"/><rect x="24" y="62" width="52" height="20" rx="3" fill="#fff6e6"/><path d="M24 66q0-6 6-6h40q6 0 6 6v3q-4 6-8 0-5 7-9 0-4 6-9 0-5 7-9 0-4 6-9 0-4 6-8 0z" fill="#e88a7d"/><rect x="33" y="48" width="34" height="13" rx="3" fill="#fff6e6"/><path d="M33 51q0-4 4-4h26q4 0 4 4v2q-3 4-6 0-4 5-7 0-4 5-8 0-4 5-7 0-3 4-6 0z" fill="#e88a7d"/><path d="M41 47v-9M50 47v-9M59 47v-9" stroke="#9fd0c4" stroke-width="2.4"/><path d="M41 30q4 5 0 8-4-3 0-8zM50 30q4 5 0 8-4-3 0-8zM59 30q4 5 0 8-4-3 0-8z" fill="#ffe08a"/></symbol>
+  <symbol id="c-toast" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1f4a4a"/><g fill="#ffe3a0"><circle cx="16" cy="20" r="7" opacity=".28"/><circle cx="84" cy="16" r="9" opacity=".22"/><circle cx="70" cy="34" r="5" opacity=".3"/><circle cx="26" cy="44" r="5" opacity=".2"/><circle cx="90" cy="50" r="6" opacity=".25"/></g><g transform="rotate(14 32 60)"><path d="M22 34h20l-2 24q-2 7-8 7t-8-7z" fill="#fff" opacity=".28"/><path d="M23 43h18l-1.300 15q-1.700 7-7.700 7t-7.700-7z" fill="#f3b84e"/><path d="M32 65v22M24 88h16" stroke="#e9f4f0" stroke-width="2.400" stroke-linecap="round"/><path d="M22 34h20l-2 24q-2 7-8 7t-8-7z" fill="none" stroke="#e9f4f0" stroke-width="1.500"/></g><g transform="rotate(-14 68 60)"><path d="M58 34h20l-2 24q-2 7-8 7t-8-7z" fill="#fff" opacity=".28"/><path d="M59 43h18l-1.300 15q-1.700 7-7.700 7t-7.700-7z" fill="#e97f63"/><path d="M68 65v22M60 88h16" stroke="#e9f4f0" stroke-width="2.400" stroke-linecap="round"/><path d="M58 34h20l-2 24q-2 7-8 7t-8-7z" fill="none" stroke="#e9f4f0" stroke-width="1.500"/></g><path d="M50 26v-9M42 28l-5-7M58 28l5-7" stroke="#ffe3a0" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="c-music" viewBox="0 0 100 100"><rect width="100" height="100" fill="#eab663"/><path d="M0 72h100v28H0z" fill="#7d4a33"/><rect x="12" y="34" width="76" height="44" rx="5" fill="#a63f35"/><rect x="12" y="34" width="76" height="9" rx="4" fill="#c65a48"/><circle cx="42" cy="59" r="16" fill="#1d1a22"/><circle cx="42" cy="59" r="11" fill="none" stroke="#4a4554" stroke-width="1.200"/><circle cx="42" cy="59" r="5.500" fill="#f4dfb2"/><circle cx="42" cy="59" r="1.300" fill="#1d1a22"/><path d="M74 48v14l-14 6" fill="none" stroke="#f4dfb2" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="48" r="4" fill="#f4dfb2"/><circle cx="78" cy="70" r="2.600" fill="#f4dfb2"/><path d="M20 26v-12l10-3v12M66 24V12q7 1 6 8" stroke="#7d2f2a" stroke-width="2.400" fill="none"/><g fill="#7d2f2a"><ellipse cx="17.500" cy="26" rx="3.600" ry="2.800"/><ellipse cx="27.500" cy="23" rx="3.600" ry="2.800"/><ellipse cx="63.500" cy="24" rx="3.600" ry="2.800"/></g></symbol>
+</svg>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="bgd"></div>
+  <div class="txt"><p class="dear" data-k="dear"></p><p class="name" data-k="name"></p><p class="date" data-k="dateText"></p></div>
+  <div class="pol" id="pol"><div class="hole"></div><div class="ph" id="ph"><span class="un"></span></div><div class="fr"></div><p class="cap" id="cap"></p></div>
+  <div class="cam" id="cam"><svg viewBox="0 0 300 236" aria-hidden="true"><path d="M58 40h184a20 20 0 0 1 20 17l14 92v62a20 20 0 0 1-20 20H44a20 20 0 0 1-20-20v-62l14-92a20 20 0 0 1 20-17z" fill="var(--k1)"/><path d="M24 149h252v62a20 20 0 0 1-20 20H44a20 20 0 0 1-20-20z" fill="var(--k2)"/><path d="M24 149h252v5H24z" fill="#000" opacity=".16"/><path d="M58 40h184a20 20 0 0 1 20 17l1 8H37l1-8a20 20 0 0 1 20-17z" fill="#fff" opacity=".35"/><rect x="46" y="28" width="208" height="16" rx="6" fill="var(--k2)"/><rect x="54" y="32" width="192" height="6" rx="3" fill="#000" opacity=".55"/><circle cx="150" cy="124" r="62" fill="#23211f"/><circle cx="150" cy="124" r="53" fill="#3a3734"/><circle cx="150" cy="124" r="42" fill="#15171c"/><circle cx="150" cy="124" r="28" fill="#2b3a55"/><circle cx="150" cy="124" r="15" fill="#0b0e16"/><path d="M128 104a32 32 0 0 1 20-11" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".75"/><circle cx="163" cy="138" r="5" fill="#fff" opacity=".4"/><rect x="46" y="66" width="46" height="32" rx="6" fill="#f3f0e6" stroke="#000" stroke-opacity=".14"/><path d="M50 74h38M50 82h38M50 90h38" stroke="#c9c3b3" stroke-width="2"/><rect x="216" y="66" width="34" height="30" rx="6" fill="#1b1c20"/><rect x="222" y="72" width="22" height="18" rx="3" fill="#51617c"/><circle cx="56" cy="132" r="13" fill="var(--k3)"/><circle cx="53" cy="128" r="4.500" fill="#fff" opacity=".45"/><path d="M118 210h64" stroke="var(--k1)" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M36 196h22v8H36z" fill="var(--k3)"/><path d="M36 206h22v8H36z" fill="var(--k4)"/></svg><i class="fl"></i></div>
+  <div class="glow"></div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,E=P.esc,th=P.theme,R=document.documentElement,$=s=>document.querySelector(s);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1',sc=$('#scene');
+  if(!D.dateText)document.querySelectorAll('.date').forEach(x=>{x.hidden=true});
+  R.dataset.n=D.age.length;
+  let started=false,done=false;const TT=[],at=(ms,fn)=>TT.push(setTimeout(fn,ms));
+  function fast(){if(done)return;done=true;TT.forEach(clearTimeout);R.classList.add('done');P.open();sc.classList.add('out');setTimeout(P.finish,540)}
+  const show=()=>{R.classList.add('done');P.open()}; // поканата се гледа низ отворот
+  const fin=()=>{if(done)return;done=true;sc.style.display='none';P.finish()};
+  function tap(){if(started||EMBED)return;started=true;if(P.still)return fast();play()}
+  sc.addEventListener('click',tap);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+  $('#skip').addEventListener('click',()=>{started=true;fast()});
+  // на сликата: бројот од податоците врз зајдисонце; без години: торта
+  const a=D.age,s=a.length>2?.62:1;
+  $('#ph').insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#c-${a?'sun':'cake'}"/>${a?`<g text-anchor="middle" transform="translate(50 ${s<1?70:80}) scale(${a.length>2?.62:.84})"><text x="3" y="3" fill="#000" opacity=".3">${E(a)}</text><text fill="#fffaf0">${E(a)}</text></g>`:''}</svg>`);
+  $('#cap').textContent=D.name;const cap=$('#cap'),fitc=()=>{cap.style.fontSize='';const k=cap.clientWidth/cap.scrollWidth;if(k<1)cap.style.fontSize=parseFloat(getComputedStyle(cap).fontSize)*k*.94+'px'};fitc();document.fonts.ready.then(fitc);
+  function play(){
+    const p=$('#pol'),c=$('#cam').getBoundingClientRect(),h=p.offsetHeight,w=p.offsetWidth;
+    // почеток: сликата е целосно зад апаратот; крај: отворот на рамката е поголем од екранот
+    sc.style.setProperty('--dy',Math.round(c.top+c.height*.15+h*.3-(p.offsetTop+h/2))+'px');
+    sc.style.setProperty('--z',(Math.max(innerWidth/(w*.84),innerHeight/(w*.84))*1.35).toFixed(2));
+    sc.classList.add('s1');                 // блиц
+    at(420,()=>sc.classList.add('s2'));     // полароидот излегува од апаратот
+    at(1400,()=>sc.classList.add('s3'));    // сликата се појавува
+    at(2700,()=>{sc.classList.add('s4');show()}); // рамката се шири, во неа е поканата
+    at(4420,fin);
+  }
+})();
+</script>
+<script>/* долго име */
+(()=>{const D=POKANA.data,el=document.querySelector('.name');
+  // еден збор никогаш не се крши: фонтот се смалува додека не го собере во еден ред
+  const fit=()=>{if(!el)return;const w=/\s/.test((D.name||'').trim()),px=()=>parseFloat(getComputedStyle(el).fontSize);el.style.whiteSpace=w?'normal':'nowrap';if(w)el.style.overflowWrap='normal';el.style.fontSize='';for(let i=0;i<6&&el.scrollWidth>el.clientWidth+1;i++)el.style.fontSize=px()*Math.min(.98,el.clientWidth/el.scrollWidth*.97)+'px';for(let i=0;w&&i<18&&el.clientHeight>px()*2.75;i++)el.style.fontSize=px()*.94+'px'};
+  const go=()=>{fit();document.fonts.ready.then(fit)};go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',go);addEventListener('resize',fit);
+})();</script>
+</body>
+</html>

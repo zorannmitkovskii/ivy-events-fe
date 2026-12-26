@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Покана · Фестивал</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Oswald:wght@400;500;600;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Залез на езеро",sw:["#17415c","#f0564a","#ffb62e"],vars:{},t:{scene:"#2b8088",paper:"#f8eed8",ink:"#17415c",accent:"#f0564a",metal:"#ffb62e",soft:"#fff5df"}},
+ {name:"Лимон и јоргован",sw:["#46277f","#e070cc","#ffd23f"],vars:{"--paper":"#fbf3e6","--i1":"#ffd23f","--i2":"#e070cc","--i3":"#46277f","--deep":"#382069","--onI2":"#2c1457"},t:{scene:"#8b62c4",paper:"#fbf3e6",ink:"#46277f",accent:"#e070cc",metal:"#ffd23f",soft:"#fdeefa"}},
+ {name:"Диња и базилика",sw:["#1c5a46","#f0607c","#ffb884"],vars:{"--paper":"#fcf3e4","--i1":"#ffb884","--i2":"#f0607c","--i3":"#1c5a46","--deep":"#154636","--onI2":"#0d3226"},t:{scene:"#f6cfa9",paper:"#fcf3e4",ink:"#1a5341",accent:"#f0607c",metal:"#ffb884",soft:"#fff1e4"}},
+ {name:"Цреша и летно небо",sw:["#1f3a93","#ea3d57","#86cdee"],vars:{"--paper":"#fbf5e8","--i1":"#8fd2f0","--i2":"#ea3d57","--i3":"#1f3a93","--deep":"#182e77","--onI2":"#fff"},t:{scene:"#2f58b8",paper:"#fbf5e8",ink:"#1f3a93",accent:"#ea3d57",metal:"#8fd2f0",soft:"#eaf6fc"}}
+];
+</script>
+<style>
+:root{--paper:#f8eed8;--i1:#ffb62e;--i2:#f0564a;--i3:#17415c;--deep:#12344b;--onI2:#0c2a3e;--ease:cubic-bezier(.22,.7,.3,1);
+ --specks:url("data:image/webp;base64,UklGRjIcAABXRUJQVlA4WAoAAAAwAAAAZwEAZwEASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZBTFBIIRkAAAEfMFUREQ7N0/a5cly5m6xuhC4WWJzxfgayKwd5L1Xfy4hxvaixKxnIe6kp71VNjbcl7yXIewny4sTwzik0YhqLWiTGkBPBXiQWJEPDXmQtioqD5i9/7yJ/+cus4o3o/wTIU/YZErC6wRtZw4kgjAIwivBX15iZegD4I/d7KVMIroviGQjut093hQLJSMVj9h6ilYwn+RqeBU8A0vC0KKPRVXuQXhr1d4Cvo3WQGlqoQ2qiRTBS5WxriRbLDMzEF1nhlCJX7j1Kz2UNU4AtrY5E4xqFWESSESt3cPnZ//Y3DXWJJUaE7zDu4cEEiGOfGwDFrrg/NoAXxgsg4w6IlSC1BCBQTUYqBuvYEuwNnwsHNX7GatVaMPJ+ngPXhlQ+X4yJ4MrGINa6cvD/HHPLjYtcJLzvp36hEtq2la9ccyyObfG58w48uwYF5CCCL6DkBBeIIFxW7hsExkMINAaABKOw1x2nOyv0GHKPCEc5Gct1MFaI6/QWBJYZsrXf5CFQv3yejIFD1pa8KKI1KCiQeCMCKKfSFPbRGADF+USoxlTAfGqqJohtCYjWFQtg7WGXYMgQEublj+16HWTiQ1d5AQT82kOLxKqfwLAepeEq3dBcBM8gHKBBPRuwgRvU9RHwAkjWYSo63NaWAqoBYJj9NakIsAbugPHAzhxk6vO/wSf+M+jS8wJ4bLCt3RvPuUKN4WDKj2uXNxCCMTrU+DQb7OtDkcI5PIuEZMzXlVcACz5DACnWh9KaNonq4rpyrMDIhvpLS4IRSXtQYBTDFCOkIsPRBPAyBMKmiEAC2BifAwPtyzUgldQgMwEUWLdkNhcgBDaOlWtnzHf012PF3rXAmr2Ot8aZFNkXKqywl9mTQMiVAOw6DFcGU9E5Ux13HlOj1XsphhahJRujADEA3LU8uolkYCliZUjFwlBr/7Fo3iVQzGjUBy3ckdwnFPaoT3aOhQIIAqyikYDxluGjYuHp7mp9VUAGEuYgvAAG3LH4npYXVmoLlWesCsVWZdjyEwEWPjO09NfKhH+UzAA8h9SW6P6PX1YuUUCkyKNITiPEYHyBKDfAGkCBDzz13KZ0FlXcCko1A7kyeQSQhkwgdqjLKwOeyJkEdsADQcUaXUBiz2ookHFnQQO3mIr9dTgDEBDP3ysm12mGiVGAt4RXQALSKJ8nBB4ZP0Cwosd2NSfaM7aOAuPaCLXqh4UAWQMMNfWFAATg5AYC8IumCuyU8daIDOozlep5rrgjA9Uj7DcFrQggRsezHVWFUWDILW8zCCBkZhURpBYgF+PUtpxq3uQjUf866yMgV4jsMUcreAbxJH7aCEAwlusAH9ZekftVM4e73CaqCSL7nwSS574ySIIEz2AKxRVLgQxPExqWU2jIlvrmgn+yEtUNfO3/L5xbgLnQKNZNTYHByDUxdKHBWlxztPWdCER+tTDTvZQXWjgtxoy9Sgy7ygjJgPmOLT03lVCY0TFZiFgBhgm0OH6XNUPOxd9AiqnlYLUyF0DJLNCnnAhlVi3e65QNAbTtqsgQIZAVmP0cISCP+KJiENYojFehjz3hXm2sl8WYARTzQSTF8c9sIQNHQqLcbTy5abYOjhRW/K8JQIGlAHMhFEfMZ/n8gcA7sJztnmHKjaf9/UTjf9Pi/wEogJCKhzklnlxh/w1ujFFuuOwHSKooPLmnfK+Ah8oEBHggAd6cIBZCWBUXJE7zPrxjVsz3rc8KZqJV4LjYd3IdzcT60MoSijysQR0LffyrZbY/xf+pNe0JYIGdDGC+Je9rLlYq4uIvrIPjCEgwK7IVAjCXYs1dg7Yd4nEhlvlkApZrpKE9EZty21D5mEgu4osATOw50T0VapgZvocLxTneG7ElOULl69puCwGCMQDHcv6znuFjI7T4s7FPNRbAieCOAErsEowzuesiOyJzuYBjMQIwCKil2KKU2nKoK/oqxOKAc5EaQhHbBB5KOij/K+tx0aiY3y501eJc1iSXcu1bWw+nhgjP4BmgE8SKaK16XUtF76NtA/AT8BF7VCMcQjr6pswoyXMuH6HGkXTpedGrGj2DUFXataK+QSD0yg0nRSjElY0MJJrHjD9BrCTKr6uZqeh5BcS2RmEBoUhI2ADHs58pEgkC/FZp2Vn9/4jUICWcxensoyIAJHiiLfeV3GUNx2sPoWU+k8rAckugPRp9BQiuru9TRqBLqZXcUIZROfumXJEiORbMBA2YgQRsBlFfa3JxmUnHWlHY4J3LY8BS7GMReJJro2YjFOPdiXr+eYYBe0Pmho+B+R0vYCkhsDFkXZn96lvi2a6WUGNVMOHeAZuKWygnIJIANpWTNzMcSw14VSwMqcQETMBNRQsxshYfUiYSYZGjYc6oBvap9FwKoMA7BixIZCBVJsd9p1xUk2s22wIC/HjleItm5OK7l2JAts458L9+rLSuEqpI2JArfu2UXC+LkLgJuBPAiv+oKiFgLwXQ2iG/xB8LQJUYKxFvWPUapYgNYlzDptikyhWRarJysUcjNJjjlnowSIRaVVpeGGNtKr4HheXWMQrjjqNaMGABKBAra0NqfRPlzoEwbgmVFMZsJLp+ak+26xmsIRS/fCKOYqBdvvQg1APcYmdhz1/pe0ms6PuQa/UdCUUrkEhAMM6zKxWNMdQyXX+C7omAnYyeKaRoKRBRGKUIBOAowwCvmoSwONohxXDXixDwpgiQi6rCmGnPcP5QKtKNh1Ikg1AAGXZGKaQmYJyJrotjeg9f9Ijek4M+nGemov8wW3uia5Cm2ISOYqReDLeePXcADYU3wcZzwT7HyZUgNHEixeRy7wd1AanpbVpPJ7RQ485IlWilSlUrxJa1KwIJ2/rEpsIfsFfReCDGuaEV5SXRMwgvgNASamNuWeC/NLpHzAAJGMWKtcWNVV8VuWZqp8sb7AWsgKO1hZAqEaKnNRXdUyVivvYDDnt1jDN4xIqhJkZwEUkRZxrE0ko8ESPQOday0XUUa98TuqtsyWTKTQctjm5hPsG8YRTg2iE1Ba0kMnYw/FIcX8HlPdBgJod7oDpIJfgCkYSg8DhwHSOgReLCY+amRY33qNA7wJpW9bVvavrjJOO6Ji00CYiR0T49U23vCtkQuqYiO1YRIBXBJwigRuQGngEnE/BE4R52tUFJ14Xp2dB7hzdwBRG4TcAC07GCJ2uHAie5uO61fJTIjmGNuR0EgvWmTMAo8RrmW0e5lCL04m28MWALblXK8HWANGCkIvYAElcWEUKijMFRvTqRRHOGTD32gFAprdThnp4v+Q3bVEkDSIfoujEwBvXkLjCXUAGlGjx+tcyI95UVW0bZWDlb98BNpzOxpHAPN4ZykKFTva2aIVkCG2MiGOpYSqfQLwJPBPfDXAgdc6cDjjwQCINGeK9FO2kRQSrjrRFAfBfAMgMoh5mwE84RM3lCMctEzGfIHpLjolKqFUDhB7BCzfuUfV46DtQKRgjj7KbPBQk4y8VLh7iW0iEaA5AAvuS2D0RgRRkd6lrQ8aUlsCCT569Ln1AEIzBuyUU1DQjXnhXwEkgsKkAmt+QKRTIiZBrHLFQVGBTeNoYtzI1xjby1hewQNSJvo+wx0yCc3mJm6gmhUakmeoei4/C2VRfgmXGFWM4uRwIMP6INC0VgeAdQj0KkHN5gj1pLlCcTjcdbIA7AL5YiACuAYD0U66LDk2xlVgQYZxl1ZPjU7AqOHuFPhRrj31ErdqDiVBp//es7eLgrVjVIzOUSFCbsVCigVoJXjkGKZhGBvzJ9SPM40WgI/uhAu7wlwGfflMqLirIjtGXRVfQs3o1jtvr+ooJf3yKA0DfiTaTEPr9oAsYvrpnzwpwM9TS/XeQFO+NcPcrnbZUnf+9454scfjbIHnjyETD8eonAtS+EhgA/SwIu+lR9gZfFW8IhvsKM+/CHcV1k3AEYpx7VwNlzz8nUIRnDb10nePyC6GnUDolI9Uch0DEaq9MtMCqB81zJRjZGvMlIEBFr5kmggxjJ4JhMIOuGZtWie2WDM9IesI+aEiKGkCrqWVvlO1YAtCEVStd79qh4nxWZ5kSMhVNc1zEWEcadkUCMQYpIFuCqEMgNMayCFS1/CJiKSs0etEiYHxQdY4hUZz/bdv7dhshxxfkYOxZMRmxaUL+gXTEzoC2tAoGOKwcIoI4wF8vUDupQGCZHqpjBKkepLZZb4OOKHV2NgzhWyZU8S7my4pk8guWuIbgS8APGKJx41jDbkazu7yVo6b3ccdYQaA8ORYAnguxBYBRAYQdFNhRJsLw1Hn/Mb2s52ELorMaCUvhu6w4CyfExSLdbQ/vY51rYr0AptXbjCg4tDjkwrEkA42fFNZG4M4ZcLGXxH3NNa7cQYhF9GVIx31J1AEpzpntypIodQGqHqMau0NpYDALEhno6EHeumadF6jRUpDjejRlCLbUEa7iPkCrniv2iQ31XzG/Z9wgMOeKVilPavqNgTdhDIDFmWGCPu2LnELToKJVSO9VjTYr2AKQubwCjXDWkBsWbE/C88goiVfHZaz5HVhZZma0rg1xXBDGCb5R+4ttZChxhvzNIqFBJvuUeGt8w5pIgWIFfPK08GSLlCy4quyKrkfaQjKXg4O/TWUGNA7+4wfvpXhlyr1S56EPwLArpsM9VpbqcXE/y8XNXMpLny+V/CcupQ4QdHKsxEAxeumBBqza84C8IZ9IByCSaQ4N/DQGF4Ij8VeHbPRF4BSvKyMYKlYs9KCSA6DAT7cmAD6z6UvuhjBlILV0TkGDb8rl0OXV4g1g7KtSXrKN1gH+uldwUOBMG6eDeFH1XRNjxSY5NqUahVoxdFpD2s9dAPXLIQw7LtREtLTRDqoUbCFZqicOdkfuUz4yqFK3RcbDZygRLjC2xDdIGpFB4YAiM2dp06J1JPfyiwFLY+9tIsBYkA6YiG6FPBgZtCm2JPW/6cLi5R65ddWnVUPkPPWQvB/ms0vN/GbE27LDFIa5QSbVhDSjEWnI0B/aUKoc4SFMZL5Xqm9Lifbcm1vz1v6Fw6bjULu7fphyiFsvPE4GFA/iFEnnK42KUWi4ewwnuy0oCopWLqWCmAoNPgRnm3BEqqGvP8zXyAWQjGMyF2S2ZxK/eGu9UfgDl9nDO7jheg+TCO2F+Vox77BXw8oB2LAUUfwC4BhD4MCKQiwRE0IOYKIW+NwWcrsmKM/0ABypG7zBMxTBDNp7h+NEekiVIfms/V/Ntcf5A7gb1fPrrQKST+xdOewjc8fr/ygCftx6kyMXpXSD/hZnuIxSztaFdIrDDHH884By2LIV79h8NvxYBU4pdgoQEYC7kYccgdH7pWApAaPEriaoCnO5gvoVu+w2xsgBkBcdiJQSm49mG+S2sjWQsKqNY5xlQQwIvahF/grkRWWSBl6eza85uYTLsVKlHnEL7VQUYhU8JP8Agt7CZf9OaT91CTkYqpk4PsqFN4kEhE+IoTyGdyUvcxn2T/URoPJbakK0U4D8pg+SZwCD4L4sXHcZ/rtD0A5gZFlSHnC6V6iWNpwLEDkx0DMa3K95he0LjE32ilaFIl46nFSluGrqe64b3awlAqJ8WeBrXnlNt+R7g4kN4n3XN9Iz0jsXMM+QW8yUkpoZP7nnOvhdwOQoReFyMvy9D7nBfBGAQ19c1NAc4QUgJ+3RHsxbOM1+ZPaHtiFcQeMZcYMjMt1YCImRLLe+N9cCnLafTBiLAlnIU6xM4aD4SxwLYbjBlbZA7qHbSFuCb1ZGAZER4YfXMAKmDO4FkmHAvZUUZSHQMwBtohuDLxpWRjWewxRMLJBiR7gm02O84y8yAV9EKhlrLXSfFDqHHbSXC98BEu4RYjHedIBkHr4QiAJG7FFPbcyCk/YzaCSJoSAYEK3oO8R5vjOc51xLwZm5Zd4jAsHPcwxrG2+LOdRHwBuA/KXYAlO6BAxzWrhVwQfXrEH7fe1Y+lJ2P5Oqp1sG+IrtMdaghNbKloMWzDhtXHMUInkaF5OisrsZRAS0yoMVJ7YKlwKBsPdviOywpci9hkWAQXlj2rlA63xTBykV3wczcWzfGbSERhVBEuCx2g4ZQ8KJYXcfQJwNjpTkVShEroRAgFgkzQurSNQRYKFXlbRgFSHBTKGQYhGhkkHAowzUEQsX54gYiKDDsaEwJ8v4UjtYQYoDE82IUYVBm1wFIALNbxFIBdLF8Sj7PgBYfG99hhRrwYzvY4M/Fs2N4wTABv+ue1ssr9ELZv8LwrIEEMAhXDH9GYMJUK8N5hkR7LiQD0SqniwZzFKq3lvdUYNFBi0z5XiqGSZBZvgMFBb6jSPAK1DhqysVJBpIhFmhAjYiZGQVuAQIZvrbgAzKI8bCJI4ENXUOCbEihDGt4Dieyngt8yQ42zFT41QKryBtdUigEEFcMw0wojfIV1QxMcMEDEd7B/Lq2U4GbosyuwEkGYqGkBKyBdVEqzGU+EzbWpZE95U9bSwkJSFbkCmCF95Z2Pd6RrD1nuidAQTrIsKavPNaGxmyMxj6Xd5Y2LHcne7FPxdAmrbGzdsDynxsJhvUA0aFGAtTzlVbviDMDvKwtt8D3NDWPuIWzWyDUQijUYSZABZh5pIcSYVXLzHfADzjouMH5yNH5I4xowFKAmYAA45V1nleO74mONyAboYMAn5cpQ4Ud8G+xqEByBJyDlbjxXX6M/aMAYgVgi721ElpwKiCF+0x4D/i8f/2wNgGLn6lUv6MoXwGJ6ob6XFBtAjIgdM/Go1gpA3A6yxCMBGe/fiJDjJWF1gJA7JPF+Az/yQOJRaR+rCACaMIOkcbUR4QAjPIoFcMz4zi/BozZOBJQANkageMdAX4AFmp0Tcw+pMwoZjQu8z3OI6X6rgGXiTKz52BIolFFIFn3QDRCRc8zCQStaIP4APWB4M9GrBx2hFw5yYa63kW0MM9kf9HXWysopQCRxcv91QVlkFoqxFpKTYwJ+APyLDgEBbRf12yhNe8o//g11yHeOB4ReY4a1VHQAOkCIM9nWtP7Qwi18SllAwIJAp/AXBFgaQy+gHC6g7UrdNEedn6zYFaQXaB6dgfXrlUXf0Qqylxmk5EhICqe1an8mVtgUzxkEA3LbOWWXAsulj9Xil8vdJwL5TvFyY/8SOb4nv1rBTh9s4jIjSW1UcZC2AFxmG0ZZ5NLO3WVaGltboEACYRDn6l1SbLKqfj8f/5jQoDzTMfQ44UrAeNEz/m2uFh+npDovOihrkD3U4PlTCijNUgyTgRO7nsspyIVe0wviw0P1UiWU+idm14Bgzh0+LlCKq4JQGgS0G6mq/3s84RPrlJqyxOtzGdWtjK8YrkD9InE4ujrgNyUgDSsjdTiTTSvIQMsMmWgtzJsjYtCiidTqgWcsSI8woyLa8McBMSlsGMQCGhyuBeeurCFXMRYeQWXtJijAMilgiociWumbUthx5kAXzyRCQUME5fv0J4BToTGaL0GkBqm5ZblFliz/6kYMkuBWJuti+c3cJJn4rq8Hh4xPt3T29Z4VyyIGyDV/uIEifADAIOQIAMBhtvhinKcGpJLKlLAcIUpRUYAwlCMygPhKbCAYbu4AZRTiZ7FddjDTUyueiqAF7CCDIzyqUwZOdgXVPONCyIJMzC/A0Q+T3LxbkW7JUipkBqhwR0BtuMjNbTSXQNgZCD6AiCVGyMU6+EpOfNXBWfuspSC78BfKXNFPNfD/8oCZA/qSwYUw9ohQPKYsSGcviVF/fTbM9IlFUdbR/N90Xo8ysTh/iaB3EHgV+9qa0BBYCayqSmEPSGMTzsAj2gW+J4LTTVxpG4w3/qyNTxrSCwFDQPlGjgSUkjFo5tKALRIQIaQ5uKrBpoQ4HuMG2BFVRjU2mAn6uMWvukQFFjDPQQgDmJtGcR48qwyAMlgBh+0PW/xfoB9Olkk9hkhNc3XlYtoCcF6XmSY3xKNI+sngKmNHt5swcYydxm2rIzqGrjvllzZIQIkyO87Er96K2wZ1q4rehe9M60ZYEdn7WKKJziqyiiGFAqpEmsZpJ87uVKRAQJ7HvMeUi1CvNDK0RQCUgxvCUixzcZbAt8xCigKDxWWUyGXCmRP77P1BhTFzsWEebKFzbgDYb8BITomxzj7qxOJDCQgFmKkkxlE7mrHUhmkATLVBNkBGUBxW3AF8BKy4RzbnIFGDdYgNUBJCGUEJiNxRQLYg5kcRPoGzJiAD41LxXnfJo6FY/56hsUNRCDD0DD8mYnFicJ3cLYD4VQisG5zJuwE7ICU6P8h5gM5244Ko1Dm2nILnOeKEqwQ8S/ecX1UCGysz9um1463QCYr/I1a98gBz+8W92cCCIcogveimwggwO0gKAzy3iHsNaKAAhnIZLg4plyRgGgEckUOZsEaAWQHNzBsEVh8BobM9QLgtcrhj2++AfCVgrl8VLDIXMLjm+IHjIX2e5KN1MajcwGOdvCXMnAsCroUgOGuiBaf2JMd9hGl4rW+50VtguwSbbtQ3+IGCBCui+UWCEWCZHRVQ+koPhKsIkTDfDJRCr0VMwQIrjM51+nB6+IQYNDllDzz1zOQ+0SciWZJ8F14FFixAI9bgXtX8JjieodSHWUoXqupS/jkB3hY6yi9EjDUtMi1HBwJZmuW2057DcaGZqXxn787ShcAVlA4IBoBAACwHwCdASpoAWgBPtFosVMoJiSioAgBABoJaW7hd2EbQAnsA99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D1gAAP7/xgYAAAAAAAAAAAAAAAAAAAA=");--fib:url("data:image/webp;base64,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")}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--paper)}
+body{background:var(--fib) 0 0/400px,var(--paper);background-blend-mode:hard-light;color:var(--i3);font:400 17px/1.65 Rubik,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.nw{white-space:nowrap}
+.art{position:relative}
+.art .ink{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;-webkit-mask:var(--specks) 0 0/320px;mask:var(--specks) 0 0/320px}
+.i1{fill:var(--i1)}.i2{fill:var(--i2);transform:translate(1.6px,-1.3px)}.i3{fill:var(--i3);transform:translate(-.4px,.6px)}
+.ln{fill:none;stroke:var(--i3);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.st{fill:none;stroke:var(--i3);stroke-width:4}
+.rb{fill:none;stroke:var(--i2);stroke-width:6;stroke-linejoin:round}.rb1{fill:none;stroke:var(--i1);stroke-width:6;transform:translate(0,4px)}
+.nm{display:block;margin:0 auto;overflow:visible}.nm .trap{fill:var(--paper);stroke:var(--paper)}.nm .op{fill:var(--i2)}.nm .tx{fill:var(--i3)}
+
+
+/* НАСЛОВНА: плакат */
+.cover{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:calc(62px + env(safe-area-inset-top)) 22px calc(37svh + 6px);text-align:center;isolation:isolate}
+.land{position:absolute!important;left:10px;right:10px;bottom:10px;height:max(36svh,25vw);z-index:-1}
+.kick{position:relative;z-index:3;text-shadow:0 0 5px var(--paper),0 0 5px var(--paper),0 0 3px var(--paper),0 0 2px var(--paper);font:600 clamp(15px,4.4vw,20px)/1.2 Oswald,sans-serif;letter-spacing:.3em;text-transform:uppercase;padding-left:.3em}
+.birds{width:min(74vw,400px,46svh);aspect-ratio:400/156;margin:4px 0 -10px;z-index:2}
+.top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.who{position:relative;width:100%;max-width:620px;display:grid;place-items:center}
+.sun{position:absolute!important;left:50%;top:50%;width:min(104vw,60svh);aspect-ratio:1;translate:-50% -50%;z-index:-1}
+.sun>i{position:absolute;inset:0}
+.cn{width:100%;font-weight:400;display:grid;gap:7px;position:relative}
+.date{margin-top:14px;font:600 clamp(18px,5.3vw,27px)/1.25 Oswald,sans-serif;letter-spacing:.035em;text-transform:uppercase;position:relative;color:var(--paper);padding:7px 18px 8px;transform:rotate(-1.2deg)}
+.date::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--i3),var(--i3)) 50% 50%/100% calc(100% - 12px) no-repeat,var(--i3);-webkit-mask:var(--specks) 40px 90px/420px;mask:var(--specks) 40px 90px/420px;box-shadow:none}
+.date::after{content:"";position:absolute;inset:6px 10px;z-index:-1;background:var(--i3)}
+.place{margin-top:8px;position:relative;z-index:3;font:500 clamp(17px,4.8vw,22px)/1.3 Oswald,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding-left:.2em;text-shadow:0 0 6px var(--paper),0 0 6px var(--paper),0 0 3px var(--paper)}
+.pic{position:relative;width:min(72vw,36svh,380px);aspect-ratio:1;margin:-4px 0 -20px}
+.pic .sun{width:100%}
+.pic img{position:absolute;left:23.5%;top:23.5%;width:53%;height:53%;border-radius:50%;object-fit:cover;filter:saturate(1.05) contrast(1.03)}
+.pic::after{content:"";position:absolute;left:23.5%;top:23.5%;width:53%;height:53%;border-radius:50%;background:var(--fib) 0 0/400px;mix-blend-mode:soft-light}
+.has-photo .birds{display:none}
+@media(min-aspect-ratio:12/10){.cover{padding-top:44px;padding-bottom:calc(27vw - 16px)}.land{height:27vw}.birds{width:36svh}.pic{width:31svh}}
+@media(max-height:700px){.pic{width:29svh;margin-bottom:-14px}.birds{width:min(58vw,40svh)}.kick{position:relative;z-index:3;text-shadow:0 0 5px var(--paper),0 0 5px var(--paper),0 0 3px var(--paper),0 0 2px var(--paper);font-size:14px}}
+
+section{position:relative;padding:clamp(54px,9vh,92px) 24px}
+.w{position:relative;max-width:900px;margin:0 auto}
+h2{font:400 clamp(37px,11.4vw,72px)/1.04 "Yeseva One",serif;text-align:center;text-shadow:.045em .05em 0 var(--i2);padding:.06em 0 .1em;overflow-wrap:break-word}
+.sub{font:500 16px/1.4 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;margin-bottom:6px}
+
+/* поздрав + платнена белегзија */
+.greet{overflow:hidden;padding-top:46px;text-align:center}
+.band{position:relative;left:50%;width:112vw;margin-left:-56vw;height:58px;transform:rotate(-2.4deg);display:flex;align-items:center;justify-content:center;gap:26px;overflow:hidden;white-space:nowrap;color:var(--paper);font:600 21px/1 Oswald,sans-serif;letter-spacing:.09em;text-transform:uppercase;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),linear-gradient(180deg,var(--i2) 0 6px,var(--i1) 6px 10px,var(--i3) 10px 48px,var(--i1) 48px 52px,var(--i2) 52px);box-shadow:0 12px 16px -6px rgba(30,20,10,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.band::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.17) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.band svg{width:20px;height:20px;fill:var(--i1);flex:none}
+.dear{font:400 clamp(31px,9vw,50px)/1.15 "Yeseva One",serif;margin-top:50px}
+.greet .t{max-width:560px;margin:16px auto 0;font-size:clamp(18px,4.8vw,21px);line-height:1.65}
+
+/* одбројување: четири сонца */
+.suns{display:grid;grid-template-columns:1fr 1fr;gap:2px 0;max-width:430px;margin:20px auto 0}
+.sn{position:relative;aspect-ratio:1;display:grid;place-items:center}
+.sn .art{position:absolute;inset:-3%}
+.sn:nth-child(2) .i1,.sn:nth-child(3) .i1{fill:var(--i2)}.sn:nth-child(2) .i2,.sn:nth-child(3) .i2{fill:var(--i1)}
+.sn p{position:relative;text-align:center;line-height:1}
+.sn b{display:block;font:400 clamp(45px,13vw,58px)/1 "Yeseva One",serif;font-variant-numeric:lining-nums tabular-nums;text-shadow:2px 2px 0 var(--paper)}
+.sn span{display:inline-block;margin-top:5px;font:600 15px/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--paper);padding:4px 9px 5px}
+@media(min-width:700px){.suns{grid-template-columns:repeat(4,1fr);max-width:900px}}
+
+/* приказна: листа како состав на плакат */
+.line{max-width:640px;margin:34px auto 0;text-align:center}
+.lu{position:relative;padding:30px 0}
+.lu+.lu::before{content:"";position:absolute;left:0;right:0;top:-5px;height:12px;background:radial-gradient(circle,var(--i3) 0 3.4px,transparent 4px) 50% 50%/14px 12px repeat-x;-webkit-mask:linear-gradient(90deg,transparent,#000 30% 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30% 70%,transparent)}
+.lu .y{display:inline-block;font:600 19px/1 Oswald,sans-serif;letter-spacing:.09em;color:var(--paper);background:var(--i3);padding:7px 14px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%)}
+.lu h3{font:700 clamp(34px,10.5vw,62px)/1.06 Oswald,sans-serif;text-transform:uppercase;letter-spacing:-.005em;margin-top:14px;text-shadow:.04em .04em 0 var(--i1);overflow-wrap:anywhere}
+.lu:nth-child(even) h3{text-shadow:.04em .04em 0 color-mix(in srgb,var(--i2) 75%,var(--paper))}
+.lu p{margin-top:12px;font-size:18px}
+
+/* програма: бини */
+.prog{--pc:color-mix(in srgb,var(--i1) 34%,var(--paper));background:var(--pc);padding:0}.prog .w{padding:40px 24px 56px}.prog .edge svg{fill:var(--pc)}
+.prog::before{content:"";position:absolute;inset:0;background:var(--fib) 0 0/400px;mix-blend-mode:hard-light;opacity:.55}
+.stages{display:grid;gap:34px;margin-top:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,268px),1fr))}
+.sg{position:relative;background:var(--fib) 0 0/400px,var(--paper);background-blend-mode:hard-light;padding:16px 20px 24px;box-shadow:0 1px 1px rgba(40,25,10,.25),0 14px 22px -8px rgba(60,35,10,.4);transform:rotate(-.7deg)}
+.sg:nth-child(even){transform:rotate(.8deg)}
+.sg .pin{position:absolute;left:50%;top:-10px;margin-left:-34px;width:68px;height:22px;background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.18);transform:rotate(-2deg)}
+.sg .art{width:100%;max-width:330px;margin:0 auto;aspect-ratio:320/140}
+.bn{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:3px solid var(--i3);border-bottom:1.5px solid var(--i3);padding:8px 2px;margin-top:4px;font:600 17px/1.1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.bn .tm{font:400 32px/1 "Yeseva One",serif;letter-spacing:0;font-variant-numeric:lining-nums}
+.sg h3{font:600 clamp(23px,6.6vw,27px)/1.18 Oswald,sans-serif;margin-top:14px;text-transform:uppercase;overflow-wrap:anywhere}
+.sg p{margin-top:7px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--i3);background:transparent;color:var(--i3);font:600 15px/1 Oswald,sans-serif;letter-spacing:.03em;text-decoration:none;cursor:pointer;border-radius:3px;transition:background .2s,color .2s}
+.btn:first-child{background:var(--i3);color:var(--paper)}
+.btn:hover{background:var(--i1);color:var(--i3)}
+
+/* галерија: плакати залепени на ѕид */
+.wallp{background:var(--deep);padding:0 0 1px;margin:0;color:var(--paper)}
+.wallp::before{content:"";position:absolute;inset:0;background:var(--i3);-webkit-mask:var(--specks) 0 0/600px;mask:var(--specks) 0 0/600px;opacity:.8}
+.edge{position:relative;display:block;width:100%;height:46px;background:var(--fib) 0 0/400px,var(--paper);background-blend-mode:hard-light}
+.edge svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--deep)}
+.edge.b{transform:scaleY(-1);margin-bottom:-1px}
+.wallp .w{padding:44px 22px 60px}
+.wallp h2{color:var(--paper)}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin-top:34px}
+.gal figure{position:relative;background:#fdfaf2;padding:8px 8px 26px;box-shadow:0 10px 16px rgba(0,0,0,.4);transform:rotate(var(--a,-2deg))}
+.gal figure:nth-child(3n+1){grid-column:span 2;--a:.8deg}.gal figure:nth-child(3n){--a:2.2deg}
+.gal img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}.gal figure:nth-child(3n+1) img{aspect-ratio:5/4}
+.gal figure::before{content:"";position:absolute;left:8px;bottom:9px;width:39px;height:9px;background:linear-gradient(90deg,var(--i1) 0 11px,transparent 11px 14px,var(--i2) 14px 25px,transparent 25px 28px,var(--i3) 28px)}
+.gal figure::after{content:"";position:absolute;inset:0;background:linear-gradient(97deg,transparent 31%,rgba(255,255,255,.22) 32%,transparent 34%),linear-gradient(4deg,transparent 58%,rgba(0,0,0,.09) 59%,rgba(255,255,255,.16) 60%,transparent 62%),var(--fib) 0 0/400px;background-blend-mode:normal;mix-blend-mode:soft-light}
+@media(min-width:700px){.gal{grid-template-columns:repeat(3,1fr);gap:28px}.gal figure:nth-child(n){grid-column:auto}.gal figure:nth-child(n) img{aspect-ratio:4/5}}
+
+/* детали: пропусници на врвца */
+.passes{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 30px;margin-top:10px}
+.ps{flex:0 1 270px;transform-origin:50% 0;padding-top:96px;position:relative}
+@media(max-width:640px){.ps{flex-basis:300px}}
+.ps::before{content:"";position:absolute;left:50%;top:0;width:24px;margin-left:-12px;height:74px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px),linear-gradient(90deg,var(--i3) 0 4px,var(--s,var(--i2)) 4px 20px,var(--i3) 20px);box-shadow:3px 4px 5px rgba(50,30,10,.28);-webkit-mask:linear-gradient(transparent,#000 40%);mask:linear-gradient(transparent,#000 40%)}
+.ps:nth-child(even)::before{--s:var(--i1)}
+.ps .hk{position:absolute;left:50%;top:68px;margin-left:-13px;width:26px;height:42px;z-index:2}
+.ps .cd{position:relative;background:linear-gradient(120deg,rgba(255,255,255,.75),transparent 26% 70%,rgba(255,255,255,.45)),var(--fib) 0 0/400px,var(--paper);background-blend-mode:normal,hard-light;border-radius:14px;padding:44px 22px 24px;text-align:center;box-shadow:0 0 0 5px rgba(255,255,255,.6),0 0 0 6px rgba(60,40,20,.16),0 18px 24px -6px rgba(60,35,10,.4);overflow:hidden}
+.ps .cd::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:radial-gradient(circle,var(--s2,var(--i2)) 0 3.2px,transparent 3.8px) 0 0/9px 9px,color-mix(in srgb,var(--s2,var(--i2)) 45%,var(--paper))}
+.ps:nth-child(even) .cd{--s2:var(--i1)}
+.ps .cd::after{content:"";position:absolute;left:50%;top:9px;width:44px;height:10px;margin-left:-22px;border-radius:6px;background:#4b3c2c;box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.8)}
+.ps h3{font:600 clamp(23px,6.4vw,26px)/1.2 Oswald,sans-serif;text-transform:uppercase}
+.ps p{margin-top:8px}
+
+/* RSVP: влезница */
+.tk{position:relative;max-width:540px;margin:34px auto 0;filter:drop-shadow(0 1px 1px rgba(50,30,10,.3)) drop-shadow(0 16px 18px rgba(60,35,10,.35))}
+.tkb{background:radial-gradient(circle 9px at 0 50%,transparent 8.5px,#000 9px) 0 0/51% 26px repeat-y,radial-gradient(circle 9px at 100% 50%,transparent 8.5px,#000 9px) 100% 0/51% 26px repeat-y;-webkit-mask:radial-gradient(circle 9px at 0 50%,transparent 8.5px,#000 9px) 0 0/51% 26px repeat-y,radial-gradient(circle 9px at 100% 50%,transparent 8.5px,#000 9px) 100% 0/51% 26px repeat-y;mask:radial-gradient(circle 9px at 0 50%,transparent 8.5px,#000 9px) 0 0/51% 26px repeat-y,radial-gradient(circle 9px at 100% 50%,transparent 8.5px,#000 9px) 100% 0/51% 26px repeat-y;background:var(--fib) 0 0/400px,#fffaf0;background-blend-mode:hard-light}
+.tkh{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 28px;background:radial-gradient(circle,rgba(255,255,255,.2) 0 2.4px,transparent 3px) 0 0/9px 9px,var(--i2);color:var(--onI2);font:600 18px/1.2 Oswald,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.tkh svg{width:26px;height:26px;fill:var(--i1);flex:none}
+.tki{padding:28px 30px 26px}
+.q{font:400 clamp(27px,8vw,36px)/1.15 "Yeseva One",serif;text-align:center}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.yn button{min-height:56px;padding:6px;border:2.5px solid var(--i3);border-radius:4px;background:transparent;color:var(--i3);font:600 18px/1.15 Oswald,sans-serif;cursor:pointer;transition:background .2s,box-shadow .2s,transform .2s}
+.yn button.on{background:var(--i1);box-shadow:4px 4px 0 var(--i2);transform:translate(-2px,-2px)}
+.rest{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .7s var(--ease),opacity .6s,visibility 0s .7s}
+.rest>div{overflow:hidden;padding:0 4px;margin:0 -4px}
+.answered .rest{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+.f{display:block;margin-top:18px;font:500 17px/1.3 Oswald,sans-serif;letter-spacing:.03em}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 12px;border:2px solid var(--i3);border-radius:4px;background-color:#fffdf8;color:var(--i3);font:400 17px/1.4 Rubik,sans-serif;letter-spacing:0;outline:0;-webkit-appearance:none;appearance:none}
+.f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23555' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.f input:focus,.f select:focus,.f textarea:focus{box-shadow:3px 3px 0 var(--i1)}
+.f input.err{border-color:#c01f2e;box-shadow:3px 3px 0 #f3a9ae}
+.send{display:block;width:calc(100% - 5px);min-height:60px;margin:26px 0 8px;border:0;border-radius:4px;background:var(--i3);color:var(--paper);font:600 21px/1 Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:5px 5px 0 var(--i2);transition:transform .2s,box-shadow .2s}
+.send:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--i2)}
+.sent .q,.sent .yn,.sent .rest{display:none}
+[data-thanks]{display:none;text-align:center;padding:12px 0}
+[data-thanks].show{display:block;animation:stamp .7s cubic-bezier(.2,1.4,.4,1) both}
+[data-thx-t]{display:block;font:400 clamp(27px,8vw,38px)/1.2 "Yeseva One",serif;overflow-wrap:anywhere}
+[data-thx-s]{display:block;margin-top:10px;font-size:18px}
+.bar{height:44px;margin:0 30px 24px;background:var(--bc) 0 0/100% 100% no-repeat;opacity:.9}
+@keyframes stamp{0%{opacity:0;transform:scale(1.25)}100%{opacity:1;transform:none}}
+
+/* крај */
+.foot{padding:30px 22px calc(46px + env(safe-area-inset-bottom));text-align:center;overflow:hidden}
+.ms{position:relative;width:min(76vw,330px);aspect-ratio:1;margin:0 auto;display:grid;place-items:center}
+.ms .art{position:absolute;inset:0}
+.ms b{position:relative;font:400 clamp(44px,14vw,66px)/1 "Yeseva One",serif;white-space:nowrap;text-shadow:3px 3px 0 var(--paper)}
+.love{font:500 19px/1.4 Oswald,sans-serif;letter-spacing:.06em;margin-top:2px}
+.fn{width:min(80vw,420px);margin:12px auto 0;display:grid;gap:6px}
+.by{margin-top:24px;font:500 18px/1.5 Oswald,sans-serif;letter-spacing:.02em}
+.reg{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:38px}
+.reg i{width:22px;height:22px;background:var(--c);-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px}
+.reg i:nth-of-type(4){background:linear-gradient(var(--i2),var(--i2)),var(--i1);background-blend-mode:multiply}
+.reg i:nth-of-type(5){background:linear-gradient(var(--i3),var(--i3)),var(--i2);background-blend-mode:multiply}
+.reg svg{width:26px;height:26px;stroke:var(--i3);fill:none;stroke-width:1.4;margin:0 6px}
+
+/* движење: мастилата легнуваат едно по едно */
+[data-r]{opacity:0;translate:0 26px;transition:opacity .8s var(--ease),translate .9s var(--ease)}
+[data-r].in{opacity:1;translate:0 0}
+.art[data-r],h2[data-r]{opacity:1;translate:0 0}
+.art[data-r] .ink{opacity:0;transition:opacity .5s ease,transform .8s var(--ease);translate:0 0}
+.art[data-r] .i1{transform:translate(-9px,0)}.art[data-r] .i2{transform:translate(10px,-5px);transition-delay:.22s}.art[data-r] .i3{transform:translate(-6px,7px);transition-delay:.44s}
+.art[data-r].in .ink{opacity:1}
+.art[data-r].in .i1{transform:none}.art[data-r].in .i2{transform:translate(1.6px,-1.3px)}.art[data-r].in .i3{transform:translate(-.4px,.6px)}
+h2[data-r]{opacity:0;transition:opacity .6s}h2[data-r].in{opacity:1}
+@keyframes lay{0%{opacity:0;transform:translate(var(--x,0),var(--y,0))}100%{opacity:1}}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes fly{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.cover .ink,.cover .cn,.cover .kick,.cover .date,.cover .place,.cover .pic img{opacity:0}
+.play .cover .ink{animation:lay .7s var(--ease) both}.play .cover .i1{--x:-8px}.play .cover .i2{--x:9px;--y:-5px;animation-delay:.18s}.play .cover .i3{--x:-6px;--y:6px;animation-delay:.36s}
+.play .cover .cn,.play .cover .date,.play .cover .place,.play .cover .kick,.play .cover .pic img{animation:lay .7s var(--ease) .5s both}
+.play .cover .date{animation-name:layd}@keyframes layd{0%{opacity:0;transform:rotate(-1.2deg) translate(-8px,0)}100%{opacity:1;transform:rotate(-1.2deg)}}
+.play .birds{animation:fly 6s ease-in-out 1.6s infinite}
+.play .ps{animation:sway 6s ease-in-out infinite}.play .ps:nth-child(even){animation-duration:7.2s;animation-direction:reverse}
+.still .cover .ink,.still .cover .cn,.still .cover .kick,.still .cover .date,.still .cover .place,.still .cover .pic img{opacity:1}
+.still [data-r]{opacity:1!important;transform:none!important;translate:0 0!important}
+.still .sg[data-r]{transform:rotate(-.7deg)!important}
+.still .art[data-r] .ink{opacity:1!important}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="st" viewBox="0 0 24 24"><path d="M12 1L15 8.4L23 9L17 14.2L19 22L12 17.8L5 22L7 14.2L1 9L9 8.4Z"/></symbol>
+<linearGradient id="mt" x1="0" x2="1"><stop offset="0" stop-color="#8d8a88"/><stop offset=".35" stop-color="#fff"/><stop offset=".7" stop-color="#aaa6a2"/><stop offset="1" stop-color="#6d6a68"/></linearGradient>
+<symbol id="hk" viewBox="0 0 26 42"><rect x="2" y="0" width="22" height="9" rx="2" fill="url(#mt)"/><path d="M13 9V15" stroke="url(#mt)" stroke-width="6"/><path d="M13 14C6 14 4.500 19 4.500 25C4.500 33 8 38 13 38C18 38 21.500 33 21.500 25" fill="none" stroke="#6d6a68" stroke-width="4.600" stroke-linecap="round"/><path d="M13 14C6 14 4.500 19 4.500 25C4.500 33 8 38 13 38C18 38 21.500 33 21.500 25" fill="none" stroke="#e9e6e2" stroke-width="2.400" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<header class="cover" data-sec="hero">
+  <div class="land art" id="land"></div>
+  <p class="kick">Венчавка</p>
+  <div class="top">
+    <div class="birds art" id="birds"></div>
+    <div class="pic" id="pic" hidden><div class="sun art" id="ring"></div><img data-photo alt=""></div>
+    <div class="who"><div class="sun art" id="sun"></div><h1 class="cn" id="cn"></h1></div>
+    <p class="date" data-k="dateText"></p>
+    <p class="place" data-k="place"></p>
+  </div>
+</header>
+
+<main>
+<section class="greet" data-sec="greet">
+  <div class="band" id="band" aria-hidden="true"></div>
+  <p class="dear" data-r data-k="dear"></p>
+  <p class="t" data-r>Со голема радост ве покануваме на нашата венчавка. Музиката е избрана, местата се чуваат, недостигате само вие.</p>
+</section>
+
+<section data-sec="count"><div class="w">
+  <h2 data-r>Уште малку</h2>
+  <div class="suns">
+    <div class="sn"><div class="art" data-r></div><p><b data-cd="d">0</b><span>дена</span></p></div><div class="sn"><div class="art" data-r></div><p><b data-cd="h">0</b><span>часа</span></p></div>
+    <div class="sn"><div class="art" data-r></div><p><b data-cd="m">0</b><span>мин.</span></p></div><div class="sn"><div class="art" data-r></div><p><b data-cd="s">0</b><span>сек.</span></p></div>
+  </div></div>
+</section>
+
+<section data-sec="story"><div class="w"><h2 data-r>Нашата приказна</h2><div class="line" id="story"></div></div></section>
+
+<section class="prog" data-sec="program"><span class="edge"></span><div class="w"><p class="sub" data-r>Распоред на бини</p><h2 data-r>Програма</h2><div class="stages" id="prog"></div></div><span class="edge b"></span></section>
+
+<section class="wallp" data-sec="gallery" id="gallery"><span class="edge"></span><div class="w"><h2 data-r>Галерија</h2><div class="gal" id="gal"></div></div><span class="edge b"></span></section>
+
+<section data-sec="info" style="overflow:hidden"><div class="w"><h2 data-r>Детали</h2><div class="passes" id="dets"></div></div></section>
+
+<section data-sec="rsvp"><div class="w"><h2 data-r>Потврдете доаѓање</h2>
+  <form class="tk" id="rf" data-r novalidate><div class="tkb">
+    <div class="tkh"><span>Вашата влезница</span><svg aria-hidden="true"><use href="#st"/></svg></div>
+    <div class="tki">
+      <p class="q">Дали ќе дојдете?</p>
+      <div class="yn"><button type="button" data-a="yes">Да, со радост</button><button type="button" data-a="no">За жал, не</button></div>
+      <div class="rest"><div>
+        <label class="f">Име и презиме<input name="name" autocomplete="name"></label>
+        <div data-yes-only hidden>
+          <label class="f">Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label class="f">Исхрана или алергии<input name="diet"></label>
+        </div>
+        <label class="f">Порака за младенците<textarea name="msg" rows="3"></textarea></label>
+        <button type="submit" class="send">Испрати</button>
+      </div></div>
+      <div data-thanks><b data-thx-t></b><span data-thx-s></span></div>
+    </div>
+    <div class="bar" id="bar" aria-hidden="true"></div></div>
+  </form></div>
+</section>
+
+<footer class="foot" data-sec="foot">
+  <div class="ms"><div class="art" id="fsun" data-r></div><b id="mono"></b></div>
+  <p class="love" data-r>Со љубов,</p>
+  <div class="fn" id="fn" data-r></div>
+  <p class="by" data-r data-by><span>Ве молиме одговорете до</span> <span class="nw" data-k="rsvpBy"></span></p>
+  <div class="reg" aria-hidden="true"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="7"/><path d="M13 1V25M1 13H25"/></svg><i style="--c:var(--i1)"></i><i style="--c:var(--i2)"></i><i style="--c:var(--i3)"></i><i></i><i></i><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="7"/><path d="M13 1V25M1 13H25"/></svg></div>
+</footer>
+</main>
+
+<script src="../shared/pokana.js"></script>
+<script>
+/* Сито-печат: секој цртеж е во три мастила (i1 светло, i2 топло, i3 темно) што се преклопуваат */
+const ART={NS:'http://www.w3.org/2000/svg',
+ rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}},
+ // вистински растер: точки на мрежа под агол, големината ја дава fn(x,y) 0..1
+ dots(x0,y0,x1,y1,st,ang,fn){let d='';const c=Math.cos(ang),s=Math.sin(ang),cx=(x0+x1)/2,cy=(y0+y1)/2,R=Math.hypot(x1-x0,y1-y0)/2;
+  for(let u=-R;u<R;u+=st)for(let v=-R;v<R;v+=st){const x=cx+u*c-v*s,y=cy+u*s+v*c;if(x<x0||x>x1||y<y0||y>y1)continue;const r=fn(x,y)*st*.62;if(r<st*.09)continue;const q=r.toFixed(1);d+=`M${(x-r).toFixed(1)} ${y.toFixed(1)}a${q} ${q} 0 1 0 ${(2*r).toFixed(1)} 0a${q} ${q} 0 1 0 ${(-2*r).toFixed(1)} 0`}return d},
+ sheet(host,vb,par,h){host.innerHTML=[1,2,3].map(i=>`<svg class="ink i${i}" viewBox="${vb}" preserveAspectRatio="${par||'xMidYMid meet'}" aria-hidden="true">${h[i]||''}</svg>`).join('')},
+ rays(cx,cy,r0,r1,n,w){let d='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=w/2,p=(r,t)=>`${(cx+r*Math.cos(t)).toFixed(1)} ${(cy+r*Math.sin(t)).toFixed(1)}`,o=i%2?r1*.86:r1;d+=`M${p(r0,a-b*.55)}L${p(o,a-b)}L${p(o,a+b)}L${p(r0,a+b*.55)}Z`}return d},
+ bird:'M12 1C5-2 3-9-6-11C-12-12-17-9-20-6C-16-32-5-56 16-80C-13-68-35-44-40-11C-46-37-68-60-108-72C-91-46-78-19-53 3C-68 9-88 11-124 4C-100 16-87 21-76 23C-87 34-100 45-120 54C-90 49-64 38-47 25C-26 24-6 18 2 7C5 5 8 3 12 1ZM-3 9C-13 17-27 21-42 20C-29 14-15 13-3 9ZM-6-5a2.2 2.2 0 1 0 .1 0ZM-30-18C-28-38-18-54-3-66C-15-50-22-34-24-16ZM-52-12C-58-30-70-44-86-54C-78-40-68-22-60-10Z',
+ sun(host,o={}){const ph=o.ring,R=132;
+  const shade=ART.dots(60,60,340,340,7,.26,(x,y)=>{const r=Math.hypot(x-200,y-200);if(r>R-4||(ph&&r<112))return 0;return Math.max(0,(y-150)/170)*(ph?.98:.66)});
+  ART.sheet(host,'0 0 400 400','',{
+   1:`<path d="${ART.rays(200,200,146,196,36,.1)}"/><path fill-rule="evenodd" d="M200 68a132 132 0 1 0 .1 0Z${ph?'M200 92a108 108 0 1 1-.1 0Z':''}"/>`,
+   2:`<path d="${shade}"/><path d="${ART.rays(200,200,150,176,36,.028).replace(/M/g,'M')}" transform="rotate(5 200 200)"/>`})},
+ // мак: еден облик во секое мастило
+ poppy(k,x,y,s,r,v){const t=`transform="translate(${x} ${y}) rotate(${r}) scale(${s})"`;
+  if(v===2)return {1:'',2:`<path ${t} d="M0 14C-10 14-15 2-11-14C-8-24-2-29 1-30C8-24 13-12 11 2C10 10 6 14 0 14Z"/>`,3:`<path ${t} d="M0 16C-13 17-18 2-13-13C-9-8-7 2-1 8C1-2 5-10 9-17C16-2 14 15 0 16Z"/>`}[k];
+  if(v===1)return {1:`<path ${t} d="M0 18C-34 20-52-4-46-30C-30-24-16-26 0-20C16-28 34-24 48-32C52-4 34 20 0 18Z"/>`,
+   2:`<path ${t} d="M0 18C-36 20-54-6-47-34C-41-42-28-44-20-38C-13-48 11-49 18-39C28-46 42-44 48-34C54-6 36 20 0 18ZM-21-36C-26-20-20 0-6 12C-15-2-18-20-21-36ZM19-37C22-20 18-4 7 12C22 2 27-18 19-37Z" fill-rule="evenodd"/>`,
+   3:`<path ${t} d="M-9 17C-7 24 7 24 9 17C5 14-5 14-9 17Z"/><path ${t} class="ln" d="M-34-26C-34-10-26 4-14 12M-27-22C-26-10-22 0-14 8M34-26C34-10 28 4 14 12M28-22C28-10 22 0 14 8M-6-30C-7-18-5-6-2 6M5-30C7-18 5-6 3 6"/>`}[k];
+  return {1:`<circle ${t} r="34"/>`,
+   2:`<path ${t} fill-rule="evenodd" d="M-3-8C-30-6-40-24-31-42C-22-57 1-57 7-44C12-54 34-52 40-34C44-18 28-4 8-6ZM-7-4C-26-14-50-8-51 12C-52 32-32 42-14 32C-6 26-2 8-3 0ZM9-3C28-12 48-4 49 14C50 34 28 44 12 36C2 30 2 8 3 0Z"/>`,
+   3:`<path ${t} d="M0-14C10-14 15-7 14 1C13 10 6 14-1 14C-10 13-15 7-14-1C-13-9-8-14 0-14Z"/><path ${t} class="ln" d="M-10-14L-15-24M-2-17L-3-29M7-16L12-27M15-8L25-14M17 3L28 6M11 13L18 23M1 17L1 29M-9 15L-15 25M-16 6L-27 10M-17-4L-28-7"/><path ${t} d="M-16-27a2.6 2.6 0 1 0 .1 0ZM-3-32a2.6 2.6 0 1 0 .1 0ZM13-30a2.6 2.6 0 1 0 .1 0ZM27-17a2.6 2.6 0 1 0 .1 0ZM30 4a2.6 2.6 0 1 0 .1 0ZM19 22a2.6 2.6 0 1 0 .1 0ZM1 28a2.6 2.6 0 1 0 .1 0ZM-16 24a2.6 2.6 0 1 0 .1 0ZM-29 8a2.6 2.6 0 1 0 .1 0ZM-30-10a2.6 2.6 0 1 0 .1 0Z"/>`}[k]},
+ wheat(k,x,y,s,r){const t=`transform="translate(${x} ${y}) rotate(${r}) scale(${s})"`;let a='';for(let i=0;i<7;i++){const Y=-i*11;a+=`M0 ${Y}C-12 ${Y-2}-13 ${Y-14}-8 ${Y-20}C-2 ${Y-14} 1 ${Y-8} 0 ${Y}ZM0 ${Y}C12 ${Y-2} 13 ${Y-14} 8 ${Y-20}C2 ${Y-14}-1 ${Y-8} 0 ${Y}Z`}
+  return k===1?`<path ${t} d="${a}M0-74C-6-82-5-92 0-98C5-92 6-82 0-74Z"/>`:k===3?`<path ${t} class="ln" d="M0 6V-76M-9-20L-17-42M9-20L17-42M-9-42L-16-64M9-42L16-64M-8-64L-13-88M8-64L13-88M0-98V-116"/>`:''},
+ land(host,par){const H={1:'',2:'',3:''},rn=ART.rnd(77);
+  // далечен гребен (растер), среден и преден гребен со исечени светлини
+  const ridge=(pts)=>'M'+pts.map(p=>p.join(' ')).join('L');
+  const far=[[0,150],[90,112],[150,132],[260,70],[330,112],[420,82],[520,140],[610,96],[700,132],[790,64],[860,108],[950,74],[1040,130],[1130,88],[1230,126],[1330,72],[1420,118],[1510,86],[1600,128]];
+  const hy=x=>{for(let i=1;i<far.length;i++)if(x<=far[i][0]){const a=far[i-1],b=far[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return 130};
+  H[2]+=`<path d="${ART.dots(0,50,1600,216,8,.78,(x,y)=>y<hy(x)+3?0:Math.max(.16,1.02-(y-hy(x))/170))}"/>`;
+  const mid=[[0,196],[70,168],[140,190],[230,134],[300,176],[380,150],[470,200],[560,158],[640,192],[706,142],[770,186],[840,160],[930,204],[1010,146],[1080,186],[1180,140],[1270,190],[1360,150],[1450,192],[1540,156],[1600,184]];
+  H[3]+=`<path fill-rule="evenodd" d="${ridge(mid)}L1600 216L0 216Z${mid.map((p,i)=>i%2&&i<mid.length-1?`M${p[0]} ${p[1]+6}L${p[0]+20} ${p[1]+25}L${p[0]+9} ${p[1]+23}L${p[0]+17} ${p[1]+44}L${p[0]+2} ${p[1]+31}L${p[0]-7} ${p[1]+46}L${p[0]-9} ${p[1]+25}L${p[0]-19} ${p[1]+27}Z`:'').join('')}"/>`;
+  // езеро: сончева патека и бранчиња
+  let w='',g='';for(let y=224;y<350;y+=7){const k=(y-224)/126;for(let j=0;j<5;j++){const L=60+rn()*170,x=rn()*1600;w+=`M${x.toFixed(0)} ${y}q${(L/2).toFixed(0)} ${(-2-2*k).toFixed(1)} ${L.toFixed(0)} 0q${(-L/2).toFixed(0)} ${(2+2.4*k).toFixed(1)} ${(-L).toFixed(0)} 0Z`}
+   const s=34+k*120*(.7+rn()*.5);g+=`M${(800-s).toFixed(0)} ${y}q${s.toFixed(0)} -5 ${(2*s).toFixed(0)} 0q${(-s).toFixed(0)} 6 ${(-2*s).toFixed(0)} 0Z`}
+  H[3]+=`<path d="${w}" opacity=".92"/>`;H[1]+=`<path d="M0 216H1600V480H0Z" opacity=".38"/><path d="${g}"/>`;
+  // темна ливада
+  H[3]+='<path d="M0 412C120 390 230 404 360 416C480 426 560 400 690 410C800 418 880 432 1010 414C1120 398 1230 406 1350 418C1460 426 1540 406 1600 404V490H0Z"/>';
+  let grass='';for(let i=0;i<260;i++){const x=rn()*1600,h=16+rn()*42,b=(rn()-.5)*26;grass+=`M${x.toFixed(0)} 422Q${(x+b*.2).toFixed(0)} ${(422-h*.6).toFixed(0)} ${(x+b).toFixed(0)} ${(422-h).toFixed(0)}Q${(x+b*.2+4).toFixed(0)} ${(422-h*.5).toFixed(0)} ${(x+5).toFixed(0)} 422Z`}
+  H[3]+=`<path d="${grass}"/>`;
+  const items=[];for(let i=0;i<46;i++){const x=16+i*35+(rn()-.5)*16,m=i%6;items.push([x,m===1||m===4?'w':m===5?'b':'p',m===2||m===0?0:1,m===3?.6:.66+rn()*.34,m])}
+  const st=(x,y,x2)=>`<path class="st" d="M${x} ${y}Q${(x+x2)/2+8} ${(y+460)/2} ${x2} 470"/>`;
+  items.forEach(([x,t,v,s,m])=>{const y=t==='w'?372-rn()*30:t==='b'?370-rn()*30:372-(m%2?46:0)-rn()*34,x2=x+(rn()-.5)*30,r=(rn()-.5)*26;x=+x.toFixed(0);const Y=+y.toFixed(0);
+   H[3]+=st(x,Y+(t==='p'&&v===1?18*s:4),+x2.toFixed(0));const R=+r.toFixed(0),S=+s.toFixed(2);
+   for(const k of [1,2,3])H[k]+=t==='w'?ART.wheat(k,x,Y,S*.92,R):ART.poppy(k,x,Y,t==='b'?.9:S*1.12,t==='b'?R+150*(rn()>2):R,t==='b'?2:v)});
+  // лисја на маковите: назабени
+  let lf='';for(let i=0;i<34;i++){const x=20+i*48+rn()*20,s=rn()>.5?1:-1,y=412-rn()*18;lf+=`M${x} ${y+20}q${s*8} -18 ${s*30} -34q${-s*4} 8 ${-s*3} 12q${s*10} -4 ${s*20} -4q${-s*12} 6 ${-s*17} 13q${s*8} 0 ${s*14} 3q${-s*18} 4 ${-s*36} 16Z`}
+  H[3]+=`<path d="${lf}"/>`;
+  ART.sheet(host,'0 0 1600 480',par||'xMidYMax slice',H)},
+ birds(host){const a='translate(104 66) rotate(10) scale(.8)',b='translate(296 66) rotate(-10) scale(-.8 .8)';
+  ART.sheet(host,'0 -12 400 156','',{1:`<path class="rb1" d="M112 68C140 98 170 82 200 92C230 82 260 98 288 68"/>`,2:`<path class="rb" d="M112 68C140 98 170 82 200 92C230 82 260 98 288 68"/><path class="rb" d="M200 92C184 72 164 82 176 98C184 106 196 100 200 92C216 72 236 82 224 98C216 106 204 100 200 92C196 112 186 122 176 134M200 92C204 112 214 122 224 134"/>`,
+   3:`<path fill-rule="evenodd" transform="${a}" d="${ART.bird}"/><path fill-rule="evenodd" transform="${b}" d="${ART.bird}"/>`})}
+};
+/* имиња од плакатот: секој ред се шири до работ; топлото мастило малку избега од регистарот */
+ART.names=(host,D,o={})=>{const N=ART.NS,F='"Yeseva One"',mk=(n,a,p)=>{const e=document.createElementNS(N,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};host.textContent='';
+ const up=t=>t.toLocaleUpperCase(document.documentElement.lang==='sq'?'sq':'mk');
+ [up(D.bride),D.groom?'& '+up(D.groom):''].filter(Boolean).forEach((t,i)=>{const s=mk('svg',{class:'nm','aria-hidden':'true'},host);
+  const T=(c,a)=>{const e=mk('text',{x:0,y:0,'text-anchor':'middle','font-size':100,class:c,style:`font-family:${F}`,...a},s);e.textContent=t;return e};
+  T('trap',{'stroke-width':13,'stroke-linejoin':'round'});T('op',{x:3.4,y:3.2});const p=T('tx',{}),w=(s.setAttribute('viewBox','0 0 1000 100'),s.style.width='1000px',p.getComputedTextLength())||t.length*66;
+  const W=w+16,H=t.match(/[ЃЌЙЁÇËÄÖÜ]/)?100:84;s.setAttribute('viewBox',`${(-W/2).toFixed(1)} ${-(H-7)} ${W} ${H}`);s.style.width=`min(100%,calc(${o.cap||'22svh'} * ${(W/H).toFixed(3)}))`;s.style.aspectRatio=W+'/'+H})};
+ART.stage=(host,n)=>{const H={1:'',2:'',3:''},arc=(r,R)=>`M${160-R} 118A${R} ${R} 0 0 1 ${160+R} 118H${160+r}A${r} ${r} 0 0 0 ${160-r} 118Z`;
+ const beam=(x,y,a,b)=>`M${x} ${y}L${a} 118H${b}Z`,ground='<path d="M22 118C80 115 240 116 298 118L292 128C220 131 90 130 28 128Z"/>';
+ let gr='';for(let i=0;i<40;i++){const x=24+i*7;gr+=`M${x} 120L${x+(i%3-1)*3} ${110-(i*7%6)}L${x+3.5} 120Z`}
+ if(n%3===0){H[1]=`<path d="${arc(76,92)}${arc(44,60)}M160 88a28 28 0 0 1 28 30h-56a28 28 0 0 1 28-30Z"/><path d="${ART.rays(160,118,98,114,30,.07)}"/>`;H[2]=`<path d="${arc(60,76)}${arc(28,44)}"/><path d="${ART.dots(84,40,236,118,6,.5,(x,y)=>{const r=Math.hypot(x-160,y-118);return r<92&&r>76?(118-y)/110:0})}"/>`;H[3]=ground+`<path d="${gr}"/><path class="ln" d="M160 118V92M154 118L160 110L166 118M134 118V104M186 118V104"/><path d="M160 80a6 7 0 1 0 .1 0ZM126 96h16v9h-16ZM178 96h16v9h-16Z"/>`}
+ if(n%3===1){H[1]='<path d="M160 16C150 50 100 62 54 74L62 88V118H258V88L266 74C220 62 170 50 160 16Z"/>';H[2]='<path d="M160 16C156 44 134 62 112 74L112 88V118H84V88L78 74C116 62 152 48 160 16ZM160 16C164 44 186 62 208 74L208 88V118H236V88L242 74C204 62 168 48 160 16ZM160 16C156 40 150 62 146 74V88H174V74C170 62 164 40 160 16Z"/>';H[3]=ground+`<path d="${gr}"/><path d="M140 118C140 98 156 92 160 82C164 92 180 98 180 118Z"/><path class="ln" d="M160 18V2M54 74C62 84 72 84 80 74C88 84 102 84 112 74C122 86 136 86 146 74C152 82 168 82 174 74C184 86 198 86 208 74C218 84 232 84 240 74C248 84 258 84 266 74"/><path d="M160 1C170-2 176 6 188 3C182 9 184 12 186 16C176 18 170 10 160 14Z"/>`}
+ if(n%3===2){H[1]=`<path d="${beam(96,30,64,128)}${beam(160,30,128,192)}${beam(224,30,192,256)}"/><path d="M70 46a5 5 0 1 0 .1 0ZM250 46a5 5 0 1 0 .1 0Z"/>`;H[2]=`<path d="${beam(128,30,84,150)}${beam(192,30,170,236)}"/><path d="M160 108C146 97 141 90 141 83C141 74 154 72 160 81C166 72 179 74 179 83C179 90 174 97 160 108Z"/>`;H[3]=ground+`<path d="${gr}"/><path d="M60 14H260V24H60ZM60 14H67V118H60ZM253 14H260V118H253ZM88 24H104V34H88ZM120 24H136V34H120ZM152 24H168V34H152ZM184 24H200V34H184ZM216 24H232V34H216Z"/><path class="ln" d="M67 30L60 40L67 50L60 60L67 70L60 80L67 90L60 100L67 110M253 30L260 40L253 50L260 60L253 70L260 80L253 90L260 100L253 110"/>`}
+ ART.sheet(host,'0 -6 320 140','',H)};
+
+(function(){
+  const P=POKANA,D=P.data,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=P.esc;
+  if(P.still)document.documentElement.classList.add('still');
+  const opt=(tag,cls,v)=>v?`<${tag}${cls?` class="${cls}"`:''}>${esc(v)}</${tag}>`:'';
+  const acts=(ev,i)=>{const m=P.hasMap(ev),c=P.hasCal(ev);return m||c?`<div class="acts">${m?`<a class="btn" href="${esc(P.mapOf(ev))}" target="_blank" rel="noopener">Мапа</a>`:''}${c?`<a class="btn" href="${esc(P.gcalUrl(ev))}" target="_blank" rel="noopener">Google календар</a><button type="button" class="btn" data-ics="${i}">Apple / Outlook</button>`:''}</div>`:''};
+  $$('[data-k]').forEach(e=>{if(['dateText','place'].includes(e.dataset.k)&&!D[e.dataset.k])e.hidden=true});
+  if(!D.rsvpBy)$$('[data-by]').forEach(e=>e.hidden=true);
+  P.fill();
+  const ph0=P.photo(900);
+  ART.land($('#land'));
+  if(ph0){$('#pic').hidden=false;$('#pic img').src=ph0;ART.sun($('#ring'),{ring:1});$('#sun').remove()}else{ART.birds($('#birds'));ART.sun($('#sun'))}
+  $('#cn').setAttribute('aria-label',D.names);
+  const names=()=>{ART.names($('#cn'),D,{cap:ph0?'8.6svh':innerWidth>innerHeight*1.2?'12.5svh':D.groom?'15svh':'20svh'});ART.names($('#fn'),D,{cap:'100px'})};
+  names();document.fonts&&Promise.all([document.fonts.load('40px "Yeseva One"','Аб&'),document.fonts.ready]).then(names);
+  $$('.sn .art').forEach(a=>ART.sun(a));ART.sun($('#fsun'));
+  $('#mono').textContent=D.initials.filter(Boolean).join(' & ');
+  $('#band').innerHTML=Array.from({length:9},()=>`<span>${esc(D.names)}</span><svg><use href="#st"/></svg>${D.dateNum?`<span>${esc(D.dateNum)}</span><svg><use href="#st"/></svg>`:''}`).join('');
+  $$('.edge').forEach(e=>e.innerHTML=`<svg viewBox="0 0 1600 46" preserveAspectRatio="xMidYMax slice"><path d="${ART.dots(0,0,1600,46,9,.785,(x,y)=>y/46*1.45)}"/></svg>`);
+  {let x=0,r='',rn=ART.rnd(9);while(x<300){const w=1+(rn()*4|0);r+=`<rect x='${x}' width='${w}' height='40'/>`;x+=w+1+(rn()*4|0)}
+   const col=getComputedStyle(document.documentElement).getPropertyValue('--i3').trim();$('#bar').style.setProperty('--bc',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none' fill='${col}'>${r}</svg>`)}")`)}
+
+  const cd={};$$('[data-cd]').forEach(e=>cd[e.dataset.cd]=e);
+  P.countdown(t=>{for(const k in cd)cd[k].textContent=String(t[k]).padStart(2,'0')});
+  $('#story').innerHTML=D.story.map(s=>`<article class="lu" data-r data-item="${esc(s.item)}">${opt('span','y',s.yr)}${opt('h3','',s.title)}${opt('p','',s.text)}</article>`).join('');
+  $('#prog').innerHTML=D.program.map((ev,i)=>`<article class="sg" data-r data-item="${esc(ev.item)}"><span class="pin"></span><div class="art" data-r></div><div class="bn"><span><span>Бина</span> <span>${i+1}</span></span>${opt('span','tm',ev.time)}</div>${opt('h3','',ev.title)}${opt('p','',ev.where)}${ev.text!==ev.where?opt('p','',ev.text):''}${acts(ev,i)}</article>`).join('');
+  $$('#prog .art').forEach((a,i)=>ART.stage(a,i));
+  $('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(D.program[+b.dataset.ics])});
+  const ph=P.photos();
+  if(!ph.length)$('#gallery').remove();else $('#gal').innerHTML=ph.map(u=>`<figure data-r><img src="${esc(u)}" alt="" loading="lazy"></figure>`).join('');
+  $('#dets').innerHTML=D.details.map(d=>`<article class="ps" data-r data-item="${esc(d.item)}"><svg class="hk"><use href="#hk"/></svg><div class="cd">${opt('h3','',d.title)}${opt('p','',d.text)}</div></article>`).join('');
+  [['story',D.story],['program',D.program],['info',D.details]].forEach(([k,l])=>{if(!l.length)$(`[data-sec="${k}"]`).hidden=true});
+  P.rsvp($('#rf'));
+  P.start(()=>document.body.classList.add('play'));
+  P.reveal();
+})();
+</script>
+</body>
+</html>

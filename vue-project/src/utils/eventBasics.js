@@ -166,6 +166,12 @@ export function isPastInZone(date, time, tz, now = Date.now()) {
 /* ------------------------------------------------------------------ */
 
 /**
+ * The birthday designs need to say which birthday it is. `undefined` = the
+ * design does not; '' = it does and nothing is entered.
+ */
+export const celebratedAgeError = (age) => (age === '' ? { celebratedAge: 'editSection.celebratedAge.error' } : {});
+
+/**
  * Field → message key for each problem; empty object when the basics are
  * enough to personalise an invitation.
  */

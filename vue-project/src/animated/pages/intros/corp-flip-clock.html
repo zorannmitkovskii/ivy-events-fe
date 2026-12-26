@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Флип часовник</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Тегет и месинг",sw:["#1d3358","#c2a05c","#f7f3ea"],t:{scene:"#0f1a2e",paper:"#f7f3ea",ink:"#14233f",accent:"#1d3358",metal:"#c2a05c",soft:"#e8dfcb"}},
+ {name:"Графит и бакар",sw:["#2f3237","#c07a4f","#f5f2ee"],t:{scene:"#191a1d",paper:"#f5f2ee",ink:"#232529",accent:"#33363c",metal:"#c07a4f",soft:"#e7e0d8"}},
+ {name:"Бордо и злато",sw:["#6a2030","#cfa85e","#fbf4ec"],t:{scene:"#27101a",paper:"#fbf4ec",ink:"#47161f",accent:"#6a2030",metal:"#cfa85e",soft:"#f2dfd0"}},
+ {name:"Перлеста и сина",sw:["#e4e8ee","#2f5fb8","#132238"],t:{scene:"#e2e6ec",paper:"#ffffff",ink:"#132238",accent:"#2f5fb8",metal:"#9aa3b2",soft:"#eef2f7"}}
+];
+</script>
+<style>
+:root{
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --cw:min(88vw,460px,74svh);
+  --kw:calc(var(--cw)*.118);--kh:calc(var(--cw)*.2);
+  --ch:calc(var(--cw)*.36);--hy:calc(var(--cw)*.16);
+  --lbl:var(--t-onaccent);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:"Golos Text",system-ui,sans-serif;color:var(--t-onscene)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;transition:opacity .5s ease}
+.scene.out{opacity:0}
+.world{position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(ellipse 90% 60% at 50% 40%,var(--t-scene-l) 0%,var(--t-scene) 58%,var(--t-scene-d) 100%)}
+.world::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.5;mix-blend-mode:overlay;pointer-events:none}
+/* маса */
+.desk{position:absolute;left:0;right:0;top:calc(50% - var(--hy) + var(--ch) + var(--cw)*.022);bottom:0;
+  background:linear-gradient(180deg,var(--t-scene-d) 0%,var(--t-scene) 70%,var(--t-scene) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 -18px 40px rgba(0,0,0,.14)}
+.desk::before{content:"";position:absolute;left:50%;top:0;width:calc(var(--cw)*1.06);height:calc(var(--cw)*.2);transform:translateX(-50%);
+  background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(0,0,0,.5),rgba(0,0,0,0) 70%)}
+.desk::after{content:"";position:absolute;left:50%;top:calc(var(--cw)*.03);width:calc(var(--cw)*.97);height:calc(var(--cw)*.3);transform:translateX(-50%);border-radius:calc(var(--cw)*.04);
+  background:linear-gradient(180deg,var(--t-accent-l),var(--t-accent) 40%,transparent 92%);opacity:.3;filter:blur(7px);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+/* часовник */
+.clock{position:absolute;left:50%;top:calc(50% - var(--hy));width:var(--cw);height:var(--ch);margin-left:calc(var(--cw)/-2)}
+.foot{position:absolute;bottom:calc(var(--cw)*-.022);width:calc(var(--cw)*.1);height:calc(var(--cw)*.026);border-radius:0 0 6px 6px;
+  background:linear-gradient(180deg,var(--t-metal-d),var(--t-metal) 60%,var(--t-metal-d));box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.foot.l{left:12%}.foot.r{right:12%}
+.knob{position:absolute;right:calc(var(--cw)*-.028);top:30%;width:calc(var(--cw)*.03);height:calc(var(--cw)*.1);border-radius:0 4px 4px 0;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),linear-gradient(90deg,var(--t-metal-d),var(--t-metal-l) 55%,var(--t-metal-d));
+  box-shadow:2px 3px 5px rgba(0,0,0,.4)}
+.body{position:absolute;inset:0;border-radius:calc(var(--cw)*.045);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.04) 16%,rgba(0,0,0,0) 45%,rgba(0,0,0,.3) 100%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,rgba(0,0,0,.03) 1px 3px),
+    var(--t-accent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 3px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.35),
+    0 1px 0 rgba(0,0,0,.5),0 26px 34px -14px rgba(0,0,0,.55),0 8px 12px -4px rgba(0,0,0,.35)}
+.body::after{content:"";position:absolute;inset:0;border-radius:inherit;background-image:var(--noise);opacity:.35;mix-blend-mode:overlay}
+.bezel{position:absolute;left:calc(var(--cw)*.042);right:calc(var(--cw)*.042);top:calc(var(--cw)*.03);height:calc(var(--cw)*.26);border-radius:calc(var(--cw)*.028);
+  background:linear-gradient(180deg,var(--t-metal-l),var(--t-metal) 30%,var(--t-metal-d) 70%,var(--t-metal));
+  box-shadow:0 1px 1px rgba(255,255,255,.3),0 -1px 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.25)}
+.recess{position:absolute;inset:calc(var(--cw)*.008);border-radius:calc(var(--cw)*.022);
+  background:linear-gradient(180deg,#050506,#141518 60%,#1b1c20);box-shadow:inset 0 6px 12px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.08)}
+.cards{position:absolute;left:0;right:0;top:calc(var(--cw)*.06);height:var(--kh);display:flex;justify-content:center;gap:calc(var(--cw)*.05)}
+.grp{position:relative;display:flex;gap:calc(var(--cw)*.012)}
+.grp+.grp::before{content:"";position:absolute;left:calc(var(--cw)*-.031);top:50%;width:calc(var(--cw)*.012);height:calc(var(--cw)*.012);margin-top:calc(var(--cw)*-.006);border-radius:50%;
+  background:var(--t-metal);box-shadow:0 0 6px var(--t-metal)}
+.grp .lb{position:absolute;left:-10%;right:-10%;top:calc(var(--kh) + var(--cw)*.043);text-align:center;font-size:clamp(7.5px,calc(var(--cw)*.024),11px);font-weight:600;letter-spacing:.24em;text-indent:.24em;
+  text-transform:uppercase;color:var(--lbl);opacity:.86;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.fc{position:relative;width:var(--kw);height:var(--kh);perspective:calc(var(--kh)*3.2);
+  font:600 calc(var(--kh)*.8)/var(--kh) Oswald,"Roboto Condensed",sans-serif;color:#f4f0e7;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.fc .h,.fc .fl{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden}
+.fc .t,.fc .ft{top:0;border-radius:calc(var(--kw)*.13) calc(var(--kw)*.13) 0 0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--t-accent) 14%,#34353b),color-mix(in srgb,var(--t-accent) 10%,#212227));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.fc .b,.fc .fb{bottom:0;border-radius:0 0 calc(var(--kw)*.13) calc(var(--kw)*.13);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--t-accent) 8%,#16171a),color-mix(in srgb,var(--t-accent) 12%,#2a2b30));
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
+.fc b{position:absolute;left:0;right:0;height:var(--kh);text-align:center;font-weight:600}
+.fc .t b,.fc .ft b{top:0}.fc .b b,.fc .fb b{bottom:0}
+.fc .ft{transform-origin:50% 100%}.fc .fb{transform-origin:50% 0}
+.fc .fl{visibility:hidden;z-index:3}
+.fc::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(0,0,0,.85);z-index:5;box-shadow:0 1px 0 rgba(255,255,255,.07)}
+.fc::after{content:"";position:absolute;left:-1px;right:-1px;top:50%;height:calc(var(--kh)*.13);margin-top:calc(var(--kh)*-.065);z-index:6;
+  background:linear-gradient(90deg,#8d9096 0 7%,transparent 7% 93%,#8d9096 93%);border-radius:2px;opacity:.75}
+.glint{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.glint::before{content:"";position:absolute;top:-20%;bottom:-20%;left:-30%;width:22%;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);opacity:0}
+.lit .glint::before{animation:glint .9s cubic-bezier(.4,0,.2,1) both}
+@keyframes glint{0%{left:-30%;opacity:0}20%{opacity:1}100%{left:120%;opacity:0}}
+.lit .clock{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{transform:translateY(0)}30%{transform:translateY(2px)}100%{transform:translateY(0)}}
+/* текст */
+.txt{position:absolute;left:50%;transform:translateX(-50%);width:min(88vw,720px);text-align:center}
+.above{bottom:calc(50% + var(--hy) + clamp(18px,4svh,46px))}
+.dear{font-size:clamp(13px,3.5vw,16px);letter-spacing:.04em;opacity:.9}
+.dear:empty,.co:empty,.date:empty{display:none}
+.co{margin-top:clamp(8px,1.6svh,16px);font-size:clamp(10.5px,2.9vw,13px);font-weight:600;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:var(--t-metal-scene)}
+.ttl{margin-top:.28em;font:600 clamp(27px,min(9.4vw,5.7svh),66px)/1.08 Oswald,"Roboto Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;
+  text-wrap:balance;overflow-wrap:anywhere}
+.below{top:calc(50% - var(--hy) + var(--ch) + clamp(34px,8svh,84px))}
+.date{font-size:clamp(12.5px,3.5vw,16px);font-weight:500;letter-spacing:.24em;text-indent:.24em;text-transform:uppercase}
+.tap{display:inline-block;margin-top:clamp(22px,7svh,70px);padding:.8em 1.8em .84em;border-radius:99px;font-size:clamp(14.5px,3.9vw,17px);font-weight:500;letter-spacing:.04em;
+  color:var(--t-ink);background:var(--t-paper);box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 0 0 1px rgba(0,0,0,.06);animation:pulse 2.4s ease-in-out infinite;transition:opacity .4s}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.86}50%{transform:scale(1.045);opacity:1}}
+.on .tap{opacity:0;animation:none}
+/* големото превртување */
+.split{perspective:1500px;perspective-origin:50% 50%}
+.half{position:absolute;inset:0;backface-visibility:hidden;will-change:transform}
+.half::after{content:"";position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.half.top{clip-path:inset(0 0 50% 0)}
+.half.bot{clip-path:inset(calc(50% - .5px) 0 0 0)}
+.go .half.top{transform:rotateX(-92deg);transition:transform .82s cubic-bezier(.6,0,.9,.45)}
+.go .half.top::after{opacity:.55;transition:opacity .82s ease-in}
+.go .half.bot{transform:rotateX(-92deg);transition:transform .8s cubic-bezier(.55,0,.85,.45) .2s}
+.go .half.bot::after{opacity:.35;transition:opacity .8s ease-in .2s}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font:500 11px/1 "Golos Text",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:rgba(12,14,18,.5);
+  border:1px solid rgba(255,255,255,.3);padding:10px 16px;border-radius:30px;cursor:pointer;transition:opacity .5s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+@media (min-width:900px){:root{--cw:min(520px,62svh)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="world" id="world">
+    <div class="desk"></div>
+    <div class="txt above">
+      <p class="dear" data-k="dear"></p>
+      <p class="co" data-k="company"></p>
+      <h1 class="ttl" data-k="title"></h1>
+    </div>
+    <div class="clock">
+      <i class="foot l"></i><i class="foot r"></i><i class="knob"></i>
+      <div class="body"></div>
+      <div class="bezel"><div class="recess"></div></div>
+      <div class="cards" id="cards" aria-hidden="true">
+        <div class="grp"><span class="lb">Ден</span></div>
+        <div class="grp"><span class="lb">Месец</span></div>
+        <div class="grp"><span class="lb">Година</span></div>
+      </div>
+      <div class="glint"></div>
+    </div>
+    <div class="txt below">
+      <p class="date" data-k="dateText"></p>
+      <span class="tap">Допрете за отворање</span>
+    </div>
+  </div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,root=document.documentElement;
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const sc=document.getElementById('scene'),skip=document.getElementById('skip');
+  const p2=n=>String(n).padStart(2,'0').slice(-2);
+  // сега -> датумот на настанот
+  const now=new Date(),from=p2(now.getDate())+p2(now.getMonth()+1)+p2(now.getFullYear());
+  let to=from;
+  const iso=/^(\d{4})-(\d{2})-(\d{2})/.exec(D.dateISO||''),num=(D.dateNum||'').match(/\d+/g);
+  if(iso)to=iso[3]+iso[2]+iso[1].slice(2);
+  else if(num&&num.length>=3)to=p2(num[0])+p2(num[1])+p2(num[2]);
+  const cards=[];
+  document.querySelectorAll('#cards .grp').forEach((g,gi)=>{
+    for(let j=0;j<2;j++){
+      const ch=from[gi*2+j],c=document.createElement('div');c.className='fc';c.dataset.v=ch;
+      c.innerHTML='<div class="h t"><b></b></div><div class="h b"><b></b></div><div class="fl ft"><b></b></div><div class="fl fb"><b></b></div>';
+      c.querySelectorAll('b').forEach(b=>b.textContent=ch);
+      g.insertBefore(c,g.querySelector('.lb'));cards.push(c);
+    }
+  });
+  let started=false,done=false,alive=true;const T=[];
+  const at=(ms,fn)=>T.push(setTimeout(fn,ms));
+  async function flip(c,ch,dur){
+    const [t,b,ft,fb]=c.children,old=c.dataset.v;
+    ft.firstChild.textContent=old;fb.firstChild.textContent=ch;t.firstChild.textContent=ch;
+    ft.style.visibility='visible';
+    await ft.animate([{transform:'rotateX(0deg)',filter:'brightness(1)'},{transform:'rotateX(-90deg)',filter:'brightness(.5)'}],{duration:dur*.5,easing:'cubic-bezier(.5,0,1,.6)'}).finished;
+    ft.style.visibility='hidden';fb.style.visibility='visible';
+    await fb.animate([{transform:'rotateX(90deg)',filter:'brightness(1.7)'},{transform:'rotateX(0deg)',filter:'brightness(1)'}],{duration:dur*.5,easing:'cubic-bezier(0,.5,.4,1)'}).finished;
+    b.firstChild.textContent=ch;fb.style.visibility='hidden';c.dataset.v=ch;
+  }
+  async function run(c,i){
+    const d=+to[i];let n=+c.dataset.v;const list=[],min=5+i*2;
+    do{n=(n+1)%10;list.push(n)}while(list.length<min||n!==d);
+    const tEnd=performance.now()+1050+i*240,w=list.map((_,k)=>{const l=list.length-1-k;return l===0?2.1:l===1?1.5:l===2?1.2:.88});
+    for(let k=0;k<list.length&&alive;k++){
+      let rest=0;for(let j=k;j<w.length;j++)rest+=w[j];
+      await flip(c,String(list[k]),Math.max(34,(tEnd-performance.now())*w[k]/rest));
+    }
+  }
+  function split(){
+    if(done)return;done=true;alive=false;root.classList.add('done');
+    const w=document.getElementById('world'),c2=w.cloneNode(true);c2.removeAttribute('id');
+    c2.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+    const A=document.createElement('div'),B=document.createElement('div');A.className='half top';B.className='half bot';
+    B.appendChild(c2);sc.appendChild(B);A.appendChild(w);sc.appendChild(A);
+    sc.classList.add('split');P.open();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>sc.classList.add('go')));
+    setTimeout(P.finish,1120);
+  }
+  function end(){
+    if(done)return;done=true;alive=false;T.forEach(clearTimeout);root.classList.add('done');
+    P.open();sc.classList.add('out');setTimeout(P.finish,540);
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end();
+    sc.classList.add('on');
+    at(120,()=>Promise.all(cards.map((c,i)=>run(c,i))).then(()=>{
+      if(done)return;
+      at(260,()=>sc.classList.add('lit'));at(880,split);
+    }));
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  skip.addEventListener('click',()=>{started=true;end()});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Концерт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Неонска сцена",sw:["#15121f","#ff3d8b","#ffe04a"],t:{scene:"#15121f",paper:"#fffdf4",ink:"#1c1730",accent:"#ff3d8b",metal:"#ffe04a",soft:"#e9e6ff"}},
+ {name:"Жолт постер",sw:["#ffd62e","#191919","#ff4a3d"],t:{scene:"#ffd62e",paper:"#fffdf4",ink:"#191919",accent:"#ff5c45",metal:"#ffffff",soft:"#fff3bf"}},
+ {name:"Розова гитара",sw:["#ffe0ee","#d81b73","#7a4be0"],t:{scene:"#ffd0e4",paper:"#ffffff",ink:"#3b1240",accent:"#d81b73",metal:"#ffd65c",soft:"#fff0f7"}},
+ {name:"Сина турнеја",sw:["#0b2f6b","#ff8a2b","#5fe0ff"],t:{scene:"#0b2f6b",paper:"#fffdf4",ink:"#0a1f48",accent:"#ff8a2b",metal:"#ffe27a",soft:"#dcecff"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;color:var(--t-onscene)}
+svg{display:block;overflow:visible;width:100%}
+.stage{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .55s ease}
+.tap{position:absolute;left:50%;bottom:max(3.2svh,calc(env(safe-area-inset-bottom) + 12px));translate:-50% 0;width:max-content;max-width:92%;font-size:clamp(15px,4.1vw,18px);line-height:1;padding:.8em 1.5em;border-radius:99px;background:var(--t-metal);color:var(--t-ink);box-shadow:0 5px 0 rgba(0,0,0,.25);animation:pulse 1.6s ease-in-out infinite;transition:opacity .25s;z-index:20}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.go .tap{opacity:0;animation:none}
+.stage.out{opacity:0}
+.skip{position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font-size:12px;line-height:1;color:#fff;background:rgba(15,15,30,.6);border:1px solid rgba(255,255,255,.45);padding:11px 16px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+:root{--m:min(52vw,29svh,290px);--dk:#17141f}
+body,.tap,.skip{font-family:"Exo 2",system-ui,sans-serif;font-weight:700}
+.bgd{position:absolute;inset:0;background:radial-gradient(ellipse 80% 46% at 50% 74%,color-mix(in srgb,var(--t-accent) 34%,var(--t-scene)),transparent),var(--t-scene)}
+.beam{position:absolute;top:-5%;left:var(--x);width:min(76vw,520px);height:96%;margin-left:calc(min(76vw,520px)/-2);background:linear-gradient(180deg,var(--k),transparent 90%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform-origin:50% 0;transform:rotate(var(--r));opacity:0}
+.closed .beam:nth-of-type(2){opacity:.22}
+.floor{position:absolute;left:0;right:0;bottom:0;height:19svh;background:color-mix(in srgb,var(--t-accent) 50%,var(--dk));border-top:8px solid var(--t-metal)}
+.floor::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(0,0,0,.16) 58px 61px)}
+.txt{position:absolute;left:0;right:0;top:max(100px,13.5svh);padding:0 16px;text-align:center}
+.dear{font-size:clamp(16px,4.5vw,21px);line-height:1.25}
+.name{font:400 min(24vw,14.500svh,160px,calc(130vw/var(--n,4)))/1.02 "Russo One",sans-serif;overflow-wrap:anywhere;margin:6px 0 8px;transform:rotate(-3deg);color:var(--t-onscene);text-shadow:.05em .05em 0 var(--t-accent)}
+.date{font-size:clamp(16px,4.300vw,21px);line-height:1.3}
+.amp{position:absolute;left:50%;bottom:14svh;width:var(--m);margin-left:calc(var(--m)*-.5);transform-origin:50% 100%}
+.closed .amp{animation:zz 3s ease-in-out infinite}
+@keyframes zz{50%{transform:scale(1.02,.975)}}
+.lid{transition:transform .18s;transform-box:fill-box;transform-origin:50% 0}
+.go .lid{transform:scaleY(0)}
+.sing{opacity:0}.go .sing{opacity:1}.go .hush{opacity:0}
+.cone{transform-box:fill-box;transform-origin:50% 50%}
+.go .cone{animation:th .3s ease-in-out infinite alternate}
+@keyframes th{to{transform:scale(1.13)}}
+.go .amp{animation:hop .3s cubic-bezier(.3,0,.6,1) infinite alternate}
+@keyframes hop{from{transform:scale(1.05,.95)}to{transform:translateY(-9%) scale(.97,1.05) rotate(-2deg)}}
+.wave{position:absolute;left:50%;bottom:calc(14svh + var(--m)*.3);width:var(--m);height:var(--m);margin:0 0 calc(var(--m)*-.5) calc(var(--m)*-.5);border-radius:50%;border:8px solid var(--t-metal);opacity:0}
+.bars{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+.bars i{position:absolute;bottom:-2px;height:calc(100% + 6px);transform:translateY(101%);background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 5px,transparent 5px 30px),linear-gradient(90deg,rgba(255,255,255,.35) 0 12%,transparent 12%),var(--k)}
+.open .bgd,.open .beam,.open .floor,.open .txt,.open .amp,.open .wave{display:none}
+</style>
+</head>
+<body>
+<div class="stage closed" id="stage" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="bgd"></div>
+  <i class="beam" style="--x:8%;--r:-20deg;--k:var(--t-accent-l)"></i><i class="beam" style="--x:50%;--r:0deg;--k:var(--t-metal)"></i><i class="beam" style="--x:92%;--r:20deg;--k:var(--t-soft)"></i>
+  <div class="floor"></div>
+  <i class="wave"></i><i class="wave"></i><i class="wave"></i>
+  <div class="amp" aria-hidden="true"><svg viewBox="0 0 200 236">
+    <ellipse cx="100" cy="232" rx="104" ry="10" fill="#000" opacity=".25"/><path d="M62 10V-4q0-8 8-8h60q8 0 8 8v14" stroke="var(--dk)" stroke-width="9" fill="none"/>
+    <rect x="4" y="6" width="192" height="224" rx="22" fill="color-mix(in srgb,var(--t-ink) 82%,var(--t-accent))" stroke="var(--t-paper)" stroke-width="6"/><path d="M8 54V28A18 18 0 0 1 26 10h148a18 18 0 0 1 18 18v26z" fill="var(--t-accent)"/>
+    <circle cx="32" cy="32" r="9" fill="var(--t-metal)"/><circle cx="58" cy="32" r="9" fill="var(--t-paper)"/><path d="M32 24v8M58 24v8" stroke="var(--dk)" stroke-width="3"/>
+    <circle cx="68" cy="88" r="21" fill="#fff"/><circle cx="132" cy="88" r="21" fill="#fff"/><circle cx="72" cy="90" r="11" fill="var(--dk)"/><circle cx="128" cy="90" r="11" fill="var(--dk)"/><circle cx="76" cy="86" r="4" fill="#fff"/><circle cx="132" cy="86" r="4" fill="#fff"/>
+    <g class="lid"><circle cx="68" cy="88" r="22" fill="var(--t-accent)"/><circle cx="132" cy="88" r="22" fill="var(--t-accent)"/><path d="M50 92q18 14 36 0M114 92q18 14 36 0" stroke="var(--dk)" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <circle cx="100" cy="168" r="52" fill="var(--dk)"/><g class="cone"><circle cx="100" cy="168" r="43" fill="var(--t-metal)"/><g class="hush"><path d="M82 170q18 14 36 0" stroke="var(--dk)" stroke-width="7" fill="none" stroke-linecap="round"/></g><g class="sing"><circle cx="100" cy="168" r="32" fill="var(--dk)"/><path d="M75 184a32 32 0 0 0 50 0q-25-16-50 0z" fill="#ff8fa8"/></g></g>
+    <g id="bdg"><path d="M176-26l9 16 18-4-4 18 16 9-16 9 4 18-18-4-9 16-9-16-18 4 4-18-16-9 16-9-4-18 18 4z" fill="var(--t-metal)" stroke="var(--dk)" stroke-width="5" stroke-linejoin="round"/><text id="age" x="176" y="24" text-anchor="middle" font-family="Russo One" font-size="30" fill="var(--t-ink)"></text></g></svg></div>
+  <div class="txt">
+    <p class="dear" data-k="dear"></p>
+    <p class="name" id="nm" data-k="name"></p>
+    <p class="date" data-k="dateText"></p>
+  </div>
+  <div class="bars" id="bars" aria-hidden="true"></div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,th=P.theme,R=document.documentElement,$=i=>document.getElementById(i);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1',st=$('stage');
+  if(EMBED)R.classList.add('embed');
+  if(!D.dateText)document.querySelector('.date').hidden=true;
+  $('nm').style.setProperty('--n',Math.max(4,String(D.name||'').length));
+  let started=false,done=false;const TT=[],at=(ms,fn)=>TT.push(setTimeout(fn,ms));
+  function end(fast){ // fast: прескокни / без движење -> кратко топење
+    if(done)return;done=true;TT.forEach(clearTimeout);R.classList.add('done');P.open();
+    if(fast){st.classList.add('out');setTimeout(P.finish,580)}else P.finish()}
+  if(D.age)$('age').textContent=D.age;else $('bdg').style.display='none';
+  // еквилајзер: столбови од светла низ целата ширина
+  const W=innerWidth,n=W<700?7:15,cols=[th.accent,th.metal,th.accentL,th.soft],bars=[];
+  for(let i=0;i<n;i++){const b=document.createElement('i');b.style.cssText=`left:calc(${i*100/n}% - 1px);width:calc(${100/n}% + 2px);--k:${cols[i%4]}`;$('bars').appendChild(b);bars.push(b);b.style.transform=`translateY(${95-((i*37)%5)*1.6}%)`}
+  function run(){
+    const bm=[...document.querySelectorAll('.beam')];
+    [0,2,1].forEach((k,i)=>bm[k].animate([{opacity:0},{opacity:.75,offset:.04},{opacity:.4,offset:.12},{opacity:.42}],{duration:2600,delay:150+i*260,fill:'both'}));
+    bm.forEach((b,i)=>b.animate([{rotate:'0deg'},{rotate:(i-1||.6)*16+'deg'},{rotate:(i-1||.6)*-14+'deg'},{rotate:'0deg'}],{duration:1500,delay:900,easing:'ease-in-out',iterations:2}));
+    document.querySelectorAll('.wave').forEach((w,i)=>w.animate([{transform:'scale(.6)',opacity:.9},{transform:'scale(3.4)',opacity:0}],{duration:900,delay:750+i*300,iterations:3,easing:'ease-out'}));
+    // столбовите скокаат сè повисоко, на крај го покриваат екранот
+    bars.forEach((b,i)=>{const k=[{transform:b.style.transform}],m=8;
+      for(let s=1;s<=m;s++){const top=18+s*7.5,h=top*(s%2?.55+Math.random()*.45:.25+Math.random()*.35);k.push({transform:`translateY(${100-h}%)`,offset:s/m*.8,easing:'cubic-bezier(.3,.9,.5,1)'})}
+      k.push({transform:'translateY(0)',offset:.97,easing:'linear'},{transform:'translateY(0)'});
+      b.animate(k,{duration:2000,delay:600+Math.abs(i-(n-1)/2)*14,fill:'forwards'})});
+    at(2780,()=>{st.classList.add('open');P.open();
+      // завесата од светла се крева
+      bars.forEach((b,i)=>b.animate([{transform:'translateY(0)'},{transform:'translateY(-103%)'}],{duration:820,delay:120+Math.abs(i-(n-1)/2)*(W<700?130:62),easing:'cubic-bezier(.6,0,.35,1)',fill:'both'}))});
+    at(4240,()=>end(false));
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end(true);
+    st.classList.remove('closed');st.classList.add('go');run();
+  }
+  st.addEventListener('click',play);
+  st.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('skip').addEventListener('click',()=>{started=true;end(true)});
+})();
+</script>
+</body>
+</html>

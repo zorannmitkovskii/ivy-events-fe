@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Наздравје</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {"name":"Бордо","sw":["#3a0d18","#fbf4e6","#b18a42"],"t":{"scene":"#2e0a13","paper":"#fbf4e6","ink":"#2c1a16","accent":"#8a1c34","metal":"#d9b56c","soft":"#f6e9d3"}},
+ {"name":"Розе","sw":["#f5cfc6","#d9667a","#a8394d"],"t":{"scene":"#f3cbc1","paper":"#fffaf6","ink":"#45211f","accent":"#dc7384","metal":"#e9b08a","soft":"#fdf3ee"}},
+ {"name":"Бело вино","sw":["#e6e9c3","#d6bd45","#566a1c"],"t":{"scene":"#dfe4b6","paper":"#fffef6","ink":"#2b3218","accent":"#dcc04c","metal":"#f1e08c","soft":"#fafaec"}},
+ {"name":"Црна резерва","sw":["#0e0c0e","#c9a050","#a32640"],"t":{"scene":"#0e0c0e","paper":"#f7eddb","ink":"#1f1719","accent":"#a32640","metal":"#dcb56c","soft":"#f3e8d5"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;color:var(--t-onscene)}
+svg{display:block}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0;transition:opacity .5s ease}
+.out.scene{opacity:0}
+.skip{position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 50px));right:max(12px,env(safe-area-inset-right));z-index:60;font:600 12px/1 system-ui,sans-serif;letter-spacing:.04em;color:#fff;background:rgba(12,10,8,.52);border:1px solid rgba(255,255,255,.4);padding:10px 14px;min-height:36px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.scene *{transition:none!important}}
+body{font-family:Literata,Georgia,serif}
+.bgd{position:absolute;inset:0;background:radial-gradient(75% 50% at 50% 68%,var(--glow),transparent) var(--t-scene)}
+.txt{position:absolute;left:0;right:0;top:max(98px,13svh);padding:0 20px;text-align:center;z-index:3;transition:opacity .45s ease,transform .6s ease}
+.dear{font-weight:500;font-size:clamp(18px,4.8vw,22px);line-height:1.3}
+.name{font:400 clamp(48px,15.5vw,96px)/1.24 Prata,serif;overflow-wrap:anywhere}
+.date{font-weight:500;font-size:clamp(18px,4.8vw,22px);line-height:1.3}
+.gls{position:absolute;left:50%;bottom:max(88px,11.5svh);height:min(47svh,112vw);aspect-ratio:200/400;translate:-50% 0;z-index:2}
+.gls svg{width:100%;height:100%;overflow:visible}
+.gls text{font:400 86px Prata,serif;text-anchor:middle;fill:var(--t-onscene)}
+.tbl{position:absolute;left:0;right:0;bottom:0;height:calc(max(88px,11.5svh) + 2.4svh);background:var(--tb);border-top:1.5px solid var(--t-metal);z-index:1}
+.bt{position:absolute;left:50%;height:58svh;width:19.3svh;z-index:4;transform-origin:50% 0;transform:translate(60vw,-46svh) rotate(-88deg);margin-left:calc(-9.65svh + 1.2svh)}
+.bt svg{width:100%;height:100%;overflow:visible}
+.str{position:absolute;left:50%;width:1.5svh;margin-left:-.4svh;border-radius:0 0 9px 9px;background:linear-gradient(90deg,var(--t-accent-d),var(--t-accent) 40%,var(--t-accent-l));transform:scaleY(0);transform-origin:50% 0;z-index:1}
+.lq{transform:translateY(200px)}
+.fl{position:absolute;left:0;width:200%;top:0;height:140vh;transform:translateY(112vh);will-change:transform;z-index:5}
+.fl svg{width:100%;height:100%}
+.fl.bk{opacity:.5}
+.wv{animation:wv 1.7s linear infinite}.bk .wv{animation-duration:2.5s;animation-direction:reverse}
+@keyframes wv{to{transform:translateX(-500px)}}
+.cl{position:absolute;left:50%;top:50%;height:min(46svh,94vw);aspect-ratio:200/400;z-index:7;opacity:0;transform-origin:50% 90%}
+.cl svg{width:100%;height:100%;overflow:visible}
+.sp{position:absolute;left:50%;top:26svh;width:0;height:0;z-index:8}
+.sp i{position:absolute;width:3px;height:min(7svh,46px);margin:-3px 0 0 -1.5px;border-radius:3px;background:var(--t-metal);transform-origin:50% 0;opacity:0}
+.tap{position:absolute;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 18px));translate:-50% 0;width:max-content;max-width:92%;font:400 clamp(18px,4.8vw,20px)/1 Prata,serif;padding:.82em 1.4em;background:var(--t-paper);color:var(--t-ink);border-radius:3px;box-shadow:inset 0 0 0 4px var(--t-paper),inset 0 0 0 5.5px var(--t-metal-d);z-index:4;animation:pl 1.9s ease-in-out infinite;transition:opacity .3s}
+@keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.s1 .tap{opacity:0;animation:none}.s1 .txt{opacity:0;transform:translateY(-16px)}
+@media(min-width:900px){.txt{top:8svh}.name{font-size:78px}}
+@media(max-height:680px){.txt{top:94px}.name{font-size:clamp(40px,13.5vw,54px)}.gls{height:44svh}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="bgd h"></div><div class="tbl h"></div>
+  <div class="txt h" id="txt">
+    <p class="dear" data-k="dear"></p>
+    <p class="name" data-k="name"></p>
+    <p class="date" data-k="dateText" data-hide="dateText"></p>
+  </div>
+  <div class="gls h" id="gls"></div>
+  <div class="str h" id="str"></div>
+  <div class="bt h" id="bt"><svg viewBox="0 0 200 600" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b120b"/><stop offset=".2" stop-color="#3c5436"/><stop offset=".36" stop-color="#18230f"/><stop offset="1" stop-color="#0b120b"/></linearGradient></defs><path d="M76 4H124V150C124 196 192 200 192 270V580C192 594 186 600 172 600H28C14 600 8 594 8 580V270C8 200 76 196 76 150Z" fill="url(#g1)"/><path d="M72 0H128V20H72Z" fill="#25351f"/><path d="M76 22H124V30H76Z" fill="var(--t-metal)"/><path d="M76 30H124V120H76Z" fill="var(--t-accent-d)"/><path d="M86 26V116" stroke="#fff" stroke-width="6" opacity=".25"/><path d="M14 320H186V520H14Z" fill="var(--t-paper)"/><path d="M22 328H178V512H22Z" fill="none" stroke="var(--t-metal-d)" stroke-width="2"/><path d="M14 440H186V470H14Z" fill="var(--t-accent)"/></svg></div>
+  <div class="fl bk" id="f2"></div><div class="fl" id="f1"></div>
+  <div class="cl" id="c1"></div><div class="cl" id="c2"></div>
+  <div class="sp" id="sp"></div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,E=P.esc,th=P.theme,R=document.documentElement,$=s=>document.querySelector(s);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1',sc=$('#scene'),digits=[...String(D.age||'')];
+  if(EMBED)R.classList.add('embed');
+  document.querySelectorAll('[data-hide]').forEach(el=>{if(!D[el.dataset.hide])el.hidden=true});
+  let started=false,done=false;const Q=[],at=(ms,fn)=>Q.push(setTimeout(fn,ms));
+  const quick=()=>{if(done)return;done=true;Q.forEach(clearTimeout);R.classList.add('done');P.open();sc.classList.add('out');setTimeout(P.finish,550)};
+  const finish=()=>{if(done)return;done=true;R.classList.add('done');sc.style.display='none';P.finish()};
+
+const S=(k,v)=>R.style.setProperty(k,v);
+  S('--glow',th.dark?P.mix(th.scene,th.accent,.42):P.mix(th.scene,'#ffffff',.7));S('--tb',th.dark?P.mix(th.scene,'#000000',.35):P.mix(th.scene,th.accent,.4));
+  const LINE=th.dark?th.soft:P.mix(th.ink,th.scene,.25),DK=P.mix(th.accent,'#000000',.3);
+  let gi=0;
+  const glass=(lv,line,txt)=>{const id='k'+(gi++);return `<svg viewBox="0 0 200 400" aria-hidden="true"><defs><clipPath id="${id}"><path d="M33 12C12 110 26 206 100 210C174 206 188 110 167 12Z"/></clipPath><linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P.mix(th.accent,'#ffffff',.12)}"/><stop offset="1" stop-color="${DK}"/></linearGradient></defs><path d="M30 8C8 110 22 210 100 214C178 210 192 110 170 8Z" fill="#fff" opacity="${lv==null?.12:.26}"/><g clip-path="url(#${id})"><g class="lq" ${lv==null?'':`style="transform:translateY(${lv}px)"`}><rect width="200" height="230" fill="url(#${id}w)"/><ellipse cx="100" cy="0" rx="86" ry="8" fill="${P.mix(th.accent,'#ffffff',.28)}"/></g></g><path d="M30 8C8 110 22 210 100 214C178 210 192 110 170 8ZM100 214V368M40 382C52 370 82 372 100 366C118 372 148 370 160 382C150 392 50 392 40 382Z" fill="none" stroke="${line}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 40C32 96 36 146 58 178" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/>${txt||''}</svg>`};
+  $('#gls').innerHTML=glass(null,LINE,digits.length?`<text x="100" y="142" ${digits.length>2?'style="font-size:64px"':''}>${E(D.age)}</text>`:`<g transform="translate(66 62) scale(.68)"><path d="M50 97C49 86 46 79 40 74C30 82 18 82 9 74C16 70 17 64 12 58C4 54 1 44 6 33C14 38 20 36 24 32C20 22 23 11 32 5C36 13 40 16 45 14L50 2L55 14C60 16 64 13 68 5C77 11 80 22 76 32C80 36 86 38 94 33C99 44 96 54 88 58C83 64 84 70 91 74C82 82 70 82 60 74C54 79 51 86 50 97Z" fill="none" stroke="var(--t-onscene)" stroke-width="4" stroke-linejoin="round"/><path d="M50 95V24M50 66L30 32M50 66L70 32M50 74L20 48M50 74L80 48" stroke="var(--t-onscene)" stroke-width="3" fill="none"/></g>`);
+  $('#c1').innerHTML=glass(70,'#ffffff');$('#c2').innerHTML=glass(70,'#ffffff');
+  const wave=(c1,c2)=>{let d='M0 40';for(let x=0;x<3000;x+=250)d+=`q125 ${x%500?-34:34} 250 0`;return `<svg viewBox="0 0 2000 1000" preserveAspectRatio="none"><defs><linearGradient id="w${c1.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path class="wv" d="${d}V1000H0Z" fill="url(#w${c1.slice(1)})"/></svg>`};
+  $('#f1').innerHTML=wave(th.accent,DK);$('#f2').innerHTML=wave(P.mix(th.accent,'#ffffff',.2),th.accent);
+  $('#sp').innerHTML=Array.from({length:9},(_,i)=>`<i data-r="${-80+i*20}"></i>`).join('');
+  const an=(el,k,o)=>el.animate(k,Object.assign({fill:'forwards',easing:'cubic-bezier(.4,0,.2,1)'},o));
+  function show(){
+    const H=innerHeight,g=$('#gls').getBoundingClientRect(),my=g.top-H*.075;
+    sc.classList.add('s1');$('#bt').style.top=my+'px';
+    an($('#bt'),[{transform:'translate(60vw,-46svh) rotate(-88deg)'},{transform:'translate(0,0) rotate(-104deg)',offset:.62},{transform:'translate(0,0) rotate(-118deg)'}],{duration:950});
+    at(850,()=>{const s=$('#str');s.style.top=my+'px';s.style.height=(g.top+g.height*.5-my)+'px';an(s,[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:260,easing:'ease-in'});
+      an($('#gls .lq'),[{transform:'translateY(200px)'},{transform:'translateY(14px)'}],{duration:1150,delay:200,easing:'cubic-bezier(.3,.3,.6,1)'})});
+    // виното прелева и го полни екранот
+    at(1750,()=>{an($('#f2'),[{transform:'translateY(112vh)'},{transform:'translateY(-14vh)'}],{duration:1250,easing:'cubic-bezier(.5,0,.4,1)'});an($('#f1'),[{transform:'translateY(112vh)'},{transform:'translateY(-14vh)'}],{duration:1300,delay:110,easing:'cubic-bezier(.5,0,.4,1)'})});
+    at(3180,()=>{document.querySelectorAll('.h').forEach(e=>{e.style.display='none'})});
+    // чашите се чукнуваат
+    at(2850,()=>{const k=(x,r)=>`translate(-50%,-50%) translateX(${x}) rotate(${r}deg)`;
+      [['#c1',-1],['#c2',1]].forEach(([q,z])=>{const e=$(q),w=e.offsetWidth;an(e,[{transform:k(z*70+'vw',z*-4),opacity:1},{transform:k(z*w*.64+'px',z*-9),opacity:1,offset:.42,easing:'ease-out'},{transform:k(z*w*.72+'px',z*-4),opacity:1,offset:.62},{transform:k(z*w*.66+'px',z*-6),opacity:1}],{duration:1050,easing:'cubic-bezier(.5,0,.7,1)'})});
+      const c=$('#c1').offsetHeight;$('#sp').style.top=(H/2-c*.47)+'px'});
+    at(3290,()=>{document.querySelectorAll('.sp i').forEach(e=>{const r=e.dataset.r;an(e,[{transform:`rotate(${180+ +r}deg) translateY(4px) scaleY(.2)`,opacity:1},{transform:`rotate(${180+ +r}deg) translateY(${H*.05}px) scaleY(1)`,opacity:1,offset:.5},{transform:`rotate(${180+ +r}deg) translateY(${H*.1}px) scaleY(.1)`,opacity:0}],{duration:620})})});
+    // виното истекува од поканата
+    at(3900,()=>{P.open();const o={duration:1500,easing:'cubic-bezier(.55,.03,.55,1)'};
+      an($('#f1'),[{transform:'translateY(-14vh)'},{transform:'translateY(112vh)'}],o);an($('#f2'),[{transform:'translateY(-14vh)'},{transform:'translateY(112vh)'}],{duration:1500,delay:210,easing:o.easing});
+      [['#c1',-1],['#c2',1]].forEach(([q,z])=>{const e=$(q),w=e.offsetWidth;an(e,[{transform:`translate(-50%,-50%) translateX(${z*w*.66}px) rotate(${z*-6}deg)`,opacity:1},{transform:`translate(-50%,-50%) translate(${z*w*.9}px,${H*1.15}px) rotate(${z*16}deg)`,opacity:1}],{duration:1150,easing:'cubic-bezier(.5,0,.8,.7)'})})});
+    at(5700,finish);
+  }
+  const play=()=>{if(started||EMBED)return;started=true;if(P.still)return quick();show()};
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('#skip').addEventListener('click',()=>{started=true;quick()});
+})();
+</script>
+<script>/* долго име */
+(()=>{const D=POKANA.data,els=[...document.querySelectorAll('.name')];
+  // еден збор никогаш не се крши: фонтот се смалува додека не го собере во еден ред
+  const one=el=>{const w=/\s/.test((D.name||'').trim()),px=()=>parseFloat(getComputedStyle(el).fontSize);el.style.whiteSpace=w?'normal':'nowrap';if(w)el.style.overflowWrap='normal';el.style.fontSize='';for(let i=0;i<6&&el.scrollWidth>el.clientWidth+1;i++)el.style.fontSize=px()*Math.min(.98,el.clientWidth/el.scrollWidth*.97)+'px';for(let i=0;w&&i<18&&el.clientHeight>px()*2.75;i++)el.style.fontSize=px()*.94+'px'};
+  const fit=()=>els.forEach(one);
+  const go=()=>{fit();document.fonts.ready.then(fit)};go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',go);addEventListener('resize',fit);
+})();
+</script>
+</body>
+</html>

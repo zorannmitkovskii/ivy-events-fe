@@ -19,7 +19,8 @@ import sq from '@/i18n/locales/sq.json'
 
 const initPayment = vi.fn()
 vi.mock('@/services/cpay.service', () => ({ cpayService: { initPayment: (...a) => initPayment(...a) } }))
-vi.mock('@/services/events.service', () => ({ eventsService: { getById: vi.fn() } }))
+const getEvent = vi.fn()
+vi.mock('@/services/events.service', () => ({ eventsService: { getById: (...a) => getEvent(...a) } }))
 let packages = []
 const listByCategory = vi.fn(async () => packages.map((p) => ({ ...p })))
 vi.mock('@/services/package.service', () => ({
@@ -83,6 +84,25 @@ beforeEach(() => {
   validate.mockReset()
   redirect.mockReset()
   listByCategory.mockClear()
+  getEvent.mockReset()
+})
+
+describe('every event category has its own packages', () => {
+  it('lists those of the event, and only those', async () => {
+    getEvent.mockResolvedValue({ data: { categoryType: 'GRADUATION' } })
+    const w = await mountPage()
+
+    expect(listByCategory.mock.calls).toEqual([['GRADUATION']])
+    w.unmount()
+  })
+
+  it('an event that could not be read falls back to weddings; the server checks the price', async () => {
+    getEvent.mockRejectedValue(new Error('offline'))
+    const w = await mountPage()
+
+    expect(listByCategory.mock.calls).toEqual([['WEDDING']])
+    w.unmount()
+  })
 })
 
 describe('CPay fix 1 — the coupon goes to the server', () => {

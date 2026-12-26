@@ -29,6 +29,7 @@ vi.mock('@/services/auth.service', () => ({
 const InvitationEditLayout = (await import('@/components/invitations/shared/InvitationEditLayout.vue')).default
 const { useWeddingInvitation } = await import('@/composables/useWeddingInvitation')
 const { DESIGN_PRESETS } = await import('@/config/designPresets/index.js')
+const { clearDraft } = await import('@/store/invitationDraft.store')
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, mk, sq } })
 
@@ -105,6 +106,40 @@ describe('the list per design (only what the design shows)', () => {
       'info', 'hero', 'entry', 'details', 'agendaList', 'ourStoryList', 'ourStoryImages', 'rsvp', 'look',
     ])
     wrapper.unmount()
+  })
+
+  it('a corporate design has the company and its speakers after Info, empty until they are entered', async () => {
+    const { wrapper, inv } = await realEditorState('corp-assembly')
+    expect(keys(inv.editorSections.value).slice(0, 3)).toEqual(['info', 'company', 'hero'])
+    // The demo's company is never put in the person's own invitation.
+    expect(inv.config.companyInfo).toEqual({ company: '', kind: '', tagline: '', speakers: [] })
+    inv.onCompanyChange({ company: 'Вардар Тек', speakers: [{ name: 'Ана' }] })
+    expect(inv.config.companyInfo).toEqual({ company: 'Вардар Тек', kind: '', tagline: '', speakers: [{ name: 'Ана', role: '', text: '' }] })
+    wrapper.unmount()
+    clearDraft()
+  })
+
+  it('a prom design has the school after Info, empty until it is entered', async () => {
+    const { wrapper, inv } = await realEditorState('prom-ticket')
+    expect(keys(inv.editorSections.value).slice(0, 3)).toEqual(['info', 'school', 'hero'])
+    // The demo's school is never put in the person's own invitation.
+    expect(inv.config.schoolInfo).toEqual({ school: '', klas: '', generation: '' })
+    inv.onSchoolChange({ klas: 'IV-3' })
+    expect(inv.config.schoolInfo).toEqual({ school: '', klas: 'IV-3', generation: '' })
+    wrapper.unmount()
+    clearDraft()
+  })
+
+  it('a birthday design asks which birthday it is, until it is entered', async () => {
+    const { wrapper, inv } = await realEditorState('kids-space')
+    // The demo's age is never put in the person's own invitation.
+    expect(inv.config.celebratedAge).toBe('')
+    inv.onInfoChange({ brideName: 'Мила', celebratedAge: '6' })
+    expect(inv.config.celebratedAge).toBe(6)
+    inv.onInfoChange({ celebratedAge: '' })
+    expect(inv.config.celebratedAge).toBe('')
+    wrapper.unmount()
+    clearDraft()
   })
 
   it('the builder: collage photos while the gallery opening shows, and not once it is hidden', async () => {

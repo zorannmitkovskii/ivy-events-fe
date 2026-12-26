@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Конфети</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {"name":"Виножито и злато","sw":["#1d1330","#ff4f6d","#f0b94b"],"t":{"scene":"#1d1330","paper":"#fdf8f1","ink":"#1d1330","accent":"#ff4f6d","metal":"#f0b94b","soft":"#f1e6f6"}},
+ {"name":"Петролеј и лимета","sw":["#07333a","#c7e04a","#f3f7ee"],"t":{"scene":"#07333a","paper":"#f6faf2","ink":"#08292e","accent":"#0f8b8d","metal":"#c7e04a","soft":"#dcefe6"}},
+ {"name":"Тегет и бакар","sw":["#111d36","#d98a5b","#3f6fd8"],"t":{"scene":"#111d36","paper":"#f8f5f0","ink":"#111d36","accent":"#3f6fd8","metal":"#d98a5b","soft":"#e3e8f3"}},
+ {"name":"Бело студио","sw":["#eceae6","#e5432d","#1f2a44"],"t":{"scene":"#eceae6","paper":"#ffffff","ink":"#1f2a44","accent":"#e5432d","metal":"#d6a23e","soft":"#f7f3ea"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;color:var(--t-onscene)}
+.stage{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.stage>*{position:absolute;pointer-events:none}
+.stage.out{opacity:0;transition:opacity .5s ease}
+[hidden]{display:none!important}
+.tap{white-space:nowrap;animation:pulse 2.4s ease-in-out infinite;transition:opacity .35s ease}
+@keyframes pulse{0%,100%{opacity:.74}50%{opacity:1}}
+.go .tap{opacity:0;animation:none}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;cursor:pointer;transition:opacity .4s}
+.gone .skip,.embed .skip{opacity:0;pointer-events:none}
+body{font-family:Onest,system-ui,sans-serif}
+.bg{inset:0;background:radial-gradient(ellipse 95% 60% at 50% 38%,var(--bgl),var(--t-scene) 62%,var(--bgd));transition:opacity .5s ease}
+.floor{left:-20%;right:-20%;bottom:-9svh;height:26svh;background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--fl),rgba(0,0,0,0) 72%);transition:opacity .5s ease}
+.txt{left:0;right:0;top:41%;translate:0 -50%;padding:0 22px;text-align:center;transition:opacity .4s ease .25s}
+.dear{font-size:clamp(14px,3.9vw,17px)}
+.co{margin-top:1.1em;font-weight:600;font-size:clamp(11.500px,3.1vw,14px);letter-spacing:.2em;text-transform:uppercase;color:var(--t-metal-scene)}
+.ttl{margin:.4em auto 0;max-width:12em;font-family:Unbounded,sans-serif;font-weight:700;font-size:clamp(28px,8.8vw,64px);line-height:1.14;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:break-word}
+.date{display:inline-block;margin-top:1.3em;padding:.6em 1.2em;border-radius:99px;font-weight:600;font-size:clamp(12.500px,3.5vw,16px);color:var(--t-onaccent);background:var(--t-accent)}
+.can{bottom:-2svh;height:min(33svh,310px);aspect-ratio:160/330;transition:opacity .5s ease}
+.canL{left:calc(50% - min(45vw,480px));rotate:21deg}.canR{right:calc(50% - min(45vw,480px));rotate:-21deg}
+.can svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 14px rgba(0,0,0,.34))}
+.go .can svg{animation:kick .75s linear forwards}
+.go .canR svg{animation-delay:.12s}
+@keyframes kick{0%{transform:none}28%{transform:translateY(4%) scale(1.05,.93)}43%{transform:translateY(5%) scale(1.06,.92)}50%{transform:translateY(13%) scale(.97,1.05)}100%{transform:none}}
+.peek{transition:opacity .1s linear .33s}.go .peek{opacity:0}
+.flash,.puff{position:absolute;left:50%;top:12%;width:260%;aspect-ratio:1;translate:-50% -62%;border-radius:50%;opacity:0}
+.flash{background:radial-gradient(circle,#fff 0,rgba(255,244,214,.85) 18%,rgba(255,226,160,.3) 40%,rgba(255,226,160,0) 66%)}
+.puff{background:radial-gradient(circle at 42% 56%,rgba(255,255,255,.5),rgba(255,255,255,0) 40%),radial-gradient(circle at 62% 40%,rgba(255,255,255,.42),rgba(255,255,255,0) 38%),radial-gradient(circle at 48% 26%,rgba(255,255,255,.34),rgba(255,255,255,0) 36%)}
+.go .flash{animation:fl .32s ease-out .33s}.go .canR .flash{animation-delay:.45s}
+.go .puff{animation:pf 1.3s ease-out .35s}.go .canR .puff{animation-delay:.47s}
+@keyframes fl{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+@keyframes pf{0%{opacity:0;transform:scale(.25)}16%{opacity:.9}100%{opacity:0;transform:translateY(-34%) scale(1.45)}}
+.go .txt{opacity:0;transition-delay:1.05s}
+.clear .bg,.clear .floor,.clear .can{opacity:0}
+.tap{left:50%;translate:-50% 0;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px),3.4svh);font-weight:600;font-size:clamp(12.500px,3.4vw,15px);padding:.85em 1.500em;border-radius:99px;color:var(--t-ink);background:var(--t-paper);box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.skip{font:600 12px Onest,sans-serif;color:var(--t-onscene);background:color-mix(in srgb,var(--t-scene) 70%,transparent);border:1px solid color-mix(in srgb,var(--t-onscene) 32%,transparent);padding:10px 15px;border-radius:99px}
+canvas{left:0;top:0;width:100%;height:100%}
+@media (min-width:900px) and (min-aspect-ratio:5/4){.can{height:min(46svh,430px)}.txt{top:43%}.ttl{font-size:clamp(46px,5vw,76px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+<div class="bg"></div><div class="floor"></div>
+  <div class="can canL" id="canL"><svg viewBox="0 0 160 330" aria-hidden="true">
+    <defs>
+      <linearGradient id="canLsh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".2" stop-color="#000" stop-opacity=".05"/><stop offset=".32" stop-color="#fff" stop-opacity=".55"/><stop offset=".44" stop-color="#fff" stop-opacity=".05"/><stop offset=".72" stop-color="#000" stop-opacity=".22"/><stop offset=".94" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>
+      <linearGradient id="canLm" x1="0" x2="1"><stop offset="0" style="stop-color:var(--md)"/><stop offset=".3" style="stop-color:var(--ml)"/><stop offset=".45" style="stop-color:var(--t-metal)"/><stop offset=".85" style="stop-color:var(--md)"/><stop offset="1" style="stop-color:var(--t-metal)"/></linearGradient>
+      <pattern id="canLp" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><rect width="52" height="52" fill="var(--c1)"/><rect width="52" height="17" fill="var(--c2)"/><rect y="17" width="52" height="2.500" fill="var(--t-metal)"/><rect y="49.500" width="52" height="2.500" fill="var(--t-metal)"/></pattern>
+      <clipPath id="canLc"><path d="M36 46v176a44 13 0 0 0 88 0V46z"/></clipPath>
+    </defs>
+    <path d="M50 226v74a30 9 0 0 0 60 0v-74z" fill="url(#canLm)"/>
+    <path d="M50 238a30 9 0 0 0 60 0" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3"/><path d="M50 240.5a30 9 0 0 0 60 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/><path d="M50 250a30 9 0 0 0 60 0" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3"/><path d="M50 252.5a30 9 0 0 0 60 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/><path d="M50 262a30 9 0 0 0 60 0" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3"/><path d="M50 264.5a30 9 0 0 0 60 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/><path d="M50 274a30 9 0 0 0 60 0" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3"/><path d="M50 276.5a30 9 0 0 0 60 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/><path d="M50 286a30 9 0 0 0 60 0" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3"/><path d="M50 288.5a30 9 0 0 0 60 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>
+    <g clip-path="url(#canLc)"><rect x="30" y="30" width="100" height="210" fill="url(#canLp)"/><rect x="36" y="30" width="88" height="210" fill="url(#canLsh)"/></g>
+    <path d="M34 208v16a46 14 0 0 0 92 0v-16a46 14 0 0 1-92 0z" fill="url(#canLm)"/>
+    <path d="M32 44v20a48 14 0 0 0 96 0V44z" fill="url(#canLm)"/><path d="M32 63a48 14 0 0 0 96 0" fill="none" stroke="#000" stroke-opacity=".35"/>
+    <ellipse cx="80" cy="44" rx="48" ry="14" fill="url(#canLm)"/><ellipse cx="80" cy="44" rx="41" ry="10.500" fill="#0b0a0a"/>
+    <g class="peek"><path d="M52 47l9-17 13 6-7 15z" fill="var(--c1)"/><path d="M70 50l2-21 14 1-1 21z" fill="var(--t-metal)"/><path d="M84 50l7-15 13 5-6 11z" fill="var(--c3)"/><path d="M96 49l12-12 7 8-8 6z" fill="var(--ml)"/><path d="M60 52l11-12 9 8-5 6z" fill="var(--c2)"/></g>
+    <path d="M39 45a41 10.500 0 0 0 82 0l7-1a48 14 0 0 1-96 0z" fill="url(#canLm)"/>
+    <circle class="mz" cx="80" cy="42" r="2" fill="none"/>
+  </svg><i class="flash"></i><i class="puff"></i></div>
+  <div class="can canR" id="canR"><svg viewBox="0 0 160 330" aria-hidden="true">
+    <defs>
+      <linearGradient id="canRsh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".2" stop-color="#000" stop-opacity=".05"/><stop offset=".32" stop-color="#fff" stop-opacity=".55"/><stop offset=".44" stop-color="#fff" stop-opacity=".05"/><stop offset=".72" stop-color="#000" stop-opacity=".22"/><stop offset=".94" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>
+      <linearGradient id="canRm" x1="0" x2="1"><stop offset="0" style="stop-color:var(--md)"/><stop offset=".3" style="stop-color:var(--ml)"/><stop offset=".45" style="stop-color:var(--t-metal)"/><stop offset=".85" style="stop-color:var(--md)"/><stop offset="1" style="stop-color:var(--t-metal)"/></linearGradient>
+      <pattern id="canRp" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><rect width="52" height="52" fill="var(--c1)"/><rect width="52" height="17" fill="var(--c2)"/><rect y="17" width="52" height="2.500" fill="var(--t-metal)"/><rect y="49.500" width="52" height="2.500" fill="var(--t-metal)"/></pattern>
+      <clipPath id="canRc"><path d="M36 46v176a44 13 0 0 0 88 0V46z"/></clipPath>
+    </defs>
+    <path d="M50 226v74a30 9 0 0 0 60 0v-74z" fill="url(#canRm)"/>
+    <path d="M50 238a30 9 0 0 0 60 0" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3"/><path d="M50 240.5a30 9 0 0 0 60 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/><path d="M50 250a30 9 0 0 0 60 0" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3"/><path d="M50 252.5a30 9 0 0 0 60 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/><path d="M50 262a30 9 0 0 0 60 0" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3"/><path d="M50 264.5a30 9 0 0 0 60 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/><path d="M50 274a30 9 0 0 0 60 0" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3"/><path d="M50 276.5a30 9 0 0 0 60 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/><path d="M50 286a30 9 0 0 0 60 0" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3"/><path d="M50 288.5a30 9 0 0 0 60 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>
+    <g clip-path="url(#canRc)"><rect x="30" y="30" width="100" height="210" fill="url(#canRp)"/><rect x="36" y="30" width="88" height="210" fill="url(#canRsh)"/></g>
+    <path d="M34 208v16a46 14 0 0 0 92 0v-16a46 14 0 0 1-92 0z" fill="url(#canRm)"/>
+    <path d="M32 44v20a48 14 0 0 0 96 0V44z" fill="url(#canRm)"/><path d="M32 63a48 14 0 0 0 96 0" fill="none" stroke="#000" stroke-opacity=".35"/>
+    <ellipse cx="80" cy="44" rx="48" ry="14" fill="url(#canRm)"/><ellipse cx="80" cy="44" rx="41" ry="10.500" fill="#0b0a0a"/>
+    <g class="peek"><path d="M52 47l9-17 13 6-7 15z" fill="var(--c1)"/><path d="M70 50l2-21 14 1-1 21z" fill="var(--t-metal)"/><path d="M84 50l7-15 13 5-6 11z" fill="var(--c3)"/><path d="M96 49l12-12 7 8-8 6z" fill="var(--ml)"/><path d="M60 52l11-12 9 8-5 6z" fill="var(--c2)"/></g>
+    <path d="M39 45a41 10.500 0 0 0 82 0l7-1a48 14 0 0 1-96 0z" fill="url(#canRm)"/>
+    <circle class="mz" cx="80" cy="42" r="2" fill="none"/>
+  </svg><i class="flash"></i><i class="puff"></i></div>
+  <div class="txt">
+    <p class="dear" data-k="dear"></p>
+    <p class="co" data-k="company"></p>
+    <h1 class="ttl" id="ttl" data-k="title"></h1>
+    <p class="date" data-k="dateText"></p>
+  </div>
+  <canvas id="cv"></canvas>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,T=P.theme,root=document.documentElement,st=root.style,$=i=>document.getElementById(i);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const STILL=P.still||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage=$('stage'),skip=$('skip'),ttl=$('ttl');
+  P.fill();
+  document.querySelectorAll('.txt [data-k]').forEach(el=>{if(!el.textContent.trim())el.hidden=true});
+  let raf=0,started=false,done=false;const timers=[];
+  const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,sm=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+  const rgba=(c,a)=>'rgba('+[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)).join(',')+','+a+')';
+  function fit(){ttl.style.fontSize='';let fs=parseFloat(getComputedStyle(ttl).fontSize);const maxH=Math.max(96,innerHeight*0.21);
+    while(fs>19&&(ttl.scrollHeight>maxH||ttl.scrollWidth>ttl.clientWidth+1)){fs-=1;ttl.style.fontSize=fs+'px'}}
+  fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('resize',fit);
+  function finish(){if(done)return;done=true;cancelAnimationFrame(raf);timers.forEach(clearTimeout);root.classList.add('gone');stage.style.display='none';P.finish()}
+  function end(){if(done||stage.classList.contains('out'))return;started=true;timers.forEach(clearTimeout);root.classList.add('gone');
+    P.open();stage.classList.add('out');setTimeout(finish,520)}
+  const M=P.mix,dark=T.dark;
+  const c1=T.accent,c2=P.contrast(T.paper,c1)>1.6?T.paper:T.ink,c3=M(T.accent,T.ink,dark?.15:.55);
+  Object.entries({'--c1':c1,'--c2':c2,'--c3':c3,'--md':M(T.metal,'#000000',.45),'--ml':M(T.metal,'#ffffff',.6),
+    '--bgl':M(T.scene,'#ffffff',dark?.13:.6),'--bgd':M(T.scene,'#000000',dark?.35:.1),'--fl':dark?'rgba(255,255,255,.10)':'rgba(0,0,0,.16)'}).forEach(([k,v])=>st.setProperty(k,v));
+
+  /* ---------- конфети: секое ливче лета од топот до свое место, сите заедно го покриваат погледот, па паѓаат ---------- */
+  const COVER=1.95;                                   // секунди од тапот: погледот е полн, позадината се тргнува
+  const cols=[T.accent,T.metal,M(T.accent,'#ffffff',.42),T.soft,T.accent,M(T.metal,'#ffffff',.45),M(T.accent,'#000000',.3),T.metal,dark?M(T.scene,'#ffffff',.3):T.ink]
+    .map(c=>[c,M(c,'#000000',.22),M(c,'#ffffff',.3)]);
+  function run(){
+    const cv=$('cv'),x=cv.getContext('2d'),W=innerWidth,H=innerHeight,D=Math.min(2,devicePixelRatio||1),R=Math.random;
+    cv.width=W*D;cv.height=H*D;
+    const mz=['canL','canR'].map(i=>{const r=$(i).querySelector('.mz').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
+    const S=clamp(Math.sqrt(W*H)/16.500,30,64),g=S*.7,ps=[];
+    for(let yy=-g*.5;yy<H+g;yy+=g)for(let xx=-g*.5;xx<W+g;xx+=g){
+      const tx=xx+(R()-.5)*g*.7,ty=yy+(R()-.5)*g*.7,s=R()<.5+(tx/W-.5)*.7?0:1,q=R();
+      ps.push({s,tx,ty,t0:.36+s*.12+R()*.42,d:.75+R()*.42,cx:lerp(mz[s][0],tx,.45),cy:Math.min(ty,mz[s][1])-H*(.08+R()*.2),
+        w:S*(q<.14?.5:1)*(.95+R()*.25),h:S*(q<.14?1.25:.74)*(.95+R()*.25),o:q>.88,c:cols[R()*cols.length|0],a:R()*6.3,va:(R()-.5)*5,sp:9+R()*9,
+        fd:COVER+.12+(1-ty/H)*.42+R()*.5,vt:H*(.72+R()*.34),sw:S*(.4+R()*.9),sf:2.400+R()*2.600,ff:4+R()*6})}
+    ps.sort(()=>R()-.5);
+    const rb=[];for(let i=0;i<8;i++){const s=i%2;rb.push({s,t0:.36+s*.12+R()*.08,vx:(s?-1:1)*W*(.25+R()*.75),vy:-H*(1.25+R()*.55),c:cols[i%3][0],f:26+R()*10,p:R()*6,w:Math.max(5,S*.17)})}
+    let t0=0;
+    (function step(now){
+      if(!t0)t0=now;const t=(now-t0)/1000;let left=0;
+      x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
+      /* серпентини */
+      x.setTransform(D,0,0,D,0,0);x.lineCap='round';x.lineJoin='round';
+      for(const b of rb){const u=t-b.t0;if(u<=0||u>2.6)continue;const m=mz[b.s];x.beginPath();
+        for(let k=0;k<34;k++){const v=u-k*.014;if(v<0)break;const drag=(1-Math.exp(-1.5*v))/1.5,amp=Math.min(1,k/8)*S*.34;
+          const px=m[0]+b.vx*drag+Math.cos(v*b.f+b.p)*amp,py=m[1]+b.vy*drag+H*.95*v*v*.5+Math.sin(v*b.f+b.p)*amp*.8;k?x.lineTo(px,py):x.moveTo(px,py)}
+        x.strokeStyle=b.c;x.lineWidth=b.w;x.stroke();x.strokeStyle='rgba(255,255,255,.32)';x.lineWidth=b.w*.28;x.stroke()}
+      /* ливчиња */
+      for(const p of ps){const u=(t-p.t0)/p.d;if(u<=0){left++;continue}
+        let px,py,f,sc=1,a=p.a;
+        if(t<p.fd){const e=1-Math.pow(1-Math.min(1,u),3),m=mz[p.s],i=1-e;
+          px=i*i*m[0]+2*i*e*p.cx+e*e*p.tx;py=i*i*m[1]+2*i*e*p.cy+e*e*p.ty;sc=lerp(.28,1,e);
+          const k=sm(.55,1,u);f=lerp(Math.cos(p.sp*(u-1)),1,k);a+=p.va*(1-e)}
+        else{const v=t-p.fd,dy=p.vt*(v-.3*(1-Math.exp(-v/.3)));px=p.tx+Math.sin(v*p.sf)*p.sw*Math.min(1,v*2);py=p.ty+dy;f=Math.cos(p.ff*v);a+=p.va*.3*v}
+        if(py>H+S){continue}left++;
+        const af=Math.max(.06,Math.abs(f)),co=Math.cos(a)*D,si=Math.sin(a)*D,w=p.w*sc,h=p.h*sc*af;
+        if(sc>.6){x.setTransform(co,si,-si,co,(px+S*.05)*D,(py+S*.12)*D);x.fillStyle='rgba(0,0,0,.2)';if(p.o){x.beginPath();x.ellipse(0,0,h*.62/af*.8,h*.5,0,0,6.3);x.fill()}else x.fillRect(-w/2,-h/2,w,h)}
+        x.setTransform(co,si,-si,co,px*D,py*D);x.fillStyle=p.c[f<0?1:af>.93?0:af>.6?2:1];
+        if(p.o){x.beginPath();x.ellipse(0,0,h*.62/af*.8,h*.5,0,0,6.3);x.fill()}else x.fillRect(-w/2,-h/2,w,h);
+      }
+      if(left||t<COVER)raf=requestAnimationFrame(step);else finish();
+    })(performance.now());
+    at(COVER*1000-120,()=>{root.classList.add('gone');stage.classList.add('clear');P.open()});
+    at(6200,finish);
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(STILL)return end();
+    stage.classList.add('go');run();
+  }
+  stage.addEventListener('click',play);
+  stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  skip.addEventListener('click',e=>{e.stopPropagation();end()});
+})();
+</script>
+</body>
+</html>

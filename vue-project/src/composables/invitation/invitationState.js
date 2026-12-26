@@ -4,6 +4,8 @@ import { DEFAULT_TIMEZONE } from '@/utils/eventBasics';
 import { EDITOR_DESKTOP_QUERY } from '@/composables/editorBreakpoint';
 import { DEFAULT_ENTRY } from '@/config/entryCatalog.js';
 import { entrySeen } from '@/utils/entrySeen';
+import { companyInfoOf } from '@/utils/companyInfo';
+import { schoolInfoOf } from '@/utils/schoolInfo';
 
 /**
  * The shared state of one open invitation (TD-06 §9): created once by
@@ -67,8 +69,14 @@ export function createInvitationState({ preset, t, isEditMode, formatDateFull, r
     location:        dc.location        || '',
     heroPhotoUrl:    dc.heroPhotoUrl    || '',
     heroLabel:       t('invitation.youreInvited'),
+    // A corporate event's company, kind, tagline and speakers: the person's own
+    // only (a design's demo has its own, see useAnimatedInvitation).
+    companyInfo:     companyInfoOf(null),
+    // Which birthday is celebrated ('' = not entered; the demo has its own too).
+    celebratedAge:   '',
+    schoolInfo:      schoolInfoOf(null),
     ctaLabel:        t('invitation.rsvpNow'),
-    galleryPhotos: [
+    galleryPhotos: dc.galleryPhotos || [
       { url: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=400&h=400&fit=crop', alt: 'Photo 1' },
       { url: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=400&h=400&fit=crop', alt: 'Photo 2' },
       { url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=400&h=400&fit=crop', alt: 'Photo 3' },

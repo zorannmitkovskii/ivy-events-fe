@@ -7,7 +7,7 @@
  * state — so the stepper can never disagree with what is actually saved, and
  * there is no second "progress" record to drift out of step with it.
  */
-import { coupleNameKeys, rsvpDeadlineProblem, validateBasics } from "@/utils/eventBasics";
+import { celebratedAgeError, coupleNameKeys, rsvpDeadlineProblem, validateBasics } from "@/utils/eventBasics";
 import { DESIGN_PRESETS } from "@/config/designPresets/index.js";
 
 export const CREATION_STEPS = Object.freeze([
@@ -31,6 +31,7 @@ const BASICS_FIELD_LABELS = {
   brideName: "onboarding.eventBasics.fields.brideName",
   groomName: "onboarding.eventBasics.fields.groomName",
   title: "onboarding.eventBasics.fields.title",
+  celebratedAge: "editSection.celebratedAge.label",
   date: "onboarding.eventBasics.fields.date",
   time: "onboarding.eventBasics.fields.time",
   timezone: "onboarding.eventBasics.fields.timezone",
@@ -38,17 +39,17 @@ const BASICS_FIELD_LABELS = {
 };
 
 /** In the order the basics form shows them, so "first problem" is the first field. */
-const BASICS_ORDER = ["brideName", "groomName", "title", "date", "time", "timezone", "location"];
+const BASICS_ORDER = ["brideName", "groomName", "title", "celebratedAge", "date", "time", "timezone", "location"];
 
 /**
  * What stops the Event step from being done: [{ field, labelKey }], first
  * field first. Empty when the type is chosen and the basics are valid.
  */
-export function eventStepProblems({ category, typeRequired = false, typeCode = "", basics, now = Date.now() } = {}) {
+export function eventStepProblems({ category, typeRequired = false, typeCode = "", basics, celebratedAge, now = Date.now() } = {}) {
   if (!category) return [{ field: "category", labelKey: "creationSteps.fields.category" }];
   const problems = [];
   if (typeRequired && !typeCode) problems.push({ field: "type", labelKey: "creationSteps.fields.type" });
-  const errors = validateBasics(basics, category, now);
+  const errors = { ...validateBasics(basics, category, now), ...celebratedAgeError(celebratedAge) };
   // The names are called what the form calls them for this category (INV-101).
   const words = coupleNameKeys(category);
   const labels = {
@@ -71,6 +72,7 @@ export function eventStepProblems({ category, typeRequired = false, typeCode = "
  * @param {boolean} [ctx.typeRequired]  the category asks for a finer type
  * @param {string} [ctx.typeCode]
  * @param {object} ctx.basics           names/title, date, time, timezone, location
+ * @param {number|string} [ctx.celebratedAge]  which birthday it is, when the design needs it ('' = missing)
  * @param {boolean} ctx.hasDesign       a design is chosen
  * @param {boolean} [ctx.hasDetails]    any detail, programme or story entry
  * @param {string} [ctx.rsvpDeadline]   YYYY-MM-DD or ""

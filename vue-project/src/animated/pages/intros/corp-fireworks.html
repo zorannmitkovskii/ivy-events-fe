@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Огномет над градот</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Полноќ и злато",sw:["#0b1330","#dcb561","#3558b8"],t:{scene:"#0b1330",paper:"#f8f4ea",ink:"#131c3a",accent:"#3558b8",metal:"#dcb561",soft:"#f1e6c9"}},
+ {name:"Бордо и шампањ",sw:["#2a0d18","#e2c08a","#b3264a"],t:{scene:"#2a0d18",paper:"#fbf4ee",ink:"#3c1220",accent:"#b3264a",metal:"#e2c08a",soft:"#f6e2d3"}},
+ {name:"Смарагд и сребро",sw:["#08241f","#c3ccd2","#1f8f78"],t:{scene:"#08241f",paper:"#f5f8f6",ink:"#0f2f29",accent:"#1f8f78",metal:"#c3ccd2",soft:"#dcebe5"}},
+ {name:"Седефна зора",sw:["#e8e3ef","#6a3fc4","#b7893a"],t:{scene:"#e8e3ef",paper:"#ffffff",ink:"#241b3a",accent:"#6a3fc4",metal:"#b7893a",soft:"#f6efe2"}}
+];
+</script>
+<style>
+:root{
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --hx:50%;--hy:40%;--h0:-10px;--hr:0px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:var(--t-onscene)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;transition:opacity .5s ease}
+.scene:focus-visible .tap{outline:2px solid var(--t-metal);outline-offset:3px}
+.scene.out{opacity:0}
+/* небото и градот: сè што е непроѕирно е тука, па дупката од последниот огномет го топи одеднаш */
+.sky{position:absolute;inset:0;background:linear-gradient(180deg,var(--c-top) 0%,var(--t-scene) 46%,var(--c-low) 78%,var(--c-hor) 100%)}
+.sky.hole{-webkit-mask-image:radial-gradient(circle at var(--hx) var(--hy),transparent var(--h0),#000 var(--hr));mask-image:radial-gradient(circle at var(--hx) var(--hy),transparent var(--h0),#000 var(--hr))}
+.sky::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.35;pointer-events:none}
+.stars{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;opacity:var(--o-stars)}
+.haze{position:absolute;left:-20%;right:-20%;bottom:0;height:62%;background:radial-gradient(ellipse 60% 62% at 50% 100%,var(--c-glow),transparent 72%);opacity:.9}
+.moon{position:absolute;right:12%;top:max(86px,13svh);width:clamp(26px,5.5vmin,44px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 38% 36%,var(--t-paper),var(--t-soft) 60%,var(--t-soft-d));box-shadow:0 0 34px 6px var(--c-glow);opacity:var(--o-moon)}
+#city{position:absolute;left:0;bottom:0;width:100%;display:block}
+#city .far{fill:var(--c-far)}#city .mid{fill:var(--c-mid)}#city .near{fill:var(--c-near)}
+#city .w1{fill:var(--c-win)}#city .w2{fill:var(--c-win);opacity:.42}#city .w3{fill:var(--c-win2);opacity:.8}
+#city .bea{fill:var(--c-bea)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:max(18px,3svh);background:var(--c-near)}
+/* текст на небото */
+.txt{position:absolute;left:0;right:0;top:max(112px,19svh);padding:0 max(22px,6vw);text-align:center;transition:opacity .55s ease,transform .7s cubic-bezier(.3,0,.2,1);pointer-events:none}
+.dear{font-size:clamp(11px,3.1vw,13px);font-weight:500;letter-spacing:.24em;text-transform:uppercase;opacity:.86}
+.co{margin-top:clamp(14px,2.6svh,26px);font-size:clamp(11px,3.1vw,14px);font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--t-metal-scene)}
+.ttl{margin:clamp(8px,1.6svh,16px) auto 0;max-width:16ch;font-family:Prata,Georgia,serif;font-weight:400;font-size:clamp(31px,min(10.4vw,7.6svh),72px);line-height:1.1;text-wrap:balance;overflow-wrap:anywhere;
+  text-shadow:0 2px 26px var(--c-top)}
+.rule{display:block;margin:clamp(12px,2.2svh,22px) auto 0;width:min(150px,40vw);height:12px;color:var(--t-metal-scene)}
+.date{margin-top:clamp(10px,1.8svh,18px);font-size:clamp(11px,3.1vw,14px);font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+[hidden]{display:none!important}
+.lit{position:absolute;left:var(--lx);top:var(--ly);width:var(--lr);height:var(--lr);margin:calc(var(--lr)/-2) 0 0 calc(var(--lr)/-2);border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--lc) 60%,transparent) 0%,color-mix(in srgb,var(--lc) 20%,transparent) 42%,color-mix(in srgb,var(--lc) 0%,transparent) 96%)}
+.lit.on{animation:lit .5s ease-out}
+@keyframes lit{0%{opacity:var(--lo)}100%{opacity:0}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .5s ease}
+.tap{position:absolute;left:50%;bottom:max(34px,calc(env(safe-area-inset-bottom) + 26px));transform:translateX(-50%);width:max-content;max-width:88%;
+  padding:.72em 1.5em .78em;border-radius:99px;font-size:clamp(12px,3.3vw,14px);font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--t-ink);background:var(--t-paper);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px var(--t-metal);animation:pulse 2.6s ease-in-out infinite;transition:opacity .4s ease}
+@keyframes pulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px var(--t-metal),0 0 0 0 var(--t-metal)}50%{box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px var(--t-metal),0 0 0 9px transparent}}
+.go .txt{opacity:0;transform:translateY(-14px)}
+.go .tap{opacity:0;animation:none}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font:600 11px/1 Manrope,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--t-onscene);
+  background:color-mix(in srgb,var(--t-scene) 62%,transparent);border:1px solid color-mix(in srgb,var(--t-onscene) 38%,transparent);
+  padding:11px 16px;border-radius:30px;cursor:pointer;transition:opacity .4s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed .tap{animation:none}
+@media (min-width:900px){.txt{top:max(96px,15svh)}.ttl{max-width:20ch}.moon{right:18%}}
+@media (max-height:660px){.txt{top:max(92px,14svh)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="sky" id="sky">
+    <div class="stars" id="stars"></div>
+    <div class="moon"></div>
+    <div class="haze"></div>
+    <svg id="city" aria-hidden="true"></svg>
+    <div class="ground"></div>
+  </div>
+  <div class="txt">
+    <p class="dear" data-k="dear"></p>
+    <p class="co" data-k="company"></p>
+    <h1 class="ttl" data-k="title"></h1>
+    <svg class="rule" viewBox="0 0 150 12" aria-hidden="true"><path d="M0 6H60M90 6H150" stroke="currentColor" stroke-width="1"/><path d="M75 .5l1.6 4 4 1.5-4 1.5-1.6 4-1.6-4-4-1.5 4-1.5z" fill="currentColor"/></svg>
+    <p class="date" data-k="dateText"></p>
+  </div>
+  <div class="lit" id="lit"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,T=P.theme,root=document.documentElement,rs=root.style;
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const sc=document.getElementById('scene'),sky=document.getElementById('sky'),cv=document.getElementById('fx'),c=cv.getContext('2d');
+  ['company','title','dateText'].forEach(k=>{if(!D[k])document.querySelector('[data-k="'+k+'"]').hidden=true});
+  if(!D.dateText)document.querySelector('.rule').hidden=true;
+
+  /* ---- бои од темата ---- */
+  const dark=T.dark,M=P.mix;
+  rs.setProperty('--c-top',dark?M(T.scene,'#000000',.42):M(T.scene,T.accent,.16));
+  rs.setProperty('--c-low',dark?M(T.scene,T.accent,.22):M(T.scene,T.soft,.55));
+  rs.setProperty('--c-hor',dark?M(T.scene,T.metal,.3):M(T.soft,T.metal,.22));
+  rs.setProperty('--c-glow',dark?M(T.scene,T.metal,.42):M(T.paper,T.metal,.18));
+  rs.setProperty('--c-far',dark?M(M(T.scene,T.accent,.2),'#000000',.18):M(T.scene,T.ink,.26));
+  rs.setProperty('--c-mid',dark?M(T.scene,'#000000',.4):M(T.scene,T.ink,.52));
+  rs.setProperty('--c-near',dark?M(T.scene,'#000000',.68):M(T.scene,T.ink,.86));
+  rs.setProperty('--c-win',dark?M(T.metal,'#ffffff',.35):M(T.soft,T.metal,.3));
+  rs.setProperty('--c-win2',dark?M(T.soft,'#ffffff',.3):T.paper);
+  rs.setProperty('--c-bea',dark?P.readable(T.accent,T.scene,5):T.accent);
+  rs.setProperty('--o-stars',dark?'1':'0');rs.setProperty('--o-moon',dark?'.95':'.7');
+  const PAL=dark
+    ? [P.readable(T.metal,T.scene,6),P.readable(M(T.accent,'#ffffff',.12),T.scene,3.4),M(T.soft,'#ffffff',.2),M(T.metal,'#ffffff',.4),P.readable(M(T.accent,T.metal,.45),T.scene,4)]
+    : [P.readable(T.accent,T.scene,4.5),P.readable(T.metal,T.scene,3.6),M(T.accent,T.ink,.45),P.readable(M(T.accent,T.metal,.5),T.scene,4),M(T.accent,'#ffffff',.25)];
+  const GOLD=PAL[dark?0:1],BLEND=dark?'lighter':'source-over';
+
+  /* ---- градска силуета (SVG, по мерка на екранот) ---- */
+  function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  let W=0,H=0,dpr=1,U=1,cityTop=0;
+  function city(){
+    const r=rng(2027),k=W>=900?1.45:1,h=Math.round(Math.max(170,H*.36)),f=n=>n.toFixed(1);
+    let far='',mid='',near='',w1='',w2='',w3='',bea='';
+    let x=-12;
+    while(x<W+12){const w=(20+r()*30)*k,bh=h*(.46+r()*.3);far+=`M${f(x)} ${h}V${f(h-bh)}H${f(x+w)}V${h}Z`;
+      if(r()<.3)far+=`M${f(x+w/2-1)} ${f(h-bh)}v${f(-8-r()*16)}h2V${f(h-bh)}Z`;x+=w+(r()<.25?r()*8*k:0)}
+    function tower(x,w,bh,layer){
+      const top=h-bh,v=r();let d=`M${f(x)} ${h}V${f(top)}H${f(x+w)}V${h}Z`,roof=top;
+      if(v<.2){const sw=w*.62,sh=(10+r()*14)*k;d+=`M${f(x+(w-sw)/2)} ${f(top)}v${f(-sh)}h${f(sw)}V${f(top)}Z`;roof=top-sh;
+        if(r()<.6){d+=`M${f(x+w/2-.9)} ${f(roof)}v${f(-16*k)}h1.8V${f(roof)}Z`;if(layer)bea+=`<circle cx="${f(x+w/2)}" cy="${f(roof-16*k)}" r="${f(1.6*k)}"/>`}}
+      else if(v<.34){const sh=(8+r()*12)*k;d+=`M${f(x)} ${f(top)}L${f(x+w)} ${f(top-sh)}V${f(top)}Z`}
+      else if(v<.46){const sh=(18+r()*22)*k;d+=`M${f(x+w*.2)} ${f(top)}L${f(x+w/2)} ${f(top-sh)}L${f(x+w*.8)} ${f(top)}Z M${f(x+w/2-.8)} ${f(top-sh+2)}v${f(-12*k)}h1.6v${f(12*k)}Z`}
+      else if(v<.62){const bw=w*.3,bx=x+w*(.12+r()*.5);d+=`M${f(bx)} ${f(top)}v${f(-6*k)}h${f(bw)}v${f(6*k)}Z`}
+      const cw=6.4*k,ch=8.6*k,cols=Math.floor((w-6*k)/cw),rows=Math.floor((bh-9*k)/ch),ox=x+(w-cols*cw)/2+1.2*k,lit=.2+r()*.3;
+      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const q=r();if(q>lit)continue;
+        const e=`<rect x="${f(ox+i*cw)}" y="${f(top+7*k+j*ch)}" width="${f(cw-2.6*k)}" height="${f(ch-3.8*k)}"/>`;
+        if(q<lit*.12)w3+=e;else if(q<lit*.55)w1+=e;else w2+=e}
+      return d}
+    x=-20;while(x<W+20){const w=(26+r()*34)*k,bh=h*(.36+r()*.26);mid+=tower(x,w,bh,0);x+=w+(r()<.3?(3+r()*9)*k:1)}
+    x=-16;let n=0;while(x<W+16){const big=(n++%5===2)||r()<.1,w=(30+r()*44)*k,bh=h*(big?.5+r()*.2:.16+r()*.2);near+=tower(x,w,bh,1);x+=w+(r()<.35?(4+r()*12)*k:1)}
+    const s=document.getElementById('city');s.setAttribute('viewBox',`0 0 ${W} ${h}`);s.setAttribute('height',h);
+    s.innerHTML=`<path class="far" d="${far}"/><path class="mid" d="${mid}"/><path class="near" d="${near}"/><g class="w2">${w2}</g><g class="w1">${w1}</g><g class="w3">${w3}</g><g class="bea">${bea}</g>`;
+    cityTop=H-h*.62;
+    // ѕвезди
+    const st=[],q=rng(7);for(let i=0;i<(W>=900?130:70);i++){const a=(.25+q()*.6).toFixed(2);st.push(`${(q()*W).toFixed(0)}px ${(q()*H*.62).toFixed(0)}px 0 ${q()<.15?.6:0}px color-mix(in srgb,var(--t-onscene) ${Math.round(a*100)}%,transparent)`)}
+    document.getElementById('stars').style.boxShadow=st.join(',');
+  }
+  function size(){W=innerWidth;H=innerHeight;dpr=Math.min(2,devicePixelRatio||1);U=Math.min(W,H*.74)/390;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);c.setTransform(dpr,0,0,dpr,0,0);city()}
+  size();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!done){size();if(EMBED||P.still)still()}},120)});
+
+  /* ---- огномет ---- */
+  const parts=[],rockets=[],flashes=[];let run=false,last=0,raf=0,done=false,started=false;
+  const R=Math.random;
+  function burst(x,y,col,o){
+    o=o||{};const n=o.n||90,sp=(o.sp||330)*U;
+    for(let i=0;i<n;i++){
+      let vx,vy;
+      if(o.ring){const a=i/n*6.2832;vx=Math.cos(a);vy=Math.sin(a)*.62}
+      else{const u=R()*2-1,a=R()*6.2832,q=Math.sqrt(1-u*u);vx=q*Math.cos(a);vy=q*Math.sin(a)}
+      const s=sp*(.9+R()*.2);
+      parts.push({x,y,px:x,py:y,vx:vx*s,vy:vy*s,t:0,max:(o.life||1.25)*(.75+R()*.5),col:o.mixc&&R()<.35?o.mixc:col,w:(o.w||1.7)*Math.max(1,U*.85),g:(o.g||95)*U,k:o.k||2.3,tw:R()*9,gl:o.glit&&R()<.5})
+    }
+    if(!o.quiet&&sp>200*U){const l=document.getElementById('lit'),ls=l.style;ls.setProperty('--lx',x+'px');ls.setProperty('--ly',y+'px');ls.setProperty('--lr',(sp*1.5)+'px');ls.setProperty('--lc',col);ls.setProperty('--lo',dark?'.5':'.3');l.classList.remove('on');void l.offsetWidth;l.classList.add('on')}
+  }
+  function rocket(fx,fy,dur,col,o){rockets.push({x0:fx*W+(R()-.5)*30*U,y0:Math.min(H,cityTop+20),x1:fx*W,y1:fy*H,t:0,dur,col,o,ph:R()*6})}
+  function step(dt,now){
+    // трагите полека гаснат
+    c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,'+(1-Math.exp(-dt*(dark?11:15))).toFixed(3)+')';c.fillRect(0,0,W,H);
+    c.globalCompositeOperation=BLEND;c.lineCap='round';
+    for(let i=rockets.length-1;i>=0;i--){const k=rockets[i];k.t+=dt;const u=Math.min(1,k.t/k.dur),e=1-Math.pow(1-u,2.3);
+      const x=k.x0+(k.x1-k.x0)*e+Math.sin(k.ph+u*9)*2.2*U*(1-u),y=k.y0+(k.y1-k.y0)*e;
+      if(k.lx!==undefined){c.globalAlpha=.9;c.strokeStyle=GOLD;c.lineWidth=2*Math.max(1,U*.8);c.beginPath();c.moveTo(k.lx,k.ly);c.lineTo(x,y);c.stroke();
+        if(R()<.7)parts.push({x,y,px:x,py:y,vx:(R()-.5)*26*U,vy:(20+R()*40)*U,t:0,max:.3+R()*.3,col:GOLD,w:1.1,g:60*U,k:1.5,tw:R()*9})}
+      k.lx=x;k.ly=y;
+      if(u>=1){rockets.splice(i,1);burst(x,y,k.col,k.o);if(k.o&&k.o.then)k.o.then(x,y)}}
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;const u=p.t/p.max;if(u>=1){parts.splice(i,1);continue}
+      const d=Math.exp(-p.k*dt);p.vx*=d;p.vy=p.vy*d+p.g*dt;p.px=p.x;p.py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
+      let a=1-u*u*u;if(u>.62&&Math.sin(now*.045+p.tw*7)<0)a*=.3;
+      c.globalAlpha=a;c.strokeStyle=p.col;c.lineWidth=p.w;c.beginPath();c.moveTo(p.px,p.py);c.lineTo(p.x,p.y);c.stroke();
+      if(p.gl&&u>.45&&Math.sin(now*.06+p.tw*11)>.6){c.globalAlpha=a;c.fillStyle=dark?'#ffffff':p.col;c.beginPath();c.arc(p.x,p.y,p.w*1.25,0,6.2832);c.fill()}}
+    c.globalAlpha=1;
+  }
+  function frame(now){
+    if(!run)return;const dt=Math.min(.04,(now-last)/1000||.016);last=now;
+    tick(now);step(dt,now);raf=requestAnimationFrame(frame);
+  }
+  function go(){if(run)return;run=true;last=performance.now();raf=requestAnimationFrame(frame)}
+  function stop(){run=false;cancelAnimationFrame(raf)}
+
+  /* ---- распоред ---- */
+  let idleAt=0,t0=0,cues=[],holeAt=0,holeMax=0,hx=0,hy=0;
+  function tick(now){
+    if(!started){ // затворено: по некој мал, далечен огномет ниско над покривите
+      if(now>idleAt){idleAt=now+1500+R()*1700;const fx=R()<.5?.08+R()*.26:.66+R()*.26;
+        rocket(fx,(cityTop-(26+R()*50)*U)/H,.75,PAL[(R()*PAL.length)|0],{n:44,sp:120,life:.95,w:1.25,g:55})}
+      return}
+    const t=now-t0;
+    while(cues.length&&cues[0][0]<=t)cues.shift()[1]();
+    if(holeAt){const u=Math.min(1,(now-holeAt)/1650),e=1-Math.pow(1-u,2.5),r=holeMax*e,soft=40+r*.3;
+      rs.setProperty('--hr',r.toFixed(1)+'px');rs.setProperty('--h0',(r-soft).toFixed(1)+'px');
+      if(u>=1&&!sky.hidden){sky.hidden=true}}
+  }
+  function play(){
+    if(started||done||EMBED)return;started=true;
+    if(P.still)return end();
+    root.classList.add('done');sc.classList.add('go');t0=performance.now();go();
+    const top=Math.max(.14,90/H);
+    cues=[
+      [0,()=>rocket(.27,top+.16,.85,PAL[0],{n:110,sp:330,mixc:PAL[3],glit:1})],
+      [260,()=>rocket(.74,top+.08,.9,PAL[1],{n:120,sp:360,mixc:PAL[2]})],
+      [620,()=>rocket(.48,top+.26,.8,PAL[4],{n:70,sp:300,ring:1,life:1.1,then:(x,y)=>burst(x,y,PAL[2],{n:50,sp:150,life:.9})})],
+      [900,()=>rocket(.14,top+.02,.9,PAL[2],{n:90,sp:300,glit:1})],
+      [1080,()=>rocket(.86,top+.24,.85,PAL[0],{n:100,sp:300,g:150,k:1.7,life:1.6,w:1.5})],
+      [1350,()=>rocket(.36,top+.03,.85,PAL[1],{n:100,sp:340,mixc:PAL[3]})],
+      // завршниот: неговата светлина го отвора небото кон поканата
+      [1500,()=>rocket(.5,.4,1.02,GOLD,{n:210,sp:560,life:1.7,w:2,g:70,k:2,mixc:PAL[3],glit:1,then:(x,y)=>{
+        burst(x,y,PAL[2],{n:90,sp:300,life:1.2,quiet:1});burst(x,y,PAL[1],{n:60,sp:170,life:1,ring:1,quiet:1});
+        hx=x;hy=y;rs.setProperty('--hx',x.toFixed(1)+'px');rs.setProperty('--hy',y.toFixed(1)+'px');
+        holeMax=Math.hypot(Math.max(x,W-x),Math.max(y,H-y))*1.45+60;sky.classList.add('hole');holeAt=performance.now()+60;P.open()}})],
+      [2760,()=>{burst(W*.2,H*.3,PAL[1],{n:70,sp:250,life:1.1});}],
+      [2920,()=>{burst(W*.8,H*.24,PAL[0],{n:70,sp:250,life:1.1,glit:1});}],
+      [4250,()=>{cv.style.opacity='0'}],
+      [4780,()=>{finish()}]
+    ];
+  }
+  function finish(){if(done)return;done=true;stop();P.finish()}
+  function end(){ // прескокни / без движење: кратко топење
+    if(done)return;done=true;root.classList.add('done');P.open();sc.classList.add('out');setTimeout(()=>{stop();P.finish()},520)}
+  /* неподвижна слика (сликичка во колекцијата, без движење): два насликани огномети */
+  function still(){
+    c.clearRect(0,0,W,H);c.globalCompositeOperation=BLEND;c.lineCap='round';const q=rng(5);
+    [[.2,(cityTop-70*U)/H,74,0],[.83,(cityTop-112*U)/H,96,1],[.6,(cityTop-34*U)/H,46,4]].forEach(([fx,fy,rad,ci])=>{
+      const x=fx*W,y=fy*H,n=46;for(let i=0;i<n;i++){const a=i/n*6.2832+q()*.1,l=rad*U*(.62+q()*.38),x1=x+Math.cos(a)*l,y1=y+Math.sin(a)*l+l*l*.0016;
+        const g=c.createLinearGradient(x,y,x1,y1);g.addColorStop(0,'transparent');g.addColorStop(.35,'transparent');g.addColorStop(1,PAL[ci]);
+        c.strokeStyle=g;c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);c.stroke();
+        c.fillStyle=PAL[ci];c.beginPath();c.arc(x1,y1,1.5,0,6.2832);c.fill()}});
+  }
+  if(EMBED||P.still)still();else go();
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  document.getElementById('skip').addEventListener('click',e=>{e.stopPropagation();started=true;end()});
+})();
+</script>
+</body>
+</html>

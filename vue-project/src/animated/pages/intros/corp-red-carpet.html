@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Црвен тепих</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {"name":"Премиерно црвена","sw":["#17151a","#b3122a","#d8b25c"],"t":{"scene":"#17151a","paper":"#fbf6ee","ink":"#1d191b","accent":"#b3122a","metal":"#d8b25c","soft":"#f0e4d4"}},
+ {"name":"Кралско сина","sw":["#0d1734","#2447a8","#d5bd7f"],"t":{"scene":"#0d1734","paper":"#f7f7f4","ink":"#0f1a38","accent":"#2447a8","metal":"#d5bd7f","soft":"#e2e7f2"}},
+ {"name":"Зелен салон","sw":["#12241d","#1f6b4a","#cfa860"],"t":{"scene":"#12241d","paper":"#f7f5ec","ink":"#13271f","accent":"#1f6b4a","metal":"#cfa860","soft":"#e4ead9"}},
+ {"name":"Бел камен","sw":["#e9e4dc","#b3122a","#a9873f"],"t":{"scene":"#e9e4dc","paper":"#ffffff","ink":"#231d1c","accent":"#b3122a","metal":"#a9873f","soft":"#f6f0e6"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;color:var(--t-onscene)}
+.stage{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.stage>*{position:absolute;pointer-events:none}
+.stage.out{opacity:0;transition:opacity .5s ease}
+[hidden]{display:none!important}
+.tap{white-space:nowrap;animation:pulse 2.4s ease-in-out infinite;transition:opacity .35s ease}
+@keyframes pulse{0%,100%{opacity:.74}50%{opacity:1}}
+.go .tap{opacity:0;animation:none}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;cursor:pointer;transition:opacity .4s}
+.gone .skip,.embed .skip{opacity:0;pointer-events:none}
+body{font-family:"Golos Text",system-ui,sans-serif}
+canvas{left:0;top:0;width:100%;height:100%}
+.txt{left:0;right:0;top:max(96px,calc(env(safe-area-inset-top) + 92px));padding:0 22px;text-align:center}
+.dear{font-size:clamp(14px,3.800vw,17px)}
+.co{margin-top:.8em;font-weight:600;font-size:clamp(11.500px,3.100vw,14px);letter-spacing:.24em;text-transform:uppercase;color:var(--t-metal-scene)}
+.ttl{margin:.2em auto 0;max-width:12em;font-family:"Cormorant SC",serif;font-weight:700;font-size:clamp(34px,11vw,84px);line-height:1;text-wrap:balance;overflow-wrap:break-word}
+.date{margin-top:.75em;font-weight:500;font-size:clamp(13px,3.600vw,17px)}
+.tap{left:50%;translate:-50% 0;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px),3.400svh);font-weight:600;font-size:clamp(12.500px,3.400vw,15px);padding:.85em 1.600em;border-radius:3px;color:var(--t-ink);background:var(--t-paper);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.skip{font:500 12.500px "Golos Text",sans-serif;color:var(--t-onscene);background:color-mix(in srgb,var(--t-scene) 72%,transparent);border:1px solid color-mix(in srgb,var(--t-onscene) 32%,transparent);padding:10px 15px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+<canvas id="cv"></canvas>
+  <div class="txt" id="txt">
+    <p class="dear" data-k="dear"></p>
+    <p class="co" data-k="company"></p>
+    <h1 class="ttl" id="ttl" data-k="title"></h1>
+    <p class="date" data-k="dateText"></p>
+  </div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,T=P.theme,root=document.documentElement,st=root.style,$=i=>document.getElementById(i);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const STILL=P.still||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage=$('stage'),skip=$('skip'),ttl=$('ttl');
+  P.fill();
+  document.querySelectorAll('.txt [data-k]').forEach(el=>{if(!el.textContent.trim())el.hidden=true});
+  let raf=0,started=false,done=false;const timers=[];
+  const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,sm=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+  const rgba=(c,a)=>'rgba('+[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)).join(',')+','+a+')';
+  function fit(){ttl.style.fontSize='';let fs=parseFloat(getComputedStyle(ttl).fontSize);const maxH=Math.max(78,innerHeight*0.155);
+    while(fs>19&&(ttl.scrollHeight>maxH||ttl.scrollWidth>ttl.clientWidth+1)){fs-=1;ttl.style.fontSize=fs+'px'}}
+  fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('resize',fit);
+  function finish(){if(done)return;done=true;cancelAnimationFrame(raf);timers.forEach(clearTimeout);root.classList.add('gone');stage.style.display='none';P.finish()}
+  function end(){if(done||stage.classList.contains('out'))return;started=true;timers.forEach(clearTimeout);root.classList.add('gone');
+    P.open();stage.classList.add('out');setTimeout(finish,520)}
+  /* ---------- сцена во вистинска перспектива: ѕид со влез, под, тепих, столпчиња; камерата оди по тепихот до влезот ---------- */
+  const M=P.mix,dark=T.dark,cv=$('cv'),x=cv.getContext('2d'),txt=$('txt'),EYE=1.5,GZ=12,GW=1.75,GH=4,CW=1.02,Z0=6.6;
+  const red=P.contrast(T.accent,T.scene)<1.5?P.readable(T.accent,T.scene,1.7):T.accent;
+  const C={wall:M(T.scene,'#ffffff',dark?.07:.35),wallD:M(T.scene,'#000000',dark?.35:.12),fl1:dark?M(T.scene,'#ffffff',.2):M(T.scene,T.ink,.14),fl2:M(T.scene,'#000000',dark?.5:.22),
+    c:red,cd:M(red,'#000000',.42),cl:M(red,'#ffffff',.16),m:T.metal,ml:M(T.metal,'#ffffff',.68),md:M(T.metal,'#1a0f00',.6),rope:M(red,'#000000',.24)};
+  let W,H,D,f,hy,cx;
+  function size(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;f=H*(W>H*1.200?.74:.62);hy=H*.6;cx=W/2;txt.style.transformOrigin='50% '+(hy-txt.offsetTop)+'px'}
+  const poly=(a,s)=>{x.beginPath();a.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=s;x.fill()};
+  function draw(cam,zr,rr,roll,glow,flash){
+    const NEAR=.35,p=(X,Y,Z)=>{const d=Math.max(NEAR,Z-cam);return [cx+X*f/d,hy+(EYE-Y)*f/d]};
+    x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
+    const gb=p(0,0,GZ)[1],k=f/(GZ-cam),g=x.createLinearGradient(0,gb-9*k,0,gb);
+    /* ѕид */
+    g.addColorStop(0,C.wallD);g.addColorStop(.55,C.wall);g.addColorStop(1,M(C.wall,C.wallD,.35));x.fillStyle=g;x.fillRect(0,0,W,gb+1);
+    x.lineWidth=Math.max(.6,.014*k);
+    for(let i=-9;i<=9;i++){if(Math.abs(i)<1.500)continue;const X=cx+i*1.300*k;x.strokeStyle=dark?'rgba(0,0,0,.34)':'rgba(0,0,0,.09)';x.beginPath();x.moveTo(X,0);x.lineTo(X,gb);x.stroke();x.strokeStyle=dark?'rgba(255,255,255,.05)':'rgba(255,255,255,.7)';x.beginPath();x.moveTo(X+x.lineWidth,0);x.lineTo(X+x.lineWidth,gb);x.stroke()}
+    x.fillStyle=C.wallD;x.fillRect(0,gb-.28*k,W,.28*k);x.fillStyle=rgba(C.m,.6);x.fillRect(0,gb-.3*k,W,.03*k);
+    /* сјај околу влезот */
+    const hg=x.createRadialGradient(cx,gb-1.900*k,.5*k,cx,gb-1.900*k,5.200*k);hg.addColorStop(0,rgba(M(T.paper,'#ffe2a8',.35),dark?.5:.85));hg.addColorStop(1,rgba(M(T.paper,'#ffe2a8',.35),0));x.fillStyle=hg;x.fillRect(0,0,W,gb);
+    /* под */
+    const fg=x.createLinearGradient(0,gb,0,H);fg.addColorStop(0,C.fl1);fg.addColorStop(1,C.fl2);x.fillStyle=fg;x.fillRect(0,gb,W,H-gb);
+    x.strokeStyle=dark?'rgba(255,255,255,.07)':'rgba(0,0,0,.09)';x.lineWidth=1;
+    for(let i=-14;i<=14;i++){const a=p(i*1.250,0,GZ),b=p(i*1.250,0,cam+NEAR);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
+    for(let z=1.500;z<GZ;z+=1.250){if(z-cam<NEAR)continue;const y=p(0,0,z)[1];if(y>H)continue;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
+    const near=cam+NEAR,lz=Math.max(near,5),lg=x.createLinearGradient(0,gb,0,Math.max(gb+2,p(0,0,lz)[1]));lg.addColorStop(0,rgba(M(T.paper,'#ffe2a8',.4),.55));lg.addColorStop(1,rgba(T.paper,0));
+    poly([p(-GW,0,GZ),p(GW,0,GZ),p(GW*1.700,0,Math.max(near,5)),p(-GW*1.700,0,Math.max(near,5))],lg);
+    /* тепих */
+    const ze=Math.max(near,zr);
+    if(ze<GZ){const a=p(0,0,GZ)[1],b=p(0,0,ze)[1],cg=x.createLinearGradient(0,a,0,Math.max(a+1,Math.min(b,H)));cg.addColorStop(0,M(C.cl,'#ffe2a8',.25));cg.addColorStop(.3,C.c);cg.addColorStop(1,M(C.c,C.cd,.5));
+      poly([p(-CW-.05,-.02,GZ),p(CW+.05,-.02,GZ),p(CW+.05,-.02,ze),p(-CW-.05,-.02,ze)],'rgba(0,0,0,.4)');
+      poly([p(-CW,0,GZ),p(CW,0,GZ),p(CW,0,ze),p(-CW,0,ze)],cg);
+      for(let z=Math.ceil(ze/.36)*.36;z<GZ;z+=.72){const z2=Math.min(GZ,z+.36);poly([p(-CW,0,z),p(CW,0,z),p(CW,0,z2),p(-CW,0,z2)],'rgba(255,255,255,.028)')}
+      for(const s of [-1,1]){poly([p(s*(CW-.07),0,GZ),p(s*(CW-.13),0,GZ),p(s*(CW-.13),0,ze),p(s*(CW-.07),0,ze)],C.m);poly([p(s*(CW-.165),0,GZ),p(s*(CW-.18),0,GZ),p(s*(CW-.18),0,ze),p(s*(CW-.165),0,ze)],rgba(C.m,.75))}}
+    /* влез: рамка и светлина (или отвор кон поканата) */
+    const gx=cx-GW*k,gw=2*GW*k,gt=gb-GH*k,r=GW*k,fw=.17*k;
+    const arch=o=>{x.beginPath();x.moveTo(gx-o,gb);x.lineTo(gx-o,gt+r);x.arc(cx,gt+r,r+o,Math.PI,0);x.lineTo(gx+gw+o,gb);x.closePath()};
+    const mg=x.createLinearGradient(gx-fw,0,gx+gw+fw,0);[[0,C.md],[.05,C.ml],[.12,C.m],[.5,C.ml],[.88,C.m],[.95,C.ml],[1,C.md]].forEach(q=>mg.addColorStop(q[0],q[1]));
+    arch(fw*1.400);x.fillStyle=C.wallD;x.fill();arch(fw);x.fillStyle=mg;x.fill();arch(fw*.42);x.fillStyle=C.md;x.fill();
+    x.globalCompositeOperation='destination-out';arch(0);x.fillStyle='#000';x.fill();x.globalCompositeOperation='source-over';
+    if(glow>0){const ig=x.createRadialGradient(cx,gb-1.600*k,0,cx,gb-1.600*k,3*k);ig.addColorStop(0,rgba(M(T.paper,'#ffffff',.6),glow));ig.addColorStop(.6,rgba(T.paper,glow));ig.addColorStop(1,rgba(M(T.paper,'#ffd98f',.4),glow));arch(0);x.fillStyle=ig;x.fill()}
+    /* столпчиња и јажиња, од назад кон напред; ролната меѓу нив */
+    const zs=[10.800,9,7.200,5.400];if(W/2>1.420*f/3.600+30)zs.push(3.600);let rolled=false;
+    const drawRoll=()=>{rolled=true;const d=zr-cam;if(d<NEAR+.1||rr<=0)return;const a=p(-CW-.03,0,zr-rr*.5),b=p(CW+.03,2*rr,zr),h=a[1]-b[1],X=a[0],w=2*(cx-X),q=x.createLinearGradient(0,b[1],0,a[1]);
+      x.fillStyle='rgba(0,0,0,.34)';x.beginPath();x.ellipse(cx,a[1],w*.53,h*.2,0,0,6.3);x.fill();
+      q.addColorStop(0,C.cl);q.addColorStop(.16,M(C.c,'#ffffff',.3));q.addColorStop(.42,C.c);q.addColorStop(.8,C.cd);q.addColorStop(1,M(C.cd,'#000000',.5));
+      x.save();x.beginPath();x.roundRect?x.roundRect(X,b[1],w,h,h*.09):x.rect(X,b[1],w,h);x.fillStyle=q;x.fill();x.clip();
+      for(const s of [-1,1]){x.fillStyle=rgba(C.m,.9);x.fillRect(cx+s*w*.452-w*.015,b[1],w*.03,h);x.fillStyle=rgba(C.m,.6);x.fillRect(cx+s*w*.42-w*.003,b[1],w*.006,h)}
+      for(let i=0;i<9;i++){const th=((i/9+roll)%1)*Math.PI,y=b[1]+h*(1-Math.cos(th))/2;x.fillStyle='rgba(0,0,0,'+.16*Math.sin(th)+')';x.fillRect(X,y,w,Math.max(1,h*.018))}
+      x.fillStyle=(()=>{const s=x.createLinearGradient(0,b[1],0,a[1]);s.addColorStop(0,'rgba(0,0,0,.12)');s.addColorStop(.2,'rgba(255,255,255,.2)');s.addColorStop(.4,'rgba(255,255,255,0)');s.addColorStop(1,'rgba(0,0,0,.5)');return s})();x.fillRect(X,b[1],w,h);x.restore()};
+    zs.forEach((z,i)=>{
+      if(!rolled&&z<zr)drawRoll();
+      for(const s of [-1,1]){const X=s*1.420,n=zs[i+1];
+        const d=z-cam;if(d>NEAR+.25){const b=p(X,0,z),t=p(X,1,z),u=f/d,w=.055*u;
+          x.fillStyle='rgba(0,0,0,.34)';x.beginPath();x.ellipse(b[0]+.05*u*s,b[1]+.02*u,.25*u,.055*u,0,0,6.3);x.fill();
+          const m=x.createLinearGradient(b[0]-w/2,0,b[0]+w/2,0);m.addColorStop(0,C.md);m.addColorStop(.3,C.ml);m.addColorStop(.55,C.m);m.addColorStop(1,C.md);
+          const m2=x.createLinearGradient(b[0]-.19*u,0,b[0]+.19*u,0);m2.addColorStop(0,C.md);m2.addColorStop(.3,C.ml);m2.addColorStop(.6,C.m);m2.addColorStop(1,C.md);
+          x.fillStyle=m2;x.beginPath();x.ellipse(b[0],b[1],.19*u,.045*u,0,0,3.142);x.lineTo(b[0]-.19*u,b[1]-.02*u);x.quadraticCurveTo(b[0]-.05*u,b[1]-.05*u,b[0]-.04*u,b[1]-.12*u);x.lineTo(b[0]+.04*u,b[1]-.12*u);x.quadraticCurveTo(b[0]+.05*u,b[1]-.05*u,b[0]+.19*u,b[1]-.02*u);x.closePath();x.fill();
+          x.fillStyle=m;x.fillRect(b[0]-w/2,t[1],w,b[1]-t[1]-.08*u);x.fillRect(b[0]-w*.95,t[1]+.045*u,w*1.900,.075*u);
+          const bg=x.createRadialGradient(b[0]-.025*u,t[1]-.055*u,0,b[0],t[1]-.03*u,.08*u);bg.addColorStop(0,'#fff');bg.addColorStop(.25,C.ml);bg.addColorStop(.65,C.m);bg.addColorStop(1,C.md);x.fillStyle=bg;x.beginPath();x.arc(b[0],t[1]-.03*u,.07*u,0,6.3);x.fill()}
+        if(n!==undefined&&n-cam>NEAR+.25||(n===undefined&&z>4&&z-cam>NEAR+.6)){const nz=n===undefined?z-1.800:n;let pr=null;x.lineCap='round';
+          for(let pass=0;pass<2;pass++){pr=null;for(let j=0;j<=12;j++){const v=j/12,zz=lerp(z,nz,v);if(zz-cam<NEAR+.1)break;const q=p(X,.92-.34*4*v*(1-v)+(pass?.014:0),zz),lw=.06*f/(zz-cam);
+            if(pr){x.strokeStyle=pass?rgba(M(C.rope,'#ffffff',.45),.55):C.rope;x.lineWidth=pass?lw*.26:lw;x.beginPath();x.moveTo(pr[0],pr[1]);x.lineTo(q[0],q[1]);x.stroke()}pr=q}}}
+      }});
+    if(!rolled)drawRoll();
+    /* блицови на фоторепортери */
+    for(const q of flash){const Rf=W*.05+H*.06,a=q[2],F=x.createRadialGradient(q[0]*W,q[1]*H,0,q[0]*W,q[1]*H,Rf);F.addColorStop(0,'rgba(255,255,255,'+a+')');F.addColorStop(.12,'rgba(255,255,255,'+.7*a+')');F.addColorStop(.3,'rgba(225,235,255,'+.22*a+')');F.addColorStop(1,'rgba(225,235,255,0)');x.fillStyle=F;x.fillRect(q[0]*W-Rf,q[1]*H-Rf,2*Rf,2*Rf)}
+    const vg=x.createLinearGradient(0,H*.75,0,H);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(cam>6?0:dark?.3:.1)+')');x.fillStyle=vg;x.fillRect(0,H*.75,W,H*.25);
+  }
+  const idle=()=>{size();if(!started)draw(0,Z0,.5,0,1,[])};
+  idle();addEventListener('resize',idle);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(idle);
+  const FL=[[.07,.5,.5],[.93,.47,.85],[.14,.44,1.180],[.88,.53,1.500],[.04,.46,1.800],[.96,.5,2.100]];
+  function run(){
+    let t0=0,op=false;
+    (function step(now){
+      if(!t0)t0=now;const t=(now-t0)/1000;
+      const u=clamp((t-.1)/1.900,0,1),e=u<.5?2*u*u*(1+.0*u):1-Math.pow(-2*u+2,2)/2,zr=Z0-e*(Z0-.2),rr=.5*Math.sqrt(1-e*.88);
+      const v=clamp((t-1.550)/2.550,0,1),ev=v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2,cam=ev*(GZ-.62);
+      if(!op&&t>2.500){op=true;root.classList.add('gone');P.open()}
+      const fl=FL.map(q=>{const a=t-q[2];return [q[0],q[1],a<0||a>.34?0:a<.05?a/.05:1-(a-.05)/.29]}).filter(q=>q[2]>0);
+      draw(cam,t>2.050?-9:zr,rr,(Z0-zr)*.85,1-sm(2.550,3.250,t),fl);
+      const s=GZ/(GZ-cam);txt.style.transform='scale('+Math.min(s,6)+')';txt.style.opacity=1-sm(1.700,2.350,t);
+      if(t<4.080)raf=requestAnimationFrame(step);else finish();
+    })(performance.now());
+    at(6000,finish);
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(STILL)return end();
+    stage.classList.add('go');run();
+  }
+  stage.addEventListener('click',play);
+  stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  skip.addEventListener('click',e=>{e.stopPropagation();end()});
+})();
+</script>
+</body>
+</html>

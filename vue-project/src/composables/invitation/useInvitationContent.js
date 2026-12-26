@@ -12,6 +12,9 @@ import {
 } from '@/utils/eventBasics';
 import { EventDetailTypeSortOrder } from '@/enums/EventDetailType';
 import { withoutUnsavedExamples } from '@/utils/creationSteps';
+import { companyInfoOf } from '@/utils/companyInfo';
+import { ageOf } from '@/utils/celebratedAge';
+import { schoolInfoOf } from '@/utils/schoolInfo';
 
 /**
  * The invitation's content (TD-06 §9): the event's data and its loading,
@@ -160,6 +163,7 @@ export function createInvitationContent(ctx) {
 
   function onInfoChange(data) {
     basicsKnown.value = true;
+    if (data.celebratedAge !== undefined) config.celebratedAge = ageOf(data.celebratedAge);
     if (data.brideName !== undefined) config.brideName = data.brideName;
     if (data.groomName !== undefined) config.groomName = data.groomName;
     // Date and time are the wall clock where the event is (INV-104); kept
@@ -192,6 +196,16 @@ export function createInvitationContent(ctx) {
     config.weddingDateTime = iso;
     config.weddingDate = formatDateFull(iso);
     config.weddingTime = time ? formatTime(iso) : '';
+  }
+
+  function onCompanyChange(info) {
+    config.companyInfo = companyInfoOf(info);
+    markDirty();
+  }
+
+  function onSchoolChange(info) {
+    config.schoolInfo = schoolInfoOf(info);
+    markDirty();
   }
 
   function onRsvpChange(cfg) {
@@ -263,6 +277,10 @@ export function createInvitationContent(ctx) {
       const wall = epochToZonedWallClock(ev.startDate, config.eventTimezone);
       if (wall) setWallClock(wall.slice(0, 10), wall.slice(11, 16));
     }
+
+    config.companyInfo = companyInfoOf(data.companyInfo);
+    config.celebratedAge = ageOf(data.celebratedAge);
+    config.schoolInfo = schoolInfoOf(data.schoolInfo);
 
     const subtitle = localized(ev.messageI18n, ev.message);
     if (subtitle) config.heroLabel = subtitle;
@@ -516,6 +534,9 @@ export function createInvitationContent(ctx) {
       locationLng:     config.locationLng,
       locationMapUrl:  config.locationMapUrl,
       heroLabel:       config.heroLabel,
+      companyInfo:     config.companyInfo,
+      celebratedAge:   config.celebratedAge,
+      schoolInfo:      config.schoolInfo,
     };
   }
 
@@ -574,6 +595,9 @@ export function createInvitationContent(ctx) {
         config.heroMapUrl = info.locationMapUrl;
       }
       if (info.heroLabel) config.heroLabel = info.heroLabel;
+      if (info.companyInfo) config.companyInfo = companyInfoOf(info.companyInfo);
+      if (info.celebratedAge !== undefined) config.celebratedAge = ageOf(info.celebratedAge);
+      if (info.schoolInfo) config.schoolInfo = schoolInfoOf(info.schoolInfo);
     }
   }
 
@@ -687,7 +711,7 @@ export function createInvitationContent(ctx) {
     photos, heroFile, ourStoryFiles, collageFiles, showHeroPreview,
     pickPhoto, removePhoto, restorePhoto, brokenPhoto,
     parseTimeToMinutes,
-    onHeroChange, basicsKnown, onInfoChange, setWallClock, onRsvpChange,
+    onHeroChange, basicsKnown, onInfoChange, setWallClock, onCompanyChange, onSchoolChange, onRsvpChange,
     onDetailsAdd, onDetailsEdit, onDetailsDelete,
     onAgendaAdd, onAgendaEdit, onAgendaDelete,
     onOurStoryAdd, onOurStoryEdit, onOurStoryDelete,

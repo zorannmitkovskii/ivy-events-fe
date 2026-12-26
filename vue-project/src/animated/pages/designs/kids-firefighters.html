@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пожарникари</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Days+One&family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Црвено возило",sw:["#d92b2b","#ffc21f","#1c2a4a"],vars:{},
+  t:{scene:"#bfe6f5",paper:"#ffffff",ink:"#1c2a4a",accent:"#d92b2b",metal:"#ffc21f",soft:"#fff3dc"}},
+ {name:"Сино возило",sw:["#2467b3","#ff8a3c","#ffe3b0"],
+  vars:{"--s1":"#ffd894","--s2":"#fff4db","--onsky":"#14284a","--bg":"#f3f8ff","--card":"#ffffff","--ink":"#14284a","--mute":"#48597a","--hd":"#1f5a9e","--tr":"#2467b3","--trd":"#184a85","--y":"#ff9a3c","--n":"#14284a","--b1":"#f2b98a","--b2":"#dd9a66","--line":"#cfe0f3","--hill":"#f7c677","--road":"#4a5876"},
+  t:{scene:"#ffdf9f",paper:"#ffffff",ink:"#14284a",accent:"#2467b3",metal:"#ff9a3c",soft:"#f3f8ff"}},
+ {name:"Розово возило",sw:["#c93674","#ffce5c","#1d7f86"],
+  vars:{"--s1":"#ffd3e2","--s2":"#fff3ee","--onsky":"#4a1c3a","--bg":"#fff6f9","--card":"#ffffff","--ink":"#4a1c3a","--mute":"#765066","--hd":"#b02b63","--tr":"#c93674","--trd":"#97234f","--y":"#ffce5c","--n":"#176a70","--b1":"#a9dcd6","--b2":"#7fc2bb","--line":"#f6d3e0","--hill":"#ffb9cf","--road":"#6b5470"},
+  t:{scene:"#ffd3e2",paper:"#ffffff",ink:"#4a1c3a",accent:"#c93674",metal:"#ffce5c",soft:"#fff6f9"}},
+ {name:"Ноќна смена",sw:["#131c3d","#d93630","#ffd23f"],
+  vars:{"--s1":"#131c3d","--s2":"#3a4f94","--onsky":"#ffffff","--bg":"#131c3d","--card":"#223063","--ink":"#f4f5ff","--mute":"#c6cdef","--hd":"#ffd23f","--tr":"#d93630","--trd":"#9c211d","--y":"#ffd23f","--n":"#0c1330","--b1":"#4a5b9e","--b2":"#36467f","--line":"#42539a","--hill":"#26356b","--road":"#0c1330"},
+  t:{scene:"#1b2750",paper:"#fffdf5",ink:"#16204a",accent:"#d93630",metal:"#ffd23f",soft:"#e6eaff"}}
+];
+</script>
+<style>
+:root{--s1:#a9def3;--s2:#fdf4de;--onsky:#1c2a4a;--bg:#fff9ee;--card:#ffffff;--ink:#1c2a4a;--mute:#525d78;--hd:#c01f1f;--tr:#d92b2b;--trd:#9f1c1c;--y:#ffc21f;--n:#1c2a4a;--b1:#f0c48e;--b2:#d9a468;--line:#efdfc0;--hill:#a8d08a;--road:#525d78;--on:#ffffff;--ony:#1f1a14;--w:#58c1ee;
+  --chev:repeating-linear-gradient(-45deg,var(--tr) 0 13px,#fff 13px 26px)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+svg{display:block;overflow:visible}
+html{background:var(--bg)}
+body{font:400 17px/1.55 "Golos Text",system-ui,sans-serif;font-synthesis:none;color:var(--ink);background:var(--bg);overflow-x:hidden;overflow-x:clip}
+h1,h2,h3,.f{font-family:"Days One","Golos Text",sans-serif;font-weight:400;line-height:1.14}
+section{position:relative;padding:clamp(44px,9vw,80px) max(20px,calc(50% - 330px))}
+h2{font-size:clamp(26px,7.200vw,42px);text-align:center;color:var(--hd);margin-bottom:clamp(24px,5.500vw,38px);overflow-wrap:anywhere}
+[data-r]{opacity:0;transform:translateY(40px);transition:opacity .45s ease,transform .7s cubic-bezier(.2,.9,.3,1.3)}
+[data-r].in{opacity:1;transform:none}
+
+/* насловна: скалата од возилото стига до прозорецот */
+.hero{min-height:100svh;padding:66px 0 0;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;color:var(--onsky);background:linear-gradient(180deg,var(--s1),var(--s2) 78%)}
+.hero>*{position:relative;z-index:2}
+.hd{width:100%;padding:0 14px;margin:auto 0}
+.kick{font-weight:800;font-size:clamp(14px,3.900vw,18px)}
+.hero h1{font-size:clamp(48px,min(18.500vw,var(--ns)),124px);line-height:1.08;overflow-wrap:anywhere}
+.agew{display:inline-block;font-weight:800;font-size:clamp(17px,4.700vw,22px);line-height:1.2;background:var(--y);color:var(--ony);padding:6px 16px;margin-top:4px;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);padding-inline:26px}
+.hero{--sw:min(100vw,56svh,560px);--ns:12svh}@media(max-height:700px){.hero{--sw:min(100vw,46svh,560px);--ns:9.500svh;padding-top:58px!important}}
+@media(min-width:700px){.hero{--sw:min(46svh,560px);--ns:11svh}}
+.sc{width:var(--sw);aspect-ratio:400/470;flex:none;margin-top:clamp(8px,2svh,20px)}
+.sc svg{width:100%;height:100%}
+.road{position:absolute!important;left:0;right:0;bottom:0;height:var(--rh);z-index:1!important;background:linear-gradient(var(--y),var(--y)) 0 0/0 0,var(--road)}
+.hero{--rh:calc(var(--sw)*.05 + 92px)}
+.town{position:absolute!important;z-index:0!important;left:50%;bottom:var(--rh);width:1600px;height:230px;translate:-50% 0}
+.when{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px;width:max-content;max-width:calc(100% - 28px);min-height:60px;margin:6px 0 clamp(18px,3svh,26px);background:linear-gradient(var(--sg,#fff),var(--sg,#fff)) padding-box,var(--chev) border-box;border:9px solid transparent;border-radius:12px;padding:8px 18px;font-weight:600;font-size:clamp(15px,4vw,18px);line-height:1.3;color:#1f2740;z-index:3!important}
+.when b{font-size:clamp(23px,6.400vw,30px);line-height:1;color:var(--tr)}
+.num{font-family:"Days One",sans-serif;fill:var(--tr)}
+.truck{transition:transform 1.100s cubic-bezier(.2,.8,.3,1.05)}
+html:not(.go) .truck{transform:translateX(-440px)}
+.ladw{transition:transform .9s cubic-bezier(.3,.9,.4,1.15) 1.050s;transform-origin:0 0}
+html:not(.go) .ladw{transform:scaleY(.12)}
+.pet{transition:transform .6s cubic-bezier(.2,.9,.3,1.5) .3s,opacity .2s .3s}
+html:not(.go) .pet{transform:translateY(70px);opacity:0}
+.hd>*,.when{transition:opacity .5s ease,transform .7s cubic-bezier(.2,.9,.3,1.3)}
+html:not(.go) .hd>*{opacity:0;transform:translateY(-22px)}
+html:not(.go) .when{opacity:0;transform:translateY(60px)}
+.go .hd h1{transition-delay:.1s}.go .agew{transition-delay:.2s}.go .when{transition-delay:.6s}
+.go .s1{animation:sr .7s steps(2,jump-none) infinite}.go .s2{animation:sr .7s steps(2,jump-none) -.35s infinite}
+@keyframes sr{from{opacity:.25}to{opacity:1}}
+.go .tail{animation:wag .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 100%}
+@keyframes wag{from{transform:rotate(-10deg)}to{transform:rotate(16deg)}}
+.go .paw{animation:paw 1.600s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes paw{0%,60%,100%{transform:none}75%{transform:translateY(-7px) rotate(-12deg)}88%{transform:translateY(-5px) rotate(10deg)}}
+.cl{fill:#fff;opacity:.85;animation:cl 9s ease-in-out infinite alternate}
+@keyframes cl{to{transform:translateX(22px)}}
+.night .cl{opacity:.14}
+.stars{display:none}.night .stars{display:block;position:absolute!important;inset:0 0 45%;z-index:0!important;background:radial-gradient(circle,#fff 1.500px,transparent 2px) 20px 52px/96px 118px,radial-gradient(circle,var(--y) 1.800px,transparent 2.400px) 64px 78px/168px 172px}
+
+/* поздрав: радио-врска */
+.greet .bx{position:relative;background:var(--card);border-radius:20px;padding:clamp(66px,17vw,92px) clamp(20px,5.500vw,40px) clamp(24px,6vw,36px);text-align:center;margin-top:62px;box-shadow:inset 0 -12px 0 var(--y),0 0 0 2px var(--line)}
+.greet svg{position:absolute;left:50%;top:-62px;width:clamp(136px,37vw,180px);translate:-50% 0}
+.greet .f{font-size:clamp(23px,6.300vw,32px);color:var(--hd);margin-bottom:10px}
+.greet p:last-child{font-size:clamp(17px,4.600vw,20px);padding-bottom:10px}
+/* одбројување: манометри */
+.ct{padding-top:10px}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,2vw,16px);max-width:560px;margin:0 auto}
+.cd div{position:relative;text-align:center}
+.cd svg{width:100%}
+.nd{transform-origin:50px 50px;transition:transform .6s cubic-bezier(.3,1.500,.5,1)}
+.cd b{position:absolute;left:0;right:0;top:0;aspect-ratio:1;display:grid;place-items:center;padding-top:34%;font:400 clamp(17px,5.200vw,32px)/1 "Days One",sans-serif;color:#1f2740}
+.cd span{display:block;margin-top:7px;font-size:clamp(12px,3.300vw,15px);font-weight:800}
+/* малку за: опрема на закачалки */
+.rail{height:12px;border-radius:8px;background:var(--n);margin:0 -4px;position:relative;z-index:1}
+.night .rail{background:var(--line)}
+.facts{list-style:none;display:grid;gap:26px}
+.facts li{position:relative;width:88%;background:var(--card);border:3px solid var(--tr);border-radius:16px;padding:22px 20px 20px 96px;min-height:112px;display:flex;flex-direction:column;justify-content:center}
+.facts li:nth-child(even){margin-left:12%;padding:22px 96px 20px 20px;border-color:var(--n);text-align:right}
+.night .facts li:nth-child(even){border-color:var(--y)}
+.facts li::before{content:"";position:absolute;top:-29px;left:46px;width:9px;height:32px;background:var(--y)}
+.facts li:nth-child(even)::before{left:auto;right:46px}
+.facts svg{position:absolute;left:12px;top:50%;width:74px;height:74px;translate:0 -50%}
+.facts li:nth-child(even) svg{left:auto;right:12px}
+.facts ul,.facts{padding-top:26px}
+.facts small{font-weight:800;color:var(--hd)}
+.facts h3,.info h3{font-size:clamp(18px,4.900vw,22px);color:var(--hd);margin-bottom:3px;overflow-wrap:anywhere}
+.facts p,.prog p{color:var(--mute)}
+/* програма: цревото води од точка до точка */
+.pr{background:var(--n);color:#fff}
+.pr h2{color:var(--y)}
+.prog{list-style:none;max-width:560px;margin:0 auto}
+.prog li>div{position:relative;z-index:1;background:var(--card);color:var(--ink);border-radius:18px;padding:22px 20px 20px;border:3px solid transparent}
+.night .prog li>div{border-color:var(--line)}
+.prog time{display:inline-block;font:400 clamp(24px,6.800vw,32px)/1 "Days One",sans-serif;background:var(--y);color:var(--ony);border-radius:9px;padding:8px 14px 9px;margin-bottom:12px}
+.prog h3{font-size:clamp(20px,5.500vw,26px);color:var(--hd);margin-bottom:5px;overflow-wrap:anywhere}
+.prog .wh{color:var(--ink);font-weight:600}
+.hose{width:100%;height:76px;margin:-8px 0}
+.hose path{vector-effect:non-scaling-stroke}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btns a,.btns button{font:600 14.500px/1 "Golos Text",sans-serif;min-height:42px;display:inline-flex;align-items:center;padding:0 15px;border-radius:9px;border:2px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer}
+.btns a:first-child{background:var(--tr);border-color:var(--tr);color:var(--on)}
+/* галерија: прозорци на зградата */
+.gl{background:var(--b1);border-top:16px solid var(--b2)}
+.gl h2{color:#1f2740}.night .gl h2{color:var(--y)}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:34px 22px;max-width:600px;margin:0 auto}
+.gal div{position:relative}
+.gal span{display:block;border:8px solid #fff;border-bottom-width:12px;border-radius:8px 8px 0 0;overflow:hidden;box-shadow:0 0 0 3px var(--b2)}
+.gal img{width:100%;aspect-ratio:.9;object-fit:cover;display:block}
+.gal div::after{content:"";position:absolute;left:-7px;right:-7px;bottom:-17px;height:20px;border-radius:3px 3px 8px 8px;background:var(--tr)}
+/* детали: табли */
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.info article{background:radial-gradient(circle at 14px 14px,rgba(0,0,0,.35) 0 4px,transparent 4.500px),radial-gradient(circle at calc(100% - 14px) 14px,rgba(0,0,0,.35) 0 4px,transparent 4.500px),radial-gradient(circle at 14px calc(100% - 14px),rgba(0,0,0,.35) 0 4px,transparent 4.500px),radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),rgba(0,0,0,.35) 0 4px,transparent 4.500px),var(--y);color:var(--ony);border-radius:14px;padding:26px 26px 24px;text-align:center}
+.info h3{color:var(--ony)}
+/* одговор */
+form{max-width:560px;margin:0 auto;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 0 0 3px var(--line)}
+.ch{height:26px;background:var(--chev)}
+.fb{padding:clamp(20px,5.500vw,36px)}
+.q{font-size:clamp(20px,5.600vw,27px);text-align:center;margin-bottom:18px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans button{font:800 17px/1.15 "Golos Text",sans-serif;min-height:62px;border-radius:14px;border:3px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;padding:8px;transition:transform .25s cubic-bezier(.2,.9,.3,1.6),background .2s}
+.ans button.on{background:var(--y);border-color:var(--y);color:var(--ony);transform:scale(1.04)}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s ease}
+.more>div{overflow:hidden;min-height:0}
+.answered .more{grid-template-rows:1fr}
+label{display:block;margin-top:16px;font-weight:600;font-size:16px}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:400 17px/1.3 "Golos Text",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--bg) 65%,var(--card));border:2.500px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px}
+option{color:#222;background:#fff}
+textarea{min-height:92px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--y);outline-offset:1px}
+input.err{border-color:var(--tr)}
+form [type=submit]{width:100%;margin:20px 0 7px;min-height:60px;border:0;border-radius:14px;background:var(--tr);color:var(--on);font:400 21px/1 "Days One",sans-serif;cursor:pointer;box-shadow:0 7px 0 var(--trd)}
+form [type=submit]:active{translate:0 4px;box-shadow:0 3px 0 var(--trd)}
+[data-thanks]{display:none;text-align:center;padding:10px 0}
+[data-thanks].show{display:block;animation:pp .6s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pp{from{transform:scale(.7);opacity:0}}
+[data-thx-t]{font:400 clamp(24px,6.500vw,32px)/1.2 "Days One",sans-serif;color:var(--hd)}
+[data-thx-s]{margin-top:8px;font-size:18px}
+.sent .q,.sent .ans,.sent .more{display:none}
+/* крај */
+footer{position:relative;text-align:center;padding:48px 20px 0;overflow:hidden;color:var(--onsky);background:linear-gradient(180deg,var(--s1),var(--s2) 80%)}
+footer .bye{font-size:clamp(30px,8.400vw,52px)}
+footer .n{font-size:clamp(24px,6.500vw,34px);margin:8px 0 14px;overflow-wrap:anywhere}
+footer .end{height:clamp(160px,44vw,230px);margin:22px -20px 0;position:relative;background:linear-gradient(var(--road),var(--road)) 0 100%/100% 22% no-repeat}
+footer .end svg{position:absolute;left:50%;bottom:6%;height:92%;translate:-50% 0}
+.go .drv{animation:drv .5s ease-in-out infinite alternate}
+@keyframes drv{to{transform:translateY(-2.500px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.still [data-r]{opacity:1!important;transform:none!important}
+.still *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tk" viewBox="0 0 330 180" overflow="visible">
+    <rect x="70" y="4" width="20" height="15" rx="7" fill="#3aa0ff" class="s1"/><rect x="94" y="4" width="20" height="15" rx="7" fill="var(--y)" class="s2"/><rect x="64" y="16" width="56" height="7" rx="3" fill="var(--n)"/>
+    <path d="M10 148V92Q10 78 24 74L42 66L60 32Q65 22 76 22H128V148Z" fill="var(--tr)"/><path d="M124 40H318Q326 40 326 48V148H124Z" fill="var(--tr)"/><path d="M124 40H130V148H124Z" fill="var(--trd)"/>
+    <path d="M52 66L68 38Q70 34 76 34H86V66Z" fill="#d8f1fb"/><path d="M92 34H118V66H92Z" fill="#d8f1fb"/><path d="M60 60L74 38H80L66 62ZM98 62L110 36H115L103 62Z" fill="#fff" opacity=".8"/>
+    <path d="M89 28V140" stroke="var(--trd)" stroke-width="3"/><rect x="96" y="82" width="14" height="5" rx="2.500" fill="#fff"/>
+    <path d="M10 104H326V116H10Z" fill="#fff"/><path d="M10 116H326V121H10Z" fill="var(--y)"/>
+    <rect x="140" y="50" width="54" height="48" rx="5" fill="#e6ebf2"/><path d="M140 60H194M140 69H194M140 78H194M140 87H194" stroke="#b6c0cf" stroke-width="3"/><rect x="160" y="90" width="14" height="5" rx="2" fill="var(--n)"/>
+    <rect x="270" y="50" width="46" height="48" rx="5" fill="#e6ebf2"/><circle cx="293" cy="74" r="18" fill="var(--y)"/><circle cx="293" cy="74" r="12" fill="none" stroke="var(--trd)" stroke-width="3"/><circle cx="293" cy="74" r="4" fill="var(--trd)"/>
+    <circle cx="18" cy="96" r="7" fill="#fff3c0"/><rect x="0" y="136" width="66" height="16" rx="5" fill="#e6ebf2"/><rect x="306" y="136" width="24" height="14" rx="4" fill="#e6ebf2"/>
+    <path d="M44 150Q44 118 76 118T108 150ZM222 150Q222 118 254 118T286 150Z" fill="var(--trd)"/>
+    <circle cx="76" cy="150" r="27" fill="#23293b"/><circle cx="76" cy="150" r="13" fill="#e6ebf2"/><circle cx="76" cy="150" r="5" fill="#8a94a6"/><circle cx="254" cy="150" r="27" fill="#23293b"/><circle cx="254" cy="150" r="13" fill="#e6ebf2"/><circle cx="254" cy="150" r="5" fill="#8a94a6"/>
+  </symbol>
+  <symbol id="dog" viewBox="0 0 116 132" overflow="visible">
+    <path class="tail" d="M88 116Q110 116 112 92" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M46 128Q36 84 56 62Q80 60 88 84Q100 106 96 128Z" fill="#fff"/><path d="M70 128Q66 100 86 98Q100 104 98 128Z" fill="#eef0f4"/>
+    <path d="M42 128V88Q44 80 52 82L58 128ZM60 128V92H72V128Z" fill="#fff"/><path d="M36 122H58V131H40Q34 130 36 122ZM56 122H76V131H60Q54 130 56 122ZM76 122H98V131H78Q72 130 76 122Z" fill="#fff"/>
+    <g fill="#23293b"><ellipse cx="80" cy="78" rx="7" ry="6"/><ellipse cx="86" cy="100" rx="6" ry="8"/><ellipse cx="64" cy="92" rx="5" ry="4"/><ellipse cx="50" cy="104" rx="4" ry="5"/><ellipse cx="76" cy="116" rx="5" ry="4"/><ellipse cx="66" cy="110" rx="3" ry="4"/></g>
+    <path d="M44 66Q58 78 78 66L76 56H48Z" fill="var(--y)"/><circle cx="54" cy="75" r="6" fill="var(--tr)"/>
+    <path d="M36 14Q26 8 24 24Q28 34 38 30Z" fill="#23293b"/>
+    <path d="M32 26Q36 8 58 8Q82 10 82 36Q82 60 58 62Q46 64 36 60Q8 62 6 48Q6 38 26 36Q30 34 32 26Z" fill="#fff"/>
+    <path d="M62 12Q90 6 92 34Q94 58 82 60Q70 54 70 36Q70 22 62 12Z" fill="#23293b"/>
+    <ellipse cx="50" cy="15" rx="5" ry="3.500" fill="#23293b"/><ellipse cx="58" cy="50" rx="4.500" ry="4" fill="#23293b"/><ellipse cx="30" cy="42" rx="2.500" ry="2" fill="#23293b"/>
+    <ellipse cx="9" cy="42" rx="7" ry="5.500" fill="#23293b"/><path d="M12 53Q24 58 36 50" stroke="#23293b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M20 56Q20 68 27 67T31 54Z" fill="#ff7d8c"/>
+    <circle cx="44" cy="31" r="4.500" fill="#23293b"/><circle cx="42.500" cy="29.500" r="1.500" fill="#fff"/><path d="M39 21Q44 18 49 21" stroke="#23293b" stroke-width="2.500" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="hel" viewBox="0 0 180 120" overflow="visible">
+    <path d="M22 92Q18 22 90 20T158 92Z" fill="var(--tr)"/><path d="M90 20Q112 22 116 92H64Q68 22 90 20Z" fill="var(--trd)"/><path d="M80 14Q90 8 100 14L104 92H76Z" fill="var(--tr)"/>
+    <path d="M4 100Q6 86 24 86H156Q174 86 176 100Q178 110 160 108Q90 96 20 108Q2 110 4 100Z" fill="var(--y)"/><path d="M36 62Q42 40 58 34" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".5"/>
+    <circle cx="90" cy="64" r="21" fill="#fff"/><path d="M90 48Q104 64 100 72Q97 81 90 81T80 72Q78 66 84 60Q86 64 88 62Q91 56 90 48Z" fill="var(--y)"/><path d="M90 64Q97 72 94 76Q90 80 86 76Q84 71 90 64Z" fill="var(--tr)"/>
+  </symbol>
+  <symbol id="e1" viewBox="0 0 74 74" overflow="visible"><path d="M26 10H48V18H26Z" fill="var(--y)"/><path d="M22 22Q22 14 37 14T52 22V58H22Z" fill="var(--tr)"/><rect x="16" y="58" width="42" height="11" rx="4" fill="var(--trd)"/><rect x="17" y="24" width="40" height="7" rx="3" fill="var(--trd)"/><circle cx="37" cy="43" r="9" fill="var(--y)"/><circle cx="37" cy="43" r="4" fill="var(--trd)"/><rect x="8" y="37" width="14" height="12" rx="3" fill="var(--y)"/><rect x="52" y="37" width="14" height="12" rx="3" fill="var(--y)"/></symbol>
+  <symbol id="e2" viewBox="0 0 74 74" overflow="visible"><path d="M20 4H46V40Q66 42 68 58V64H20Z" fill="var(--y)"/><path d="M18 62H70V70H18Z" fill="#23293b"/><path d="M20 12H46V20H20Z" fill="var(--tr)"/><path d="M48 44Q62 46 64 58H52Z" fill="#fff" opacity=".35"/><path d="M26 4V-1H40V4" stroke="#23293b" stroke-width="3" fill="none"/></symbol>
+</svg>
+
+<section class="hero" data-sec="hero">
+  <i class="stars"></i>
+  <svg class="town" viewBox="0 0 1600 230" preserveAspectRatio="none" aria-hidden="true"><path d="M0 230V120H90V60H200V130H260V90L320 50L380 90V150H430V80H540V140H600V230ZM1000 230V110H1080V70H1190V140H1250V96L1310 56L1370 96V120H1440V50H1530V130H1600V230Z" fill="var(--hill)"/><path d="M0 230V190Q400 140 800 186T1600 180V230Z" fill="var(--hill)"/></svg>
+  <div class="hd">
+    <p class="kick">Роденден во пожарна станица</p>
+    <h1 data-k="name"></h1>
+    <p class="agew" id="agew"><span>Полни</span> <b data-k="age"></b> <span data-yr>години</span></p>
+  </div>
+  <div class="sc"><svg viewBox="0 0 400 470" aria-hidden="true">
+    <path class="cl" d="M30 86Q8 86 12 68Q18 54 34 60Q42 38 64 44Q82 48 84 62Q104 56 110 74Q112 86 96 86Z"/>
+    <!-- зграда со прозорец -->
+    <path d="M224 470V34H396V470Z" fill="var(--b1)"/><path d="M214 14H406V38H214Z" fill="var(--b2)"/><path d="M226 14V2H250V14ZM262 14V2H286V14ZM298 14V2H322V14ZM334 14V2H358V14ZM370 14V2H394V14Z" fill="var(--b2)"/><g fill="var(--b2)" opacity=".7"><rect x="232" y="62" width="22" height="9" rx="2"/><rect x="368" y="50" width="22" height="9" rx="2"/><rect x="236" y="230" width="22" height="9" rx="2"/><rect x="362" y="212" width="24" height="9" rx="2"/><rect x="228" y="78" width="12" height="9" rx="2"/></g>
+    <rect x="262" y="58" width="108" height="120" rx="8" fill="#fff"/><rect x="271" y="67" width="90" height="103" rx="4" fill="var(--wn,#ffe7a3)"/><g id="win"></g><path d="M252 172H380V188H252Z" fill="#fff"/>
+    <rect x="272" y="248" width="86" height="80" rx="6" fill="#fff"/><path d="M279 255H312V321H279ZM318 255H351V321H318Z" fill="var(--wn,#d8f1fb)"/>
+    <!-- возило, скала -->
+    <g class="truck"><g transform="translate(246 332) rotate(-164)"><g class="ladw"><path d="M0 0V160" stroke="#8a94a6" stroke-width="25" stroke-dasharray="5 11"/><path d="M-13 0V166M13 0V166" stroke="var(--y)" stroke-width="6.500" stroke-linecap="round"/></g></g>
+      <path d="M214 344L226 316H268L280 344Z" fill="var(--n)"/><circle cx="246" cy="330" r="9" fill="var(--y)"/>
+      <use href="#tk" x="12" y="296" width="330" height="180"/><g id="un"></g></g>
+    <g class="pet"><use href="#dog" x="303" y="366" width="96" height="109"/></g>
+  </svg></div>
+  <div class="when" id="when"><span data-k="dateText" data-hide="dateText"></span><b class="f" data-k="time" data-hide="time"></b><span data-k="place" data-hide="place"></span></div>
+  <i class="road"></i>
+</section>
+
+<section class="greet" data-sec="greet">
+  <div class="bx" data-r>
+    <svg viewBox="0 0 180 120" aria-hidden="true"><use href="#hel" width="180" height="120"/></svg>
+    <p class="f" data-k="dear"></p>
+    <p>Внимание, внимание! Свеќичките на тортата ќе светнат и ни треба екипа за дување. Облечете чизми, качете се во возилото и дојдете на мојот роденден!</p>
+  </div>
+</section>
+
+<section class="ct" data-sec="count">
+  <h2 data-r>Тргнуваме за</h2>
+  <div class="cd" data-r id="cdw"><div><b id="cd">0</b><span>дена</span></div><div><b id="ch">0</b><span>часа</span></div><div><b id="cm">0</b><span>минути</span></div><div><b id="cs">0</b><span>секунди</span></div></div>
+</section>
+
+<section data-sec="story">
+  <h2 data-r><span>Малку за</span> <span data-k="name"></span></h2>
+  <div class="rail"></div>
+  <ul class="facts" id="story"></ul>
+</section>
+
+<section class="pr" data-sec="program">
+  <h2 data-r>План на акцијата</h2>
+  <ol class="prog" id="prog"></ol>
+</section>
+
+<section class="gl" data-sec="gallery">
+  <h2 data-r>Од албумот</h2>
+  <div class="gal" id="gal"></div>
+</section>
+
+<section data-sec="info">
+  <h2 data-r>Важни упатства</h2>
+  <div class="info" id="info"></div>
+</section>
+
+<section data-sec="rsvp">
+  <h2 data-r>Јавете се во станицата</h2>
+  <form id="rsvp" data-r>
+    <div class="ch"></div>
+    <div class="fb">
+    <p class="q f">Дали ќе дојдете?</p>
+    <div class="ans"><button type="button" data-a="yes">Да, доаѓаме!</button><button type="button" data-a="no">За жал, не</button></div>
+    <div class="more"><div>
+      <label>Име и презиме<input name="name" autocomplete="name"></label>
+      <div data-yes-only hidden>
+        <label>Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Алергии или посебна исхрана<input name="diet"></label>
+      </div>
+      <label>Порака или честитка<textarea name="msg"></textarea></label>
+      <button type="submit">Испрати</button>
+    </div></div>
+    <div data-thanks><p data-thx-t></p><p data-thx-s></p></div>
+    </div>
+  </form>
+</section>
+
+<footer data-sec="foot">
+  <p class="bye f" data-r>Ве чекаме, екипо!</p>
+  <p class="n f" data-k="name" data-r></p>
+  <p data-r data-hide="rsvpBy"><span>Ве молиме одговорете до</span> <span data-k="rsvpBy"></span></p>
+  <div class="end" aria-hidden="true"><svg viewBox="0 0 400 200"><g class="drv"><path d="M150 52H330" stroke="#8a94a6" stroke-width="16" stroke-dasharray="4 9"/><path d="M146 44H334M146 60H334" stroke="var(--y)" stroke-width="5" stroke-linecap="round"/><use href="#tk" x="22" y="22" width="312" height="170"/></g><use href="#dog" x="318" y="92" width="86" height="98"/></svg></div>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>Object.assign(window.PREVOD||{},{"година":["vjeç",""]})</script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,E=P.esc,T=P.tr,$=s=>document.querySelector(s),R=document.documentElement;
+  const off=k=>{const s=$(`[data-sec="${k}"]`);if(s)s.style.display='none'};
+  if(P.boja===4){R.classList.add('night');R.style.setProperty('--wn','#ffdf80')}
+  document.querySelectorAll('[data-hide]').forEach(el=>{if(!D[el.dataset.hide])el.hidden=true});
+  if(!D.dateText&&!D.time&&!D.place)$('#when').hidden=true;
+  if(D.age)$('[data-yr]').textContent=T(D.age==='1'?'година':'години');else $('#agew').hidden=true;
+  const nm=$('.hero h1');
+  const fit=(el,min)=>{el.style.whiteSpace='nowrap';el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize);while(f>min&&el.scrollWidth>el.clientWidth+1){f-=2;el.style.fontSize=f+'px'}if(el.scrollWidth>el.clientWidth+1)el.style.whiteSpace=''};
+  const refit=()=>fit(nm,26);refit();document.fonts&&document.fonts.ready.then(refit);addEventListener('resize',refit);
+  // бројот на возилото = години; во прозорецот: сликата или маче што чека помош
+  if(D.age)$('#un').innerHTML=`<circle cx="244" cy="372" r="31" fill="#fff"/><circle cx="244" cy="372" r="31" fill="none" stroke="var(--y)" stroke-width="5"/><text class="num" x="244" y="${D.age.length>1?386:389}" text-anchor="middle" style="font-size:${D.age.length>1?38:48}px">${E(D.age)}</text>`;
+  const ph=P.photo(900);
+  $('#win').innerHTML=ph?`<image href="${E(ph)}" x="271" y="67" width="90" height="105" preserveAspectRatio="xMidYMid slice"/>`
+    :`<path d="M271 67H288Q286 100 271 118ZM361 67H344Q346 100 361 118Z" fill="var(--tr)"/><path d="M290 172Q286 126 316 126T342 172Z" fill="#8e97ad"/><path d="M290 118L292 90L308 102ZM342 118L340 90L324 102Z" fill="#8e97ad"/><path d="M294 108L295 97L302 102ZM338 108L337 97L330 102Z" fill="#ffb9c4"/><path d="M288 124Q288 100 316 100T344 124Q344 144 316 144T288 124Z" fill="#8e97ad"/><ellipse cx="316" cy="131" rx="13" ry="9" fill="#fff"/><circle cx="304" cy="120" r="5.500" fill="#fff"/><circle cx="328" cy="120" r="5.500" fill="#fff"/><circle cx="303" cy="121" r="3.200" fill="#23293b"/><circle cx="327" cy="121" r="3.200" fill="#23293b"/><path d="M313 126H319L316 130Z" fill="#ff8297"/><path d="M310 133Q313 136 316 133Q319 136 322 133" stroke="#23293b" stroke-width="2" fill="none" stroke-linecap="round"/><rect class="paw" x="288" y="150" width="15" height="25" rx="7.500" fill="#fff"/><rect x="330" y="160" width="15" height="16" rx="7.500" fill="#fff"/>`;
+
+  // манометри
+  const mx=[365,24,60,60],nds=[];
+  document.querySelectorAll('#cdw>div').forEach((d,i)=>{let t='';for(let k=0;k<=8;k++){const a=(-210+k*30)*Math.PI/180;t+=`M${(50+Math.cos(a)*39).toFixed(1)} ${(50+Math.sin(a)*39).toFixed(1)}L${(50+Math.cos(a)*32).toFixed(1)} ${(50+Math.sin(a)*32).toFixed(1)}`}
+    d.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="var(--${i%2?'y':'tr'})"/><circle cx="50" cy="50" r="42" fill="#fff"/><path d="${t}" stroke="#8a94a6" stroke-width="3" stroke-linecap="round"/><g class="nd"><path d="M47 50L50 17L53 50Z" fill="var(--tr)"/></g><circle cx="50" cy="50" r="6" fill="#23293b"/></svg>`);nds.push(d.querySelector('.nd'))});
+  P.countdown(t=>{[t.d,t.h,t.m,t.s].forEach((v,i)=>{nds[i].style.transform=`rotate(${(-120+240*Math.min(1,v/mx[i])).toFixed(0)}deg)`});$('#cd').textContent=t.d;$('#ch').textContent=t.h;$('#cm').textContent=t.m;$('#cs').textContent=t.s});
+
+  const story=D.story||[],prog=D.program||[],pics=P.photos(700),det=D.details||[];
+  if(!story.length)off('story');if(!prog.length)off('program');if(!pics.length)off('gallery');if(!det.length)off('info');
+  const it=s=>`data-r data-item="${E(s.item||'')}"`;
+  const ic=['<svg viewBox="0 0 180 120" aria-hidden="true"><use href="#hel" width="180" height="120"/></svg>','<svg viewBox="0 0 74 74" aria-hidden="true"><use href="#e1" width="74" height="74"/></svg>','<svg viewBox="0 0 74 74" aria-hidden="true"><use href="#e2" width="74" height="74"/></svg>'];
+  $('#story').innerHTML=story.map((s,i)=>`<li ${it(s)}>${ic[i%3]}${s.yr?`<small>${E(s.yr)}</small>`:''}${s.title?`<h3>${E(s.title)}</h3>`:''}${s.text?`<p>${E(s.text)}</p>`:''}</li>`).join('');
+  // црево меѓу точките, наизменично лево и десно; на крајот прскалка
+  const hose=i=>{const d=i%2?'M84 0C84 46 16 30 16 76':'M16 0C16 46 84 30 84 76';return `<svg class="hose" viewBox="0 0 100 76" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="var(--trd)" stroke-width="19" fill="none"/><path d="${d}" stroke="var(--tr)" stroke-width="13" fill="none"/><path d="${d}" stroke="var(--y)" stroke-width="3" stroke-dasharray="10 9" fill="none"/></svg>`};
+  $('#prog').innerHTML=prog.map((ev,i)=>`<li ${it(ev)}>${i?hose(i-1):''}<div>${ev.time?`<time>${E(ev.time)}</time>`:''}<h3>${E(ev.title)}</h3>${ev.where?`<p class="wh">${E(ev.where)}</p>`:''}${ev.text&&ev.text!==ev.where?`<p>${E(ev.text)}</p>`:''}${P.hasMap(ev)||P.hasCal(ev)?`<div class="btns">${P.hasMap(ev)?`<a href="${E(P.mapOf(ev))}">${T('Мапа')}</a>`:''}${P.hasCal(ev)?`<a href="${E(P.gcalUrl(ev))}">${T('Google календар')}</a><button type="button" data-ics="${i}">${T('Apple / Outlook')}</button>`:''}</div>`:''}</div></li>`).join('');
+  $('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(prog[+b.dataset.ics])});
+  $('#gal').innerHTML=pics.map(u=>`<div data-r><span><img src="${E(u)}" alt="" loading="lazy"></span></div>`).join('');
+  $('#info').innerHTML=det.map(d=>`<article ${it(d)}>${d.title?`<h3>${E(d.title)}</h3>`:''}${d.text?`<p>${E(d.text)}</p>`:''}</article>`).join('');
+  P.rsvp($('#rsvp'));
+  if(P.still)R.classList.add('go','still');
+  P.start(()=>R.classList.add('go'));
+  P.reveal();
+})();
+</script>
+</body>
+</html>

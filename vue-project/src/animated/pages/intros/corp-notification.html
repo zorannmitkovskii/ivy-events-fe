@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Известување</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Индиго и злато",sw:["#171a3a","#3b3fa8","#d9b36a"],t:{scene:"#171a3a",paper:"#fbfaf6",ink:"#161a36",accent:"#3b3fa8",metal:"#d9b36a",soft:"#e6e7f7"}},
+ {name:"Графит и корал",sw:["#1d1f23","#c8432c","#c9ccd2"],t:{scene:"#1d1f23",paper:"#f7f5f2",ink:"#22252a",accent:"#c8432c",metal:"#c9ccd2",soft:"#eceae6"}},
+ {name:"Смарагд и месинг",sw:["#0f2a24","#17695a","#c9a65c"],t:{scene:"#0f2a24",paper:"#f8f6ee",ink:"#12302a",accent:"#17695a",metal:"#c9a65c",soft:"#dfeadf"}},
+ {name:"Утринска светла",sw:["#e4e9f2","#2f62d8","#131a2b"],t:{scene:"#e4e9f2",paper:"#ffffff",ink:"#131a2b",accent:"#2f62d8",metal:"#8d97a8",soft:"#f0f3f9"}}
+];
+</script>
+<style>
+:root{
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ease:cubic-bezier(.72,0,.16,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:var(--t-onscene);-webkit-font-smoothing:antialiased}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;
+  display:flex;flex-direction:column;align-items:center;
+  padding:max(88px,calc(env(safe-area-inset-top) + 80px)) 16px 0;background:var(--t-scene);
+  transition:opacity 1.05s ease}
+/* позадина на заклучениот екран */
+.wall{position:absolute;inset:-8%;pointer-events:none;
+  background:
+   radial-gradient(62% 40% at 14% 10%,color-mix(in srgb,var(--t-accent) 78%,transparent),transparent 72%),
+   radial-gradient(52% 36% at 96% 40%,color-mix(in srgb,var(--t-metal) 42%,transparent),transparent 72%),
+   radial-gradient(90% 46% at 36% 106%,color-mix(in srgb,var(--t-accent-l) 62%,transparent),transparent 72%),
+   linear-gradient(165deg,var(--t-scene-l),var(--t-scene) 46%,var(--t-scene-d));
+  animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(2.5%,-2%,0) scale(1.06) rotate(1.2deg)}}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5}
+.lines path{fill:none;stroke:var(--t-metal);stroke-width:1;vector-effect:non-scaling-stroke}
+.light .lines{opacity:.75}
+.light .lines path{stroke:var(--t-accent)}
+.grain{position:absolute;inset:0;background-image:var(--noise);opacity:.16;mix-blend-mode:overlay;pointer-events:none}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 40%,transparent 55%,rgba(0,0,0,.32))}
+.light .vig{background:radial-gradient(120% 80% at 50% 40%,transparent 60%,rgba(20,30,60,.12))}
+
+/* катанец + час */
+.top{position:relative;display:flex;flex-direction:column;align-items:center;transition:transform .9s var(--ease),opacity .6s ease}
+.lock{width:26px;height:32px;display:block;overflow:visible}
+.lock .sh{transform-box:fill-box;transform-origin:85% 100%;transition:transform .42s cubic-bezier(.3,1.5,.5,1)}
+.clock{margin-top:6px;font-weight:300;font-size:clamp(72px,23vw,128px);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;
+  display:flex;align-items:baseline;text-shadow:0 2px 24px rgba(0,0,0,.18)}
+.light .clock{text-shadow:none}
+.clock i{font-style:normal;transform:translateY(-.07em);margin:0 .02em;opacity:.9}
+
+/* известување */
+.pile{position:relative;width:min(440px,100%);margin-top:clamp(18px,4.2svh,44px);transition:transform .5s var(--ease)}
+.under{position:absolute;left:5%;right:5%;bottom:-9px;height:40px;border-radius:0 0 24px 24px;
+  background:color-mix(in srgb,var(--t-paper) 46%,transparent);transition:opacity .35s ease}
+.under.b{left:10%;right:10%;bottom:-17px;background:color-mix(in srgb,var(--t-paper) 24%,transparent)}
+.note{position:relative;border-radius:26px;padding:16px 18px 0;color:var(--t-ink);background:var(--t-paper);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 0 0 1px rgba(10,16,40,.06),0 22px 44px -16px rgba(0,0,0,.5),0 4px 12px rgba(0,0,0,.14);
+  transition:box-shadow .5s ease}
+.arr .pile{animation:drop .95s cubic-bezier(.2,.9,.25,1.12) .35s backwards}
+@keyframes drop{0%{transform:translateY(-46px) scale(.9);opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
+.in{transition:opacity .5s ease,transform .9s var(--ease)}
+.hd{display:flex;align-items:center;gap:11px}
+.ico{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;position:relative;
+  background:linear-gradient(150deg,var(--t-accent-l),var(--t-accent) 48%,var(--t-accent-d));color:var(--t-onaccent);
+  font-weight:800;font-size:15px;letter-spacing:.02em;box-shadow:0 0 0 1px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.32),0 3px 8px -2px rgba(0,0,0,.35)}
+.ico::after{content:"";position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--t-metal);
+  box-shadow:0 0 0 2.5px var(--t-paper)}
+.app{flex:1;min-width:0;font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now{flex:none;font-size:12.5px;font-weight:500;color:var(--mut)}
+.dear{margin-top:14px;font-size:15px;font-weight:500;color:var(--mut)}
+.ttl{margin-top:3px;font-weight:800;font-size:clamp(25px,7.5vw,36px);line-height:1.07;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:anywhere}
+.dt{margin-top:11px;display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600}
+.dt svg{flex:none;width:17px;height:17px;stroke:var(--mk);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.act{margin:15px -18px 0;padding:14px 18px 15px;border-top:1px solid color-mix(in srgb,var(--t-ink) 11%,transparent);
+  display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:700;color:var(--ac)}
+.act svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.act span,.act svg{animation:pulse 2.3s ease-in-out infinite}
+.act svg{animation-name:nudge}
+@keyframes pulse{0%,100%{opacity:.62}50%{opacity:1}}
+@keyframes nudge{0%,100%{transform:translateX(-2px);opacity:.62}50%{transform:translateX(3px);opacity:1}}
+
+/* дното на екранот */
+.dock{position:absolute;left:0;right:0;bottom:max(40px,calc(env(safe-area-inset-bottom) + 34px));display:flex;justify-content:space-between;
+  padding:0 clamp(26px,9vw,54px);pointer-events:none;transition:opacity .5s ease,transform .8s var(--ease)}
+.dock b{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--t-onscene) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t-onscene) 14%,transparent);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dock svg{width:22px;height:22px;fill:none;stroke:var(--t-onscene);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bar{position:absolute;left:50%;bottom:max(9px,env(safe-area-inset-bottom));width:136px;height:5px;margin-left:-68px;border-radius:5px;
+  background:var(--t-onscene);opacity:.82;transition:opacity .4s ease}
+
+/* листот што се шири */
+.sheet{position:absolute;inset:0;background:var(--t-paper);opacity:0;pointer-events:none;display:grid;place-items:center;
+  clip-path:inset(40% 10% 40% 10% round 26px);will-change:clip-path}
+.s3 .sheet{transition:clip-path 1.5s var(--ease),transform 1.3s ease}
+.mark{display:grid;justify-items:center;gap:16px;opacity:0;transform:scale(.8);transition:opacity .6s ease .55s,transform 1.3s var(--ease) .4s}
+.mark .ico{width:84px;height:84px;border-radius:22px;font-size:31px}
+.mark .ico::after{display:none}
+.mark p{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);max-width:80vw;text-align:center}
+.mark u{display:block;width:92px;height:3px;border-radius:3px;background:color-mix(in srgb,var(--t-ink) 12%,transparent);overflow:hidden;text-decoration:none}
+.mark u::after{content:"";display:block;height:100%;background:var(--ac);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.2s cubic-bezier(.4,0,.2,1) .7s}
+
+/* редослед */
+.s1 .lock .sh{transform:translateY(-3.5px) rotate(24deg)}
+.s1 .note{animation:press .5s cubic-bezier(.3,0,.3,1)}
+@keyframes press{38%{transform:scale(.962)}100%{transform:none}}
+.s1 .act span,.s1 .act svg{animation:none;opacity:1}
+.s2 .sheet{opacity:1}
+.s2 .top{transform:translateY(-34px) scale(.94);opacity:0}
+.s2 .dock{opacity:0;transform:translateY(24px)}
+.s2 .bar,.s2 .under{opacity:0}
+.s3 .note{box-shadow:none;background:transparent}
+.s3 .in{opacity:0;transform:translateY(-10px)}
+.s3 .act{border-top-color:transparent;transition:opacity .4s ease;opacity:0}
+.s3 .mark{opacity:1;transform:none}
+.s3 .mark u::after{transform:scaleX(1)}
+.s4.scene{opacity:0}
+.s4 .sheet{transform:scale(1.05)}
+.quick.scene{transition:opacity .5s ease;opacity:0}
+
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font:600 11px/1 Manrope,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:rgba(12,14,22,.5);
+  border:1px solid rgba(255,255,255,.3);padding:10px 15px;border-radius:30px;cursor:pointer;transition:opacity .5s;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.skip:hover{background:rgba(12,14,22,.72)}
+.done .skip,.embed .skip,.s4~.skip,.quick~.skip{opacity:0;pointer-events:none}
+.scene:focus-visible .note{outline:2px solid var(--t-metal);outline-offset:4px}
+
+@media (max-height:700px){
+  .scene{padding-top:max(100px,calc(env(safe-area-inset-top) + 92px))}
+  .lock{display:none}
+  .clock{font-size:clamp(58px,18vw,84px);margin-top:0}
+  .dock{display:none}
+  .pile{margin-top:14px}
+}
+@media (min-width:900px) and (min-height:701px){
+  .scene{padding-top:max(92px,11svh)}
+  .clock{font-size:clamp(96px,15svh,150px)}
+  .pile{width:480px;margin-top:5svh}
+  .ttl{font-size:38px}
+  .dock{padding:0 max(54px,calc(50vw - 330px))}
+}
+.embed .wall,.embed .act span,.embed .act svg{animation:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="wall"></div>
+  <svg class="lines" id="lines" preserveAspectRatio="none" viewBox="0 0 400 800" aria-hidden="true"></svg>
+  <div class="grain"></div><div class="vig"></div>
+
+  <div class="top" aria-hidden="true">
+    <svg class="lock" viewBox="0 0 26 32"><path class="sh" d="M7 15V9.5a6 6 0 0 1 12 0V15" fill="none" stroke="var(--t-onscene)" stroke-width="2.6" stroke-linecap="round"/><rect x="2.5" y="14" width="21" height="16" rx="4.5" fill="var(--t-onscene)"/></svg>
+    <div class="clock"><span id="hh">09</span><i>:</i><span id="mm">41</span></div>
+  </div>
+
+  <div class="pile">
+    <div class="under b"></div><div class="under"></div>
+    <div class="note" id="note">
+      <div class="hd in"><div class="ico"><span id="mono"></span></div><div class="app" data-k="company"></div><div class="now">сега</div></div>
+      <p class="dear in" data-k="dear"></p>
+      <h1 class="ttl in" data-k="title"></h1>
+      <div class="dt in" id="dt"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="13.5" rx="3"/><path d="M2.5 8.2h15M6.5 2.2v3.4M13.5 2.2v3.4"/></svg><span data-k="dateText"></span></div>
+      <div class="act"><span>Допрете за отворање</span><svg viewBox="0 0 16 16"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></div>
+    </div>
+  </div>
+
+  <div class="dock" aria-hidden="true">
+    <b><svg viewBox="0 0 22 22"><path d="M7.5 2.5h7v3.2l-1.8 3v9.3a1.5 1.5 0 0 1-1.5 1.5h-.4a1.5 1.5 0 0 1-1.5-1.5V8.7l-1.8-3z"/><path d="M7.5 5.7h7M11 11v2.4"/></svg></b>
+    <b><svg viewBox="0 0 22 22"><path d="M3 8a2 2 0 0 1 2-2h2l1.4-2h5.2L15 6h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="11" cy="12" r="3.4"/></svg></b>
+  </div>
+  <div class="bar"></div>
+
+  <div class="sheet" id="sheet" aria-hidden="true"><div class="mark"><div class="ico"><span id="mono2"></span></div><p data-k="company"></p><u></u></div></div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,T=P.theme,root=document.documentElement,$=id=>document.getElementById(id);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const sc=$('scene'),note=$('note'),sheet=$('sheet'),skip=$('skip');
+  root.classList.toggle('light',!T.dark);
+  root.style.setProperty('--mut',P.readable(P.mix(T.ink,T.paper,.42),T.paper,4.6));
+  root.style.setProperty('--ac',P.readable(T.accent,T.paper,4.6));
+  root.style.setProperty('--mk',P.readable(T.metal,T.paper,3));
+
+  // податоци: празните редови се кријат
+  const ini=(D.initials||[]).filter(Boolean).join('')||(D.company||D.title||'').trim().slice(0,1).toUpperCase();
+  $('mono').textContent=ini;$('mono2').textContent=ini;
+  if(!D.dateText)$('dt').remove();
+  if(!D.company){document.querySelectorAll('[data-k="company"]').forEach(e=>{e.textContent='';});}
+  if(!P.dear)document.querySelector('.dear').remove();
+
+  // линии на позадината
+  let d='';for(let i=0;i<13;i++){const y=250+i*34,a=90+i*9;d+=`<path opacity="${(.1+.045*(i%5)).toFixed(2)}" d="M-40 ${y} C 90 ${y-a}, 210 ${y+a*.9}, 300 ${y-30} S 420 ${y-a*.6}, 470 ${y+20}"/>`}
+  $('lines').innerHTML=d;
+
+  // вистинскиот час
+  const two=n=>String(n).padStart(2,'0');
+  const tick=()=>{const n=new Date();$('hh').textContent=two(n.getHours());$('mm').textContent=two(n.getMinutes())};
+  tick();const clockT=setInterval(tick,5000);
+
+  if(!EMBED&&!P.still)root.classList.add('arr');
+
+  let started=false,done=false;const Q=[];
+  const at=(ms,fn)=>Q.push(setTimeout(fn,ms));
+  function stop(){Q.forEach(clearTimeout);clearInterval(clockT);root.classList.add('done')}
+  function quick(){if(done)return;done=true;stop();P.open();sc.classList.add('quick');setTimeout(P.finish,560)}
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return quick();
+    root.classList.remove('arr');
+    sc.classList.add('s1');
+    at(620,()=>{const r=note.getBoundingClientRect(),W=innerWidth,H=innerHeight;
+      sheet.style.clipPath=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round 26px)`;
+      sc.classList.add('s2')});
+    at(900,()=>{sc.classList.add('s3');sheet.style.clipPath='inset(0px 0px 0px 0px round 0px)'});
+    at(2700,()=>{P.open();sc.classList.add('s4')});
+    at(3800,()=>{done=true;stop();P.finish()});
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  skip.addEventListener('click',e=>{e.stopPropagation();started=true;quick()});
+})();
+</script>
+</body>
+</html>

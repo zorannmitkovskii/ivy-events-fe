@@ -184,6 +184,7 @@ const CATEGORY_LABEL_MAP = {
   [EventCategoryEnum.DINNER]: 'eventCategories.items.privateDinners.title',
   [EventCategoryEnum.BABY_SHOWER]: 'eventCategories.items.babyShowers.title',
   [EventCategoryEnum.GRADUATION]: 'eventCategories.items.graduations.title',
+  [EventCategoryEnum.PROM]: 'eventCategories.items.proms.title',
   [EventCategoryEnum.ANNIVERSARY]: 'eventCategories.items.anniversaries.title',
 };
 

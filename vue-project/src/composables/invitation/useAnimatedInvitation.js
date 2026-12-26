@@ -1,8 +1,9 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { ANIMATED_GALLERY_MAX, introFor, isAnimatedDesign, variantOfLook } from '@/animated';
+import { ANIMATED_DESIGNS, ANIMATED_GALLERY_MAX, introFor, isAnimatedDesign, variantOfLook } from '@/animated';
 import { buildContent, greetingFor, hiddenParts, onlyEntered } from '@/animated/content.js';
 import { withoutUnsavedExamples } from '@/utils/creationSteps';
+import { ADULT_BIRTHDAY_DEMO_AGE, BIRTHDAY_DEMO_AGE, COMPANY_DEMOS, SCHOOL_DEMOS, isAdultBirthday } from '@/animated/presets.js';
 
 /**
  * What an animated design's page is drawn from: the open invitation's state as
@@ -63,8 +64,18 @@ export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotA
     return (config.galleryPhotos || []).slice(0, ANIMATED_GALLERY_MAX).map((p) => p.url).filter(Boolean);
   });
 
+  // The example company (or a child's age) only on the design's own demo: in the editor it would
+  // look like part of the invitation, and it is never saved.
+  const shownConfig = computed(() => {
+    const category = isDesignDemo.value && ANIMATED_DESIGNS[designId.value]?.category;
+    if (category === 'PROM') return { ...config, schoolInfo: SCHOOL_DEMOS[lang.value] || SCHOOL_DEMOS.mk };
+    if (category === 'CORPORATE') return { ...config, companyInfo: COMPANY_DEMOS[lang.value] || COMPANY_DEMOS.mk };
+    if (category === 'BIRTHDAY') return { ...config, celebratedAge: isAdultBirthday(designId.value) ? ADULT_BIRTHDAY_DEMO_AGE : BIRTHDAY_DEMO_AGE };
+    return showsExamples.value || isGuestPreview.value ? config : onlyEntered(config, backendData.value || {});
+  });
+
   const content = computed(() => buildContent({
-    config: showsExamples.value || isGuestPreview.value ? config : onlyEntered(config, backendData.value || {}),
+    config: shownConfig.value,
     details: details.value,
     agenda: agenda.value,
     stories: stories.value,
@@ -80,7 +91,10 @@ export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotA
     introVisible: showEntry.value,
     lang: lang.value,
     content: content.value,
-    dear: greetingFor(invitedPeople.value, lang.value),
+    dear: greetingFor(invitedPeople.value, lang.value, {
+      formal: ANIMATED_DESIGNS[designId.value].category === 'CORPORATE',
+      friends: ANIMATED_DESIGNS[designId.value].category === 'BIRTHDAY' && (isAdultBirthday(designId.value) ? 'adults' : true),
+    }),
     hide: hiddenParts(content.value, { photos: gallery.value, rsvp: isSectionVisible('rsvp') }),
     photo: heroPhoto.value,
     photos: gallery.value,

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Покана · Минимална модерна</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Бело и кобалт",sw:["#ffffff","#2440ff","#0d0e12"],vars:{},t:{scene:"#f3f4f8",paper:"#ffffff",ink:"#0d0e12",accent:"#2440ff",metal:"#9aa0b4",soft:"#eceefb"}},
+ {name:"Бело и корал",sw:["#ffffff","#d6381f","#141110"],vars:{"--acc":"#d6381f","--accT":"#c93018","--ink":"#141110","--mut":"#625b58"},t:{scene:"#f7f3f0",paper:"#ffffff",ink:"#141110",accent:"#d6381f",metal:"#b9a79b",soft:"#fbe9e4"}},
+ {name:"Песок и шумско",sw:["#f2eee5","#1f5a43","#14201b"],vars:{"--bg":"#f2eee5","--ink":"#14201b","--mut":"#525e57","--acc":"#1f5a43","--accT":"#1f5a43","--onacc":"#f2eee5"},t:{scene:"#e6e0d2",paper:"#f7f4ec",ink:"#14201b",accent:"#1f5a43",metal:"#b09a62",soft:"#e4eadc"}},
+ {name:"Графит и лимета",sw:["#111214","#d4f03a","#f2f2ed"],vars:{"--bg":"#111214","--ink":"#f2f2ed","--mut":"#a6a8a0","--acc":"#d4f03a","--accT":"#d4f03a","--onacc":"#111214","--blend":"multiply","--pf":"grayscale(1) contrast(1.15) brightness(1.25)"},t:{scene:"#111214",paper:"#f2f2ed",ink:"#111214",accent:"#2a2c30",metal:"#d4f03a",soft:"#e6e8da"}}
+];
+</script>
+<style>
+:root{--bg:#ffffff;--ink:#0d0e12;--mut:#5c5f68;--acc:#2440ff;--accT:#2440ff;--onacc:#ffffff;--blend:screen;--pf:grayscale(1) contrast(1.1);
+  --line:color-mix(in srgb,var(--ink) 16%,transparent);--pad:clamp(22px,5vw,64px);--ease:cubic-bezier(.16,.84,.24,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:17px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased;counter-reset:s}
+[hidden]{display:none!important}
+.lb{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+
+/* НАСЛОВНА */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+  padding:calc(78px + env(safe-area-inset-top)) var(--pad) clamp(26px,5vh,48px)}
+.meta{position:relative;z-index:2;display:flex;gap:14px;align-items:center}
+.meta i{flex:none;width:9px;height:9px;background:var(--acc);transform:rotate(45deg)}
+.mark{position:absolute;right:-13vw;top:calc(8svh + 30px);width:min(88vw,calc(52svh),600px);height:auto;overflow:visible;z-index:1}
+.mark .bd{fill:var(--acc);transform-box:fill-box;transform-origin:50% 50%}
+.mark .tl{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mark .bob{fill:var(--ink)}
+.mark .sw{transform-box:fill-box;transform-origin:50% 0;animation:sway 6s ease-in-out infinite}
+.mark .dot{fill:var(--bg)}
+.shot{position:absolute;top:0;right:0;width:80%;height:57svh;overflow:hidden;background:var(--acc)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;filter:var(--pf)}
+.shot::after{content:"";position:absolute;inset:0;background:var(--acc);mix-blend-mode:var(--blend)}
+.has-photo .mark{right:auto;left:calc(var(--pad) - 6px);top:calc(57svh - min(40vw,210px) * .87 - 8px);width:min(40vw,210px)}.has-photo .meta [data-k]{display:none}
+.has-photo .mark .tl,.has-photo .mark .bob{stroke-width:4}
+.has-photo .hero{justify-content:flex-end}.has-photo .meta{position:absolute;left:var(--pad);top:calc(78px + env(safe-area-inset-top))}
+.has-photo .meta .lb{writing-mode:vertical-rl;transform:rotate(180deg)}.has-photo .meta{flex-direction:column-reverse;align-items:flex-start}
+.hb{position:relative;z-index:2;margin-top:44svh}
+.has-photo .hb{margin-top:calc(57svh - 30px)}
+.names{font-weight:800;font-size:clamp(54px,19.5vw,200px);line-height:.93;letter-spacing:-.05em;margin-left:-.04em;overflow-wrap:normal;padding-bottom:.06em}
+.names .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.02em .05em .12em 0;margin-bottom:-.12em}
+.names .w>span{display:inline-block;transform:translateY(112%);transition:transform 1.25s var(--ease)}
+.deg{font-size:clamp(17px,4.6vw,24px);font-weight:600;line-height:1.3;letter-spacing:-.01em;margin-top:16px;max-width:26em;text-wrap:balance}
+.sch{font-size:14px;color:var(--mut);margin-top:6px;max-width:34em;line-height:1.45}
+.hr{height:1px;background:var(--ink);margin-top:22px;transform:scaleX(0);transform-origin:0 50%;transition:transform 1.5s var(--ease) 1.2s}
+.when{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;margin-top:14px;font-weight:700;font-size:clamp(15px,4vw,19px)}
+.when span:last-child{color:var(--accT)}
+.meta,.deg,.sch,.when{opacity:0;transform:translateY(14px);transition:opacity 1s ease,transform 1.1s var(--ease)}
+.mark .bd{transform:translate(18%,-30%) rotate(-24deg) scale(.7);opacity:0;transition:transform 1.5s var(--ease) .15s,opacity .5s ease .15s}
+@media(min-width:760px){.names{font-size:min(19.5vw,200px,19svh)}.hb{margin-top:38svh}.has-photo .names{font-size:min(19.5vw,200px,14svh)}.has-photo .hb{margin-top:calc(54svh - 30px)}}
+.mark .tas{opacity:0;transition:opacity .6s ease 1.1s}
+.shot{clip-path:inset(0 0 100% 0);transition:clip-path 1.5s var(--ease)}
+.play .names .w>span{transform:none}
+.play .names .w:nth-child(1)>span{transition-delay:.35s}.play .names .w:nth-child(2)>span{transition-delay:.5s}.play .names .w:nth-child(3)>span{transition-delay:.65s}.play .names .w:nth-child(n+4)>span{transition-delay:.8s}
+.play .meta,.play .deg,.play .sch,.play .when{opacity:1;transform:none}
+.play .meta{transition-delay:.1s}.play .deg{transition-delay:1.15s}.play .sch{transition-delay:1.3s}.play .when{transition-delay:1.6s}
+.play .hr{transform:none}.play .mark .bd{transform:none;opacity:1}.play .mark .tas{opacity:1}.play .shot{clip-path:inset(0)}
+@keyframes sway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(4deg)}}
+
+/* ДЕЛОВИ */
+.sec{padding:0 var(--pad) clamp(70px,13vh,150px);counter-increment:s}
+.in1{max-width:1160px;margin:0 auto}
+.top{display:flex;align-items:baseline;gap:16px;border-top:1px solid var(--ink);padding-top:14px;margin-bottom:clamp(30px,6vh,64px)}
+.top .ix{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accT);flex:none}
+.top .ix::before{content:counter(s,decimal-leading-zero)}
+.top .lb{flex:1}
+h2{font-weight:800;font-size:clamp(34px,9.4vw,84px);line-height:1;letter-spacing:-.04em;margin-bottom:clamp(26px,5vh,54px)}
+[data-r]{opacity:0;transform:translateY(30px);transition:opacity 1s ease,transform 1.2s var(--ease)}
+[data-r].in{opacity:1;transform:none}
+.top[data-r]{opacity:1;transform:none;border-top-color:transparent;background:linear-gradient(var(--ink),var(--ink)) 0 0/0 1px no-repeat;transition:background-size 1.4s var(--ease)}
+.top[data-r].in{background-size:100% 1px}
+.top[data-r]>*{opacity:0;transition:opacity 1s ease .3s}.top.in>*{opacity:1}
+
+/* поздрав */
+.say{font-weight:600;font-size:clamp(27px,7.4vw,58px);line-height:1.14;letter-spacing:-.035em;max-width:17em;text-wrap:balance}
+.say2{margin-top:22px;font-size:clamp(17px,4.4vw,21px);color:var(--mut);max-width:30em}
+
+/* одбројување */
+.cd{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 16px}
+.cd b{display:block;font-weight:800;font-size:clamp(64px,23vw,150px);line-height:.9;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin-left:-.04em}
+.cd .u:first-child b{color:var(--accT)}
+.cd span{display:block;margin-top:10px}
+@media(min-width:760px){.cd{grid-template-columns:repeat(4,1fr)}.cd b{font-size:clamp(80px,11.5vw,150px)}}
+
+/* мојот пат */
+.ch{display:grid;grid-template-columns:1fr;gap:6px;padding:26px 0;border-top:1px solid var(--line)}
+.ch:first-child{border-top:0;padding-top:0}
+.ch .yr{font-weight:800;font-size:clamp(46px,14vw,104px);line-height:.95;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px var(--ink);overflow-wrap:anywhere}
+.ch:last-child .yr{color:var(--accT);-webkit-text-stroke:0}
+.ch h3{font-size:clamp(21px,5.6vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:6px}
+.ch p{color:var(--mut);max-width:32em;margin-top:4px}
+@media(min-width:760px){.ch{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:end;padding:38px 0}}
+
+/* програма */
+.ev{display:grid;grid-template-columns:1fr;gap:6px;padding:26px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0;padding-top:0}
+.ev .tm{font-weight:800;font-size:clamp(44px,13vw,80px);line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.ev h3{font-size:clamp(21px,5.6vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.ev .w{color:var(--mut);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);
+  font:700 14px Manrope,sans-serif;text-decoration:none;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.btn::after{content:"";width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;flex:none}
+.btn:hover{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+@media(min-width:760px){.ev{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:40px;padding:36px 0}}
+
+/* галерија */
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(8px,2vw,18px)}
+.gal figure{aspect-ratio:4/5;overflow:hidden;background:var(--line)}
+.gal figure:nth-child(5n+1){grid-column:span 2;aspect-ratio:3/2}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.14);transition:transform 1.8s var(--ease)}
+.gal figure[data-r]{opacity:1;transform:none;clip-path:inset(100% 0 0 0);transition:clip-path 1.3s var(--ease)}
+.gal figure.in{clip-path:inset(0)}.gal figure.in img{transform:none}
+@media(min-width:760px){.gal{grid-template-columns:repeat(4,1fr)}.gal figure:nth-child(5n+1){grid-row:span 2;aspect-ratio:auto}}
+
+/* корисно */
+.dets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:34px clamp(24px,4vw,60px)}
+.det{border-top:3px solid var(--acc);padding-top:16px}
+.det h3{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.det p{color:var(--mut);margin-top:6px}
+
+/* RSVP: една боја, цел блок */
+.rsvp{background:var(--acc);color:var(--onacc);padding:clamp(56px,10vh,120px) var(--pad);counter-increment:s}
+.rsvp .top{border-top:1px solid var(--onacc);margin-bottom:clamp(30px,6vh,60px)}
+.rsvp .top .ix{color:var(--onacc)}
+.rsvp .top[data-r]{background-image:linear-gradient(var(--onacc),var(--onacc));border-top-color:transparent}
+.fw{max-width:720px}
+.q{font-weight:800;font-size:clamp(40px,11.5vw,96px);line-height:.96;letter-spacing:-.05em;margin-bottom:clamp(24px,5vh,44px)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn button{min-height:58px;padding:8px;border:1.5px solid var(--onacc);border-radius:999px;background:transparent;color:var(--onacc);font:700 clamp(14px,3.9vw,17px) Manrope,sans-serif;cursor:pointer;transition:background .25s,color .25s}
+.yn button.on{background:var(--onacc);color:var(--acc)}
+@media(max-width:350px){.yn{grid-template-columns:1fr}}
+.rest{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .8s var(--ease),opacity .6s}
+.rest>div{overflow:hidden;min-height:0}
+.answered .rest{grid-template-rows:1fr;opacity:1}
+.f{display:block;margin-top:26px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:4px;font:600 20px Manrope,sans-serif;letter-spacing:-.01em;text-transform:none;color:var(--onacc);padding:9px 0;border:0;border-bottom:1.5px solid color-mix(in srgb,var(--onacc) 55%,transparent);background:transparent;outline:none;border-radius:0}
+.f textarea{resize:vertical}
+.f input:focus,.f textarea:focus,.f select:focus{border-bottom-color:var(--onacc);box-shadow:0 1.5px 0 var(--onacc)}
+.f input.err{border-bottom:3px dashed var(--onacc)}
+.f option{color:#111;background:#fff}
+.f select{-webkit-appearance:none;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23999' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 4px center;padding-right:30px}
+.send{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:64px;margin-top:34px;padding:0 28px;border:0;border-radius:999px;background:var(--onacc);color:var(--acc);font:800 18px Manrope,sans-serif;cursor:pointer}
+.send::after{content:"";width:10px;height:10px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;transform:rotate(45deg)}
+.sent .q,.sent .yn,.sent .rest{display:none}
+[data-thanks]{display:none}
+[data-thanks].show{display:block;animation:rise 1s var(--ease) both}
+[data-thx-t]{display:block;font-weight:800;font-size:clamp(38px,10.5vw,84px);line-height:1;letter-spacing:-.05em}
+[data-thx-s]{display:block;font-size:clamp(18px,4.8vw,24px);font-weight:600;margin-top:14px}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+
+/* крај */
+.foot{padding:clamp(60px,11vh,130px) var(--pad) calc(40px + env(safe-area-inset-bottom))}
+.foot .fn{font-weight:800;font-size:clamp(44px,15vw,150px);line-height:.94;letter-spacing:-.05em;margin:8px 0 0 -.04em;overflow-wrap:normal}
+.foot .bt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin-top:clamp(30px,6vh,60px);padding-top:14px;border-top:1px solid var(--ink);font-size:14px;font-weight:600}
+.foot .by{color:var(--accT)}
+
+html.embed .hero *{transition-duration:.01s!important;transition-delay:0s!important}
+html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
+html.still .names .w>span,html.still .mark .bd,html.still .hr{transform:none}html.still .meta,html.still .deg,html.still .sch,html.still .when,html.still .mark .bd,html.still .mark .tas{opacity:1;transform:none}
+html.still .shot,html.still .gal figure[data-r]{clip-path:none}html.still .top[data-r]{background-size:100% 1px}html.still .top[data-r]>*{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[data-k="rsvpBy"]{white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="hero" data-sec="hero">
+  <div class="shot" id="shot" hidden><img data-photo alt=""></div>
+  <svg class="mark" viewBox="0 0 300 260" aria-hidden="true">
+    <path class="bd" d="M150 8l142 88-142 88L8 96z"/>
+    <g class="tas"><circle class="dot" cx="150" cy="96" r="7"/>
+      <path class="tl" d="M150 96l96 30"/>
+      <g class="sw"><path class="tl" d="M246 126v92"/><path class="bob" d="M240 214h12l3 34h-18z"/></g></g>
+  </svg>
+  <div class="meta"><i></i><span class="lb">Дипломирање</span><span class="lb" data-k="klasa" style="color:var(--mut)"></span></div>
+  <div class="hb">
+    <h1 class="names" id="nm"></h1>
+    <p class="deg" data-k="degree"></p>
+    <p class="sch" data-k="school"></p>
+    <div class="hr"></div>
+    <div class="when"><span data-k="dateText"></span><span data-k="place"></span></div>
+  </div>
+</header>
+
+<section class="sec" data-sec="greet" style="padding-top:clamp(50px,9vh,110px)">
+  <div class="in1">
+    <div class="top" data-r><span class="ix"></span><span class="lb" data-k="dear"></span></div>
+    <p class="say" data-r>Со радост ве поканувам да го прославиме моето дипломирање.</p>
+    <p class="say2" data-r>Ќе ми биде чест да го поделиме овој ден заедно.</p>
+  </div>
+</section>
+
+<section class="sec" data-sec="count">
+  <div class="in1">
+    <div class="top" data-r><span class="ix"></span><span class="lb">Уште малку</span></div>
+    <div class="cd" data-r>
+      <div class="u"><b data-cd="d">0</b><span class="lb">дена</span></div>
+      <div class="u"><b data-cd="h">0</b><span class="lb">часа</span></div>
+      <div class="u"><b data-cd="m">0</b><span class="lb">минути</span></div>
+      <div class="u"><b data-cd="s">0</b><span class="lb">секунди</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" data-sec="story">
+  <div class="in1">
+    <div class="top" data-r><span class="ix"></span><span class="lb">Година по година</span></div>
+    <h2 data-r>Мојот пат</h2>
+    <div id="story"></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="program">
+  <div class="in1">
+    <div class="top" data-r><span class="ix"></span><span class="lb">Денот, по ред</span></div>
+    <h2 data-r>Програма</h2>
+    <div id="prog"></div>
+  </div>
+</section>
+
+<section class="sec" id="gallery" data-sec="gallery">
+  <div class="in1">
+    <div class="top" data-r><span class="ix"></span><span class="lb">Моменти</span></div>
+    <h2 data-r>Галерија</h2>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="info">
+  <div class="in1">
+    <div class="top" data-r><span class="ix"></span><span class="lb">Пред да тргнете</span></div>
+    <h2 data-r>Корисно да знаете</h2>
+    <div class="dets" id="dets"></div>
+  </div>
+</section>
+
+<section class="rsvp" data-sec="rsvp">
+  <div class="in1">
+    <div class="top" data-r><span class="ix"></span><span class="lb">Потврда</span></div>
+    <form class="fw" id="rf" data-r novalidate>
+      <p class="q">Дали ќе дојдете?</p>
+      <div class="yn"><button type="button" data-a="yes">Да, со радост</button><button type="button" data-a="no">За жал, не</button></div>
+      <div class="rest"><div>
+        <label class="f">Име и презиме<input name="name" autocomplete="name"></label>
+        <div data-yes-only hidden>
+          <label class="f">Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label class="f">Исхрана или алергии<input name="diet"></label>
+        </div>
+        <label class="f">Порака или честитка<textarea name="msg" rows="3"></textarea></label>
+        <button type="submit" class="send">Испрати</button>
+      </div></div>
+      <div data-thanks><b data-thx-t></b><span data-thx-s></span></div>
+    </form>
+  </div>
+</section>
+
+<footer class="foot" data-sec="foot">
+  <div class="in1">
+    <p class="lb" data-r>Ве очекувам,</p>
+    <p class="fn" data-r data-k="names"></p>
+    <div class="bt" data-r>
+      <span data-k="dateText"></span>
+      <span class="by" data-by><span>Ве молам потврдете до</span> <span data-k="rsvpBy"></span></span>
+    </div>
+  </div>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=P.esc;
+  if(P.still)document.documentElement.classList.add('still');
+  const opt=(tag,cls,v)=>v?`<${tag}${cls?` class="${cls}"`:''}>${esc(v)}</${tag}>`:'';
+  P.fill();
+  $$('[data-k]').forEach(e=>{const k=e.dataset.k;if(k!=='dear'&&!D[k])e.hidden=true});
+  if(!D.dateText&&!D.place){$('.when').hidden=true;$('.hr').hidden=true}
+  if(!D.rsvpBy)$$('[data-by]').forEach(e=>e.hidden=true);
+  if(P.photo())$('#shot').hidden=false;
+
+  // името: секој збор се крева од својот ред; „&“ останува со следното име
+  const nm=$('#nm');nm.setAttribute('aria-label',D.names);
+  nm.innerHTML=String(D.names).replace(/&\s+/g,'&\u00a0').split(/\s+/).filter(Boolean).map(w=>`<span class="w"><span>${esc(w)}</span></span>`).join(' ');
+  function fit(el,min){el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&fs>min){fs-=2;el.style.fontSize=fs+'px'}}
+  const lay=()=>{fit(nm,30);fit($('.fn'),28)};lay();addEventListener('resize',lay);document.fonts&&document.fonts.ready.then(lay);
+
+  const cd={};$$('[data-cd]').forEach(e=>cd[e.dataset.cd]=e);
+  P.countdown(t=>{for(const k in cd)cd[k].textContent=String(t[k]).padStart(2,'0')});
+
+  $('#story').innerHTML=D.story.map(s=>`<article class="ch" data-r data-item="${esc(s.item)}">${s.yr?opt('div','yr',s.yr):'<div></div>'}<div>${opt('h3','',s.title)}${opt('p','',s.text)}</div></article>`).join('');
+
+  const acts=(ev,i)=>{const m=P.hasMap(ev),c=P.hasCal(ev);return m||c?`<div class="acts">${m?`<a class="btn" href="${esc(P.mapOf(ev))}" target="_blank" rel="noopener">Мапа</a>`:''}${c?`<a class="btn" href="${esc(P.gcalUrl(ev))}" target="_blank" rel="noopener">Google календар</a><button type="button" class="btn" data-ics="${i}">Apple / Outlook</button>`:''}</div>`:''};
+  $('#prog').innerHTML=D.program.map((ev,i)=>`<div class="ev" data-r data-item="${esc(ev.item)}">${ev.time?opt('div','tm',ev.time):'<div></div>'}<div>${opt('h3','',ev.title)}${opt('p','w',ev.where)}${ev.text&&ev.text!==ev.where?opt('p','w',ev.text):''}${acts(ev,i)}</div></div>`).join('');
+  $('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(D.program[+b.dataset.ics])});
+
+  const gl=P.photos();
+  if(!gl.length)$('#gallery').remove();
+  else $('#gal').innerHTML=gl.map(u=>`<figure data-r><img src="${esc(u)}" alt="" loading="lazy"></figure>`).join('');
+
+  $('#dets').innerHTML=D.details.map(d=>`<article class="det" data-r data-item="${esc(d.item)}">${opt('h3','',d.title)}${opt('p','',d.text)}</article>`).join('');
+
+  [['story',D.story],['program',D.program],['info',D.details]].forEach(([k,l])=>{if(!l.length)$(`[data-sec="${k}"]`).hidden=true});
+  P.rsvp($('#rf'));
+  P.start(()=>document.body.classList.add('play'));
+  P.reveal();
+})();
+</script>
+</body>
+</html>

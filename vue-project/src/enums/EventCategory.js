@@ -7,6 +7,7 @@ export const EventCategoryEnum = Object.freeze({
   DINNER: 'DINNER',
   BABY_SHOWER: 'BABY_SHOWER',
   GRADUATION: 'GRADUATION',
+  PROM: 'PROM',
   ANNIVERSARY: 'ANNIVERSARY',
   GALLERY: 'GALLERY'
 });

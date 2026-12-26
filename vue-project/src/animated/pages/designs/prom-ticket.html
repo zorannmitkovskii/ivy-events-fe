@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Влезница · Покана за матура</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=PT+Mono&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+  {name:"Ноќна претстава",sw:["#14161d","#f3e7cf","#c8361f"],
+   vars:{},
+   t:{scene:"#14161d",paper:"#f3e7cf",ink:"#1c1a17",accent:"#c8361f",metal:"#d7b46a",soft:"#f6eedd"}},
+  {name:"Крафт и кобалт",sw:["#e7dccb","#ffffff","#1f49c7"],
+   vars:{"--bg":"#e7dccb","--onbg":"#1b1d28","--onbg2":"#5c5546","--accb":"#1b40b3","--stock":"#ffffff","--stock2":"#eef1fa","--ink":"#161a2b","--mid":"#525a70","--acc":"#1f49c7","--onacc":"#ffffff","--perf":"rgba(22,26,43,.4)","--sh":"rgba(70,50,20,.3)","--slot":"#3b3327"},
+   t:{scene:"#e7dccb",paper:"#ffffff",ink:"#161a2b",accent:"#1f49c7",metal:"#b89a5a",soft:"#eef1fa"}},
+  {name:"Жолта влезница",sw:["#111111","#f5cf45","#ffffff"],
+   vars:{"--bg":"#111111","--onbg":"#f6f2e6","--onbg2":"#aaa596","--accb":"#f5cf45","--stock":"#f5cf45","--stock2":"#eec232","--ink":"#17150f","--mid":"#4a4222","--acc":"#17150f","--onacc":"#f5cf45","--perf":"rgba(23,21,15,.5)","--sh":"rgba(0,0,0,.6)","--slot":"#000000"},
+   t:{scene:"#111111",paper:"#fbf3d2",ink:"#17150f",accent:"#f5cf45",metal:"#f5cf45",soft:"#fdf6d8"}},
+  {name:"Розова ВИП",sw:["#26102a","#fde8ee","#b3154f"],
+   vars:{"--bg":"#26102a","--onbg":"#fdeef3","--onbg2":"#c9aebf","--accb":"#ff8db4","--stock":"#fde8ee","--stock2":"#f8d3de","--ink":"#2a1220","--mid":"#6d4a5c","--acc":"#b3154f","--onacc":"#ffffff","--perf":"rgba(42,18,32,.4)","--sh":"rgba(0,0,0,.5)","--slot":"#0e0410"},
+   t:{scene:"#26102a",paper:"#fde8ee",ink:"#2a1220",accent:"#b3154f",metal:"#e8b8c8",soft:"#fdeef3"}}
+];
+</script>
+<style>
+:root{--bg:#14161d;--onbg:#f4eee0;--onbg2:#a9a698;--accb:#ff7a61;--stock:#f3e7cf;--stock2:#eadbbb;--ink:#1c1a17;--mid:#5b5445;--acc:#c8361f;--onacc:#ffffff;--perf:rgba(28,26,23,.42);--sh:rgba(0,0,0,.5);--slot:#000;
+  --disp:Oswald,"Arial Narrow",sans-serif;--mono:"PT Mono","Courier New",monospace;--ease:cubic-bezier(.2,.8,.2,1);
+  --sT:radial-gradient(circle 5px at 8px 0,#0000 96%,#000) 50% 0/16px 100% repeat-x;
+  --sB:radial-gradient(circle 5px at 8px 100%,#0000 96%,#000) 50% 0/16px 100% repeat-x;
+  --nT:radial-gradient(circle 11px at 0 0,#0000 96%,#000),radial-gradient(circle 11px at 100% 0,#0000 96%,#000);
+  --nB:radial-gradient(circle 11px at 0 100%,#0000 96%,#000),radial-gradient(circle 11px at 100% 100%,#0000 96%,#000);
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:var(--mono);font-size:15.5px;line-height:1.65;color:var(--onbg);background:var(--noise),var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased;counter-reset:sec}
+[hidden]{display:none!important}
+section,footer{position:relative;padding:clamp(40px,8vw,70px) 16px;max-width:1040px;margin:0 auto}
+.lb{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);display:block;line-height:1.5}
+
+/* влезница: парчиња со перфорации */
+.tk{position:relative;max-width:540px;margin:0 auto;filter:drop-shadow(0 16px 22px var(--sh))}
+.p{position:relative;background:var(--noise),linear-gradient(var(--stock),var(--stock));color:var(--ink);padding:24px 22px}
+.p.top{-webkit-mask:var(--sT),var(--nB);mask:var(--sT),var(--nB);padding-top:30px}
+.p.mid{-webkit-mask:var(--nT),var(--nB);mask:var(--nT),var(--nB)}
+.p.bot{-webkit-mask:var(--nT),var(--sB);mask:var(--nT),var(--sB);padding-bottom:30px}
+.p.one{-webkit-mask:var(--sT),var(--sB);mask:var(--sT),var(--sB);padding-top:30px;padding-bottom:30px}
+.p.top,.p.mid,.p.bot,.p.one{-webkit-mask-composite:source-in;mask-composite:intersect}
+.p.mid::before,.p.bot::before{content:"";position:absolute;left:18px;right:18px;top:-1px;border-top:2px dashed var(--perf)}
+.p.stub{background:var(--noise),linear-gradient(var(--stock2),var(--stock2))}
+.band{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--acc);color:var(--onacc);margin:-8px -22px 20px;padding:9px 22px;font-family:var(--disp);font-weight:600;font-size:17px;letter-spacing:.24em;text-transform:uppercase;line-height:1.2}
+.band small{font:400 12px var(--mono);letter-spacing:.08em;white-space:nowrap}
+.bar{display:block;width:100%;height:52px}
+.bar rect{fill:var(--ink)}
+.ser{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;letter-spacing:.2em;color:var(--mid);margin-top:6px;text-transform:uppercase}
+
+/* наслови врз позадината */
+.hd{max-width:540px;margin:0 auto 22px;display:flex;align-items:baseline;gap:14px;counter-increment:sec}
+.hd::before{content:"№ " counter(sec,decimal-leading-zero);font-size:13px;letter-spacing:.1em;color:var(--accb);white-space:nowrap}
+.hd::after{content:"";flex:1;border-top:2px dashed var(--onbg2);opacity:.5;transform:translateY(-.3em)}
+h2{font-family:var(--disp);font-weight:600;font-size:clamp(30px,8vw,44px);line-height:1.05;letter-spacing:.03em;text-transform:uppercase;color:var(--onbg)}
+/* откривање: влезниците се делат како од шпил */
+.deal{opacity:0;transform:translate(var(--dx,-40px),26px) rotate(var(--dr,-5deg));transition:opacity .6s ease var(--d,0s),transform .9s var(--ease) var(--d,0s)}
+.deal:nth-of-type(even){--dx:40px;--dr:5deg}
+.in.deal,.in .deal{opacity:1;transform:rotate(var(--rot,0deg))}
+.fd{opacity:0;transform:translateY(14px);transition:opacity .7s ease var(--d,0s),transform .8s var(--ease) var(--d,0s)}
+.in.fd,.in .fd{opacity:1;transform:none}
+
+/* насловна: влезницата излегува од отворот */
+.hero{min-height:100svh;padding:64px 16px 40px;display:flex;flex-direction:column;justify-content:center;max-width:none}
+.slot{position:relative;z-index:2;width:min(100%,572px);margin:0 auto;height:14px;border-radius:8px;background:var(--slot);box-shadow:inset 0 3px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.14),0 6px 14px rgba(0,0,0,.25)}
+.out{overflow:hidden;margin-top:-7px;padding:0 0 44px}
+.hero .tk{transform:translateY(-104%);transition:transform 2.3s cubic-bezier(.45,.05,.2,1)}
+.go .hero .tk{transform:none}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ros{position:relative;width:clamp(104px,30vw,132px);aspect-ratio:1}
+.ros svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ros path{fill:none;stroke:var(--acc);stroke-width:.55}
+.ros b{position:absolute;inset:27%;border-radius:50%;background:var(--stock);box-shadow:0 0 0 1.5px var(--acc),0 0 0 4px var(--stock),0 0 0 5px var(--acc);display:grid;place-items:center;font-family:var(--disp);font-weight:700;font-size:clamp(20px,6vw,27px);letter-spacing:.02em;color:var(--ink)}
+.pic{display:none;width:clamp(104px,30vw,132px);aspect-ratio:4/5;background:#bbb center/cover no-repeat;box-shadow:0 0 0 1.5px var(--ink),0 0 0 5px var(--stock),0 0 0 6.5px var(--ink);margin:6px}
+.has-photo .pic{display:block}.has-photo .ros{display:none}
+.hrow .evn{font-family:var(--disp);font-weight:600;font-size:clamp(21px,6vw,28px);line-height:1.12;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+.hrow .one{margin-top:8px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);line-height:1.5}
+h1{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:clamp(46px,14.6vw,84px);line-height:.98;letter-spacing:.005em;margin:16px 0 14px}
+h1 .nl{display:block}h1 [data-w]{display:inline-block;white-space:nowrap}
+.amp{color:var(--acc)}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink)}
+.fg>div{padding:8px 8px 7px 0;border-bottom:1px solid var(--perf);min-width:0}
+.fg>div.w2{grid-column:1/-1}
+.fg>div:not(.w2):nth-child(even){border-left:1px solid var(--perf);padding-left:10px}
+.fg b{display:block;font-family:var(--disp);font-weight:500;font-size:clamp(18px,5vw,21px);line-height:1.2;letter-spacing:.02em;overflow-wrap:anywhere}
+.fg i{font-style:normal;display:block;font-size:13px;color:var(--mid);line-height:1.4}
+.stamp{position:absolute;right:16px;bottom:128px;z-index:2;font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);border:2.5px solid var(--acc);padding:5px 10px 4px;border-radius:5px;box-shadow:inset 0 0 0 2px var(--stock2),inset 0 0 0 3.5px var(--acc);transform:rotate(-9deg) scale(2.2);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1) 2.5s,opacity .2s ease 2.5s;mix-blend-mode:multiply;background:transparent}
+.go .stamp{transform:rotate(-9deg);opacity:.9}
+@media(min-width:900px){.hero .tk{max-width:560px}}
+
+/* поздрав */
+.dear{font-family:var(--disp);font-weight:600;font-size:clamp(28px,7.6vw,38px);line-height:1.1;text-transform:uppercase;letter-spacing:.02em}
+.lead{font-family:var(--disp);font-weight:400;font-size:clamp(21px,5.6vw,26px);line-height:1.32;margin-top:12px}
+.sub{margin-top:12px;color:var(--mid)}
+
+/* одбројување: четири купони */
+.cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 -8px}
+.cnt>div{text-align:center;padding:4px 2px;border-left:2px dashed var(--perf)}
+.cnt>div:first-child{border-left:0}
+.cnt b{display:block;font-family:var(--disp);font-weight:700;font-size:clamp(40px,12vw,64px);line-height:1.05;font-variant-numeric:tabular-nums}
+.cnt>div:first-child b{color:var(--acc)}
+
+/* четири години: сочувани ливчиња */
+.stubs{display:grid;gap:18px;max-width:540px;margin:0 auto}
+.stubs .tk{margin:0;--rot:-1.2deg}
+.stubs .tk:nth-child(even){--rot:1.4deg}
+.chp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0;padding:0!important}
+.chp .yr{writing-mode:vertical-rl;transform:rotate(180deg);background:var(--acc);color:var(--onacc);font-family:var(--disp);font-weight:700;font-size:28px;letter-spacing:.12em;text-align:center;padding:22px 9px;min-width:50px;display:grid;place-items:center}
+.chp .tx{padding:26px 20px 26px 18px;border-left:2px dashed var(--perf)}
+.chp h3{font-family:var(--disp);font-weight:600;font-size:clamp(22px,6vw,26px);line-height:1.15;text-transform:uppercase;letter-spacing:.02em}
+.chp p{margin-top:6px}
+@media(min-width:900px){.stubs{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.stubs[data-n="1"]{grid-template-columns:minmax(0,540px);justify-content:center}section .hd.wide{max-width:none}}
+
+/* програма: редови на влезницата */
+.pr{list-style:none}
+.row{display:grid;grid-template-columns:clamp(74px,21vw,96px) minmax(0,1fr);gap:0 16px;padding:20px 20px 20px 18px}
+.row .l{border-right:2px dashed var(--perf);margin:-20px 0;padding:20px 12px 20px 0;counter-increment:r}
+.row .l::before{content:counter(r,decimal-leading-zero);font-size:11px;letter-spacing:.16em;color:var(--mid);display:block}
+.pr{counter-reset:r}
+.row .tm{font-family:var(--disp);font-weight:700;font-size:clamp(27px,7.6vw,34px);line-height:1.05;color:var(--acc);font-variant-numeric:tabular-nums}
+.row h3{font-family:var(--disp);font-weight:600;font-size:clamp(20px,5.4vw,24px);line-height:1.15;text-transform:uppercase;letter-spacing:.02em}
+.row .wh{color:var(--mid);font-size:14.5px;margin-top:4px;line-height:1.45}
+.row .nt{font-size:14.5px;margin-top:5px;line-height:1.5}
+.acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btn{font:400 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none;background:transparent;border:1.5px solid var(--ink);border-radius:4px;min-height:42px;padding:0 10px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:var(--stock);outline:none}
+
+/* фотографии */
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:540px;margin:0 auto}
+.gal .tk{margin:0;--rot:-1.5deg}.gal .tk:nth-child(even){--rot:1.5deg}.gal .tk:nth-child(3n){--rot:.6deg}
+.gal .p{padding:16px 9px 8px}
+.gal img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.gal .cp{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);padding:6px 2px 6px}
+@media(min-width:760px){.gal{max-width:820px;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
+
+/* информации: купони */
+.cps{display:grid;gap:16px;max-width:540px;margin:0 auto}
+.cps .tk{margin:0;width:100%}
+.cp1 h3{font-family:var(--disp);font-weight:600;font-size:clamp(22px,6vw,26px);line-height:1.15;text-transform:uppercase;letter-spacing:.02em;display:flex;gap:12px;align-items:baseline}
+.cp1 h3::before{content:counter(c,decimal-leading-zero);counter-increment:c;font:400 12px var(--mono);letter-spacing:.1em;color:var(--onacc);background:var(--acc);padding:3px 6px;border-radius:3px;transform:translateY(-3px)}
+.cps{counter-reset:c}
+.cp1 p{margin-top:8px}
+@media(min-width:900px){.cps{max-width:none;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));align-items:stretch}.cps .tk,.cps .p{height:100%}.cps[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}.cps[data-n="1"]{grid-template-columns:minmax(0,540px);justify-content:center}}
+
+/* потврда */
+.q{font-family:var(--disp);font-weight:700;font-size:clamp(34px,9.4vw,48px);line-height:1.05;text-transform:uppercase;letter-spacing:.01em;margin-bottom:18px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn button{min-height:60px;padding:8px 8px;border:2px dashed var(--ink);border-radius:6px;background:transparent;color:var(--ink);font-family:var(--disp);font-weight:600;font-size:clamp(16px,4.4vw,19px);letter-spacing:.06em;text-transform:uppercase;line-height:1.15;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.yn button.on{background:var(--acc);border:2px solid var(--acc);color:var(--onacc);transform:rotate(-1.5deg)}
+.more{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .6s var(--ease),opacity .5s}
+.more>div{overflow:hidden;min-height:0}
+.rsvp.answered .more{grid-template-rows:1fr;opacity:1;visibility:visible}
+.f{display:block;margin-top:18px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid)}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:5px;font:400 17px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);border:0;border-bottom:2px dotted var(--ink);border-radius:3px 3px 0 0;padding:11px 12px;min-height:48px;outline:none}
+.f textarea{resize:vertical;min-height:84px}
+.f select option{background:var(--stock);color:var(--ink)}
+.f input:focus,.f select:focus,.f textarea:focus{border-bottom:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.f input.err{border-bottom:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.rsvp [role=alert]{color:var(--acc);font-size:14px}
+.pk-who{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em}
+.send{display:block;width:100%;margin-top:24px;min-height:58px;border:0;border-radius:6px;background:var(--acc);color:var(--onacc);font-family:var(--disp);font-weight:600;font-size:19px;letter-spacing:.24em;text-transform:uppercase;cursor:pointer;transition:filter .2s,transform .15s}
+.send:hover{filter:brightness(1.12)}.send:active{transform:scale(.985)}
+.thx{display:none;text-align:center;padding:10px 0}
+.rsvp.sent .p.top,.rsvp.sent .more,.rsvp.sent .p.mid>.lb{display:none}
+.rsvp.sent .p.mid{-webkit-mask:var(--sT),var(--nB);mask:var(--sT),var(--nB);-webkit-mask-composite:source-in;mask-composite:intersect;padding-top:34px}
+.rsvp.sent .p.mid::before{display:none}
+.thx.show{display:block}
+.thx .st2{display:inline-block;font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);border:3px solid var(--acc);border-radius:6px;padding:6px 16px 5px;box-shadow:inset 0 0 0 2px var(--stock),inset 0 0 0 3.5px var(--acc);transform:rotate(-6deg)}
+.thx.show .st2{animation:thunk .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes thunk{from{opacity:0;transform:rotate(-6deg) scale(2.4)}}
+.thx h3{font-family:var(--disp);font-weight:700;font-size:clamp(30px,8.4vw,42px);line-height:1.1;text-transform:uppercase;margin-top:18px}
+.thx p{margin-top:8px;font-size:16.5px}
+
+footer{padding-bottom:clamp(60px,12vw,100px)}
+.bye{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid)}
+.fn{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:clamp(38px,11.5vw,60px);line-height:1;margin-top:6px}
+.fn [data-w]{display:inline-block;white-space:nowrap}
+.by{margin-top:14px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid)}
+.by b{font-family:var(--disp);font-weight:600;font-size:18px;letter-spacing:.04em;color:var(--acc)}
+
+.still *,.still *::before,.still *::after,.embed *,.embed *::before,.embed *::after{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html:not(.embed),html:not(.embed) body{overflow-x:clip}
+</style>
+</head>
+<body>
+<header class="hero" data-sec="hero">
+  <div class="slot" aria-hidden="true"></div>
+  <div class="out">
+    <div class="tk">
+      <div class="p top">
+        <div class="band"><span>Влезница</span><small data-ser></small></div>
+        <div class="hrow">
+          <div>
+            <div class="ros"><svg id="ros" viewBox="-50 -50 100 100" aria-hidden="true"></svg><b id="mono"></b></div>
+            <div class="pic" data-photo-bg></div>
+          </div>
+          <div><p class="evn" data-ev></p><p class="one">Важи за една вечер</p></div>
+        </div>
+        <h1 id="cn"></h1>
+        <div class="fg" id="fg">
+          <div class="w2" data-opt><span class="lb">Датум</span><b data-k="dateText"></b></div>
+          <div data-opt><span class="lb">Почеток</span><b id="tm"></b></div>
+          <div data-opt><span class="lb">Клас</span><b data-k="klas"></b></div>
+          <div class="w2" data-opt><span class="lb">Место</span><b data-k="venue"></b><i data-k="place"></i></div>
+          <div class="w2" data-opt><span class="lb">Училиште</span><b data-k="school"></b><i data-k="generation"></i></div>
+        </div>
+      </div>
+      <div class="p bot stub">
+        <svg class="bar" data-bar viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="ser"><span data-ser></span><span data-k="dateNum"></span></div>
+      </div>
+      <span class="stamp">Лична покана</span>
+    </div>
+  </div>
+</header>
+
+<section data-sec="greet">
+  <div class="tk deal" data-r><div class="p one">
+    <p class="dear" data-k="dear"></p>
+    <p class="lead">Со радост ве поканувам на мојата матурска вечер.</p>
+    <p class="sub">Оваа влезница важи за една вечер што нема реприза. Вашето место е резервирано.</p>
+  </div></div>
+</section>
+
+<section data-sec="count">
+  <div class="hd fd" data-r><h2>До почетокот</h2></div>
+  <div class="tk deal" data-r><div class="p one">
+    <div class="cnt">
+      <div><b id="cd">0</b><span class="lb">дена</span></div>
+      <div><b id="ch">00</b><span class="lb">часа</span></div>
+      <div><b id="cm">00</b><span class="lb">минути</span></div>
+      <div><b id="cs">00</b><span class="lb">секунди</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section data-sec="story">
+  <div class="hd wide fd" data-r><h2>Четири години</h2></div>
+  <div class="stubs" id="story"></div>
+</section>
+
+<section data-sec="program">
+  <div class="hd fd" data-r><h2>Програма</h2></div>
+  <div class="tk deal" data-r>
+    <div class="p top" style="padding-bottom:14px"><div class="band" style="margin-bottom:0"><span data-ev></span><small data-k="dateNum"></small></div></div>
+    <ol class="pr" id="prog"></ol>
+    <div class="p bot stub"><svg class="bar" data-bar viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true" style="height:38px"></svg><div class="ser"><span data-ser></span><span data-k="place"></span></div></div>
+  </div>
+</section>
+
+<section data-sec="gallery">
+  <div class="hd wide fd" data-r><h2>Фотографии</h2></div>
+  <div class="gal" id="gal"></div>
+</section>
+
+<section data-sec="info">
+  <div class="hd wide fd" data-r><h2>Информации</h2></div>
+  <div class="cps" id="det"></div>
+</section>
+
+<section data-sec="rsvp">
+  <div class="hd fd" data-r><h2>Потврда</h2></div>
+  <form class="rsvp tk deal" id="rsvp" data-r novalidate>
+    <div class="p top">
+      <div class="band"><span>Купон за одговор</span><small data-ser></small></div>
+      <p class="q">Дали ќе дојдете?</p>
+      <div class="yn"><button type="button" data-a="yes">Да, со радост</button><button type="button" data-a="no">За жал, не</button></div>
+    </div>
+    <div class="p mid">
+      <span class="lb">Откинете по линијата и испратете</span>
+      <div class="more"><div>
+        <label class="f">Име и презиме<input name="name" autocomplete="name" required></label>
+        <div data-yes-only hidden>
+          <label class="f">Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label class="f">Исхрана или алергии<input name="diet"></label>
+        </div>
+        <label class="f">Порака<textarea name="msg" rows="2"></textarea></label>
+        <button type="submit" class="send">Испрати</button>
+      </div></div>
+      <div class="thx" data-thanks><span class="st2">Примено</span><h3 data-thx-t></h3><p data-thx-s></p></div>
+    </div>
+    <div class="p bot stub"><svg class="bar" data-bar viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true" style="height:34px"></svg></div>
+  </form>
+</section>
+
+<footer data-sec="foot">
+  <div class="tk deal" data-r>
+    <div class="p top">
+      <p class="bye">Ве очекувам,</p>
+      <p class="fn" id="fn"></p>
+      <p class="by" data-opt><span>Потврдете до</span> <b data-k="rsvpBy"></b></p>
+    </div>
+    <div class="p bot stub"><svg class="bar" data-bar viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true"></svg><div class="ser"><span data-ser></span><span data-ev></span></div></div>
+  </div>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>Object.assign(window.PREVOD||{},{"Кадар":["Foto","Photo"]})</script>
+<script>
+(function(){
+const P=POKANA,D=P.data,X=P.esc,T=P.tr,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],R=document.documentElement;
+const still=P.still||R.classList.contains('embed');if(still)R.classList.add('still');
+function lines(){if(D.groom)return[X(D.bride),'<span class="amp">&amp;</span> '+X(D.groom)];
+  const s=String(D.names||'').trim(),i=s.indexOf(' ');return i<0?[X(s)]:[X(s.slice(0,i)),X(s.slice(i+1))];}
+const nameHTML=()=>lines().map(l=>`<span class="nl"><span data-w>${l}</span></span>`).join(' ');
+function fit(el){const go=()=>{el.style.fontSize='';const w=el.clientWidth;let m=0;el.querySelectorAll('[data-w]').forEach(s=>m=Math.max(m,s.offsetWidth));
+  if(m>w&&w>0)el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*w/m*.97).toFixed(1)+'px';};
+  go();if(document.fonts)document.fonts.ready.then(go);addEventListener('resize',go);}
+$('#cn').innerHTML=nameHTML();$('#fn').innerHTML=nameHTML();fit($('#cn'));fit($('#fn'));
+const ev=D.eventName||T('Матурска вечер');$$('[data-ev]').forEach(e=>e.textContent=ev);
+const ini=(D.initials||[]).filter(Boolean).join('');$('#mono').textContent=ini;
+// сериски број и баркод од податоците (исти при секое отворање)
+let h=7;for(const ch of String(D.names||'')+String(D.dateNum||''))h=(h*31+ch.codePointAt(0))%1000003;
+const digits=String(D.dateNum||'').replace(/\D/g,'');
+const serial='№ '+(digits?digits.slice(0,4)+' ':'')+String(h).padStart(6,'0');
+$$('[data-ser]').forEach(e=>e.textContent=serial);
+$$('[data-bar]').forEach((sv,k)=>{let s=h+k*977,x=0,o='';const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  while(x<240){const w=[.9,.9,1.8,1.8,2.7,3.6][(r()*6)|0];if(x+w>240)break;o+=`<rect x="${x.toFixed(1)}" y="0" width="${w}" height="40"/>`;x+=w+[.9,.9,1.8,2.7][(r()*4)|0];}sv.innerHTML=o;});
+// гијош розета
+(function(){let o='';for(let j=0;j<7;j++){let d='';for(let i=0;i<=360;i++){const a=i*Math.PI/180,r=34+14*Math.cos(12*a+j*Math.PI/3.5)+2*Math.sin(5*a);d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2);}o+=`<path d="${d}Z"/>`;}
+  for(let j=0;j<3;j++){let d='';for(let i=0;i<=360;i+=2){const a=i*Math.PI/180,r=24+3*Math.cos(24*a+j*2.1);d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2);}o+=`<path d="${d}Z"/>`;}
+  $('#ros').innerHTML=o;})();
+const tm=D.timeText!=null?D.timeText:(String(D.dateISO||'').match(/T(\d\d:\d\d)[^Z]*$/)||[])[1]||'';$('#tm').textContent=tm;
+const opt=(v,a,b)=>v?a+X(v)+b:'',it=e=>`data-item="${X(e.item||'')}"`,note=e=>e.text&&e.text!==e.where?e.text:'';
+const st=D.story||[];$('#story').dataset.n=st.length;
+$('#story').innerHTML=st.map((c,i)=>`<div class="tk deal" data-r ${it(c)} style="--d:${(i%2)*.1}s"><div class="p one chp">${c.yr?`<span class="yr">${X(c.yr)}</span>`:`<span class="yr">${String(i+1).padStart(2,'0')}</span>`}<div class="tx">${opt(c.title,'<h3>','</h3>')}${opt(c.text,'<p>','</p>')}</div></div></div>`).join('');
+const acts=(e,i)=>{let a='';
+  if(P.hasMap(e))a+=`<a class="btn" href="${X(P.mapOf(e))}" target="_blank" rel="noopener">Мапа</a>`;
+  if(P.hasCal(e))a+=`<a class="btn" href="${X(P.gcalUrl(e))}" target="_blank" rel="noopener">Google календар</a><button type="button" class="btn" data-ics="${i}">Apple / Outlook</button>`;
+  return a?`<div class="acts">${a}</div>`:'';};
+$('#prog').innerHTML=(D.program||[]).map((e,i)=>`<li class="p mid row" ${it(e)}><div class="l">${opt(e.time,'<div class="tm">','</div>')}</div><div>${opt(e.title,'<h3>','</h3>')}${opt(e.where,'<p class="wh">','</p>')}${opt(note(e),'<p class="nt">','</p>')}${acts(e,i)}</div></li>`).join('');
+const ph=P.photos();
+$('#gal').innerHTML=ph.map((u,i)=>`<figure class="tk deal" data-r style="--d:${(i%2)*.1}s"><div class="p one"><img src="${X(u)}" alt="" loading="lazy"><div class="cp"><span>Кадар</span><span>${String(i+1).padStart(2,'0')}</span></div></div></figure>`).join('');
+const de=D.details||[];$('#det').dataset.n=de.length;$('#det').style.setProperty('--n',Math.min(3,de.length||1));
+$('#det').innerHTML=de.map((d,i)=>`<div class="tk deal" data-r ${it(d)} style="--d:${(i%3)*.1}s"><div class="p one cp1">${opt(d.title,'<h3><span>','</span></h3>')}${opt(d.text,'<p>','</p>')}</div></div>`).join('');
+[['story',st],['program',D.program||[]],['gallery',ph],['info',de]].forEach(([s,l])=>{if(!l.length)$(`[data-sec=${s}]`).remove();});
+if(!D.dateISO&&$('[data-sec=count]'))$('[data-sec=count]').remove();
+P.fill();
+$$('[data-k]').forEach(el=>{if(!el.textContent.trim())el.hidden=true;});
+// поле без ниедна вредност се крие цело
+$$('#fg [data-opt]').forEach(c=>{if(![...c.querySelectorAll('b,i')].some(x=>x.textContent.trim()))c.hidden=true;});
+// двете половични полиња: ако остане само едно, нека биде цел ред
+(function(){const hs=$$('#fg>div:not(.w2):not([hidden])');if(hs.length===1)hs[0].classList.add('w2');})();
+$$('.by[data-opt]').forEach(c=>{if(!c.querySelector('[data-k]').textContent.trim())c.hidden=true;});
+if(!ini){$('#mono').hidden=true;}
+$$('[data-ics]').forEach(b=>b.addEventListener('click',()=>P.ics(D.program[+b.dataset.ics])));
+const pad=(n,k)=>k==='d'?String(n):String(n).padStart(2,'0');
+if($('#cd'))P.countdown(t=>['d','h','m','s'].forEach(k=>{const el=$('#c'+k);if(el)el.textContent=pad(t[k],k);}));
+P.rsvp($('#rsvp'));
+if(still){$$('[data-r]').forEach(e=>e.classList.add('in'));document.body.classList.add('go');}
+else{P.reveal();P.start(()=>setTimeout(()=>document.body.classList.add('go'),80));}
+})();
+</script>
+</body>
+</html>

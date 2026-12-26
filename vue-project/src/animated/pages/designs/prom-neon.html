@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Неон · Покана за матура</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Oswald:wght@400;500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+  {name:"Розево и тиркизно",sw:["#ff4fa3","#35e6dc","#3b2227"],
+   vars:{},
+   t:{scene:"#1a1013",paper:"#fbf3f5",ink:"#2a1218",accent:"#ff4fa3",metal:"#35e6dc",soft:"#ffe3ef"}},
+  {name:"Жолто и виолетово",sw:["#ffd23f","#b88aff","#2b2438"],
+   vars:{"--a":"#ffd23f","--b":"#b88aff","--brick":"#2c2539","--mortar":"#120e1a","--ona":"#231a00","--mut":"#bdb4cc"},
+   t:{scene:"#15111d",paper:"#f8f5fd",ink:"#1f1830",accent:"#8d5cf0",metal:"#ffd23f",soft:"#ece4fb"}},
+  {name:"Црвено и ледено сино",sw:["#ff4d4d","#7fd4ff","#232a35"],
+   vars:{"--a":"#ff4d4d","--b":"#7fd4ff","--brick":"#242b36","--mortar":"#0d1117","--ona":"#1f0303","--mut":"#aeb9c7"},
+   t:{scene:"#10141a",paper:"#f3f7fb",ink:"#141c28",accent:"#e63838",metal:"#7fd4ff",soft:"#dcecf8"}},
+  {name:"Лимета и портокал",sw:["#b6ff3c","#ff8a3c","#2a271d"],
+   vars:{"--a":"#b6ff3c","--b":"#ff8a3c","--brick":"#2c2a1f","--mortar":"#11100a","--ona":"#122000","--mut":"#bdb9a4"},
+   t:{scene:"#14130d",paper:"#f8f7ee",ink:"#20200f",accent:"#5f9a00",metal:"#ff8a3c",soft:"#ecf5d2"}}
+];
+</script>
+<style>
+:root{--a:#ff4fa3;--b:#35e6dc;--brick:#3d2329;--mortar:#150c0f;--tx:#f6f0f2;--mut:#c4b4ba;--ona:#24040f;
+  --ease:cubic-bezier(.2,.8,.2,1);--pad:clamp(20px,5.6vw,60px);--bricks:none;
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .75 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--mortar)}
+body{color:var(--tx);font-family:Rubik,system-ui,sans-serif;font-size:16.5px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;position:relative;
+  background:var(--noise),var(--bricks) 50% 0/288px 204px,var(--brick)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 85% at 50% 45%,transparent 40%,rgba(0,0,0,.62))}
+body>*{position:relative;z-index:1}
+[hidden]{display:none!important}
+.w{display:inline-block;white-space:nowrap}
+/* неон: стаклена цевка со сјај */
+.neon{--c:var(--a);color:color-mix(in srgb,var(--c) 15%,#fff);text-shadow:0 0 1px #fff,0 0 6px var(--c),0 0 15px var(--c),0 0 34px var(--c),0 0 76px color-mix(in srgb,var(--c) 55%,transparent)}
+.nb{--c:var(--b)}
+.tube{--c:var(--a);fill:none;stroke:color-mix(in srgb,var(--c) 22%,#fff);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2.5px var(--c)) drop-shadow(0 0 8px var(--c)) drop-shadow(0 0 20px var(--c))}
+.clip{fill:#0b0708;stroke:rgba(255,255,255,.22);stroke-width:.6}
+.sign{--c:var(--b);display:inline-block;font:500 clamp(13px,3.6vw,16px)/1 Oswald,sans-serif;letter-spacing:.34em;text-transform:uppercase;padding:12px 16px 12px 22px;border-radius:13px;
+  border:2.6px solid color-mix(in srgb,var(--c) 22%,#fff);box-shadow:0 0 5px var(--c),0 0 16px var(--c),0 0 40px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 5px var(--c),inset 0 0 16px color-mix(in srgb,var(--c) 45%,transparent)}
+.buzz{animation:buzz 7s linear infinite}
+@keyframes buzz{0%,61%,63%,65%,100%{opacity:1}62%{opacity:.55}64%{opacity:.8}}
+
+[data-r]{opacity:0}
+[data-r].in{opacity:1;animation:on 1.15s linear var(--d,0s) both}
+@keyframes on{0%{opacity:0}7%{opacity:.85}11%{opacity:.12}17%{opacity:.9}23%{opacity:.3}33%,100%{opacity:1}}
+
+/* ---------- насловна ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 var(--pad) clamp(18px,3.4svh,34px);overflow:hidden;
+  background:radial-gradient(70% 34% at 50% 44%,color-mix(in srgb,var(--a) 30%,transparent),transparent 72%),radial-gradient(60% 22% at 50% 13%,color-mix(in srgb,var(--b) 22%,transparent),transparent 74%)}
+.hangs{position:relative;padding-top:clamp(74px,11svh,104px);flex:none}
+.hangs::before,.hangs::after{content:"";position:absolute;top:0;bottom:calc(100% - clamp(74px,11svh,104px));width:1.5px;height:auto;background:linear-gradient(#000,#3a3034);left:18%}
+.hangs::before,.hangs::after{bottom:auto;height:clamp(74px,11svh,104px)}
+.hangs::after{left:auto;right:18%}
+.off .sign,.off .neon{color:color-mix(in srgb,var(--c) 22%,#4a3f43);text-shadow:none;box-shadow:none;border-color:color-mix(in srgb,var(--c) 22%,#4a3f43)}
+.off .tube{stroke:color-mix(in srgb,var(--c) 22%,#4a3f43);filter:none}
+.hero .sign,.hero .neon,.hero .tube{transition:none}
+.go .lit{animation:on 1.3s linear var(--d,0s) both}
+.pic{display:none}
+.has-photo .pic{display:block;position:relative;flex:none;width:min(50vw,24svh,280px);aspect-ratio:4/5;margin-top:clamp(14px,2.4svh,24px);border-radius:16px;padding:7px;
+  border:2.6px solid color-mix(in srgb,var(--a) 22%,#fff);box-shadow:0 0 5px var(--a),0 0 18px var(--a),0 0 46px color-mix(in srgb,var(--a) 50%,transparent),inset 0 0 6px var(--a)}
+.pic div{width:100%;height:100%;border-radius:8px;background:center 20%/cover no-repeat}
+.hmid{margin:auto 0;padding:clamp(10px,2svh,22px) 0;width:100%;max-width:1000px}
+.hero h1{font:400 clamp(52px,min(17.5vw,13svh),150px)/1.02 Lobster,cursive;transform:rotate(-5deg);padding:.1em .08em .12em;margin:0 -.06em}
+.has-photo .hero h1{font-size:clamp(42px,min(14vw,9svh),120px)}
+.hero h1 .amp{font-size:.7em;margin-right:.1em}
+.swo{display:block;width:min(74%,360px);height:auto;margin:-4px auto 0;overflow:visible;transform:rotate(-5deg)}
+.yr{font:600 clamp(20px,5.6vw,28px)/1 Oswald,sans-serif;letter-spacing:.3em;margin-top:14px;padding-left:.3em}
+.plq{position:relative;flex:none;width:min(100%,360px);padding:20px 26px 20px;border-radius:10px;background:linear-gradient(160deg,#1c1416,#0a0607);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.18),0 18px 44px rgba(0,0,0,.7),0 0 60px color-mix(in srgb,var(--a) 14%,transparent);
+  opacity:0;transform:translateY(16px);transition:opacity .9s ease 1.1s,transform 1s var(--ease) 1.1s}
+.go .plq{opacity:1;transform:none}
+.scr::before,.scr::after{content:"";position:absolute;top:8px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8e8689,#2b2527 70%);box-shadow:0 1px 1px rgba(0,0,0,.8)}
+.scr::before{left:9px}.scr::after{right:9px}
+.scr.b::before,.scr.b::after{top:auto;bottom:8px}
+.plq .d{font:500 clamp(19px,5.2vw,23px)/1.2 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--tx)}
+.plq .v{font-size:15px;color:var(--tx);opacity:.92;margin-top:5px}
+.plq .p{font:500 12px Oswald,sans-serif;letter-spacing:.36em;text-transform:uppercase;color:var(--b);margin-top:7px}
+.plq .ln{height:1px;background:rgba(255,255,255,.14);margin:12px 0 10px}
+.plq .sch{font-size:14.5px;color:var(--tx);line-height:1.4}
+.plq .meta{font:400 12.5px Oswald,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-top:4px}
+.meta span:not([hidden])~span:not([hidden])::before{content:"•";margin:0 .7em;color:var(--a)}
+
+/* ---------- делови ---------- */
+.sec{padding:clamp(60px,9.4vw,108px) var(--pad);text-align:center}
+.in1{max-width:1040px;margin:0 auto}
+h2{font:400 clamp(40px,11vw,74px)/1.05 Lobster,cursive;padding:.08em .1em .14em;transform:rotate(-3deg)}
+.hd{margin-bottom:clamp(30px,6vw,54px)}
+.hd .sign{margin-bottom:14px;font-size:clamp(11.5px,3.2vw,16px);letter-spacing:.2em;padding-right:14px;padding-left:16px;line-height:1.25;text-wrap:balance}
+.hd .sub{color:var(--mut);margin-top:6px;font:400 15px Oswald,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.panel{position:relative;border-radius:12px;background:linear-gradient(160deg,rgba(28,20,22,.94),rgba(10,6,7,.94));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.16),0 18px 44px rgba(0,0,0,.6)}
+
+.greet{background:radial-gradient(64% 46% at 50% 26%,color-mix(in srgb,var(--b) 16%,transparent),transparent 72%)}
+.greet .dear{font:400 clamp(34px,9vw,54px)/1.1 Lobster,cursive;padding:.1em;transform:rotate(-3deg)}
+.greet .txt{font:500 clamp(23px,6.2vw,38px)/1.28 Rubik,sans-serif;max-width:19ch;margin:22px auto 0;text-wrap:balance;color:var(--tx)}
+.greet .sub{color:var(--mut);max-width:34ch;margin:16px auto 0;font-size:clamp(16px,2vw,18.5px)}
+.orn{display:block;width:150px;height:auto;margin:clamp(30px,5vw,46px) auto 0;overflow:visible}
+
+/* одбројување */
+.cnt{background:radial-gradient(60% 50% at 50% 56%,color-mix(in srgb,var(--a) 18%,transparent),transparent 74%)}
+.cdw{display:inline-block;max-width:100%;padding:clamp(20px,5vw,34px) clamp(14px,4.4vw,40px) clamp(16px,4vw,28px);border-radius:22px;--c:var(--b);
+  border:2.6px solid color-mix(in srgb,var(--c) 22%,#fff);box-shadow:0 0 5px var(--c),0 0 16px var(--c),0 0 44px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 5px var(--c),inset 0 0 18px color-mix(in srgb,var(--c) 40%,transparent);background:rgba(8,4,6,.5)}
+.cd{display:grid;grid-template-columns:repeat(4,auto);gap:clamp(12px,4.4vw,34px);justify-content:center}
+.cd b{display:block;font:500 clamp(38px,11.5vw,84px)/1 Oswald,sans-serif;font-variant-numeric:tabular-nums}
+.cd span{display:block;font:500 11.5px Oswald,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--tx);margin-top:10px}
+
+/* четири години */
+.story{display:grid;gap:18px;max-width:580px;margin:0 auto;text-align:left}
+.chap{padding:22px 22px 22px 26px;--c:var(--a)}
+.chap:nth-child(even){--c:var(--b)}
+.chap::before{content:"";position:absolute;left:-2px;top:16px;bottom:16px;width:4px;border-radius:4px;background:color-mix(in srgb,var(--c) 22%,#fff);box-shadow:0 0 5px var(--c),0 0 14px var(--c),0 0 32px var(--c)}
+.chap .y{font:600 clamp(30px,8.4vw,40px)/1 Oswald,sans-serif;letter-spacing:.06em;margin-bottom:10px}
+.chap h3{font:500 clamp(19px,5vw,22px)/1.2 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--tx);margin-bottom:6px}
+.chap p{color:var(--tx);opacity:.9;font-size:16px;line-height:1.55}
+@media(min-width:900px){.story{max-width:none;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px}}
+
+/* програма */
+.prog{position:relative;max-width:560px;margin:0 auto;text-align:left;padding-left:38px;display:grid;gap:30px}
+.prog::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:4px;border-radius:4px;background:color-mix(in srgb,var(--b) 22%,#fff);box-shadow:0 0 5px var(--b),0 0 14px var(--b),0 0 34px var(--b)}
+.ev{position:relative}
+.ev::before{content:"";position:absolute;left:-36px;top:12px;width:18px;height:18px;border-radius:50%;background:#0b0708;border:3px solid color-mix(in srgb,var(--a) 22%,#fff);box-shadow:0 0 5px var(--a),0 0 14px var(--a),inset 0 0 4px var(--a)}
+.ev .t{font:500 clamp(38px,10.6vw,52px)/1 Oswald,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.ev h3{font:500 clamp(20px,5.4vw,24px)/1.2 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tx);margin-top:10px}
+.ev .wh{color:var(--mut);margin-top:3px}
+.ev .nt{color:var(--tx);opacity:.9;font-size:15.5px;margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{font:500 13px Rubik,sans-serif;letter-spacing:.03em;color:var(--tx);text-decoration:none;background:rgba(8,4,6,.72);border:1.5px solid color-mix(in srgb,var(--b) 75%,transparent);border-radius:40px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;cursor:pointer;transition:box-shadow .25s,border-color .25s}
+.btn:hover,.btn:focus-visible{border-color:color-mix(in srgb,var(--b) 30%,#fff);box-shadow:0 0 6px var(--b),0 0 18px var(--b);outline:none}
+
+/* галерија */
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:22px 18px;max-width:820px;margin:0 auto}
+.gal figure{--c:var(--a);aspect-ratio:4/5;padding:6px;border-radius:14px;border:2.4px solid color-mix(in srgb,var(--c) 22%,#fff);box-shadow:0 0 5px var(--c),0 0 16px var(--c),0 0 40px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 5px var(--c);transform:rotate(-1.6deg)}
+.gal figure:nth-child(even){--c:var(--b);transform:rotate(1.6deg) translateY(16px)}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;border-radius:7px}
+.gal[data-n="1"]{grid-template-columns:minmax(0,340px);justify-content:center}
+@media(min-width:900px){.gal{grid-template-columns:repeat(3,1fr);gap:34px}.gal[data-n="2"],.gal[data-n="4"]{grid-template-columns:repeat(2,minmax(0,300px));justify-content:center}}
+
+/* детали */
+.det{display:grid;gap:16px;max-width:580px;margin:0 auto;text-align:left}
+@media(min-width:900px){.det{max-width:none;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.det[data-n="1"]{grid-template-columns:minmax(0,520px);justify-content:center}}
+.dc{padding:24px 22px;display:grid;grid-template-columns:50px 1fr;gap:16px}
+.dc .n{--c:var(--b);width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font:500 22px Oswald,sans-serif;border:2.4px solid color-mix(in srgb,var(--c) 22%,#fff);box-shadow:0 0 5px var(--c),0 0 14px var(--c),inset 0 0 5px var(--c)}
+.dc:nth-child(even) .n,.dc:nth-child(even) .n.neon{--c:var(--a)}
+.dc h3{font:500 20px/1.2 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--tx);margin-bottom:6px}
+.dc p{color:var(--tx);opacity:.9;font-size:16px}
+
+/* одговор */
+.rs{background:radial-gradient(64% 40% at 50% 30%,color-mix(in srgb,var(--a) 16%,transparent),transparent 74%)}
+.rsvp{max-width:540px;margin:0 auto;padding:clamp(30px,7vw,46px) clamp(20px,5.5vw,40px) clamp(28px,6vw,40px)}
+.q{font:400 clamp(38px,10.4vw,60px)/1.08 Lobster,cursive;padding:.08em .1em .16em;transform:rotate(-3deg);margin-bottom:22px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn button{--c:var(--a);font:500 16px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;min-height:60px;padding:8px;border-radius:14px;background:rgba(8,4,6,.6);color:var(--tx);cursor:pointer;
+  border:2.4px solid color-mix(in srgb,var(--c) 60%,#3a3034);transition:box-shadow .3s,border-color .3s,color .3s}
+.yn button[data-a=no]{--c:var(--b)}
+.yn button.on{border-color:color-mix(in srgb,var(--c) 22%,#fff);color:#fff;text-shadow:0 0 8px var(--c),0 0 20px var(--c);box-shadow:0 0 5px var(--c),0 0 18px var(--c),0 0 46px color-mix(in srgb,var(--c) 50%,transparent),inset 0 0 6px var(--c),inset 0 0 20px color-mix(in srgb,var(--c) 40%,transparent)}
+.more{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .7s var(--ease),opacity .5s}
+.more>div{overflow:hidden;min-height:0;padding:0 4px;margin:0 -4px}
+.rsvp.answered .more{grid-template-rows:1fr;opacity:1;visibility:visible}
+.f{display:block;margin-top:20px;text-align:left;font:500 12.5px Oswald,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--b)}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:7px;font:400 17px Rubik,sans-serif;letter-spacing:0;text-transform:none;color:var(--tx);padding:12px 14px;min-height:50px;border:1.5px solid rgba(255,255,255,.26);background:rgba(0,0,0,.5);outline:none;border-radius:10px}
+.f textarea{resize:vertical;line-height:1.45}
+.f select option{background:#150c0f;color:var(--tx)}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:color-mix(in srgb,var(--b) 40%,#fff);box-shadow:0 0 5px var(--b),0 0 14px color-mix(in srgb,var(--b) 60%,transparent)}
+.f input.err{border-color:#ff9a9a}
+.rsvp [role=alert]{color:#ffc0c0;text-align:left}
+.send{margin-top:28px;width:100%;min-height:60px;border:0;border-radius:14px;cursor:pointer;font:600 17px Oswald,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--ona);padding-left:.3em;
+  background:linear-gradient(color-mix(in srgb,var(--a) 70%,#fff),var(--a));box-shadow:0 0 8px var(--a),0 0 26px color-mix(in srgb,var(--a) 70%,transparent),0 0 60px color-mix(in srgb,var(--a) 35%,transparent);transition:filter .25s,transform .25s}
+.send:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.thx{display:none;padding:8px 0}
+.thx.show{display:block;animation:on 1.2s linear both}
+.thx svg{width:74px;height:74px;overflow:visible;margin-bottom:10px}
+.thx h3{font:400 clamp(34px,9vw,50px)/1.1 Lobster,cursive;padding:.1em;transform:rotate(-3deg)}
+.thx p{color:var(--tx);margin-top:12px;font-size:18px}
+.rsvp.sent .q,.rsvp.sent .yn,.rsvp.sent .more{display:none}
+
+/* крај */
+footer{text-align:center;padding:clamp(30px,6vw,60px) var(--pad) clamp(50px,8vw,80px);overflow:hidden;background:radial-gradient(70% 60% at 50% 46%,color-mix(in srgb,var(--a) 22%,transparent),transparent 74%)}
+footer .love{font:500 clamp(16px,4.4vw,20px) Oswald,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--tx)}
+footer .nm{font:400 clamp(46px,14vw,110px)/1.04 Lobster,cursive;transform:rotate(-4deg);padding:.12em .08em .16em;margin:6px 0 16px}
+footer .nm .amp{font-size:.7em}
+footer .mono{display:inline-grid;place-items:center;min-width:72px;height:72px;padding:0 16px;border-radius:50%;--c:var(--b);font:500 26px Oswald,sans-serif;letter-spacing:.1em;margin:8px 0 26px;border:2.6px solid color-mix(in srgb,var(--c) 22%,#fff);box-shadow:0 0 5px var(--c),0 0 16px var(--c),inset 0 0 5px var(--c)}
+footer .by{font:400 13.5px Oswald,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+footer .by b{font-weight:500;color:var(--tx);white-space:nowrap}
+
+.embed body{overflow:hidden}
+.embed *,.embed *::before,.embed *::after,.still *,.still *::before,.still *::after{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-r]{opacity:1!important}}
+</style>
+</head>
+<body>
+<header class="hero off" data-sec="hero">
+  <div class="hangs"><span class="sign neon nb lit" id="evn" style="--d:.1s"></span></div>
+  <div class="pic lit" style="--d:.5s"><div data-photo-bg></div></div>
+  <div class="hmid">
+    <h1 id="cnames" class="neon lit" style="--d:.45s"></h1>
+    <svg class="swo lit" style="--d:.95s" viewBox="0 0 320 34" aria-hidden="true"><path class="tube" style="--c:var(--b)" d="M8 22C70 4 120 6 172 15s96 8 140-7"/><rect class="clip" x="88" y="4.500" width="5" height="9" rx="1"/><rect class="clip" x="232" y="11.500" width="5" height="9" rx="1"/></svg>
+    <p class="yr neon nb lit" data-k="year" style="--d:1.1s"></p>
+  </div>
+  <div class="plq"><i class="scr"></i><i class="scr b"></i>
+    <p class="d" data-k="dateText"></p><p class="v" data-k="venue"></p><p class="p" data-k="place"></p>
+    <div data-opt><div class="ln"></div><p class="sch" data-k="school"></p><p class="meta"><span data-k="klas"></span><span data-k="generation"></span></p></div>
+  </div>
+</header>
+
+<section class="sec greet" data-sec="greet">
+  <div class="in1">
+    <p class="dear neon nb" data-k="dear" data-r></p>
+    <p class="txt" data-r style="--d:.15s">Со радост ве поканувам на мојата матурска вечер.</p>
+    <p class="sub" data-r style="--d:.25s">Светлата се палат само еднаш вака. Дојдете да ја осветлиме ноќта заедно.</p>
+    <svg class="orn buzz" data-r style="--d:.35s" viewBox="0 0 150 60" aria-hidden="true">
+      <path class="tube" d="M75 8l7.500 15 16.500 2.400-12 11.600 2.900 16.400L75 45.600 60.100 53.400 63 37 51 25.400l16.500-2.400z"/>
+      <path class="tube" style="--c:var(--b)" d="M6 31h28M116 31h28"/>
+    </svg>
+  </div>
+</section>
+
+<section class="sec cnt" data-sec="count">
+  <div class="in1">
+    <div class="hd" data-r><h2 class="neon">Уште малку</h2></div>
+    <div class="cdw" data-r style="--d:.15s">
+      <div class="cd">
+        <div><b class="neon" id="cd">0</b><span>дена</span></div>
+        <div><b class="neon" id="ch">00</b><span>часа</span></div>
+        <div><b class="neon" id="cm">00</b><span>минути</span></div>
+        <div><b class="neon" id="cs">00</b><span>секунди</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" data-sec="story">
+  <div class="in1">
+    <div class="hd" data-r><span class="sign neon nb">Пред да се изгаснат светлата</span><h2 class="neon">Четири години</h2></div>
+    <div class="story" id="story"></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="program">
+  <div class="in1">
+    <div class="hd" data-r><span class="sign neon nb">Програма</span><h2 class="neon">Ноќта почнува</h2><p class="sub" data-k="dateText"></p></div>
+    <div class="prog" id="prog"></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="gallery">
+  <div class="in1">
+    <div class="hd" data-r><span class="sign neon nb">Фотографии</span><h2 class="neon">Под светлата</h2></div>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="info">
+  <div class="in1">
+    <div class="hd" data-r><span class="sign neon nb">Детали</span><h2 class="neon">Добро е да знаете</h2></div>
+    <div class="det" id="det"></div>
+  </div>
+</section>
+
+<section class="sec rs" data-sec="rsvp">
+  <form class="rsvp panel" id="rsvp" data-r novalidate><i class="scr"></i><i class="scr b"></i>
+    <p class="q neon">Дали ќе дојдете?</p>
+    <div class="yn"><button type="button" data-a="yes">Да, со радост</button><button type="button" data-a="no">За жал, не</button></div>
+    <div class="more"><div>
+      <label class="f">Име и презиме<input name="name" autocomplete="name" required></label>
+      <div data-yes-only hidden>
+        <label class="f">Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label class="f">Исхрана или алергии<input name="diet"></label>
+      </div>
+      <label class="f">Порака<textarea name="msg" rows="2"></textarea></label>
+      <button type="submit" class="send">Испрати</button>
+    </div></div>
+    <div class="thx" data-thanks>
+      <svg viewBox="0 0 74 74" aria-hidden="true"><path class="tube" style="--c:var(--b)" d="M37 6l9 19 21 3-15.500 14.500L55.500 63 37 53 18.500 63l4-20.500L7 28l21-3z"/></svg>
+      <h3 class="neon" data-thx-t></h3><p data-thx-s></p></div>
+  </form>
+</section>
+
+<footer data-sec="foot">
+  <div data-r>
+    <p class="love">Ве очекувам,</p>
+    <div class="nm neon buzz" id="fnames"></div>
+    <div><span class="mono neon nb" id="mono"></span></div>
+    <p class="by" data-opt><span>Потврдете до</span> <b data-k="rsvpBy"></b></p>
+  </div>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+const P=POKANA,D=P.data,X=P.esc,$=s=>document.querySelector(s),R=document.documentElement;
+const still=P.still||R.classList.contains('embed');if(still)R.classList.add('still');
+// ѕид од тули: се црта во бојата на темата
+(function(){const cs=getComputedStyle(R),br=cs.getPropertyValue('--brick').trim(),mo=cs.getPropertyValue('--mortar').trim();
+  const rn=i=>{const x=Math.sin(i*91.3+7.1)*43758.5453;return x-Math.floor(x);},bw=96,bh=34,m=4,cols=3,rows=6;let s='';
+  for(let y=0;y<rows;y++){const off=y%2?bw/2:0;for(let x=-1;x<cols;x++){const v=rn(y*17+((x+cols)%cols)*3+1),X0=x*bw+off+m/2,Y0=y*bh+m/2;
+    const col=v>.5?P.mix(br,'#ffffff',(v-.5)*.16):P.mix(br,'#000000',(.5-v)*.5);
+    s+=`<rect x='${X0}' y='${Y0}' width='${bw-m}' height='${bh-m}' rx='1.5' fill='${col}'/><rect x='${X0+1}' y='${Y0}' width='${bw-m-2}' height='1.4' fill='#fff' fill-opacity='.09'/><rect x='${X0+1}' y='${Y0+bh-m-2}' width='${bw-m-2}' height='2' fill='#000' fill-opacity='.3'/>`;}}
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='${bw*cols}' height='${bh*rows}'><rect width='100%' height='100%' fill='${mo}'/>${s}</svg>`;
+  R.style.setProperty('--bricks',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`);})();
+const names=D.groom?`<span class="w">${X(D.bride)}</span> <span class="w"><span class="amp">&amp;</span> ${X(D.groom)}</span>`
+  :X(D.names).split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ');
+function fit(el){const go=()=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),n=0;
+  while(el.scrollWidth>el.clientWidth+1&&n++<40){fs*=.95;el.style.fontSize=fs.toFixed(1)+'px';}};
+  go();if(document.fonts)document.fonts.ready.then(go);addEventListener('resize',go);}
+$('#cnames').innerHTML=$('#fnames').innerHTML=names;fit($('#cnames'));fit($('#fnames'));
+const ini=(D.initials||[]).filter(Boolean).map(X);
+$('#mono').innerHTML=ini.join(' ');if(!ini.length)$('#mono').parentNode.hidden=true;
+$('#evn').textContent=D.eventName||P.tr('Матурска вечер');
+const opt=(v,a,b)=>v?a+X(v)+b:'',it=e=>`data-item="${X(e.item||'')}"`,note=e=>e.text&&e.text!==e.where?e.text:'';
+const acts=(e,i)=>{let a='';
+  if(P.hasMap(e))a+=`<a class="btn" href="${X(P.mapOf(e))}" target="_blank" rel="noopener">Мапа</a>`;
+  if(P.hasCal(e))a+=`<a class="btn" href="${X(P.gcalUrl(e))}" target="_blank" rel="noopener">Google календар</a><button type="button" class="btn" data-ics="${i}">Apple / Outlook</button>`;
+  return a?`<div class="acts">${a}</div>`:'';};
+const story=D.story||[],prog=D.program||[],det=D.details||[],ph=P.photos();
+$('#story').innerHTML=story.map((c,i)=>`<div class="chap panel" data-r ${it(c)} style="--d:${(i%3)*.1}s"><div class="y neon${i%2?' nb':''}">${X(c.yr||String(i+1).padStart(2,'0'))}</div>${opt(c.title,'<h3>','</h3>')}${opt(c.text,'<p>','</p>')}</div>`).join('');
+$('#prog').innerHTML=prog.map((e,i)=>`<div class="ev" data-r ${it(e)}>${opt(e.time,'<div class="t neon">','</div>')}${opt(e.title,'<h3>','</h3>')}${opt(e.where,'<p class="wh">','</p>')}${opt(note(e),'<p class="nt">','</p>')}${acts(e,i)}</div>`).join('');
+const g=$('#gal');g.dataset.n=ph.length;
+g.innerHTML=ph.map((u,i)=>`<figure data-r style="--d:${(i%2)*.12}s"><img src="${X(u)}" alt="" loading="lazy"></figure>`).join('');
+$('#det').dataset.n=det.length;
+$('#det').innerHTML=det.map((d,i)=>`<div class="dc panel" data-r ${it(d)} style="--d:${(i%3)*.1}s"><div class="n neon${i%2?'':' nb'}">${i+1}</div><div>${opt(d.title,'<h3>','</h3>')}${opt(d.text,'<p>','</p>')}</div></div>`).join('');
+[['story',story],['program',prog],['gallery',ph],['info',det]].forEach(([s,l])=>{if(!l.length)$(`[data-sec=${s}]`).remove();});
+if(!D.dateISO)$('[data-sec=count]').remove();
+P.fill();
+document.querySelectorAll('[data-k]').forEach(el=>{if(!el.textContent.trim())el.hidden=true;});
+document.querySelectorAll('[data-opt]').forEach(el=>{if(![...el.querySelectorAll('[data-k]')].some(k=>!k.hidden))el.hidden=true;});
+if(![...document.querySelectorAll('.plq [data-k]')].some(k=>!k.hidden))document.querySelector('.plq').style.display='none';
+document.querySelectorAll('[data-ics]').forEach(b=>b.addEventListener('click',()=>P.ics(prog[+b.dataset.ics])));
+const pad=(v,k)=>k==='d'?String(v):String(v).padStart(2,'0');
+P.countdown(t=>['d','h','m','s'].forEach(k=>{const el=$('#c'+k);if(el)el.textContent=pad(t[k],k);}));
+P.rsvp($('#rsvp'));
+const light=()=>{document.body.classList.add('go');$('.hero').classList.remove('off');};
+if(still){document.querySelectorAll('[data-r]').forEach(e=>e.classList.add('in'));light();}
+else{P.reveal();P.start(()=>setTimeout(light,250));}
+})();
+</script>
+</body>
+</html>

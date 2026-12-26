@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бројот</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;900&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {"name":"Сигнално црвена","sw":["#f4f1ea","#d92316","#f7b900"],"t":{"scene":"#f4f1ea","paper":"#ffffff","ink":"#141414","accent":"#d92316","metal":"#f7b900","soft":"#fbf9f4"}},
+ {"name":"Кобалт и цитрон","sw":["#1e3fd0","#eef1fb","#ffd21f"],"t":{"scene":"#1e3fd0","paper":"#ffffff","ink":"#0b1a52","accent":"#7d97ff","metal":"#ffd21f","soft":"#eef1fb"}},
+ {"name":"Розова и бордо","sw":["#f7a3b5","#5b0f34","#ff6a3d"],"t":{"scene":"#f7a3b5","paper":"#fff6f4","ink":"#4d0b2b","accent":"#ff6a3d","metal":"#ffd3b0","soft":"#fdeeee"}},
+ {"name":"Графит и лимета","sw":["#16191b","#c9ee3c","#8f7bff"],"t":{"scene":"#16191b","paper":"#f7f8f1","ink":"#16191b","accent":"#c9ee3c","metal":"#8f7bff","soft":"#eef1e4"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;color:var(--t-onscene)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.scene.out{opacity:0;transition:opacity .5s ease}
+.name{white-space:nowrap}
+.skip{position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font:600 13px/1 system-ui,"Segoe UI",sans-serif;color:#fff;background:rgba(16,16,18,.62);border:1px solid rgba(255,255,255,.4);padding:13px 16px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.scene.out{transition-duration:.45s!important}}
+body{font:700 18px/1.3 "Inter Tight",Inter,Arial,sans-serif}
+:root{--p:clamp(20px,5.4vw,64px)}
+.bgd{position:absolute;inset:0;background:var(--t-scene)}
+.top{position:absolute;left:var(--p);right:var(--p);top:max(66px,8.5svh);transition:opacity .4s,transform .6s cubic-bezier(.6,0,.2,1)}
+.dear{font-size:clamp(18px,4.8vw,24px);padding-right:130px;letter-spacing:-.01em}
+.name{font-weight:900;font-size:clamp(56px,20vw,150px);line-height:1.02;letter-spacing:-.03em;margin:.24em 0 0 -.04em;padding-bottom:.08em}
+.date{font-size:clamp(17px,4.6vw,22px)}
+.nb{position:absolute;left:var(--p);right:var(--p);top:46%;height:32svh;display:flex;justify-content:center}
+.nb svg{height:100%;width:100%;overflow:visible}
+.ol .f{fill:none;stroke:color-mix(in srgb,var(--t-onscene) 50%,var(--t-scene));stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ol .c{fill:var(--t-scene)}
+.ol .s{fill:none;stroke:var(--t-onscene);stroke-width:13;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:var(--L,1400);stroke-dashoffset:var(--L,1400)}
+.go .ol .s{stroke-dashoffset:0;transition:stroke-dashoffset 1.55s cubic-bezier(.5,0,.3,1)}
+.tap{position:absolute;left:var(--p);right:var(--p);bottom:max(22px,calc(env(safe-area-inset-bottom) + 18px));display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:4px solid var(--t-onscene);padding-top:15px;font-size:clamp(19px,5.2vw,24px);letter-spacing:-.02em;transition:opacity .35s}
+.tap i{flex:none;width:44px;height:44px;background:var(--t-accent);position:relative;animation:pu 1.5s cubic-bezier(.5,0,.3,1) infinite}
+.tap i::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--t-onaccent)}
+.tap span{animation:pt 1.5s ease-in-out infinite}
+@keyframes pu{0%,100%{transform:none}50%{transform:scale(1.22)}}
+@keyframes pt{0%,100%{opacity:1}50%{opacity:.72}}
+.go .top{opacity:0;transform:translateY(-26px)}.go .tap{opacity:0}
+/* четири блока, секој со својот исечок од бројот */
+.q{position:absolute;inset:0;transition:clip-path .8s cubic-bezier(.76,0,.2,1)}
+.q svg text,.q svg use{fill:currentColor}
+.q1{background:var(--t-accent);color:var(--t-onaccent);clip-path:inset(0 100% 38% 0)}
+.q2{background:var(--t-metal);color:var(--t-ink);clip-path:inset(0 0 100% 50%)}
+.q3{background:var(--t-ink);color:var(--t-paper);clip-path:inset(62% 0 0 100%)}
+.q4{background:var(--t-paper);color:var(--t-ink);clip-path:inset(100% 50% 0 0)}
+.in .q1{clip-path:inset(0 49.9% 37.9% 0)}
+.in .q2{clip-path:inset(0 0 37.9% 50%);transition-delay:.16s}
+.in .q3{clip-path:inset(62% 0 0 50%);transition-delay:.32s}
+.in .q4{clip-path:inset(62% 49.9% 0 0);transition-delay:.48s}
+.away .bgd,.away .ol,.away .top,.away .tap{display:none}
+.away .q{transition-duration:1s}
+.away .q1{clip-path:inset(0 50% 100% 0);transition-delay:0s}
+.away .q2{clip-path:inset(0 0 38% 100%);transition-delay:.12s}
+.away .q3{clip-path:inset(100% 0 0 50%);transition-delay:.24s}
+.away .q4{clip-path:inset(62% 100% 0 0);transition-delay:.36s}
+@media(min-width:860px){.nb{left:auto;right:var(--p);width:44vw;top:18%;height:58svh}.top{right:52vw;top:18%}.dear{padding:0}.name{font-size:clamp(70px,9vw,140px)}.tap{right:52vw}
+ .q1{clip-path:inset(0 100% 53% 0)}.q3{clip-path:inset(47% 0 0 100%)}
+ .in .q1{clip-path:inset(0 24.9% 52.9% 0)}.in .q2{clip-path:inset(0 0 52.9% 75%)}.in .q3{clip-path:inset(47% 0 0 75%)}.in .q4{clip-path:inset(47% 24.9% 0 0)}
+ .q2{clip-path:inset(0 0 100% 75%)}.q4{clip-path:inset(100% 25% 0 0)}
+ .away .q1{clip-path:inset(0 25% 100% 0)}.away .q2{clip-path:inset(0 0 53% 100%)}.away .q3{clip-path:inset(100% 0 0 75%)}.away .q4{clip-path:inset(47% 100% 0 0)}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="bgd"></div>
+  <div class="nb ol" id="ol"></div>
+  <div class="top"><p class="dear" data-k="dear"></p><p class="name" data-k="name"></p><p class="date" data-k="dateText"></p></div>
+  <div class="tap"><span>Допрете за отворање</span><i></i></div>
+  <div class="q q1"><div class="nb"></div></div><div class="q q2"><div class="nb"></div></div><div class="q q3"><div class="nb"></div></div><div class="q q4"><div class="nb"></div></div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,E=P.esc,th=P.theme,R=document.documentElement,$=s=>document.querySelector(s);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1',sc=$('#scene');
+  if(!D.dateText)document.querySelectorAll('.date').forEach(x=>{x.hidden=true});
+  R.dataset.n=D.age.length;
+  let started=false,done=false;const TT=[],at=(ms,fn)=>TT.push(setTimeout(fn,ms));
+  function fast(){if(done)return;done=true;TT.forEach(clearTimeout);R.classList.add('done');P.open();sc.classList.add('out');setTimeout(P.finish,540)}
+  const show=()=>{R.classList.add('done');P.open()}; // поканата се гледа низ отворот
+  const fin=()=>{if(done)return;done=true;sc.style.display='none';P.finish()};
+  function tap(){if(started||EMBED)return;started=true;if(P.still)return fast();play()}
+  sc.addEventListener('click',tap);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+  $('#skip').addEventListener('click',()=>{started=true;fast()});
+  // број како SVG исечен точно по работ на цифрите (mera со canvas), па се растегнува во која било рамка
+  const cx=document.createElement('canvas').getContext('2d');
+  function ink(txt,fam,wt){cx.font=`${wt} 200px ${fam}`;const m=cx.measureText(txt),l=m.actualBoundingBoxLeft,a=m.actualBoundingBoxAscent;return{l,a,w:Math.max(1,l+m.actualBoundingBoxRight),h:Math.max(1,a+m.actualBoundingBoxDescent)}}
+  function numSvg(txt,fam,wt,at){const k=ink(txt,fam,wt);return`<svg viewBox="0 0 ${k.w.toFixed(1)} ${k.h.toFixed(1)}" aria-hidden="true" ${at||''}><text x="${k.l.toFixed(1)}" y="${k.a.toFixed(1)}" style="font:${wt} 200px ${fam.replace(/"/g,"'")}">${E(txt)}</text></svg>`}
+  const onFont=(f,cb)=>{cb();document.fonts.load(f,'0123456789').then(cb,cb)};
+  const FAM='"Inter Tight"',ol=$('#ol'),qs=[...document.querySelectorAll('.q .nb')];
+  // без години: торта од чисти форми наместо број
+  const CAKE='M92 46h16v42h46v50h30v62H16v-62h30V88h46zM100 6a18 18 0 0 1 0 36a18 18 0 0 1 0-36z';
+  function draw(){
+    if(started)return;
+    if(D.age){const k=ink(D.age,FAM,900),W=ol.clientWidth,H=ol.clientHeight;
+      const w=Math.min(W,H*k.w/k.h*1.02),h=Math.min(H,w*k.h/k.w*1.35),s=numSvg(D.age,FAM,900,`preserveAspectRatio="none" style="width:${w}px;height:${h}px"`);
+      qs.forEach(q=>{q.innerHTML=s});ol.innerHTML=s.replace(/<text([^>]*)>(.*)<\/text>/,'<text class="f"$1>$2</text><text class="s"$1>$2</text><text class="c"$1>$2</text>');ol.style.setProperty('--L',Math.round(h*3.9)+'px')}
+    else{const s=c=>`<svg viewBox="0 0 200 200" aria-hidden="true">${c}</svg>`;qs.forEach(q=>{q.innerHTML=s(`<path d="${CAKE}" fill="currentColor"/>`)});ol.innerHTML=s(`<path class="f" d="${CAKE}"/><path class="s" d="${CAKE}"/><path class="c" d="${CAKE}"/>`);ol.style.setProperty('--L',Math.round(ol.clientHeight*4)+'px')}
+  }
+  onFont('900 200px '+FAM,draw);addEventListener('resize',draw);
+  function play(){
+    sc.classList.add('go');                       // контурата се исцртува
+    at(1350,()=>sc.classList.add('in'));          // блоковите доаѓаат од четири страни
+    at(2950,()=>{sc.classList.add('away');show()}); // и се тргаат: поканата е зад нив
+    at(4400,fin);
+  }
+})();
+</script>
+<script>/* долго име */
+(()=>{const D=POKANA.data,el=document.querySelector('.name');
+  // еден збор никогаш не се крши: фонтот се смалува додека не го собере во еден ред
+  const fit=()=>{if(!el)return;const w=/\s/.test((D.name||'').trim()),px=()=>parseFloat(getComputedStyle(el).fontSize);el.style.whiteSpace=w?'normal':'nowrap';if(w)el.style.overflowWrap='normal';el.style.fontSize='';for(let i=0;i<6&&el.scrollWidth>el.clientWidth+1;i++)el.style.fontSize=px()*Math.min(.98,el.clientWidth/el.scrollWidth*.97)+'px';for(let i=0;w&&i<18&&el.clientHeight>px()*2.75;i++)el.style.fontSize=px()*.94+'px'};
+  const go=()=>{fit();document.fonts.ready.then(fit)};go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',go);addEventListener('resize',fit);
+})();</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Багерот</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rubik:wght@700;900&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Жолт багер",sw:["#ffc21a","#23211e","#f2622e"],t:{scene:"#bfe6ff",paper:"#fffaf0",ink:"#23211e",accent:"#f2622e",metal:"#ffc21a",soft:"#fff1c9"}},
+ {name:"Син нацрт",sw:["#123a6b","#ffd23a","#ff8a3c"],t:{scene:"#123a6b",paper:"#f4f9ff",ink:"#0d2c54",accent:"#ff8a3c",metal:"#ffd23a",soft:"#d7e8ff"}},
+ {name:"Розов багер",sw:["#ff7fb5","#3a1d3f","#8a5cf0"],t:{scene:"#eadfff",paper:"#ffffff",ink:"#3a1d3f",accent:"#e0468f",metal:"#ffc94d",soft:"#ffe6f1"}},
+ {name:"Зелена машина",sw:["#6fce3f","#15301f","#ff9f1c"],t:{scene:"#c9efff",paper:"#ffffff",ink:"#15301f",accent:"#3a9a26",metal:"#ffcf33",soft:"#e6f8d9"}}
+];
+</script>
+<style>
+:root{--dw:min(66vw,46svh,420px);--sand:#eebb74;--sand2:#d99f55;--sand3:#c58a42}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Rubik,system-ui,sans-serif;color:var(--t-ink)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .5s ease}
+.sky{position:absolute;inset:0;background:linear-gradient(180deg,var(--t-scene-l),var(--t-scene) 60%);transition:opacity .6s ease}
+.sky i{position:absolute;width:clamp(70px,20vw,170px);aspect-ratio:2.4;border-radius:99px;background:var(--t-soft);opacity:.75}
+.sky i::before{content:"";position:absolute;left:22%;top:-55%;width:42%;aspect-ratio:1;border-radius:50%;background:inherit}
+.push{position:absolute;inset:0;will-change:transform}
+.pile{position:absolute;left:-16%;width:116%;top:11svh;bottom:0}
+.pile svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* табла во песокот */
+.board{position:absolute;left:50%;top:22svh;translate:-50% 0;width:min(84vw,460px);padding-bottom:9svh;transition:opacity .3s}
+.board::before,.board::after{content:"";position:absolute;top:30px;bottom:0;width:16px;border-radius:5px;background:linear-gradient(90deg,#a9713c,#8a5527)}
+.board::before{left:16%}.board::after{right:16%}
+.card{position:relative;z-index:1;background:var(--t-paper);border:5px solid var(--t-ink);border-radius:20px;text-align:center;overflow:hidden;box-shadow:7px 9px 0 rgba(60,35,10,.28);rotate:-2deg}
+.card::before{content:"";display:block;height:16px;background:repeating-linear-gradient(-45deg,var(--t-metal) 0 14px,var(--t-ink) 14px 28px)}
+.dear{font:700 clamp(13px,3.6vw,16px)/1.3 Oswald,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--t-ink);padding:14px 14px 0}
+.name{font:900 clamp(38px,13vw,84px)/1.05 Rubik,sans-serif;text-transform:uppercase;color:var(--t-ink);text-shadow:0 .055em 0 var(--t-metal);padding:.08em 12px .1em;overflow-wrap:anywhere}
+.date{display:inline-block;font:500 clamp(15px,4vw,19px)/1.2 Oswald,sans-serif;letter-spacing:.04em;background:var(--t-ink);color:var(--t-paper);padding:.4em .9em;border-radius:8px;margin:2px 10px 16px}
+.card .sp{display:block;height:14px}
+/* знак со години, кофичка, чуњеви */
+.age{position:absolute;right:max(7%,calc(50% - 300px));bottom:25svh;width:clamp(70px,20vw,104px);aspect-ratio:1;display:grid;place-items:center;rotate:6deg}
+.age::before{content:"";position:absolute;left:50%;top:60%;width:10px;height:14svh;translate:-50% 0;border-radius:4px;background:#8a5527}
+.age::after{content:"";position:absolute;inset:12%;rotate:45deg;border-radius:16%;background:var(--t-metal);border:5px solid var(--t-ink);box-shadow:inset 0 0 0 4px var(--t-metal),inset 0 0 0 7px var(--t-ink)}
+.age b{position:relative;z-index:1;font:900 clamp(30px,9vw,48px)/1 Rubik,sans-serif;color:var(--t-ink)}
+.toy{position:absolute;left:max(8%,calc(50% - 290px));bottom:17svh;width:clamp(74px,21vw,120px)}
+.cone{position:absolute;bottom:13svh;width:clamp(26px,7vw,40px)}
+.toy svg,.cone svg,.dozer svg{display:block;width:100%;overflow:visible}
+.tap{position:absolute;left:50%;bottom:max(20px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 0;width:max-content;max-width:92%;font:700 clamp(15px,4vw,18px)/1 Rubik,sans-serif;padding:.8em 1.3em;border-radius:14px;background:var(--t-metal);color:var(--t-ink);border:4px solid var(--t-ink);box-shadow:0 5px 0 var(--t-ink);animation:pulse 1.5s ease-in-out infinite;transition:opacity .3s;z-index:3}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07) rotate(-1.5deg)}}
+/* багерот */
+.dozer{position:absolute;right:103%;bottom:2svh;width:var(--dw)}
+.dust{position:absolute;right:99%;bottom:1svh;width:calc(var(--dw)*.5);height:calc(var(--dw)*.4);pointer-events:none}
+.dust i{position:absolute;bottom:0;width:34%;aspect-ratio:1;border-radius:50%;background:var(--sand);opacity:0}
+.s1 .dust i{animation:puff .9s ease-out infinite}
+.dust i:nth-child(2){left:30%;animation-delay:.3s!important}.dust i:nth-child(3){left:58%;animation-delay:.6s!important}
+@keyframes puff{0%{transform:translateY(0) scale(.4);opacity:.95}100%{transform:translateY(-120%) scale(1.5);opacity:0}}
+.s1 .dozer{animation:bob .28s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px) rotate(-.5deg)}}
+.s1 .wh{animation:spin .9s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* редослед */
+.s0 .sky{opacity:0}
+.s0 .tap{opacity:0;animation:none}
+.s0 .push{animation:jolt .42s ease-in-out}
+@keyframes jolt{0%,100%{transform:translateX(0)}30%{transform:translateX(-7px)}65%{transform:translateX(9px)}}
+.s1 .push{animation:none;transform:translateX(calc(122vw + var(--dw)));transition:transform 3.5s cubic-bezier(.5,.02,.6,.98)}
+.s1 .card{animation:wob .5s ease-in-out infinite alternate}
+@keyframes wob{from{rotate:-4deg}to{rotate:1deg}}
+.out.scene{opacity:0}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font:700 11px/1 Rubik,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:rgba(20,18,14,.6);border:1px solid rgba(255,255,255,.45);padding:11px 16px;border-radius:10px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed .tap{animation:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="sky"><i style="left:8%;top:5svh"></i><i style="right:20%;top:3svh;scale:.7"></i></div>
+  <div class="push">
+    <div class="pile"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M90 1000 Q40 900 80 780 Q120 640 70 500 Q30 380 110 250 Q150 150 260 110 Q500 20 760 70 Q900 95 1000 60 V1000Z" fill="var(--sand)"/>
+      <path d="M90 1000 Q40 900 80 780 Q110 690 90 600 Q300 520 520 600 T1000 560 V1000Z" fill="var(--sand2)"/>
+      <path d="M72 1000 Q50 930 66 860 Q300 800 560 860 T1000 830 V1000Z" fill="var(--sand3)"/>
+      <g fill="var(--sand3)" opacity=".55"><circle cx="230" cy="250" r="7"/><circle cx="420" cy="170" r="5"/><circle cx="640" cy="200" r="8"/><circle cx="830" cy="170" r="5"/><circle cx="170" cy="470" r="6"/><circle cx="900" cy="420" r="7"/><circle cx="300" cy="720" r="6"/><circle cx="700" cy="700" r="8"/><circle cx="520" cy="930" r="6"/></g>
+    </svg></div>
+    <div class="board"><div class="card">
+      <p class="dear" data-k="dear"></p>
+      <p class="name" data-k="name"></p>
+      <p class="date" data-k="dateText"></p><i class="sp"></i>
+    </div></div>
+    <div class="age" id="age"><b data-k="age"></b></div>
+    <div class="toy" aria-hidden="true"><svg viewBox="0 0 120 90"><path d="M88 14 L72 70" stroke="#8a5527" stroke-width="7" stroke-linecap="round"/><path d="M60 62 q14-12 26 2 l-4 22 q-14 6-24-4z" fill="var(--t-accent)"/><path d="M10 34 h52 l-7 50 q-19 7-38 0z" fill="var(--t-metal)"/><path d="M10 34 h52 l-1.600 11 H11.600z" fill="#fff" opacity=".4"/><path d="M12 34 q24-40 48 0" fill="none" stroke="var(--t-ink)" stroke-width="5" stroke-linecap="round"/><path d="M6 30 h60 v9 H6z" fill="var(--t-accent)"/></svg></div>
+    <div class="cone" style="left:42%" aria-hidden="true"><svg viewBox="0 0 40 48"><path d="M16 3h8l10 35H6z" fill="var(--t-accent)"/><path d="M13.200 13h13.600l2.400 8H10.800z" fill="#fff"/><rect x="1" y="38" width="38" height="8" rx="3" fill="var(--t-ink)"/></svg></div>
+    <div class="cone" style="left:57%;scale:.8" aria-hidden="true"><svg viewBox="0 0 40 48"><path d="M16 3h8l10 35H6z" fill="var(--t-accent)"/><path d="M13.200 13h13.600l2.400 8H10.800z" fill="#fff"/><rect x="1" y="38" width="38" height="8" rx="3" fill="var(--t-ink)"/></svg></div>
+    <div class="tap">Допрете за отворање</div>
+    <div class="dust"><i></i><i></i><i></i></div>
+    <div class="dozer" aria-hidden="true"><svg viewBox="0 0 300 200">
+      <path d="M176 128 L250 150" stroke="var(--t-ink)" stroke-width="13" stroke-linecap="round"/>
+      <path d="M246 62 h14 q30 66 0 132 h-14 q22-66 0-132z" fill="var(--t-accent)"/><path d="M246 62 h14 q8 17 12 34 h-17 q-3-17-9-34z" fill="#fff" opacity=".28"/>
+      <rect x="20" y="146" width="200" height="48" rx="24" fill="var(--t-ink)"/>
+      <g fill="#cfc9bb"><circle class="wh" cx="46" cy="170" r="13"/><circle cx="84" cy="170" r="9"/><circle cx="120" cy="170" r="9"/><circle cx="156" cy="170" r="9"/><circle class="wh" cx="194" cy="170" r="13"/></g>
+      <g fill="var(--t-ink)"><rect x="43" y="160" width="6" height="20" rx="2" class="wh"/><rect x="191" y="160" width="6" height="20" rx="2" class="wh"/></g>
+      <rect x="34" y="92" width="160" height="58" rx="12" fill="var(--t-metal)"/><rect x="34" y="126" width="160" height="24" rx="12" fill="#000" opacity=".13"/>
+      <path d="M48 108h36M48 118h36" stroke="var(--t-ink)" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+      <rect x="54" y="56" width="11" height="38" rx="4" fill="#6a665e"/><circle cx="59" cy="44" r="8" fill="#fff" opacity=".7"/><circle cx="50" cy="30" r="11" fill="#fff" opacity=".5"/>
+      <path d="M96 100 V46 q0-12 12-12 h50 q12 0 12 12 v54z" fill="var(--t-metal)"/><rect x="106" y="44" width="54" height="40" rx="8" fill="var(--t-soft)"/>
+      <circle cx="134" cy="70" r="13" fill="#f2c9a0"/><path d="M120 66a14 14 0 0 1 28 0z" fill="var(--t-accent)"/><rect x="118" y="63" width="36" height="6" rx="3" fill="var(--t-accent)"/><circle cx="131" cy="72" r="2" fill="#23211e"/><circle cx="140" cy="72" r="2" fill="#23211e"/><path d="M130 77q5 4.500 10 0" stroke="#23211e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg></div>
+  </div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,R=document.documentElement;
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const sc=document.getElementById('scene');
+  if(EMBED)R.classList.add('embed');
+  if(!D.dateText)document.querySelector('.date').hidden=true;
+  if(!D.age||D.age.length>2)document.getElementById('age').hidden=true;
+  let started=false,done=false;const T=[],at=(ms,fn)=>T.push(setTimeout(fn,ms));
+  function end(fast){
+    if(done)return;done=true;T.forEach(clearTimeout);R.classList.add('done');P.open();
+    if(fast){sc.classList.add('out');setTimeout(P.finish,550)}else P.finish();
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end(true);
+    sc.classList.add('s0');                       // небото се топи, купчината се тресе
+    at(430,()=>{P.open();sc.classList.add('s1')}); // багерот турка: поканата се појавува зад него
+    at(430+3550,()=>end(false));
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  document.getElementById('skip').addEventListener('click',e=>{e.stopPropagation();started=true;end(true)});
+})();
+</script>
+<script>/* долго име */
+(()=>{const D=POKANA.data,el=document.querySelector('.name');
+  // еден збор никогаш не се крши: фонтот се смалува додека не го собере во еден ред
+  const fit=()=>{if(!el)return;const w=/\s/.test((D.name||'').trim()),px=()=>parseFloat(getComputedStyle(el).fontSize);el.style.whiteSpace=w?'normal':'nowrap';if(w)el.style.overflowWrap='normal';el.style.fontSize='';for(let i=0;i<6&&el.scrollWidth>el.clientWidth+1;i++)el.style.fontSize=px()*Math.min(.98,el.clientWidth/el.scrollWidth*.97)+'px';for(let i=0;w&&i<18&&el.clientHeight>px()*2.75;i++)el.style.fontSize=px()*.94+'px'};
+  const go=()=>{fit();document.fonts.ready.then(fit)};go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',go);addEventListener('resize',fit);
+})();
+</script>
+</body>
+</html>

@@ -20,6 +20,7 @@ import { eventsService } from '@/services/events.service';
 import { discardLocalDraft } from '@/utils/creationDraft';
 import { startLoading, stopLoading } from '@/store/loading.store';
 import { withoutUnsavedExamples } from '@/utils/creationSteps';
+import { invitationPageKey } from '@/utils/invitationPageKey';
 
 /**
  * INV-402: a save held back because a section of an existing event could not
@@ -581,21 +582,30 @@ export function createInvitationSave(ctx) {
    *    server has not confirmed (waiting, failed, offline, held by INV-402);
    *  - 'draft' — a draft whose latest change could not be written to this
    *    device. A draft that was written is not lost by leaving (INV-102).
+   *  - 'guest' — FD-06a §4: a visitor without an account who changed
+   *    something and is leaving the creation flow (`to`; a closing tab has
+   *    none). The draft is on this device and stays there; the question is
+   *    whether to make an account for it. Not asked on the way to another
+   *    step of the flow, or to sign-in / sign-up.
    * Nothing after a confirmed save.
    */
-  function unsavedOnLeave() {
+  const FLOW_ROUTES = new Set(['EventCategoryPage', 'EventBasicsPage', 'EventInvitationsPage', 'login', 'signup']);
+
+  function unsavedOnLeave(to) {
     if (!changed.value) return null;
     if (isAuthenticated() && editEventId.value) {
       return saveStatus.value === SAVE_STATUS.SYNCED ? null : 'event';
     }
-    return deviceCopyFailed ? 'draft' : null;
+    if (deviceCopyFailed) return 'draft';
+    if (isAuthenticated()) return null;
+    return to && FLOW_ROUTES.has(to.name) ? null : 'guest';
   }
 
   const leavePrompt = reactive({ open: false, kind: 'event', busy: false, failed: false });
   let leaveResolve = null;
 
-  function askToLeave() {
-    leavePrompt.kind = unsavedOnLeave() || 'event';
+  function askToLeave(to) {
+    leavePrompt.kind = unsavedOnLeave(to) || 'event';
     leavePrompt.busy = false;
     leavePrompt.failed = false;
     leavePrompt.open = true;
@@ -636,7 +646,9 @@ export function createInvitationSave(ctx) {
       console.warn('[invitation] save before leaving failed', err);
     }
     if (!leavePrompt.open) return;
-    if (!unsavedOnLeave()) {
+    // 'guest' is not something unsaved: the draft was written to this device.
+    const left = unsavedOnLeave();
+    if (!left || left === 'guest') {
       answerLeave(true);
     } else {
       leavePrompt.busy = false;
@@ -652,10 +664,33 @@ export function createInvitationSave(ctx) {
     answerLeave(true);
   }
 
+  /** FD-06a §4 "Leave": out of the editor; the draft stays on this device. */
+  async function leaveKeepingDraft() {
+    if (leavePrompt.busy) return;
+    try { await autosave.flush(); } catch (err) { console.warn('[invitation] draft write before leaving failed', err); }
+    answerLeave(true);
+  }
+
+  /**
+   * FD-06a §4 "Create an account" / "I already have an account": the
+   * navigation that asked is dropped, and the draft goes to sign-up or
+   * sign-in, where it becomes an event (useDraftSync).
+   */
+  async function authInsteadOfLeaving(kind) {
+    if (leavePrompt.busy) return;
+    answerLeave(false);
+    await continueToAuth(kind);
+  }
+
   let removeLeaveGuard = null;
   function guardLeaving() {
     removeLeaveGuard = setupUnsavedGuard(router, {
-      isUnsaved: () => !!unsavedOnLeave(),
+      isUnsaved: (to) => !!unsavedOnLeave(to),
+      // FD-06a: for a visitor without an account, going from the editor back
+      // to the design's plain page (Back after "Edit this invitation") leaves
+      // the editor, though the address is the same page's.
+      staysOnPage: (to, from) => ctx.staysOnPage(to, from)
+        && (isAuthenticated() || invitationPageKey(to) === invitationPageKey(from)),
       // Write what is waiting first; a change that saves needs no question.
       settle: async () => {
         await ctx.flushItemEdits?.();
@@ -720,6 +755,7 @@ export function createInvitationSave(ctx) {
     saveDraftAsNewEvent, keepDraftForLater, discardDraft,
     savedNotice, dismissSavedNotice, dismissPhotosNotice, flushBeforeLeaving,
     leavePrompt, saveAndLeave, discardAndLeave, stayInEditor, guardLeaving,
+    leaveKeepingDraft, authInsteadOfLeaving,
     openGuestPreview, backToEditor, isDraftPreview,
     teardown,
   };

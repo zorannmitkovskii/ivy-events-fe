@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бранот</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Сончева плажа",sw:["#9fe0f5","#ff6352","#ffc531"],t:{scene:"#1fa9c4",paper:"#fff7e3",ink:"#15465a",accent:"#ff6352",metal:"#ffc531",soft:"#e6f8fc"}},
+ {name:"Зајдисонце",sw:["#ffb199","#7a4fb0","#ffd04a"],t:{scene:"#7a4fb0",paper:"#fff6ee",ink:"#4a235e",accent:"#ff5f7e",metal:"#ffd04a",soft:"#f7e6ff"}},
+ {name:"Тропска мента",sw:["#b6f0dd","#ff7eb6","#16a085"],t:{scene:"#16a085",paper:"#fffaea",ink:"#134a3f",accent:"#ff7eb6",metal:"#ffd23f",soft:"#e2fbf3"}},
+ {name:"Ноќна плажа",sw:["#1b2259","#ffd966","#ff8a6b"],t:{scene:"#1b2259",paper:"#f6f3ff",ink:"#1b1a45",accent:"#ff8a6b",metal:"#ffd966",soft:"#dfe3ff"}}
+];
+</script>
+<style>
+:root{--sand:color-mix(in srgb,var(--t-paper) 72%,var(--t-metal));--sand2:color-mix(in srgb,var(--sand) 82%,#a8652f);--deep:color-mix(in srgb,var(--sand) 88%,#7a4a24)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Rubik,system-ui,sans-serif;color:var(--t-ink)}
+svg{display:block;overflow:visible}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .55s ease}
+.beach{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 20px 26px,var(--sand2) 1.6px,transparent 2px) 0 0/64px 58px,radial-gradient(circle at 50px 8px,var(--sand2) 1.1px,transparent 1.6px) 0 0/46px 70px,linear-gradient(180deg,var(--sand),var(--sand) 62%,var(--deep))}
+.palm{position:absolute;left:-9vmin;top:-10vmin;width:62vmin;fill:var(--sand2);opacity:.55;transform-origin:0 0;animation:palm 5s ease-in-out infinite alternate}
+@keyframes palm{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+.txt{position:absolute;left:0;right:0;top:max(112px,19svh);padding:0 18px;text-align:center}
+.dear{font-weight:700;font-size:clamp(17px,4.6vw,22px);line-height:1.3}
+.name{font:400 min(clamp(64px,24vw,140px),calc(min(92vw,700px)*1.5/var(--n,4)),17svh)/1.25 Pacifico,cursive;overflow-wrap:anywhere;color:color-mix(in srgb,var(--t-ink) 82%,var(--sand2));text-shadow:0 2px 0 #fff9}
+.ln{width:min(56vw,300px);margin:2px auto 14px;height:12px}
+.date{font-weight:800;font-size:clamp(16px,4.4vw,20px);line-height:1.3}
+.age{position:relative;width:min(27vw,15svh,140px);aspect-ratio:1;margin:clamp(10px,2.6svh,26px) auto 0}
+.age svg{position:absolute;inset:0;width:100%;height:100%}
+.age b{position:absolute;inset:0;display:grid;place-items:center;font:800 min(11vw,6.2svh,58px)/1 Rubik,sans-serif;color:var(--t-ink);padding-top:4%}
+.it{position:absolute;will-change:transform}
+.crab{right:9%;bottom:27svh;width:clamp(74px,19vw,112px);transition:transform 1.25s cubic-bezier(.4,0,.7,1)}
+.crab svg{animation:cw 1.6s ease-in-out infinite alternate}
+@keyframes cw{from{transform:translateX(-10px) rotate(-3deg)}to{transform:translateX(8px) rotate(3deg)}}
+.s1 .crab{transform:translate(-30vw,-110svh)}
+.s1 .crab svg{animation-duration:.13s}
+.claw{transform-box:fill-box;transform-origin:50% 100%;animation:claw .8s ease-in-out infinite alternate}
+@keyframes claw{to{transform:rotate(18deg)}}
+/* бран: секој слој е висок колку екранот + гребен */
+.w{position:absolute;left:-12%;width:124%;top:0;height:135svh;will-change:transform}
+.w svg{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(46px,9svh,84px)}
+.film{color:var(--t-scene-l);opacity:.42}.foam{color:#fff}.w1{color:color-mix(in srgb,var(--t-scene) 52%,#a9c9ff)}.w2{color:color-mix(in srgb,var(--t-scene) 74%,#7fa8ff)}.w3{color:var(--t-scene)}
+.w>i{position:absolute;inset:0;background:currentColor}
+.lace{position:absolute;left:0;top:0;width:100%;height:135svh;opacity:.38}
+.tap{position:absolute;left:50%;bottom:max(20px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 0;width:max-content;max-width:92%;font-weight:800;font-size:clamp(16px,4.3vw,19px);line-height:1;padding:.9em 1.5em;border-radius:99px;background:var(--t-metal);color:var(--t-ink);box-shadow:0 5px 0 var(--t-metal-d);animation:pulse 1.5s ease-in-out infinite;transition:opacity .25s;z-index:8}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.s1 .tap{opacity:0;animation:none}
+.out.scene{opacity:0}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font:700 13px/1 Rubik,sans-serif;color:#fff;background:rgba(15,30,55,.64);border:1px solid rgba(255,255,255,.45);padding:12px 16px;border-radius:99px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed *{animation:none!important}
+@media (max-height:700px){.txt{top:98px}.ln{margin-bottom:8px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="cr1" viewBox="0 0 480 60" preserveAspectRatio="none"><path d="M0 61V30C18 8 48 6 66 24C82 2 120 -4 142 18C160 34 178 30 192 18C214 -6 256 0 270 24C288 40 304 34 318 20C338 2 372 4 386 26C404 40 420 34 434 22C450 12 470 16 480 30V61Z" fill="currentColor"/></symbol>
+ <symbol id="cr2" viewBox="0 0 480 60" preserveAspectRatio="none"><path d="M0 61V20C26 38 46 40 72 22C100 2 140 6 160 28C184 48 206 40 226 22C252 0 292 4 312 26C332 44 352 42 374 26C400 6 436 4 456 14Q470 20 480 20V61Z" fill="currentColor"/></symbol>
+ <symbol id="shell" viewBox="0 0 60 60"><path d="M30 54C4 48 2 16 30 8 58 16 56 48 30 54Z" fill="currentColor"/><path d="M30 50V12M20 48 14 20M40 48 46 20M25 50 21 13M35 50 39 13" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".6"/></symbol>
+ <symbol id="foot" viewBox="0 0 40 60"><path d="M20 22C32 22 32 34 28 42C26 48 30 58 20 58C10 58 14 48 12 42C8 34 8 22 20 22Z"/><circle cx="8" cy="19" r="3.500"/><circle cx="13" cy="12" r="4"/><circle cx="20.500" cy="9" r="4.300"/><circle cx="28.500" cy="11" r="4.800"/></symbol>
+</defs></svg>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="beach" id="beach" aria-hidden="false">
+    <svg class="palm" viewBox="0 0 300 300" aria-hidden="true"><path d="M0 0C90 20 190 70 280 190C262 184 250 178 240 168C240 184 238 192 232 200C222 184 212 170 200 156C200 176 196 190 188 202C178 178 168 158 154 140C154 164 148 182 138 196C130 168 118 142 104 122C102 146 96 162 86 176C80 146 70 116 54 92C50 108 44 118 36 128C30 90 18 50 0 20Z"/><path d="M0 0C110 -14 210 0 300 60C280 60 268 60 258 56C262 68 262 76 258 86C240 70 224 60 206 52C210 66 210 78 206 90C186 70 164 54 140 44C142 58 140 68 134 78C110 50 60 20 0 14Z"/></svg>
+    <svg class="it" style="left:7%;bottom:33svh;width:clamp(28px,7.5vw,42px);fill:var(--sand2);transform:rotate(24deg)" viewBox="0 0 40 60" aria-hidden="true"><use href="#foot"/></svg>
+    <svg class="it" style="left:17%;bottom:38svh;width:clamp(28px,7.5vw,42px);fill:var(--sand2);transform:rotate(30deg) scaleX(-1)" viewBox="0 0 40 60" aria-hidden="true"><use href="#foot"/></svg>
+    <svg class="it" style="left:5%;top:47svh;width:clamp(30px,8vw,46px);color:var(--t-accent);transform:rotate(-24deg)" viewBox="0 0 60 60" aria-hidden="true"><use href="#shell"/></svg>
+    <svg class="it" style="right:6%;top:44svh;width:clamp(26px,7vw,40px);color:var(--t-scene-l);transform:rotate(30deg)" viewBox="0 0 60 60" aria-hidden="true"><use href="#shell"/></svg>
+    <div class="txt">
+      <p class="dear" data-k="dear"></p>
+      <p class="name" data-k="name"></p>
+      <svg class="ln" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M4 7Q28 -1 52 6T100 6T148 6T196 6T244 6T296 6" fill="none" stroke="var(--t-accent)" stroke-width="5" stroke-linecap="round"/></svg>
+      <p class="date" data-k="dateText"></p>
+      <div class="age" id="age"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8L62 34L91 38L70 58L75 87L50 73L25 87L30 58L9 38L38 34Z" transform="translate(3 5)" fill="var(--sand2)" stroke="var(--sand2)" stroke-width="13" stroke-linejoin="round"/><path d="M50 8L62 34L91 38L70 58L75 87L50 73L25 87L30 58L9 38L38 34Z" fill="var(--t-metal)" stroke="var(--t-metal)" stroke-width="13" stroke-linejoin="round"/><g fill="#fff" opacity=".6"><circle cx="50" cy="12" r="2.500"/><circle cx="50" cy="20" r="2"/><circle cx="86" cy="41" r="2.500"/><circle cx="78" cy="43" r="2"/><circle cx="14" cy="41" r="2.500"/><circle cx="22" cy="43" r="2"/><circle cx="72" cy="82" r="2.500"/><circle cx="28" cy="82" r="2.500"/></g></svg><b data-k="age"></b></div>
+    </div>
+    <div class="it crab"><svg viewBox="0 0 100 70" aria-hidden="true"><g stroke="var(--t-accent)" stroke-width="5" stroke-linecap="round" fill="none"><path d="M28 52l-12 10M34 58l-6 9M66 58l6 9M72 52l12 10"/><g class="claw"><path d="M26 38q-14-6-12-22"/><path d="M14 20a10 10 0 1 1 6-17l-7 8Z" fill="var(--t-accent)" stroke="none"/></g><g class="claw" style="animation-delay:-.4s"><path d="M74 38q14-6 12-22"/><path d="M86 20a10 10 0 1 0-6-17l7 8Z" fill="var(--t-accent)" stroke="none"/></g><path d="M41 28v-12M59 28v-12"/></g><ellipse cx="50" cy="43" rx="27" ry="18" fill="var(--t-accent)"/><circle cx="41" cy="13" r="7.500" fill="#fff"/><circle cx="59" cy="13" r="7.500" fill="#fff"/><circle cx="42" cy="15" r="3.500" fill="#2a1a1a"/><circle cx="58" cy="15" r="3.500" fill="#2a1a1a"/><path d="M42 44q8 8 16 0" fill="none" stroke="#2a1a1a" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="42" r="4" fill="#fff" opacity=".35"/><circle cx="67" cy="42" r="4" fill="#fff" opacity=".35"/></svg></div>
+  </div>
+  <div class="w film"><svg><use href="#cr2"/></svg><i></i></div>
+  <div class="w foam"><svg><use href="#cr1"/></svg><i></i></div>
+  <div class="w w1"><svg><use href="#cr1"/></svg><i></i></div>
+  <div class="w foam"><svg><use href="#cr2"/></svg><i></i></div>
+  <div class="w w2"><svg><use href="#cr2"/></svg><i></i></div>
+  <div class="w w3"><svg><use href="#cr1"/></svg><i></i><svg class="lace" style="bottom:auto;height:135svh" preserveAspectRatio="xMidYMin slice" viewBox="0 0 480 900" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M30 70q30 18 60 0t60 0M300 50q26 16 52 0t52 0M150 160q30 18 60 0M40 260q26 16 52 0t52 0M330 230q30 18 60 0t60 0M220 340q30 18 60 0t60 0M50 440q30 18 60 0M350 460q26 16 52 0t52 0M160 540q30 18 60 0t60 0M30 650q26 16 52 0M320 640q30 18 60 0t60 0M200 750q30 18 60 0M60 840q30 18 60 0t60 0M360 830q30 18 60 0"/></svg></div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,R=document.documentElement,$=i=>document.getElementById(i);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  if(EMBED)R.classList.add('embed');
+  R.style.setProperty('--n',Math.max(4,...String(D.name||'').split(/[\s-]+/).map(w=>w.length)));
+  if(!D.dateText)document.querySelector('.date').hidden=true;
+  if(!D.age||D.age.length>2)$('age').hidden=true;
+  const sc=$('scene'),W=[...document.querySelectorAll('.w')],GAP=[0,.028,.05,.095,.112,.17];
+  let started=false,done=false,raf=0,t0=0,phase='idle';const T=[],at=(ms,fn)=>T.push(setTimeout(fn,ms));
+  const ez=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  // lvl = каде е врвот на бранот (1 = дно на екранот, -0.3 = над врвот); spread = растојание меѓу слоевите
+  function put(lvl,spread,t){const H=innerHeight;W.forEach((w,i)=>{
+    const y=(lvl+GAP[i]*spread+Math.sin(t*1.3+i*.7)*.006)*H,x=Math.sin(t*(.9+i*.12)+i*1.4)*2.2;
+    w.style.transform=`translate(${x.toFixed(2)}%,${y.toFixed(1)}px)`})}
+  function frame(n){
+    const t=n/1000;let lvl=.8+Math.sin(t*1.1)*.014,sp=1;
+    if(phase==='go'){const e=n-t0;
+      if(e<520){const k=e/520;lvl=.8+.13*Math.sin(k*Math.PI/2)}               // водата се повлекува назад
+      else if(e<1950){const k=ez((e-520)/1430);lvl=.93-1.33*k;sp=1+1.1*Math.sin(k*Math.PI)}   // бранот доаѓа
+      else if(e<2150){lvl=-.4}
+      else{const k=Math.min(1,(e-2150)/1900),q=k*k*(3-2*k);lvl=-.4+1.75*q;sp=1+2.2*Math.sin(Math.min(1,q*1.2)*Math.PI/2);if(k>=1){put(lvl,sp,t);return end(false)}}
+    }
+    put(lvl,sp,t);raf=requestAnimationFrame(frame);
+  }
+  function end(fast){
+    if(done)return;done=true;T.forEach(clearTimeout);R.classList.add('done');P.open();
+    if(fast){sc.classList.add('out');setTimeout(()=>{cancelAnimationFrame(raf);P.finish()},570)}else{cancelAnimationFrame(raf);P.finish()}
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end(true);
+    phase='go';t0=performance.now();sc.classList.add('s1');
+    at(2050,()=>{$('beach').remove();P.open()});   // сè е под вода: песокот го нема, под бранот е поканата
+  }
+  if(EMBED||P.still)put(.8,1,0);else raf=requestAnimationFrame(frame);
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('skip').addEventListener('click',()=>{started=true;end(true)});
+})();
+</script>
+</body>
+</html>

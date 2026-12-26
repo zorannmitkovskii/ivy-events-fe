@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Експеримент</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Зелена лабораторија",sw:["#c9f08a","#ff5d9e","#17324d"],t:{scene:"#cdf28f",paper:"#ffffff",ink:"#17263d",accent:"#ff5d9e",metal:"#ffd034",soft:"#eefbd6"}},
+ {name:"Сина плоча",sw:["#123a63","#7be04a","#ffb52e"],t:{scene:"#123a63",paper:"#ffffff",ink:"#0e2b4d",accent:"#7be04a",metal:"#ffc845",soft:"#e3f1ff"}},
+ {name:"Портокалова реакција",sw:["#ffe0b5","#ff7a2f","#0fa3a3"],t:{scene:"#ffdba8",paper:"#ffffff",ink:"#3a1d12",accent:"#ff7a2f",metal:"#ffd24a",soft:"#fff3df"}},
+ {name:"Виолетов гел",sw:["#e6d9ff","#8b4df0","#ffcf3a"],t:{scene:"#dccbff",paper:"#ffffff",ink:"#2a1650",accent:"#8b4df0",metal:"#ffd34d",soft:"#f5efff"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;color:var(--t-onscene)}
+svg{display:block;overflow:visible;width:100%}
+.stage{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .55s ease}
+.tap{position:absolute;left:50%;bottom:max(3.2svh,calc(env(safe-area-inset-bottom) + 12px));translate:-50% 0;width:max-content;max-width:92%;font-size:clamp(15px,4.1vw,18px);line-height:1;padding:.8em 1.5em;border-radius:99px;background:var(--t-metal);color:var(--t-ink);box-shadow:0 5px 0 rgba(0,0,0,.25);animation:pulse 1.6s ease-in-out infinite;transition:opacity .25s;z-index:20}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.go .tap{opacity:0;animation:none}
+.stage.out{opacity:0}
+.skip{position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font-size:12px;line-height:1;color:#fff;background:rgba(15,15,30,.6);border:1px solid rgba(255,255,255,.45);padding:11px 16px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+:root{--m:min(62vw,37svh,370px);--o:var(--t-ink)}
+body,.tap,.skip{font-family:Manrope,system-ui,sans-serif;font-weight:700}
+.bgd{position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--t-onscene) 11%,transparent) 2px,transparent 2px) 0 0/34px 34px,linear-gradient(90deg,color-mix(in srgb,var(--t-onscene) 11%,transparent) 2px,transparent 2px) 0 0/34px 34px,var(--t-scene)}
+.table{position:absolute;left:0;right:0;bottom:0;height:17svh;background:color-mix(in srgb,var(--t-accent) 42%,var(--t-ink));border-top:5px solid var(--o);box-shadow:inset 0 9px 0 #ffffff38}
+.txt{position:absolute;left:0;right:0;top:max(100px,13.500svh);padding:0 16px;text-align:center}
+.dear{font-size:clamp(16px,4.500vw,21px);line-height:1.25}
+.name{font:800 min(24vw,14svh,150px,calc(140vw/var(--n,4)))/1.05 "Shantell Sans",sans-serif;overflow-wrap:anywhere;margin:4px 0 6px}
+.date{font-size:clamp(16px,4.300vw,21px);line-height:1.3}
+.set{position:absolute;left:50%;bottom:calc(17svh - 12px);width:var(--m);margin-left:calc(var(--m)*-.5)}
+.s{stroke:var(--o);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.flk{transform-box:fill-box;transform-origin:50% 100%}
+.closed .flk{animation:wob 2.6s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-1.500deg)}50%{transform:rotate(1.500deg)}}
+.go .flk{animation:shk .1s linear infinite}
+@keyframes shk{0%{transform:translate(-3px,0) rotate(-1.500deg)}50%{transform:translate(3px,-2px) rotate(1.500deg)}100%{transform:translate(-2px,1px)}}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:fl .4s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scale(.86,1.12)}}
+.fw{transform-box:fill-box;transform-origin:50% 100%;transition:transform .4s cubic-bezier(.2,.9,.3,1.5)}.go .fw{transform:scale(1.5)}
+.bb{transform-box:fill-box;transform-origin:50% 50%;animation:up 2.4s ease-in infinite}
+.go .bb{animation-duration:.6s}
+@keyframes up{0%{transform:translateY(0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translateY(-90px) scale(1.1);opacity:0}}
+.eye{transform-box:fill-box;transform-origin:50% 50%;transition:transform .2s}
+.closed .eye{animation:bl 3.6s infinite}
+@keyframes bl{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.go .eye{transform:scale(1.35)}
+.go .smile{opacity:0}.wow{opacity:0}.go .wow{opacity:1}
+.fm{position:absolute;border-radius:50%;border:5px solid var(--o);transform:scale(0);z-index:3}
+.fm::after{content:"";position:absolute;left:22%;top:18%;width:24%;height:24%;border-radius:50%;background:#fff;opacity:.9}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
+.open>:not(canvas){display:none}
+</style>
+</head>
+<body>
+<div class="stage closed" id="stage" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="bgd"></div><div class="table"></div>
+  <div class="txt">
+    <p class="dear" data-k="dear"></p>
+    <p class="name" id="nm" data-k="name"></p>
+    <p class="date" data-k="dateText"></p>
+  </div>
+  <div class="set" aria-hidden="true"><svg viewBox="0 0 260 340">
+    <!-- горилник и триножник -->
+    <g class="fw"><g class="fl"><path d="M130 250c18 22 28 34 20 50a21 21 0 0 1-40 0c-8-16 2-28 20-50z" fill="#ff8a2b"/><path d="M130 272c9 12 14 20 10 29a11 11 0 0 1-20 0c-4-9 1-17 10-29z" fill="#ffe27a"/></g></g>
+    <path d="M114 308h32v24h-32zM98 330h64v10H98z" fill="#8b96a8" class="s"/><path d="M34 252h192M48 254L30 338M212 254l18 84" fill="none" class="s" style="stroke-width:11"/>
+    <g class="flk">
+      <path d="M102 14v70L28 218q-14 30 18 30h168q32 0 18-30L158 84V14z" fill="#fff" opacity=".6"/>
+      <path d="M72 138q30-13 58 0t58 0l44 80q14 30-18 30H46q-32 0-18-30z" fill="var(--t-accent)"/><path d="M72 138q30-13 58 0t58 0" fill="none" stroke="#fff" stroke-width="6" opacity=".6"/>
+      <g fill="#fff" opacity=".9"><circle class="bb" cx="70" cy="232" r="7"/><circle class="bb" cx="188" cy="226" r="8" style="animation-delay:.5s"/><circle class="bb" cx="112" cy="238" r="5" style="animation-delay:1s"/><circle class="bb" cx="160" cy="240" r="6" style="animation-delay:1.500s"/></g>
+      <path d="M102 14v70L28 218q-14 30 18 30h168q32 0 18-30L158 84V14" fill="none" class="s"/><rect x="90" y="4" width="80" height="16" rx="8" fill="#fff" class="s"/><path d="M106 100l-22 40" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+      <g class="eye"><circle cx="104" cy="176" r="15" fill="#fff" class="s" style="stroke-width:4"/><circle cx="107" cy="177" r="7.500" fill="var(--o)"/></g><g class="eye"><circle cx="156" cy="176" r="15" fill="#fff" class="s" style="stroke-width:4"/><circle cx="153" cy="177" r="7.500" fill="var(--o)"/></g>
+      <path class="smile s" d="M116 202q14 14 28 0" fill="none"/><ellipse class="wow" cx="130" cy="208" rx="11" ry="13" fill="var(--o)"/>
+      <g id="tag"><path d="M156 44l36 6" class="s" style="stroke-width:4"/><rect x="184" y="24" width="66" height="60" rx="14" transform="rotate(8 217 54)" fill="var(--t-metal)" class="s"/><text id="age" x="217" y="68" text-anchor="middle" transform="rotate(8 217 54)" font-family="Shantell Sans" font-weight="800" font-size="40" fill="var(--t-ink)"></text></g>
+    </g></svg></div>
+  <canvas id="cv"></canvas>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,th=P.theme,R=document.documentElement,$=i=>document.getElementById(i);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1',st=$('stage');
+  if(EMBED)R.classList.add('embed');
+  if(!D.dateText)document.querySelector('.date').hidden=true;
+  $('nm').style.setProperty('--n',Math.max(4,String(D.name||'').length));
+  let started=false,done=false;const TT=[],at=(ms,fn)=>TT.push(setTimeout(fn,ms));
+  function end(fast){ // fast: прескокни / без движење -> кратко топење
+    if(done)return;done=true;TT.forEach(clearTimeout);R.classList.add('done');P.open();
+    if(fast){st.classList.add('out');setTimeout(P.finish,580)}else P.finish()}
+  if(D.age)$('age').textContent=D.age;else $('tag').style.display='none';
+  const io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cl=t=>Math.max(0,Math.min(1,t));
+  function run(){
+    const W=innerWidth,H=innerHeight,box=document.querySelector('.set').getBoundingClientRect(),cx=box.left+box.width/2,my=box.top+box.height*.035,u=box.width/260;
+    const pal=[th.accent,th.metal,P.mix(th.accent,'#ffffff',.45),th.paper];
+    // пената излегува од грлото и тече по колбата
+    for(let i=0;i<34;i++){const f=document.createElement('i'),r=(16+Math.random()*24)*u,side=i%2?1:-1,q=Math.random();
+      f.className='fm';f.style.cssText=`width:${r*2}px;height:${r*2}px;left:${cx-r}px;top:${my-r}px;background:${pal[i%4]}`;st.insertBefore(f,$('cv'));
+      const x=side*(20+q*38)*u,y=(i%4===0?-(20+q*40):q*30)*u;
+      f.animate([{transform:'scale(0)'},{transform:`translate(${x*.5}px,${-26*u-q*24*u}px) scale(1)`,offset:.3,easing:'ease-in'},{transform:`translate(${x*1.3}px,${y+40*u}px) scale(1.05)`,offset:.6},{transform:`translate(${x*(1.9+q)}px,${(150+q*110)*u}px) scale(1.25)`}],{duration:1500,delay:480+i*38,easing:'cubic-bezier(.2,.8,.4,1)',fill:'both'})}
+    // целиот екран: три слоја пена на платно
+    const c=$('cv'),d=Math.min(2,devicePixelRatio||1),g=c.getContext('2d');c.width=W*d;c.height=H*d;g.scale(d,d);
+    const R0=Math.max(38,Math.min(86,W/8)),n=Math.ceil(W/(R0*1.05))+2,ink=th.ink;
+    const L=[th.accent,th.metal,P.mix(th.accent,'#ffffff',.45)].map((col,k)=>({col,k,b:Array.from({length:n},(_,i)=>({x:(i-.5+k*.33)*R0*1.05,r:R0*(.72+Math.random()*.42),p:Math.random()*6.3}))}));
+    const dots=Array.from({length:Math.round(26+W/40)},()=>({x:Math.random()*W,y:Math.random()*H,r:R0*(.08+Math.random()*.24),v:.3+Math.random()*.8}));
+    const UP=1500,HOLD=140,DN=1350,S0=1150,t0=performance.now();let opened=false;
+    (function frame(now){
+      if(done&&!opened)return;
+      const t=now-t0-S0;
+      g.clearRect(0,0,W,H);
+      if(t>0){
+        if(t>=UP+60&&!opened){opened=true;st.classList.add('open');P.open()}
+        const top=-R0*2.2,bot=H+R0*1.5;let front=0;
+        L.forEach(({col,k,b})=>{ // k=0 е најзад и највисоко; при повлекување слоевите се разделуваат
+          const lag=(2-k)*90,a=io(cl((t-k*110)/(UP-220))),z=io(cl((t-UP-HOLD-lag)/(DN-180)));
+          const y=t<UP+HOLD?bot+(top-bot)*a:top+(bot-top)*z;front=Math.max(front,y);
+          g.beginPath();g.moveTo(-9,H+20);g.lineTo(-9,y);b.forEach(o=>{const yy=y+Math.sin(t/210+o.p)*R0*.16;g.moveTo(o.x+o.r,yy);g.arc(o.x,yy,o.r,0,6.3)});
+          g.lineWidth=10;g.strokeStyle=ink;g.stroke();g.fillStyle=col;g.fill();g.fillRect(-5,y,W+10,H-y+30);
+          g.fillStyle='rgba(255,255,255,.75)';b.forEach(o=>{const yy=y+Math.sin(t/210+o.p)*R0*.16;g.beginPath();g.arc(o.x-o.r*.34,yy-o.r*.4,o.r*.17,0,6.3);g.fill()});
+        });
+        // меурчиња во пената
+        dots.forEach(o=>{const y=((o.y-t*.12*o.v)%H+H)%H;if(y<front+R0*1.3)return;g.beginPath();g.arc(o.x,y,o.r,0,6.3);g.fillStyle='rgba(255,255,255,.4)';g.fill();g.beginPath();g.arc(o.x-o.r*.3,y-o.r*.35,o.r*.22,0,6.3);g.fillStyle='#fff';g.fill()});
+        if(t>UP+HOLD+DN+30){g.clearRect(0,0,W,H);return end(false)}
+      }
+      requestAnimationFrame(frame);
+    })(t0);
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end(true);
+    st.classList.remove('closed');st.classList.add('go');run();
+  }
+  st.addEventListener('click',play);
+  st.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('skip').addEventListener('click',()=>{started=true;end(true)});
+})();
+</script>
+</body>
+</html>

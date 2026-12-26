@@ -115,6 +115,7 @@ const CATEGORY_TONES = {
   BIRTHDAY: 'tone-rose',
   CORPORATE: 'tone-night',
   GRADUATION: 'tone-lav',
+  PROM: 'tone-night',
   BABY_SHOWER: 'tone-sky',
   ANNIVERSARY: 'tone-sand',
   CONFERENCE: 'tone-night',

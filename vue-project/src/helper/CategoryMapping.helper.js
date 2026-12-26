@@ -16,6 +16,7 @@ export const CATEGORY_ID_TO_ENUM = {
   'dinners': EventCategoryEnum.DINNER,
   'baby': EventCategoryEnum.BABY_SHOWER,
   'graduations': EventCategoryEnum.GRADUATION,
+  'proms': EventCategoryEnum.PROM,
   'anniversaries': EventCategoryEnum.ANNIVERSARY,
   'gallery': EventCategoryEnum.GALLERY
 };
@@ -31,6 +32,7 @@ export const ENUM_TO_CATEGORY_ID = {
   [EventCategoryEnum.DINNER]: 'dinners',
   [EventCategoryEnum.BABY_SHOWER]: 'baby',
   [EventCategoryEnum.GRADUATION]: 'graduations',
+  [EventCategoryEnum.PROM]: 'proms',
   [EventCategoryEnum.ANNIVERSARY]: 'anniversaries',
   [EventCategoryEnum.GALLERY]: 'gallery'
 };
@@ -69,6 +71,7 @@ export const ENUM_TO_LABEL_KEY = {
   [EventCategoryEnum.DINNER]: 'privateDinners',
   [EventCategoryEnum.BABY_SHOWER]: 'babyShowers',
   [EventCategoryEnum.GRADUATION]: 'graduations',
+  [EventCategoryEnum.PROM]: 'proms',
   [EventCategoryEnum.ANNIVERSARY]: 'anniversaries',
   [EventCategoryEnum.GALLERY]: 'gallery',
 };

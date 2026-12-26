@@ -30,7 +30,9 @@ const packages = ref([]);
 const loading = ref(true);
 const error = ref(null);
 
-const isGalleryEvent = computed(() => onboardingStore.selectedCategory === "GALLERY");
+// The event's own category, once it is read; until then the one chosen last.
+const eventCategory = ref("");
+const isGalleryEvent = computed(() => (eventCategory.value || onboardingStore.selectedCategory) === "GALLERY");
 
 // The packages are a claim of the token: `entitlementsVersion` moves when a
 // fresh token was fetched, so what is shown follows it without a page reload.
@@ -66,12 +68,23 @@ const tabList = computed(() => {
   ];
 });
 
-const TAB_CATEGORY_MAP = {
-  invitation: "WEDDING",
-  gallery: "GALLERY",
-};
-
 const eventId = computed(() => onboardingStore.eventId);
+
+// Every event category has its own packages; the server prices by the event's
+// category too, so the event is asked rather than what was last chosen here.
+const tabCategory = computed(() => (activeTab.value === "gallery" ? "GALLERY" : eventCategory.value || "WEDDING"));
+
+async function loadEventCategory() {
+  const id = eventId.value || authEventId.value;
+  let event = null;
+  try {
+    const res = id ? await eventsService.getById(id) : null;
+    event = res?.data || res;
+  } catch {
+    // The category chosen at the start stands in; a wrong price is refused at checkout.
+  }
+  eventCategory.value = event?.categoryType || onboardingStore.selectedCategory || "";
+}
 
 /* ---- Cart ---- */
 // CPay fix 1: an item keeps the package's base price (currentPrice ?? price)
@@ -84,7 +97,7 @@ function addToCart(pkg) {
   cart.value.push({
     id: pkg.id,
     packageType: pkg.packageType,
-    category: TAB_CATEGORY_MAP[activeTab.value],
+    category: tabCategory.value,
     name: localized(pkg.nameI18n, pkg.name),
     basePrice: pkg.currentPrice ?? pkg.price,
     currency: pkg.currency || "MKD",
@@ -448,8 +461,7 @@ async function fetchPackages() {
   loading.value = true;
   error.value = null;
   try {
-    const category = TAB_CATEGORY_MAP[activeTab.value];
-    const res = await packageService.listByCategory(category);
+    const res = await packageService.listByCategory(tabCategory.value);
     packages.value = Array.isArray(res) ? res : (res.data ?? []);
   } catch {
     error.value = t("packages.loadError");
@@ -479,12 +491,13 @@ const visiblePackages = computed(() => {
 });
 
 watch(activeTab, () => fetchPackages());
-onMounted(() => {
+onMounted(async () => {
+  fetchAddOns();
+  lookForPendingPayment();
+  await loadEventCategory();
   if (isGalleryEvent.value) activeTab.value = "gallery";
   else if (hasInvPremium.value) activeTab.value = "gallery";
   fetchPackages();
-  fetchAddOns();
-  lookForPendingPayment();
 });
 </script>
 

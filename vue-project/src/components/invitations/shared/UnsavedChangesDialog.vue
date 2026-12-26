@@ -13,6 +13,41 @@
         :data-kind="kind"
         @keydown="onKeydown"
       >
+        <!-- FD-06a §4: a visitor without an account — the draft is on this
+             device; the offer is an account, and leaving keeps the draft. -->
+        <template v-if="kind === 'guest'">
+          <h2 :id="titleId" class="ucd__title">{{ t('editSection.leaveGuest.title') }}</h2>
+          <div :id="bodyId">
+            <p class="ucd__text">{{ t('editSection.leaveGuest.body') }}</p>
+            <p v-if="photoCount > 0" class="ucd__text" data-testid="unsaved-guest-photos">
+              {{ t('editSection.authGate.photos', { count: photoCount }, photoCount) }}
+            </p>
+            <p :id="discardHintId" class="ucd__text ucd__text--muted" data-testid="unsaved-leave-hint">
+              {{ t('editSection.leaveGuest.leaveHint') }}
+            </p>
+          </div>
+          <div class="ucd__actions">
+            <button ref="stayRef" type="button" class="ucd__btn" data-testid="unsaved-stay" @click="emit('stay')">
+              {{ t('editSection.leaveGuard.stay') }}
+            </button>
+            <button
+              type="button"
+              class="ucd__btn"
+              data-testid="unsaved-leave"
+              :aria-describedby="discardHintId"
+              @click="emit('leave')"
+            >
+              {{ t('editSection.leaveGuest.leave') }}
+            </button>
+            <button type="button" class="ucd__btn ucd__btn--primary" data-testid="unsaved-signup" @click="emit('signup')">
+              {{ t('editSection.authGate.signup') }}
+            </button>
+          </div>
+          <button type="button" class="ucd__link" data-testid="unsaved-login" @click="emit('login')">
+            {{ t('editSection.authGate.login') }}
+          </button>
+        </template>
+        <template v-else>
         <h2 :id="titleId" class="ucd__title">{{ t('editSection.leaveGuard.title') }}</h2>
         <div :id="bodyId">
           <p class="ucd__text">{{ kind === 'draft' ? t('editSection.leaveGuard.bodyDraft') : t('editSection.leaveGuard.bodyEvent') }}</p>
@@ -55,6 +90,7 @@
             {{ busy ? t('editSection.leaveGuard.saving') : t('editSection.leaveGuard.save') }}
           </button>
         </div>
+        </template>
       </div>
     </div>
   </Teleport>
@@ -76,12 +112,15 @@ import { trapTab, focusIfConnected } from "@/utils/focusTrap";
  */
 const props = defineProps({
   open: { type: Boolean, default: false },
-  // 'event': not confirmed by the server; 'draft': not written to this device.
+  // 'event': not confirmed by the server; 'draft': not written to this device;
+  // 'guest': a visitor's draft, written to this device, no account (FD-06a).
   kind: { type: String, default: "event" },
+  // Photos picked by a guest, which cannot be carried over to the account.
+  photoCount: { type: Number, default: 0 },
   busy: { type: Boolean, default: false },
   failed: { type: Boolean, default: false },
 });
-const emit = defineEmits(["save", "discard", "stay"]);
+const emit = defineEmits(["save", "discard", "stay", "leave", "signup", "login"]);
 const { t } = useI18n();
 
 const uid = useId();
@@ -222,6 +261,22 @@ onBeforeUnmount(() => {
   color: #fff;
 }
 
+.ucd__link {
+  display: block;
+  margin: 12px 0 0 auto;
+  min-height: 44px;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  color: var(--ink, #101828);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ucd__link:focus-visible,
 .ucd__btn:focus-visible {
   outline: 3px solid var(--brand-gold, #c4956a);
   outline-offset: 2px;

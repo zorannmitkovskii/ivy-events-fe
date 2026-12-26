@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Покана · Сонце и месечина</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bona+Nova:ital,wght@0,400;0,700;1,400&family=Bona+Nova+SC:wght@400;700&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Утринско злато",sw:["#fbf3e1","#a9cfdf","#b07d26"],vars:{},t:{scene:"#c3dde6",paper:"#fdf7e9",ink:"#33291f",accent:"#2a6480",metal:"#c4933b",soft:"#eef6f7"}},
+ {name:"Розова зора",sw:["#fdf0ec","#eeb4b3","#a8465c"],vars:{"--bg":"#fdf1ec","--card":"#fffaf6","--ink":"#4b2430","--ink2":"#7a4a52","--accent":"#a1435a","--accI":"#fff6f0","--gold":"#b9783a","--goldD":"#8f5422","--goldL":"#dda766","--goldH":"#f8dcae","--goldT":"#945a22","--sky1":"#fbe3dd","--sky2":"#efb9b6","--tA":"#f3c6c0","--tB":"#fbe6c4","--sunA":"#fff0cf","--sunB":"#f6bfa6","--moon":"#f7dcd8","--moonL":"#fff6e8","--night":"#b9606f","--cl1":"#fffaf6","--cl2":"#fbe4dd","--cl3":"#f3c8c2"},t:{scene:"#f2cbc6",paper:"#fff7f1",ink:"#4b2430",accent:"#9c4058",metal:"#c68a48",soft:"#fdeee8"}},
+ {name:"Нане и мед",sw:["#f2f7ec","#a5d2bd","#24705f"],vars:{"--bg":"#f3f8ee","--card":"#fcfef7","--ink":"#1d3a33","--ink2":"#45645a","--accent":"#23705f","--accI":"#f6fcf3","--gold":"#a98424","--goldD":"#7c5d12","--goldL":"#d6b657","--goldH":"#f5e6a6","--goldT":"#7b5f12","--sky1":"#dff0e4","--sky2":"#a9d6c1","--tA":"#b5dcc9","--tB":"#f6ebb9","--sunA":"#fdf3c4","--sunB":"#f6d98a","--moon":"#d9eee2","--moonL":"#fdfbe6","--night":"#3d8a76","--cl1":"#fcfef7","--cl2":"#e2f2e6","--cl3":"#bfe0d0"},t:{scene:"#bfe0cf",paper:"#fbfdf4",ink:"#1d3a33",accent:"#23705f",metal:"#bd9a3c",soft:"#eaf6ee"}},
+ {name:"Слива и злато",sw:["#34193c","#7c3a63","#e0b45e"],vars:{"--bg":"#32183a","--card":"#43224b","--ink":"#fbeedd","--ink2":"#e3c9d2","--accent":"#e2b761","--accI":"#34193c","--gold":"#dcae58","--goldD":"#b07f30","--goldL":"#f2d490","--goldH":"#fff4cf","--goldT":"#ecc67c","--sky1":"#5d2f63","--sky2":"#432049","--tA":"#6b3468","--tB":"#8a4260","--sunA":"#7d3b5c","--sunB":"#a3536a","--moon":"#8a4f84","--moonL":"#ffeec9","--night":"#2a1231","--cl1":"#4a2652","--cl2":"#5f3065","--cl3":"#7b3f70"},t:{scene:"#3b1c44",paper:"#fff5e6",ink:"#3a1c42",accent:"#6d2f5e",metal:"#dcae58",soft:"#f5e3ea"}}
+];
+</script>
+<style>
+:root{
+  --bg:#fbf4e3;--card:#fffbf1;--ink:#33291f;--ink2:#66543f;--accent:#2a6480;--accI:#fffaf0;
+  --gold:#b98528;--goldD:#8b5c14;--goldL:#e0b95f;--goldH:#fbecb8;--goldT:#8a5d16;
+  --sky1:#e3f0f2;--sky2:#9fcadb;--tA:#b9d9e4;--tB:#f8e2bd;--sunA:#fdf0c2;--sunB:#f6cf9c;--moon:#fdf5e0;--moonL:#fffbe9;--night:#3f7d98;
+  --cl1:#fffbf1;--cl2:#e8f1f0;--cl3:#c5dfe7;
+  --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42 .5' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .3 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ease:cubic-bezier(.22,.61,.36,1)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);background-image:var(--paper);color:var(--ink);font:400 18px/1.6 "Bona Nova",Georgia,serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.nw{white-space:nowrap}
+svg{display:block;overflow:visible}
+.g{fill:none;stroke:url(#gold)}
+
+/* НАСЛОВНА: лист од атлас */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2svh,20px);padding:calc(58px + env(safe-area-inset-top)) 26px 92px;text-align:center;overflow:hidden}
+.neat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.neat rect{fill:none;stroke:var(--gold)}
+.neat .a{x:10px;y:10px;width:calc(100% - 20px);height:calc(100% - 20px);stroke-width:1.4}
+.neat .b{x:13.5px;y:13.5px;width:calc(100% - 27px);height:calc(100% - 27px);stroke-width:4;stroke-dasharray:16 16}
+.neat .c{x:17px;y:17px;width:calc(100% - 34px);height:calc(100% - 34px);stroke-width:.8}
+.chart{position:relative;width:min(104vw,calc(100svh - 338px),580px);min-width:252px;aspect-ratio:1;flex:none}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart .turn{animation:turn 240s linear infinite;transform-origin:50% 50%}
+.chart .sunr{animation:turn 160s linear infinite reverse;transform-origin:53% 47%}
+@keyframes turn{to{transform:rotate(360deg)}}
+.chart .in1,.chart .in2,.chart .in3,.chart .in4{transition:opacity 1.6s var(--ease),transform 2.2s var(--ease)}
+body:not(.play) .in1{opacity:.0;transform:scale(.94) rotate(-14deg)}
+body:not(.play) .in2{opacity:0;transform:translate(-9%,9%) rotate(-24deg)}
+body:not(.play) .in3{opacity:0;transform:scale(.72) rotate(20deg)}
+body:not(.play) .in4{opacity:0;transform:scale(.9)}
+.in2{transition-delay:.35s!important}.in3{transition-delay:.7s!important}.in4{transition-delay:1.1s!important}
+.pho{position:absolute;left:53%;top:47%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px var(--gold)}
+.pho img{width:100%;height:100%;object-fit:cover;display:block}
+.tw .st{animation:tw 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.tw .st:nth-child(3n){animation-delay:-1.7s}.tw .st:nth-child(3n+1){animation-delay:-3.4s}
+@keyframes tw{50%{opacity:.45;transform:scale(.82)}}
+.ht{position:relative;width:100%;max-width:760px;z-index:2}
+.names{font-family:"Bona Nova",serif;font-style:italic;font-weight:400;font-size:clamp(46px,14.6vw,92px);line-height:1.02;padding:0 .08em;color:var(--ink)}
+.amp{color:var(--goldT)}
+.dt{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;font-family:"Bona Nova SC",serif;font-weight:700;font-size:clamp(15px,4.2vw,20px);letter-spacing:.06em;color:var(--ink)}
+.dt svg{width:15px;height:15px;flex:none}
+.pl{font-style:italic;font-size:clamp(18px,4.8vw,22px);color:var(--goldT);margin-top:2px}
+.ht>*{transition:opacity 1.4s var(--ease),transform 1.5s var(--ease)}
+.ht>*:nth-child(1){transition-delay:.8s}.ht>*:nth-child(2){transition-delay:1.15s}.ht>*:nth-child(3){transition-delay:1.35s}
+body:not(.play) .ht>*{opacity:0;transform:translateY(16px)}
+.bank{position:absolute;left:0;right:0;bottom:-2px;height:96px;overflow:hidden}
+.bank svg{position:absolute;left:50%;bottom:0;width:1300px;height:96px;margin-left:-650px}
+.cl{animation:drift 26s ease-in-out infinite alternate}.c1{animation-duration:34s;animation-direction:alternate-reverse}.c2{animation-duration:42s}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+
+.kick{position:relative;z-index:1;font:700 16px/1 "Bona Nova SC",serif;letter-spacing:.14em;color:var(--goldT);transition:opacity 1.4s ease .3s}
+body:not(.play) .kick{opacity:0}
+.skyc{position:absolute;inset:0;pointer-events:none;transition:opacity 2s ease}
+.skyc svg{position:absolute;width:min(27vw,170px)}
+.skyc .tl{left:26px;top:66px}.skyc .tr{right:26px;top:104px}.skyc .bl{left:24px;bottom:104px}.skyc .br{right:24px;bottom:104px}
+@media(max-width:899px){.skyc .bl,.skyc .br{width:66px;bottom:98px}.skyc .tr{top:92px}}
+@media(max-height:760px){.skyc .tl,.skyc .tr{width:70px}.skyc .bl,.skyc .br{display:none}}
+@media(min-width:900px){.hero{padding-top:48px}.chart{width:calc(100svh - 318px)}.skyc .tl{left:14%;top:16%}.skyc .tr{right:14%;top:20%}.skyc .bl{left:16%;bottom:24%}.skyc .br{right:16%;bottom:22%}}
+
+/* ОПШТО */
+section,footer{position:relative}
+.sec{padding:clamp(64px,10vh,104px) 22px}
+.wrap{max-width:900px;margin:0 auto}
+.hd{text-align:center;margin-bottom:34px}
+.hd svg{width:150px;height:26px;margin:0 auto 12px}
+.hd h2{font:italic 400 clamp(33px,9vw,50px)/1.1 "Bona Nova",serif;color:var(--ink)}
+.hd p{font-family:"Bona Nova SC",serif;font-weight:700;font-size:16px;color:var(--goldT);letter-spacing:.05em;margin-top:6px}
+
+/* ПОЗДРАВ: сонце што изгрева од облаците */
+.greet{padding:70px 22px 0;overflow:hidden;text-align:center}
+.greet .dear{font:italic 400 clamp(28px,7.6vw,40px)/1.2 "Bona Nova",serif}
+.greet .lead{max-width:520px;margin:12px auto 0;font-size:clamp(19px,5vw,22px);line-height:1.6;color:var(--ink)}
+.rise{position:relative;height:210px;margin:30px -22px 0;overflow:hidden}
+.rise .s{position:absolute;left:50%;bottom:-150px;width:400px;height:400px;margin-left:-200px}
+.rise .s svg{width:100%;height:100%;animation:turn 200s linear infinite}
+.rise .s{transition:transform 2.6s var(--ease)}
+.rise[data-r]{opacity:1;transform:none}
+.rise[data-r]:not(.in) .s{transform:translateY(90px)}
+.rise .bank{height:96px}
+
+/* ОДБРОЈУВАЊЕ: астролаб */
+.count{background:linear-gradient(180deg,var(--cl1),transparent);padding-top:44px}
+.dials{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,2vw,22px);max-width:600px;margin:0 auto}
+.dial{position:relative;aspect-ratio:1;text-align:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial .hand{transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-origin:50px 50px}
+.dial b{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:12%;font:400 clamp(23px,6.6vw,42px)/1 "Bona Nova",serif;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.dial span{position:absolute;left:0;right:0;top:61%;font:700 clamp(11.5px,3.1vw,16px)/1 "Bona Nova SC",serif;color:var(--goldT)}
+.luna{display:flex;align-items:center;gap:22px;justify-content:center;margin:42px auto 0;max-width:430px;text-align:left}
+.luna svg{width:104px;height:104px;flex:none}
+.luna p{font:700 16px/1.3 "Bona Nova SC",serif;color:var(--goldT)}
+.luna b{display:block;font:italic 400 clamp(25px,6.8vw,32px)/1.15 "Bona Nova",serif;color:var(--ink)}
+
+/* ПРИКАЗНА: соѕвездие */
+[data-sec=story]{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--sky1) 75%,transparent) 22%,color-mix(in srgb,var(--sky1) 75%,transparent) 78%,transparent)}
+.con{position:relative;max-width:700px;margin:0 auto}
+.con>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.con>svg path{fill:none;stroke:var(--gold);stroke-width:1.3;stroke-dasharray:1 7;stroke-linecap:round}
+.node{position:relative;display:flex;align-items:flex-start;gap:16px;padding:0 0 42px;width:88%}
+.node:nth-of-type(even){margin-left:12%}
+.node:last-child{padding-bottom:0}
+.node .big{flex:none;width:58px;height:58px;margin-top:-4px}
+.node .y{font:400 30px/1 "Bona Nova",serif;color:var(--goldT);font-variant-numeric:lining-nums}
+.node h3{font:700 22px/1.25 "Bona Nova",serif;margin-top:4px}
+.node p{margin-top:4px;color:var(--ink)}
+@media(min-width:760px){.node{width:62%}.node:nth-of-type(even){margin-left:38%}}
+
+/* ПРОГРАМА: алманах со патот на сонцето */
+.alm{background:var(--card);max-width:680px;margin:0 auto;position:relative;padding:26px clamp(18px,5vw,44px) 14px;border:1.4px solid var(--gold);outline:1px solid var(--gold);outline-offset:-7px;box-shadow:0 24px 50px -34px rgba(60,35,10,.55),0 2px 6px -2px rgba(60,35,10,.2)}
+.arc{margin:6px 0 2px}
+.arc svg{width:100%;height:auto}
+.row{display:grid;grid-template-columns:84px 1fr;gap:4px 18px;padding:24px 0;border-top:1px solid color-mix(in srgb,var(--gold) 55%,transparent)}
+.row.not{grid-template-columns:1fr;text-align:center}.row.not .acts{justify-content:center}
+.row .tm{text-align:center;font:400 27px/1 "Bona Nova",serif;font-variant-numeric:lining-nums;color:var(--ink)}
+.row .tm svg{width:56px;height:56px;margin:0 auto 8px}
+.row h3{font:700 clamp(21px,5.6vw,25px)/1.2 "Bona Nova",serif}
+.row .w,.row .w2{margin-top:3px;line-height:1.45}.row .w2{font-style:italic;color:var(--ink2)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;grid-column:1/-1;justify-content:center}
+@media(min-width:640px){.row .acts{grid-column:2;justify-content:flex-start}.row.not .acts{grid-column:1}}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 11px;border:1px solid var(--gold);border-radius:21px;background:transparent;color:var(--ink);font:700 14px/1 "Bona Nova",serif;text-decoration:none;cursor:pointer;transition:background .3s,color .3s}
+.btn:hover{background:var(--accent);color:var(--accI)}
+
+/* ГАЛЕРИЈА: планети */
+.orb{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:20px 18px;max-width:760px;margin:0 auto}
+.orb figure{position:relative;width:calc(50% - 9px);aspect-ratio:1;padding:9.5%}
+.orb figure:nth-child(3n+1){width:84%;padding:12% }
+@media(min-width:760px){.orb figure{width:30%;padding:3.4%}.orb figure:nth-child(3n+1){width:38%;padding:4.4%}}
+.orb svg{position:absolute;inset:0;width:100%;height:100%}
+.orb img{position:relative;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.orb svg .rot{animation:turn 180s linear infinite;transform-origin:50px 50px}
+
+/* ДЕТАЛИ: карти */
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 22px}
+.kc{position:relative;width:min(100%,262px);min-height:392px;padding:30px 26px 34px;text-align:center;background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(60,35,10,.25),0 22px 36px -22px rgba(60,35,10,.5);display:flex;flex-direction:column;align-items:center}
+.kc::before{content:"";position:absolute;inset:9px;border:1.3px solid var(--gold);border-radius:9px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px color-mix(in srgb,var(--gold) 60%,transparent);pointer-events:none}
+.kc:nth-child(odd){rotate:-1.2deg}.kc:nth-child(even){rotate:1.1deg}
+.kc .ill{width:100%;height:178px;position:relative;margin-bottom:18px}
+.kc h3{font:italic 400 28px/1.15 "Bona Nova",serif}
+.kc p{margin-top:8px;line-height:1.5;font-size:17.5px}
+
+/* RSVP */
+.rs{padding-top:40px}
+.rsvp{position:relative;max-width:540px;margin:0 auto;padding:104px clamp(24px,7vw,48px) 40px;background:var(--card);border-radius:270px 270px 14px 14px;border:1.4px solid var(--gold);box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--gold),0 30px 60px -38px rgba(60,35,10,.6)}
+.rtop{position:relative;z-index:2;width:170px;height:170px;margin:0 auto -86px}
+.q{font:italic 400 clamp(30px,8.2vw,38px)/1.15 "Bona Nova",serif;text-align:center;margin-bottom:20px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn button{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:112px;padding:14px 6px;border:1.2px solid var(--gold);border-radius:12px;background:var(--bg);color:var(--ink);font:700 clamp(15px,4.1vw,17px)/1.2 "Bona Nova",serif;cursor:pointer;transition:background .35s,color .35s,transform .35s}
+.yn svg{width:54px;height:54px}
+.yn button.on{background:var(--accent);color:var(--accI)}
+.rest{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .8s var(--ease),opacity .6s,visibility .8s}
+.rest>div{overflow:hidden;min-height:0}
+.answered .rest{grid-template-rows:1fr;opacity:1;visibility:visible}
+.f{display:block;margin-top:18px;font:700 16px/1.3 "Bona Nova",serif;color:var(--ink)}
+.f input,.f select,.f textarea{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 14px;font:400 18px/1.4 "Bona Nova",serif;color:var(--ink);background:var(--bg);border:1px solid var(--gold);border-radius:8px;outline:none}
+.f input:focus,.f select:focus,.f textarea:focus{box-shadow:0 0 0 2px var(--accent)}
+.f input.err{border-color:#c23b3b;box-shadow:0 0 0 1px #c23b3b}
+.f option{color:#222;background:#fff}
+.f select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23b98528' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+.send{display:block;width:100%;min-height:54px;margin:24px 0 2px;border:0;border-radius:27px;background:var(--accent);color:var(--accI);font:700 19px "Bona Nova",serif;cursor:pointer}
+.sent .q,.sent .yn,.sent .rest{display:none}
+[data-thanks]{display:none;text-align:center;padding:6px 0 20px}
+[data-thanks].show{display:block}
+.thx{width:110px;height:110px;margin:0 auto 10px}
+[data-thx-t]{display:block;font:italic 400 32px/1.15 "Bona Nova",serif}
+[data-thx-s]{display:block;margin-top:6px;font-size:19px}
+
+/* КРАЈ */
+.foot{overflow:hidden;text-align:center;padding:70px 22px calc(150px + env(safe-area-inset-bottom))}
+.foot .mk{width:min(64vw,250px);aspect-ratio:1;margin:0 auto 18px}
+.foot .mk svg{width:100%;height:100%}
+.foot .love{font-style:italic;font-size:21px}
+.foot .fn{font:italic 400 clamp(38px,11vw,60px)/1.05 "Bona Nova",serif;padding:0 .08em}
+.foot .by{margin-top:18px;font-size:18px}.foot .by b{font-weight:700;color:var(--goldT)}
+.foot .bank{height:130px}.foot .bank svg{height:130px}
+
+[data-r]{opacity:0;transform:translateY(20px);transition:opacity 1.1s var(--ease),transform 1.2s var(--ease)}
+[data-r].in{opacity:1;transform:none}
+html.embed *{animation:none!important;transition:none!important}
+.still [data-r]{opacity:1!important;transform:none!important}
+.still *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="lib"></svg>
+
+<header class="hero" data-sec="hero">
+  <svg class="neat" aria-hidden="true"><rect class="a"/><rect class="b"/><rect class="c"/></svg>
+  <div class="bank" id="bank0" aria-hidden="true"></div>
+  <div class="skyc in4" id="skyc" aria-hidden="true"></div>
+  <p class="kick">Под исто небо</p>
+  <div class="chart" id="chart" aria-hidden="true"></div>
+  <div class="ht">
+    <h1 class="names" id="cn"></h1>
+    <div class="dt" id="dt"><svg viewBox="0 0 20 20"><use href="#s8"/></svg><span data-k="dateText"></span><svg viewBox="0 0 20 20"><use href="#s8"/></svg></div>
+    <div class="pl" data-k="place"></div>
+  </div>
+</header>
+
+<section class="greet" data-sec="greet">
+  <p class="dear" data-r data-k="dear"></p>
+  <p class="lead" data-r>Како сонцето и месечината, и ние си го најдовме местото под истото небо. Со радост ве покануваме на нашата венчавка.</p>
+  <div class="rise" data-r aria-hidden="true"><div class="s" id="rs"></div><div class="bank" id="bank1"></div></div>
+</section>
+
+<section class="sec count" data-sec="count">
+  <div class="wrap">
+    <div class="hd" data-r><h2>До големиот ден</h2></div>
+    <div class="dials" data-r id="dials"></div>
+    <div class="luna" data-r id="luna" hidden><svg viewBox="0 0 100 100" id="lunaS" aria-hidden="true"></svg><div><p>Месечината таа вечер</p><b id="lunaT"></b></div></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="story">
+  <div class="wrap">
+    <div class="hd" data-r><svg viewBox="0 0 150 26" aria-hidden="true"><use href="#orn"/></svg><h2>Нашата приказна</h2><p>Соѕвездие од нашите денови</p></div>
+    <div class="con" id="con"></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="program">
+  <div class="wrap">
+    <div class="hd" data-r><svg viewBox="0 0 150 26" aria-hidden="true"><use href="#orn"/></svg><h2>Програма</h2><p>Од сонце до месечина</p></div>
+    <div class="alm" data-r><div class="arc" id="arc" aria-hidden="true"></div><div id="prog"></div></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="gallery" id="gallery">
+  <div class="wrap">
+    <div class="hd" data-r><svg viewBox="0 0 150 26" aria-hidden="true"><use href="#orn"/></svg><h2>Галерија</h2></div>
+    <div class="orb" id="gal"></div>
+  </div>
+</section>
+
+<section class="sec" data-sec="info">
+  <div class="wrap">
+    <div class="hd" data-r><svg viewBox="0 0 150 26" aria-hidden="true"><use href="#orn"/></svg><h2>Детали</h2></div>
+    <div class="cards" id="dets"></div>
+  </div>
+</section>
+
+<section class="sec rs" data-sec="rsvp">
+  <div class="wrap">
+    <div class="hd" data-r><h2>Потврдете доаѓање</h2></div>
+    <svg class="rtop" id="rtop" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <form class="rsvp" id="rf" data-r novalidate>
+      <p class="q">Дали ќе дојдете?</p>
+      <div class="yn"><button type="button" data-a="yes"><svg aria-hidden="true"><use href="#ic-yes"/></svg><span>Да, со радост</span></button><button type="button" data-a="no"><svg aria-hidden="true"><use href="#ic-no"/></svg><span>За жал, не</span></button></div>
+      <div class="rest"><div>
+        <label class="f">Име и презиме<input name="name" autocomplete="name"></label>
+        <div data-yes-only hidden>
+          <label class="f">Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label class="f">Исхрана или алергии<input name="diet"></label>
+        </div>
+        <label class="f">Порака за младенците<textarea name="msg" rows="3"></textarea></label>
+        <button type="submit" class="send">Испрати</button>
+      </div></div>
+      <div data-thanks><svg class="thx" aria-hidden="true"><use href="#ic-thx"/></svg><b data-thx-t></b><span data-thx-s></span></div>
+    </form>
+  </div>
+</section>
+
+<footer class="foot" data-sec="foot">
+  <div class="mk" data-r id="fmk" aria-hidden="true"></div>
+  <p class="love" data-r>Со љубов,</p>
+  <p class="fn" id="fnm" data-r></p>
+  <p class="by" data-r data-by><span>Ве молиме одговорете до</span> <b data-k="rsvpBy"></b></p>
+  <div class="bank" id="bank2" aria-hidden="true"></div>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>
+/* гравура: сонце, месечина, ѕвезди, облаци (чист SVG, боите се CSS променливи) */
+const SKY=(()=>{
+  const f=n=>(+n).toFixed(1),T=Math.PI*2,pt=(x,y,r,a)=>f(x+r*Math.cos(a))+' '+f(y+r*Math.sin(a));
+  const rnd=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+  const defs=`<defs><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="230" y2="260" spreadMethod="reflect"><stop offset="0" style="stop-color:var(--goldD)"/><stop offset=".22" style="stop-color:var(--gold)"/><stop offset=".42" style="stop-color:var(--goldL)"/><stop offset=".5" style="stop-color:var(--goldH)"/><stop offset=".6" style="stop-color:var(--gold)"/><stop offset=".82" style="stop-color:var(--goldD)"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient></defs>`;
+  // еден прав зрак со шрафура на едната страна, еден брановит, и ситни линии зад нив
+  function rays(x,y,r,R,n=16){let back='',st='',wv='',ha='';
+    const m=n*8;for(let i=0;i<m;i++){const a=T*i/m,k=i%8===4?.92:i%4===0?.5:i%2?.66:.8;back+=`M${pt(x,y,r+1,a)}L${pt(x,y,r+(R-r)*k,a)}`}
+    for(let i=0;i<n;i++){const a=T*i/n-Math.PI/2,h=T/n*.36;
+      if(i%2===0){const tip=pt(x,y,R,a);st+=`M${pt(x,y,r,a-h)}L${tip}L${pt(x,y,r,a+h)}Z`;
+        const N=13;for(let j=1;j<N;j++){const t=j/N,q=r+(R-r)*t;const w=h*(1-t)*r/q*1.02;ha+=`M${pt(x,y,q,a)}L${pt(x,y,q-(R-r)*.05,a+w*1.08)}`}
+        ha+=`M${pt(x,y,r,a)}L${tip}`}
+      else{const L=[],Q=[],C=[],N=14,R2=r+(R-r)*.86;for(let j=0;j<=N;j++){const t=j/N,q=r+(R2-r)*t,o=.075*Math.sin(t*T*1.05)*(1-t*.25)*(70/ r>1?1:1),w=h*.86*Math.pow(1-t,.8)*r/q;L.push(pt(x,y,q,a+o-w));Q.unshift(pt(x,y,q,a+o+w));if(j<N-2)C.push(pt(x,y,q,a+o+w*.25))}
+        wv+='M'+L.join('L')+'L'+Q.join('L')+'Z';ha+='M'+C.join('L')}}
+    return `<path d="${back}" class="g" stroke-width=".5" opacity=".75"/><path d="${wv}" fill="var(--sunB)" stroke="url(#gold)" stroke-width=".9" stroke-linejoin="round"/><path d="${st}" fill="var(--sunA)" stroke="url(#gold)" stroke-width=".9" stroke-linejoin="round"/><path d="${ha}" class="g" stroke-width=".55"/>`}
+  function disc(x,y,r){return `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--card)" stroke="url(#gold)" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="${r-4}" class="g" stroke-width=".6"/>`}
+  // срп: надворешен круг R со центар (x,y), извадок ir со центар (ix,iy)
+  function moon(id,x,y,R,ix,iy,ir,fill='var(--moon)'){const d=Math.hypot(ix-x,iy-y),a=(R*R-ir*ir+d*d)/(2*d);let p;
+    if(a>R||-a>R){p=`M${x-R} ${y}A${R} ${R} 0 1 0 ${x+R} ${y}A${R} ${R} 0 1 0 ${x-R} ${y}ZM${ix-ir} ${iy}A${ir} ${ir} 0 1 1 ${ix+ir} ${iy}A${ir} ${ir} 0 1 1 ${ix-ir} ${iy}Z`}
+    else{const h=Math.sqrt(R*R-a*a),ux=(ix-x)/d,uy=(iy-y)/d,A=[x+ux*a-uy*h,y+uy*a+ux*h],B=[x+ux*a+uy*h,y+uy*a-ux*h];p=`M${f(A[0])} ${f(A[1])}A${R} ${R} 0 1 1 ${f(B[0])} ${f(B[1])}A${ir} ${ir} 0 ${a<d?1:0} 0 ${f(A[0])} ${f(A[1])}Z`}
+    let h='';const q=rnd(7+R|0),S=R/150;
+    for(let i=1;i<14;i++){const r=R-i*2.7*S;h+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" class="g" stroke-width="${f(.95-i*.05)}" stroke-dasharray="${f(30+q()*60)} ${f(1.5+i*1.1)} ${f(12+q()*30)} ${f(2+i*1.9)}" transform="rotate(${f(q()*360)} ${f(x)} ${f(y)})"/>`}
+    let cr='';const base=Math.atan2(y-iy,x-ix),mid=(ir-d+R)/2;for(let i=0;i<9;i++){const an=base+(i-4)*.23+q()*.08,wd=(R-(ir-d*Math.cos(an-base)));const c=R-wd*(.35+q()*.3),rr=Math.max(1,wd*.1*(.5+q()*.7));cr+=`<circle cx="${f(x+c*Math.cos(an))}" cy="${f(y+c*Math.sin(an))}" r="${f(rr)}" fill="var(--card)" fill-opacity=".55" stroke="url(#gold)" stroke-width=".7"/>`}
+    return `<clipPath id="${id}"><path d="${p}" clip-rule="evenodd"/></clipPath><path d="${p}" fill-rule="evenodd" fill="${fill}"/><g clip-path="url(#${id})">${h}${cr}</g><path d="${p}" fill="none" stroke="url(#gold)" stroke-width="1.7" stroke-linejoin="round"/>`}
+  function star(x,y,r,n=8,k=.36,cls=''){let o='',s='';for(let i=0;i<n;i++){const R=n===8&&i%2?r*.58:r,a=T*i/n-Math.PI/2,h=T/n/2;o+=`M${pt(x,y,r*k*.8,a-h)}L${pt(x,y,R,a)}L${pt(x,y,r*k*.8,a+h)}`;s+=`M${f(x)} ${f(y)}L${pt(x,y,R,a)}L${pt(x,y,r*k*.8,a+h)}Z`}
+    return `<g class="st ${cls}"><path d="${o}Z" fill="var(--sunA)" stroke="url(#gold)" stroke-width=".7" stroke-linejoin="round"/><path d="${s}" fill="url(#gold)"/></g>`}
+  const dot=(x,y,r)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="url(#gold)"/>`;
+  // вистински соѕвездија (приближни положби)
+  const CON={dipper:[[0,22,2.4],[17,14,2],[29,20,2],[43,25,1.7],[47,40,2],[72,42,2],[75,20,2.4],'0-1-2-3-4-5-6-3'],cas:[[0,6,2],[14,20,2.2],[27,9,2.4],[40,23,1.8],[52,8,2],'0-1-2-3-4'],cyg:[[30,0,2.8],[28,18,2.2],[24,36,1.5],[20,56,2],[4,22,2],[52,10,1.8],[64,2,1.4],'0-1-2-3;4-1-5-6'],lyr:[[8,0,3],[14,10,1.5],[22,8,1.4],[12,30,1.7],[21,28,1.7],'0-1-2-0;1-3-4-2']};
+  function con(k,x,y,s=1,rot=0){const c=CON[k],E=c[c.length-1];return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path class="g" stroke-width="${f(.7/s)}" stroke-dasharray="3 2" d="${E.split(';').map(g=>'M'+g.split('-').map(i=>c[i][0]+' '+c[i][1]).join('L')).join('')}"/>${c.slice(0,-1).map(p=>dot(p[0],p[1],p[2])).join('')}</g>`}
+  // фаза 0..1 (0 млада, .5 полна)
+  function phase(x,y,r,p,w=1){const c=Math.cos(p*T),R=f(r),e=f(Math.abs(c)*r),wax=p<.5;const lit=`M${x} ${f(y-r)}A${R} ${R} 0 0 ${wax?1:0} ${x} ${f(y+r)}A${e} ${R} 0 0 ${(c>0)===wax?0:1} ${x} ${f(y-r)}Z`;
+    return `<circle cx="${x}" cy="${y}" r="${R}" fill="var(--night)" stroke="url(#gold)" stroke-width="${w}"/><path d="${lit}" fill="var(--moonL)"/>`}
+  // прстен со степени
+  function ring(x,y,a,b,n=360){let t='';for(let i=0;i<n;i++){const an=T*i/n,k=i%30===0?1:i%10===0?.72:i%5===0?.5:.28;t+=`M${pt(x,y,b,an)}L${pt(x,y,b-(b-a)*k,an)}`}return `<path d="${t}" class="g" stroke-width=".55"/>`}
+  function neat(x,y,r,w,n=72){const c=T*r/n;return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="url(#gold)" stroke-width="${w}" stroke-dasharray="${c.toFixed(3)} ${c.toFixed(3)}"/><circle cx="${x}" cy="${y}" r="${r+w/2+.6}" class="g" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="${r-w/2-.6}" class="g" stroke-width=".8"/>`}
+  // барокни облаци: редови од заоблени грутки со внатрешни линии
+  function clouds(seed,W,rows=3,H=120){const q=rnd(seed);let o='';const F=['var(--cl3)','var(--cl2)','var(--cl1)'];
+    for(let k=0;k<rows;k++){const y0=H*(.36+k*.22);let x=-30-q()*30,d=`M-40 ${H+10}L-40 ${f(y0)}L${f(x)} ${f(y0)}`,inn='';
+      while(x<W+30){const r=15+q()*17+(2-k)*2,w=r*1.84,y=y0+(q()-.5)*9,x1=x+w;d+=`A${f(r)} ${f(r*.98)} 0 0 1 ${f(x1)} ${f(y)}`;const cx=x+w/2,cy=(y0+y)/2+r*.39;
+        for(let j=1;j<5;j++){const rr=r*(1-j*.17),s=-2.72+j*.17+q()*.12,e=-.9-j*.22;inn+=`M${pt(cx,cy+j*.6,rr,s)}A${f(rr)} ${f(rr)} 0 0 1 ${pt(cx,cy+j*.6,rr,e)}`}
+        inn+=`M${f(x1)} ${f(y)}q${f(-r*.1)} ${f(r*.5)} ${f(-r*.55)} ${f(r*.42)}q${f(-r*.26)} ${f(-r*.14)} ${f(-r*.06)} ${f(-r*.32)}`;
+        for(let j=0;j<4;j++)inn+=`M${f(x+w*.2+j*w*.13)} ${f(y0+r*.35+j*2.2)}h${f(w*.34)}`;
+        x=x1}
+      d+=`L${W+40} ${H+10}Z`;o+=`<g class="cl c${k}"><path d="${d}" fill="${F[(3-rows+k)]}" stroke="url(#gold)" stroke-width="1.15" stroke-linejoin="round"/><path d="${inn}" class="g" stroke-width=".55" opacity=".8"/></g>`}
+    return o}
+  return {defs,rays,disc,moon,star,dot,con,phase,ring,neat,clouds,rnd,pt,f};
+})();
+(function(){
+  const P=POKANA,D=P.data,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=P.esc,RM=P.still;
+if(RM)document.documentElement.classList.add('still');
+const opt=(tag,cls,v)=>v?`<${tag}${cls?` class="${cls}"`:''}>${esc(v)}</${tag}>`:'',two=!!D.groom,ini=D.initials.filter(Boolean);
+const acts=(ev,i)=>{const m=P.hasMap(ev),c=P.hasCal(ev);return m||c?`<div class="acts">${m?`<a class="btn" href="${esc(P.mapOf(ev))}" target="_blank" rel="noopener">Мапа</a>`:''}${c?`<a class="btn" href="${esc(P.gcalUrl(ev))}" target="_blank" rel="noopener">Google календар</a><button type="button" class="btn" data-ics="${i}">Apple / Outlook</button>`:''}</div>`:''};
+const where=ev=>opt('p','w',ev.where)+(ev.text!==ev.where?opt('p','w2',ev.text):'');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(D.program[+b.dataset.ics])});
+P.fill();
+$$('[data-k]').forEach(e=>{if(['dateText','place'].includes(e.dataset.k)&&!D[e.dataset.k])e.hidden=true});
+if(!D.rsvpBy)$$('[data-by]').forEach(e=>e.hidden=true);
+[['story',D.story],['program',D.program],['info',D.details]].forEach(([k,l])=>{if(!l.length)$(`[data-sec="${k}"]`).hidden=true});
+// долги имиња: еден ред, па „&“ со второто име во нов ред, па помала буква
+function fit(el,one,min){const over=()=>el.scrollWidth>el.clientWidth+1,go=m=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);while(over()&&fs>m){fs-=1.5;el.style.fontSize=fs+'px'}};
+  el.style.whiteSpace='nowrap';go(one);if(over()){el.style.whiteSpace='normal';go(min)}}
+const namesHTML=esc(D.bride)+(two?` <span class="nw"><span class="amp">&amp;</span> ${esc(D.groom)}</span>`:'');
+  const K=SKY,G=s=>`<svg viewBox="0 0 400 400">${s}</svg>`,T=Math.PI*2;
+  // заеднички симболи
+  $('#lib').innerHTML=K.defs+
+   `<symbol id="s8" viewBox="0 0 20 20">${K.star(10,10,9.6)}</symbol>`+
+   `<symbol id="orn" viewBox="0 0 150 26"><path class="g" stroke-width="1" d="M4 13h44M102 13h44"/>${K.star(75,13,12)}${K.phase(56,13,4,.25)}${K.phase(94,13,4,.75)}${K.dot(46,13,1.6)}${K.dot(104,13,1.6)}</symbol>`+
+   `<symbol id="sunS" viewBox="0 0 100 100">${K.rays(50,50,22,48)}${K.disc(50,50,22)}${K.star(50,50,13)}</symbol>`+
+   `<symbol id="moonS" viewBox="0 0 100 100">${K.moon('mS',47,50,40,62,42,33)}${K.star(66,42,13)}${K.dot(84,66,2)}${K.dot(78,20,1.6)}</symbol>`+
+   `<symbol id="ic-yes" viewBox="0 0 100 100"><use href="#sunS"/></symbol><symbol id="ic-no" viewBox="0 0 100 100"><use href="#moonS"/></symbol><symbol id="ic-thx" viewBox="0 0 100 100"><use href="#sunS"/></symbol>`;
+
+  // насловна карта на небото
+  const cx=212,cy=188; let sect='',ph='';
+  for(let i=0;i<24;i++){const a=T*i/24,b=T*(i+1)/24;sect+=`<path d="M${K.pt(200,200,182,a)}A182 182 0 0 1 ${K.pt(200,200,182,b)}L${K.pt(200,200,163,b)}A163 163 0 0 0 ${K.pt(200,200,163,a)}Z" fill="var(--${i%2?'tA':'tB'})"/>`}
+  for(let i=0;i<8;i++){const a=T*i/8-Math.PI/2+T/48;ph+=`<g transform="translate(${K.f(200+172.5*Math.cos(a))} ${K.f(200+172.5*Math.sin(a))})">${K.phase(0,0,6.4,i/8+.001)}</g>`}
+  let grid='';for(let i=0;i<0;i++)grid+=`<ellipse cx="200" cy="200" rx="162" ry="${K.f(162*Math.abs(Math.cos(i*Math.PI/6)))}" transform="rotate(${-24} 200 200)" class="g" stroke-width=".45" opacity=".55"/>`;
+  [54,108].forEach(r=>grid+=`<circle cx="200" cy="200" r="${r}" class="g" stroke-width=".45" opacity=".5"/>`);
+  const small=[[120,150],[140,118],[268,290],[232,303],[312,240],[316,140],[196,82],[288,102],[104,190]].map((p,i)=>K.star(p[0],p[1],i%3?4:6.5,i%2?4:8,.34)).join('');
+  $('#chart').innerHTML=
+   `<svg viewBox="0 0 400 400" class="in1"><defs><radialGradient id="sk" cx="53%" cy="47%" r="60%"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></radialGradient></defs>${sect}<circle cx="200" cy="200" r="163" fill="url(#sk)"/>${grid}${K.neat(200,200,189,7)}</svg>`+
+   `<div class="in1" style="position:absolute;inset:0"><svg viewBox="0 0 400 400" class="turn">${K.ring(200,200,154,163)}<circle cx="200" cy="200" r="163" class="g" stroke-width="1.2"/>${ph}</svg></div>`+
+   `<svg viewBox="0 0 400 400" class="in4 tw">${small}</svg>`+
+   `<svg viewBox="0 0 400 400" class="in2">${K.moon('mH',196,204,150,cx,cy,125)}</svg>`+
+   `<div class="in3" style="position:absolute;inset:0;transform-origin:53% 47%"><svg viewBox="0 0 400 400" class="sunr">${K.rays(cx,cy,74,119,24)}</svg><svg viewBox="0 0 400 400">${K.disc(cx,cy,75)}<g id="noph">${sunMono()}</g></svg><div class="pho" id="pho"></div></div>`;
+  function sunMono(){let r='';for(let i=0;i<72;i++)r+=`M${K.pt(cx,cy,i%2?58:54,T*i/72)}L${K.pt(cx,cy,68,T*i/72)}`;
+    return `<path d="${r}" class="g" stroke-width=".7"/><circle cx="${cx}" cy="${cy}" r="52" class="g" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="49.5" fill="var(--sunA)" class="" stroke="url(#gold)" stroke-width=".5"/>`+
+     (ini[1]?`<text x="${cx-17}" y="${cy+13}" class="mo" text-anchor="middle">${esc(ini[0])}</text><text x="${cx+18}" y="${cy+20}" class="mo" text-anchor="middle">${esc(ini[1])}</text><path class="g" stroke-width="1" d="M${cx+14} ${cy-26}L${cx-14} ${cy+32}"/>`:`<text x="${cx}" y="${cy+18}" class="mo" font-size="54" text-anchor="middle">${esc(ini[0]||'')}</text>`)}
+  const css=document.createElement('style');css.textContent='.mo{font-family:"Bona Nova",serif;font-style:italic;font-size:42px;fill:var(--ink)}';document.head.append(css);
+  const src=P.photo(700);if(src){$('#pho').innerHTML=`<img src="${esc(src)}" alt="">`;$('#noph').remove()}else $('#pho').remove();
+  const bank=(id,seed,H)=>{$(id).innerHTML=`<svg viewBox="0 0 1300 ${H}">${K.clouds(seed,1300,3,H)}</svg>`};bank('#bank0',11,96);bank('#bank1',29,96);bank('#bank2',47,130);
+  $('#rs').innerHTML=G(K.rays(200,200,96,196,32)+K.disc(200,200,96)+K.disc(200,200,84));
+  if(!D.dateText)$('#dt').hidden=true;
+  $('#skyc').innerHTML=`<svg class="tl" viewBox="0 0 120 120">${K.con('dipper',10,30,1.05,10)}${K.star(98,16,9)}${K.star(16,86,6,4)}</svg><svg class="tr" viewBox="0 0 120 120">${K.con('cyg',52,14,1.05,24)}${K.star(100,98,5,4)}</svg><svg class="bl" viewBox="0 0 120 120">${K.con('lyr',40,30,1.5,-12)}${K.star(20,76,8)}${K.star(92,92,5,4)}</svg><svg class="br" viewBox="0 0 120 120">${K.con('cas',30,40,1.15,-16)}${K.star(92,82,9)}${K.star(34,92,5,4)}</svg>`;
+
+  // имиња
+  $('#cn').innerHTML=$('#fnm').innerHTML=namesHTML;
+  const lay=()=>{fit($('#cn'),44,30);fit($('#fnm'),36,28);mreza()};
+
+  // астролаб бројчаници
+  const U=[['d','дена',365],['h','часа',24],['m','мин.',60],['s','сек.',60]];
+  $('#dials').innerHTML=U.map(u=>`<div class="dial"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="var(--card)"/>${K.neat(50,50,46.6,2.6,48)}${K.ring(50,50,37,43,u[0]==='h'?120:120)}<circle cx="50" cy="50" r="36" class="g" stroke-width=".7"/><g class="hand" data-h="${u[0]}">${K.star(50,8,7.4)}</g></svg><b data-cd="${u[0]}">0</b><span>${u[1]}</span></div>`).join('');
+  P.countdown(t=>U.forEach(u=>{$(`[data-cd=${u[0]}]`).textContent=t[u[0]];$(`[data-h=${u[0]}]`).style.transform=`rotate(${-360*Math.min(1,t[u[0]]/u[2])}deg)`}));
+
+  // фаза на месечината во вечерта на свадбата
+  const ms=Date.parse(D.dateISO);
+  if(ms&&D.dateText){const d=new Date(ms);d.setUTCHours(19,0,0,0);const p=(((d/864e5+2440587.5-2451550.1)/29.530588853)%1+1)%1;
+    const N=[[.03,'Млада месечина'],[.22,'Растечки срп'],[.28,'Прва четвртина'],[.47,'Растечка месечина'],[.53,'Полна месечина'],[.72,'Опаѓачка месечина'],[.78,'Последна четвртина'],[.97,'Опаѓачки срп'],[1.1,'Млада месечина']];
+    $('#lunaT').textContent=P.tr(N.find(x=>p<=x[0])[1]);
+    let cr='';const q=K.rnd(5);for(let i=0;i<26;i++){const a=q()*T,r=33*Math.sqrt(q()),R=1+q()*4.5;cr+=`<circle cx="${K.f(50+r*Math.cos(a))}" cy="${K.f(50+r*Math.sin(a))}" r="${K.f(R)}" fill="var(--gold)" fill-opacity=".13" stroke="url(#gold)" stroke-width=".5" stroke-opacity=".8"/>`}
+    let ry='';for(let i=0;i<60;i++)ry+=`M${K.pt(50,50,42,T*i/60)}L${K.pt(50,50,i%5?45:49,T*i/60)}`;
+    $('#lunaS').innerHTML=`<path d="${ry}" class="g" stroke-width=".7"/>${K.phase(50,50,39,p,1.4)}${cr}`;$('#luna').hidden=false}
+
+  // приказна: ѕвезди поврзани со линија
+  $('#con').innerHTML='<svg aria-hidden="true"><path/></svg>'+D.story.map((s,i)=>`<article class="node" data-r data-item="${esc(s.item||'')}"><svg class="big" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="var(--bg)"/><circle cx="30" cy="30" r="27" class="g" stroke-width=".7" stroke-dasharray="2 3"/>${i%3===1?`<svg viewBox="0 0 100 100" x="8" y="8" width="44" height="44"><use href="#moonS"/></svg>`:i%3===2?K.star(30,30,23):`<svg viewBox="0 0 100 100" x="4" y="4" width="52" height="52"><use href="#sunS"/></svg>`}</svg><div>${opt('div','y',s.yr)}${opt('h3','',s.title)}${opt('p','',s.text)}</div></article>`).join('');
+  function mreza(){const c=$('#con');if(!c.clientWidth)return;const pts=[...c.querySelectorAll('.node')].map(n=>[n.offsetLeft+29,n.offsetTop+25]);c.querySelector('path').setAttribute('d',pts.length>1?'M'+pts.map(p=>p.join(' ')).join('L'):'')}
+  if(window.ResizeObserver)new ResizeObserver(mreza).observe($('#con'));
+
+  // програма
+  const hour=t=>{const m=/^\s*(\d{1,2})(?:[:.](\d\d))?/.exec(t||'');return m?+m[1]+(+m[2]||0)/60:null},night=h=>h!==null&&(h>=18||h<5);
+  $('#prog').innerHTML=D.program.map((ev,i)=>{const h=hour(ev.time);return `<div class="row${ev.time?'':' not'}" data-item="${esc(ev.item||'')}">${ev.time?`<div class="tm"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${night(h)?'moonS':'sunS'}"/></svg>${esc(ev.time)}</div>`:''}<div>${opt('h3','',ev.title)}${where(ev)}</div>${acts(ev,i)}</div>`}).join('');
+  const hs=[...new Set(D.program.map(e=>hour(e.time)).filter(h=>h!==null).map(h=>h<5?h+24:h))];
+  if(hs.length){const X=h=>Math.PI*(1-(Math.max(6,Math.min(26,h))-6)/20),at=h=>[200+176*Math.cos(X(h)),128-104*Math.sin(X(h))];let tk='';
+    for(let h=6;h<=26;h+=.5){const a=X(h),k=h%1?4:h%6===0?12:8;tk+=`M${K.f(200+176*Math.cos(a))} ${K.f(128-104*Math.sin(a))}L${K.f(200+(176+k)*Math.cos(a))} ${K.f(128-(104+k)*Math.sin(a))}`}
+    let ry='';for(let i=0;i<=40;i++){const a=Math.PI*i/40;ry+=`M${K.f(200+26*Math.cos(a))} ${K.f(128-26*Math.sin(a))}L${K.f(200+(i%2?120:150)*Math.cos(a))} ${K.f(128-(i%2?70:88)*Math.sin(a))}`}
+    $('#arc').innerHTML=`<svg viewBox="0 0 400 156"><defs><linearGradient id="day"><stop offset="0" style="stop-color:var(--tB)"/><stop offset=".5" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs><path d="M24 128A176 104 0 0 1 376 128Z" fill="url(#day)"/><path d="${ry}" class="g" stroke-width=".45" opacity=".7"/><path d="M24 128A176 104 0 0 1 376 128" class="g" stroke-width="1.4"/><path d="${tk}" class="g" stroke-width=".8"/><path d="M2 128H398M10 132H390" class="g" stroke-width="1"/>`+
+     `<g clip-path="url(#arcC)"><g transform="translate(0 92) scale(.42)">${K.clouds(17,960,2,90)}</g></g>`+hs.map(h=>{const p=at(h);return `<svg x="${K.f(p[0]-19)}" y="${K.f(p[1]-19)}" width="38" height="38" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="var(--card)"/><use href="#${night(h%24)||h>=24?'moonS':'sunS'}"/></svg>`}).join('')+
+     `<clipPath id="arcC"><path d="M24 128A176 104 0 0 1 376 128Z"/></clipPath></svg>`}
+
+  // галерија
+  const g=P.photos(700);
+  if(!g.length)$('#gallery').remove();
+  else $('#gal').innerHTML=g.map((u,i)=>`<figure data-r><svg viewBox="0 0 100 100" aria-hidden="true"><g class="rot">${K.ring(50,50,43.5,48.6,120)}<circle cx="50" cy="50" r="48.8" class="g" stroke-width=".7"/>${K.star(50,3.6,i%3?6:4)}</g><circle cx="50" cy="50" r="42.4" class="g" stroke-width=".9"/></svg><img src="${esc(u)}" alt="" loading="lazy"></figure>`).join('');
+
+  // детали: карти со гравура
+  const comet=`<svg viewBox="0 0 220 178" width="100%" height="100%"><path class="g" stroke-width=".8" d="${Array.from({length:13},(_,i)=>`M${70-i*.6} ${118-i*1.6+i*i*.03}Q${120+i*3} ${84-i*2} ${206-i*5} ${64-i*3.6+(i%2)*9}`).join('')}"/>${K.star(62,120,30)}${K.star(180,136,7)}${K.star(40,46,9)}${K.dot(110,146,2)}${K.dot(96,30,2)}</svg>`;
+  const IL=[`<svg viewBox="0 0 220 178" width="100%" height="100%" style="overflow:hidden">${K.rays(110,86,34,82,24)}${K.disc(110,86,34)}${K.star(110,86,22)}<g transform="translate(0 118)">${K.clouds(9,220,2,62)}</g></svg>`,
+   `<svg viewBox="0 0 220 178" width="100%" height="100%"><circle cx="110" cy="86" r="80" fill="url(#sk)"/>${K.ring(110,86,72,80,120)}<circle cx="110" cy="86" r="80" class="g"/>${K.moon('mC',106,88,60,126,76,50)}${K.star(134,72,20)}${K.star(156,116,6)}${K.star(86,34,5,4)}</svg>`,
+   comet,
+   `<svg viewBox="0 0 220 178" width="100%" height="100%"><circle cx="110" cy="88" r="78" fill="url(#sk)"/>${K.neat(110,88,78,5,48)}${K.con('dipper',56,40,1.45,8)}${K.star(150,48,10)}${K.star(70,124,7)}</svg>`];
+  $('#dets').innerHTML=D.details.map((d,i)=>`<article class="kc" data-r data-item="${esc(d.item||'')}"><div class="ill" aria-hidden="true">${IL[i%4].replace(/mC/g,'mC'+i)}</div>${opt('h3','',d.title)}${opt('p','',d.text)}</article>`).join('');
+  document.querySelectorAll('.kc .cl').forEach(e=>e.style.animation='none');
+
+  $('#rtop').innerHTML=K.rays(100,100,46,98,24)+K.disc(100,100,46)+K.moon('mR',99,102,38,110,93,31);
+  $('#fmk').innerHTML=G(`<circle cx="200" cy="200" r="163" fill="url(#sk)"/>${K.neat(200,200,189,8)}${K.ring(200,200,166,180)}${K.rays(200,200,86,158,24)}${K.disc(200,200,88)}<text x="200" y="${ini[1]?219:222}" text-anchor="middle" class="mo" style="font-size:${ini[1]?56:66}px">${ini.map(esc).join('·')}</text>`);
+
+  lay();addEventListener('resize',lay);document.fonts&&document.fonts.ready.then(lay);
+  P.rsvp($('#rf'));
+  P.start(()=>document.body.classList.add('play'));
+  P.reveal();
+})();
+</script>
+</body>
+</html>

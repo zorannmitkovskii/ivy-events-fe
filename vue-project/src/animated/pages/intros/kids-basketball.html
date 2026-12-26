@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кош</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&family=Rubik:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Светол паркет",sw:["#f2c27c","#f26a1b","#1d2b53"],t:{scene:"#f2c27c",paper:"#fffaf0",ink:"#1d2b53",accent:"#f26a1b",metal:"#ffd23f",soft:"#fdebd0"}},
+ {name:"Улично игралиште",sw:["#1c6a86","#ff8a3d","#ffffff"],t:{scene:"#1c6a86",paper:"#f5fbff",ink:"#0d3442",accent:"#ff8a3d",metal:"#ffd23f",soft:"#dff0f6"}},
+ {name:"Малинова лига",sw:["#ffd3e2","#c2307e","#f2701d"],t:{scene:"#ffd3e2",paper:"#fffafc",ink:"#5a1846",accent:"#c2307e",metal:"#ffd95a",soft:"#ffe9f1"}},
+ {name:"Ноќна сала",sw:["#1b1b3a","#ff7a1a","#ffd23f"],t:{scene:"#1b1b3a",paper:"#fbf9ff",ink:"#1b1b3a",accent:"#ff7a1a",metal:"#ffd23f",soft:"#e9e6fb"}}
+];
+</script>
+<style>
+:root{--W:min(70vw,33svh,330px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Nunito,system-ui,sans-serif;color:var(--t-onscene)}
+.wrap{position:fixed;inset:0;transition:opacity .5s ease;will-change:transform}
+.fringe{position:absolute;left:0;right:0;top:-21px;height:22px;background:linear-gradient(135deg,transparent 50%,var(--t-scene) 50.5%) 0 0/22px 22px repeat-x,linear-gradient(225deg,transparent 50%,var(--t-scene) 50.5%) 0 0/22px 22px repeat-x}
+.scene{position:absolute;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  background:repeating-linear-gradient(90deg,var(--t-scene) 0 64px,color-mix(in srgb,var(--t-scene) 93%,#000) 64px 66px,var(--t-scene) 66px 130px,color-mix(in srgb,var(--t-scene) 96%,#000) 130px 196px)}
+.arc{position:absolute;left:50%;bottom:-8svh;width:min(150vw,900px);aspect-ratio:2/1;translate:-50% 0;border:6px solid var(--t-onscene);border-bottom:0;border-radius:999px 999px 0 0;opacity:.22}
+.txt{position:absolute;left:0;right:0;top:max(108px,12.5svh);padding:0 16px;text-align:center;transition:opacity .3s ease,transform .3s ease;z-index:7}
+.dear{font:700 clamp(13px,3.6vw,16px)/1.3 Nunito,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.name{font:italic 900 min(clamp(44px,15.5vw,104px),calc(128vw/var(--n,4)))/1.02 Rubik,sans-serif;margin:.1em 0 .12em;overflow-wrap:anywhere;text-shadow:4px 4px 0 var(--t-accent);padding:0 .1em}
+.date{display:inline-block;font:700 clamp(14px,4vw,18px)/1.2 Nunito,sans-serif;background:var(--t-paper);color:var(--t-ink);border:3px solid var(--t-ink);box-shadow:3px 3px 0 var(--t-ink);padding:7px 14px;border-radius:10px}
+.hoop{position:absolute;left:50%;top:38svh;width:var(--W);margin-left:calc(var(--W)/-2);display:block;overflow:visible}
+.hoop.b{z-index:2}.hoop.f{z-index:6;pointer-events:none}
+.net{transform-origin:120px 132px}
+.drop .net{animation:net .7s ease-out}
+@keyframes net{0%{transform:none}30%{transform:scaleY(1.3) scaleX(.92)}60%{transform:scaleY(.94) scaleX(1.04)}100%{transform:none}}
+.rimsh{animation:none}
+.spin .hoop{animation:rim .22s ease-in-out infinite alternate}
+@keyframes rim{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+.ball{position:absolute;left:0;top:0;width:calc(var(--W)*.33);aspect-ratio:1;z-index:5;will-change:transform}
+.ball svg{display:block;width:100%;height:100%;overflow:visible}
+.ball text{font:900 104px/1 Rubik,sans-serif;fill:#fff;stroke:#7a2f06;stroke-width:12px;paint-order:stroke;stroke-linejoin:round}
+.sh{position:absolute;left:50%;bottom:calc(13svh - 8px);width:calc(var(--W)*.42);height:14px;margin-left:calc(var(--W)*-.21);border-radius:50%;background:#000;opacity:.16;transition:opacity .2s}
+.tap{position:absolute;left:50%;bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px));translate:-50% 0;width:max-content;max-width:92%;font:700 clamp(16px,4.2vw,19px)/1 Nunito,sans-serif;padding:.8em 1.4em;border-radius:99px;background:var(--t-metal);color:var(--t-ink);border:3px solid var(--t-ink);box-shadow:4px 4px 0 var(--t-ink);animation:pulse 1.5s ease-in-out infinite;transition:opacity .3s;z-index:8}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.s1 .txt{opacity:0;transform:translateY(-18px)}
+.s1 .tap,.s1 .sh{opacity:0;animation:none}
+.out.wrap{opacity:0}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font:700 12px/1 Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(20,20,40,.6);border:1px solid rgba(255,255,255,.45);padding:11px 16px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed .tap{animation:none}
+@media (max-height:700px){.txt{top:102px}.name{font-size:min(clamp(36px,12vw,56px),calc(128vw/var(--n,4)))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="fringe"></div>
+  <div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+    <div class="arc"></div>
+    <div class="txt">
+      <p class="dear" data-k="dear"></p>
+      <p class="name" data-k="name"></p>
+      <p class="date" data-k="dateText"></p>
+    </div>
+    <svg class="hoop b" id="hoop" viewBox="0 0 240 196" aria-hidden="true"><rect x="18" y="6" width="204" height="124" rx="14" fill="var(--t-paper)" stroke="var(--t-ink)" stroke-width="8"/><rect x="84" y="58" width="72" height="52" rx="4" fill="none" stroke="var(--t-accent)" stroke-width="8"/><rect x="108" y="118" width="24" height="12" fill="var(--t-ink)"/><path d="M72 132a48 9 0 0 1 96 0" fill="none" stroke="var(--t-accent-d)" stroke-width="9"/></svg>
+    <div class="sh"></div>
+    <div class="ball" id="ball"><svg viewBox="0 0 200 200" aria-hidden="true"><clipPath id="kc"><circle cx="100" cy="100" r="92"/></clipPath><circle cx="100" cy="100" r="92" fill="#f26a1b"/><g clip-path="url(#kc)"><path d="M100 8a92 92 0 0 1 0 184a124 124 0 0 0 0-184z" fill="#000" opacity=".1"/><circle cx="62" cy="54" r="30" fill="#fff" opacity=".16"/><path d="M100 0V200M0 100H200M30 20Q92 100 30 180M170 20Q108 100 170 180" fill="none" stroke="#7a2f06" stroke-width="6"/></g><circle cx="100" cy="100" r="92" fill="none" stroke="#7a2f06" stroke-width="7"/><text id="age" x="100" y="137" text-anchor="middle"></text></svg></div>
+    <svg class="hoop f" viewBox="0 0 240 196" aria-hidden="true"><clipPath id="nc"><polygon points="72,132 168,132 150,194 90,194"/></clipPath><g class="net"><g clip-path="url(#nc)" stroke="var(--t-onscene)" stroke-width="4" fill="none"><path d="M44 130l44 66M62 130l44 66M80 130l44 66M98 130l44 66M116 130l44 66M134 130l44 66M152 130l44 66M196 130l-44 66M178 130l-44 66M160 130l-44 66M142 130l-44 66M124 130l-44 66M106 130l-44 66M88 130l-44 66"/></g><path d="M74 134L91 194M166 134L149 194" stroke="var(--t-onscene)" stroke-width="4"/></g><path d="M72 132a48 9 0 0 0 96 0" fill="none" stroke="var(--t-accent)" stroke-width="9" stroke-linecap="round"/></svg>
+    <div class="tap">Допрете за отворање</div>
+  </div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,R=document.documentElement;
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const wrap=document.getElementById('wrap'),sc=document.getElementById('scene'),ball=document.getElementById('ball'),hoop=document.getElementById('hoop');
+  if(!D.dateText)document.querySelector('.date').hidden=true;
+  document.getElementById('age').textContent=D.age&&D.age.length<3?D.age:'';
+  R.style.setProperty('--n',Math.max(4,...String(D.name||'').split(/[\s-]+/).map(w=>w.length)));
+  let started=false,done=false,raf=0,G;
+  // геометрија: обрачот и местото на топката пред почетокот
+  function geo(){const h=hoop.getBoundingClientRect(),W=h.width,r=W*.165;
+    G={cx:h.left+W/2,cy:h.top+h.height*132/196,rx:W*.2,ry:W*.2*9/48,r,x0:innerWidth/2,y0:innerHeight*.87-r*1.5-8,netB:h.bottom};
+    if(!started)put(G.x0,G.y0,1.5,0)}
+  function put(x,y,s,rot){ball.style.transform=`translate(${(x-G.r).toFixed(1)}px,${(y-G.r).toFixed(1)}px) scale(${s.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`}
+  geo();addEventListener('resize',geo);
+  function end(fast){
+    if(done)return;done=true;cancelAnimationFrame(raf);R.classList.add('done');P.open();
+    if(fast){wrap.classList.add('out');setTimeout(P.finish,550)}else{wrap.style.display='none';P.finish()}
+  }
+  const io=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,lerp=(a,b,k)=>a+(b-a)*k;
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end(true);
+    sc.classList.add('s1');
+    const t0=performance.now(),A=700,B=1900,C=520,Dd=1000,H=innerHeight;
+    const sx=G.cx+G.rx,sy=G.cy-G.r*.62;let opened=false,dropped=false,spun=false;
+    (function step(now){
+      const t=now-t0;
+      if(t<A){const k=t/A,e=1-Math.pow(1-k,2);                         // шут: лак до обрачот
+        put(lerp(G.x0,sx,e),lerp(G.y0,sy,e)-Math.sin(k*Math.PI)*H*.16,lerp(1.5,1,e),k*-300)}
+      else if(t<A+B){if(!spun){spun=true;sc.classList.add('spin')}
+        const k=(t-A)/B,e=1-Math.pow(1-k,1.7),th=e*Math.PI*4.5,f=1-Math.pow(k,2.2);   // кружи по обрачот, сè потесно
+        put(G.cx+G.rx*f*Math.cos(th),G.cy-G.r*.62+G.ry*f*Math.sin(th)+ (1-f)*G.r*.1,1,-300-th*40)}
+      else if(t<A+B+C){if(!dropped){dropped=true;sc.classList.remove('spin');sc.classList.add('drop')}
+        const k=(t-A-B)/C;put(G.cx,lerp(G.cy-G.r*.52,G.netB+G.r*1.1,k*k),1,-1110-k*40)}        // пропаѓа низ мрежата
+      else{if(!opened){opened=true;P.open()}
+        const k=Math.min(1,(t-A-B-C)/Dd),e=k*k*(1.6-.6*k);                              // топката го влече екранот надолу
+        put(G.cx,G.netB+G.r*1.1+lerp(0,H-G.netB-G.r*2.2,Math.min(1,k*2.2)),1,-1150-k*200);
+        wrap.style.transform=`translateY(${(e*(H+30)).toFixed(1)}px)`;
+        if(k>=1)return end(false)}
+      raf=requestAnimationFrame(step);
+    })(t0);
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  document.getElementById('skip').addEventListener('click',()=>{started=true;end(true)});
+})();
+</script>
+</body>
+</html>

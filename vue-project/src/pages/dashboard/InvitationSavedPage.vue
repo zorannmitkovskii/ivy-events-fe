@@ -1,6 +1,6 @@
 <template>
   <div class="page" data-testid="invitation-saved">
-    <PublishCallout heading-tag="h1" :title="t('publishStep.savedTitle')">
+    <PublishCallout heading-tag="h1" :category="category" :title="t('publishStep.savedTitle')">
       <router-link v-if="previewTo" class="btn btn-ghost" :to="previewTo" data-testid="saved-preview">{{ t('publishStep.preview') }}</router-link>
       <router-link v-if="editTo" class="btn btn-ghost" :to="editTo" data-testid="saved-edit">{{ t('publishStep.edit') }}</router-link>
     </PublishCallout>
@@ -30,6 +30,7 @@ const lang = computed(() => route.params.lang || 'mk')
 const overviewTo = computed(() => ({ name: 'dashboard.overview', params: { lang: lang.value } }))
 
 const design = ref('')
+const category = ref('')
 const invitation = (query) => design.value
   ? { path: `/${lang.value}/invitations/${design.value}`, query: { ...query, eventId: onboardingStore.eventId } }
   : null
@@ -51,6 +52,7 @@ onMounted(async () => {
     return
   }
   design.value = designOfEvent(event)
+  category.value = event.categoryType || event.category || 'WEDDING'
 })
 </script>
 

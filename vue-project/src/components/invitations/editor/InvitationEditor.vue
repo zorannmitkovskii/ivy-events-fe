@@ -75,9 +75,13 @@
     :kind="leavePrompt.kind"
     :busy="leavePrompt.busy"
     :failed="leavePrompt.failed"
+    :photo-count="unsavedPhotoCount"
     @save="saveAndLeave"
     @discard="discardAndLeave"
     @stay="stayInEditor"
+    @leave="leaveKeepingDraft"
+    @signup="authInsteadOfLeaving('signup')"
+    @login="authInsteadOfLeaving('login')"
   />
 
   <!-- The invitation itself (UnifiedWeddingInvitation) -->
@@ -107,6 +111,8 @@
         :wedding-time="weddingTimeValue"
         :timezone="config.eventTimezone"
         :title-mode="titleMode"
+        :asks-age="asksAge"
+        :celebrated-age="config.celebratedAge"
         :location="backendData?.event?.location || (config.venue ? { name: config.venue, address: config.location, lat: config.locationLat ?? null, lng: config.locationLng ?? null } : null)"
         :invalid-fields="showStepper ? infoInvalidFields : []"
         @change="onInfoChange"
@@ -126,6 +132,18 @@
         </select>
         <p :id="langFieldId + '-hint'" class="invitation-lang__hint">{{ t('editSection.invitationLang.hint') }}</p>
       </div>
+    </template>
+
+    <!-- A corporate event's company, kind, tagline and speakers -->
+    <template v-if="isEditMode" #section-company>
+      <SectionStateNotice v-if="eventLoad === 'failed'" kind="event" state="failed" :busy="saveStatus === 'saving'" @retry="retrySave" />
+      <EditCompanyPanel v-else :model-value="config.companyInfo" @change="onCompanyChange" />
+    </template>
+
+    <!-- A prom's school, class and generation -->
+    <template v-if="isEditMode" #section-school>
+      <SectionStateNotice v-if="eventLoad === 'failed'" kind="event" state="failed" :busy="saveStatus === 'saving'" @retry="retrySave" />
+      <EditSchoolPanel v-else :model-value="config.schoolInfo" @change="onSchoolChange" />
     </template>
 
     <!-- Opening animation -->
@@ -521,6 +539,8 @@ import AddOurStoryModal from '@/components/modals/AddOurStoryModal.vue';
 import EditRsvpModal from '@/components/modals/EditRsvpModal.vue';
 import SectionLayoutPicker from '@/components/invitations/shared/SectionLayoutPicker.vue';
 import EditInfoPanel from '@/components/invitations/shared/EditInfoPanel.vue';
+import EditCompanyPanel from '@/components/invitations/shared/EditCompanyPanel.vue';
+import EditSchoolPanel from '@/components/invitations/shared/EditSchoolPanel.vue';
 import InvitationAuthDialog from '@/components/invitations/shared/InvitationAuthDialog.vue';
 import DraftNotice from '@/components/invitations/shared/DraftNotice.vue';
 import GuestPreviewBar from '@/components/invitations/shared/GuestPreviewBar.vue';
@@ -530,6 +550,8 @@ import DesignSwitcher from '@/components/invitations/shared/DesignSwitcher.vue';
 import PhotoSlot from '@/components/invitations/shared/PhotoSlot.vue';
 import SectionStateNotice from '@/components/invitations/shared/SectionStateNotice.vue';
 import StatusPill from '@/components/ui/StatusPill.vue';
+import { demoBasicsLeft } from '@/utils/demoBasics';
+import { useToast } from '@/composables/useToast';
 
 const props = defineProps({
   /** The invitation's state (useWeddingInvitation), the page's. */
@@ -560,7 +582,7 @@ const {
   authGateOpen, closeAuthGate, continueToAuth, unsavedPhotoCount,
   resumeMode, resumeConflict, photosToReAdd, saveDraftAsNewEvent, keepDraftForLater, discardDraft, dismissPhotosNotice,
   openGuestPreview, backToEditor, isNewUnsaved,
-  leavePrompt, saveAndLeave, discardAndLeave, stayInEditor,
+  leavePrompt, saveAndLeave, discardAndLeave, stayInEditor, leaveKeepingDraft, authInsteadOfLeaving,
   historyState, undoEdit, redoEdit,
   editorSections, sectionVisibility,
   isSectionVisible, toggleVisibility, toggleSection,
@@ -568,7 +590,7 @@ const {
   isPrivate, backendData,
   agenda, eventDetails, ourStory,
   eventLoad, pickPhoto, removePhoto, restorePhoto, brokenPhoto,
-  onInfoChange,
+  onInfoChange, onCompanyChange, onSchoolChange,
   onFontsChange, onRsvpChange, musicTrack, onMusicChange,
   onGlobalSave,
   onDetailsDelete, onAgendaDelete, onOurStoryDelete,
@@ -584,7 +606,7 @@ const noEditRights = computed(() => isEditMode.value && canEditInvitation?.value
 
 const {
   preset, designId, isBuilder, isGuestPreview,
-  titleMode, weddingTimeValue,
+  titleMode, asksAge, weddingTimeValue,
   previewDevice, setPreviewPrivate, previewNotes, editFromPreview,
   showStepper, infoFocus, creationSteps, goToStep, infoInvalidFields,
   switchDesigns, designsLoading, designsError, designSwitching, designAnnouncement,
@@ -620,8 +642,25 @@ function onSectionBack() {
 }
 
 /** "Done" (TD-06 §4): saving is automatic; this closes the editor. */
+// FD-06a §3: example names, date or place left in an invitation not published
+// yet — "Done" shows them in Info first, once. The next "Done" goes on: a
+// couple may really share a name with the example.
+const toast = useToast();
+let demoBasicsShown = false;
+function showDemoBasics() {
+  const status = backendData.value?.event?.status;
+  if (demoBasicsShown || (status && status !== 'DRAFT') || (!isNewUnsaved.value && !status)) return false;
+  const [field] = demoBasicsLeft(config);
+  if (!field) return false;
+  demoBasicsShown = true;
+  infoFocus.value = { field: field === 'brideName' && titleMode.value ? 'title' : field, n: Date.now() };
+  toast.info(t('editSection.demoEdit.basicsLeft'));
+  return true;
+}
+
 async function onDone() {
   if (itemOpen()) await closeListItem();
+  if (showDemoBasics()) return;
   await onGlobalSave();
 }
 

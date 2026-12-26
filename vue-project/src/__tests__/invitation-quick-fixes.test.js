@@ -75,7 +75,8 @@ describe("each design's demo", () => {
   })
 
   it('has a story, a programme and the details with a place', () => {
-    for (const p of presets) {
+    // A graduation has no couple's story (animated-designs.test.js).
+    for (const p of presets.filter((x) => !x.category)) {
       expect(p.defaultItems.ourStory).toHaveLength(3)
       expect(p.defaultItems.agenda).toHaveLength(6)
       expect(p.defaultItems.eventDetails.every((d) => d.location?.latitude)).toBe(true)

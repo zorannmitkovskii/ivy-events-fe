@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Поглавје</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Spectral:ital,wght@0,400;0,500;0,600;1,500&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Бордо платно",sw:["#f7efdf","#7a1f2d","#b98b3e"],vars:{},
+  t:{scene:"#4b2a20",paper:"#f7efdf",ink:"#2c1a16",accent:"#7a1f2d",metal:"#d9b26a",soft:"#f9efe0"}},
+ {name:"Ноќна библиотека",sw:["#13241f","#d6ab5e","#1f4a3d"],
+  vars:{"--bg":"#13241f","--edge":"#0d1a16","--panel":"#1a302a","--ink":"#f4ecd9","--mute":"#c9cdbb","--hl":"#e2bd76","--acc":"#235443","--onacc":"#fbf3df","--gold":"#d9b166","--rule":"#7d7447","--c1":"#6d2430","--c2":"#a8823e","--c3":"#2d6350","--c4":"#33465f","--c5":"#c9bb99","--shelf":"#5b3b22","--shelf2":"#3a2414","--btn":"#dcb469","--onbtn":"#1c1a10","--stamp":"#f0b26e"},
+  t:{scene:"#13241f",paper:"#f6eed9",ink:"#1b2a24",accent:"#1f4f3f",metal:"#dcb469",soft:"#eef0e0"}},
+ {name:"Сино мастило",sw:["#f3f4f1","#24407a","#c0714a"],
+  vars:{"--bg":"#f3f4f1","--edge":"#d8dde0","--panel":"#fdfdfb","--ink":"#1b2745","--mute":"#4c5874","--hl":"#24407a","--acc":"#24407a","--onacc":"#f8f8f4","--gold":"#d9a27f","--rule":"#9aa8c0","--c1":"#24407a","--c2":"#b5663f","--c3":"#5b7a94","--c4":"#1b2745","--c5":"#c9b49a","--shelf":"#a9825f","--shelf2":"#7d5b3e","--btn":"#24407a","--onbtn":"#f8f8f4","--stamp":"#a84f2b"},
+  t:{scene:"#1f3158",paper:"#f6f6f1",ink:"#1b2745",accent:"#2d4e92",metal:"#e2ae8a",soft:"#eaeef6"}},
+ {name:"Прашлива роза",sw:["#fbf0ec","#8c4560","#c79a72"],
+  vars:{"--bg":"#fbf0ec","--edge":"#ecd5ce","--panel":"#fffaf7","--ink":"#432231","--mute":"#715060","--hl":"#8c4560","--acc":"#9b4f6b","--onacc":"#fff7f3","--gold":"#f0cda8","--rule":"#d3aa9c","--c1":"#9b4f6b","--c2":"#cf9a86","--c3":"#7e8a72","--c4":"#5c3247","--c5":"#d9bfa2","--shelf":"#b98a72","--shelf2":"#8f6350","--btn":"#8c4560","--onbtn":"#fff7f3","--stamp":"#a33a55"},
+  t:{scene:"#ead0c8",paper:"#fdf4f0",ink:"#432231",accent:"#934868",metal:"#d8a77e",soft:"#fff3ee"}}
+];
+</script>
+<style>
+:root{--bg:#f7efdf;--edge:#e2d3b6;--panel:#fffaf0;--ink:#2c1a16;--mute:#604c43;--hl:#7a1f2d;--acc:#7a1f2d;--onacc:#fdf4e2;--gold:#dcb66f;--rule:#bfa06a;--c1:#7a1f2d;--c2:#b08237;--c3:#35564a;--c4:#2d3f5c;--c5:#cdb78f;--shelf:#8a5a35;--shelf2:#5f3a20;--btn:#7a1f2d;--onbtn:#fdf4e2;--stamp:#a02a35}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+ul,ol{list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+svg{display:block;overflow:visible}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s ease}
+.more>div{overflow:hidden;min-height:0;padding:0 3px}
+.answered .more{grid-template-rows:1fr}
+.sent .q,.sent .ans,.sent .more{display:none}
+[data-thanks]{display:none;text-align:center}
+[data-thanks].show{display:block}
+label{display:block}
+input,select,textarea{display:block;width:100%}
+html{background:var(--bg)}
+body{font:500 19px/1.62 Spectral,serif;color:var(--ink);background:var(--bg);overflow-x:hidden;position:relative}
+body::before,body::after{content:"";position:absolute;top:0;bottom:0;width:11px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--edge) 0 1.4px,transparent 1.4px 4px)}
+body::before{left:0}body::after{right:0}
+h1,h2,h3,.pf{font-family:"Playfair Display",serif;font-variant-numeric:lining-nums;font-weight:700;line-height:1.15}
+section,footer{position:relative;padding:clamp(40px,8.5vw,70px) 28px;max-width:660px;margin:0 auto}
+h2{font-size:clamp(32px,8.8vw,46px);text-align:center;margin-bottom:28px}
+.fl{display:block;width:190px;height:26px;margin:0 auto 18px}
+[data-r]{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+[data-r].in{opacity:1;transform:none}
+/* насловна: страница на која почнува поглавјето */
+.hero{max-width:none;min-height:100svh;padding:70px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
+.rib{position:absolute;top:0;left:calc(50% + min(34vw,270px));width:34px;height:clamp(120px,19svh,180px);z-index:1;transform-origin:50% 0;background:linear-gradient(90deg,rgba(0,0,0,.2),transparent 30% 72%,rgba(0,0,0,.16)),var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 17px),0 100%)}
+.kick{font:italic 500 clamp(30px,8.4vw,44px)/1.1 "Playfair Display",serif;color:var(--hl);margin-top:auto}
+.op{display:flex;justify-content:center;align-items:stretch;gap:14px;height:min(62vw,32svh,300px);margin:16px 0 14px;max-width:100%}
+.blk{height:100%;position:relative;background:var(--acc);box-shadow:0 0 0 4px var(--bg),0 0 0 5.5px var(--gold),0 14px 26px -10px rgba(0,0,0,.4)}
+.blk svg{position:absolute;inset:0;width:100%;height:100%}
+.blk text{font-family:"Playfair Display",serif;font-weight:900;font-variant-numeric:lining-nums;fill:var(--onacc);stroke:var(--acc);stroke-width:13;paint-order:stroke;stroke-linejoin:round}
+.has-photo .op{height:min(45vw,28svh,290px)}
+.has-photo .op.n3{height:min(39vw,26svh,290px)}
+.plate{height:100%;aspect-ratio:.8;background:var(--panel);padding:7px;box-shadow:0 0 0 1px var(--rule),0 14px 26px -10px rgba(0,0,0,.4);transform:rotate(2.2deg)}
+.plate img{width:100%;height:100%;object-fit:cover;display:block}
+.hero h1{width:100%;max-width:900px;font-weight:900;font-size:clamp(54px,17.6vw,108px);line-height:1.06;letter-spacing:-.012em}
+
+.when{font-size:21.5px;line-height:1.45;font-weight:600;margin:10px 0 auto;padding-bottom:14px}
+.when .rl{display:block;width:70px;height:3px;margin:0 auto 10px;border-block:1px solid var(--hl)}
+.when span+span::before{content:", "}
+.shelf{align-self:stretch;margin:0 -24px;height:clamp(96px,21svh,190px);flex:none;position:relative;z-index:2}
+.shelf svg{width:100%;height:100%}
+.hero .kick,.op,.hero h1,.when{opacity:0;transform:translateY(16px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.shelf{opacity:0;transition:opacity 1.2s ease .2s}.go .shelf{opacity:1}
+.rib{transform:translateY(-101%);transition:transform 1.3s cubic-bezier(.3,1.25,.5,1) .5s}
+.go .hero .kick,.go .op,.go .hero h1,.go .when,.go .rib{opacity:1;transform:none}
+.go .op{transition-delay:.15s}.go .hero h1{transition-delay:.35s}.go .when{transition-delay:.55s}
+.steam{animation:stm 4s ease-in-out infinite}
+@keyframes stm{0%,100%{transform:translateY(2px);opacity:.25}50%{transform:translateY(-3px);opacity:.7}}
+/* поздрав со украсна буква */
+.greet .d{font:italic 700 clamp(28px,7.6vw,38px)/1.2 "Playfair Display",serif;color:var(--hl);margin-bottom:14px}
+.greet .tx{font-size:clamp(20.5px,5.4vw,23px);line-height:1.62}
+.greet .tx::first-letter{font:900 4.1em/.8 "Playfair Display",serif;float:left;color:var(--hl);padding:.07em .1em 0 0}
+/* одбројување: библиотечен картон */
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:16px 14px 20px;box-shadow:0 12px 24px -14px rgba(0,0,0,.35)}
+.cd{display:grid;grid-template-columns:repeat(4,1fr)}
+.cd div{text-align:center;border-left:1px solid var(--rule)}
+.cd div:first-child{border:0}
+.cd span{display:block;font-size:16.5px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.cd b{display:inline-block;margin-top:16px;font:900 clamp(29px,8.4vw,52px)/1 "Playfair Display",serif;font-variant-numeric:lining-nums tabular-nums;color:var(--stamp);transform:rotate(-4deg)}
+.cd div:nth-child(even) b{transform:rotate(3deg)}
+/* претходни поглавја: куп книги */
+.stack{padding-bottom:16px;border-bottom:13px solid var(--shelf);box-shadow:0 5px 0 var(--shelf2)}
+.stack{padding-bottom:0}
+.stack li{position:relative;--c:var(--c1);--on:#fff6e6;background:linear-gradient(180deg,rgba(255,255,255,.17),transparent 22%,transparent 70%,rgba(0,0,0,.28)),var(--c);color:var(--on);padding:20px 34px 22px 40px;border-radius:9px 4px 4px 9px;margin-right:14px}
+.stack li:nth-child(4n+2){--c:var(--c4);margin:0 0 0 16px;border-radius:4px 9px 9px 4px}.stack li:nth-child(4n+3){--c:var(--c3);margin:0 26px 0 8px}.stack li:nth-child(4n){--c:var(--c5);--on:#2c1a16;margin:0 4px 0 22px}
+.stack li::before,.stack li::after{content:"";position:absolute;top:0;bottom:0;width:7px;border-inline:2px solid var(--gold);left:17px}
+.stack li::after{left:auto;right:14px}
+.stack li:nth-child(4n)::before,.stack li:nth-child(4n)::after{border-color:var(--c1)}
+.stack small{display:block;font:italic 700 25px/1.1 "Playfair Display",serif;font-variant-numeric:lining-nums}
+.stack h3{font-size:25px}
+.stack p{line-height:1.45;margin-top:3px}
+/* содржина */
+.toc li{padding:20px 0;border-bottom:1px solid var(--rule)}
+.toc li:last-child{border:0}
+.toc .r{display:flex;align-items:baseline;gap:7px;font:700 23px/1.2 "Playfair Display",serif;font-variant-numeric:lining-nums}
+.toc .r h3{font-size:23px;min-width:0}
+.toc .r i{flex:1;min-width:18px;border-bottom:3px dotted var(--rule);transform:translateY(-5px)}
+.toc time{color:var(--hl);font-weight:900}
+.toc .wh{font-style:italic;font-weight:500;font-size:20px;margin-top:4px}
+.toc p{color:var(--mute)}.toc .wh{color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns a,.btns button{font-size:16.5px;font-weight:600;line-height:1;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--hl);border-radius:3px;background:none;color:var(--hl);text-decoration:none;cursor:pointer}
+/* илустрации */
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gal div{background:var(--panel);padding:10px;border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:3px}
+.gal div:nth-child(3n+1){grid-column:1/-1;width:74%;margin:0 auto}
+.gal img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+/* фусноти */
+.ft{border-top:2px solid var(--ink);padding-top:6px}
+.ft article{display:grid;grid-template-columns:46px 1fr;gap:6px;padding:14px 0 4px}
+.ft sup{font:900 34px/1.2 "Playfair Display",serif;color:var(--hl);letter-spacing:-.06em}
+.ft h3{font-size:23px;font-style:italic}
+.ft p{color:var(--mute)}
+/* одговор: екслибрис */
+form{background:var(--panel);border:1px solid var(--rule);outline:3px double var(--rule);outline-offset:5px;padding:30px 20px;margin:0 6px}
+.q{font:italic 700 26px/1.25 "Playfair Display",serif;text-align:center;margin-bottom:18px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans button{min-height:60px;border-radius:3px;border:1.5px solid var(--hl);background:none;font:700 19px/1.15 "Playfair Display",serif;cursor:pointer;padding:6px;transition:background .3s,color .3s}
+.ans button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+label{margin-top:18px;font-weight:600;font-size:18px}
+input,select,textarea{margin-top:4px;min-height:50px;border:1px solid var(--rule);border-bottom:2px solid var(--ink);border-radius:3px 3px 0 0;background:var(--bg);color:var(--ink);padding:10px 12px;font-size:19px}
+textarea{min-height:104px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--hl);outline-offset:1px}
+input.err{border-color:var(--stamp);border-width:2px}
+[type=submit]{width:100%;min-height:58px;margin:24px 0 3px;border:0;border-radius:3px;background:var(--btn);color:var(--onbtn);font:700 20px/1 "Playfair Display",serif;cursor:pointer}
+[data-thx-t]{font:900 32px/1.2 "Playfair Display",serif;color:var(--hl)}[data-thx-s]{margin-top:8px;font-size:21px;font-variant-numeric:lining-nums}
+/* крај */
+footer{text-align:center;padding-bottom:max(50px,env(safe-area-inset-bottom))}
+footer .open{width:min(300px,78%);margin:0 auto 26px}
+footer .bye{font:italic 700 clamp(36px,10vw,54px)/1.12 "Playfair Display",serif}
+footer .n{font:900 29px/1.2 "Playfair Display",serif;color:var(--hl);margin:12px 0}
+@media(max-height:700px){.hero{padding-top:60px}.op{margin:10px 0 8px}.hero h1{font-size:clamp(44px,13.5vw,58px)}.when{font-size:18.5px;margin-top:6px;padding-bottom:8px}.when .rl{margin-bottom:6px}.kick{font-size:27px}}
+@media(min-width:900px){.hero{padding-top:44px}.kick{font-size:40px}.hero h1{font-size:92px}.op,.has-photo .op{height:31svh}.when{font-size:22px}.gal{grid-template-columns:repeat(3,1fr)}.gal div:nth-child(n){grid-column:auto;width:auto;margin:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.still [data-r]{opacity:1!important;transform:none!important}.still *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<section class="hero" data-sec="hero">
+  <i class="rib" aria-hidden="true"></i>
+  <p class="kick" data-age>Поглавје</p><p class="kick" data-noage>Ново поглавје</p>
+  <div class="op" id="op"></div>
+  <h1 data-k="name"></h1>
+  <div class="when"><i class="rl"></i><p data-k="dateText" data-hide="dateText"></p><div><span data-hide="time" data-k="time"></span><span data-hide="place" data-k="place"></span></div></div>
+  <div class="shelf" aria-hidden="true"><svg id="shelf" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice"></svg></div>
+</section>
+
+<section class="greet" data-sec="greet">
+  <p class="d" data-k="dear" data-r></p>
+  <p class="tx" data-r>Секое добро поглавје почнува со луѓето во него. Моето ново се отвора токму сега, а во првата реченица сакам да сте вие. Ве поканувам на мојот роденден, да ја напишеме таа страница заедно.</p>
+</section>
+
+<section data-sec="count">
+  <h2 data-r>До првата страница</h2>
+  <div class="card" data-r><div class="cd"><div><span>дена</span><b id="cd">0</b></div><div><span>часа</span><b id="ch">0</b></div><div><span>минути</span><b id="cm">0</b></div><div><span>секунди</span><b id="cs">0</b></div></div></div>
+</section>
+
+<section data-sec="story">
+  <h2 data-r>Претходни поглавја</h2>
+  <ul class="stack" id="story"></ul>
+</section>
+
+<section data-sec="program">
+  <h2 data-r>Содржина</h2>
+  <ol class="toc" id="prog"></ol>
+</section>
+
+<section data-sec="gallery">
+  <h2 data-r>Илустрации</h2>
+  <div class="gal" id="gal"></div>
+</section>
+
+<section data-sec="info">
+  <h2 data-r>Фусноти</h2>
+  <div class="ft" id="info"></div>
+</section>
+
+<section data-sec="rsvp">
+  <h2 data-r>Впишете се во приказната</h2>
+  <form id="rsvp" data-r>
+    <p class="q">Ќе бидете ли дел од ова поглавје?</p>
+    <div class="ans"><button type="button" data-a="yes">Да, доаѓам</button><button type="button" data-a="no">За жал, не</button></div>
+    <div class="more"><div>
+      <label>Име и презиме<input name="name" autocomplete="name"></label>
+      <div data-yes-only hidden>
+        <label>Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Алергии или посебна исхрана<input name="diet"></label>
+      </div>
+      <label>Порака<textarea name="msg"></textarea></label>
+      <button type="submit">Испрати одговор</button>
+    </div></div>
+    <div data-thanks><p data-thx-t></p><p data-thx-s></p></div>
+  </form>
+</section>
+
+<footer data-sec="foot">
+  <svg class="open" data-r viewBox="0 0 300 130" aria-hidden="true"><path d="M14 112Q80 96 150 118Q220 96 286 112V120Q220 106 150 128Q80 106 14 120Z" fill="var(--acc)"/><path d="M22 18Q90 0 150 24V116Q90 92 22 108Z" fill="var(--panel)" stroke="var(--rule)" stroke-width="1.5"/><path d="M278 18Q210 0 150 24V116Q210 92 278 108Z" fill="var(--panel)" stroke="var(--rule)" stroke-width="1.5"/><path d="M150 24V116Q132 104 112 99V13Q134 16 150 24Z" fill="#000" opacity=".07"/><g fill="none" stroke="var(--mute)" stroke-width="2.2" stroke-linecap="round" opacity=".55"><path d="M40 32Q84 20 132 36M40 46Q84 34 132 50M40 60Q84 48 132 64M40 74Q84 62 132 78M40 88Q70 78 98 82M196 28Q230 22 262 32M196 42Q230 36 262 46M168 64Q216 48 262 60M168 78Q216 62 262 74M168 92Q200 80 226 82"/></g><path d="M170 36Q180 31 188 30V50Q178 52 170 55Z" fill="var(--acc)"/><path d="M206 -8L214 -8L218 70L210 60L201 70Z" fill="var(--gold)" transform="translate(-2 14)"/></svg>
+  <p class="bye" data-r>Продолжува…</p>
+  <p class="n" data-k="name" data-r></p>
+  <p data-r data-hide="hosts"><span>Со љубов,</span> <span data-k="hosts"></span></p>
+  <p data-r data-hide="rsvpBy"><span>Ве молиме одговорете до</span> <span data-k="rsvpBy"></span></p>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>Object.assign(window.PREVOD||{},{"До првата страница":["Deri te faqja e parë","Until the first page"]})</script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,E=P.esc,T=P.tr,$=s=>document.querySelector(s),R=document.documentElement;
+  const off=k=>{const s=$(`[data-sec="${k}"]`);if(s)s.style.display='none'};
+  const hide=(s,when)=>document.querySelectorAll(s).forEach(e=>{if(when)e.hidden=true});
+  document.querySelectorAll('[data-hide]').forEach(el=>{if(!D[el.dataset.hide])el.hidden=true});
+  hide('[data-age]',!D.age);hide('[data-noage]',!!D.age);hide('[data-born]',!D.born);
+  hide('.when',!D.dateText&&!D.time&&!D.place);
+  const btns=(ev,i)=>(P.hasMap(ev)||P.hasCal(ev))?`<div class="btns">${P.hasMap(ev)?`<a href="${E(P.mapOf(ev))}">${T('Мапа')}</a>`:''}${P.hasCal(ev)?`<a href="${E(P.gcalUrl(ev))}">${T('Google календар')}</a><button type="button" data-ics="${i}">${T('Apple / Outlook')}</button>`:''}</div>`:'';
+  const list=(id,sec,arr,fn)=>{arr=arr||[];if(!arr.length)off(sec);const el=$(id);el.innerHTML=arr.map(fn).join('');el.dataset.n=arr.length};
+  const t=(tag,cls,v)=>v?`<${tag}${cls?` class="${cls}"`:''}>${E(v)}</${tag}>`:'';
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(D.program[+b.dataset.ics])});
+  const cd=fn=>P.countdown(x=>{['d','h','m','s'].forEach(k=>{const e=$('#c'+k);if(e)e.textContent=x[k]});if(fn)fn(x)});
+  const css=v=>getComputedStyle(R).getPropertyValue(v).trim();
+  // украсен блок како стар иницијал: виножита лозица, четири пати пресликана
+  const vine=(W,c,o)=>{const q=`<path d="M0 0M${W/2} 12C${W/2-34} 10 ${W/2-70} 14 34 40C8 62 14 98 40 96C62 94 64 66 46 64C34 63 30 76 40 80"/><path d="M58 28C66 44 84 50 ${W/2-14} 42M22 58C18 78 20 92 12 100"/><path stroke="none" fill="${c}" d="M60 27C54 14 62 8 72 9C72 18 70 24 60 27ZM84 46C78 58 86 66 96 64C98 54 94 48 84 46ZM27 48C14 46 9 36 12 28C22 30 28 36 27 48ZM50 95C58 104 54 112 46 114C40 106 42 98 50 95ZM62 80C74 78 80 84 80 92C70 94 62 90 62 80Z"/><circle cx="41" cy="73" r="3.4" fill="${c}" stroke="none"/><circle cx="${W/2-14}" cy="42" r="3" fill="${c}" stroke="none"/>`;
+    return `<g fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" opacity="${o}"><g>${q}</g><g transform="translate(${W} 0) scale(-1 1)">${q}</g><g transform="translate(0 200) scale(1 -1)">${q}</g><g transform="translate(${W} 200) scale(-1 -1)">${q}</g></g>`};
+  // годините во украсен блок; без години таму стои почетната буква на името
+  const big=D.age||String((D.initials&&D.initials[0])||D.name||'').trim().slice(0,1).toUpperCase(),n3=big.length>2,ph=P.photo(700),W=ph?(n3?246:200):n3?280:224;
+  $('#op').classList.toggle('n3',n3);
+  $('#op').innerHTML=`<div class="blk${n3?' n3':''}" style="aspect-ratio:${W}/200"><svg viewBox="0 0 ${W} 200" preserveAspectRatio="xMidYMid slice">${vine(W,'var(--gold)',.62)}<rect x="7" y="7" width="${W-14}" height="186" fill="none" stroke="var(--gold)" stroke-width="1.6"/><text x="${W/2}" y="${n3&&ph?145:D.age?(ph?149:154):158}" font-size="${n3?(ph?116:134):D.age?(ph?138:152):168}" text-anchor="middle">${E(big)}</text></svg></div>`;
+  if(ph)$('#op').insertAdjacentHTML('beforeend',`<div class="plate"><img src="${E(ph)}" alt=""></div>`);
+  // полица
+  const wide=innerWidth>=900,SW=wide?1000:400;let sd=23;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const book=(x,w,h,c)=>{const g=c===5?'var(--c1)':'var(--gold)',y=130-h,k=Math.floor(rn()*3);return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.6" fill="var(--c${c})"/><rect x="${x}" y="${y}" width="${(w*.24).toFixed(1)}" height="${h}" fill="#fff" opacity=".13"/><rect x="${(x+w*.78).toFixed(1)}" y="${y}" width="${(w*.22).toFixed(1)}" height="${h}" fill="#000" opacity=".16"/><g fill="${g}"><rect x="${x}" y="${y+8}" width="${w}" height="1.8"/><rect x="${x}" y="${122}" width="${w}" height="1.8"/>${k===0?`<rect x="${x+w*.26}" y="${y+18}" width="${w*.48}" height="${h*.34}" rx="1"/>`:k===1?`<circle cx="${x+w/2}" cy="${y+h*.42}" r="${w*.2}"/><rect x="${x}" y="${y+13}" width="${w}" height="1"/>`:`<rect x="${x}" y="${y+h*.34}" width="${w}" height="1.4"/><rect x="${x}" y="${y+h*.56}" width="${w}" height="1.4"/>`}</g></g>`};
+  let s='',x=-6,i=0;const lamp=wide?620:236,cup=wide?300:104;let L=0,C=0;
+  while(x<SW+10){
+    if(!C&&x>cup){C=x+4;x+=64;continue}
+    if(!L&&x>lamp){L=x;x+=74;continue}
+    const w=11+Math.round(rn()*13);s+=book(x,w,62+Math.round(rn()*42),1+(i++*3+Math.floor(rn()*2))%5);x+=w+.8;
+  }
+  s+=`<g transform="translate(${C} 0)"><g class="steam" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"><path d="M18 72Q12 64 18 57T18 43M31 72Q25 64 31 57T31 43"/></g><path d="M4 80H46V98Q46 116 30 116H20Q4 116 4 98Z" fill="var(--c5)"/><path d="M36 80H46V98Q46 116 30 116Q38 106 36 80Z" fill="#000" opacity=".12"/><path d="M46 86H51Q58 88 56 97Q54 105 44 105" fill="none" stroke="var(--c5)" stroke-width="4.5"/><path d="M4 90H46V94H4Z" fill="var(--c1)"/><rect x="-2" y="118" width="54" height="12" rx="1.5" fill="var(--c4)"/><rect x="2" y="120.5" width="50" height="7" fill="var(--c5)"/></g>`;
+  s+=`<g transform="translate(${L} 0)"><path d="M34 130V58" stroke="var(--c2)" stroke-width="4.5"/><path d="M14 130Q16 120 34 120T54 130Z" fill="var(--c2)"/><path d="M20 26H48L64 60H4Z" fill="var(--acc)"/><path d="M42 26H48L64 60H52Z" fill="#000" opacity=".2"/><path d="M4 57H64V61H4Z" fill="var(--gold)"/><path d="M4 61H64L82 130H-14Z" fill="var(--gold)" opacity=".15"/><path d="M50 61V76" stroke="var(--c2)" stroke-width="1.6"/><circle cx="50" cy="78" r="2.6" fill="var(--c2)"/></g>`;
+  const sh=$('#shelf');sh.setAttribute('viewBox',`0 0 ${SW} 150`);sh.innerHTML=s+`<rect x="-20" y="130" width="${SW+40}" height="9" fill="var(--shelf)"/><rect x="-20" y="139" width="${SW+40}" height="11" fill="var(--shelf2)"/>`;
+  document.querySelectorAll('h2').forEach(h=>h.insertAdjacentHTML('beforebegin','<svg class="fl" data-r viewBox="0 0 190 26" fill="none" stroke="var(--hl)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M84 13C70 2 56 4 50 12C46 19 54 24 59 19C62 15 57 12 55 15M50 13C36 20 18 18 6 12M106 13C120 2 134 4 140 12C144 19 136 24 131 19C128 15 133 12 135 15M140 13C154 20 172 18 184 12"/><path d="M95 5L102 13L95 21L88 13Z" fill="var(--hl)" stroke="none"/></svg>'));
+  const rom=k=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((a,[v,r])=>{while(k>=v){a+=r;k-=v}return a},'');
+  list('#story','story',D.story,x=>`<li data-r data-item="${E(x.item||'')}">${t('small','',x.yr)}${t('h3','',x.title)}${t('p','',x.text)}</li>`);
+  list('#prog','program',D.program,(ev,i)=>`<li data-r data-item="${E(ev.item||'')}"><div class="r"><b>${rom(i+1)}.</b>${t('h3','',ev.title)}${ev.time?`<i></i>${t('time','',ev.time)}`:''}</div>${t('p','wh',ev.where)}${ev.text!==ev.where?t('p','',ev.text):''}${btns(ev,i)}</li>`);
+  list('#gal','gallery',P.photos(900),u=>`<div data-r><img src="${E(u)}" alt="" loading="lazy"></div>`);
+  list('#info','info',D.details,(d,i)=>`<article data-r data-item="${E(d.item||'')}"><sup aria-hidden="true">${'*'.repeat(i%3+1)}</sup><div>${t('h3','',d.title)}${t('p','',d.text)}</div></article>`);
+  cd();
+  P.rsvp($('#rsvp'));
+  if(P.still)R.classList.add('go','still');
+  P.start(()=>R.classList.add('go'));
+  P.reveal();
+})();
+</script>
+<script>/* долго име */
+(()=>{const D=POKANA.data,el=document.querySelector('.hero h1');
+  // еден збор никогаш не се крши: фонтот се смалува додека не го собере во еден ред
+  const fit=()=>{if(!el)return;const w=/\s/.test((D.name||'').trim()),px=()=>parseFloat(getComputedStyle(el).fontSize);el.style.whiteSpace=w?'normal':'nowrap';if(w)el.style.overflowWrap='normal';el.style.fontSize='';for(let i=0;i<6&&el.scrollWidth>el.clientWidth+1;i++)el.style.fontSize=px()*Math.min(.98,el.clientWidth/el.scrollWidth*.97)+'px';for(let i=0;w&&i<18&&el.clientHeight>px()*2.75;i++)el.style.fontSize=px()*.94+'px'};
+  const go=()=>{fit();document.fonts.ready.then(fit)};go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',go);addEventListener('resize',fit);
+})();
+</script>
+</body>
+</html>

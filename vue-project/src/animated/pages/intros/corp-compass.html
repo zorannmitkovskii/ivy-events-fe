@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Компас</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Шумска и месинг",sw:["#1b3329","#c9a45c","#f3efe2"],t:{scene:"#1a3128",paper:"#f5f1e4",ink:"#1b2f27",accent:"#c2452d",metal:"#c9a45c",soft:"#dfe6d3"}},
+ {name:"Пергамент и сепија",sw:["#ebe2cc","#8a5a2b","#2e2418"],t:{scene:"#e8dfc8",paper:"#fbf7ea",ink:"#2e2418",accent:"#b23a26",metal:"#a9824a",soft:"#f3ecd9"}},
+ {name:"Морска карта",sw:["#12283f","#b9c6d4","#f2f5f8"],t:{scene:"#11263c",paper:"#f4f7fa",ink:"#12283f",accent:"#e0612f",metal:"#b9c6d4",soft:"#d5e2ee"}},
+ {name:"Планинска магла",sw:["#dfe6e4","#2f6f62","#17231f"],t:{scene:"#dbe3e1",paper:"#ffffff",ink:"#17231f",accent:"#2f6f62",metal:"#8d9a98",soft:"#eef3f2"}}
+];
+</script>
+<style>
+:root{--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --cs:min(66vw,39svh,340px);--route:var(--t-accent)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--t-onscene)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0;transition:opacity .5s ease}
+.scene.hole{-webkit-mask-image:radial-gradient(circle at var(--hx) var(--hy),transparent var(--h0,0px),#000 var(--h1,1px));mask-image:radial-gradient(circle at var(--hx) var(--hy),transparent var(--h0,0px),#000 var(--h1,1px))}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 95% 75% at 50% 40%,var(--t-scene-l) -10%,var(--t-scene) 55%,var(--t-scene-d) 135%)}
+.light .bg{background:radial-gradient(ellipse 95% 75% at 50% 40%,var(--t-soft) -10%,var(--t-scene) 60%,var(--t-scene-d) 190%)}
+.bg::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.6}
+#map,#route{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 70% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 120%)}
+.light .vig{background:radial-gradient(ellipse 80% 70% at 50% 50%,rgba(0,0,0,0) 60%,rgba(40,30,10,.14) 125%)}
+
+.txt{position:absolute;left:0;right:0;top:max(104px,13.5svh);padding:0 7vw;text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(7px,1.3svh,12px);
+  transition:opacity .5s ease,transform .7s cubic-bezier(.4,0,.2,1);pointer-events:none}
+.g{font-size:clamp(12px,3.4vw,14.5px);letter-spacing:.04em;opacity:.9}
+.c{font-weight:600;font-size:clamp(10px,2.8vw,12px);letter-spacing:.3em;text-transform:uppercase;color:var(--t-metal-scene);padding-left:.3em}
+.t{font-family:Prata,Georgia,serif;font-size:clamp(27px,8.3vw,50px);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere;max-width:15ch}
+.t.l{font-size:clamp(22px,6.5vw,42px);max-width:19ch}
+.d{font-weight:500;font-size:clamp(10.5px,3vw,13px);letter-spacing:.16em;text-transform:uppercase;padding:.55em 1em;border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:2px}
+.tap{position:absolute;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 18px),4svh);translate:-50% 0;width:max-content;max-width:90%;
+  font-weight:600;font-size:clamp(11px,3vw,12.5px);letter-spacing:.2em;text-transform:uppercase;padding:.95em 1.5em;border-radius:99px;
+  color:var(--t-ink);background:var(--t-paper);box-shadow:0 8px 22px rgba(0,0,0,.3);animation:pulse 2.4s ease-in-out infinite;transition:opacity .4s}
+@keyframes pulse{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+
+.compass{position:absolute;left:0;top:0;width:var(--cs);height:var(--cs);will-change:transform;
+  transform:translate(calc(var(--cx) - 50%),calc(var(--cy) - 50%)) scale(var(--k,1));transition:transform 1.2s cubic-bezier(.62,0,.18,1)}
+.compass svg{position:absolute;inset:-9%;width:118%;height:118%;overflow:visible;display:block}
+.compass text{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:15px;fill:var(--t-ink);text-anchor:middle;dominant-baseline:central}
+#needle{transform-origin:236px 236px;transform:rotate(var(--na,-24deg))}
+#nsh{transform-origin:236px 236px;transform:translate(5px,8px) rotate(var(--na,-24deg))}
+
+#route .dash{fill:none;stroke:var(--route);stroke-width:3.8;stroke-linecap:round;stroke-dasharray:.1 11}
+#route .glow{fill:none;stroke:var(--route);stroke-width:16;stroke-linecap:round;opacity:.2}
+#route .wp{fill:var(--t-scene);stroke:var(--route);stroke-width:2.6;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+#route .wp.on{transform:scale(1)}
+#pin{opacity:0;transform:translateY(-46px);transition:opacity .25s ease,transform .5s cubic-bezier(.3,1.5,.5,1)}
+#pin.on{opacity:1;transform:none}
+#pinsh{opacity:0;transition:opacity .4s ease .1s}#pinsh.on{opacity:1}
+.pr{fill:none;stroke:var(--route);stroke-width:2.4;transform-box:fill-box;transform-origin:center;opacity:0}
+.pulse .pr{animation:ring 1.25s cubic-bezier(.2,.6,.3,1) forwards}.pulse .pr.b{animation-delay:.28s}
+@keyframes ring{0%{transform:scale(.25);opacity:.95}100%{transform:scale(1);opacity:0}}
+
+.go .txt{opacity:0;transform:translateY(-14px)}
+.go .tap{opacity:0;animation:none}
+.out.scene{opacity:0}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(14,18,16,.58);
+  border:1px solid rgba(255,255,255,.35);padding:10px 15px;border-radius:30px;cursor:pointer;transition:opacity .5s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  :root{--cs:min(48svh,380px)}
+  .txt{left:8vw;right:auto;top:50%;translate:0 -56%;width:40vw;padding:0;text-align:left;align-items:flex-start}
+  .t{font-size:clamp(38px,4.1vw,62px);max-width:13ch}.t.l{font-size:clamp(30px,3.2vw,50px);max-width:17ch}
+  .g{font-size:16px}.c{font-size:13px}.d{font-size:13.5px}
+  .tap{left:8vw;translate:0 0;bottom:13svh}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="bg"></div>
+  <canvas id="map" aria-hidden="true"></canvas>
+  <div class="vig"></div>
+  <svg id="route" aria-hidden="true">
+    <defs><mask id="rm" maskUnits="userSpaceOnUse"><path id="rmp" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/></mask></defs>
+    <g mask="url(#rm)"><path class="glow" id="rg"/><path class="dash" id="rd"/></g>
+    <g id="wps"></g>
+    <g id="tg">
+      <ellipse id="pinsh" cx="0" cy="2" rx="13" ry="4.5" fill="rgba(0,0,0,.35)"/>
+      <ellipse class="pr" cx="0" cy="0" rx="46" ry="19"/><ellipse class="pr b" cx="0" cy="0" rx="46" ry="19"/>
+      <g id="pin">
+        <path d="M0 0C-5-13-21-24-21-41a21 21 0 1 1 42 0C21-24 5-13 0 0z" style="fill:var(--route)"/>
+        <path d="M0 0C-5-13-21-24-21-41a21 21 0 0 1 21-21z" fill="rgba(255,255,255,.2)"/>
+        <circle cx="0" cy="-41" r="8.5" style="fill:var(--t-paper)"/>
+      </g>
+    </g>
+  </svg>
+  <div class="txt">
+    <div class="g" data-k="dear"></div>
+    <div class="c" data-k="company"></div>
+    <div class="t" data-k="title"></div>
+    <div class="d" data-k="dateText"></div>
+  </div>
+  <div class="compass" id="compass" aria-hidden="true">
+    <svg viewBox="0 0 472 472">
+      <defs>
+        <linearGradient id="bz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--t-metal-l)"/><stop offset=".28" stop-color="#fff"/><stop offset=".45" style="stop-color:var(--t-metal)"/><stop offset=".72" style="stop-color:var(--t-metal-d)"/><stop offset=".9" style="stop-color:var(--t-metal)"/><stop offset="1" style="stop-color:var(--t-metal-d)"/></linearGradient>
+        <linearGradient id="bz2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--t-metal-l)"/><stop offset=".5" style="stop-color:var(--t-metal)"/><stop offset="1" style="stop-color:var(--t-metal-d)"/></linearGradient>
+        <radialGradient id="fc" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".35" style="stop-color:var(--t-paper)"/><stop offset=".85" style="stop-color:var(--t-paper)"/><stop offset="1" style="stop-color:var(--t-paper-d)"/></radialGradient>
+        <radialGradient id="ins" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient>
+        <linearGradient id="gl" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#e9edf1"/><stop offset=".5" stop-color="#9aa3ad"/></linearGradient>
+        <linearGradient id="nr" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" style="stop-color:var(--nd-l)"/><stop offset=".5" style="stop-color:var(--nd-d)"/></linearGradient>
+        <radialGradient id="cap" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".4" style="stop-color:var(--t-metal)"/><stop offset="1" style="stop-color:var(--t-metal-d)"/></radialGradient>
+        <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="13"/></filter>
+        <filter id="sh2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
+      </defs>
+      <ellipse cx="250" cy="266" rx="196" ry="194" fill="#000" opacity=".5" filter="url(#sh)"/>
+      <!-- алка -->
+      <circle cx="236" cy="32" r="21" fill="none" stroke="url(#bz)" stroke-width="9"/>
+      <rect x="221" y="42" width="30" height="20" rx="4" fill="url(#bz2)"/>
+      <!-- куќиште -->
+      <circle cx="236" cy="236" r="194" fill="url(#bz)"/>
+      <circle cx="236" cy="236" r="189" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="5" stroke-dasharray="1.6 3.4"/>
+      <circle cx="236" cy="236" r="176" fill="url(#bz2)"/>
+      <circle cx="236" cy="236" r="168" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+      <circle cx="236" cy="236" r="163" fill="url(#fc)"/>
+      <g id="dial"></g>
+      <circle cx="236" cy="236" r="163" fill="url(#ins)"/>
+      <!-- игла -->
+      <g id="nsh" filter="url(#sh2)" opacity=".34"><path d="M236 104L253 236 236 368 219 236z"/></g>
+      <g id="needle">
+        <path d="M236 104L253 236H219z" fill="url(#nr)"/>
+        <path d="M236 368L253 236H219z" fill="url(#st)"/>
+        <path d="M236 104L253 236 236 368 219 236z" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
+      </g>
+      <circle cx="236" cy="236" r="13" fill="url(#cap)" stroke="#000" stroke-opacity=".3"/>
+      <circle cx="236" cy="236" r="3.4" fill="#000" opacity=".45"/>
+      <!-- стакло -->
+      <path d="M236 73a163 163 0 0 0-155 113c60-52 170-74 262-52A163 163 0 0 0 236 73z" fill="url(#gl)"/>
+      <path d="M392 282a163 163 0 0 1-118 113" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,T=P.theme,root=document.documentElement,NS='http://www.w3.org/2000/svg';
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const $=id=>document.getElementById(id),sc=$('scene'),skip=$('skip'),map=$('map'),cmp=$('compass'),route=$('route');
+  root.classList.toggle('light',!T.dark);
+  [['.g',P.dear],['.c',D.company],['.t',D.title],['.d',D.dateText]].forEach(([s,v])=>{const e=document.querySelector(s);if(!v)e.remove();});
+  const tEl=document.querySelector('.t');if(tEl&&(D.title||'').length>24)tEl.classList.add('l');
+  const rc=P.contrast(T.accent,T.scene)>=3?T.accent:P.readable(T.metal,T.scene,4.5),nd=P.readable(T.accent,T.paper,2.6);
+  root.style.setProperty('--route',rc);root.style.setProperty('--nd-l',P.mix(nd,'#ffffff',.22));root.style.setProperty('--nd-d',P.mix(nd,'#000000',.26));
+
+  // бројчаник
+  (function(){
+    const g=$('dial'),C=236;let h='';
+    const pt=(a,r)=>[C+Math.sin(a*Math.PI/180)*r,C-Math.cos(a*Math.PI/180)*r];
+    // ѕвезда (роза на ветрови)
+    const star=(len,w,rot,op)=>{for(let i=0;i<4;i++){const a=rot+i*90,tip=pt(a,len),l=pt(a-90,w),r=pt(a+90,w);
+      h+='<path d="M'+tip+'L'+l+'L'+C+' '+C+'z" style="fill:var(--t-ink)" opacity="'+op+'"/><path d="M'+tip+'L'+r+'L'+C+' '+C+'z" style="fill:var(--t-ink)" opacity="'+op*.42+'"/>';}};
+    star(78,11,45,.3);star(112,15,0,.42);
+    h+='<circle cx="'+C+'" cy="'+C+'" r="121" fill="none" style="stroke:var(--t-ink)" stroke-opacity=".3"/><circle cx="'+C+'" cy="'+C+'" r="86" fill="none" style="stroke:var(--t-ink)" stroke-opacity=".16" stroke-dasharray="2 5"/>';
+    for(let a=0;a<360;a+=5){const big=a%30===0,mid=a%10===0,p1=pt(a,156),p2=pt(a,big?138:mid?146:150);
+      h+='<path d="M'+p1+'L'+p2+'" style="stroke:var(--t-ink)" stroke-width="'+(big?2.2:1.1)+'" stroke-opacity="'+(big?.9:.55)+'"/>';
+      if(big&&a){const p=pt(a,128);h+='<text x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'">'+a+'</text>';}}
+    const n=pt(0,134),l=pt(-5.5,116),r=pt(5.5,116);h+='<path d="M'+n+'L'+l+'L'+r+'z" style="fill:var(--nd-d)"/>';
+    g.innerHTML=h;
+  })();
+
+  /* ---- карта со изохипси ---- */
+  let W=0,H=0,wide=false,cClosed=[0,0],cOpen=[0,0],kOpen=.6,target=[0,0],cs=0;
+  function drawMap(){
+    const dpr=Math.min(2,devicePixelRatio||1);map.width=Math.round(W*dpr);map.height=Math.round(H*dpr);
+    const c=map.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+    const R=Math.max(W,H),B=[[.18,.2,.3,.24,1],[.82,.3,.28,.2,.92],[.3,.62,.26,.3,.85],[.78,.74,.34,.24,1.08],[.52,.44,.2,.16,-.5],[.1,.9,.22,.2,.7],[.62,.08,.2,.14,.6],[.95,.52,.16,.2,.5]];
+    const f=(x,y)=>{let v=0;for(const b of B){const dx=(x-b[0]*W)/(b[2]*R),dy=(y-b[1]*H)/(b[3]*R);v+=b[4]*Math.exp(-(dx*dx+dy*dy)*2.1)}
+      return v+.05*Math.sin(x*.013+y*.004)+.045*Math.cos(y*.011-x*.006)};
+    const st=W>900?9:7,nx=Math.ceil(W/st)+1,ny=Math.ceil(H/st)+1,g=new Float32Array(nx*ny);
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)g[j*nx+i]=f(i*st,j*st);
+    const DL=.085,paths={};
+    const ip=(v1,v2,L)=>(L-v1)/(v2-v1);
+    for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+      const a=g[j*nx+i],b=g[j*nx+i+1],cc=g[(j+1)*nx+i+1],d=g[(j+1)*nx+i],mn=Math.min(a,b,cc,d),mx=Math.max(a,b,cc,d);
+      for(let li=Math.ceil(mn/DL);li*DL<mx;li++){const L=li*DL;if(L===mn)continue;
+        const idx=(a>L?8:0)|(b>L?4:0)|(cc>L?2:0)|(d>L?1:0);if(!idx||idx===15)continue;
+        const x=i*st,y=j*st,tp=[x+ip(a,b,L)*st,y],rt=[x+st,y+ip(b,cc,L)*st],bt=[x+ip(d,cc,L)*st,y+st],lf=[x,y+ip(a,d,L)*st];
+        const S={1:[lf,bt],2:[bt,rt],3:[lf,rt],4:[tp,rt],5:[tp,lf,bt,rt],6:[tp,bt],7:[tp,lf],8:[tp,lf],9:[tp,bt],10:[tp,rt,lf,bt],11:[tp,rt],12:[lf,rt],13:[bt,rt],14:[lf,bt]}[idx];
+        const p=paths[li]||(paths[li]=new Path2D());for(let q=0;q<S.length;q+=2){p.moveTo(S[q][0],S[q][1]);p.lineTo(S[q+1][0],S[q+1][1])}
+      }
+    }
+    c.strokeStyle=T.onscene;c.lineCap='round';
+    Object.keys(paths).forEach(li=>{const major=((+li%5)+5)%5===0;c.globalAlpha=major?(T.dark?.3:.34):(T.dark?.13:.17);c.lineWidth=major?1.5:1;c.stroke(paths[li])});
+    // мрежа на картата и крстови
+    const gs=wide?150:112;c.lineWidth=1;c.globalAlpha=T.dark?.07:.09;c.beginPath();
+    for(let x=gs*.5;x<W;x+=gs){c.moveTo(x,0);c.lineTo(x,H)}for(let y=gs*.4;y<H;y+=gs){c.moveTo(0,y);c.lineTo(W,y)}c.stroke();
+    c.globalAlpha=T.dark?.4:.45;c.beginPath();for(let x=gs*.5;x<W;x+=gs)for(let y=gs*.4;y<H;y+=gs){c.moveTo(x-5,y);c.lineTo(x+5,y);c.moveTo(x,y-5);c.lineTo(x,y+5)}c.stroke();
+    // врвови
+    c.globalAlpha=T.dark?.6:.62;c.lineWidth=1.4;c.lineJoin='round';B.forEach(b=>{if(b[4]<.8)return;const x=b[0]*W,y=b[1]*H;if(wide?x<W*.5:y<H*.32)return;c.beginPath();c.moveTo(x,y-6);c.lineTo(x+6,y+4.5);c.lineTo(x-6,y+4.5);c.closePath();c.stroke();c.beginPath();c.arc(x,y+1,1,0,7);c.stroke()});
+    c.globalAlpha=1;
+  }
+  let Lr=1;
+  function layout(){
+    W=innerWidth;H=innerHeight;wide=W>=900&&W/H>=1.25;cs=cmp.getBoundingClientRect().width/(started?kOpen:1)||260;
+    cs=parseFloat(getComputedStyle(cmp).width)||260;
+    cClosed=wide?[W*.7,H*.5]:[W*.5,Math.min(H*.635,H-cs*.5-96)];
+    kOpen=wide?.52:.56;
+    cOpen=wide?[W*.5,H*.78]:[W*.25,H*.82];
+    target=wide?[W*.78,H*.36]:[W*.7,H*.3];
+    route.setAttribute('viewBox','0 0 '+W+' '+H);
+    const dx=target[0]-cOpen[0],dy=target[1]-cOpen[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,r0=cs*kOpen*.56;
+    const p0=[cOpen[0]+ux*r0,cOpen[1]+uy*r0],m=[cOpen[0]+dx*.52+nx*L*.2,cOpen[1]+dy*.52+ny*L*.2];
+    const c1=[p0[0]+ux*L*.16-nx*L*.02,p0[1]+uy*L*.16-ny*L*.02],c2=[m[0]-ux*L*.02+nx*L*.2*.9-uy*0,m[1]+L*.16],c3=[target[0]-nx*L*.3-ux*L*.04,target[1]-ny*L*.3+L*.1];
+    const d='M'+p0.map(v=>v.toFixed(1))+'C'+c1.map(v=>v.toFixed(1))+' '+c2.map(v=>v.toFixed(1))+' '+m.map(v=>v.toFixed(1))+'S'+c3.map(v=>v.toFixed(1))+' '+target.map(v=>v.toFixed(1));
+    ['rg','rd','rmp'].forEach(id=>$(id).setAttribute('d',d));
+    Lr=$('rmp').getTotalLength();$('rmp').style.strokeDasharray=Lr+' '+(Lr+40);$('rmp').style.strokeDashoffset=started?0:Lr+2;
+    const wp=$('wps');wp.innerHTML='';[.3,.62].forEach(f=>{const p=$('rmp').getPointAtLength(Lr*f),e=document.createElementNS(NS,'circle');e.setAttribute('class','wp');e.setAttribute('cx',p.x);e.setAttribute('cy',p.y);e.setAttribute('r',6.5);e.dataset.f=f;wp.appendChild(e)});
+    $('tg').setAttribute('transform','translate('+target[0]+' '+target[1]+')');
+    const cc=started?cOpen:cClosed;cmp.style.setProperty('--cx',cc[0]+'px');cmp.style.setProperty('--cy',cc[1]+'px');cmp.style.setProperty('--k',started?kOpen:1);
+    sc.style.setProperty('--hx',target[0]+'px');sc.style.setProperty('--hy',(target[1]-18)+'px');
+    drawMap();
+  }
+
+  let started=false,done=false,raf=0,na=-24;const TM=[];
+  const at=(ms,fn)=>TM.push(setTimeout(fn,ms));
+  const setN=a=>{na=a;cmp.style.setProperty('--na',a.toFixed(2)+'deg')};
+  const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  function stop(){cancelAnimationFrame(raf);TM.forEach(clearTimeout);removeEventListener('resize',onRz)}
+  function end(){if(done)return;done=true;stop();root.classList.add('done');P.open();sc.classList.add('out');setTimeout(P.finish,540)}
+  // во мирување иглата лесно трепери
+  const i0=performance.now();
+  function idle(now){if(started)return;const t=(now-i0)/1000;setN(-24+Math.sin(t*1.7)*5+Math.sin(t*4.3)*1.6);raf=requestAnimationFrame(idle)}
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end();
+    cancelAnimationFrame(raf);root.classList.add('done');sc.classList.add('go');
+    cmp.style.setProperty('--cx',cOpen[0]+'px');cmp.style.setProperty('--cy',cOpen[1]+'px');cmp.style.setProperty('--k',kOpen);
+    const fin=Math.atan2(target[0]-cOpen[0],-(target[1]-cOpen[1]))*180/Math.PI,a0=na,t0=performance.now();
+    const T_R=1300,D_R=1750,T_H=3620,D_H=1150,far=Math.max(...[[0,0],[W,0],[0,H],[W,H]].map(p=>Math.hypot(p[0]-target[0],p[1]-target[1]+18)))+70;
+    const rmp=$('rmp'),wps=[...document.querySelectorAll('.wp')];let holed=false;
+    (function frame(now){
+      const t=now-t0,s=t/1000;
+      if(s<2.2)setN(fin+260*Math.exp(-2.7*s)*Math.cos(8.2*s)+(a0-fin-260)*Math.exp(-7*s));else if(na!==fin)setN(fin);
+      if(t>=T_R){const p=Math.min(1,(t-T_R)/D_R),e=eio(p);rmp.style.strokeDashoffset=(Lr+2)*(1-e);wps.forEach(w=>{if(e>=+w.dataset.f)w.classList.add('on')})}
+      if(t>=T_H){
+        if(!holed){holed=true;sc.classList.add('hole');P.open()}
+        const p=Math.min(1,(t-T_H)/D_H),r=eio(p)*far;sc.style.setProperty('--h0',Math.max(0,r-34).toFixed(1)+'px');sc.style.setProperty('--h1',(r+1).toFixed(1)+'px');
+        if(p>=1){done=true;stop();P.finish();return}
+      }
+      raf=requestAnimationFrame(frame);
+    })(t0);
+    at(T_R+D_R-190,()=>{$('pin').classList.add('on');$('pinsh').classList.add('on')});
+    at(T_R+D_R+170,()=>$('tg').classList.add('pulse'));
+  }
+  const onRz=()=>{if(!done)layout()};addEventListener('resize',onRz);
+  layout();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!started)layout()});
+  if(!EMBED&&!P.still)raf=requestAnimationFrame(idle);
+  if(EMBED)sc.style.cursor='default';
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  skip.addEventListener('click',e=>{e.stopPropagation();started=true;end()});
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ import { guestPreviewNotes, basicsProblems } from '@/utils/guestPreviewNotes';
 import { onboardingStore, setInvitationName, setInvitationPath } from '@/store/onboarding.store';
 import { useCreationSteps } from '@/composables/useCreationSteps';
 import { editorCurrentStep, hasOwnDetails, isExampleItem, isUnsavedExample } from '@/utils/creationSteps';
-import { usesCoupleNames, validateBasics, rsvpDeadlineProblem } from '@/utils/eventBasics';
+import { celebratedAgeError, usesCoupleNames, validateBasics, rsvpDeadlineProblem } from '@/utils/eventBasics';
 import { parseHex } from '@/composables/useBrandContrast';
 import { readabilityChecks } from '@/utils/colorReadability';
 import { historyShortcut, isTextEditingTarget } from '@/composables/useEditHistory';
@@ -13,7 +13,8 @@ import {
   BUILDER_DESIGN_ID, switchableDesigns, designName, hiddenContentFor, ownStoryCounts,
 } from '@/utils/designSwitch';
 import { ENTRY_TYPES } from '@/config/entryCatalog.js';
-import { isAnimatedDesign, lookOfVariant, variantOfLook, variantsOf, introsOf, introFor, INTRO_ENTRY_TYPE } from '@/animated';
+import { ANIMATED_DESIGNS, isAnimatedDesign, lookOfVariant, variantOfLook, variantsOf, introsOf, introFor, INTRO_ENTRY_TYPE } from '@/animated';
+import { ageOf } from '@/utils/celebratedAge';
 import {
   CUSTOM_THEME_PALETTES, HERO_FAMILY_OPTIONS, DETAILS_FAMILY_OPTIONS, SCHEDULE_FAMILY_OPTIONS,
   STORY_FAMILY_OPTIONS, STORY_FIELD_CONFIGS,
@@ -25,6 +26,8 @@ import {
  */
 export const EDITOR_SECTION_LINKS = Object.freeze({
   info: 'info',
+  company: 'company',
+  school: 'school',
   hero: 'hero',
   entry: 'entry',
   details: 'details',
@@ -77,6 +80,10 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     return !!category && !usesCoupleNames(category);
   });
 
+  // The birthday designs say which birthday it is, so they ask for it.
+  const asksAge = computed(() => ANIMATED_DESIGNS[designId.value]?.category === 'BIRTHDAY');
+  const requiredAge = computed(() => (asksAge.value ? ageOf(config.celebratedAge) : undefined));
+
   // "HH:mm" of the start, when one is set (INV-104).
   const weddingTimeValue = computed(() => /T(\d{2}:\d{2})/.exec(config.weddingDateTime || '')?.[1] || '');
 
@@ -111,7 +118,9 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     const examples = (list, section) => list.filter((i) => !isUnsavedExample(i, section) && isExampleItem(i, section)).length;
     const date = (config.weddingDateTime || '').slice(0, 10);
     return guestPreviewNotes({
-      basicsProblems: own ? basicsProblems(validateBasics(editorBasics.value, previewCategory.value)) : [],
+      basicsProblems: own
+        ? basicsProblems({ ...validateBasics(editorBasics.value, previewCategory.value), ...celebratedAgeError(requiredAge.value) })
+        : [],
       demoBasics: !own,
       nameField: titleMode.value ? 'title' : 'brideName',
       visible: {
@@ -213,6 +222,7 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
       // The design's demo couple is not the person's basics: until their own are
       // in the editor, the Event step is judged on what onboarding saved.
       basics: basicsKnown.value ? editorBasics.value : onboardingStore.eventDetails,
+      celebratedAge: requiredAge.value,
       hasDesign: true,
       hasDetails: hasOwnDetails({
         eventDetails: eventDetails.items.value,
@@ -223,6 +233,11 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     }),
     handlers: {
       fix: (step, problem) => {
+        // Asked for by the design, so it is only in the editor's Info panel.
+        if (problem.field === 'celebratedAge') {
+          openEditorStep('info').then(() => { infoFocus.value = { field: problem.field, n: ++infoFocusSeq }; });
+          return true;
+        }
         if (step === 'event' && isEditMode.value && basicsKnown.value && problem.field !== 'category' && problem.field !== 'type') {
           // Names, date, time, zone and place are all in the Info panel here.
           infoFocus.value = { field: problem.field, n: ++infoFocusSeq };
@@ -266,7 +281,7 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
   // INV-601: arriving from the check before publishing (?fix=<field>) — the
   // editor opens at that exact control once the event is loaded: an Info field,
   // or the RSVP deadline. Used once, then taken off the address.
-  const FIX_INFO_FIELDS = new Set(['brideName', 'groomName', 'title', 'date', 'time', 'timezone', 'location']);
+  const FIX_INFO_FIELDS = new Set(['brideName', 'groomName', 'title', 'celebratedAge', 'date', 'time', 'timezone', 'location']);
   watch(
     () => [route.query.fix, isEditMode.value, loading.value],
     async ([fix, editing, busy]) => {
@@ -691,7 +706,7 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
 
   return {
     editLayoutRef, preset, designId, isBuilder, isGuestPreview,
-    titleMode, weddingTimeValue,
+    titleMode, asksAge, weddingTimeValue,
     previewDevice, setPreviewPrivate, previewNotes, editFromPreview,
     showStepper, infoFocus, creationSteps, goToStep, infoInvalidFields,
     switchDesigns, designsLoading, designsError, designSwitching, designAnnouncement,

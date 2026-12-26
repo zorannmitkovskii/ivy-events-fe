@@ -38,6 +38,7 @@ export function useOverview() {
       // Store invitation name for preselection
       const invName = ev.invitation?.invitationName;
       if (invName) setInvitationName(invName);
+      event.value.category = cat.toUpperCase();
       event.value.canPublish = canOfferPublish({ status: ev.status, category: cat.toUpperCase(), hasInvitation: !!invName });
 
       if (ev.date || ev.eventDate) {

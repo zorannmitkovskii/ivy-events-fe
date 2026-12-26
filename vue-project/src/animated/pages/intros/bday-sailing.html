@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<title>Едрото</title>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {"name":"Морско сино","sw":["#17375e","#ffffff","#c9402f"],"t":{"scene":"#cfe3ee","paper":"#fffdf6","ink":"#122b49","accent":"#17375e","metal":"#d2a14a","soft":"#f8efdd"}},
+ {"name":"Ноќна пловидба","sw":["#0d2039","#f1e2c0","#cf9d4c"],"t":{"scene":"#122a48","paper":"#f7ecd2","ink":"#0d2039","accent":"#cf9d4c","metal":"#ecc074","soft":"#dfe8f3"}},
+ {"name":"Корал и лагуна","sw":["#d2563f","#fff3e8","#23696f"],"t":{"scene":"#fcd9c4","paper":"#fffaf4","ink":"#174a50","accent":"#c44a35","metal":"#f0a03c","soft":"#fff1e4"}},
+ {"name":"Морска пена","sw":["#9dbfb1","#f6f7f1","#d59b2d"],"t":{"scene":"#cfe0d7","paper":"#ffffff","ink":"#23413a","accent":"#47756a","metal":"#d59b2d","soft":"#f5f7f1"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;color:var(--t-onscene)}
+svg{display:block}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .5s ease;outline-offset:-6px}
+.scene.out{opacity:0}
+.skip{position:fixed;top:max(60px,calc(env(safe-area-inset-top) + 52px));right:max(12px,env(safe-area-inset-right));z-index:60;letter-spacing:.06em;color:#fff;background:rgba(12,14,20,.62);border:1px solid rgba(255,255,255,.45);min-height:42px;padding:0 16px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+body{font:600 17px/1.45 Montserrat,system-ui,sans-serif}
+.set{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,var(--t-scene),var(--sk) 70%)}
+.sea{position:absolute;left:-6%;right:-6%;bottom:0;height:27svh}
+.sea svg{position:absolute;left:0;width:100%;height:60px;overflow:visible;animation:wv 6s ease-in-out infinite alternate}
+.sea svg:nth-child(even){animation-direction:alternate-reverse}
+@keyframes wv{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
+.isl{position:absolute;right:6%;bottom:calc(27svh - 34px);width:clamp(70px,19vw,140px)}
+.txt{position:absolute;left:0;right:0;top:35svh;padding:0 18px;text-align:center;transition:opacity .5s ease}
+.name{font:400 clamp(50px,17vw,116px)/1.2 Prata,serif}
+.date{font-size:clamp(17px,4.6vw,21px)}
+/* јарбол, крст и собрано едро */
+.rig{position:absolute;left:0;right:0;top:0;height:100%;transition:transform 1.2s cubic-bezier(.45,.05,.25,1)}
+.mast{position:absolute;left:50%;top:-2svh;width:20px;height:30svh;margin-left:-10px;background:linear-gradient(90deg,#c9985c,#8d5f30);border-radius:0 0 10px 10px}
+.furl{position:absolute;left:50%;top:17svh;width:min(112vw,820px);translate:-50% 0;transform-origin:50% 0}
+.furl svg{width:100%;overflow:visible}
+.roll{transform-box:fill-box;transform-origin:50% 0;transition:transform .5s ease}
+.tie{transition:transform .45s cubic-bezier(.5,0,.8,.5),opacity .4s}
+.pull{position:absolute;right:max(20px,calc(50% - 300px));top:17svh;width:44px;height:17svh;transition:transform .45s cubic-bezier(.4,0,.3,1);animation:hng 4s ease-in-out infinite;transform-origin:50% 0}
+@keyframes hng{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+.pull i{position:absolute;left:18px;top:0;bottom:30px;width:9px;border-radius:5px;background:repeating-linear-gradient(35deg,#dcbc8c 0 6px,#a47f4c 6px 8.5px)}
+.pull b{position:absolute;left:7px;bottom:0;width:31px;height:44px;border-radius:14px 14px 18px 18px;background:repeating-linear-gradient(35deg,#dcbc8c 0 6px,#a47f4c 6px 8.5px);box-shadow:0 6px 10px rgba(0,0,0,.2)}
+.tap{position:absolute;left:50%;bottom:max(34px,calc(env(safe-area-inset-bottom) + 24px));translate:-50% 0;width:max-content;font:700 17.5px/1 Montserrat,sans-serif;padding:19px 26px;border-radius:12px;background:var(--t-paper);color:var(--t-ink);box-shadow:0 8px 20px rgba(0,0,0,.28);animation:pu 1.7s ease-in-out infinite;transition:opacity .3s;z-index:4}
+@keyframes pu{50%{transform:scale(1.06)}}
+/* големото едро: пошироко од екранот, со заоблени рабови */
+.wind{position:absolute;inset:0;perspective:1500px;z-index:6;pointer-events:none}
+.sail{position:absolute;left:-20vw;right:-20vw;top:-7svh;height:114svh;border-radius:19vw/50%;background:var(--t-paper);overflow:hidden;visibility:hidden;clip-path:inset(27svh 0 87svh 0);transform-origin:100% 30%;box-shadow:-18px 20px 50px rgba(0,0,0,.28)}
+.sail svg{position:absolute;inset:0;width:100%;height:100%}
+.shade{position:absolute;inset:0;background:radial-gradient(70% 60% at 42% 46%,transparent 40%,rgba(0,10,30,.2)),linear-gradient(100deg,transparent 60%,rgba(0,10,30,.13))}
+.num{position:absolute;left:0;right:0;top:50%;text-align:center;font:400 min(66vw,46svh)/1 Prata,serif;color:var(--nc);translate:0 -44%;font-variant-numeric:lining-nums;-webkit-text-stroke:.025em var(--nc)}
+.num.l3{font-size:min(45vw,40svh)}
+.num svg{position:static;width:min(54vw,38svh);height:auto;margin:0 auto}
+.skip{font:600 14.5px/1 Montserrat,sans-serif}
+.s1 .tap{opacity:0;animation:none}.s1 .pull{animation:none;transform:translateY(26svh)}
+.s1 .tie{transform:translateY(60px) rotate(50deg);opacity:0}
+.s1 .roll{transform:scaleY(1.25)}
+.s2 .txt{opacity:0}.s2 .rig{transform:translateY(-40svh)}
+.s2 .sail{visibility:visible;clip-path:inset(0);transition:clip-path 1.2s cubic-bezier(.45,.05,.25,1)}.s3 .sail,.s4 .sail{clip-path:none;transition:none}
+.s3 .sail{animation:puf 1.25s ease-in-out both}
+@keyframes puf{0%{transform:none}35%{transform:scale(1.035,1.02)}65%{transform:scale(1.01) skewY(1deg)}100%{transform:scale(1.05,1.02) skewY(-1deg)}}
+.s4 .set{display:none}
+.s4 .sail{animation:fly 1.5s cubic-bezier(.6,.02,.7,.5) both}
+@keyframes fly{0%{transform:scale(1.05,1.02) skewY(-1deg)}30%{transform:translateX(9%) scale(1.03,1.04) skewY(-5deg)}100%{transform:translateX(118%) translateY(-16%) rotateY(-38deg) skewY(-16deg) scale(1.02,1.1)}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="wv" d="M0 26C40 26 40 4 80 4S120 26 160 26S200 4 240 4S280 26 320 26S360 4 400 4S440 26 480 26S520 4 560 4S600 26 640 26S680 4 720 4S760 26 800 26V900H0Z"/></defs></svg>
+  <div class="set">
+    <svg class="isl" viewBox="0 0 100 120" aria-hidden="true"><path d="M-30 120C-16 92 14 96 26 88H72C92 94 116 104 128 120Z" fill="var(--s1)"/><path d="M38 30H62L68 92H32Z" fill="var(--t-paper)"/><path d="M36 48H64L66 66H34Z" fill="var(--t-accent)"/><rect x="33" y="24" width="34" height="7" fill="var(--t-accent)"/><rect x="41" y="10" width="18" height="14" fill="#ffe79a"/><path d="M36 11L50 -3L64 11Z" fill="var(--t-accent)"/></svg>
+    <div class="sea" aria-hidden="true"><svg style="top:-8px" viewBox="0 0 800 60" preserveAspectRatio="none" fill="var(--s1)"><use href="#wv"/></svg><svg style="top:34px" viewBox="0 0 800 60" preserveAspectRatio="none" fill="var(--s2)"><use href="#wv" x="-50"/><use href="#wv" x="740"/></svg><svg style="top:84px" viewBox="0 0 800 60" preserveAspectRatio="none" fill="var(--s3)"><use href="#wv" x="-20"/><use href="#wv" x="770"/></svg></div>
+    <div class="txt"><p class="dear" data-k="dear"></p><p class="name" data-k="name"></p><p class="date" data-k="dateText" data-hide="dateText"></p></div>
+    <div class="rig" aria-hidden="true"><div class="mast"></div>
+      <div class="pull"><i></i><b></b></div>
+      <div class="furl"><svg viewBox="0 0 440 74"><g class="roll"><path d="M22 14C40 58 72 64 98 46C116 72 152 76 176 48C196 78 246 78 266 48C288 76 324 72 342 46C370 64 402 58 418 14Z" fill="var(--t-paper)"/><path d="M40 20C62 44 80 44 98 30C120 54 150 54 176 32C198 58 244 58 266 32C290 54 322 54 342 30C362 44 380 44 400 20" fill="none" stroke="var(--fold)" stroke-width="3.500" stroke-linecap="round"/><path d="M22 14C40 58 72 64 98 46C116 72 152 76 176 48C196 78 246 78 266 48C288 76 324 72 342 46C370 64 402 58 418 14" fill="none" stroke="var(--fold)" stroke-width="2"/></g><rect x="6" y="2" width="428" height="15" rx="7.500" fill="#b07e45"/><rect x="6" y="2" width="428" height="6" rx="3" fill="#fff" opacity=".25"/><g stroke="#a47f4c" stroke-width="7" fill="none" stroke-linecap="round"><path class="tie" d="M98 2V50"/><path class="tie" d="M176 2V52"/><path class="tie" d="M266 2V52"/><path class="tie" d="M342 2V50"/></g></svg></div>
+    </div>
+    <div class="tap">Допрете за отворање</div>
+  </div>
+  <div class="wind" aria-hidden="true"><div class="sail"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0H100V11C70 17 30 17 0 11Z" fill="var(--t-accent)"/><path d="M0 13C30 19 70 19 100 13V17C70 23 30 23 0 17Z" fill="var(--t-metal)"/><path d="M0 100H100V88C70 82 30 82 0 88Z" fill="var(--t-accent)"/><g fill="none" stroke="var(--fold)" stroke-width="1.500"><path vector-effect="non-scaling-stroke" d="M0 34C30 39 70 39 100 34M0 52C30 56 70 56 100 52M0 70C30 72 70 72 100 70M50 0V100"/></g></svg><div class="num" id="num"></div><div class="shade"></div></div></div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,th=P.theme,R=document.documentElement,$=s=>document.querySelector(s);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  document.querySelectorAll('[data-hide]').forEach(el=>{if(!D[el.dataset.hide])el.hidden=true});
+  document.querySelectorAll('[data-noage]').forEach(el=>{if(D.age)el.style.display='none'});
+  const sc=$('#scene');let started=false,done=false;const TT=[],at=(ms,fn)=>TT.push(setTimeout(fn,ms));
+  // крај: fast = прескокни / без движење (кратко топење); инаку сцената веќе се тргнала сама
+  function end(fast,ms){if(done)return;done=true;TT.forEach(clearTimeout);R.classList.add('done');P.open();
+    if(fast){sc.classList.add('out');setTimeout(P.finish,550)}else setTimeout(()=>{sc.style.display='none';P.finish()},ms)}
+  function play(){if(started||EMBED)return;started=true;if(P.still)return end(true);run()}
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('#skip').addEventListener('click',()=>{started=true;end(true)});
+  // морето се изведува од сцената и од темната боја
+  const C=(k,v)=>R.style.setProperty('--'+k,v),m=P.mix,dk=th.dark,sea=dk?th.scene:th.ink;
+  C('sk',dk?m(th.scene,th.soft,.32):th.soft);
+  C('s1',dk?m(sea,th.soft,.24):m(th.scene,th.ink,.38));C('s2',dk?m(sea,'#000000',.12):m(th.scene,th.ink,.64));C('s3',dk?m(sea,'#000000',.42):m(th.scene,th.ink,.88));
+  C('fold',m(th.paper,th.ink,.18));C('nc',P.readable(th.accent,th.paper,3.4));
+  const n=$('#num');if(D.age){n.textContent=D.age;if(D.age.length>2)n.classList.add('l3')}
+  else n.innerHTML='<svg viewBox="-4 -2 56 62" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="8" r="5.500"/><path d="M24 14V52M13 23H35M4 36C6 48 14 53 24 53S42 48 44 36M4 36L1 43M4 36L11 40M44 36L47 43M44 36L37 40"/></svg>';
+  function run(){
+    sc.classList.add('s1');                 // јажето се повлекува, врвките паѓаат
+    at(520,()=>sc.classList.add('s2'));     // едрото се спушта преку екранот
+    at(1800,()=>sc.classList.add('s3'));    // ветрот го полни
+    at(3000,()=>{sc.classList.add('s4');end(false,1500)}); // ветрот го однесува, под него е поканата
+  }
+})();
+</script>
+<script>/* долго име */
+(()=>{const D=POKANA.data,el=document.querySelector('.name');
+  // еден збор никогаш не се крши: фонтот се смалува додека не го собере во еден ред
+  const fit=()=>{if(!el)return;const w=/\s/.test((D.name||'').trim()),px=()=>parseFloat(getComputedStyle(el).fontSize);el.style.whiteSpace=w?'normal':'nowrap';if(w)el.style.overflowWrap='normal';el.style.fontSize='';for(let i=0;i<6&&el.scrollWidth>el.clientWidth+1;i++)el.style.fontSize=px()*Math.min(.98,el.clientWidth/el.scrollWidth*.97)+'px';for(let i=0;w&&i<18&&el.clientHeight>px()*2.75;i++)el.style.fontSize=px()*.94+'px'};
+  const go=()=>{fit();document.fonts.ready.then(fit)};go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',go);addEventListener('resize',fit);
+})();
+</script>
+</body>
+</html>

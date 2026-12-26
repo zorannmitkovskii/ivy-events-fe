@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Жалузини</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Графит и месинг",sw:["#23262b","#c8a45e","#e9e5db"],t:{scene:"#23262b",paper:"#f7f5f0",ink:"#23262b",accent:"#8a6a2c",metal:"#c8a45e",soft:"#e9e5db"}},
+ {name:"Тегет вечер",sw:["#14233f","#d2b06a","#e5e9f2"],t:{scene:"#14233f",paper:"#f7f8fb",ink:"#14233f",accent:"#2a4d8f",metal:"#d2b06a",soft:"#e5e9f2"}},
+ {name:"Маслинеста",sw:["#2b3324","#cdb27a","#e8ead9"],t:{scene:"#2b3324",paper:"#f8f8f0",ink:"#283021",accent:"#56683f",metal:"#cdb27a",soft:"#e8ead9"}},
+ {name:"Бел алуминиум",sw:["#e9ebee","#2c6cb0","#1d2733"],t:{scene:"#e9ebee",paper:"#ffffff",ink:"#1d2733",accent:"#2c6cb0",metal:"#8a95a1",soft:"#f2f4f6"}}
+];
+</script>
+<style>
+:root{
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .7' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .2 -.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sun:255,236,196;--rail:30px;--br:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:"Golos Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.blind{position:absolute;inset:0;will-change:transform}
+/* светло на ленти низ отворените ламели */
+.beams{position:absolute;left:0;right:0;top:var(--rail);opacity:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(var(--sun),0) 0,rgba(var(--sun),.42) calc(var(--p)*.42),rgba(var(--sun),.42) calc(var(--p)*.62),rgba(var(--sun),0) var(--p));
+  -webkit-mask-image:linear-gradient(100deg,transparent 4%,#000 34%,#000 62%,transparent 96%);mask-image:linear-gradient(100deg,transparent 4%,#000 34%,#000 62%,transparent 96%)}
+/* ламела */
+.sl{position:absolute;left:0;right:0;overflow:hidden;background:var(--t-scene);will-change:transform;backface-visibility:hidden}
+.sl::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:
+   radial-gradient(5px 3px at var(--c1) 52%,rgba(0,0,0,.6) 60%,transparent 100%),
+   radial-gradient(5px 3px at var(--c2) 52%,rgba(0,0,0,.6) 60%,transparent 100%),
+   linear-gradient(180deg,rgba(var(--sun),.62) 0,rgba(var(--sun),.62) 1px,rgba(255,255,255,.2) 1.5px,rgba(255,255,255,.05) 34%,rgba(0,0,0,0) 52%,rgba(0,0,0,.2) 90%,rgba(0,0,0,.5) 100%),
+   var(--noise)}
+.light .sl::before{background:
+   radial-gradient(5px 3px at var(--c1) 52%,rgba(0,0,0,.4) 60%,transparent 100%),
+   radial-gradient(5px 3px at var(--c2) 52%,rgba(0,0,0,.4) 60%,transparent 100%),
+   linear-gradient(180deg,#fff 0,#fff 1px,rgba(255,255,255,.55) 1.5px,rgba(255,255,255,.12) 34%,rgba(0,0,0,0) 52%,rgba(20,30,50,.1) 90%,rgba(20,30,50,.3) 100%),
+   var(--noise)}
+.sl::after{content:"";position:absolute;inset:0;z-index:4;background:#000;opacity:var(--sh,0);pointer-events:none}
+.light .sl::after{background:#27313f}
+.m{position:absolute;left:0;z-index:3;opacity:var(--to,1);display:grid;place-items:center;pointer-events:none}
+.txt{width:min(80vw,760px);text-align:center;color:var(--t-onscene);padding-top:10px}
+.co{font:600 clamp(11.5px,3.1vw,14px)/1.3 "Golos Text",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--t-metal-scene)}
+.dear{margin-top:clamp(18px,3.4svh,34px);font:400 clamp(15px,4.2vw,19px)/1.3 "Golos Text",sans-serif;opacity:.9}
+.ttl{margin-top:.22em;font:600 clamp(38px,12vw,92px)/1.06 Oswald,sans-serif;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
+.rule{width:56px;height:3px;margin:clamp(16px,3svh,30px) auto clamp(14px,2.6svh,24px);background:var(--t-metal-scene)}
+.dt{font:500 clamp(13px,3.6vw,17px)/1.4 "Golos Text",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+/* шини, јажиња, стап */
+.head{position:absolute;left:0;right:0;top:0;height:var(--rail);z-index:6;
+  background:linear-gradient(180deg,var(--t-metal-d) 0,var(--t-metal-l) 18%,var(--t-metal) 46%,var(--t-metal-d) 88%,rgba(0,0,0,.5) 100%);
+  box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 -1px 0 rgba(0,0,0,.35)}
+.head::after,.foot::after{content:"";position:absolute;inset:0;background:var(--noise);opacity:.5;mix-blend-mode:overlay}
+.foot{position:absolute;left:0;right:0;height:var(--br);z-index:5;will-change:transform;
+  background:linear-gradient(180deg,var(--t-metal-l) 0,var(--t-metal) 36%,var(--t-metal-d) 100%);
+  box-shadow:0 -3px 8px rgba(0,0,0,.28),0 8px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+#slats{position:absolute;inset:0;z-index:1}
+.cord{position:absolute;top:var(--rail);width:2px;margin-left:-1px;z-index:0;transform-origin:50% 0;will-change:transform;
+  background:linear-gradient(90deg,rgba(0,0,0,.35),var(--cord) 45%,var(--cord) 60%,rgba(0,0,0,.3))}
+.wand{position:absolute;left:clamp(16px,5.2vw,64px);top:calc(var(--rail) - 4px);z-index:7;width:7px;height:min(38svh,330px);border-radius:4px;transform-origin:50% 0;
+  background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.75) 35%,rgba(255,255,255,.3) 60%,rgba(0,0,0,.25));background-color:var(--t-metal);
+  box-shadow:3px 4px 6px rgba(0,0,0,.35)}
+.wand::before{content:"";position:absolute;left:-3px;top:-3px;width:13px;height:12px;border-radius:3px;background:var(--t-metal-d);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.wand::after{content:"";position:absolute;left:-2px;bottom:-4px;width:11px;height:26px;border-radius:5px;background:linear-gradient(90deg,var(--t-metal-d),var(--t-metal-l) 40%,var(--t-metal-d))}
+.pull{position:absolute;right:clamp(18px,5.6vw,70px);top:var(--rail);z-index:7;width:2px;height:min(46svh,400px);will-change:transform;
+  background:linear-gradient(90deg,rgba(0,0,0,.3),var(--cord) 50%,rgba(0,0,0,.3));box-shadow:2px 3px 3px rgba(0,0,0,.25)}
+.pull::before{content:"";position:absolute;left:0;bottom:100%;width:2px;height:100svh;background:inherit}
+.pull i{position:absolute;left:50%;bottom:-30px;width:13px;height:34px;margin-left:-6.5px;border-radius:6px 6px 7px 7px/10px 10px 7px 7px;
+  background:linear-gradient(90deg,var(--t-metal-d),var(--t-metal-l) 42%,var(--t-metal) 60%,var(--t-metal-d));box-shadow:2px 4px 6px rgba(0,0,0,.4)}
+.shade{position:absolute;inset:0;pointer-events:none;z-index:8;transition:opacity .8s ease;
+  background:radial-gradient(130% 90% at 38% 30%,rgba(var(--sun),.1),transparent 45%,rgba(0,0,0,.3) 100%)}
+.light .shade{background:radial-gradient(130% 90% at 38% 30%,rgba(255,255,255,.35),transparent 45%,rgba(30,40,60,.14) 100%)}
+.tap{position:absolute;left:50%;bottom:max(46px,calc(env(safe-area-inset-bottom) + 40px));transform:translateX(-50%);z-index:9;white-space:nowrap;
+  font:600 clamp(14px,3.8vw,16px)/1 "Golos Text",sans-serif;letter-spacing:.03em;padding:.95em 1.5em;border-radius:99px;color:var(--t-ink);background:var(--t-paper);
+  box-shadow:0 10px 26px -8px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.08);transition:opacity .35s ease}
+.tap span{animation:pulse 2.3s ease-in-out infinite;display:inline-block}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+.go .tap,.go .shade{opacity:0}
+.quick.scene{transition:opacity .5s ease;opacity:0}
+
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font:600 11px/1 "Golos Text",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:rgba(12,14,22,.6);
+  border:1px solid rgba(255,255,255,.3);padding:10px 15px;border-radius:30px;cursor:pointer;transition:opacity .5s}
+.skip:hover{background:rgba(12,14,22,.82)}
+.done .skip,.embed .skip,.go~.skip,.quick~.skip{opacity:0;pointer-events:none}
+.scene:focus-visible .tap{outline:2px solid var(--t-metal);outline-offset:3px}
+.embed .tap span{animation:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="beams" id="beams"></div>
+  <div class="blind" id="blind" aria-hidden="true">
+    <div id="slats"></div>
+    <div class="cord" id="c1"></div><div class="cord" id="c2"></div>
+    <div class="foot" id="foot"></div>
+    <div class="head"></div>
+    <div class="wand" id="wand"></div>
+    <div class="pull" id="pull"><i></i></div>
+  </div>
+  <div class="shade"></div>
+  <div class="tap"><span>Допрете за отворање</span></div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,T=P.theme,root=document.documentElement,$=id=>document.getElementById(id),esc=P.esc;
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const sc=$('scene'),box=$('slats'),blind=$('blind'),foot=$('foot'),beams=$('beams'),pull=$('pull'),wand=$('wand'),c1=$('c1'),c2=$('c2'),skip=$('skip');
+  root.classList.toggle('light',!T.dark);
+  root.style.setProperty('--cord',P.mix(T.scene,'#ffffff',T.dark?.55:.0)===T.scene?P.mix(T.scene,'#000000',.28):P.mix(T.scene,'#ffffff',.55));
+
+  const mural='<div class="txt">'+
+    (D.company?`<p class="co">${esc(D.company)}</p>`:'')+
+    (P.dear?`<p class="dear">${esc(P.dear)}</p>`:'')+
+    `<h1 class="ttl">${esc(D.title)}</h1>`+
+    (D.dateText?`<div class="rule"></div><p class="dt">${esc(D.dateText)}</p>`:'')+'</div>';
+
+  const GAP=3;let S=[],W,H,N,pitch,RAIL,BR,rest;
+  function build(){
+    W=innerWidth;H=innerHeight;RAIL=30;BR=20;
+    pitch=W<700?Math.max(26,Math.min(32,Math.round(H/27))):38;
+    rest=H-BR;N=Math.ceil((rest-RAIL)/pitch);
+    root.style.setProperty('--p',pitch+'px');
+    box.innerHTML='';S=[];const fr=document.createDocumentFragment();
+    const x1=W<700?'21%':'24%',x2=W<700?'79%':'76%';
+    for(let i=0;i<N;i++){const y=RAIL+i*pitch,el=document.createElement('div');el.className='sl';
+      el.style.cssText=`top:${y}px;height:${pitch+1}px;--c1:${x1};--c2:${x2};z-index:${i+1}`;
+      el.innerHTML=`<div class="m" style="top:${-y}px;width:${W}px;height:${H}px">${mural}</div>`;fr.appendChild(el);S.push({el,y})}
+    box.appendChild(fr);
+    foot.style.top=rest+'px';beams.style.height=(rest-RAIL)+'px';
+    [c1,c2].forEach((c,k)=>{c.style.left=k?x2:x1;c.style.height=(rest-RAIL)+'px'});
+  }
+  build();
+  let rt=0;const onR=()=>{if(started)return;clearTimeout(rt);rt=setTimeout(build,150)};addEventListener('resize',onR);
+
+  let started=false,done=false,raf=0;
+  function stop(){cancelAnimationFrame(raf);removeEventListener('resize',onR);root.classList.add('done')}
+  function quick(){if(done)return;done=true;stop();P.open();sc.classList.add('quick');setTimeout(P.finish,560)}
+  const cl=x=>x<0?0:x>1?1:x,io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,io2=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return quick();
+    sc.classList.add('go');
+    const TILT0=260,TILT=1000,STG=13,LIFT0=1500,LIFT=2150,OUT0=3700,OUT=640,ANG=80;
+    const end=RAIL+N*GAP+2,t0=performance.now();let opened=false;
+    (function f(now){
+      const t=now-t0;
+      if(!opened&&t>TILT0+120){opened=true;P.open()}
+      // стапот се врти, ламелите се отвораат од горе надолу
+      const kw=io2(cl((t-80)/900));wand.style.transform=`rotate(${(Math.sin(kw*Math.PI)*2.2).toFixed(2)}deg) scaleX(${(1-.45*Math.sin(kw*Math.PI*3)*(1-kw)).toFixed(3)})`;
+      const e=io(cl((t-LIFT0)/LIFT)),r=rest+(end-rest)*e;
+      let tiltAll=0;
+      for(let i=0;i<N;i++){const s=S[i],k=io2(cl((t-TILT0-i*STG)/TILT)),a=ANG*k;tiltAll+=k;
+        const ty=Math.min(0,r-(N-i)*GAP-s.y);
+        s.el.style.transform=`translateY(${ty.toFixed(2)}px) perspective(900px) rotateX(${a.toFixed(2)}deg)`;
+        s.el.style.setProperty('--sh',(k*.34).toFixed(3));s.el.style.setProperty('--to',(1-cl(k*1.25)).toFixed(3))}
+      tiltAll/=N;
+      foot.style.transform=`translateY(${(r-rest).toFixed(2)}px)`;
+      const sy=((r-RAIL)/(rest-RAIL)).toFixed(4);c1.style.transform=c2.style.transform=`scaleY(${sy})`;
+      beams.style.opacity=(tiltAll*(1-cl((t-LIFT0)/(LIFT*.8)))).toFixed(3);
+      // јажето се повлекува надолу додека жалузините се креваат
+      const tug=io2(cl(t/260))*18*(1-io2(cl((t-260)/400)))+e*Math.min(H*.2,170);
+      pull.style.transform=`translateY(${tug.toFixed(2)}px)`;
+      const kx=cl((t-OUT0)/OUT);if(kx>0)blind.style.transform=`translateY(${(-(end+BR+60)*kx*kx*kx).toFixed(2)}px)`;
+      if(t<OUT0+OUT+40)raf=requestAnimationFrame(f);else{done=true;stop();P.finish()}
+    })(t0);
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  skip.addEventListener('click',e=>{e.stopPropagation();started=true;quick()});
+})();
+</script>
+</body>
+</html>

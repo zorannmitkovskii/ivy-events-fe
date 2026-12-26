@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Хартиено авионче</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Небесно сина",sw:["#dfe9f2","#2f5d8a","#f7b955"],t:{scene:"#d9e5ef",paper:"#ffffff",ink:"#1d3550",accent:"#2f5d8a",metal:"#d9a441",soft:"#fdf0c4"}},
+ {name:"Ноќна маса",sw:["#1c2433","#e9c46a","#f5f1e6"],t:{scene:"#1c2433",paper:"#f7f3e8",ink:"#1c2433",accent:"#2c3a55",metal:"#e0b85a",soft:"#f6e7b4"}},
+ {name:"Теракота",sw:["#f0e2d2","#b4552d","#3b2a22"],t:{scene:"#ecdccb",paper:"#fffaf2",ink:"#3b2a22",accent:"#b4552d",metal:"#c9973f",soft:"#fbe9c8"}},
+ {name:"Маслинова",sw:["#2b3324","#b9c48a","#f4f1e2"],t:{scene:"#272e21",paper:"#f6f3e4",ink:"#272e21",accent:"#46553a",metal:"#c2b062",soft:"#eef0c8"}}
+];
+</script>
+<style>
+:root{--pw:min(74vw,46svh,400px);--ph:calc(var(--pw)*1.38);
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --p1:color-mix(in srgb,var(--t-paper) 60%,#fff);--p2:var(--t-paper);--p3:color-mix(in srgb,var(--t-paper) 86%,#6f7480);--p4:color-mix(in srgb,var(--t-paper) 66%,#5b606c)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:var(--t-ink)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0;transition:opacity .5s ease}
+.desk{position:absolute;inset:0;background:radial-gradient(120% 90% at 36% 22%,color-mix(in srgb,var(--t-scene) 70%,var(--t-scene-l)),var(--t-scene) 50%,color-mix(in srgb,var(--t-scene) 68%,var(--t-scene-d)))}
+.desk::before{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.6}
+/* кожена подлога */
+.pad{position:absolute;left:50%;top:47%;width:min(92vw,calc(var(--pw)*1.3));height:min(86svh,calc(var(--ph)*1.34));translate:-50% -50%;border-radius:calc(var(--pw)*.045);
+  background-color:var(--t-accent);background-image:linear-gradient(140deg,rgba(255,255,255,.13),rgba(255,255,255,0) 38%,rgba(0,0,0,.16)),var(--noise);
+  box-shadow:0 calc(var(--pw)*.03) calc(var(--pw)*.07) rgba(0,0,0,.34),0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.3)}
+.pad::after{content:"";position:absolute;inset:calc(var(--pw)*.03);border-radius:calc(var(--pw)*.025);border:1.5px dashed color-mix(in srgb,var(--t-metal) 70%,transparent);opacity:.75}
+/* молив */
+.pencil{position:absolute;left:calc(50% + var(--pw)*.555);top:calc(47% + var(--ph)*.1);width:calc(var(--ph)*.56);height:auto;translate:-50% -50%;rotate:96deg;overflow:visible;
+  filter:drop-shadow(-3px 3px 3px rgba(0,0,0,.38))}
+/* лист */
+.lift{position:absolute;left:50%;top:47%;width:var(--pw);height:var(--ph);translate:-50% -50%;rotate:-2.5deg;
+  filter:drop-shadow(0 calc(var(--pw)*.02) calc(var(--pw)*.035) rgba(0,0,0,.32)) drop-shadow(0 1px 1px rgba(0,0,0,.25));
+  transition:rotate .45s ease,transform .5s cubic-bezier(.6,0,.9,.5),opacity .12s linear .4s}
+.sheet{position:absolute;inset:0;perspective:calc(var(--pw)*3.2)}
+.base,.fl{position:absolute;inset:0;background-color:var(--t-paper);background-image:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,0) 40%,rgba(0,0,0,.035)),linear-gradient(color-mix(in srgb,var(--t-paper) 62%,transparent) 0 0),var(--noise);backface-visibility:visible}
+.fl{transition:transform .62s cubic-bezier(.5,0,.3,1),filter .62s linear}
+.a1{clip-path:polygon(0 0,50% 0,0 36.23%);transform-origin:25% 18.12%}
+.b1{clip-path:polygon(100% 0,50% 0,100% 36.23%);transform-origin:75% 18.12%;transition-delay:.07s}
+.a2{clip-path:polygon(50% 0,0 36.23%,0 87.46%);transform-origin:25% 43.73%;visibility:hidden}
+.b2{clip-path:polygon(50% 0,100% 36.23%,100% 87.46%);transform-origin:75% 43.73%;visibility:hidden;transition-delay:.07s}
+.f1 .base{clip-path:polygon(50% 0,100% 36.23%,100% 100%,0 100%,0 36.23%)}
+.f1 .a1{transform:rotate3d(-1,1,0,180deg);filter:brightness(.95)}
+.f1 .b1{transform:rotate3d(1,1,0,-180deg);filter:brightness(.93)}
+.f2 .a1,.f2 .b1{visibility:hidden}
+.f2 .a2,.f2 .b2{visibility:visible}
+.f2 .base{clip-path:polygon(50% 0,100% 87.46%,100% 100%,0 100%,0 87.46%);filter:brightness(.965)}
+.f2 .a2{transform:rotate3d(-.5,1.207,0,180deg);filter:brightness(.93)}
+.f2 .b2{transform:rotate3d(.5,1.207,0,-180deg);filter:brightness(.9)}
+.f3 .lift{rotate:0deg;transform:rotate(56deg) rotateY(87deg) scale(.8);opacity:0}
+.txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:9% 9% 12%;transition:opacity .32s ease}
+.guide{position:absolute;inset:0;width:100%;height:100%;opacity:.3}
+.doodle{width:64%;height:auto;flex:none;margin-top:13%;color:var(--t-accent);overflow:visible}
+.dear{margin-top:auto;font:500 clamp(20px,calc(var(--pw)*.088),34px)/1.1 Caveat,cursive;color:var(--t-accent)}
+.name{width:100%;margin-top:.08em;font:700 clamp(34px,calc(var(--pw)*.185),74px)/.98 Caveat,cursive;color:var(--t-ink);overflow-wrap:break-word}
+.sq{width:58%;height:auto;margin:.1em 0 .5em;color:var(--t-metal-ink);flex:none}
+.date{margin-bottom:auto;font-weight:700;font-size:clamp(10.5px,calc(var(--pw)*.04),15px);letter-spacing:.16em;text-transform:uppercase;color:var(--t-ink)}
+.s1 .txt{opacity:0}
+.s1 .lift{rotate:0deg}
+/* лепливо ливче со поканата за допир */
+.note{position:absolute;left:50%;top:calc(47% + var(--ph)/2 - var(--pw)*.07);translate:-50% 0;rotate:2.5deg;width:max-content;max-width:88vw;padding:.42em .9em .5em;
+  font:700 clamp(20px,5.4vw,25px)/1.1 Caveat,cursive;color:var(--t-ink);background:linear-gradient(175deg,var(--t-soft),color-mix(in srgb,var(--t-soft) 86%,var(--t-metal)));
+  box-shadow:0 7px 12px -4px rgba(0,0,0,.4),0 1px 1px rgba(0,0,0,.2);animation:nod 2.6s ease-in-out infinite;transition:opacity .35s}
+.note::before{content:"";position:absolute;left:0;right:0;top:0;height:22%;background:rgba(0,0,0,.05)}
+@keyframes nod{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-1.6deg)}}
+.s1 .note{opacity:0;animation:none}
+/* авионче */
+.plane{position:absolute;left:0;top:0;width:calc(var(--pw)*.86);pointer-events:none;opacity:0;will-change:transform;filter:drop-shadow(-10px 22px 14px rgba(0,0,0,.26))}
+.plane svg{display:block;width:100%;height:auto;overflow:visible}
+.out.scene{opacity:0}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font:700 11px/1 Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(16,20,28,.5);border:1px solid rgba(255,255,255,.34);
+  padding:10px 15px;border-radius:30px;cursor:pointer;transition:opacity .5s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање">
+  <div class="desk" id="desk">
+    <div class="pad"></div>
+    <svg class="pencil" viewBox="0 0 240 14" aria-hidden="true">
+      <defs>
+        <linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--t-metal-l)"/><stop offset=".3" style="stop-color:var(--t-metal-l)"/><stop offset=".31" style="stop-color:var(--t-metal)"/><stop offset=".7" style="stop-color:var(--t-metal)"/><stop offset=".71" style="stop-color:var(--t-metal-d)"/><stop offset="1" style="stop-color:var(--t-metal-d)"/></linearGradient>
+        <linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".35" stop-color="#c9ccd2"/><stop offset=".6" stop-color="#8f949c"/><stop offset="1" stop-color="#5d626b"/></linearGradient>
+        <linearGradient id="pe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3b9b4"/><stop offset=".55" stop-color="#dc8f8b"/><stop offset="1" stop-color="#b56a69"/></linearGradient>
+        <linearGradient id="pwd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9ad"/><stop offset=".5" stop-color="#deb884"/><stop offset="1" stop-color="#b48c5a"/></linearGradient>
+      </defs>
+      <rect x="0" y=".8" width="15" height="12.400" rx="2.5" fill="url(#pe)"/>
+      <rect x="13" y="0" width="17" height="14" fill="url(#pf)"/><path d="M16 0v14M19 0v14M24 0v14M27 0v14" stroke="#000" stroke-opacity=".22" stroke-width=".8"/>
+      <rect x="30" y="0" width="176" height="14" fill="url(#pb)"/>
+      <path d="M206 0q-5 2.300 0 4.700q-6 2.300 0 4.600q-5 2.400 0 4.700L238 8.300V5.700Z" fill="url(#pwd)"/>
+      <path d="M229 4.300 240 7 229 9.700Z" fill="#33353b"/>
+    </svg>
+    <div class="lift" id="lift"><div class="sheet">
+      <div class="base"></div>
+      <div class="fl a1"></div><div class="fl b1"></div><div class="fl a2"></div><div class="fl b2"></div>
+      <div class="txt">
+        <svg class="guide" viewBox="0 0 100 138" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 0 50M50 0 100 50" fill="none" style="stroke:var(--t-ink)" stroke-width=".5" stroke-dasharray="2.2 2.2" vector-effect="non-scaling-stroke"/></svg>
+        <svg class="doodle" viewBox="0 0 160 62" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 54c22 6 44-2 50-18c5-14-12-22-18-10c-6 13 16 22 38 14c16-6 28-16 40-26" stroke-width="1.6" stroke-dasharray="1 6.500"/>
+          <path d="M156 6 122 20l12 5 3 12 7-9 10 4Z" fill="currentColor" fill-opacity=".14" stroke-width="1.7"/><path d="M156 6 134 25" stroke-width="1.4"/>
+        </svg>
+        <p class="dear" data-k="dear"></p>
+        <h1 class="name" id="name" data-k="names"></h1>
+        <svg class="sq" viewBox="0 0 120 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6c14-5 22 4 36 0s22-4 36 0 24 3 42-2"/></svg>
+        <p class="date" data-k="dateText"></p>
+      </div>
+    </div></div>
+    <div class="note">Допрете за отворање</div>
+  </div>
+  <div class="plane" id="plane"><svg viewBox="0 0 200 120" aria-hidden="true">
+    <defs>
+      <linearGradient id="w1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--p2)"/><stop offset="1" style="stop-color:var(--p1)"/></linearGradient>
+      <linearGradient id="w2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--p4)"/><stop offset="1" style="stop-color:var(--p3)"/></linearGradient>
+      <linearGradient id="w3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--p3)"/><stop offset="1" style="stop-color:var(--p2)"/></linearGradient>
+    </defs>
+    <polygon points="197,9 4,57 64,73" fill="url(#w1)"/>
+    <polygon points="197,9 64,73 82,113 98,87" fill="url(#w2)"/>
+    <polygon points="197,9 98,87 152,111" fill="url(#w3)"/>
+    <path d="M197 9 64 73M197 9 98 87M197 9 82 113" stroke="#000" stroke-opacity=".13" stroke-width=".7" fill="none"/>
+    <path d="M197 9 4 57 64 73" stroke="#fff" stroke-opacity=".7" stroke-width=".8" fill="none"/>
+  </svg></div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,root=document.documentElement,$=id=>document.getElementById(id),sc=$('scene'),desk=$('desk'),plane=$('plane');
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  if(!D.dateText)document.querySelector('.date').style.display='none';
+  const name=$('name'),txt=document.querySelector('.txt'),dd=document.querySelector('.doodle');
+  function size(){name.style.fontSize='';let s=parseFloat(getComputedStyle(name).fontSize);
+    while(s>20&&(name.scrollWidth>name.clientWidth+1||txt.scrollHeight>txt.clientHeight+1)){s-=1;name.style.fontSize=s+'px'}}
+  size();addEventListener('resize',size);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
+
+  let started=false,done=false,raf=0;const T=[],at=(ms,fn)=>T.push(setTimeout(fn,ms));
+  function end(){if(done)return;done=true;T.forEach(clearTimeout);cancelAnimationFrame(raf);root.classList.add('done');P.open();sc.classList.add('out');setTimeout(P.finish,520)}
+  const tr=(x,y,r,s,x3)=>`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${r}deg) ${x3||''} scale(${s})`;
+  function fly(){ // авионот се појавува од свитканиот лист, зема залет и одлетува горе десно
+    const W=sc.clientWidth,H=sc.clientHeight,cx=W/2,cy=H*.47;
+    plane.style.opacity=1;
+    plane.animate([
+      {transform:tr(cx,cy,34,.8,'rotate3d(.5,-1,0,86deg)'),offset:0,easing:'cubic-bezier(.2,.7,.3,1)'},
+      {transform:tr(cx,cy,0,1),offset:.3,easing:'ease-in-out'},
+      {transform:tr(cx-W*.07,cy+H*.03,-7,1.04),offset:.52,easing:'cubic-bezier(.5,0,.8,.5)'},
+      {transform:tr(W*1.25,cy-H*.42,-4,.5),offset:1}
+    ],{duration:1500,fill:'forwards'});
+  }
+  function pass(){ // втор прелет: авионот ја повлекува сцената зад себе
+    const W=sc.clientWidth,H=sc.clientHeight,a=100*Math.PI/180,L=W*Math.abs(Math.sin(a))+H*Math.abs(Math.cos(a)),t0=performance.now(),DUR=1250;
+    const pw=plane.offsetWidth,k=Math.min(2,Math.max(1.35,W*.62/pw));
+    plane.getAnimations().forEach(x=>x.cancel());
+    (function step(now){
+      let t=Math.min(1,(now-t0)/DUR),p=.45*t+.55*t*t*(3-2*t);
+      const x=-W*.4-pw*k*.5+(W*1.8+pw*k)*p,y=H*(.7-.34*p-.07*Math.sin(Math.PI*p));
+      const dy=H*(-.34-.07*Math.PI*Math.cos(Math.PI*p)),dx=W*1.8+pw*k,r=Math.atan2(dy,dx)*180/Math.PI+22;
+      plane.style.transform=tr(x,y,r,k);
+      const tx=x-pw*k*.42,pc=50+((tx-W/2)*Math.sin(a)-(y-H/2)*Math.cos(a))/L*100,m=`linear-gradient(100deg,transparent ${(pc-9).toFixed(2)}%,#000 ${(pc+3).toFixed(2)}%)`;
+      desk.style.webkitMaskImage=m;desk.style.maskImage=m;
+      if(t<1)raf=requestAnimationFrame(step);else{done=true;root.classList.add('done');P.finish()}
+    })(t0);
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end();
+    sc.classList.add('s1');
+    at(380,()=>sc.classList.add('f1'));
+    at(1080,()=>sc.classList.add('f2'));
+    at(1800,()=>sc.classList.add('f3'));
+    at(2130,fly);
+    at(3640,()=>{P.open();pass()});
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('skip').addEventListener('click',()=>{started=true;end()});
+})();
+</script>
+</body>
+</html>

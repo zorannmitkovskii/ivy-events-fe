@@ -84,6 +84,8 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { packageService } from '@/services/package.service'
+import { useEventCategories } from '@/composables/usePublicCatalog'
+import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import PricingFeature from '@/components/cards/PricingFeature.vue'
 import { isAuthenticated } from '@/services/auth.service'
 import { setSelectedPackageType } from '@/store/onboarding.store'
@@ -98,7 +100,7 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 
-const activeTab = ref('invitation')
+const activeTab = ref('WEDDING')
 const packages = ref([])
 const loading = ref(true)
 const error = ref(null)
@@ -147,21 +149,29 @@ function formatAmount(price) {
   return Number.isInteger(num) ? num.toString() : num.toFixed(2)
 }
 
-const tabs = computed(() => [
-  { key: 'invitation', label: t('packages.tabs.invitation') },
-  { key: 'gallery', label: t('packages.tabs.gallery') },
-])
+/* Every event category has its own packages: with one category open the tab
+   says "Invitation", with more there is a tab for each. */
+const { categories, load: loadCategories } = useEventCategories()
+const openCategories = computed(() => {
+  const open = categories.value.filter((card) => card.available && card.category !== 'GALLERY').map((card) => card.category)
+  return open.length ? open : ['WEDDING']
+})
 
-const TAB_CATEGORY_MAP = {
-  invitation: 'WEDDING',
-  gallery: 'GALLERY',
-}
+const tabs = computed(() => [
+  ...openCategories.value.map((category) => ({
+    key: category,
+    label: openCategories.value.length > 1 && categoryLabelKey(category)
+      ? t(categoryLabelKey(category))
+      : t('packages.tabs.invitation'),
+  })),
+  { key: 'GALLERY', label: t('packages.tabs.gallery') },
+])
 
 async function fetchPackages() {
   loading.value = true
   error.value = null
   try {
-    const res = await packageService.listByCategory(TAB_CATEGORY_MAP[activeTab.value])
+    const res = await packageService.listByCategory(activeTab.value)
     packages.value = Array.isArray(res) ? res : (res.data ?? [])
   } catch {
     error.value = t('packages.loadError')
@@ -172,7 +182,13 @@ async function fetchPackages() {
 }
 
 watch(activeTab, fetchPackages)
-onMounted(fetchPackages)
+watch(openCategories, (open) => {
+  if (activeTab.value !== 'GALLERY' && !open.includes(activeTab.value)) activeTab.value = open[0]
+})
+onMounted(() => {
+  loadCategories()
+  fetchPackages()
+})
 </script>
 
 <style scoped>

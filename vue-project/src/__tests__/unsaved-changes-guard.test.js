@@ -78,7 +78,11 @@ async function mountEditor(url) {
     routes: [
       { path: '/:lang/invitations/:design', name: 'weddingInvitation', component: { render: () => null } },
       { path: '/:lang/dashboard', name: 'dashboard.overview', component: { render: () => null } },
-      { path: '/:lang/event-basics', name: 'eventBasics', component: { render: () => null } },
+      // The real names: a step of the creation flow, and sign-up (FD-06a).
+      { path: '/:lang/event-basics', name: 'EventBasicsPage', component: { render: () => null } },
+      { path: '/:lang/auth/signup', name: 'signup', component: { render: () => null } },
+      { path: '/:lang/auth/login', name: 'login', component: { render: () => null } },
+      { path: '/:lang', name: 'home', component: { render: () => null } },
     ],
   })
   await router.push(url)
@@ -227,13 +231,13 @@ describe('leaving the editor', () => {
     expect(inv.leavePrompt.open).toBe(false)
   })
 
-  it('a guest draft is written to this device and left without a question', async () => {
+  it('a guest draft is written to this device; another step of the flow asks nothing', async () => {
     authed = false
     const { inv, router } = await openDraft()
     inv.setSectionShown('agenda', false)
     await router.push('/en/event-basics')
     expect(inv.leavePrompt.open).toBe(false)
-    expect(router.currentRoute.value.name).toBe('eventBasics')
+    expect(router.currentRoute.value.name).toBe('EventBasicsPage')
     expect(storedDraft()?.fullPayload).toBeTruthy()
     expect(createFull).not.toHaveBeenCalled()
   })
@@ -249,7 +253,84 @@ describe('leaving the editor', () => {
     expect(inv.leavePrompt.kind).toBe('draft')
     inv.discardAndLeave()
     await nav
-    expect(router.currentRoute.value.name).toBe('eventBasics')
+    expect(router.currentRoute.value.name).toBe('EventBasicsPage')
+  })
+})
+
+/* ------------------------------------------------------------------ */
+/*  FD-06a §4 — a visitor without an account leaving the flow          */
+/* ------------------------------------------------------------------ */
+
+describe('a guest leaving the creation flow', () => {
+  async function guestLeavingHome() {
+    authed = false
+    const opened = await openDraft()
+    opened.inv.setSectionShown('agenda', false)
+    const nav = leave(opened.router, '/en')
+    await flushPromises()
+    return { ...opened, nav }
+  }
+
+  it('is asked (kind "guest"); "Keep editing" stays', async () => {
+    const { inv, router, nav } = await guestLeavingHome()
+    expect(inv.leavePrompt.open).toBe(true)
+    expect(inv.leavePrompt.kind).toBe('guest')
+    inv.stayInEditor()
+    await nav
+    expect(router.currentRoute.value.name).toBe('weddingInvitation')
+  })
+
+  it('"Leave" leaves and the draft stays on this device', async () => {
+    const { inv, router, nav } = await guestLeavingHome()
+    await inv.leaveKeepingDraft()
+    await nav
+    expect(router.currentRoute.value.name).toBe('home')
+    expect(inv.leavePrompt.open).toBe(false)
+    expect(storedDraft()?.fullPayload).toBeTruthy()
+    expect(createFull).not.toHaveBeenCalled()
+  })
+
+  it('"Create an account" goes to sign-up instead, with the draft kept', async () => {
+    const { inv, router, nav } = await guestLeavingHome()
+    await inv.authInsteadOfLeaving('signup')
+    await nav
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('signup')
+    expect(inv.leavePrompt.open).toBe(false)
+    expect(storedDraft()?.fullPayload).toBeTruthy()
+  })
+
+  it('"I already have an account" goes to sign-in', async () => {
+    const { inv, router, nav } = await guestLeavingHome()
+    await inv.authInsteadOfLeaving('login')
+    await nav
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('login')
+  })
+
+  it('a guest who changed nothing is not asked', async () => {
+    authed = false
+    const { inv, router } = await openDraft()
+    await router.push('/en')
+    expect(inv.leavePrompt.open).toBe(false)
+    expect(router.currentRoute.value.name).toBe('home')
+  })
+
+  it('going to sign-up by itself asks nothing', async () => {
+    authed = false
+    const { inv, router } = await openDraft()
+    inv.setSectionShown('agenda', false)
+    await router.push('/en/auth/signup')
+    expect(inv.leavePrompt.open).toBe(false)
+    expect(router.currentRoute.value.name).toBe('signup')
+  })
+
+  it('signed in with a new invitation not created yet: no question, as before', async () => {
+    const { inv, router } = await openDraft()
+    inv.setSectionShown('agenda', false)
+    await router.push('/en')
+    expect(inv.leavePrompt.open).toBe(false)
+    expect(router.currentRoute.value.name).toBe('home')
   })
 })
 
@@ -275,11 +356,13 @@ describe('browser unload and cleanup', () => {
     expect(getUnsyncedSnapshot(EVENT)).toBeTruthy()
   })
 
-  it('a guest draft: the change is written on unload and the browser is not asked', async () => {
+  // FD-06a §5: the browser's own warning; the draft is written all the same.
+  it('a guest draft: the change is written on unload and the browser asks; untouched it does not', async () => {
     authed = false
     const { inv } = await openDraft()
-    inv.setSectionShown('agenda', false)
     expect(unloadEvent().defaultPrevented).toBe(false)
+    inv.setSectionShown('agenda', false)
+    expect(unloadEvent().defaultPrevented).toBe(true)
     expect(storedDraft()?.fullPayload).toBeTruthy()
   })
 
@@ -405,7 +488,48 @@ describe('UnsavedChangesDialog', () => {
     s.unmount()
   })
 
+  // FD-06a §4
+  it('for a guest: offers an account, and leaving says the draft stays', async () => {
+    const w = mountDialog({ kind: 'guest', photoCount: 2 })
+    await flushPromises()
+    const dialog = document.querySelector('[data-testid="unsaved-dialog"]')
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')).textContent).toBe('Your invitation is only on this device')
+    expect(document.querySelector('[data-testid="unsaved-save"]')).toBeNull()
+    expect(document.querySelector('[data-testid="unsaved-discard"]')).toBeNull()
+    expect(document.querySelector('[data-testid="unsaved-guest-photos"]').textContent).toMatch(/2 photos/)
+    const leaveBtn = document.querySelector('[data-testid="unsaved-leave"]')
+    expect(document.getElementById(leaveBtn.getAttribute('aria-describedby')).textContent).toMatch(/stays on this device/)
+    expect(document.activeElement).toBe(document.querySelector('[data-testid="unsaved-stay"]'))
+    leaveBtn.click()
+    document.querySelector('[data-testid="unsaved-signup"]').click()
+    document.querySelector('[data-testid="unsaved-login"]').click()
+    expect(w.emitted('leave')).toHaveLength(1)
+    expect(w.emitted('signup')).toHaveLength(1)
+    expect(w.emitted('login')).toHaveLength(1)
+    await w.setProps({ photoCount: 0 })
+    expect(document.querySelector('[data-testid="unsaved-guest-photos"]')).toBeNull()
+    w.unmount()
+    document.body.innerHTML = ''
+    i18n.global.locale.value = 'mk'
+    const m = mountDialog({ kind: 'guest' })
+    await flushPromises()
+    expect(document.querySelector('[data-testid="unsaved-signup"]').textContent.trim()).toBe('Креирај профил')
+    expect(document.querySelector('[data-testid="unsaved-leave"]').textContent.trim()).toBe('Излези')
+    m.unmount()
+  })
+
   it('has the same keys in mk, en and sq', () => {
+    const keys = (o) => Object.keys(o).sort()
+    for (const group of ['leaveGuest', 'demoEdit']) {
+      expect(keys(mk.editSection[group])).toEqual(keys(en.editSection[group]))
+      expect(keys(sq.editSection[group])).toEqual(keys(en.editSection[group]))
+      for (const l of [en, mk, sq]) {
+        for (const v of Object.values(l.editSection[group])) expect(v.trim()).not.toBe('')
+      }
+    }
+  })
+
+  it('has the same leave-guard keys in mk, en and sq', () => {
     const keys = (o) => Object.keys(o).sort()
     expect(keys(mk.editSection.leaveGuard)).toEqual(keys(en.editSection.leaveGuard))
     expect(keys(sq.editSection.leaveGuard)).toEqual(keys(en.editSection.leaveGuard))

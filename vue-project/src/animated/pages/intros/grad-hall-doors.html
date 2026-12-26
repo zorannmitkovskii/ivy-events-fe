@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Вратите на аулата</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Орев и месинг",sw:["#20283a","#c9a24a","#e9e2d0"],t:{scene:"#1c2334",paper:"#f6f1e4",ink:"#1b2238",accent:"#4a2f1c",metal:"#c9a24a",soft:"#efe6cf"}},
+ {name:"Варовник и бордо",sw:["#efe5d4","#7a1f2b","#b8924a"],t:{scene:"#e9dfcd",paper:"#fbf7ef",ink:"#3a1a1f",accent:"#7a1f2b",metal:"#b8924a",soft:"#f6ead9"}},
+ {name:"Абонос и злато",sw:["#0e0e10","#d4af37","#f4efe2"],t:{scene:"#0e0e10",paper:"#f4efe2",ink:"#1a1a1a",accent:"#26262b",metal:"#d4af37",soft:"#efe7d2"}},
+ {name:"Маслина и сребро",sw:["#dcece7","#1f7a6c","#9aa8a3"],t:{scene:"#dcece7",paper:"#ffffff",ink:"#15332e",accent:"#1f7a6c",metal:"#9aa8a3",soft:"#eef7f4"}}
+];
+</script>
+<style>
+:root{--dw:min(74vw,37svh);--dh:calc(var(--dw)*1.85);--fl:clamp(56px,12svh,120px);
+  --stone:color-mix(in srgb,var(--t-paper) 60%,var(--t-soft-d));
+  --wood:color-mix(in srgb,#633c1f 86%,var(--t-accent));
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .17 0 0 0 0 .12 0 0 0 .34 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='700'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.34 .006' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .04 0 0 0 0 .02 0 0 0 1.1 -.33'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Forum,Georgia,serif;color:var(--t-onscene)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .5s ease;outline:0}
+.scene.out{opacity:0}
+.portal{position:absolute;left:50%;bottom:var(--fl);width:var(--dw);height:var(--dh);margin-left:calc(var(--dw)/-2);transform-origin:50% 50%;
+  transition:transform 1.9s cubic-bezier(.62,0,.3,1)}
+.s3 .portal{transform:translateY(var(--ty,0px)) scale(var(--zs,2))}
+/* ѕид околу отворот (отворот е вистинска дупка кон поканата) */
+.wp{position:absolute;background-color:var(--t-scene);background-image:var(--noise)}
+.wp.t{left:-200vmax;right:-200vmax;bottom:100%;height:200vmax;background-image:linear-gradient(0deg,rgba(255,255,255,.07),rgba(0,0,0,.2) 60vh),var(--noise)}
+.wp.l{right:100%;top:0;bottom:0;width:200vmax;background-image:linear-gradient(270deg,rgba(255,255,255,.08),rgba(0,0,0,.16) 60vw),var(--noise)}
+.wp.r{left:100%;top:0;bottom:0;width:200vmax;background-image:linear-gradient(90deg,rgba(255,255,255,.08),rgba(0,0,0,.16) 60vw),var(--noise)}
+.wp.b{left:-200vmax;right:-200vmax;top:100%;height:200vmax;background-color:var(--t-scene-d)}
+/* скали и тепих */
+.steps{position:absolute;left:50%;top:100%;width:calc(var(--dw)*1.62);margin-left:calc(var(--dw)*-.81);height:calc(var(--fl)*.62);
+  background:var(--noise),repeating-linear-gradient(180deg,color-mix(in srgb,var(--stone) 92%,#fff) 0,var(--stone) 14%,color-mix(in srgb,var(--stone) 62%,#000) 15%,color-mix(in srgb,var(--stone) 80%,#000) 33.33%);
+  box-shadow:0 12px 22px rgba(0,0,0,.45)}
+.steps::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:calc(var(--dw)*.56);margin-left:calc(var(--dw)*-.28);
+  background:linear-gradient(90deg,var(--t-metal) 0 3%,transparent 3% 97%,var(--t-metal) 97%),repeating-linear-gradient(180deg,var(--t-accent-l) 0,var(--t-accent) 14%,var(--t-accent-d) 15%,color-mix(in srgb,var(--t-accent) 55%,#000) 33.33%);
+  clip-path:polygon(0 0,100% 0,108% 100%,-8% 100%)}
+.runner{position:absolute;left:50%;top:calc(100% + var(--fl)*.62);height:calc(var(--fl)*.5);width:calc(var(--dw)*.6);margin-left:calc(var(--dw)*-.3);
+  background:linear-gradient(90deg,var(--t-metal) 0 3%,transparent 3% 97%,var(--t-metal) 97%),linear-gradient(180deg,var(--t-accent),var(--t-accent-d));clip-path:polygon(0 0,100% 0,112% 100%,-12% 100%)}
+/* камен портал */
+.jamb{position:absolute;top:calc(var(--dw)*-.02);bottom:0;width:calc(var(--dw)*.125);
+  background:linear-gradient(90deg,rgba(0,0,0,.26),rgba(0,0,0,0) 22%,rgba(255,255,255,.3) 46%,rgba(0,0,0,0) 76%,rgba(0,0,0,.28)),
+   repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 11%,rgba(0,0,0,.2) 11% 16%,rgba(255,255,255,.3) 16% 19%,rgba(0,0,0,0) 19% 20%),var(--noise),var(--stone);
+  box-shadow:0 0 18px rgba(0,0,0,.4)}
+.jamb.l{right:100%}.jamb.r{left:100%}
+.jamb::before,.jamb::after{content:"";position:absolute;left:-14%;right:-14%;height:calc(var(--dw)*.07);
+  background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(0,0,0,0) 30%,rgba(0,0,0,.2) 62%,rgba(255,255,255,.14) 66%,rgba(0,0,0,.26)),var(--noise),var(--stone);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.jamb::before{top:0}.jamb::after{bottom:0;height:calc(var(--dw)*.1)}
+.ent{position:absolute;left:calc(var(--dw)*-.17);right:calc(var(--dw)*-.17);bottom:calc(100% + var(--dw)*.02);height:calc(var(--dw)*.15);display:grid;place-items:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.42) 0,rgba(0,0,0,.24) 13%,rgba(0,0,0,0) 17%,rgba(0,0,0,0) 84%,rgba(0,0,0,.26) 88%,rgba(255,255,255,.2) 92%,rgba(0,0,0,.3)),var(--noise),var(--stone);
+  box-shadow:0 8px 16px rgba(0,0,0,.45)}
+.ent span{font-family:Forum,serif;font-size:calc(var(--dw)*.058);letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;white-space:nowrap;
+  color:color-mix(in srgb,var(--stone) 38%,#000);text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.ped{position:absolute;left:calc(var(--dw)*-.2);right:calc(var(--dw)*-.2);bottom:calc(100% + var(--dw)*.17);height:calc(var(--dw)*.27);filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.ped i{position:absolute;inset:0;clip-path:polygon(0 100%,50% 0,100% 100%);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(0,0,0,.12)),var(--noise),var(--stone)}
+.ped b{position:absolute;inset:16% 9% 9%;clip-path:polygon(0 100%,50% 0,100% 100%);background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,.1) 60%),var(--noise),var(--stone)}
+.ped svg{position:absolute;left:50%;bottom:11%;width:17%;margin-left:-8.5%}
+/* отвор, светлина, врати */
+.opening{position:absolute;inset:0;overflow:hidden;perspective:calc(var(--dw)*2.6);perspective-origin:50% 46%;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+.light{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 58%,#fff 0,color-mix(in srgb,#fff 70%,var(--t-soft)) 45%,color-mix(in srgb,#fff 42%,var(--t-metal-l)) 100%);transition:opacity 1.6s ease-in}
+.s2b .light{opacity:0}
+.leaf{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;transition:transform 2.3s cubic-bezier(.58,.02,.2,1)}
+.leaf.l{left:0;transform-origin:0 50%}.leaf.r{right:0;transform-origin:100% 50%}
+.s2 .leaf.l{transform:rotateY(86deg)}.s2 .leaf.r{transform:rotateY(-86deg)}
+.face{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0) 16%),linear-gradient(90deg,rgba(255,255,255,.07),rgba(0,0,0,.14)),var(--grain),var(--wood);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 0 calc(var(--dw)*.05) rgba(0,0,0,.4)}
+.leaf.r .face{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0) 16%),linear-gradient(270deg,rgba(255,255,255,.07),rgba(0,0,0,.14)),var(--grain),var(--wood)}
+.face::after{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity 2.2s ease;pointer-events:none}
+.s2 .face::after{opacity:.6}
+.pn{position:absolute;left:15%;right:15%;background:linear-gradient(135deg,rgba(0,0,0,.34),rgba(0,0,0,.08));
+  box-shadow:inset 2px 3px 4px rgba(0,0,0,.6),inset -1px -1px 0 rgba(255,255,255,.14),0 0 0 1px rgba(0,0,0,.3),1px 1px 0 1px rgba(255,255,255,.07)}
+.pn::after{content:"";position:absolute;inset:calc(var(--dw)*.03);background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(0,0,0,.1)),var(--grain),var(--wood);
+  box-shadow:-1px -1px 0 rgba(255,255,255,.16),3px 4px 6px rgba(0,0,0,.55)}
+.pn.a{top:5.5%;height:50%}.pn.b{top:63%;height:25%}
+.kick{position:absolute;left:0;right:0;bottom:0;height:6.5%;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.75) 0 1.4px,rgba(0,0,0,.35) 1.6px 2.6px,transparent 3px) 0 0/calc(var(--dw)*.09) 62% repeat-x,
+   repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,var(--t-metal-l),var(--t-metal) 30%,var(--t-metal-d));
+  box-shadow:0 -1px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.hd{position:absolute;top:57.5%;height:14%;width:calc(var(--dw)*.034);border-radius:99px;
+  background:linear-gradient(90deg,var(--t-metal-d),var(--t-metal-l) 38%,var(--t-metal) 62%,var(--t-metal-d));box-shadow:3px 4px 6px rgba(0,0,0,.6)}
+.hd::before,.hd::after{content:"";position:absolute;left:-30%;right:-30%;height:9%;border-radius:3px;background:linear-gradient(180deg,var(--t-metal-l),var(--t-metal-d))}
+.hd::before{top:6%}.hd::after{bottom:6%}
+.leaf.l .hd{right:7%}.leaf.r .hd{left:7%}
+/* месингана плоча преку двете крила: секое крило ја носи својата половина */
+.plq{position:absolute;top:13%;width:calc(var(--dw)*.86);padding:calc(var(--dw)*.06) calc(var(--dw)*.05) calc(var(--dw)*.065);text-align:center;color:var(--eng);
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(172deg,var(--t-metal-l),var(--t-metal) 42%,var(--t-metal-d) 110%);
+  box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.4),inset 0 0 0 calc(var(--dw)*.014) rgba(0,0,0,0),inset 0 0 0 calc(var(--dw)*.018) color-mix(in srgb,var(--eng) 45%,transparent)}
+.leaf.l .plq{left:calc(var(--dw)*.07)}.leaf.r .plq{left:calc(var(--dw)*-.43)}
+.plq::before,.plq::after{content:"";position:absolute;top:calc(var(--dw)*.032);width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--t-metal-d) 60%);box-shadow:0 calc(var(--plh,100px) - var(--dw)*.064 - 5px) 0 0 var(--t-metal-d)}
+.plq::before{left:calc(var(--dw)*.032)}.plq::after{right:calc(var(--dw)*.032)}
+.plq .g{font-family:Jost,sans-serif;font-weight:500;font-size:clamp(9.5px,calc(var(--dw)*.036),14px);letter-spacing:.24em;padding-left:.24em;text-transform:uppercase}
+.plq .n{margin-top:.22em;font-size:clamp(26px,calc(var(--dw)*.118),52px);line-height:1.06;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 0 rgba(255,255,255,.32)}
+.plq .n .nw{white-space:nowrap}
+.plq .o{display:block;width:44%;height:8px;margin:.5em auto 0}
+.plq .d{margin-top:.75em;font-family:Jost,sans-serif;font-weight:500;font-size:clamp(9px,calc(var(--dw)*.034),13.5px);letter-spacing:.2em;padding-left:.2em;text-transform:uppercase}
+.seam{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,.5));transition:opacity .4s;-webkit-mask-image:var(--sm);mask-image:var(--sm);--sm:linear-gradient(#000 0 13%,rgba(0,0,0,.3) 13% calc(13% + var(--plh,120px)),#000 calc(13% + var(--plh,120px)))}
+.leak{position:absolute;left:50%;top:52%;bottom:0;width:2px;margin-left:-1px;background:#fff6d8;box-shadow:0 0 6px 1px rgba(255,240,196,.9),0 0 22px 5px rgba(255,226,160,.5);opacity:.55;animation:leak 2.6s ease-in-out infinite;transition:opacity .45s,transform .45s}
+.leak.u{left:2%;right:2%;top:auto;bottom:0;width:auto;height:2px;margin:0}
+@keyframes leak{0%,100%{opacity:.35}50%{opacity:.8}}
+.s1 .leak{animation:none;opacity:1;transform:scaleX(2.2)}.s1 .leak.u{transform:scaleY(2.2)}
+.s2 .leak,.s2 .seam{opacity:0}
+.bloom{position:absolute;left:50%;top:50%;width:calc(var(--dw)*3.2);height:calc(var(--dh)*1.7);translate:-50% -50%;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,248,224,.85),rgba(255,236,190,.3) 45%,rgba(255,236,190,0) 70%);transition:opacity 1.2s ease}
+.s2 .bloom{opacity:.9}.s2b .bloom{opacity:0;transition-duration:1.5s}
+.spill{position:absolute;left:50%;top:100%;width:var(--dw);height:calc(var(--fl)*1.3);margin-left:calc(var(--dw)/-2);pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(255,244,210,.8),rgba(255,236,190,0) 92%);clip-path:polygon(0 0,100% 0,140% 100%,-40% 100%);filter:blur(5px);transition:opacity 1.4s ease .3s}
+.s2 .spill{opacity:1}.s2b .spill{opacity:0}
+.tap{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--fl)*.5 - 21px);width:max-content;max-width:92%;font-family:Jost,sans-serif;font-size:clamp(13px,3.5vw,15px);letter-spacing:.08em;
+  padding:.72em 1.5em;border-radius:99px;background:var(--t-paper);color:var(--t-ink);box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 0 1px var(--t-metal);animation:pulse 2.3s ease-in-out infinite;transition:opacity .4s;z-index:4}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.s1 .tap{opacity:0;animation:none}.embed .tap,.embed .leak{animation:none}
+.ban{display:none}
+@media (min-width:760px){.ban{display:block;position:absolute;top:calc(var(--dw)*-.2);width:calc(var(--dw)*.34);height:calc(var(--dh)*.74);
+  background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.1) 30%,rgba(0,0,0,.05) 60%,rgba(0,0,0,.3)),var(--noise),var(--t-accent);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 91%,0 100%);box-shadow:inset 0 0 0 calc(var(--dw)*.012) var(--t-accent),inset 0 0 0 calc(var(--dw)*.017) var(--t-metal)}
+ .ban.l{right:calc(100% + var(--dw)*.36)}.ban.r{left:calc(100% + var(--dw)*.36)}
+ .ban svg{position:absolute;left:22%;width:56%;top:34%}}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font-family:Jost,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--t-onscene);background:color-mix(in srgb,var(--t-scene) 78%,transparent);
+  border:1px solid color-mix(in srgb,var(--t-onscene) 38%,transparent);padding:10px 16px;border-radius:30px;cursor:pointer;transition:opacity .5s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="seal" viewBox="0 0 60 60"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="30" cy="30" r="27" stroke-width="2"/><circle cx="30" cy="30" r="22.5" stroke-width=".9"/>
+    <path d="M30 18 L46 24.5 L30 31 L14 24.5 Z" stroke-width="1.7"/><path d="M21 28.5 V35.5 C24 40 36 40 39 35.5 V28.5" stroke-width="1.7"/><path d="M46 24.5 V34.5 M46 34.5 l-1.6 5 M46 34.5 l1.6 5" stroke-width="1.4"/>
+    <path d="M13 40 C18 48 42 48 47 40" stroke-width="1.1"/><path d="M17 42 l-2.5 3.5 M22 44.6 l-1.6 4 M28 45.9 l-.6 4.2 M34 45.6 l.8 4.2 M39.5 44 l2 3.8 M44 41.2 l3 3" stroke-width="1.1"/>
+  </g></symbol>
+</defs></svg>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање">
+  <div class="portal" id="portal">
+    <div class="wp t"></div><div class="wp l"></div><div class="wp r"></div><div class="wp b"></div>
+    <div class="ban l"><svg viewBox="0 0 60 60" stroke="var(--t-metal)" aria-hidden="true"><use href="#seal"/></svg></div>
+    <div class="ban r"><svg viewBox="0 0 60 60" stroke="var(--t-metal)" aria-hidden="true"><use href="#seal"/></svg></div>
+    <div class="steps"></div><div class="runner"></div><div class="spill"></div>
+    <div class="ped"><i></i><b></b><svg viewBox="0 0 60 60" stroke="color-mix(in srgb,var(--stone) 45%,#000)" aria-hidden="true"><use href="#seal"/></svg></div>
+    <div class="ent"><span id="kl"></span></div>
+    <div class="jamb l"></div><div class="jamb r"></div>
+    <div class="opening">
+      <div class="light"></div>
+      <div class="leaf l"><div class="face"><div class="pn a"></div><div class="pn b"></div><div class="kick"></div><div class="hd"></div><div class="plq"></div></div></div>
+      <div class="leaf r"><div class="face"><div class="pn a"></div><div class="pn b"></div><div class="kick"></div><div class="hd"></div><div class="plq" aria-hidden="true"></div></div></div>
+      <div class="seam"></div><div class="leak"></div><div class="leak u"></div>
+    </div>
+    <div class="bloom"></div>
+  </div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,T=P.theme,root=document.documentElement,$=s=>document.querySelector(s);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  if(EMBED)root.classList.add('embed');
+  root.style.setProperty('--eng',P.readable(P.mix(T.metal,'#000000',.62),T.metal,5.4));
+  const kl=$('#kl');if(D.klasa)kl.textContent=D.klasa;else kl.remove();
+  const plq=[...document.querySelectorAll('.plq')];
+  const html=(P.dear?'<div class="g">'+P.esc(P.dear)+'</div>':'')+
+    '<div class="n">'+P.esc(D.names||'').replace(/ &amp; (\S+)/g,' <span class="nw">&amp;&nbsp;$1</span>')+'</div>'+
+    '<svg class="o" viewBox="0 0 120 8"><path d="M0 4 H50 M70 4 H120" stroke="currentColor" stroke-width=".9"/><path d="M60 .5 L65 4 L60 7.5 L55 4 Z" fill="currentColor"/></svg>'+
+    (D.dateText?'<div class="d">'+P.esc(D.dateText)+'</div>':'');
+  plq.forEach(p=>{p.innerHTML=html});
+  function fit(){const ns=plq.map(p=>p.querySelector('.n'));ns.forEach(n=>{n.style.fontSize=''});const n=ns[0];let s=parseFloat(getComputedStyle(n).fontSize);
+    const wide=()=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()].some(q=>q.width>n.clientWidth+1)};
+    for(let i=0;i<14&&s>17&&wide();i++){s*=.94;ns.forEach(x=>{x.style.fontSize=s+'px'})}
+    root.style.setProperty('--plh',plq[0].offsetHeight+'px')}
+  fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+
+  const sc=$('#scene'),portal=$('#portal');
+  let started=false,done=false;const TM=[];const at=(ms,fn)=>TM.push(setTimeout(fn,ms));
+  function end(){if(done)return;done=true;TM.forEach(clearTimeout);root.classList.add('done');P.open();sc.classList.add('out');setTimeout(P.finish,540)}
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end();
+    const r=portal.getBoundingClientRect();
+    portal.style.setProperty('--zs',(Math.max(innerWidth/r.width,innerHeight/r.height)*1.1).toFixed(3));
+    portal.style.setProperty('--ty',(innerHeight/2-(r.top+r.height/2)).toFixed(1)+'px');
+    sc.classList.add('s1');
+    at(430,()=>sc.classList.add('s2'));
+    at(1050,()=>{root.classList.add('done');P.open()});
+    at(1250,()=>sc.classList.add('s2b'));
+    at(2300,()=>sc.classList.add('s3'));
+    at(4250,()=>{done=true;P.finish()});
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('#skip').addEventListener('click',()=>{started=true;end()});
+})();
+</script>
+</body>
+</html>

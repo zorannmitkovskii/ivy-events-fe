@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Балерина</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Marck+Script&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Пудрово розова",sw:["#fbdfe3","#d8587f","#e3b04b"],vars:{},
+  t:{scene:"#fbdfe3",paper:"#fffaf7",ink:"#6a2342",accent:"#d8587f",metal:"#e9b949",soft:"#fdeef0"}},
+ {name:"Лавандов валцер",sw:["#e2d9f6","#8460c4","#e8bd58"],
+  vars:{"--bg":"#e2d9f6","--bg2":"#d5c8f0","--stage":"#f7f3ff","--tx":"#3d2a68","--hl":"#6a45ab","--ink":"#3d2a68","--mute":"#665a86","--acc":"#8460c4","--dress":"#9d7bdc","--dress2":"#c9b4f1","--paper":"#fdfbff","--soft":"#eee7fb","--gold":"#d9a83c"},
+  t:{scene:"#e2d9f6",paper:"#fdfbff",ink:"#3d2a68",accent:"#8460c4",metal:"#e8bd58",soft:"#eee7fb"}},
+ {name:"Бордо театар",sw:["#5a1230","#f29ab0","#f3c766"],
+  vars:{"--bg":"#5a1230","--bg2":"#6d1a3c","--stage":"#74203f","--tx":"#fff1ec","--hl":"#ffd27a","--ink":"#5a1230","--mute":"#7c4a5b","--acc":"#b3264f","--dress":"#f29ab0","--dress2":"#ffd3dc","--paper":"#fff8f1","--soft":"#fde6e3","--gold":"#f3c766","--num":"#ffb3c4"},
+  t:{scene:"#5a1230",paper:"#fff8f1",ink:"#5a1230",accent:"#f29ab0",metal:"#f3c766",soft:"#fde6e3"}},
+ {name:"Лебедово езеро",sw:["#cfe6ee","#2f7f9d","#ffffff"],
+  vars:{"--bg":"#cfe6ee","--bg2":"#bcdce7","--stage":"#f0f9fb","--tx":"#17405a","--hl":"#1f6884","--ink":"#17405a","--mute":"#4a6b7d","--acc":"#2f7f9d","--dress":"#7fbfd6","--dress2":"#ffffff","--paper":"#fbfeff","--soft":"#e2f1f5","--gold":"#cfa24a"},
+  t:{scene:"#cfe6ee",paper:"#fbfeff",ink:"#17405a",accent:"#2f7f9d",metal:"#e6bd62",soft:"#e2f1f5"}}
+];
+</script>
+<style>
+:root{--bg:#fbdfe3;--bg2:#f8d0d8;--stage:#fff4f3;--tx:#6a2342;--hl:#b23a63;--ink:#6a2342;--mute:#80505f;--acc:#c74a72;--dress:#ec7d9d;--dress2:#ffc4d1;--paper:#fffaf7;--soft:#fdeaec;--gold:#d9a23c;--num:var(--acc);--skin:#f8d2b3;--hair:#6b3f2c}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{font:600 17px/1.55 Nunito,system-ui,sans-serif;color:var(--tx);background:var(--bg);overflow-x:hidden}
+section,footer{position:relative;padding:clamp(38px,8vw,66px) 22px;max-width:640px;margin:0 auto}
+h1,h3{font-family:"Yeseva One",serif;font-weight:400;line-height:1.12}
+h2{font:400 clamp(36px,10vw,54px)/1.05 "Marck Script",cursive;text-align:center;color:var(--hl);margin-bottom:clamp(20px,5vw,32px)}
+[data-r]{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+[data-r].in{opacity:1;transform:none}
+svg{display:block;overflow:visible}
+
+/* насловна: сводест капак од музичка кутија */
+.hero{max-width:none;min-height:100svh;padding:64px 12px 14px;display:flex;justify-content:center;background:radial-gradient(circle at 50% 38%,var(--bg) 30%,var(--bg2));overflow:hidden}
+.drape{display:none}
+.arch{position:relative;z-index:2;width:100%;max-width:460px;min-height:calc(100svh - 78px);border:6px solid var(--gold);border-radius:230px 230px 34px 34px;background:var(--stage);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 14px 24px}
+.arch::before{content:"";position:absolute;inset:7px;border:2px solid var(--gold);border-radius:inherit;opacity:.55;pointer-events:none}
+.arch::after{content:"";position:absolute;left:12%;right:12%;top:9%;height:58%;background:radial-gradient(closest-side,var(--dress2),transparent 68%);opacity:.6;pointer-events:none}
+.arch>*{position:relative;z-index:1}
+.fig{display:flex;flex-direction:column;align-items:center}
+.girl{height:min(35svh,310px);width:auto}
+.girl .body{transform-origin:100px 150px;animation:sway 3.6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.num{font:400 min(21svh,185px)/.8 "Yeseva One",serif;color:var(--num);font-feature-settings:"lnum";margin-top:22px}
+.plate{width:min(30svh,250px);height:14px;border-radius:9px;background:var(--gold);margin-top:-5px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.14)}
+.oval{display:none}
+.has-photo .fig{position:relative;width:min(64vw,33svh,270px);aspect-ratio:.8;margin:6px auto 22px;display:block}
+.has-photo .oval{display:block;position:absolute;inset:0;border-radius:50%;border:7px solid var(--gold);outline:3px solid var(--dress2);outline-offset:4px;overflow:hidden;background:var(--soft)}
+.oval img{width:100%;height:100%;object-fit:cover;display:block}
+.has-photo .girl{position:absolute;left:-20%;bottom:-8%;height:62%}
+.has-photo .plate{display:none}
+.has-photo .num{position:absolute;right:-15%;bottom:-5%;min-width:1.5em;height:1.5em;padding:0 .2em;border-radius:99px;background:var(--acc);border:4px solid var(--gold);color:#fff;text-shadow:none;font-size:min(7.4svh,56px);line-height:1.34;margin:0}
+.kick{font:700 clamp(12px,3.4vw,14px)/1.3 Nunito,sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-top:16px;color:var(--hl)}
+.arch h1{font-size:min(clamp(42px,14.5vw,84px),calc(min(100vw,460px)*1.24/var(--n,4)));line-height:1.02;max-width:100%;overflow-wrap:anywhere;margin:.08em 0 .1em}
+.agew{font:400 clamp(25px,7vw,32px)/1.1 "Marck Script",cursive;color:var(--hl)}
+.when{margin-top:12px;font:800 clamp(15px,4vw,18px)/1.4 Nunito,sans-serif}
+.when span{display:inline-block;padding:0 .5em}
+.when span:nth-child(2){border-left:2px solid var(--gold)}.when span:first-child[hidden]+span{border:0}.when span:nth-child(3){display:block}
+.arch>.fig,.arch>.kick,.arch>h1,.arch>.agew,.arch>.when{opacity:0;transform:translateY(20px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.arch>.fig{transform:scale(.8)}
+.go .arch>*{opacity:1!important;transform:none!important}
+.go .arch>.kick{transition-delay:.35s}.go .arch>h1{transition-delay:.45s}.go .arch>.agew{transition-delay:.6s}.go .arch>.when{transition-delay:.7s}
+
+/* поздрав: чевлички обесени на панделка */
+.greet{text-align:center;padding-top:0}
+.shoes{width:clamp(150px,44vw,190px);margin:0 auto 8px;transform-origin:50% 0}
+.shoes.in{animation:hang 4s ease-in-out infinite}
+@keyframes hang{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+.greet .d{font:400 clamp(32px,9vw,46px)/1.1 "Marck Script",cursive;color:var(--hl);margin-bottom:12px}
+.greet .d+p{font-size:clamp(18px,4.7vw,21px);max-width:27em;margin:0 auto}
+/* одбројување: бисери на конец */
+.cd{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:500px;margin:0 auto}
+.string{position:absolute;left:-22px;right:-22px;top:-10px;width:calc(100% + 44px);height:90px}
+.cd div{position:relative;text-align:center}
+.cd div:nth-of-type(2),.cd div:nth-of-type(3){translate:0 24px}
+.cd i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;font-style:normal;background:radial-gradient(circle at 32% 26%,#fff 0 12%,var(--paper) 32%,var(--dress2));box-shadow:0 8px 16px rgba(60,10,40,.16),inset 0 0 0 3px var(--gold)}
+.cd b{font:800 clamp(24px,7.4vw,38px)/1 Nunito,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.cd span{display:block;margin-top:8px;font-weight:700;font-size:clamp(13px,3.5vw,15px)}
+[data-sec=count]{padding-bottom:72px}
+/* малку за: страница од дневник */
+.diary{list-style:none;background:var(--paper);color:var(--ink);border-radius:12px 34px 34px 12px;padding:10px 22px 10px 52px;position:relative;box-shadow:0 10px 26px rgba(60,10,40,.12)}
+.diary::before{content:"";position:absolute;left:0;top:0;bottom:0;width:30px;border-radius:12px 0 0 12px;background:var(--dress)}
+.diary::after{content:"";position:absolute;left:12px;top:0;bottom:0;border-left:3px dashed var(--paper);opacity:.8}
+.diary li{padding:18px 0;position:relative}
+.diary li+li{border-top:2px dotted var(--dress)}
+.diary .bow{position:absolute;left:-63px;top:18px;width:56px}
+.diary small{font-weight:800;color:var(--mute)}
+.diary h3{font-size:clamp(20px,5.4vw,24px)}
+.diary p,.bill p,.info p{color:var(--mute)}
+/* програма: театарски плакат */
+.bill{list-style:none;counter-reset:a;background:var(--paper);color:var(--ink);border:4px solid var(--gold);border-radius:150px 150px 26px 26px;padding:52px 20px 20px;text-align:center;position:relative}
+.bill::before{content:"";position:absolute;inset:6px;border:2px solid var(--gold);border-radius:inherit;opacity:.5;pointer-events:none}
+.bill li{counter-increment:a;padding:6px 0 26px;position:relative}
+.bill li+li{padding-top:30px}
+.bill li+li::before{content:"";position:absolute;left:50%;top:0;width:12px;height:12px;margin-left:-6px;background:var(--gold);transform:rotate(45deg);box-shadow:16px -16px 0 -3px var(--gold),-16px 16px 0 -3px var(--gold)}
+.act{font:400 25px/1 "Marck Script",cursive;color:var(--acc)}
+.act::after{content:" " counter(a)}
+.bill time{display:block;font:400 clamp(36px,10vw,46px)/1.1 "Yeseva One",serif;color:var(--acc);font-feature-settings:"lnum"}
+.bill h3{font-size:clamp(21px,5.8vw,27px);margin:2px 0 6px}
+.bill .wh{color:var(--ink);font-weight:800}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.btns:empty{display:none}
+.btns a,.btns button{font:800 14px/1 Nunito,sans-serif;min-height:42px;display:inline-flex;align-items:center;padding:0 16px;border-radius:99px;border:2px solid var(--gold);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer}
+.btns a:first-child{background:var(--soft);border-color:var(--acc)}
+/* галерија: овални огледала */
+.gal{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+.gal div{width:min(41%,190px)}
+.gal div:nth-child(3n){width:min(56%,250px)}
+.gal img{display:block;width:100%;aspect-ratio:.8;object-fit:cover;border-radius:50%;border:6px solid var(--gold);outline:3px solid var(--dress2);outline-offset:3px}
+/* детали: завеса */
+.info{display:grid;gap:22px}
+.info article{background:var(--paper);color:var(--ink);border-radius:18px;padding:44px 22px 20px;position:relative;overflow:hidden;text-align:center;box-shadow:0 8px 20px rgba(60,10,40,.1)}
+.info article::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:radial-gradient(ellipse 50% 100% at 50% 0,var(--dress) 96%,transparent) 50% 0/64px 30px repeat-x}
+.info article::after{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--gold)}
+.info article:nth-child(even)::before{background:radial-gradient(ellipse 50% 100% at 50% 0,var(--acc) 96%,transparent) 50% 0/64px 30px repeat-x}
+.info h3{font-size:22px;margin-bottom:4px}
+.tutu{width:150px;margin:0 auto 6px}
+/* одговор */
+form{background:var(--paper);color:var(--ink);border-radius:34px;padding:clamp(24px,6vw,38px) clamp(20px,5.5vw,34px);position:relative;margin-top:44px;box-shadow:0 12px 30px rgba(60,10,40,.14)}
+form>.bow{position:absolute;left:50%;top:-40px;width:124px;margin-left:-62px}
+.q{font:400 clamp(24px,6.6vw,30px)/1.2 "Yeseva One",serif;text-align:center;margin:22px 0 16px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans button{font:800 16px/1.15 Nunito,sans-serif;min-height:58px;border-radius:99px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;padding:8px 10px;transition:background .25s,color .25s}
+.ans button.on{background:var(--acc);color:#fff}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s ease}
+.more>div{overflow:hidden;min-height:0}
+.answered .more{grid-template-rows:1fr}
+label{display:block;margin-top:16px;font-weight:800;font-size:15px}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:600 16px/1.3 Nunito,sans-serif;color:var(--ink);background:var(--soft);border:0;border-bottom:3px solid var(--dress);border-radius:14px 14px 4px 4px;padding:12px 14px;min-height:50px}
+textarea{min-height:92px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--gold);outline-offset:1px}
+input.err{border-color:#c0182b}
+form [type=submit]{width:100%;margin-top:22px;min-height:58px;border:0;border-radius:99px;background:var(--acc);color:#fff;font:400 21px/1 "Yeseva One",serif;cursor:pointer;box-shadow:inset 0 0 0 3px var(--acc),inset 0 0 0 5px var(--dress2)}
+[data-thanks]{display:none;text-align:center;padding:24px 0 6px}
+[data-thanks].show{display:block;animation:pop .7s ease}
+@keyframes pop{from{transform:translateY(20px);opacity:0}}
+[data-thx-t]{font:400 clamp(26px,7vw,34px)/1.2 "Yeseva One",serif}
+[data-thx-s]{margin-top:8px;font-size:18px}
+.sent .q,.sent .ans,.sent .more{display:none}
+/* крај */
+footer{text-align:center;padding-bottom:max(56px,env(safe-area-inset-bottom))}
+.trio{display:flex;justify-content:center;align-items:flex-end;margin-bottom:14px}
+.trio svg{width:clamp(92px,27vw,130px)}
+.trio svg:nth-child(2){width:clamp(116px,34vw,164px);margin:0 -10px}
+.bye{font:400 clamp(40px,11.5vw,62px)/1.05 "Marck Script",cursive;color:var(--hl)}
+.fn{font:400 clamp(26px,7vw,34px)/1.2 "Yeseva One",serif;margin:8px 0 14px;overflow-wrap:anywhere}
+@media (min-width:900px){
+ .drape{display:block;position:absolute;z-index:1;top:0;bottom:0;width:calc(50% - 300px);background:repeating-linear-gradient(90deg,var(--acc) 0 26px,var(--dress) 26px 52px);border-radius:0 0 60% 0;box-shadow:inset 0 -14px 0 var(--gold)}
+ .drape.l{left:0}.drape.r{right:0;border-radius:0 0 0 60%}
+ .info{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.still [data-r]{opacity:1!important;transform:none!important}.still [data-r],.still .hero *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="girl" viewBox="0 0 200 296">
+  <g class="body">
+  <path d="M97 190 L64 226 L95 246" fill="none" stroke="var(--skin)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M80 231 Q100 238 106 249 Q92 256 74 243Z" fill="var(--acc)"/>
+  <path d="M105 190 L101 268" stroke="var(--skin)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M94 254 Q101 260 109 254 Q109 278 104 292 H98 Q93 276 94 254Z" fill="var(--acc)"/>
+  <path d="M94 246 L109 236 M95 235 L109 247" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M84 141 C34 124 36 52 92 25 M116 141 C166 124 164 52 108 25" fill="none" stroke="var(--skin)" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="100" cy="47" r="16" fill="var(--hair)"/><path d="M85 55 Q100 63 115 55 L113 63 H87Z" fill="var(--gold)"/>
+  <rect x="93" y="118" width="14" height="20" rx="6" fill="var(--skin)"/><path d="M93 126q7 7 14 0v5q-7 5-14 0z" fill="#000" opacity=".1"/>
+  <path d="M81 136 Q90 134 92 138 Q100 150 108 138 Q110 134 119 136 L114 178 H86Z" fill="var(--dress)"/>
+  <circle cx="67" cy="94" r="6" fill="var(--skin)"/><circle cx="133" cy="94" r="6" fill="var(--skin)"/>
+  <circle cx="100" cy="92" r="34" fill="var(--skin)"/>
+  <path d="M65 94 A35 36 0 0 1 135 94 Q128 72 108 68 Q82 72 65 94Z" fill="var(--hair)"/>
+  <path d="M80 97 q6 6 12 0 M108 97 q6 6 12 0" fill="none" stroke="#4a2a20" stroke-width="3" stroke-linecap="round"/>
+  <path d="M92 108 q8 8 16 0" fill="none" stroke="#b2424f" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="78" cy="106" r="5.5" fill="#ff8d98" opacity=".6"/><circle cx="122" cy="106" r="5.5" fill="#ff8d98" opacity=".6"/>
+  <path d="M26 184 Q100 146 174 184 q0 14-15 13 q-6 13-20 7 q-9 13-23 5 q-16 11-32 0 q-14 8-23-5 q-14 6-20-7 q-15 1-15-13Z" fill="var(--dress2)"/>
+  <path d="M38 180 Q100 150 162 180 q-1 11-14 10 q-6 10-18 5 q-8 10-19 4 q-11 8-22 0 q-11 6-19-4 q-12 5-18-5 q-13 1-14-10Z" fill="var(--dress)"/>
+  <path d="M62 176 L52 188 M84 170 L80 196 M116 170 L120 196 M138 176 L148 188" stroke="#fff" stroke-width="2.5" opacity=".5" stroke-linecap="round"/>
+  <path d="M86 168 H114 V177 Q100 182 86 177Z" fill="var(--gold)"/>
+  </g>
+ </symbol>
+ <symbol id="bow" viewBox="0 0 120 76"><path d="M54 40 L30 74 L46 70 L52 76 L62 44Z M66 40 L90 74 L74 70 L68 76 L58 44Z" fill="var(--acc)"/><path d="M58 30 C34 0 4 2 4 30 C4 56 36 54 58 40Z M62 30 C86 0 116 2 116 30 C116 56 84 54 62 40Z" fill="var(--dress)"/><path d="M56 33 C40 20 22 18 18 30 C22 42 40 42 56 37Z M64 33 C80 20 98 18 102 30 C98 42 80 42 64 37Z" fill="#000" opacity=".12"/><rect x="50" y="24" width="20" height="23" rx="8" fill="var(--acc)"/></symbol>
+</defs></svg>
+
+<section class="hero" data-sec="hero">
+  <i class="drape l"></i><i class="drape r"></i>
+  <div class="arch">
+    <div class="fig">
+      <div class="oval" id="oval"></div>
+      <svg class="girl" viewBox="0 0 200 296" aria-hidden="true"><use href="#girl"/></svg>
+      <div class="plate"></div>
+      <div class="num" id="num"></div>
+    </div>
+    <p class="kick">Роденденска претстава</p>
+    <h1 data-k="name"></h1>
+    <p class="agew" id="agew"><span>Полни</span> <b data-k="age"></b> <span data-yr>години</span></p>
+    <p class="when"><span data-k="dateText" data-hide="dateText"></span><span data-k="time" data-hide="time"></span><span data-k="place" data-hide="place"></span></p>
+  </div>
+</section>
+
+<section class="greet" data-sec="greet">
+  <svg class="shoes" data-r viewBox="0 0 190 210" aria-hidden="true">
+    <path d="M95 -20 V34 C70 60 60 80 62 112 M95 34 C120 60 130 80 128 112 M95 34 C84 64 84 84 92 104 M95 34 C108 64 104 84 98 104" fill="none" stroke="var(--dress)" stroke-width="6" stroke-linecap="round"/>
+    <g id="sh"><path d="M44 100 Q72 88 96 102 Q104 130 90 168 Q82 200 66 202 Q50 202 46 170 Q34 128 44 100Z" fill="var(--acc)"/><path d="M52 106 Q72 98 88 108 Q92 128 82 146 Q70 156 60 146 Q48 126 52 106Z" fill="var(--paper)"/><path d="M52 106 Q72 98 88 108 Q90 116 88 124 Q70 112 51 122Z" fill="#000" opacity=".12"/><path d="M52 182 Q66 190 80 182 Q76 202 66 202 Q56 202 52 182Z" fill="var(--dress2)"/></g>
+    <use href="#sh" transform="translate(190 6) scale(-1 1)"/>
+    <svg x="58" y="6" width="74" height="47" viewBox="0 0 120 76"><use href="#bow"/></svg>
+  </svg>
+  <p class="d" data-k="dear" data-r></p>
+  <p data-r>Чевличките се врзани, музиката почнува! Ве поканувам на мојот роденден. Ќе танцуваме, ќе се вртиме и ќе јадеме торта, а најубаво ќе биде ако сте со мене на сцената.</p>
+</section>
+
+<section data-sec="count">
+  <h2 data-r>До првиот чекор</h2>
+  <div class="cd" data-r><svg class="string" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 Q200 124 400 0" fill="none" stroke="var(--gold)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><div><i><b id="cd">0</b></i><span>дена</span></div><div><i><b id="ch">0</b></i><span>часа</span></div><div><i><b id="cm">0</b></i><span>минути</span></div><div><i><b id="cs">0</b></i><span>секунди</span></div></div>
+</section>
+
+<section data-sec="story">
+  <h2 data-r><span>Малку за</span> <span data-k="name"></span></h2>
+  <ul class="diary" id="story" data-r></ul>
+</section>
+
+<section data-sec="program">
+  <h2 data-r>Програма на претставата</h2>
+  <ol class="bill" id="prog"></ol>
+</section>
+
+<section data-sec="gallery">
+  <h2 data-r>Пред огледалото</h2>
+  <div class="gal" id="gal"></div>
+</section>
+
+<section data-sec="info">
+  <svg class="tutu" data-r viewBox="0 0 150 110" aria-hidden="true"><path d="M75 16 q0-12 9-10 q8 4-1 12 q-8 5-8 10 L46 42 H104 L75 28" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 40 Q62 38 64 44 Q75 56 86 44 Q88 38 98 40 L92 74 H58Z" fill="var(--dress)"/><path d="M4 86 Q75 44 146 86 q-2 13-15 11 q-8 12-21 5 q-12 11-24 3 q-11 7-22 0 q-12 8-24-3 q-13 7-21-5 q-13 2-15-11Z" fill="var(--dress2)"/><path d="M18 82 Q75 50 132 82 q-3 9-14 8 q-8 9-18 4 q-12 8-25 0 q-13 8-25 0 q-10 5-18-4 q-11 1-14-8Z" fill="var(--dress)"/><path d="M58 66 H92 V74 Q75 80 58 74Z" fill="var(--gold)"/></svg>
+  <h2 data-r>Пред да се крене завесата</h2>
+  <div class="info" id="info"></div>
+</section>
+
+<section data-sec="rsvp">
+  <h2 data-r>Резервирајте место</h2>
+  <form id="rsvp" data-r>
+    <svg class="bow" viewBox="0 0 120 76" aria-hidden="true"><use href="#bow"/></svg>
+    <p class="q">Дали ќе дојдете?</p>
+    <div class="ans"><button type="button" data-a="yes">Да, доаѓаме!</button><button type="button" data-a="no">За жал, не</button></div>
+    <div class="more"><div>
+      <label>Име и презиме<input name="name" autocomplete="name"></label>
+      <div data-yes-only hidden>
+        <label>Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Алергии или посебна исхрана<input name="diet"></label>
+      </div>
+      <label>Порака или честитка<textarea name="msg"></textarea></label>
+      <button type="submit">Испрати</button>
+    </div></div>
+    <div data-thanks><p data-thx-t></p><p data-thx-s></p></div>
+  </form>
+</section>
+
+<footer data-sec="foot">
+  <div class="trio" data-r aria-hidden="true"><svg viewBox="0 0 200 296" style="--hair:#c98a45"><use href="#girl"/></svg><svg viewBox="0 0 200 296"><use href="#girl"/></svg><svg viewBox="0 0 200 296" style="--hair:#2e2230;--skin:#dba37c"><use href="#girl"/></svg></div>
+  <p class="bye" data-r>Се гледаме на сцената!</p>
+  <p class="fn" data-k="name" data-r></p>
+  <p data-r data-hide="rsvpBy"><span>Ве молиме одговорете до</span> <span data-k="rsvpBy"></span></p>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>Object.assign(window.PREVOD||{},{"година":["vjeç",""]})</script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,E=P.esc,T=P.tr,$=s=>document.querySelector(s),R=document.documentElement;
+  R.style.setProperty('--n',Math.max(4,...String(D.name||'').split(/[\s-]+/).map(w=>w.length)));
+  const off=k=>{const s=$(`[data-sec="${k}"]`);if(s)s.style.display='none'};
+  document.querySelectorAll('[data-hide]').forEach(el=>{if(!D[el.dataset.hide])el.hidden=true});
+  if(D.age)$('[data-yr]').textContent=T(D.age==='1'?'година':'години');else $('#agew').hidden=true;
+  // бројот е подиум за балерината; без години останува само златната плоча
+  if(D.age)$('#num').textContent=D.age;else $('#num').hidden=true;
+  const ph=P.photo(900);
+  if(ph)$('#oval').innerHTML=`<img src="${E(ph)}" alt="">`;
+
+  P.countdown(t=>{$('#cd').textContent=t.d;$('#ch').textContent=t.h;$('#cm').textContent=t.m;$('#cs').textContent=t.s});
+
+  const story=D.story||[];
+  if(!story.length)off('story');
+  $('#story').innerHTML=story.map(s=>`<li data-item="${E(s.item||'')}"><svg class="bow" viewBox="0 0 120 76" aria-hidden="true"><use href="#bow"/></svg>${s.yr?`<small>${E(s.yr)}</small>`:''}${s.title?`<h3>${E(s.title)}</h3>`:''}${s.text?`<p>${E(s.text)}</p>`:''}</li>`).join('');
+
+  const prog=D.program||[];
+  if(!prog.length)off('program');
+  $('#prog').innerHTML=prog.map((ev,i)=>`<li data-r data-item="${E(ev.item||'')}"><p class="act"><span>${T('Чин')}</span></p>${ev.time?`<time>${E(ev.time)}</time>`:''}<h3>${E(ev.title)}</h3>${ev.where?`<p class="wh">${E(ev.where)}</p>`:''}${ev.text&&ev.text!==ev.where?`<p>${E(ev.text)}</p>`:''}<div class="btns">${P.hasMap(ev)?`<a href="${E(P.mapOf(ev))}">${T('Мапа')}</a>`:''}${P.hasCal(ev)?`<a href="${E(P.gcalUrl(ev))}">${T('Google календар')}</a><button type="button" data-ics="${i}">${T('Apple / Outlook')}</button>`:''}</div></li>`).join('');
+  $('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(prog[+b.dataset.ics])});
+
+  const pics=P.photos(700);
+  if(!pics.length)off('gallery');
+  $('#gal').innerHTML=pics.map(u=>`<div data-r><img src="${E(u)}" alt="" loading="lazy"></div>`).join('');
+
+  const det=D.details||[];
+  if(!det.length)off('info');
+  $('#info').innerHTML=det.map(d=>`<article data-r data-item="${E(d.item||'')}">${d.title?`<h3>${E(d.title)}</h3>`:''}${d.text?`<p>${E(d.text)}</p>`:''}</article>`).join('');
+
+  P.rsvp($('#rsvp'));
+  if(P.still)R.classList.add('go','still');
+  P.start(()=>R.classList.add('go'));
+  P.reveal();
+})();
+</script>
+</body>
+</html>

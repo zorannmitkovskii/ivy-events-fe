@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нацрт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Класичен нацрт",sw:["#1f4e9c","#ffffff","#d9dde3"],t:{scene:"#d6dae1",paper:"#ffffff",ink:"#10254a",accent:"#1f4e9c",metal:"#9aa4b4",soft:"#e9eef6"}},
+ {name:"Ноќна сина",sw:["#14305f","#b8c4d6","#f5f7fb"],t:{scene:"#0b1424",paper:"#f5f7fb",ink:"#0f1f3d",accent:"#14305f",metal:"#b8c4d6",soft:"#dfe7f3"}},
+ {name:"Графитна копија",sw:["#2c2e33","#c9b27c","#f6f5f2"],t:{scene:"#151618",paper:"#f6f5f2",ink:"#1d1e21",accent:"#2c2e33",metal:"#c9b27c",soft:"#e8e6e0"}},
+ {name:"Зелена копија",sw:["#1c5a4a","#fbfaf4","#e4e2d8"],t:{scene:"#e2e0d6",paper:"#fbfaf4",ink:"#143328",accent:"#1c5a4a",metal:"#b89a5a",soft:"#eeeadb"}}
+];
+</script>
+<style>
+:root{
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ln:var(--t-onaccent);--m:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--ln)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.scene.out{opacity:0;transition:opacity .5s ease}
+/* маса за цртање */
+.world{position:absolute;inset:0;overflow:hidden;will-change:transform,clip-path;
+  background:radial-gradient(ellipse 100% 80% at 30% 20%,var(--t-scene-l),var(--t-scene) 60%,var(--t-scene-d))}
+.world::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.4;mix-blend-mode:overlay;pointer-events:none}
+/* лист */
+.sheet{position:absolute;inset:var(--m);display:flex;flex-direction:column;padding:calc(max(88px,10svh) - var(--m)) 22px 18px;border-radius:2px;
+  background:
+    linear-gradient(90deg,transparent calc(50% - 30px),rgba(255,255,255,.05) 50%,rgba(0,0,0,.07) calc(50% + 1px),transparent calc(50% + 34px)),
+    linear-gradient(180deg,transparent calc(50% - 30px),rgba(255,255,255,.045) 50%,rgba(0,0,0,.06) calc(50% + 1px),transparent calc(50% + 34px)),
+    linear-gradient(color-mix(in srgb,var(--ln) 11%,transparent) 1px,transparent 1px) 0 0/60px 60px,
+    linear-gradient(90deg,color-mix(in srgb,var(--ln) 11%,transparent) 1px,transparent 1px) 0 0/60px 60px,
+    linear-gradient(color-mix(in srgb,var(--ln) 5%,transparent) 1px,transparent 1px) 0 0/12px 12px,
+    linear-gradient(90deg,color-mix(in srgb,var(--ln) 5%,transparent) 1px,transparent 1px) 0 0/12px 12px,
+    radial-gradient(ellipse at 50% 40%,var(--t-accent-l) -40%,var(--t-accent) 55%,var(--t-accent-d) 150%);
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 18px 40px -10px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.25)}
+.sheet::before{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--ln) 72%,transparent);pointer-events:none}
+.sheet::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.55;mix-blend-mode:soft-light;pointer-events:none}
+.head{position:relative;text-align:center}
+.dear{font-size:clamp(11.5px,3.1vw,14px);letter-spacing:.06em;opacity:.92}
+.dear:empty{display:none}
+.ttl{margin-top:.45em;font:500 clamp(25px,min(8.3vw,5.2svh),58px)/1.1 Jost,sans-serif;letter-spacing:.07em;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
+.dim{display:block;width:min(74%,420px);height:12px;margin:clamp(8px,1.6svh,16px) auto 0;overflow:visible}
+.draw{position:relative;flex:1;min-height:0;margin:clamp(2px,1svh,12px) 0}
+.draw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.d{fill:none;stroke:var(--ln);stroke-width:1.15;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;
+  transition:stroke-dashoffset var(--t,.8s) cubic-bezier(.55,0,.2,1) var(--d,0s)}
+.d.thin{stroke-width:.6}.d.bold{stroke-width:1.7}
+.d.pre{stroke-dashoffset:0}
+.on .d{stroke-dashoffset:0}
+.f{fill:var(--ln);opacity:0;transition:opacity .7s ease var(--d,0s)}
+.fill .f{opacity:var(--o,.12)}
+.tx{font:500 6.6px "IBM Plex Mono",monospace;fill:var(--ln);opacity:0;transition:opacity .5s ease var(--d,0s);letter-spacing:.04em}
+.on .tx{opacity:.92}
+.axis{fill:none;stroke:var(--ln);stroke-width:.55;stroke-dasharray:9 2.4 1.4 2.4;opacity:.28;transition:opacity .8s ease}
+.on .axis{opacity:.62}
+#door{fill:var(--t-paper);opacity:0;transition:opacity .55s ease}
+.lit #door{opacity:1}
+.thru #door{opacity:0;transition:opacity .4s ease}
+.halo{fill:var(--t-paper);opacity:0;transition:opacity .7s ease;filter:blur(7px)}
+.lit .halo{opacity:.5}
+.thru .halo{opacity:0}
+/* табела со податоци */
+.tb{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid color-mix(in srgb,var(--ln) 72%,transparent);
+  background:color-mix(in srgb,var(--t-accent) 70%,transparent)}
+.tb>div{padding:7px 10px 8px;border-top:1px solid color-mix(in srgb,var(--ln) 40%,transparent);min-width:0}
+.tb>div:first-child,.tb>.w2:first-child{border-top:0}
+.tb>.w2{grid-column:1/-1}
+.tb>.h2+.h2{border-left:1px solid color-mix(in srgb,var(--ln) 40%,transparent)}
+.tb small{display:block;font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.72}
+.tb b{display:block;margin-top:2px;font:500 clamp(13px,3.6vw,16px)/1.25 Jost,sans-serif;letter-spacing:.05em;text-transform:uppercase;overflow-wrap:anywhere}
+.tb .mono{font:500 12.5px/1.3 "IBM Plex Mono",monospace;letter-spacing:.04em}
+.tap{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:max-content;max-width:88vw;padding:.82em 1.7em .86em;border-radius:99px;z-index:3;
+  font:500 clamp(13.5px,3.7vw,16px)/1.2 "IBM Plex Mono",monospace;color:var(--t-ink);background:var(--t-paper);box-shadow:0 8px 22px rgba(0,0,0,.34),inset 0 0 0 1px rgba(0,0,0,.06);
+  animation:pulse 2.4s ease-in-out infinite;transition:opacity .35s}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.9}50%{transform:translate(-50%,-50%) scale(1.045);opacity:1}}
+.on .tap{opacity:0;animation:none}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:rgba(12,14,18,.5);
+  border:1px solid rgba(255,255,255,.32);padding:10px 15px;border-radius:30px;cursor:pointer;transition:opacity .5s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+@media (min-width:900px){
+  :root{--m:22px}
+  .sheet{left:50%;right:auto;width:min(calc(100vw - 44px),1120px);transform:translateX(-50%);padding:48px 44px 30px;
+    display:grid;grid-template-columns:1fr minmax(300px,36%);grid-template-rows:auto 1fr;column-gap:40px}
+  .head{grid-column:2;grid-row:1;text-align:left;padding-top:46px}
+  .dim{margin-left:0}
+  .draw{grid-column:1;grid-row:1/3;margin:0}
+  .tb{grid-column:2;grid-row:2;align-self:end}
+  .ttl{font-size:clamp(30px,3.4vw,50px)}
+}
+@media (max-height:680px){.sheet{padding-top:70px;padding-bottom:16px}.ttl{font-size:clamp(21px,4.6svh,32px)}.tb>div{padding:5px 9px 6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="world" id="world">
+    <div class="sheet">
+      <div class="head">
+        <p class="dear" data-k="dear"></p>
+        <h1 class="ttl" data-k="title"></h1>
+        <svg class="dim" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6H298M2 1V11M298 1V11" fill="none" stroke="var(--ln)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+      </div>
+      <div class="draw"><svg id="svg" viewBox="0 0 360 296" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        <span class="tap">Допрете за отворање</span></div>
+      <div class="tb" id="tb">
+        <div class="w2" data-if="company"><small>Домаќин</small><b data-k="company"></b></div>
+        <div class="w2" data-if="dateText"><small>Датум</small><b data-k="dateText"></b></div>
+        <div class="h2"><small>Лист</small><b class="mono">01 / 01</b></div>
+        <div class="h2"><small>Размер</small><b class="mono">1 : 100</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,root=document.documentElement;
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  const sc=document.getElementById('scene'),skip=document.getElementById('skip'),world=document.getElementById('world'),svg=document.getElementById('svg');
+  document.querySelectorAll('[data-if]').forEach(el=>{if(!D[el.dataset.if])el.remove()});
+  // ---- цртежот: изглед на објект со влез во средината ----
+  const G=250;let s='';
+  const L=(d,dl,t,c)=>{s+='<path class="d '+(c||'')+'" pathLength="1" d="'+d+'" style="--d:'+dl+'s;--t:'+(t||.8)+'s"/>'};
+  const R=(x,y,w,h)=>'M'+x+' '+y+'h'+w+'v'+h+'h'+(-w)+'z';
+  const F=(x,y,w,h,o,dl)=>{s+='<rect class="f" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" style="--o:'+o+';--d:'+dl+'s"/>'};
+  const TX=(x,y,t,dl,a,rot)=>{s+='<text class="tx" x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'"'+(rot?' transform="rotate(-90 '+x+' '+y+')"':'')+' style="--d:'+dl+'s">'+t+'</text>'};
+  // исполни
+  F(40,130,90,102,.1,0);F(230,130,90,102,.1,.06);F(130,70,100,162,.2,.14);
+  F(34,124,98,6,.5,.22);F(228,124,98,6,.5,.22);F(126,64,108,6,.55,.26);F(146,112,68,6,.5,.3);
+  F(110,244,140,6,.3,.3);F(116,238,128,6,.24,.3);F(122,232,116,6,.18,.3);
+  const wx=[52,77,102,242,267,292];
+  wx.forEach((x,i)=>[146,190].forEach((y,j)=>F(x,y,16,30,.34,(.3+i*.05+j*.08).toFixed(2))));
+  F(147,80,7,28,.34,.4);F(206,80,7,28,.34,.45);
+  s+='<circle class="f" cx="180" cy="94" r="11" style="--o:.4;--d:.5s"/>';
+  s+='<rect class="halo" x="150" y="112" width="60" height="128"/><rect id="door" x="158" y="120" width="44" height="112"/>';
+  // оска
+  s+='<path class="axis" d="M180 14V268"/>';
+  // тло и шрафура (тлото е нацртано уште пред допирот)
+  s+='<path class="d bold pre" pathLength="1" d="M8 '+G+'H352"/>';
+  let h='';for(let x=14;x<350;x+=9)h+='M'+x+' '+G+'l-6 7';
+  L(h,.1,1.1,'thin');
+  // скали, кула, крила
+  L(R(110,244,140,6)+R(116,238,128,6)+R(122,232,116,6),.12,.9);
+  L('M130 232V70H230V232',.3,1.1,'bold');
+  L('M40 232V130H130M320 232V130H230',.55,1);
+  L(R(34,124,98,6)+R(228,124,98,6),.85,.8);
+  L(R(126,64,108,6),.95,.7);
+  L('M142 70V232M218 70V232',1,.8,'thin');
+  // влез
+  L('M158 232V120H202V232',1.1,.8,'bold');
+  L(R(146,112,68,6),1.25,.6);
+  L('M180 120V232',1.35,.5,'thin');
+  // прозорци
+  wx.forEach((x,i)=>[146,190].forEach((y,j)=>{L(R(x,y,16,30),(1.15+i*.06+j*.1).toFixed(2),.55);L('M'+(x+8)+' '+y+'v30M'+x+' '+(y+12)+'h16',(1.5+i*.05).toFixed(2),.4,'thin')}));
+  L(R(147,80,7,28)+R(206,80,7,28),1.45,.6);
+  s+='<circle class="d" pathLength="1" cx="180" cy="94" r="11" style="--d:1.5s;--t:.7s"/>';
+  L('M169 94H191M180 83V105',1.75,.4,'thin');
+  // јарбол и знаме
+  L('M180 64V26',1.6,.5);L('M180 28H203L197 34L203 40H180',1.85,.5);
+  // коти
+  L('M40 256V282M320 256V282',1.7,.4,'thin');L('M36 276H324M37 279L43 273M317 279L323 273',1.8,.6,'thin');TX(180,272,'28.00',2.1);
+  L('M326 70H346M326 '+G+'H346',1.8,.4,'thin');L('M340 66V254M337 73L343 67M337 253L343 247',1.9,.6,'thin');TX(336,160,'18.00',2.15,'middle',1);
+  L('M14 130H40M17 123H27L22 130Z',1.9,.5,'thin');TX(13,119,'+12.00',2.2,'start');
+  L('M14 64H126M17 57H27L22 64Z',2,.5,'thin');TX(13,53,'+18.00',2.25,'start');
+  s+='<circle class="d thin" pathLength="1" cx="334" cy="34" r="10" style="--d:2s;--t:.5s"/>';TX(334,36.4,'A',2.3);
+  svg.innerHTML=s;
+
+  let started=false,done=false,anims=[];const T=[];
+  const at=(ms,fn)=>T.push(setTimeout(fn,ms));
+  function end(){
+    if(done)return;done=true;T.forEach(clearTimeout);root.classList.add('done');
+    P.open();sc.classList.add('out');setTimeout(P.finish,540);
+  }
+  // влезот станува отвор кон поканата и погледот минува низ него
+  function through(){
+    if(done)return;done=true;root.classList.add('done');
+    const W=innerWidth,H=innerHeight,r=document.getElementById('door').getBoundingClientRect();
+    const poly=(l,t,rr,b)=>'polygon(evenodd,-2px -2px,'+(W+2)+'px -2px,'+(W+2)+'px '+(H+2)+'px,-2px '+(H+2)+'px,-2px -2px,'+
+      [[l,t],[l,b],[rr,b],[rr,t],[l,t]].map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')';
+    const p0=poly(r.left+.5,r.top+.5,r.right-.5,r.bottom-.5),p1=poly(-1,-1,W+1,H+1);
+    world.style.clipPath=p0;world.style.transformOrigin=(r.left+r.width/2).toFixed(1)+'px '+(r.top+r.height/2).toFixed(1)+'px';
+    P.open();sc.classList.add('thru');
+    const o={duration:1350,delay:180,easing:'cubic-bezier(.62,0,.3,1)',fill:'forwards'};
+    anims=[world.animate([{clipPath:p0},{clipPath:p1}],o),world.animate([{transform:'scale(1)'},{transform:'scale(1.7)'}],o)];
+    setTimeout(P.finish,1560);
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end();
+    sc.classList.add('on');
+    at(2500,()=>sc.classList.add('fill'));
+    at(2950,()=>sc.classList.add('lit'));
+    at(3500,through);
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  skip.addEventListener('click',()=>{if(done)return;started=true;end()});
+})();
+</script>
+</body>
+</html>

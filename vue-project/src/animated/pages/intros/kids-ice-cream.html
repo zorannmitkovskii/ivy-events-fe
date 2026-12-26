@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Топки сладолед</title>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Nunito:wght@800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Летна јагода",sw:["#d9f2fb","#cf3355","#ffd58a"],t:{scene:"#bfe8f7",paper:"#fffdf8",ink:"#56202c",accent:"#cf3355",metal:"#ffc94f",soft:"#e8f7fd"}},
+ {name:"Чоколадо и праска",sw:["#fdebd6","#6a3522","#f58f5e"],
+  t:{scene:"#ffd4ab",paper:"#fffaf3",ink:"#4a2415",accent:"#6a3522",metal:"#ffc057",soft:"#fdebd6"}},
+ {name:"Пистаќи",sw:["#edf6dc","#3b7a49","#ff9cb2"],
+  t:{scene:"#cfe9b1",paper:"#fffffa",ink:"#23412a",accent:"#3b7a49",metal:"#ffd35c",soft:"#edf6dc"}},
+ {name:"Боровинка ноќе",sw:["#1c2152","#ab8dff","#ff97b8"],
+  t:{scene:"#1c2152",paper:"#fbf8ff",ink:"#2a2266",accent:"#ab8dff",metal:"#ffd66f",soft:"#e8e4ff"}}
+];
+</script>
+<style>
+:root{--fb:Nunito,system-ui,sans-serif;--waf:#f0b765;--wafd:#c9853a;--drip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='100'%3E%3Cpath d='M0 0H360V45a15 15 0 0 1-30 0V35a15 15 0 0 0-30 0V71a15 15 0 0 1-30 0V35a15 15 0 0 0-30 0V41a15 15 0 0 1-30 0V35a15 15 0 0 0-30 0V57a15 15 0 0 1-30 0V35a15 15 0 0 0-30 0V83a15 15 0 0 1-30 0V35a15 15 0 0 0-30 0V49a15 15 0 0 1-30 0V35a15 15 0 0 0-30 0V0z'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:var(--fb);color:var(--t-onscene)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .5s ease}
+svg{display:block;overflow:visible}
+.out.scene{opacity:0}
+.tap{position:absolute;left:50%;bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 0;width:max-content;max-width:92%;font:800 clamp(15px,4vw,18px)/1 var(--fb);padding:.85em 1.5em;border-radius:99px;background:var(--t-metal);color:var(--t-ink);box-shadow:0 5px 0 rgba(0,0,0,.22);animation:pulse 1.5s ease-in-out infinite;transition:opacity .3s;z-index:6}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.s1 .tap{opacity:0;animation:none}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font:800 11px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(30,20,45,.6);border:1px solid rgba(255,255,255,.5);padding:12px 16px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+.bgd{position:absolute;inset:0;background:var(--t-scene)}
+.bgd::before{content:"";position:absolute;inset:-40vmax;left:50%;top:66%;width:240vmax;height:240vmax;margin:-120vmax;inset:auto;left:50%;top:66%;background:repeating-conic-gradient(var(--t-scene-l) 0 10deg,transparent 10deg 20deg);opacity:.5;border-radius:50%;animation:sp 70s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.txt{position:absolute;left:0;right:0;top:max(94px,13svh);padding:0 18px;text-align:center;z-index:2;transition:opacity .3s ease,transform .35s ease}
+.dear{font:800 clamp(14px,3.8vw,18px)/1.3 var(--fb)}
+.name{font:700 clamp(50px,30vw,150px)/1 'Amatic SC',Nunito,sans-serif;-webkit-text-stroke:1.5px currentColor;overflow-wrap:anywhere;padding:.04em 0}
+.date{font:800 clamp(15px,4.1vw,20px)/1.3 var(--fb)}
+.tower{position:absolute;left:50%;bottom:calc(max(22px,env(safe-area-inset-bottom) + 14px) + 60px);height:min(74svh,150vw);aspect-ratio:300/640;translate:-50% 0;z-index:3}
+.tower svg{width:100%;height:100%}
+.sc{transform-box:fill-box;transform-origin:50% 100%}
+.f{opacity:0;transform:translateY(-560px)}
+.s1 .f{opacity:1;transform:none;transition:opacity .1s linear var(--d),transform .55s cubic-bezier(.45,1.25,.55,1) var(--d)}
+.one{animation:nod 2.6s ease-in-out infinite alternate}
+@keyframes nod{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scaleY(.97)}}
+.s1 .one{animation:sq .5s ease .55s 3}
+@keyframes sq{0%,100%{transform:none}35%{transform:scale(1.07,.9)}}
+.s1 .txt{opacity:0;transform:translateY(-20px)}
+/* прелив */
+.syr{position:absolute;left:0;right:0;top:-2px;height:calc(100% + 4px);background:var(--t-accent);transform:translateY(calc(-100% - 110px));z-index:5}
+.syr::before,.syr::after{content:"";position:absolute;left:0;right:0;height:99px;background:var(--t-accent);-webkit-mask:var(--drip) 50% 0/360px 100px repeat-x;mask:var(--drip) 50% 0/360px 100px repeat-x}
+.syr::after{top:calc(100% - 1px)}.syr::before{bottom:calc(100% - 1px);transform:scaleY(-1)}
+.syr i{position:absolute;width:22px;height:9px;border-radius:5px}
+.syr b{position:absolute;width:12px;border-radius:9px;background:#fff;opacity:.2}
+.s2 .syr{transform:none;transition:transform 1.25s cubic-bezier(.5,.05,.4,1)}
+.s3>:not(.syr){display:none}
+.s3 .syr{transform:translateY(calc(100% + 110px));transition:transform 1.35s cubic-bezier(.5,.02,.55,.95)}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање на поканата">
+  <div class="bgd"></div>
+  <div class="txt"><p class="dear" data-k="dear"></p><p class="name" data-k="name"></p><p class="date" data-k="dateText"></p></div>
+  <div class="tower"><svg viewBox="0 0 300 640" aria-hidden="true" id="tw"></svg></div>
+  <div class="tap">Допрете за отворање</div>
+  <div class="syr" id="syr"></div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,th=P.theme,R=document.documentElement,$=s=>document.querySelector(s);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1',sc=$('#scene');
+  if(EMBED)R.classList.add('embed');
+  if(th&&th.dark)R.classList.add('dark');
+  if(!D.dateText)$('.date').hidden=true;
+  const L=[...(D.name||'')].length,AGE=D.age&&D.age.length<3?D.age:'';
+  let started=false,done=false;const T=[],at=(ms,fn)=>T.push(setTimeout(fn,ms)),cls=(ms,c)=>at(ms,()=>sc.classList.add(c));
+  if(L>5)$('.name').style.fontSize=`clamp(44px,${Math.min(30,190/L).toFixed(1)}vw,${Math.min(150,1500/L)|0}px)`;
+  const scoop=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`+[-.8,-.42,0,.42,.8].map((k,i)=>`<circle cx="${x+k*r}" cy="${y+r*[.66,.86,.92,.86,.66][i]}" r="${r*.25}" fill="${f}"/>`).join('')+`<ellipse cx="${x-r*.46}" cy="${y-r*.5}" rx="${r*.24}" ry="${r*.14}" fill="#fff" opacity=".45" transform="rotate(-38 ${x-r*.46} ${y-r*.5})"/>`;
+  const face=(x,y)=>`<circle cx="${x-24}" cy="${y}" r="7" fill="#2b1520"/><circle cx="${x+24}" cy="${y}" r="7" fill="#2b1520"/><circle cx="${x-22}" cy="${y-3}" r="2.2" fill="#fff"/><circle cx="${x+26}" cy="${y-3}" r="2.2" fill="#fff"/><path d="M${x-13} ${y+13}q13 17 26 0" stroke="#2b1520" stroke-width="5.5" fill="none" stroke-linecap="round"/><circle cx="${x-42}" cy="${y+16}" r="10" fill="#ff5d7d" opacity=".35"/><circle cx="${x+42}" cy="${y+16}" r="10" fill="#ff5d7d" opacity=".35"/>`;
+  const c2='var(--t-metal)',c3='var(--t-paper)',c1=P.mix(th.accent,'#ffffff',.18);
+  $('#tw').innerHTML=`<defs><pattern id="wf" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="30" height="30" fill="var(--waf)"/><path d="M0 0H30M0 0V30" stroke="var(--wafd)" stroke-width="6"/></pattern></defs>
+   <path d="M66 446L137 626Q150 642 163 626L234 446Z" fill="url(#wf)"/>
+   ${AGE?`<path d="M80 482H220L184 574Q150 590 116 574Z" fill="var(--t-paper)"/><path d="M80 482H220L216 493H84Z" fill="var(--t-accent)"/><text x="150" y="553" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="${AGE.length>1?52:62}" fill="var(--t-ink)">${P.esc(AGE)}</text>`:''}
+   <g class="sc f" style="--d:1.25s">${scoop(150,150,62,c3)}<path d="M88 150A62 62 0 0 1 212 150c0 13-17 13-17 0 0-10-15-10-15 0v10c0 12-17 12-17 0 0-13-19-13-19-1 0 12-17 12-17 1v-8c0-12-18-12-18-1 0 11-21 11-21-1Z" transform="translate(0 -8)" fill="var(--t-accent)"/></g>
+   <g class="sc f" style="--d:1.6s"><path d="M152 66q6-22 26-22" stroke="#3f8a4a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="150" cy="78" r="17" fill="#e2304c"/><ellipse cx="144" cy="71" rx="5" ry="3.4" fill="#fff" opacity=".7"/></g>
+   <g class="sc f" style="--d:.7s">${scoop(150,256,69,c2)}${[[112,236,30],[140,214,-40],[176,232,60],[196,262,-20],[120,276,80],[154,262,10],[180,290,40]].map(([x,y,r],i)=>`<rect x="${x-9}" y="${y-3.4}" width="18" height="6.8" rx="3.4" fill="${i%2?'var(--t-accent)':'var(--t-paper)'}" transform="rotate(${r} ${x} ${y})"/>`).join('')}</g>
+   <g class="sc one">${scoop(150,370,80,c1)}${face(150,372)}</g>
+   <rect x="50" y="434" width="200" height="26" rx="13" fill="var(--waf)"/><path d="M68 447H232" stroke="var(--wafd)" stroke-width="6" stroke-dasharray="15 11" stroke-linecap="round"/>`;
+  const sy=$('#syr'),cols=[th.metal,th.paper,th.soft,P.mix(th.accent,th.metal,.6)];
+  for(let i=0;i<34;i++){const s=document.createElement('i');s.style.cssText=`left:${(i*61.8+7)%95+1}%;top:${(i*2.94+(i*i*7)%5)%96+1}%;background:${cols[i%4]};rotate:${i*53%180}deg`;sy.appendChild(s)}
+  [[12,8,26],[34,42,18],[68,20,30],[86,58,20],[20,70,16]].forEach(([x,y,h])=>{const b=document.createElement('b');b.style.cssText=`left:${x}%;top:${y}%;height:${h}%`;sy.appendChild(b)});
+  function run(){cls(2050,'s2');at(3380,()=>end(false))}                 // топки, па преливот го покрива екранот
+  function last(){sc.classList.add('s3');setTimeout(P.finish,1400)}       // преливот истекува надолу
+  function end(fast){
+    if(done)return;done=true;T.forEach(clearTimeout);R.classList.add('done');P.open();
+    if(fast){sc.classList.add('out');setTimeout(P.finish,550)}else last();
+  }
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end(true);
+    sc.classList.add('s1');run();
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('#skip').addEventListener('click',()=>{started=true;end(true)});
+})();
+</script>
+</body>
+</html>

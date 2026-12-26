@@ -3,7 +3,9 @@
   <!-- Not inside the design catalogue's preview frame (INV-202): the page around it already asks.
        Before the page: while an invitation is made it sits above it (CookieConsent's styles). -->
   <CookieConsent v-if="!embedded" />
-  <router-view />
+  <router-view v-slot="{ Component, route: shown }">
+    <component :is="Component" :key="invitationPageKey(shown)" />
+  </router-view>
   <AppToast />
   <AppConfirm />
   <EmailVerifyDialog />
@@ -18,6 +20,7 @@ import AppConfirm from "@/components/generic/AppConfirm.vue";
 import EmailVerifyDialog from "@/components/auth/EmailVerifyDialog.vue";
 import CookieConsent from "@/components/ui/CookieConsent.vue";
 import { useSeo } from "@/composables/useSeo";
+import { invitationPageKey } from "@/utils/invitationPageKey";
 
 useSeo();
 

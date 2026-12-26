@@ -755,6 +755,7 @@ describe('Category Mapping', () => {
     expect(categoryIdToEnum('birthdays')).toBe('BIRTHDAY');
     expect(categoryIdToEnum('corporate')).toBe('CORPORATE');
     expect(categoryIdToEnum('graduations')).toBe('GRADUATION');
+    expect(categoryIdToEnum('proms')).toBe('PROM');
     expect(categoryIdToEnum('dinners')).toBe('DINNER');
     expect(categoryIdToEnum('baby')).toBe('BABY_SHOWER');
     expect(categoryIdToEnum('conferences')).toBe('CONFERENCE');
@@ -766,6 +767,7 @@ describe('Category Mapping', () => {
     expect(enumToCategoryId('BIRTHDAY')).toBe('birthdays');
     expect(enumToCategoryId('CORPORATE')).toBe('corporate');
     expect(enumToCategoryId('GRADUATION')).toBe('graduations');
+    expect(enumToCategoryId('PROM')).toBe('proms');
     expect(enumToCategoryId('DINNER')).toBe('dinners');
     expect(enumToCategoryId('BABY_SHOWER')).toBe('baby');
     expect(enumToCategoryId('CONFERENCE')).toBe('conferences');

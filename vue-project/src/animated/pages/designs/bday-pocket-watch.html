@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Времето лета</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {"name":"Пергамент и месинг","sw":["#f1e6cf","#b5873a","#7d2a1f"],"vars":{},"t":{"scene":"#ecdfc3","paper":"#fffaf0","ink":"#33241a","accent":"#7d2a1f","metal":"#c4964a","soft":"#f8f1e0"}},
+ {"name":"Полноќ и сребро","sw":["#131c30","#c3ccd9","#dcb56c"],"vars":{"--bg":"#131c30","--bg2":"#1b2742","--panel":"#22304f","--ink":"#eef1f7","--mute":"#c0c9da","--m":"#a9b4c5","--md":"#5d6a80","--ml":"#edf1f6","--acc":"#e0ba74","--dial":"#f6f8fb","--dink":"#16203a","--dacc":"#94641a","--plate":"#16203a","--onb":"#131c30","--btn":"#e0ba74"},"t":{"scene":"#131c30","paper":"#f6f8fb","ink":"#16203a","accent":"#94641a","metal":"#b9c4d3","soft":"#e3e9f2"}},
+ {"name":"Розово злато","sw":["#f9ebe6","#c98a74","#96324d"],"vars":{"--bg":"#f9ebe6","--bg2":"#f2dad2","--panel":"#fffaf7","--ink":"#4a2530","--mute":"#77505b","--m":"#cc8f79","--md":"#94533f","--ml":"#f7d6c8","--acc":"#96324d","--dial":"#fffaf7","--dink":"#4a2530","--dacc":"#96324d","--plate":"#4a2530","--onb":"#ffffff","--btn":"#96324d"},"t":{"scene":"#f5e0d9","paper":"#fffaf7","ink":"#4a2530","accent":"#96324d","metal":"#cf957f","soft":"#fdf1ed"}},
+ {"name":"Зелена чоја","sw":["#16352c","#cba04c","#f5eeda"],"vars":{"--bg":"#16352c","--bg2":"#1c4136","--panel":"#235044","--ink":"#f7f0dd","--mute":"#cfd8c5","--m":"#c79a45","--md":"#7c5c22","--ml":"#f0d490","--acc":"#edc878","--dial":"#fdf7e6","--dink":"#1c332b","--dacc":"#8a4a1c","--plate":"#1c2f28","--onb":"#16352c","--btn":"#edc878"},"t":{"scene":"#16352c","paper":"#fdf7e6","ink":"#1c332b","accent":"#8a4a1c","metal":"#cba04c","soft":"#e8efdf"}}
+];
+</script>
+<style>
+:root{--bg:#f1e6cf;--bg2:#e6d7b8;--panel:#fcf6e8;--ink:#33241a;--mute:#5f4b3a;--m:#bd8f42;--md:#7a571f;--ml:#efd594;--acc:#7d2a1f;--dial:#fffaf0;--dink:#33241a;--dacc:#7d2a1f;--plate:#33241a;--onb:#fff;--btn:#7d2a1f;
+  --metal:linear-gradient(135deg,var(--ml),var(--m) 38%,var(--ml) 58%,var(--md))}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}body{overflow-x:hidden;position:relative}
+svg{display:block;overflow:visible}ul,ol{list-style:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns:empty{display:none}.btns a,.btns button{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s ease}.more>div{overflow:hidden;min-height:0;padding:0 3px}.answered .more{grid-template-rows:1fr}
+label{display:block}input,select,textarea{display:block;width:100%}textarea{min-height:96px;resize:vertical}
+[data-thanks]{display:none;text-align:center}[data-thanks].show{display:block}.sent .q,.sent .ans,.sent .more{display:none}
+.hero h1,.foot .n{width:100%;max-width:100%;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.still [data-r]{opacity:1!important;transform:none!important}.still *{animation:none!important;transition:none!important}
+html{background:var(--bg)}
+body{font:600 22px/1.45 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;color:var(--ink);background:var(--bg)}
+.w{max-width:600px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+section{position:relative}section:not(.hero){padding:clamp(48px,11vw,88px) 0}
+h2{font:400 clamp(27px,7.6vw,42px)/1.2 Prata,serif;text-align:center;color:var(--acc)}
+.orn{display:block;width:150px;margin:16px auto clamp(26px,7vw,40px);color:var(--m)}
+[data-r]{opacity:0;transform:translateY(20px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+[data-r].in{opacity:1;transform:none}
+.dg{position:absolute;color:var(--m);opacity:.2;pointer-events:none}
+.dg path{transform-origin:0 0;animation:tr 60s linear infinite}.dg.rv path{animation-direction:reverse}
+@keyframes tr{to{transform:rotate(360deg)}}
+
+/* насловна: часовникот виси од ланчето */
+.hero{--k:min(86vw,45svh,480px);min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;overflow:hidden;background:radial-gradient(circle at 50% 32%,var(--panel),var(--bg) 70%);padding-bottom:clamp(20px,4.5svh,48px)}
+.watch{position:relative;z-index:2;width:var(--k);flex:none;transform-origin:50% -40px}
+.watch>svg{width:100%;height:auto}
+.watch text{font-family:Prata,serif}
+.pend{animation:pend 5.5s ease-in-out infinite alternate;transform-origin:50% -60px}
+@keyframes pend{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.anum{fill:var(--dink);text-anchor:middle}
+.hx{position:relative;z-index:2;width:100%;padding:0 20px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1svh,10px)}
+.kick{font:italic 600 clamp(24px,6.8vw,34px)/1.1 "Cormorant Garamond",serif;color:var(--acc)}
+.hero h1{font:400 clamp(46px,14.6vw,100px)/1.16 Prata,serif}
+.ord{font-size:clamp(21px,5.8vw,28px);line-height:1.2}
+.when{display:grid;gap:2px;border-top:1.5px solid var(--m);border-bottom:1.5px solid var(--m);padding:10px 14px 12px;margin-top:clamp(4px,1.2svh,14px);min-width:min(80vw,380px)}
+.when .d{font:400 clamp(19px,5.4vw,25px)/1.35 Prata,serif}
+.when .tp{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;font-size:clamp(20px,5.5vw,25px);line-height:1.3}
+.watch{opacity:0;transform:translateY(-60%);transition:transform 1.5s cubic-bezier(.2,.9,.25,1),opacity .4s ease}
+.hx>*{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.go .watch,.go .hx>*{opacity:1;transform:none}
+.go .hx>*:nth-child(1){transition-delay:.55s}.go .hx>*:nth-child(2){transition-delay:.65s}.go .hx>*:nth-child(3){transition-delay:.78s}.go .hx>*:nth-child(4){transition-delay:.9s}
+.hh,.hm{transition:transform 2.2s cubic-bezier(.3,.1,.2,1) .4s}
+
+/* поздрав */
+.greet{background:var(--bg2);text-align:center}
+.loc{position:relative;width:min(60vw,250px);margin:26px auto 26px;aspect-ratio:1;border-radius:50%;background:var(--metal);padding:11px;box-shadow:0 18px 34px -16px rgba(0,0,0,.55)}
+.loc::before{content:"";position:absolute;left:50%;top:-34px;width:34px;height:34px;border:6px solid var(--m);border-radius:50%;translate:-50% 0}
+.loc::after{content:"";position:absolute;left:50%;top:-8px;width:24px;height:14px;background:var(--md);border-radius:4px;translate:-50% 0}
+.loc img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;border:3px solid var(--dial);position:relative;z-index:1}
+.greet .dear{font:400 clamp(26px,7.2vw,38px)/1.25 Prata,serif;color:var(--acc);margin-bottom:14px}
+.greet .t{font-size:clamp(22px,6vw,26px);line-height:1.45;max-width:24em;margin:0 auto}
+.greet .t+.t{margin-top:12px}
+
+/* одбројување: мали бројчаници */
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;max-width:400px;margin:0 auto}
+.sub svg{width:100%;height:auto}.sub text{font-family:Prata,serif;text-anchor:middle;fill:var(--dink)}
+.sub .cap{font:600 15.5px "Cormorant Garamond",serif}
+
+/* приказна: врежани записи врзани со ланче */
+.story{background:var(--bg2)}
+.ins li{text-align:center;position:relative}
+.ins li+li{padding-top:74px}
+.ins .ch{position:absolute;left:50%;top:6px;width:18px;height:62px;translate:-50% 0}.ins li:first-child .ch{display:none}
+.ins b{display:block;font:400 clamp(44px,12.5vw,64px)/1.1 Prata,serif;color:var(--acc)}
+.ins h3{font:400 clamp(22px,6vw,27px)/1.3 Prata,serif;margin:4px 0}
+.ins p{max-width:22em;margin:0 auto;color:var(--mute)}
+
+/* програма: часовничиња што го покажуваат часот */
+.prog li{display:grid;grid-template-columns:82px 1fr;gap:18px;padding:24px 0;border-top:1px solid var(--m)}
+.prog li:last-child{border-bottom:1px solid var(--m)}
+.prog li>svg{width:82px;height:auto}
+.prog time{font:400 clamp(27px,7.4vw,34px)/1.1 Prata,serif;color:var(--acc)}
+.prog h3{font:400 clamp(21px,5.8vw,25px)/1.3 Prata,serif;margin:4px 0 2px}
+.prog p{line-height:1.35;color:var(--mute)}.prog .wh{color:var(--ink);font-weight:700}
+.btns{margin-top:13px}.btns a,.btns button{font:700 18px/1 "Cormorant Garamond",serif;padding:0 14px;border:1.5px solid var(--m);background:none;color:var(--ink);border-radius:2px}
+.btns a:first-child{background:var(--btn);border-color:var(--btn);color:var(--onb)}
+
+/* галерија: отворени капаци */
+.gal{display:flex;flex-wrap:wrap;justify-content:center;gap:48px 20px;padding-top:22px}
+.gal .loc{margin:0;width:calc(50% - 10px);max-width:210px;padding:9px}
+.gal .loc:last-child:nth-child(odd){width:66%;max-width:260px}
+
+/* детали: метални плочки */
+.pl{display:grid;gap:16px}
+.pl article{position:relative;background:var(--metal);color:var(--plate);padding:24px 38px 26px;text-align:center;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 14px 26px -16px rgba(0,0,0,.6)}
+.pl article::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.4) 48%,transparent 60%);border-radius:5px;background-color:color-mix(in srgb,var(--ml) 62%,transparent)}
+.pl article>*{position:relative}
+.pl i{position:absolute!important;width:13px;height:13px;border-radius:50%;background:linear-gradient(45deg,transparent 43%,var(--plate) 43% 57%,transparent 57%),var(--m);box-shadow:0 0 0 1px var(--md)}
+.pl i:nth-of-type(1){left:11px;top:11px}.pl i:nth-of-type(2){right:11px;top:11px;rotate:50deg}.pl i:nth-of-type(3){left:11px;bottom:11px;rotate:80deg}.pl i:nth-of-type(4){right:11px;bottom:11px;rotate:20deg}
+.pl h3{font:400 clamp(22px,6vw,26px)/1.25 Prata,serif;margin-bottom:4px}
+.pl p{font-weight:700;line-height:1.35}
+
+/* одговор */
+.rs{background:var(--bg2)}
+form{background:var(--panel);padding:30px 22px 32px;border:1.5px solid var(--m);outline:1.5px solid var(--m);outline-offset:-9px;max-width:520px;margin:0 auto}
+.q{font:400 clamp(22px,6.2vw,28px)/1.3 Prata,serif;text-align:center;margin-bottom:18px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans button{min-height:60px;font:700 21px/1.15 "Cormorant Garamond",serif;border:1.5px solid var(--ink);background:none;padding:6px;border-radius:2px}
+.ans button.on{background:var(--ink);color:var(--panel)}
+label{font-weight:700;margin-top:18px}
+input,select,textarea{margin-top:4px;font:600 20px/1.3 "Cormorant Garamond",serif;background:var(--dial);color:var(--dink);border:1.5px solid var(--md);border-radius:2px;padding:11px 12px;min-height:52px;font-variant-numeric:lining-nums}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--m);outline-offset:1px}input.err{border:2.5px solid var(--acc)}
+[type=submit]{width:100%;min-height:60px;margin-top:22px;border:0;border-radius:2px;background:var(--btn);color:var(--onb);font:400 20px/1 Prata,serif}
+[data-thx-t]{font:400 27px/1.3 Prata,serif;color:var(--acc);margin:6px 0}
+
+/* крај: крилест часовник */
+.foot{position:relative;text-align:center;padding:clamp(48px,11vw,88px) 22px 70px;overflow:hidden}
+.foot .wing{width:min(92vw,460px);margin:0 auto 24px}
+.foot .bye{font:400 clamp(28px,8vw,46px)/1.2 Prata,serif;color:var(--acc)}
+.foot .n{font:400 clamp(26px,7.4vw,40px)/1.25 Prata,serif;margin:10px auto 14px;max-width:600px}
+.wl{transform-origin:200px 90px;animation:wf 3.6s ease-in-out infinite alternate}.wr{transform-origin:240px 90px;animation:wf2 3.6s ease-in-out infinite alternate}
+@keyframes wf{to{transform:rotate(5deg)}}@keyframes wf2{to{transform:rotate(-5deg)}}
+@media (min-width:760px){.sub{grid-template-columns:repeat(4,1fr);max-width:680px}.prog li{grid-template-columns:110px 1fr;gap:26px}.prog li>svg{width:110px}.gal{flex-wrap:nowrap}.gal .loc,.gal .loc:last-child:nth-child(odd){width:190px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--ml)"/><stop offset=".35" stop-color="var(--m)"/><stop offset=".58" stop-color="var(--ml)"/><stop offset="1" stop-color="var(--md)"/></linearGradient>
+  <linearGradient id="mt2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--ml)"/><stop offset=".5" stop-color="var(--m)"/><stop offset="1" stop-color="var(--md)"/></linearGradient>
+  <symbol id="orn" viewBox="0 0 150 20"><path d="M4 10h48M98 10h48" stroke="currentColor" stroke-width="1.6"/><circle cx="75" cy="10" r="7.500" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M75 10V5.500M75 10l3.500 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="58" cy="10" r="2" fill="currentColor"/><circle cx="92" cy="10" r="2" fill="currentColor"/></symbol>
+</defs></svg>
+
+<section class="hero" data-sec="hero">
+  <svg class="dg" style="width:64vw;max-width:420px;left:-24vw;top:36%" viewBox="-100 -100 200 200" aria-hidden="true"><path data-gear="22,98,84" fill="currentColor" fill-rule="evenodd"/></svg>
+  <svg class="dg rv" style="width:46vw;max-width:320px;right:-14vw;top:8%" viewBox="-100 -100 200 200" aria-hidden="true"><path data-gear="16,98,80" fill="currentColor" fill-rule="evenodd"/></svg>
+  <svg class="dg rv" style="width:40vw;max-width:260px;right:-9vw;bottom:-4%" viewBox="-100 -100 200 200" aria-hidden="true"><path data-gear="18,98,82" fill="currentColor" fill-rule="evenodd"/></svg>
+  <div class="watch"><div class="pend"><svg viewBox="0 0 400 480" aria-hidden="true">
+    <g fill="none" stroke="url(#mt)" stroke-width="5"><ellipse cx="200" cy="-32" rx="8" ry="14"/><ellipse cx="200" cy="-10" rx="4" ry="12"/><ellipse cx="200" cy="10" rx="8" ry="14"/></g>
+    <circle cx="200" cy="48" r="27" fill="none" stroke="url(#mt)" stroke-width="9"/><rect x="180" y="68" width="40" height="28" rx="5" fill="url(#mt)"/><path d="M187 70v24M194 70v24M201 70v24M208 70v24M215 70v24" stroke="var(--md)" stroke-width="2"/>
+    <circle cx="200" cy="286" r="192" fill="url(#mt)"/><circle cx="200" cy="286" r="180" fill="url(#mt2)"/><circle cx="200" cy="286" r="170" fill="var(--dial)"/>
+    <g transform="translate(200 286)"><g id="face"></g>
+      <g id="hands"><path class="hh" id="hh" d="M-5 0L-6-98h-8L0-126l14 28H6L5 0Z" fill="var(--dacc)"/><path class="hm" id="hm" d="M-3 0V-96h-6L0-130l9 34H3V0Z" fill="var(--dink)"/></g>
+      <g id="mid"><circle r="106" fill="url(#mt2)"/><circle r="101" fill="var(--dial)"/><g id="gu" opacity=".45"></g><circle r="78" fill="var(--dial)" opacity=".9"/></g>
+      <text class="anum" id="anum"></text></g>
+  </svg></div></div>
+  <div class="hx">
+    <p class="kick">Времето лета</p>
+    <h1 data-k="name"></h1>
+    <p class="ord" data-age><b data-k="ageOrd"></b> <span>роденден</span></p>
+    <div class="when"><p class="d" data-k="dateText" data-hide="dateText"></p><p class="tp"><span data-k="time" data-hide="time"></span><span data-k="place" data-hide="place"></span></p></div>
+  </div>
+</section>
+
+<section class="greet" data-sec="greet"><div class="w">
+  <div class="loc" id="loc" data-r hidden><img id="ph" alt=""></div>
+  <p class="dear" data-k="dear" data-r></p>
+  <p class="t" data-r>Часовникот отчукува уште една година, а најубавите часови се оние поминати со вас. Ве поканувам на мојот роденден.</p>
+  <p class="t" data-r>Подарете ми една вечер од вашето време. Ќе ја потрошиме убаво.</p>
+</div></section>
+
+<section data-sec="count"><div class="w">
+  <h2 data-r>Часовникот отчукува</h2><svg class="orn" aria-hidden="true" viewBox="0 0 150 20"><use href="#orn"/></svg>
+  <div class="sub" id="sub" data-r></div>
+</div></section>
+
+<section class="story" data-sec="story"><div class="w">
+  <h2 data-r>Низ годините</h2><svg class="orn" aria-hidden="true" viewBox="0 0 150 20"><use href="#orn"/></svg>
+  <ul class="ins" id="story"></ul>
+</div></section>
+
+<section data-sec="program"><div class="w">
+  <h2 data-r>Час по час</h2><svg class="orn" aria-hidden="true" viewBox="0 0 150 20"><use href="#orn"/></svg>
+  <ol class="prog" id="prog"></ol>
+</div></section>
+
+<section data-sec="gallery"><div class="w">
+  <h2 data-r>Запрено време</h2><svg class="orn" aria-hidden="true" viewBox="0 0 150 20"><use href="#orn"/></svg>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section data-sec="info"><div class="w">
+  <h2 data-r>Врежано за паметење</h2><svg class="orn" aria-hidden="true" viewBox="0 0 150 20"><use href="#orn"/></svg>
+  <div class="pl" id="info"></div>
+</div></section>
+
+<section class="rs" data-sec="rsvp"><div class="w">
+  <h2 data-r>Време е за одговор</h2><svg class="orn" aria-hidden="true" viewBox="0 0 150 20"><use href="#orn"/></svg>
+  <form id="rsvp" data-r>
+    <p class="q">Ќе одвоите ли време?</p>
+    <div class="ans"><button type="button" data-a="yes">Да, доаѓам</button><button type="button" data-a="no">За жал, не</button></div>
+    <div class="more"><div>
+      <label>Име и презиме<input name="name" autocomplete="name"></label>
+      <div data-yes-only hidden>
+        <label>Колку души доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Алергии или посебна исхрана<input name="diet"></label>
+      </div>
+      <label>Порака или честитка<textarea name="msg"></textarea></label>
+      <button type="submit">Испрати одговор</button>
+    </div></div>
+    <div data-thanks><p data-thx-t></p><p data-thx-s></p></div>
+  </form>
+</div></section>
+
+<footer class="foot" data-sec="foot">
+  <svg class="wing" viewBox="0 0 440 200" aria-hidden="true"><g class="wl" id="wl"></g><g class="wr" id="wr"></g><circle cx="220" cy="38" r="13" fill="none" stroke="url(#mt)" stroke-width="5"/><rect x="211" y="48" width="18" height="12" rx="3" fill="var(--md)"/><circle cx="220" cy="118" r="62" fill="url(#mt)"/><circle cx="220" cy="118" r="53" fill="var(--dial)"/><g id="sf" transform="translate(220 118)"></g></svg>
+  <p class="bye" data-r>Се гледаме навреме!</p>
+  <p class="n" data-k="name" data-r></p>
+  <p data-r data-hide="rsvpBy"><span>Ве молиме одговорете до</span> <b data-k="rsvpBy"></b></p>
+  <p data-r data-hide="hosts"><span>Со љубов,</span> <span data-k="hosts"></span></p>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,E=P.esc,T=P.tr,R=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+  const off=k=>{const s=$(`[data-sec="${k}"]`);if(s)s.style.display='none'};
+  R.dataset.len=D.age.length; // 0 = без години, 2 или 3 цифри
+  $$('[data-hide]').forEach(el=>{if(!D[el.dataset.hide])el.hidden=true});
+  $$('[data-age]').forEach(el=>{el.toggleAttribute('hidden',!D.age)});$$('[data-noage]').forEach(el=>{el.toggleAttribute('hidden',!!D.age)});
+  $$('.when').forEach(el=>{if(!D.dateText&&!D.time&&!D.place)el.hidden=true});
+  const btns=(ev,i)=>`<div class="btns">${P.hasMap(ev)?`<a href="${E(P.mapOf(ev))}">${T('Мапа')}</a>`:''}${P.hasCal(ev)?`<a href="${E(P.gcalUrl(ev))}">${T('Google календар')}</a><button type="button" data-ics="${i}">${T('Apple / Outlook')}</button>`:''}</div>`;
+  const list=(sel,sec,arr,fn)=>{arr=arr||[];if(!arr.length)off(sec);$(sel).innerHTML=arr.map(fn).join('')};
+  const tx=(tag,v,c)=>v?`<${tag}${c?` class="${c}"`:''}>${E(v)}</${tag}>`:'';
+  const evTx=ev=>tx('p',ev.where,'wh')+(ev.text&&ev.text!==ev.where?tx('p',ev.text):'');
+  const prog=D.program||[],ph=P.photo(900),pics=P.photos(700);
+  const RIM=['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'];
+  // бројчаник: минутни цртички и римски бројки, центар 0,0
+  const face=(c,r)=>{let s='';for(let i=0;i<60;i++){const b=i%5===0;s+=`<path d="M0 ${-r}v${b?9:5}" stroke="${c}" stroke-width="${b?2.6:1.1}" transform="rotate(${i*6})"/>`}
+    return s+RIM.map((n,i)=>`<text y="${-r+37}" transform="rotate(${i*30})" text-anchor="middle" font-size="25" fill="${c}">${n}</text>`).join('')};
+  // гравура околу средината
+  const guil=(c,r,n)=>Array.from({length:n},(_,i)=>`<ellipse rx="${r}" ry="${r*.8}" fill="none" stroke="${c}" stroke-width=".8" transform="rotate(${i*180/n})"/>`).join('');
+  const gear=(n,ro,ri)=>{let d='';const k=2*Math.PI/n,p=(a,r)=>`${(Math.cos(a)*r).toFixed(1)} ${(Math.sin(a)*r).toFixed(1)}`;for(let i=0;i<n;i++){const a=i*k;d+=`${i?'L':'M'}${p(a,ri)}L${p(a+k*.14,ro)}L${p(a+k*.42,ro)}L${p(a+k*.56,ri)}`}d+='Z';
+    for(let i=0;i<5;i++){const a=i*Math.PI*.4,w=.46,o=ri*.8,h=ri*.36;d+=`M${p(a-w,o)}A${o} ${o} 0 0 1 ${p(a+w,o)}L${p(a+w*.7,h)}A${h} ${h} 0 0 0 ${p(a-w*.7,h)}Z`}
+    const c=ri*.13;return d+`M${c} 0A${c} ${c} 0 1 0 ${-c} 0A${c} ${c} 0 1 0 ${c} 0Z`};
+  const hm=t=>{const m=/(\d{1,2})[:.](\d{2})/.exec(t||'');return m?[(+m[1]%12)*30+m[2]/2,m[2]*6]:null};
+  $$('[data-gear]').forEach(e=>e.setAttribute('d',gear(...e.dataset.gear.split(',').map(Number))));
+  $('#face').innerHTML=face('var(--dink)',166);$('#gu').innerHTML=guil('var(--m)',97,14);
+  // стрелките го покажуваат часот на забавата; без години средината е празна и стрелките се гледаат цели
+  const st=hm(D.time)||[305,60],an=$('#anum');
+  const turn=()=>{$('#hh').style.transform=`rotate(${st[0]}deg)`;$('#hm').style.transform=`rotate(${st[1]}deg)`};
+  if(P.still)turn();else{$('#hh').style.transform='rotate(0deg)';$('#hm').style.transform='rotate(-300deg)';P.start(()=>setTimeout(turn,60))}
+  if(D.age){const z={1:150,2:146,3:100}[D.age.length]||70;an.textContent=D.age;an.style.fontSize=z+'px';an.setAttribute('y',z*.365)}
+  else{$('#mid').innerHTML=`<path d="${gear(20,74,62)}" fill="var(--m)" fill-rule="evenodd" opacity=".55"/><path d="${gear(12,32,25)}" transform="translate(66 62)" fill="var(--md)" fill-rule="evenodd" opacity=".55"/>`;$('#hands').before($('#mid'));an.outerHTML='<circle r="9" fill="var(--m)" stroke="var(--dink)" stroke-width="3"/>'}
+  if(ph){$('#ph').src=ph;$('#loc').hidden=false}
+  // мали бројчаници за одбројувањето
+  const C=2*Math.PI*52,MAX={d:365,h:24,m:60,s:60};
+  $('#sub').innerHTML=[['d','дена'],['h','часа'],['m','минути'],['s','секунди']].map(([k,t])=>`<svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="68" fill="url(#mt)"/><circle cx="70" cy="70" r="61" fill="var(--dial)"/><g transform="translate(70 70)" aria-hidden="true">${Array.from({length:12},(_,i)=>`<path d="M0-58v6" stroke="var(--dink)" stroke-width="1.500" transform="rotate(${i*30})"/>`).join('')}<circle r="47" fill="none" stroke="var(--dacc)" stroke-width="3.500" stroke-dasharray="${(C*47/52).toFixed(1)}" data-p="${k}" transform="rotate(-90)"/></g><text x="70" y="78" font-size="36" data-c="${k}"></text><text class="cap" x="70" y="98">${t}</text></svg>`).join('');
+  P.countdown(t=>{$$('[data-c]').forEach(e=>{e.textContent=t[e.dataset.c]});$$('[data-p]').forEach(e=>{e.setAttribute('stroke-dashoffset',(C*47/52*(1-Math.min(1,t[e.dataset.p]/MAX[e.dataset.p]))).toFixed(1))})});
+  list('#story','story',D.story,s=>`<li data-r data-item="${E(s.item||'')}"><svg class="ch" viewBox="0 0 18 62" aria-hidden="true"><g fill="none" stroke="var(--m)" stroke-width="3"><ellipse cx="9" cy="11" rx="6" ry="9.500"/><path d="M9 17v10"/><ellipse cx="9" cy="33" rx="6" ry="9.500"/><path d="M9 39v10"/><ellipse cx="9" cy="54" rx="6" ry="7"/></g></svg>${tx('b',s.yr)}${tx('h3',s.title)}${tx('p',s.text)}</li>`);
+  const mini=t=>{const a=hm(t);return `<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="54" fill="url(#mt)"/><circle cx="55" cy="55" r="47" fill="var(--dial)"/><g transform="translate(55 55)">${Array.from({length:12},(_,i)=>`<path d="M0-44v${i%3?5:9}" stroke="var(--dink)" stroke-width="${i%3?1.5:3}" transform="rotate(${i*30})"/>`).join('')}${a?`<path d="M0 6V-23" stroke="var(--dacc)" stroke-width="5.500" stroke-linecap="round" transform="rotate(${a[0]})"/><path d="M0 7V-35" stroke="var(--dink)" stroke-width="3" stroke-linecap="round" transform="rotate(${a[1]})"/><circle r="4.500" fill="var(--dink)"/>`:`<path d="${gear(14,27,21)}" fill="var(--md)" fill-rule="evenodd"/>`}</g></svg>`};
+  list('#prog','program',prog,(ev,i)=>`<li data-r data-item="${E(ev.item||'')}">${mini(ev.time)}<div>${tx('time',ev.time)}${tx('h3',ev.title)}${evTx(ev)}${btns(ev,i)}</div></li>`);
+  list('#gal','gallery',pics,u=>`<div class="loc" data-r><img src="${E(u)}" alt="" loading="lazy"></div>`);
+  list('#info','info',D.details,d=>`<article data-r data-item="${E(d.item||'')}"><i></i><i></i><i></i><i></i>${tx('h3',d.title)}${tx('p',d.text)}</article>`);
+  // крила од пердуви
+  const fe=(n,l0,l1,a0,a1,w,c)=>Array.from({length:n},(_,i)=>{const k=i/(n-1),l=l0+(l1-l0)*k;return `<path d="M0 0Q${l*.55} ${-w} ${l} ${-w*.15}Q${l*.6} ${w*.9} 0 ${w*.5}Z" fill="${c}" stroke="var(--md)" stroke-width="1.2" transform="rotate(${a0+(a1-a0)*k})"/>`}).join('');
+  const wing=fe(9,176,74,-24,40,15,'var(--ml)')+fe(7,112,52,-20,38,12,'var(--m)')+fe(5,62,34,-16,34,10,'var(--ml)');
+  $('#wr').innerHTML=`<g transform="translate(262 100)">${wing}</g>`;$('#wl').innerHTML=`<g transform="translate(178 100) scale(-1 1)">${wing}</g>`;
+  $('#sf').innerHTML=Array.from({length:12},(_,i)=>`<path d="M0-49v${i%3?5:10}" stroke="var(--dink)" stroke-width="${i%3?1.5:3}" transform="rotate(${i*30})"/>`).join('')+`<path d="M0 0V-24" stroke="var(--dacc)" stroke-width="5" stroke-linecap="round" transform="rotate(${st[0]})"/><path d="M0 0V-38" stroke="var(--dink)" stroke-width="3" stroke-linecap="round" transform="rotate(${st[1]})"/><circle r="4.500" fill="var(--dink)"/>`;
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(prog[+b.dataset.ics])});
+  P.rsvp($('#rsvp'));
+  if(P.still)R.classList.add('go','still');
+  P.start(()=>R.classList.add('go'));
+  P.reveal();
+})();
+</script>
+<script>/* долго име */
+(()=>{const D=POKANA.data,els=[...document.querySelectorAll('.hero h1,.foot .n,.name')],w=/\s/.test((D.name||'').trim());
+  // еден збор никогаш не се крши: фонтот се смалува додека не го собере во еден ред
+  const one=el=>{const px=()=>parseFloat(getComputedStyle(el).fontSize);el.style.whiteSpace=w?'normal':'nowrap';if(w)el.style.overflowWrap='normal';el.style.fontSize='';for(let i=0;i<6&&el.scrollWidth>el.clientWidth+1;i++)el.style.fontSize=px()*Math.min(.98,el.clientWidth/el.scrollWidth*.97)+'px';for(let i=0;w&&i<18&&el.clientHeight>px()*2.75;i++)el.style.fontSize=px()*.94+'px'};
+  const fit=()=>els.forEach(one),go=()=>{fit();document.fonts.ready.then(fit)};go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',go);addEventListener('resize',fit);
+})();</script>
+</body>
+</html>

@@ -42,6 +42,21 @@
   };
   if (ctx && ctx.data) data = ctx.data;
   data.names = data.groom ? `${data.bride} & ${data.groom}` : data.bride;
+  // детски роденден: име на славеникот и колку години полни (празно ако не е внесено)
+  if (!data.name) data.name = data.bride || '';
+  data.age = data.age == null ? '' : String(data.age).trim();
+  // роденден за возрасни, изведено од годините: ageOrd „40-ти“ (mk) / „40th“ (en) / „40“ (sq); ageWord „години“ или „година“ (21, 31 …);
+  // born = годината на раѓање (година на настанот - години), '' ако не се знае
+  (function () {
+    const n = parseInt(data.age, 10), ok = n > 0 && String(n) === data.age, L = (ctx && ctx.lang) || new URLSearchParams(location.search).get('lang') || 'mk';
+    const d = n % 10, t = n % 100, teen = t >= 11 && t <= 19;
+    const mk = teen ? 'ти' : d === 1 ? 'ви' : d === 2 ? 'ри' : d === 7 || d === 8 ? 'ми' : 'ти';
+    const en = teen ? 'th' : d === 1 ? 'st' : d === 2 ? 'nd' : d === 3 ? 'rd' : 'th';
+    data.ageOrd = !ok ? '' : L === 'en' ? n + en : L === 'sq' ? String(n) : n + '-' + mk;
+    data.ageWord = !ok ? '' : L === 'en' ? (n === 1 ? 'year' : 'years') : L === 'sq' ? 'vjet' : (d === 1 && !teen ? 'година' : 'години');
+    const y = parseInt(data.year, 10) || parseInt(String(data.dateISO || '').slice(0, 4), 10);
+    data.born = ok && y ? String(y - n) : '';
+  })();
 
   const qs = new URLSearchParams(location.search);
   const g = (qs.get('g') || '').trim().slice(0, 60);
@@ -358,6 +373,10 @@
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   window.POKANA = { data, dear, guest: g, PHOTO_IDS, photoUrl: U, choice, photo, photos, fill, reveal, countdown, mapUrl, mapOf, hasMap, hasCal, gcalUrl, ics, rsvp,
     lang: LANG, tr, esc, boja, theme, mix, readable, contrast, open, finish, start, go, still, embedded: !!ctx };
+  // font-size без премин: кај „намалено движење“ скриптата за долго име инаку ја чита старата големина
+  const nm = document.createElement('style');
+  nm.textContent = '@media (prefers-reduced-motion:reduce){.hero h1,footer .n,.name{transition-property:none!important}}';
+  document.head.appendChild(nm);
   if (document.readyState !== 'loading') fill(); else document.addEventListener('DOMContentLoaded', () => fill());
   // во srcdoc „#дел“ би ја отворил страницата на домаќинот: скроламе сами; надворешен линк секогаш во нов таб
   document.addEventListener('click', e => {

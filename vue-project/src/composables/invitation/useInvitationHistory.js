@@ -49,6 +49,9 @@ export function createInvitationHistory(ctx) {
     when:     { read: () => pickFrom(config, WHEN_FIELDS), write: (v) => Object.assign(config, v) },
     timezone: { read: () => config.eventTimezone, write: (v) => { config.eventTimezone = v; } },
     place:    { read: () => pickFrom(config, PLACE_FIELDS), write: (v) => Object.assign(config, v) },
+    company:  { read: () => config.companyInfo, write: (v) => { config.companyInfo = v; } },
+    age:      { read: () => config.celebratedAge, write: (v) => { config.celebratedAge = v; } },
+    school:   { read: () => config.schoolInfo, write: (v) => { config.schoolInfo = v; } },
     rsvp:     { read: () => rsvpConfig, write: (v) => replaceIn(rsvpConfig, v) },
     visibility: { read: () => sectionVisibility.value, write: (v) => { sectionVisibility.value = v; } },
     layout: {
@@ -100,6 +103,9 @@ export function createInvitationHistory(ctx) {
     when: 'editSection.history.what.when',
     timezone: 'editSection.history.what.timezone',
     place: 'editSection.history.what.place',
+    company: 'editSection.controls.company',
+    age: 'editSection.celebratedAge.label',
+    school: 'editSection.controls.school',
     details: 'editSection.controls.details',
     agenda: 'editSection.controls.agendaList',
     ourStory: 'editSection.controls.ourStoryList',
@@ -113,7 +119,7 @@ export function createInvitationHistory(ctx) {
   };
   const HISTORY_PRIORITY = Object.keys(HISTORY_LABELS);
   const SECTION_OF_FIELD = { details: 'eventDetails', agenda: 'agenda', ourStory: 'ourStory' };
-  const EVENT_FIELDS = new Set(['names', 'when', 'timezone', 'place', 'rsvp', 'visibility']);
+  const EVENT_FIELDS = new Set(['names', 'when', 'timezone', 'place', 'company', 'age', 'school', 'rsvp', 'visibility']);
 
   function historyWhat(step) {
     if (!step) return '';

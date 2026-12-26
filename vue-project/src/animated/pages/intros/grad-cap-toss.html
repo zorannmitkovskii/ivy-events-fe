@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Капата во воздух</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Тегет и злато",sw:["#14213d","#d0a650","#f7f1e3"],t:{scene:"#14213d",paper:"#f7f1e3",ink:"#17203a",accent:"#1c2b52",metal:"#d0a650",soft:"#efe5cc"}},
+ {name:"Летно небо",sw:["#dbe9f4","#1f3f6b","#c39a4e"],t:{scene:"#d6e6f2",paper:"#ffffff",ink:"#17304f",accent:"#1f3f6b",metal:"#b58a3c",soft:"#eef5fa"}},
+ {name:"Бордо",sw:["#3a1018","#d3ab62","#fbf2e6"],t:{scene:"#32101a",paper:"#fbf2e6",ink:"#3f131d",accent:"#5d1a28",metal:"#d3ab62",soft:"#f2dfcc"}},
+ {name:"Крем и шумска",sw:["#f1eadb","#234a3c","#b3904f"],t:{scene:"#efe7d6",paper:"#fffdf7",ink:"#1d3b30",accent:"#234a3c",metal:"#a88442",soft:"#f7f1e2"}}
+];
+</script>
+<style>
+:root{--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");--w:200px;--s:calc(var(--w)*.7071)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:"Playfair Display",Georgia,serif;color:var(--t-onscene)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;transition:opacity .5s ease}
+.scene.out{opacity:0}
+.sky{position:absolute;inset:0;background:
+  radial-gradient(ellipse 95% 46% at 50% -4%,color-mix(in srgb,var(--t-metal) 26%,transparent),transparent 72%),
+  radial-gradient(ellipse 85% 55% at 50% 66%,var(--t-scene-l),var(--t-scene) 58%,var(--t-scene-d) 115%)}
+.sky::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.5}
+/* зраци зад капата */
+.rays{position:absolute;left:50%;top:66%;width:150vmax;height:150vmax;translate:-50% -50%;opacity:.5;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--t-metal) 13%,transparent) 0 5deg,transparent 5deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 46%);mask:radial-gradient(circle,#000 0,transparent 46%);animation:spin 90s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.txt{position:absolute;left:0;right:0;top:clamp(84px,14.5svh,170px);padding:0 7vw;text-align:center;transition:opacity .45s ease,transform .6s ease}
+.dear{font-family:Jost,sans-serif;font-size:clamp(11px,3vw,14px);letter-spacing:.26em;text-transform:uppercase;color:var(--t-metal-scene)}
+.n{margin:.42em auto 0;max-width:13em;font-weight:500;font-size:clamp(32px,10.4vw,66px);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
+.orn{display:block;margin:1.1em auto .9em;width:min(46vw,190px);height:12px;color:var(--t-metal-scene)}
+.d{font-family:Jost,sans-serif;font-size:clamp(11px,3vw,14px);letter-spacing:.22em;text-transform:uppercase}
+.k{margin-top:.6em;font-style:italic;font-size:clamp(13px,3.5vw,17px);opacity:.85}
+.gsh{position:absolute;left:50%;top:calc(66% + var(--w)*.31);width:calc(var(--w)*.86);height:calc(var(--w)*.13);translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.42),rgba(0,0,0,0) 68%);transition:opacity .5s ease,transform .5s ease}
+.go .gsh{opacity:0;transform:scale(.5)}
+/* капата */
+.cap{position:absolute;left:50%;top:66%;width:0;height:0}
+.crown{position:absolute;left:calc(var(--w)*-.27);top:calc(var(--w)*.02);width:calc(var(--w)*.54);height:calc(var(--w)*.34);transform-origin:50% 0;overflow:visible}
+.tilt{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(62deg);--pz:45deg}
+.pl{position:absolute;width:var(--s);height:var(--s);left:calc(var(--s)/-2);top:calc(var(--s)/-2);border-radius:2.5%;transform:rotateZ(var(--pz))}
+.p2{transform:translateZ(calc(var(--s)*-.05)) rotateZ(var(--pz));background:color-mix(in srgb,var(--t-accent-d) 62%,#000)}
+.p3{transform:translateZ(calc(var(--s)*-.025)) rotateZ(var(--pz));background:color-mix(in srgb,var(--t-accent-d) 80%,#000)}
+.p1{background:
+  radial-gradient(circle at 30% 24%,rgba(255,255,255,.1),transparent 60%),
+  linear-gradient(140deg,var(--t-accent-l) 0%,var(--t-accent) 42%,var(--t-accent-d) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 0 calc(var(--s)*.16) rgba(0,0,0,.28)}
+.p1 .cord{position:absolute;left:50%;top:calc(50% - var(--s)*.011);width:50%;height:calc(var(--s)*.022);border-radius:9px;
+  background:linear-gradient(180deg,var(--t-metal-l),var(--t-metal) 50%,var(--t-metal-d));box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.p1 .btn{position:absolute;left:50%;top:50%;width:13%;height:13%;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,var(--t-accent-l),var(--t-accent) 46%,var(--t-accent-d) 100%);box-shadow:0 1px 2px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.12)}
+.tas{position:absolute;left:calc(var(--w)*-.075);top:0;width:calc(var(--w)*.15);height:calc(var(--w)*.56);transform-origin:50% 0;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.tas g{transform-origin:20px 0;animation:sway 3.8s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(2.2deg)}50%{transform:rotate(-2.2deg)}}
+.go .tas g,.embed .tas g{animation:none}
+/* капи во далечина */
+.bc{position:absolute;bottom:-14vh;width:calc(var(--w)*.34);height:calc(var(--w)*.26);opacity:0;overflow:visible}
+.tap{position:absolute;left:50%;bottom:max(6.5svh,30px);translate:-50% 0;width:max-content;max-width:90%;font-style:italic;font-size:clamp(15px,3.8vw,18px);
+  padding:.4em 1.2em .5em;border-radius:99px;color:var(--t-ink);background:var(--t-paper);box-shadow:0 6px 18px rgba(0,0,0,.24);animation:pulse 2.4s ease-in-out infinite;transition:opacity .4s}
+@keyframes pulse{0%,100%{opacity:.8;scale:1}50%{opacity:1;scale:1.035}}
+.go .txt{opacity:0;transform:translateY(-14px)}
+.go .tap{opacity:0;animation:none}
+.go .rays{animation:none}
+.cov .sky,.cov .rays,.cov .txt,.cov .tap,.cov .gsh,.cov .bc{display:none}
+.cov .p1{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 0 28px 6px rgba(0,0,0,.4)}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:#fff;background:rgba(14,14,18,.46);border:1px solid rgba(255,255,255,.34);padding:10px 16px;border-radius:30px;cursor:pointer;transition:opacity .4s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+.embed .tap,.embed .rays{animation:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање">
+  <div class="sky"></div><div class="rays"></div>
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <symbol id="mini" viewBox="-50 -26 100 76" overflow="visible">
+      <path d="M-26 6 L-25 26 A25 11 0 0 0 25 26 L26 6Z" style="fill:var(--t-accent-d)"/>
+      <path d="M-50 0 L0 -24 L50 0 L0 24Z" style="fill:var(--t-accent)" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+      <path d="M0 0 L30 9 V34" fill="none" style="stroke:var(--t-metal)" stroke-width="2.4"/>
+    </symbol></defs></svg>
+  <div id="far"></div>
+  <div class="txt">
+    <p class="dear" data-k="dear"></p>
+    <h1 class="n" data-k="names"></h1>
+    <svg class="orn" viewBox="0 0 200 12" aria-hidden="true"><path d="M0 6H78M122 6H200" stroke="currentColor" stroke-width=".9"/><path d="M84 6l8-5 8 5-8 5zM100 6l8-5 8 5-8 5z" fill="none" stroke="currentColor" stroke-width=".9"/></svg>
+    <p class="d" data-k="dateText"></p>
+    <p class="k" data-k="klasa"></p>
+  </div>
+  <div class="gsh"></div>
+  <div class="cap" id="cap">
+    <svg class="crown" id="crown" viewBox="-54 0 108 68" aria-hidden="true">
+      <defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--t-accent-d)"/><stop offset=".3" style="stop-color:var(--t-accent-l)"/><stop offset=".55" style="stop-color:var(--t-accent)"/><stop offset="1" style="stop-color:var(--t-accent-d)"/></linearGradient>
+      <linearGradient id="cs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+      <path d="M-52 0 L-50 40 A50 24 0 0 0 50 40 L52 0Z" fill="url(#cg)"/>
+      <path d="M-52 0 L-50 40 A50 24 0 0 0 50 40 L52 0Z" fill="url(#cs)"/>
+      <path d="M-50 34 A50 24 0 0 0 50 34" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+    </svg>
+    <div class="tilt" id="tilt"><div class="pl p2"></div><div class="pl p3"></div><div class="pl p1"><i class="cord"></i><i class="btn"></i></div></div>
+    <svg class="tas" id="tas" viewBox="0 0 40 150" aria-hidden="true">
+      <defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--t-metal-d)"/><stop offset=".42" style="stop-color:var(--t-metal-l)"/><stop offset="1" style="stop-color:var(--t-metal-d)"/></linearGradient></defs>
+      <g><path d="M20 0V70" style="stroke:var(--t-metal)" stroke-width="2.6" stroke-linecap="round"/><path d="M20 2V70" style="stroke:var(--t-metal-l)" stroke-width=".9" stroke-dasharray="2 3"/>
+      <ellipse cx="20" cy="77" rx="6.6" ry="8.5" fill="url(#tg)"/><rect x="12.6" y="83" width="14.8" height="5.4" rx="2" style="fill:var(--t-metal-d)"/>
+      <path d="M13 88Q8 120 7 148H33Q32 120 27 88Z" fill="url(#tg)"/>
+      <path d="M15.5 90Q12 120 11.5 148M18 90Q16.6 120 16 148M20.5 90V148M23 90Q24.6 120 25 148M25.4 90Q28.4 120 29 148" fill="none" style="stroke:var(--t-metal-d)" stroke-width=".7" opacity=".7"/></g>
+    </svg>
+  </div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,root=document.documentElement,$=id=>document.getElementById(id);
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  if(EMBED)root.classList.add('embed');
+  document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(k!=='dear'&&!D[k])el.hidden=true});
+  const sc=$('scene'),cap=$('cap'),tilt=$('tilt'),tas=$('tas'),crown=$('crown'),far=$('far'),R=Math.PI/180;
+  let W=200,S=141,started=false,done=false,raf=0,cov=false;
+  function size(){W=Math.min(innerWidth*.68,innerHeight*.33,320);S=W*.7071;root.style.setProperty('--w',W+'px');if(!started)pose(REST)}
+  const REST={x:0,y:0,s:1,rz:-5,tilt:62,pz:45,k:0};
+  function pose(p){
+    cap.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.rz}deg) scale(${p.s})`;
+    tilt.style.transform=`rotateX(${p.tilt}deg)`;tilt.style.setProperty('--pz',p.pz+'deg');
+    const c=Math.cos(p.tilt*R),a=p.pz*R,ax=S/2*Math.cos(a),ay=S/2*Math.sin(a)*c;
+    // ресата: надолу кога мирува, нанадвор кога капата се врти
+    const dx=Math.cos(a)*p.k*1.5,dy=Math.sin(a)*c*p.k*1.5+(1-p.k*.7);
+    tas.style.transform=`translate(${ax}px,${ay}px) rotate(${Math.atan2(-dx,dy)/R-p.rz}deg)`;
+    crown.style.transform=`scaleY(${Math.max(0,Math.sin(p.tilt*R))/.883})`;
+  }
+  const E={io:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,o:x=>1-Math.pow(1-x,3),i:x=>x*x*x,q:x=>x*x};
+  function kf(t,a){if(t<=a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(t<=a[i][0]){const p=a[i-1],q=a[i];return p[1]+(q[1]-p[1])*(q[2]||E.io)((t-p[0])/(q[0]-p[0]))}return a[a.length-1][1]}
+  size();addEventListener('resize',size);
+
+  function end(fade){if(done)return;done=true;cancelAnimationFrame(raf);root.classList.add('done');P.open();
+    if(fade){sc.classList.add('out');setTimeout(P.finish,520)}else{sc.style.display='none';P.finish()}}
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end(true);
+    sc.classList.add('go');
+    const vh=innerHeight,vw=innerWidth,big=1.24*Math.max(vw,vh),SC=big/S,yTop=-vh*.5,yMid=vh*(.5-.66),yOut=yMid+vh/2+big/2+90;
+    // капите на другите, во далечина
+    for(let i=0;i<9;i++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','bc');s.innerHTML='<use href="#mini"/>';
+      const k=.55+Math.random()*.9,x=4+i*11+Math.random()*6;s.style.left=x+'%';s.style.width=W*.34*k+'px';s.style.height=W*.26*k+'px';if(k<.9)s.style.filter='blur(1.2px)';far.appendChild(s);
+      const r0=Math.random()*60-30,top=-(vh*(.5+Math.random()*.42));
+      s.animate([{transform:`translateY(0) rotate(${r0}deg)`,opacity:.0},{opacity:.75,offset:.12},{transform:`translateY(${top}px) rotate(${r0+140}deg)`,opacity:.75,offset:.55,easing:'ease-in'},{transform:`translateY(${top*.2}px) rotate(${r0+300}deg)`,opacity:0}],
+        {duration:2300+Math.random()*500,delay:120+Math.random()*520,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'})}
+    const t0=performance.now();
+    (function fr(now){
+      if(done)return;const t=Math.max(0,(now-t0)/1000);
+      pose({x:kf(t,[[0,0],[1.5,vw*.04],[2.65,0]]),
+        y:t<2.74?kf(t,[[0,0],[.26,W*.07,E.o],[1.5,yTop,E.o],[2.65,yMid,E.q]]):kf(t,[[2.74,yMid],[4.05,yOut,E.i]]),
+        s:kf(t,[[0,1],[.26,.96,E.o],[1.5,.5,E.o],[2.65,SC,E.i]]),
+        rz:kf(t,[[0,-5],[.26,-9],[.85,12],[1.5,-8],[2.65,0],[2.74,0],[4.05,9,E.q]]),
+        tilt:kf(t,[[0,62],[.26,66],[.85,34],[1.5,70],[2.6,0]]),
+        pz:kf(t,[[0,45],[.26,38],[1.5,250,E.o],[2.65,360,E.q]]),
+        k:kf(t,[[0,0],[.28,0],[.7,1],[2.2,1],[2.65,.3]])});
+      if(t>=2.65&&!cov){cov=true;sc.classList.add('cov');P.open()}
+      if(t>=4.08)return end(false);
+      raf=requestAnimationFrame(fr);
+    })(t0);
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('skip').addEventListener('click',e=>{e.stopPropagation();started=true;end(true)});
+})();
+</script>
+</body>
+</html>

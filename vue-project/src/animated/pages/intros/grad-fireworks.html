@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Огномет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alice&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {name:"Полноќ и злато",sw:["#0d1530","#e3bf62","#f4efe2"],t:{scene:"#0d1530",paper:"#f7f2e4",ink:"#141c36",accent:"#24356b",metal:"#e3bf62",soft:"#f3ead0"}},
+ {name:"Виолетов самрак",sw:["#24163a","#e9a27a","#f6eee6"],t:{scene:"#22153a",paper:"#faf3ec",ink:"#27183f",accent:"#5a2f7a",metal:"#eba77c",soft:"#f8e6d6"}},
+ {name:"Зајдисонце",sw:["#f4e6d2","#b4432e","#d79b3f"],t:{scene:"#f2e3ce",paper:"#fffaf1",ink:"#3a1c1a",accent:"#a83c2b",metal:"#d79b3f",soft:"#fbebc9"}},
+ {name:"Сино утро",sw:["#e3ecf4","#234a7c","#c0a25a"],t:{scene:"#e0eaf3",paper:"#ffffff",ink:"#15263f",accent:"#234a7c",metal:"#c0a25a",soft:"#f4efdc"}}
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;font-family:Jost,system-ui,sans-serif;color:var(--on,#fff)}
+.scene{position:fixed;inset:0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0;transition:opacity .5s ease}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.txt{position:absolute;left:0;right:0;top:clamp(104px,17svh,170px);padding:0 7vw;text-align:center;transition:opacity .4s ease;text-shadow:0 1px 14px var(--sh,rgba(0,0,0,.5))}
+.dear{font-weight:500;font-size:clamp(12px,3.300vw,15px);letter-spacing:.3em;text-transform:uppercase}
+.name{margin:.3em auto .28em;max-width:680px;font:400 clamp(36px,11.500vw,68px)/1.06 Alice,Georgia,serif;color:var(--nm,#fff);overflow-wrap:break-word}
+.rule{display:block;width:74px;height:1px;margin:0 auto .9em;background:linear-gradient(90deg,transparent,var(--nm,#fff),transparent)}
+.date{font-weight:500;font-size:clamp(12.500px,3.500vw,16px);letter-spacing:.2em;text-transform:uppercase}
+.tap{position:absolute;left:50%;bottom:var(--tb,34%);translate:-50% 0;width:max-content;max-width:92%;padding:.7em 1.5em .72em;border-radius:99px;font-weight:500;font-size:clamp(12px,3.300vw,14px);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--on,#fff);border:1px solid var(--nm,#fff);background:var(--pb,rgba(0,0,0,.3));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:pulse 2.4s ease-in-out infinite;transition:opacity .4s}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--gl,rgba(255,220,140,.5))}55%{box-shadow:0 0 0 12px rgba(255,220,140,0)}}
+.s1 .txt,.s1 .tap{opacity:0}.s1 .tap{animation:none}
+.out.scene{opacity:0}
+.skip{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:60;
+  font:500 11px/1 Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:rgba(8,10,20,.5);border:1px solid rgba(255,255,255,.36);
+  padding:10px 15px;border-radius:30px;cursor:pointer;transition:opacity .5s}
+.done .skip,.embed .skip{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" role="button" tabindex="0" aria-label="Допрете за отворање">
+  <canvas id="cv"></canvas>
+  <div class="txt">
+    <p class="dear" data-k="dear"></p>
+    <h1 class="name" id="name" data-k="names"></h1>
+    <span class="rule"></span>
+    <p class="date" data-k="dateText"></p>
+  </div>
+  <div class="tap">Допрете за отворање</div>
+</div>
+<button class="skip" id="skip" type="button">Прескокни</button>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,T=P.theme,M=P.mix,root=document.documentElement,$=id=>document.getElementById(id),sc=$('scene'),cv=$('cv'),ctx=cv.getContext('2d');
+  const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+  if(!D.dateText){document.querySelector('.date').style.display='none';document.querySelector('.rule').style.display='none'}
+  // небо: ноќно кога сцената е темна, самрак составен од боите кога е светла
+  const C=T.dark?{top:M(T.scene,'#000000',.42),mid:T.scene,low:M(T.scene,T.accentL,.42),hor:M(M(T.scene,T.accent,.5),T.metal,.5)}
+               :{top:M(M(T.ink,T.accent,.3),'#000000',.3),mid:M(T.accent,T.ink,.42),low:M(T.accent,T.metal,.48),hor:M(T.metal,T.soft,.6)};
+  const sil=M(C.top,'#000000',.6),sil2=M(sil,C.hor,.2),win=M('#ffd68c',T.metalL,.35);
+  const st=root.style;st.setProperty('--on',P.readable(T.soft,C.mid,8));st.setProperty('--nm',P.readable(M(T.metal,'#ffffff',.3),C.mid,5));st.setProperty('--sh',C.top);
+  st.setProperty('--pb',C.mid+'b0');st.setProperty('--gl',M(T.metal,'#ffffff',.3)+'99');
+  const PAL=[T.metal,M(T.metal,'#ffffff',.45),M(T.metal,'#ff7a3c',.28),M(T.accent,'#ffffff',.55),'#fff6dc'];
+  let seed=7;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  let W,H,dpr,sky,gy,k;
+  function building(c){ // силуета на универзитетот; единици: земја на y=0, средина x=0
+    const R=(x,y,w,h)=>c.fillRect(x,y,w,h);
+    c.fillStyle=sil;
+    for(let i=0;i<26;i++){const sx=(i%2?1:-1)*(300+(i>>1)*58+rnd()*26),r=30+rnd()*30;c.beginPath();c.arc(sx,-r*.72,r,0,7);c.arc(sx+r*.8,-r*.5,r*.72,0,7);c.fill();R(sx-3,-r*.6,6,r*.6)}
+    R(-2000,-5,4000,400);
+    R(-272,-98,544,98);R(-280,-104,560,7);                                   // крила и венец
+    for(const s of[-1,1]){R(s*262-26,-118,52,118);c.beginPath();c.moveTo(s*262-31,-118);c.lineTo(s*262,-138);c.lineTo(s*262+31,-118);c.fill()}
+    R(-128,-126,256,126);R(-118,-140,236,16);                                // средишен дел
+    c.beginPath();c.moveTo(-124,-140);c.lineTo(0,-186);c.lineTo(124,-140);c.fill();
+    R(-44,-214,88,60);R(-49,-218,98,6);c.beginPath();c.ellipse(0,-216,43,50,0,Math.PI,0);c.fill();      // купола
+    R(-7,-282,14,20);R(-10,-284,20,4);c.beginPath();c.moveTo(-6,-284);c.lineTo(0,-300);c.lineTo(6,-284);c.fill();R(-.8,-322,1.6,24);
+    c.beginPath();c.moveTo(.8,-322);c.lineTo(17,-318);c.lineTo(.8,-313);c.fill();
+    R(-152,-12,304,12);R(-140,-22,280,10);                                   // скали
+    c.fillStyle=sil2;                                                         // столбови и релјеф што ги фаќа светлото
+    for(let i=0;i<6;i++){const x=-100+i*40;R(x-7,-122,14,100);R(x-9,-126,18,5);R(x-9,-25,18,4)}
+    R(-118,-140,236,3);c.beginPath();c.moveTo(-104,-144);c.lineTo(0,-181);c.lineTo(104,-144);c.lineTo(96,-144);c.lineTo(0,-176);c.lineTo(-96,-144);c.fill();
+    R(-280,-104,560,2);for(let i=-3;i<=3;i++)R(i*11-1,-212,2,56);
+    c.fillStyle=win;c.shadowColor=win;c.shadowBlur=9;                         // осветлени прозорци
+    for(const s of[-1,1])for(let i=0;i<5;i++)for(let j=0;j<2;j++){const x=s*(146+i*20),y=-86+j*40;if((i+j*3+(s>0?1:0))%7===3)continue;c.beginPath();c.moveTo(x-4.5,y+22);c.lineTo(x-4.5,y+5);c.arc(x,y+5,4.5,Math.PI,0);c.lineTo(x+4.5,y+22);c.fill()}
+    for(const s of[-1,1]){c.beginPath();c.arc(s*262,-76,6,Math.PI,0);c.rect(s*262-6,-76,12,30);c.fill()}
+    c.beginPath();c.moveTo(-11,-22);c.lineTo(-11,-62);c.arc(0,-62,11,Math.PI,0);c.lineTo(11,-22);c.fill();
+    c.shadowBlur=0;c.globalAlpha=.55;for(let i=0;i<5;i++)R(-80+i*40-5,-104,10,74);c.globalAlpha=1;
+  }
+  function paintSky(){
+    sky=document.createElement('canvas');sky.width=cv.width;sky.height=cv.height;const c=sky.getContext('2d');c.scale(dpr,dpr);
+    const g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,C.top);g.addColorStop(.42,C.mid);g.addColorStop(.8,C.low);g.addColorStop(1,C.hor);c.fillStyle=g;c.fillRect(0,0,W,H);
+    const r=c.createRadialGradient(W/2,gy,0,W/2,gy,Math.max(W*.8,H*.42));r.addColorStop(0,M(C.hor,'#ffffff',.25)+'aa');r.addColorStop(1,C.hor+'00');c.fillStyle=r;c.fillRect(0,0,W,H);
+    seed=11;c.fillStyle=M(T.soft,'#ffffff',.5);
+    for(let i=0;i<Math.round(W*H/5200);i++){const y=Math.pow(rnd(),1.6)*gy*.78;c.globalAlpha=(.15+rnd()*.7)*(1-y/gy);c.beginPath();c.arc(rnd()*W,y,rnd()<.12?1.25:.7,0,7);c.fill()}
+    c.globalAlpha=1;c.save();c.translate(W/2,gy);c.scale(k,k);seed=3;building(c);c.restore();
+  }
+  function size(){
+    W=sc.clientWidth;H=sc.clientHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    k=Math.min(W*1.04,H*.82)/560;gy=H-Math.max(10,H*.02);st.setProperty('--tb',Math.round(H-gy+330*k+22)+'px');
+    paintSky();if(!started)draw(-1);
+    const n=$('name'),tx=document.querySelector('.txt'),tp=document.querySelector('.tap');n.style.fontSize='';let s=parseFloat(getComputedStyle(n).fontSize);
+    while(s>20&&(n.scrollWidth>n.clientWidth+1||tx.getBoundingClientRect().bottom>tp.getBoundingClientRect().top-14)){s-=1;n.style.fontSize=s+'px'}
+  }
+  // ракети: [x, y на пукање (дел од екранот), почеток s, големина]
+  const SH=[[.5,.3,0,1],[.22,.42,.42,.8],[.78,.36,.8,.85],[.36,.17,1.2,.9],[.68,.55,1.55,.8],[.46,.6,1.9,1.15]],RISE=.72,HOLE=1.95;
+  let parts=[];
+  function burst(i){const s=SH[i],n=Math.round(64*s[3]),c1=PAL[i%PAL.length],c2=PAL[(i+2)%PAL.length],V=Math.min(W,H)*.92*s[3];seed=40+i;
+    for(let j=0;j<n;j++){const a=j/n*6.2832+rnd()*.12,in2=j%3===0;parts.push({i,a,v:V*(in2?.42+rnd()*.1:.78+rnd()*.3),life:1.25+rnd()*.75,c:in2?c2:c1,w:in2?1.5:2.1,ph:rnd()*6})}}
+  const ez=p=>p<0?0:p>1?1:p*p*(3-2*p);
+  function pos(p,age,bx,by){const kd=2.3,f=(1-Math.exp(-kd*age))/kd;return[bx+Math.cos(p.a)*p.v*f,by+Math.sin(p.a)*p.v*f+H*.085*age*age]}
+  function draw(t){
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H);
+    const sa=t<0?1:1-ez((t-3.9)/.75);
+    if(sa>0){ctx.globalAlpha=sa;ctx.drawImage(sky,0,0,W,H);ctx.globalAlpha=1}
+    if(t<0)return;
+    const RM=Math.hypot(W,H)*.78;
+    ctx.globalCompositeOperation='destination-out';       // секое пукање го топи небото околу себе
+    SH.forEach(s=>{const q=(t-s[2]-RISE)/HOLE;if(q<=0)return;const r=RM*Math.pow(Math.min(1,q),1.7)*s[3]+6,x=s[0]*W,y=s[1]*H,g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,'#000');g.addColorStop(.62,'#000');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)});
+    ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+    SH.forEach((s,i)=>{const q=(t-s[2])/RISE,bx=s[0]*W,by=s[1]*H;
+      if(q>0&&q<1){const e=1-Math.pow(1-q,2.2),x0=W/2+(bx-W/2)*.55,y0=gy-150*k,x=x0+(bx-x0)*e+Math.sin(q*9+i)*2,y=y0+(by-y0)*e,e2=1-Math.pow(1-Math.max(0,q-.09),2.2),x2=x0+(bx-x0)*e2,y2=y0+(by-y0)*e2;
+        const g=ctx.createLinearGradient(x,y,x2,y2);g.addColorStop(0,'#fff3cf');g.addColorStop(1,PAL[0]+'00');ctx.strokeStyle=g;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();
+        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill()}
+      const fl=(t-s[2]-RISE)/.5;if(fl>0&&fl<1){const r=Math.min(W,H)*.5*s[3]*(.35+fl*.65),g=ctx.createRadialGradient(bx,by,0,bx,by,r);g.addColorStop(0,'rgba(255,246,220,'+(.85*(1-fl)).toFixed(3)+')');g.addColorStop(.3,PAL[i%PAL.length]+'55');g.addColorStop(1,PAL[i%PAL.length]+'00');
+        ctx.globalAlpha=1-fl;ctx.fillStyle=g;ctx.fillRect(bx-r,by-r,r*2,r*2);ctx.globalAlpha=1}
+    });
+    for(const p of parts){const s=SH[p.i],age=t-s[2]-RISE;if(age<=0||age>=p.life)continue;const u=age/p.life,bx=s[0]*W,by=s[1]*H;
+      let al=Math.pow(1-u,1.3);if(u>.55)al*=.55+.45*Math.sin(age*34+p.ph);
+      const a=pos(p,age,bx,by),b=pos(p,Math.max(0,age-.075),bx,by);
+      ctx.strokeStyle=p.c;ctx.globalAlpha=al*.3;ctx.lineWidth=p.w*3;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      ctx.globalAlpha=al;ctx.lineWidth=p.w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+    ctx.globalAlpha=1;
+  }
+  let started=false,done=false,raf=0;
+  size();addEventListener('resize',()=>{if(!started)size()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!started)size()});
+
+  function end(){if(done)return;done=true;cancelAnimationFrame(raf);root.classList.add('done');P.open();sc.classList.add('out');setTimeout(P.finish,520)}
+  function play(){
+    if(started||EMBED)return;started=true;
+    if(P.still)return end();
+    sc.classList.add('s1');parts=[];const fired=[],t0=performance.now();let op=false;
+    (function step(now){
+      const t=(now-t0)/1000;
+      SH.forEach((s,i)=>{if(!fired[i]&&t>=s[2]+RISE){fired[i]=1;burst(i);if(!op){op=true;P.open()}}});
+      draw(t);
+      if(t<4.95)raf=requestAnimationFrame(step);else{ctx.clearRect(0,0,W,H);done=true;root.classList.add('done');P.finish()}
+    })(t0);
+  }
+  sc.addEventListener('click',play);
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
+  $('skip').addEventListener('click',()=>{started=true;end()});
+})();
+</script>
+</body>
+</html>

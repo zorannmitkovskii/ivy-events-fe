@@ -25,7 +25,7 @@ export const NOTE_ACTIONS = Object.freeze({ EDIT: 'edit', PRIVATE_LINK: 'private
 const ORDER = ['info', 'entry', 'hero', 'details', 'agendaList', 'ourStoryList', 'ourStoryImages', 'collage', 'rsvp', 'design'];
 
 // The Info fields in the order the panel shows them.
-const BASICS_ORDER = ['brideName', 'groomName', 'title', 'date', 'time', 'timezone', 'location'];
+const BASICS_ORDER = ['brideName', 'groomName', 'title', 'celebratedAge', 'date', 'time', 'timezone', 'location'];
 
 /**
  * validateBasics(...) errors → [{ field, messageKey }], first field first —

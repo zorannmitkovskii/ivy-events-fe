@@ -21,6 +21,25 @@
       </div>
     </template>
 
+    <div v-if="asksAge" class="field">
+      <label :for="ids.age">{{ t('editSection.celebratedAge.label') }}</label>
+      <input
+        :id="ids.age"
+        class="input"
+        type="text"
+        inputmode="numeric"
+        maxlength="3"
+        autocomplete="off"
+        :placeholder="t('editSection.celebratedAge.example')"
+        :value="draft.celebratedAge"
+        data-info-field="celebratedAge"
+        :aria-invalid="ageInvalid ? 'true' : undefined"
+        :aria-describedby="ageInvalid ? errorId('celebratedAge') : undefined"
+        @input="draft.celebratedAge = $event.target.value.trim()"
+      />
+      <p v-if="ageInvalid" :id="errorId('celebratedAge')" class="field-error" data-testid="info-field-error"><span aria-hidden="true">! </span>{{ t('editSection.celebratedAge.error') }}</p>
+    </div>
+
     <div class="field-row">
       <div class="field">
         <label :for="ids.date">{{ t('editSection.weddingDate') }}</label>
@@ -88,6 +107,7 @@ import { useI18n } from "vue-i18n";
 import AuthLocationInput from "@/components/auth/AuthLocationInput.vue";
 import FieldGuide from "@/components/invitations/shared/FieldGuide.vue";
 import { DEFAULT_TIMEZONE, isPastInZone, timezoneOptions } from "@/utils/eventBasics";
+import { ageOf } from "@/utils/celebratedAge";
 
 const { t } = useI18n();
 
@@ -101,6 +121,9 @@ const props = defineProps({
   timezone: { type: String, default: DEFAULT_TIMEZONE },
   // A birthday or a conference has a title, not a couple.
   titleMode: { type: Boolean, default: false },
+  // A birthday design says which birthday it is; the others have no such field.
+  asksAge: { type: Boolean, default: false },
+  celebratedAge: { type: [Number, String], default: "" },
   location: { type: Object, default: () => null },
   // Fields the stepper (INV-102) reports as missing or wrong.
   invalidFields: { type: Array, default: () => [] },
@@ -116,6 +139,7 @@ const ids = {
   title: `${uid}-title`,
   bride: `${uid}-bride`,
   groom: `${uid}-groom`,
+  age: `${uid}-age`,
   date: `${uid}-date`,
   time: `${uid}-time`,
   tz: `${uid}-tz`,
@@ -136,11 +160,17 @@ function describedBy(field) {
 const draft = reactive({
   brideName: "",
   groomName: "",
+  celebratedAge: "",
   date: "",
   time: "",
   timezone: DEFAULT_TIMEZONE,
   location: { name: "", address: "", lat: null, lng: null, placeId: null },
 });
+
+// Missing (the stepper says so) or not a number an age can be.
+const ageInvalid = computed(() =>
+  isInvalid("celebratedAge") === "true" || (!!draft.celebratedAge && !ageOf(draft.celebratedAge))
+);
 
 const tzOptions = computed(() => timezoneOptions(draft.timezone));
 
@@ -162,6 +192,7 @@ function initFromProps() {
   isInitializing.value = true;
   draft.brideName = props.brideName || "";
   draft.groomName = props.groomName || "";
+  draft.celebratedAge = String(props.celebratedAge ?? "");
   draft.date = props.weddingDate || "";
   draft.time = props.weddingTime || "";
   draft.timezone = props.timezone || DEFAULT_TIMEZONE;
@@ -180,7 +211,7 @@ function initFromProps() {
 initFromProps();
 
 // Re-init when props change externally
-watch(() => [props.brideName, props.groomName, props.weddingDate, props.weddingTime, props.timezone, props.location], () => {
+watch(() => [props.brideName, props.groomName, props.celebratedAge, props.weddingDate, props.weddingTime, props.timezone, props.location], () => {
   if (!isInitializing.value) {
     // Only re-init if values actually differ (prevent loops)
     const locChanged = props.location && (
@@ -188,6 +219,7 @@ watch(() => [props.brideName, props.groomName, props.weddingDate, props.weddingT
       (props.location.addressLine || props.location.address || '') !== draft.location.address
     );
     if (props.brideName !== draft.brideName || props.groomName !== draft.groomName ||
+        ageOf(props.celebratedAge) !== ageOf(draft.celebratedAge) ||
         props.weddingDate !== draft.date || (props.weddingTime || '') !== draft.time ||
         (props.timezone || DEFAULT_TIMEZONE) !== draft.timezone || locChanged) {
       initFromProps();
@@ -207,6 +239,7 @@ function emitChange() {
   emit("change", {
     brideName: draft.brideName,
     groomName: props.titleMode ? "" : draft.groomName,
+    ...(props.asksAge ? { celebratedAge: draft.celebratedAge } : {}),
     date: draft.date,
     time: draft.time,
     timezone: draft.timezone,

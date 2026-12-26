@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Фестивал</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Onest:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>
+window.BOI=[
+ {"name":"Зајдисонце","sw":["#d42a5c","#ffb84f","#41114f"],"vars":{},"t":{"scene":"#b3214f","paper":"#fff3de","ink":"#3b0f47","accent":"#ff8a3d","metal":"#ffd25e","soft":"#ffe9e0"}},
+ {"name":"Летна ноќ","sw":["#1a1846","#ffd84d","#3ddbc0"],"vars":{"--bg":"#15143a","--ink":"#f5f1ff","--mute":"#c5c0ea","--a":"#ff6a96","--ona":"#1c0c2c","--a2":"#ff6a96","--b":"#9a8bff","--c":"#ffd84d","--d":"#3ddbc0","--dk":"#0c0b28","--ondk":"#f5f1ff","--hd":"#ffd84d","--sky1":"#100f35","--sky2":"#352d8c","--sky3":"#8d5bd0","--sun":"#ffd84d","--sun2":"#ffe894","--num":"#231a63","--nums":"#ff6a96","--nm":"#fff8e0","--h1":"#4a3aa6","--h2":"#2a2270","--h3":"#0c0b28","--card":"#211f55","--line":"#4c4893","--btn":"#ffd84d","--onbtn":"#1c1647","--gal":"#262262","--ongal":"#ffd84d"},"t":{"scene":"#1f1c58","paper":"#fffaf0","ink":"#1c1647","accent":"#ff6a96","metal":"#ffd84d","soft":"#eceaff"}},
+ {"name":"Зелена ливада","sw":["#8fd0dc","#c93d27","#17432f"],"vars":{"--bg":"#f8f6e6","--ink":"#143526","--mute":"#476252","--a":"#c23a25","--ona":"#fff9ea","--a2":"#e0553c","--b":"#f2a32c","--c":"#f9d566","--d":"#59a9cf","--dk":"#17432f","--ondk":"#f8f6e6","--hd":"#b83521","--sky1":"#7cc6dc","--sky2":"#c3e6da","--sky3":"#fbeeb9","--sun":"#f9ca45","--sun2":"#fde28c","--num":"#c93d27","--nums":"#17432f","--nm":"#123324","--h1":"#8fbb6b","--h2":"#4d8f52","--h3":"#17432f","--card":"#ffffff","--line":"#c4cfae","--btn":"#c23a25","--onbtn":"#fff9ea","--gal":"#f9d566","--ongal":"#143526"},"t":{"scene":"#2f6f4a","paper":"#fffbea","ink":"#143526","accent":"#d8452e","metal":"#f7c84a","soft":"#eef6e4"}},
+ {"name":"Праска и лаванда","sw":["#b9a0ea","#ffb9a0","#b53f74"],"vars":{"--bg":"#fff6f1","--ink":"#431d4b","--mute":"#725070","--a":"#b53f74","--ona":"#fff6f1","--a2":"#e0769f","--b":"#ffab8c","--c":"#ffdcae","--d":"#a896e6","--dk":"#55295f","--ondk":"#fff1ea","--hd":"#a83468","--sky1":"#b39ae8","--sky2":"#f5b3cc","--sky3":"#ffdcb9","--sun":"#fff0cc","--sun2":"#fffaea","--num":"#b53f74","--nums":"#55295f","--nm":"#3c1645","--h1":"#d98fc0","--h2":"#9a62ae","--h3":"#55295f","--card":"#ffffff","--line":"#eac3cd","--btn":"#b53f74","--onbtn":"#ffffff","--gal":"#ffdcae","--ongal":"#431d4b"},"t":{"scene":"#e9c9ec","paper":"#fffaf6","ink":"#431d4b","accent":"#b53f74","metal":"#ffb48f","soft":"#fff0f4"}}
+];
+</script>
+<style>
+:root{--bg:#fff3de;--ink:#3b0f47;--mute:#694469;--a:#cf2758;--ona:#fff6e4;--a2:#e8416f;--b:#ff9147;--c:#ffd25e;--d:#3fb8ad;--dk:#41114f;--ondk:#fff3de;--hd:#c4225d;--sky1:#b81d57;--sky2:#ff7a45;--sky3:#ffce70;--sun:#ffdc7d;--sun2:#ffeeb8;--num:#4a1259;--nums:#e8416f;--nm:#fff6e4;--h1:#b52c62;--h2:#7a1c5e;--h3:#3b0f47;--card:#fffaf0;--line:#ecc9a0;--btn:#cf2758;--onbtn:#fff6e4;--gal:#ffd25e;--ongal:#3b0f47;
+  --weave:repeating-linear-gradient(90deg,rgba(0,0,0,.13) 0 2px,transparent 2px 5px),repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0 2px,transparent 2px 5px)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{overflow-x:hidden;position:relative}
+img,svg{display:block}
+ol,ul{list-style:none}
+i{font-style:normal}
+button{font:inherit;color:inherit}
+.btns{display:flex;flex-wrap:wrap}
+.btns:empty{display:none}
+.btns a,.btns button{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;cursor:pointer}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s ease}
+.more>div{overflow:hidden;min-height:0;padding:0 4px}
+.answered .more{grid-template-rows:1fr}
+label{display:block}
+input,select,textarea{display:block;width:100%}
+textarea{resize:vertical;min-height:96px}
+[type=submit]{cursor:pointer}
+[data-thanks]{display:none;text-align:center}
+[data-thanks].show{display:block}
+.sent .q,.sent .ans,.sent .more{display:none}
+body{font:500 18px/1.55 Onest,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1.1}
+section{position:relative;padding:clamp(60px,13vw,100px) 22px}
+section>*{max-width:740px;margin-left:auto;margin-right:auto}
+h2{font-size:clamp(31px,8.800vw,56px);margin-bottom:clamp(24px,6vw,40px);color:var(--hd)}
+[data-r]{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.85,.25,1)}
+[data-r].in{opacity:1;transform:none}
+/* насловна: плакат */
+.hero{height:100svh;min-height:620px;padding:0;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2) 46%,var(--sky3) 74%);text-align:center}
+.hero>*{max-width:none}
+.bunt{position:absolute;left:50%;top:50px;width:max(108%,640px);height:58px;translate:-50% 0}
+.tx{position:relative;z-index:3;padding:clamp(108px,14.500svh,132px) 16px 0}
+.kick{font-weight:700;font-size:clamp(18px,4.800vw,24px);color:var(--nm)}
+.hero h1{width:100%;color:var(--nm);font-size:clamp(44px,min(14.500vw,9.500svh),112px);line-height:1.14}
+.sun{position:absolute;z-index:1;left:50%;bottom:26svh;width:min(94vw,50svh,560px);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:radial-gradient(circle,var(--sun2) 0 52%,var(--sun) 52.300% 70%,transparent 70.300%)}
+.sun::before{content:"";position:absolute;inset:-34%;border-radius:50%;background:repeating-conic-gradient(var(--sun) 0 6deg,transparent 6deg 15deg);opacity:.32;-webkit-mask:radial-gradient(circle,transparent 42%,#000 42.500%,transparent 71%);mask:radial-gradient(circle,transparent 42%,#000 42.500%,transparent 71%);animation:sp 90s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.no{position:absolute;z-index:3;left:0;right:0;bottom:33svh;font-size:min(49vw,29svh,300px)}
+[data-len="3"] .no{font-size:min(35vw,26svh,250px)}
+.num{display:block;font:400 1em/.92 "Dela Gothic One",sans-serif;letter-spacing:-.035em;color:var(--num);text-shadow:.012em .012em 0 var(--nums),.024em .024em 0 var(--nums),.036em .036em 0 var(--nums),.048em .048em 0 var(--nums),.06em .06em 0 var(--nums)}
+.lb{margin-top:5px;font-weight:800;font-size:clamp(19px,5.200vw,27px);line-height:1.15;color:var(--nm)}
+.gt{overflow:visible;width:min(56vw,30svh);margin:0 auto}
+.hero::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:calc(clamp(66px,10.500svh,104px) + 3px);background:var(--h3)}
+.land{position:absolute;z-index:2;left:50%;bottom:clamp(66px,10.500svh,104px);height:clamp(200px,32svh,310px);width:max(100%,calc(clamp(200px,32svh,310px)*4.240));translate:-50% 0}
+.wv{transform-box:fill-box;transform-origin:0 50%;animation:wv 2.600s ease-in-out infinite alternate}
+@keyframes wv{from{transform:skewY(-5deg) scaleX(1)}to{transform:skewY(6deg) scaleX(.9)}}
+.bm{transform-box:fill-box;transform-origin:50% 100%;animation:bm 5s ease-in-out infinite alternate}.bm.b{animation-delay:-2.500s}
+@keyframes bm{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.when{position:absolute;z-index:4;left:-6%;right:-6%;bottom:clamp(20px,3.600svh,38px);padding:15px 9% 16px;rotate:-3deg;background:var(--weave),var(--a);color:var(--ona);line-height:1.3;box-shadow:0 10px 22px rgba(0,0,0,.3)}
+.when::before,.when::after{content:"";position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,var(--c) 0 16px,var(--d) 16px 32px,var(--b) 32px 48px)}
+.when::before{top:-5px}.when::after{bottom:-5px}
+.when .d{font-weight:800;font-size:clamp(21px,5.700vw,28px)}
+.when p{font-weight:600;font-size:clamp(18px,4.800vw,22px)}
+.when i:not([hidden])+i:not([hidden])::before{content:" · "}
+.tx>*,.no,.when,.sun{opacity:0}
+.sun{transform:translateY(40%);transition:opacity .6s ease,transform 1.500s cubic-bezier(.2,.8,.2,1)}
+.tx>*{transform:translateY(-22px);transition:opacity .7s ease .5s,transform .8s cubic-bezier(.2,.8,.2,1) .5s}
+.no{transform:translateY(26%);transition:opacity .5s ease .45s,transform 1.100s cubic-bezier(.2,1,.3,1) .45s}
+.when{transform:translateX(-40%);transition:opacity .4s ease .8s,transform 1s cubic-bezier(.2,.9,.2,1) .8s}
+.go .tx>*,.go .no,.go .when,.go .sun{opacity:1;transform:none}
+@media(max-height:720px){.sun{width:39svh}}
+@media(min-width:900px){.sun{width:40svh;bottom:23svh}.no{font-size:27svh;bottom:29svh}.when{left:50%;right:auto;translate:-50% 0;width:640px;padding:16px 40px 17px}}
+/* поздрав */
+.greet .d{font:400 clamp(27px,7.400vw,42px)/1.150 "Dela Gothic One",sans-serif;color:var(--hd);margin-bottom:18px}
+.greet .t{font-size:clamp(19px,5vw,23px);line-height:1.52}
+.orb{position:relative;width:min(74vw,320px);aspect-ratio:1;margin:12px auto 50px}
+.orb::before{content:"";position:absolute;inset:-9%;border-radius:50%;background:repeating-conic-gradient(var(--b) 0 7.500deg,transparent 7.500deg 15deg)}
+.orb div{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:12px solid var(--c);background:var(--c)}
+.orb img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.gtr{width:min(70vw,300px);margin-bottom:34px}
+/* одбројување: монистри на конец */
+.cnt{overflow:hidden;background:var(--a);color:var(--ona)}
+.cnt h2{color:inherit}
+.bead{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,3.600vw,28px)}
+.bead::before{content:"";position:absolute;left:-40vw;right:-40vw;top:calc(50% - 17px);height:12px;background:repeating-linear-gradient(90deg,var(--c) 0 12px,var(--d) 12px 24px,var(--b) 24px 36px);border-radius:6px}
+.bead div{position:relative;text-align:center}
+.bead b{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fff 0 7%,transparent 34%),var(--ondk);color:var(--dk);font:400 clamp(24px,7.300vw,46px)/1 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums;box-shadow:inset -5px -7px 0 rgba(60,10,60,.13),0 6px 14px rgba(0,0,0,.22)}
+[data-sec=count] .bead div:nth-child(n) b{color:#2c0d38;background-color:#fff6e4}
+.bead span{display:block;font-weight:700;font-size:clamp(14px,4vw,18px);margin-top:10px;line-height:1.2}
+/* приказна: знамиња */
+.flg li{position:relative;padding:0 0 34px 136px;min-height:128px}
+.flg li::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:8px;background:var(--dk)}
+.flg li:first-child::before{border-radius:8px 8px 0 0}
+.flg li:last-child{padding-bottom:0}
+[data-boja2] .flg li::before{background:var(--mute)}
+.flg .f{position:absolute;left:12px;top:8px;width:108px;height:66px}
+.flg .f svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.flg .f b{position:absolute;inset:0 14px 0 0;display:grid;place-items:center;font:400 21px/1 "Dela Gothic One",sans-serif;color:#2c0d38}
+.flg h3{font-size:clamp(21px,5.800vw,27px);padding-top:7px;margin-bottom:6px}
+.flg p{color:var(--mute)}
+/* програма: блокови по бини */
+.prg{background:var(--dk);color:var(--ondk)}
+.prg h2{color:var(--c)}
+.stg{display:grid;gap:18px}
+.stg li{position:relative;padding:36px 20px 22px;background:var(--c);color:#2c0d38;clip-path:polygon(0 20px,8% 0,92% 0,100% 20px,100% 100%,0 100%)}
+.stg li:nth-child(4n+2){background:color-mix(in srgb,var(--b) 82%,#fff)}.stg li:nth-child(4n+3){background:color-mix(in srgb,var(--d) 66%,#fff)}.stg li:nth-child(4n){background:color-mix(in srgb,var(--a2) 48%,#fff)}
+.stg li::before{content:"";position:absolute;left:8%;right:8%;top:0;height:13px;background:radial-gradient(circle,#fff 0 3.500px,transparent 4px) 0 50%/22px 100%,#2c0d38}
+.stg time{display:block;font:400 clamp(38px,11vw,60px)/1 "Dela Gothic One",sans-serif;letter-spacing:-.03em}
+.stg h3{font-size:clamp(21px,5.900vw,28px);margin:7px 0 7px}
+.stg .wh{font-weight:700}
+.btns{gap:8px;margin-top:14px}
+.btns a,.btns button{padding:0 16px;font-weight:700;font-size:16px;border:2px solid #2c0d38;border-radius:8px;background:transparent;color:#2c0d38}
+.btns a:first-child{background:#2c0d38;color:#fff6e4}
+@media(min-width:720px){.stg li{display:grid;grid-template-columns:250px 1fr;padding:40px 30px 26px}.stg h3{margin-top:2px}}
+/* галерија: шатори */
+.glr{background:var(--gal);color:var(--ongal)}
+.glr h2{color:inherit}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px}
+.gal div{position:relative;padding-top:16px}
+.gal div::before{content:"";position:absolute;left:50%;top:0;width:26px;height:18px;background:var(--a2);clip-path:polygon(0 0,100% 38%,14% 76%,14% 100%,0 100%)}
+.gal span{display:block;background:var(--dk);padding:9px 9px 0;clip-path:polygon(50% 0,100% 17%,100% 100%,0 100%,0 17%)}
+.gal img{width:100%;aspect-ratio:4/5;object-fit:cover;clip-path:polygon(50% 0,100% 17%,100% 100%,0 100%,0 17%)}
+.gal div:last-child:nth-child(odd){grid-column:1/-1;width:62%;margin:0 auto}
+@media(min-width:700px){.gal{grid-template-columns:repeat(3,1fr)}.gal div:last-child:nth-child(3n){grid-column:auto;width:auto}}
+/* детали: патоказ */
+.post{position:relative;display:grid;gap:18px;padding:16px 0 40px;max-width:560px}
+.post::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:linear-gradient(90deg,#8a5a34,#6b4222 60%,#52311a);border-radius:6px 6px 0 0}
+.post article{position:relative;padding:20px 44px 20px 24px;background:var(--c);color:#2c0d38;clip-path:polygon(0 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,0 100%)}
+.post article:nth-child(even){padding:20px 22px 20px 48px;clip-path:polygon(30px 0,100% 0,100% 100%,30px 100%,0 50%);background:color-mix(in srgb,var(--d) 66%,#fff)}
+.post article:nth-child(3n){background:color-mix(in srgb,var(--b) 82%,#fff)}
+.post h3{font-size:22px;margin-bottom:4px}
+/* одговор: билетарница */
+.bth{background:var(--b)}
+[data-sec=rsvp] h2{color:#2c0d38}
+form{position:relative;background:var(--card);max-width:580px;margin:0 auto;padding:78px clamp(18px,5vw,38px) 32px;border:6px solid var(--dk);border-top:0;border-radius:0 0 10px 10px}
+.awn{position:absolute;left:-20px;right:-20px;top:-6px;height:60px;background:repeating-linear-gradient(90deg,var(--a) 0 34px,#fff6e4 34px 68px);-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 43px no-repeat,radial-gradient(circle at 50% 0,#000 16.500px,transparent 17px) 0 43px/34px 17px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% 43px no-repeat,radial-gradient(circle at 50% 0,#000 16.500px,transparent 17px) 0 43px/34px 17px repeat-x}
+@media(max-width:600px){.awn{left:-14px;right:-14px}}
+.q{font:400 clamp(21px,5.900vw,28px)/1.2 "Dela Gothic One",sans-serif;text-align:center;margin-bottom:18px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans button{min-height:60px;border:3px solid var(--btn);border-radius:8px;background:transparent;font-weight:800;font-size:18px;cursor:pointer;padding:6px}
+.ans .on{background:var(--btn);color:var(--onbtn)}
+label{margin-top:18px;font-weight:700;font-size:17px}
+input,select,textarea{margin-top:7px;font:600 18px/1.3 Onest,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:12px 14px;min-height:52px}
+select option{background:var(--card);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--d);outline-offset:1px}
+input.err{border-color:var(--a2);box-shadow:0 0 0 2px var(--a2)}
+[type=submit]{width:100%;min-height:62px;margin:24px 0 4px;border:0;border-radius:8px;background:var(--btn);color:var(--onbtn);font:400 19px/1.1 "Dela Gothic One",sans-serif}
+[data-thx-t]{font:400 clamp(26px,7.200vw,36px)/1.15 "Dela Gothic One",sans-serif;color:var(--hd)}
+[data-thx-s]{font-weight:600;font-size:20px;margin-top:9px}
+/* крај: ноќ во камп */
+footer{position:relative;background:linear-gradient(180deg,var(--dk),color-mix(in srgb,var(--dk) 70%,var(--h2)));color:var(--ondk);text-align:center;padding:76px 22px 0;overflow:hidden}
+footer .bye{font:400 clamp(30px,8.600vw,54px)/1.12 "Dela Gothic One",sans-serif;color:var(--c);max-width:12em;margin:0 auto 14px}
+footer .n{font:400 clamp(25px,7vw,40px)/1.2 "Dela Gothic One",sans-serif;margin-bottom:14px;overflow-wrap:anywhere}
+.camp{width:max(100%,620px);max-width:980px;margin:30px 0 0;position:relative;left:50%;translate:-50% 0}
+.fr{transform-box:fill-box;transform-origin:50% 100%;animation:fr .8s ease-in-out infinite alternate}
+@keyframes fr{from{transform:scale(1,.92) skewX(-3deg)}to{transform:scale(.95,1.070) skewX(3deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.still [data-r]{opacity:1!important;transform:none!important}.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<section class="hero" data-sec="hero">
+  <svg class="bunt" viewBox="0 0 640 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6Q320 52 640 6" fill="none" stroke="var(--h3)" stroke-width="2.500"/><path d="M7 7.729453124999999h26l-13 27Z" fill="var(--c)"/><path d="M47 12.660078125h26l-13 27Z" fill="var(--d)"/><path d="M87 16.886328125h26l-13 27Z" fill="var(--a2)"/><path d="M127 20.408203125h26l-13 27Z" fill="var(--b)"/><path d="M167 23.225703125h26l-13 27Z" fill="var(--c)"/><path d="M207 25.338828125h26l-13 27Z" fill="var(--d)"/><path d="M247 26.747578125h26l-13 27Z" fill="var(--a2)"/><path d="M287 27.451953125h26l-13 27Z" fill="var(--b)"/><path d="M327 27.451953125h26l-13 27Z" fill="var(--c)"/><path d="M367 26.747578125h26l-13 27Z" fill="var(--d)"/><path d="M407 25.338828125h26l-13 27Z" fill="var(--a2)"/><path d="M447 23.225703125h26l-13 27Z" fill="var(--b)"/><path d="M487 20.408203125h26l-13 27Z" fill="var(--c)"/><path d="M527 16.886328125h26l-13 27Z" fill="var(--d)"/><path d="M567 12.660078125h26l-13 27Z" fill="var(--a2)"/><path d="M607 7.729453124999999h26l-13 27Z" fill="var(--b)"/></svg>
+  <div class="tx"><p class="kick">Фестивалот на</p><h1 data-k="name"></h1><p class="lb" data-hide="age"><span data-k="ageOrd"></span> <span>роденден</span></p></div>
+  <div class="sun"></div>
+  <div class="no" data-hide="age"><b class="num" data-k="age"></b></div>
+  <div class="no" data-show-no="age"><svg class="gt" viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(38 100 100)"><rect x="92" y="-10" width="16" height="104" fill="var(--h3)"/><rect x="86" y="-30" width="28" height="28" rx="5" fill="var(--num)"/><path d="M100 84C132 84 128 112 122 122C146 132 144 184 100 184C56 184 54 132 78 122C72 112 68 84 100 84Z" fill="var(--num)"/><circle cx="100" cy="134" r="15" fill="var(--h3)"/><rect x="82" y="160" width="36" height="7" rx="3" fill="var(--c)"/><path d="M96 -26V160M104 -26V160" stroke="var(--c)" stroke-width="2"/></g></svg></div>
+  <svg class="land" viewBox="0 0 1400 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 214Q170 150 360 196T700 206T1060 190T1400 204V330H0Z" fill="var(--h1)"/>
+    <path d="M0 250Q240 214 480 238T940 236T1400 240V330H0Z" fill="var(--h2)"/>
+    <g opacity=".5"><path class="bm" d="M560 178L528 40H568Z" fill="var(--sun2)"/><path class="bm b" d="M640 178L640 34H684Z" fill="var(--sun2)"/></g>
+    <path d="M508 168L528 144H672L692 168Z" fill="var(--a2)"/><path d="M508 168H692V178H508Z" fill="var(--c)"/><path d="M516 178H524V262H516ZM676 178H684V262H676Z" fill="var(--h3)"/><rect x="530" y="184" width="140" height="58" fill="var(--h3)"/><path d="M530 184H670V242H530Z" fill="var(--d)" opacity=".5"/><circle cx="600" cy="213" r="19" fill="var(--c)"/><path d="M600 199l4.500 9.500l10 1l-7.500 7l2 10l-9-5l-9 5l2-10l-7.500-7l10-1Z" fill="var(--a2)"/><g fill="#fff"><circle cx="540" cy="173" r="3"/><circle cx="560" cy="173" r="3"/><circle cx="580" cy="173" r="3"/><circle cx="600" cy="173" r="3"/><circle cx="620" cy="173" r="3"/><circle cx="640" cy="173" r="3"/><circle cx="660" cy="173" r="3"/></g><rect x="500" y="242" width="200" height="24" fill="var(--h3)"/><rect x="492" y="206" width="22" height="42" fill="var(--h3)"/><rect x="686" y="206" width="22" height="42" fill="var(--h3)"/><circle cx="503" cy="218" r="6" fill="var(--c)"/><circle cx="503" cy="235" r="8" fill="var(--c)"/><circle cx="697" cy="218" r="6" fill="var(--c)"/><circle cx="697" cy="235" r="8" fill="var(--c)"/>
+    <path d="M726 262V154" stroke="var(--h3)" stroke-width="4"/><g class="wv"><path d="M728 154c12-7 22 7 38 0l-8 13l8 13c-16 7-26-7-38 0Z" fill="var(--c)"/></g><path d="M800 187.12L848 262H752Z" fill="var(--c)"/><path d="M800 187.12L828.8 262H813.44ZM800 187.12L786.56 262H771.2Z" fill="var(--a2)"/><path d="M800 187.12L810.56 262H789.44Z" fill="var(--h3)"/><path d="M800 189.12V173.12" stroke="var(--h3)" stroke-width="2.500"/><path d="M800 173.12l13 4.500l-13 4.500Z" fill="var(--a2)"/><path d="M882 204.04L923 268H841Z" fill="var(--d)"/><path d="M882 204.04L906.6 268H893.48ZM882 204.04L870.52 268H857.4Z" fill="var(--c)"/><path d="M882 204.04L891.02 268H872.98Z" fill="var(--h3)"/><path d="M882 206.04V190.04" stroke="var(--h3)" stroke-width="2.500"/><path d="M882 190.04l13 4.500l-13 4.500Z" fill="var(--c)"/><path d="M990 176.2L1045 262H935Z" fill="var(--a2)"/><path d="M990 176.2L1023 262H1005.4ZM990 176.2L974.6 262H957Z" fill="var(--c)"/><path d="M990 176.2L1002.1 262H977.9Z" fill="var(--h3)"/><path d="M990 178.2V162.2" stroke="var(--h3)" stroke-width="2.500"/><path d="M990 162.2l13 4.500l-13 4.500Z" fill="var(--c)"/><path d="M1110 187.8L1155 258H1065Z" fill="var(--c)"/><path d="M1110 187.8L1137 258H1122.6ZM1110 187.8L1097.4 258H1083Z" fill="var(--d)"/><path d="M1110 187.8L1119.9 258H1100.1Z" fill="var(--h3)"/><path d="M1110 189.8V173.8" stroke="var(--h3)" stroke-width="2.500"/><path d="M1110 173.8l13 4.500l-13 4.500Z" fill="var(--d)"/><path d="M1250 168.39999999999998L1310 262H1190Z" fill="var(--d)"/><path d="M1250 168.39999999999998L1286 262H1266.8ZM1250 168.39999999999998L1233.2 262H1214Z" fill="var(--a2)"/><path d="M1250 168.39999999999998L1263.2 262H1236.8Z" fill="var(--h3)"/><path d="M1250 170.39999999999998V154.39999999999998" stroke="var(--h3)" stroke-width="2.500"/><path d="M1250 154.39999999999998l13 4.500l-13 4.500Z" fill="var(--a2)"/><path d="M930 262V170" stroke="var(--h3)" stroke-width="4"/><g class="wv"><path d="M932 170c12-7 22 7 38 0l-8 13l8 13c-16 7-26-7-38 0Z" fill="var(--d)"/></g>
+    <path d="M420 180.88L472 262H368Z" fill="var(--d)"/><path d="M420 180.88L451.2 262H434.56ZM420 180.88L405.44 262H388.8Z" fill="var(--c)"/><path d="M420 180.88L431.44 262H408.56Z" fill="var(--h3)"/><path d="M420 182.88V166.88" stroke="var(--h3)" stroke-width="2.500"/><path d="M420 166.88l13 4.500l-13 4.500Z" fill="var(--c)"/><path d="M310 187.8L355 258H265Z" fill="var(--c)"/><path d="M310 187.8L337 258H322.6ZM310 187.8L297.4 258H283Z" fill="var(--a2)"/><path d="M310 187.8L319.9 258H300.1Z" fill="var(--h3)"/><path d="M310 189.8V173.8" stroke="var(--h3)" stroke-width="2.500"/><path d="M310 173.8l13 4.500l-13 4.500Z" fill="var(--a2)"/><path d="M180 168.39999999999998L240 262H120Z" fill="var(--a2)"/><path d="M180 168.39999999999998L216 262H196.8ZM180 168.39999999999998L163.2 262H144Z" fill="var(--c)"/><path d="M180 168.39999999999998L193.2 262H166.8Z" fill="var(--h3)"/><path d="M180 170.39999999999998V154.39999999999998" stroke="var(--h3)" stroke-width="2.500"/><path d="M180 154.39999999999998l13 4.500l-13 4.500Z" fill="var(--c)"/><path d="M60 183.12L108 258H12Z" fill="var(--c)"/><path d="M60 183.12L88.8 258H73.44ZM60 183.12L46.56 258H31.200000000000003Z" fill="var(--d)"/><path d="M60 183.12L70.56 258H49.44Z" fill="var(--h3)"/><path d="M60 185.12V169.12" stroke="var(--h3)" stroke-width="2.500"/><path d="M60 169.12l13 4.500l-13 4.500Z" fill="var(--d)"/><path d="M478 262V166" stroke="var(--h3)" stroke-width="4"/><g class="wv"><path d="M480 166c12-7 22 7 38 0l-8 13l8 13c-16 7-26-7-38 0Z" fill="var(--a2)"/></g><path d="M240 262V162" stroke="var(--h3)" stroke-width="4"/><g class="wv"><path d="M242 162c12-7 22 7 38 0l-8 13l8 13c-16 7-26-7-38 0Z" fill="var(--d)"/></g><path d="M1180 262V162" stroke="var(--h3)" stroke-width="4"/><g class="wv"><path d="M1182 162c12-7 22 7 38 0l-8 13l8 13c-16 7-26-7-38 0Z" fill="var(--a2)"/></g>
+    <g fill="var(--h3)"><circle cx="0" cy="276" r="6.5"/><path d="M-9 306V290a9 7 0 0 1 18 0V306Z"/><path d="M-7 290L-11 262M7 290L10 261" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="20" cy="277" r="8.5"/><path d="M11 307V291a9 7 0 0 1 18 0V307Z"/><circle cx="40" cy="278" r="8"/><path d="M31 308V292a9 7 0 0 1 18 0V308Z"/><circle cx="60" cy="279" r="7.5"/><path d="M51 309V293a9 7 0 0 1 18 0V309Z"/><path d="M53 293L49 265M67 293L73 264" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="80" cy="280" r="7"/><path d="M71 310V294a9 7 0 0 1 18 0V310Z"/><circle cx="100" cy="281" r="6.5"/><path d="M91 311V295a9 7 0 0 1 18 0V311Z"/><path d="M93 295L85 267M107 295L111 266" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="120" cy="282" r="8.5"/><path d="M111 312V296a9 7 0 0 1 18 0V312Z"/><circle cx="140" cy="283" r="8"/><path d="M131 313V297a9 7 0 0 1 18 0V313Z"/><circle cx="160" cy="284" r="7.5"/><path d="M151 314V298a9 7 0 0 1 18 0V314Z"/><path d="M153 298L145 270M167 298L170 269" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="171" cy="285" r="7"/><path d="M162 315V299a9 7 0 0 1 18 0V315Z"/><circle cx="191" cy="286" r="6.5"/><path d="M182 316V300a9 7 0 0 1 18 0V316Z"/><path d="M184 300L178 272M198 300L203 271" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="211" cy="287" r="8.5"/><path d="M202 317V301a9 7 0 0 1 18 0V317Z"/><circle cx="231" cy="288" r="8"/><path d="M222 318V302a9 7 0 0 1 18 0V318Z"/><circle cx="251" cy="276" r="7.5"/><path d="M242 306V290a9 7 0 0 1 18 0V306Z"/><path d="M244 290L238 262M258 290L262 261" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="271" cy="277" r="7"/><path d="M262 307V291a9 7 0 0 1 18 0V307Z"/><circle cx="291" cy="278" r="6.5"/><path d="M282 308V292a9 7 0 0 1 18 0V308Z"/><path d="M284 292L280 264M298 292L304 263" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="311" cy="279" r="8.5"/><path d="M302 309V293a9 7 0 0 1 18 0V309Z"/><circle cx="331" cy="280" r="8"/><path d="M322 310V294a9 7 0 0 1 18 0V310Z"/><circle cx="342" cy="281" r="7.5"/><path d="M333 311V295a9 7 0 0 1 18 0V311Z"/><path d="M335 295L331 267M349 295L354 266" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="362" cy="282" r="7"/><path d="M353 312V296a9 7 0 0 1 18 0V312Z"/><circle cx="382" cy="283" r="6.5"/><path d="M373 313V297a9 7 0 0 1 18 0V313Z"/><path d="M375 297L367 269M389 297L392 268" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="402" cy="284" r="8.5"/><path d="M393 314V298a9 7 0 0 1 18 0V314Z"/><circle cx="422" cy="285" r="8"/><path d="M413 315V299a9 7 0 0 1 18 0V315Z"/><circle cx="442" cy="286" r="7.5"/><path d="M433 316V300a9 7 0 0 1 18 0V316Z"/><path d="M435 300L427 272M449 300L455 271" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="462" cy="287" r="7"/><path d="M453 317V301a9 7 0 0 1 18 0V317Z"/><circle cx="482" cy="288" r="6.5"/><path d="M473 318V302a9 7 0 0 1 18 0V318Z"/><path d="M475 302L469 274M489 302L493 273" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="502" cy="276" r="8.5"/><path d="M493 306V290a9 7 0 0 1 18 0V306Z"/><circle cx="513" cy="277" r="8"/><path d="M504 307V291a9 7 0 0 1 18 0V307Z"/><circle cx="533" cy="278" r="7.5"/><path d="M524 308V292a9 7 0 0 1 18 0V308Z"/><path d="M526 292L520 264M540 292L543 263" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="553" cy="279" r="7"/><path d="M544 309V293a9 7 0 0 1 18 0V309Z"/><circle cx="573" cy="280" r="6.5"/><path d="M564 310V294a9 7 0 0 1 18 0V310Z"/><path d="M566 294L562 266M580 294L585 265" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="593" cy="281" r="8.5"/><path d="M584 311V295a9 7 0 0 1 18 0V311Z"/><circle cx="613" cy="282" r="8"/><path d="M604 312V296a9 7 0 0 1 18 0V312Z"/><circle cx="633" cy="283" r="7.5"/><path d="M624 313V297a9 7 0 0 1 18 0V313Z"/><path d="M626 297L622 269M640 297L644 268" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="653" cy="284" r="7"/><path d="M644 314V298a9 7 0 0 1 18 0V314Z"/><circle cx="673" cy="285" r="6.5"/><path d="M664 315V299a9 7 0 0 1 18 0V315Z"/><path d="M666 299L658 271M680 299L686 270" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="684" cy="286" r="8.5"/><path d="M675 316V300a9 7 0 0 1 18 0V316Z"/><circle cx="704" cy="287" r="8"/><path d="M695 317V301a9 7 0 0 1 18 0V317Z"/><circle cx="724" cy="288" r="7.5"/><path d="M715 318V302a9 7 0 0 1 18 0V318Z"/><path d="M717 302L709 274M731 302L736 273" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="744" cy="276" r="7"/><path d="M735 306V290a9 7 0 0 1 18 0V306Z"/><circle cx="764" cy="277" r="6.5"/><path d="M755 307V291a9 7 0 0 1 18 0V307Z"/><path d="M757 291L751 263M771 291L774 262" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="784" cy="278" r="8.5"/><path d="M775 308V292a9 7 0 0 1 18 0V308Z"/><circle cx="804" cy="279" r="8"/><path d="M795 309V293a9 7 0 0 1 18 0V309Z"/><circle cx="824" cy="280" r="7.5"/><path d="M815 310V294a9 7 0 0 1 18 0V310Z"/><path d="M817 294L811 266M831 294L837 265" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="844" cy="281" r="7"/><path d="M835 311V295a9 7 0 0 1 18 0V311Z"/><circle cx="855" cy="282" r="6.5"/><path d="M846 312V296a9 7 0 0 1 18 0V312Z"/><path d="M848 296L844 268M862 296L866 267" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="875" cy="283" r="8.5"/><path d="M866 313V297a9 7 0 0 1 18 0V313Z"/><circle cx="895" cy="284" r="8"/><path d="M886 314V298a9 7 0 0 1 18 0V314Z"/><circle cx="915" cy="285" r="7.5"/><path d="M906 315V299a9 7 0 0 1 18 0V315Z"/><path d="M908 299L904 271M922 299L925 270" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="935" cy="286" r="7"/><path d="M926 316V300a9 7 0 0 1 18 0V316Z"/><circle cx="955" cy="287" r="6.5"/><path d="M946 317V301a9 7 0 0 1 18 0V317Z"/><path d="M948 301L940 273M962 301L967 272" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="975" cy="288" r="8.5"/><path d="M966 318V302a9 7 0 0 1 18 0V318Z"/><circle cx="995" cy="276" r="8"/><path d="M986 306V290a9 7 0 0 1 18 0V306Z"/><circle cx="1015" cy="277" r="7.5"/><path d="M1006 307V291a9 7 0 0 1 18 0V307Z"/><path d="M1008 291L1000 263M1022 291L1026 262" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="1026" cy="278" r="7"/><path d="M1017 308V292a9 7 0 0 1 18 0V308Z"/><circle cx="1046" cy="279" r="6.5"/><path d="M1037 309V293a9 7 0 0 1 18 0V309Z"/><path d="M1039 293L1033 265M1053 293L1059 264" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="1066" cy="280" r="8.5"/><path d="M1057 310V294a9 7 0 0 1 18 0V310Z"/><circle cx="1086" cy="281" r="8"/><path d="M1077 311V295a9 7 0 0 1 18 0V311Z"/><circle cx="1106" cy="282" r="7.5"/><path d="M1097 312V296a9 7 0 0 1 18 0V312Z"/><path d="M1099 296L1093 268M1113 296L1118 267" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="1126" cy="283" r="7"/><path d="M1117 313V297a9 7 0 0 1 18 0V313Z"/><circle cx="1146" cy="284" r="6.5"/><path d="M1137 314V298a9 7 0 0 1 18 0V314Z"/><path d="M1139 298L1135 270M1153 298L1156 269" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="1166" cy="285" r="8.5"/><path d="M1157 315V299a9 7 0 0 1 18 0V315Z"/><circle cx="1186" cy="286" r="8"/><path d="M1177 316V300a9 7 0 0 1 18 0V316Z"/><circle cx="1197" cy="287" r="7.5"/><path d="M1188 317V301a9 7 0 0 1 18 0V317Z"/><path d="M1190 301L1186 273M1204 301L1210 272" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="1217" cy="288" r="7"/><path d="M1208 318V302a9 7 0 0 1 18 0V318Z"/><circle cx="1237" cy="276" r="6.5"/><path d="M1228 306V290a9 7 0 0 1 18 0V306Z"/><path d="M1230 290L1222 262M1244 290L1248 261" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="1257" cy="277" r="8.5"/><path d="M1248 307V291a9 7 0 0 1 18 0V307Z"/><circle cx="1277" cy="278" r="8"/><path d="M1268 308V292a9 7 0 0 1 18 0V308Z"/><circle cx="1297" cy="279" r="7.5"/><path d="M1288 309V293a9 7 0 0 1 18 0V309Z"/><path d="M1290 293L1282 265M1304 293L1307 264" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="1317" cy="280" r="7"/><path d="M1308 310V294a9 7 0 0 1 18 0V310Z"/><circle cx="1337" cy="281" r="6.5"/><path d="M1328 311V295a9 7 0 0 1 18 0V311Z"/><path d="M1330 295L1324 267M1344 295L1349 266" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/><circle cx="1357" cy="282" r="8.5"/><path d="M1348 312V296a9 7 0 0 1 18 0V312Z"/><circle cx="1368" cy="283" r="8"/><path d="M1359 313V297a9 7 0 0 1 18 0V313Z"/><circle cx="1388" cy="284" r="7.5"/><path d="M1379 314V298a9 7 0 0 1 18 0V314Z"/><path d="M1381 298L1375 270M1395 298L1399 269" stroke="var(--h3)" stroke-width="4.500" stroke-linecap="round"/></g><path d="M0 296Q350 284 700 294T1400 292V330H0Z" fill="var(--h3)"/>
+  </svg>
+  <div class="when"><p class="d" data-k="dateText" data-hide="dateText"></p><p><i data-k="time" data-hide="time"></i><i data-k="place" data-hide="place"></i></p></div>
+</section>
+
+<section class="greet" data-sec="greet">
+  <div class="orb" data-r data-if-photo><div><img data-photo alt=""></div></div>
+  <svg class="gtr" data-r data-if-nophoto viewBox="0 0 320 170" aria-hidden="true"><path d="M20 160H300" stroke="var(--dk)" stroke-width="5" stroke-linecap="round"/><path d="M40 158C34 120 50 92 84 92H176C190 92 196 100 198 112L204 158Z" fill="var(--d)"/><path d="M62 112H158V144H62Z" fill="var(--c)"/><path d="M62 128H158" stroke="var(--d)" stroke-width="3"/><circle cx="76" cy="158" r="17" fill="var(--dk)"/><circle cx="76" cy="158" r="7" fill="var(--c)"/><circle cx="170" cy="158" r="17" fill="var(--dk)"/><circle cx="170" cy="158" r="7" fill="var(--c)"/><rect x="66" y="74" width="96" height="16" rx="5" fill="var(--b)"/><path d="M84 74V58H142V74" fill="none" stroke="var(--dk)" stroke-width="5"/><path d="M40 128H206" stroke="var(--a2)" stroke-width="7"/><path d="M256 84L304 160H208Z" fill="var(--a2)"/><path d="M256 84L272 160H240Z" fill="var(--dk)"/><path d="M256 86V66" stroke="var(--dk)" stroke-width="4"/><path d="M256 66l24 8l-24 8Z" fill="var(--c)"/></svg>
+  <p class="d" data-k="dear" data-r></p>
+  <p class="t" data-r>Ова е фестивал со само една ѕвезда на плакатот, но најдоброто е во публиката. Ве поканувам на мојот роденден. Доаѓате вие, доаѓа музиката и никој не си оди пред последната песна.</p>
+</section>
+
+<section class="cnt" data-sec="count">
+  <h2 data-r>Портите се отвораат за</h2>
+  <div class="bead" data-r><div><b id="cd">0</b><span>дена</span></div><div><b id="ch">0</b><span>часа</span></div><div><b id="cm">0</b><span>минути</span></div><div><b id="cs">0</b><span>секунди</span></div></div>
+</section>
+
+<section data-sec="story">
+  <h2 data-r>Досегашни изданија</h2>
+  <ul class="flg" id="story"></ul>
+</section>
+
+<section class="prg" data-sec="program">
+  <h2 data-r>Програма по бини</h2>
+  <ol class="stg" id="prog"></ol>
+</section>
+
+<section class="glr" data-sec="gallery">
+  <h2 data-r>Слики од кампот</h2>
+  <div class="gal" id="gal"></div>
+</section>
+
+<section data-sec="info">
+  <h2 data-r>Каде е што</h2>
+  <div class="post" id="info"></div>
+</section>
+
+<section class="bth" data-sec="rsvp">
+  <h2 data-r>На влезот</h2>
+  <form id="rsvp" data-r>
+    <i class="awn" aria-hidden="true"></i>
+    <p class="q">Доаѓате на фестивалот?</p>
+    <div class="ans"><button type="button" data-a="yes">Да, доаѓам</button><button type="button" data-a="no">За жал, не</button></div>
+    <div class="more"><div>
+      <label>Име и презиме<input name="name" autocomplete="name"></label>
+      <div data-yes-only hidden>
+        <label>Колку гости доаѓате<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Алергии или посебна исхрана<input name="diet"></label>
+      </div>
+      <label>Порака или честитка<textarea name="msg"></textarea></label>
+      <button type="submit">Земи нараквица</button>
+    </div></div>
+    <div data-thanks><p data-thx-t></p><p data-thx-s></p></div>
+  </form>
+</section>
+
+<footer data-sec="foot">
+  <p class="bye" data-r>Се гледаме пред бината</p>
+  <p class="n" data-k="name" data-r></p>
+  <p data-r data-hide="rsvpBy"><span>Ве молиме одговорете до</span> <b data-k="rsvpBy"></b></p>
+  <p data-r data-hide="hosts"><span>Со љубов,</span> <span data-k="hosts"></span></p>
+  <svg class="camp" viewBox="0 0 700 230" aria-hidden="true"><g fill="var(--c)"><circle cx="90" cy="40" r="2.500"/><circle cx="190" cy="16" r="2"/><circle cx="300" cy="52" r="2.500"/><circle cx="430" cy="20" r="2"/><circle cx="520" cy="58" r="2.500"/><circle cx="620" cy="28" r="2"/><circle cx="380" cy="80" r="2"/></g><path d="M0 176Q180 140 350 170T700 160V230H0Z" fill="var(--h2)"/><path d="M196 88L262 196H130Z" fill="var(--c)"/><path d="M196 88L226 196H166Z" fill="var(--b)"/><path d="M196 88L206 196H186Z" fill="#fff2c4"/><path d="M516 78L590 196H442Z" fill="var(--d)"/><path d="M516 78L548 196H484Z" fill="var(--c)"/><path d="M516 78L527 196H505Z" fill="#fff2c4"/><path d="M196 88Q356 150 516 78" fill="none" stroke="var(--ondk)" stroke-width="2" opacity=".7"/><g fill="#ffe59a"><circle cx="236" cy="104" r="5"/><circle cx="286" cy="115" r="5"/><circle cx="340" cy="119" r="5"/><circle cx="396" cy="115" r="5"/><circle cx="446" cy="104" r="5"/></g><ellipse cx="354" cy="196" rx="84" ry="12" fill="#ffb14d" opacity=".35"/><g class="fr"><path d="M354 128C380 156 384 184 354 196C324 184 330 160 344 150C344 160 350 160 354 128Z" fill="#ff8a2f"/><path d="M356 158C370 174 368 188 354 194C340 188 342 176 350 170C351 176 354 174 356 158Z" fill="#ffe08a"/></g><path d="M324 200L384 188M324 188L384 200" stroke="#6b4222" stroke-width="9" stroke-linecap="round"/><path d="M0 200Q350 188 700 200V230H0Z" fill="var(--h3)"/></svg>
+</footer>
+
+<script src="../shared/pokana.js"></script>
+<script>
+(function(){
+  const P=POKANA,D=P.data,E=P.esc,T=P.tr,$=s=>document.querySelector(s),R=document.documentElement;
+  const off=k=>{const s=$('[data-sec="'+k+'"]');if(s)s.style.display='none'};
+  document.querySelectorAll('[data-hide]').forEach(el=>{if(!D[el.dataset.hide])el.setAttribute('hidden','')});
+  document.querySelectorAll('[data-show-no]').forEach(el=>{if(D[el.dataset.showNo])el.setAttribute('hidden','')});
+  R.dataset.len=D.age.length;                                   // 2 или 3 цифри: големината на бројот
+  document.querySelectorAll('[data-n]').forEach(el=>{el.dataset.n=D.age});
+  const w=$('.hero .when');if(w&&!D.dateText&&!D.time&&!D.place)w.hidden=true;
+  const ph=P.photo(900);
+  document.querySelectorAll('[data-if-photo]').forEach(el=>{el.toggleAttribute('hidden',!ph)});
+  document.querySelectorAll('[data-if-nophoto]').forEach(el=>{el.toggleAttribute('hidden',!!ph)});
+  const pad=n=>String(n).padStart(2,'0');
+  P.countdown(t=>{$('#cd').textContent=t.d;$('#ch').textContent=pad(t.h);$('#cm').textContent=pad(t.m);$('#cs').textContent=pad(t.s)});
+  const btns=(ev,i)=>'<div class="btns">'+(P.hasMap(ev)?'<a href="'+E(P.mapOf(ev))+'">'+T('Мапа')+'</a>':'')+(P.hasCal(ev)?'<a href="'+E(P.gcalUrl(ev))+'">'+T('Google календар')+'</a><button type="button" data-ics="'+i+'">'+T('Apple / Outlook')+'</button>':'')+'</div>';
+  const item=x=>'data-r data-item="'+E(x.item||'')+'"';
+  const tag=(t,c,v)=>v?'<'+t+(c?' class="'+c+'"':'')+'>'+E(v)+'</'+t+'>':'';
+  const list=(id,sec,arr,fn)=>{arr=arr||[];if(!arr.length)off(sec);$(id).innerHTML=arr.map(fn).join('')};
+  const prog=D.program||[];
+  $('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)P.ics(prog[+b.dataset.ics])});
+
+  if(P.boja===2)R.setAttribute('data-boja2','');
+  const FC=['--c','--b','--d','--a2'];
+  list('#story','story',D.story,(s,i)=>'<li '+item(s)+'><div class="f"><svg viewBox="0 0 108 66" aria-hidden="true"><path class="wv" d="M0 4C30 -8 62 16 108 4L92 34L108 62C62 74 30 50 0 62Z" fill="color-mix(in srgb,var('+FC[i%4]+') '+(i%4===3?60:86)+'%,#fff)"/>'+(s.yr?'':'<path d="M48 18l5 10l11 1l-8 8l2 11l-10-5l-10 5l2-11l-8-8l11-1Z" fill="#2c0d38"/>')+'</svg>'+tag('b','',s.yr)+'</div>'+tag('h3','',s.title)+tag('p','',s.text)+'</li>');
+  list('#prog','program',prog,(v,i)=>'<li '+item(v)+'>'+(tag('time','',v.time)||'<span></span>')+'<div>'+tag('h3','',v.title)+tag('p','wh',v.where)+(v.text!==v.where?tag('p','',v.text):'')+btns(v,i)+'</div></li>');
+  list('#gal','gallery',P.photos(700),u=>'<div data-r><span><img src="'+E(u)+'" alt="" loading="lazy"></span></div>');
+  list('#info','info',D.details,d=>'<article '+item(d)+'>'+tag('h3','',d.title)+tag('p','',d.text)+'</article>');
+  P.rsvp($('#rsvp'));
+  if(P.still)R.classList.add('go','still');
+  P.start(()=>R.classList.add('go'));
+  P.reveal();
+})();
+</script>
+<script>/* долго име */
+(()=>{const D=POKANA.data,el=document.querySelector('.hero h1');
+  // еден збор никогаш не се крши: фонтот се смалува додека не го собере во еден ред
+  const fit=()=>{if(!el)return;const w=/\s/.test((D.name||'').trim()),px=()=>parseFloat(getComputedStyle(el).fontSize);el.style.whiteSpace=w?'normal':'nowrap';if(w)el.style.overflowWrap='normal';el.style.fontSize='';for(let i=0;i<6&&el.scrollWidth>el.clientWidth+1;i++)el.style.fontSize=px()*Math.min(.98,el.clientWidth/el.scrollWidth*.97)+'px';for(let i=0;w&&i<18&&el.clientHeight>px()*2.75;i++)el.style.fontSize=px()*.94+'px'};
+  const go=()=>{fit();document.fonts.ready.then(fit)};go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',go);addEventListener('resize',fit);
+})();
+</script>
+</body>
+</html>
