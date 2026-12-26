@@ -16,6 +16,16 @@ export const vendorDirectoryService = {
     return api.get("/public/vendors", { params });
   },
 
+  /** TD-13: up to three featured vendors; none before a trade or a city is chosen. */
+  featured({ type, city, q, tag } = {}) {
+    const params = {};
+    if (type) params.type = type;
+    if (city) params.city = city;
+    if (q) params.q = q;
+    if (tag) params.tag = tag;
+    return api.get("/public/vendors/featured", { params });
+  },
+
   cities() {
     return api.get("/public/vendors/cities");
   },

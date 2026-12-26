@@ -34,6 +34,8 @@ export const VENDOR_TABS = [
 
   { name: "vendor.team", group: "management", privilege: "vendor:team", label: "vendorWork.nav.team", capability: null },
   { name: "vendor.insights", group: "management", privilege: "vendor:overview", label: "vendorWork.nav.insights", capability: null },
+  // TD-12: the plan and paying for it. A hidden vendor still gets here, to pay.
+  { name: "vendor.plan", group: "management", privilege: "vendor:settings", label: "vendorPlan.nav", capability: null },
 
   // Reached from the profile ("submit for approval") and from the team page.
   { name: "vendor.application", group: "presentation", privilege: "vendor:settings", label: "vendorPortal.application", capability: null, nav: false },

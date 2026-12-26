@@ -79,6 +79,54 @@
       "title": "Parapamje e ftesës",
       "description": "Shikoni si duket ftesa dixhitale — me RSVP, hartë dhe numërim mbrapsht deri te eventi."
     },
+    "designDemo": {
+      "wedding": {
+        "title": "{design}: ftesë digjitale për dasmë",
+        "description": "Ftesa për dasmë “{design}” me konfirmim të pjesëmarrjes, hartë deri te salla, program dhe numërim mbrapsht. Hapni shembullin, pastaj ndryshoni emrat, datën dhe ngjyrën."
+      },
+      "birthday": {
+        "title": "{design}: ftesë digjitale për ditëlindje",
+        "description": "Ftesa për ditëlindje “{design}” me konfirmim të pjesëmarrjes, hartë dhe program. Hapni shembullin, pastaj ndryshoni emrin, moshën, datën dhe ngjyrën."
+      },
+      "birthdayKids": {
+        "title": "{design}: ftesë për ditëlindje fëmijësh",
+        "description": "Ftesa për ditëlindje fëmijësh “{design}” me konfirmim të pjesëmarrjes, hartë dhe program. Hapni shembullin, pastaj ndryshoni emrin, moshën dhe datën."
+      },
+      "prom": {
+        "title": "{design}: ftesë për mbrëmjen e maturës",
+        "description": "Ftesa për mbrëmjen e maturës “{design}” me shkollën, klasën dhe gjeneratën, konfirmim të pjesëmarrjes dhe hartë. Hapni shembullin, pastaj ndryshoni detajet."
+      },
+      "graduation": {
+        "title": "{design}: ftesë për diplomim",
+        "description": "Ftesa për diplomim “{design}” me konfirmim të pjesëmarrjes, hartë dhe program. Hapni shembullin, pastaj ndryshoni emrin, datën dhe ngjyrën."
+      },
+      "corporate": {
+        "title": "{design}: ftesë për event korporativ",
+        "description": "Ftesa për event korporativ “{design}” me folës, agjendë, hartë dhe konfirmim të pjesëmarrjes. Hapni shembullin, pastaj ndryshoni detajet."
+      }
+    },
+    "designsCategory": {
+      "WEDDING": {
+        "title": "Ftesa për dasmë: ftesa dasme digjitale online",
+        "description": "Ftesa digjitale për dasmë me konfirmim të pjesëmarrjes, hartë, program dhe renditje tavolinash. Zgjidhni dizajnin, ndryshoni emrat dhe datën dhe dërgojeni me një link."
+      },
+      "BIRTHDAY": {
+        "title": "Ftesa për ditëlindje: për fëmijë dhe të rritur",
+        "description": "Ftesa digjitale për ditëlindje, për ditëlindjen e parë, festë fëmijësh ose 18, 30, 40 dhe 50 vjet. Me konfirmim të pjesëmarrjes dhe hartë, dërgohet me një link."
+      },
+      "PROM": {
+        "title": "Ftesa për mbrëmjen e maturës",
+        "description": "Ftesa digjitale për mbrëmjen e maturës me shkollën, klasën dhe gjeneratën, konfirmim të pjesëmarrjes dhe hartë deri te salla."
+      },
+      "GRADUATION": {
+        "title": "Ftesa për diplomim",
+        "description": "Ftesa digjitale për diplomim, me konfirmim të pjesëmarrjes, hartë dhe program. Dërgohet me një link."
+      },
+      "CORPORATE": {
+        "title": "Ftesa për evente korporative",
+        "description": "Ftesa digjitale për konferenca, festa të kompanive dhe promovime: me folës, agjendë, hartë dhe konfirmim të pjesëmarrjes."
+      }
+    },
     "TagPage": {
       "title": "Temë",
       "description": "Artikuj dhe furnitorë për një temë."
@@ -2322,6 +2370,53 @@
     "noLink": "Asnjë link i disponueshëm ende.",
     "activateToShare": "Aktivizo ngjarjen për të ndarë lidhjet me mysafirët."
   },
+  "printCard": {
+    "close": "Mbyll",
+    "previewAlt": "Pamja paraprake e kartelës",
+    "drawing": "Po përgatitet pamja paraprake…",
+    "retry": "Provo përsëri",
+    "gallery": {
+      "button": "Kartelë për tavolina",
+      "dialog": "Kartelë për tavolina",
+      "title": "Skano dhe ngarko foto",
+      "line": "Pa aplikacion. Hap kamerën dhe skano."
+    },
+    "table": {
+      "button": "Kartelë për hyrjen",
+      "dialog": "Kartela „Gjej tavolinën“",
+      "title": "Gjej tavolinën tënde",
+      "line": "Skano dhe shkruaj emrin tënd."
+    },
+    "style": {
+      "label": "Pamja",
+      "LIGHT": "E çelët",
+      "DARK": "E errët",
+      "FLORAL": "Me lule"
+    },
+    "size": {
+      "label": "Madhësia",
+      "A6X4": "A6 për tavolinë: 4 në një fletë",
+      "A5_TENT": "A5 e palosur: qëndron vetë",
+      "A4": "Poster A4"
+    },
+    "lang": {
+      "label": "Gjuha e kartelës",
+      "mk": "Македонски",
+      "sq": "Shqip",
+      "en": "English"
+    },
+    "title": "Titulli",
+    "line": "Teksti nën kod",
+    "download": "Shkarko PDF",
+    "tip": "Printoni në 100%, pa „përshtat me faqen“. Para se t’i printoni të gjitha, skanoni një me telefon.",
+    "needsGallery": "Kartela vjen me një paketë që ka galeri për fotot e mysafirëve.",
+    "seePackages": "Shiko paketat",
+    "errors": {
+      "refused": "Kartela është për një event të publikuar me paketë që ka galeri.",
+      "tooMany": "Shumë përpjekje për pak kohë. Prisni një minutë.",
+      "failed": "Kartela nuk mundi të krijohej. Provoni përsëri."
+    }
+  },
   "tableLookup": {
     "title": "Gjeni Tavolinën Tuaj",
     "subtitle": "Shkruani emrin tuaj për të gjetur tavolinën",
@@ -2472,6 +2567,7 @@
     "cartTotal": "Totali",
     "checkout": "Vazhdo te pagesa",
     "removeFromCart": "Hiq",
+    "upgradeNote": "Paguan vetëm diferencën. Çmimi i paketës së tanishme ({paid}) është zbritur.",
     "checkoutIssue": {
       "priceChanged": "Çmimi ka ndryshuar. Shuma e re është {amount}. Paketat dhe shporta u rifreskuan — nuk u tarifua asgjë. Kontrolloni dhe vazhdoni përsëri.",
       "inProgress": "Pagesa është në vazhdim — nëse e mbyllët faqen e bankës, provoni përsëri pas {time}.",
@@ -2498,7 +2594,7 @@
       "advancedTasks": "Detyra, afate dhe kujtesa",
       "notifications": "Njoftime me email",
       "jump": "Krahasim",
-      "lead": "Pro është zgjedhja e duhur për pothuajse çdo dasmë ose festë më të madhe. Basic mjafton për një ditëlindje ose një tubim më të vogël. Premium kur doni gjithçka të planifikuar deri te detaji i fundit.",
+      "lead": "Pro është zgjedhja e duhur për pothuajse çdo dasmë ose festë më të madhe. Basic mjafton për një tubim më të vogël. Premium kur doni gjithçka të planifikuar deri te detaji i fundit.",
       "included": "e përfshirë",
       "notIncluded": "nuk përfshihet",
       "guestList": "Lista dhe pamja e mysafirëve",
@@ -2514,7 +2610,7 @@
     "faq": {
       "title": "Pyetje për pagesën",
       "upgradeQ": "A mund ta ndryshoj paketën pasi kam paguar?",
-      "upgradeA": "Po. Mund të kaloni në një paketë më të lartë në çdo kohë dhe paguani vetëm diferencën.",
+      "upgradeA": "Po. Mund të kaloni në një paketë më të lartë në çdo kohë dhe paguani vetëm diferencën mes dy paketave. Për shembull, për dasmë, nga Basic në Pro paguani edhe 2.000 denarë.",
       "twoEventsQ": "Po nëse kam dy ngjarje?",
       "twoEventsA": "Çdo ngjarje është paketë më vete. Për disa ngjarje në vit — agjenci, restorante — na shkruani për çmim organizatori.",
       "printedQ": "A përfshihen ftesat e shtypura në çmim?",
@@ -2726,6 +2822,7 @@
     "error": "Ngarkimi dështoi. Ju lutem provoni përsëri."
   },
   "invitation": {
+    "madeBy": "Krijuar nga",
     "ourStory": "Historia jonë",
     "ourLoveStory": "Historia jonë e dashurisë",
     "weddingDay": "Dita e dasmës",
@@ -3658,15 +3755,15 @@
     },
     {
       "question": "Çfarë llojesh ngjarjesh mbështet Ivy Events?",
-      "answer": "Ivy Events mbështet dasma, ditëlindje, diplomime, festa për foshnjat, përvjetorë, ngjarje korporative, konferenca dhe darka private. Çdo kategori vjen me shabllone ftesash dhe mjete planifikimi të përshtatura pikërisht për atë lloj feste."
+      "answer": "Mund të krijoni ftesa për dasmë, ditëlindje, maturë, diplomim dhe ngjarje korporative. Çdo lloj ngjarjeje ka dizajnet dhe paketat e veta."
     },
     {
       "question": "A është Ivy Events falas?",
-      "answer": "Po. Plani falas përfshin deri në 50 mysafirë, ndjekje të përgjigjeve dhe shabllonet bazë. Për ngjarje më të mëdha ose për veçori si analitika e detajuar dhe mysafirë të pakufizuar, ka plane Pro dhe Premium me çmime të përballueshme. Filloni falas dhe përmirësoni planin kur t’ju duhet."
+      "answer": "Krijimi dhe ndryshimi i ftesës është falas. Paguani një herë, për një ngjarje, vetëm para se ta publikoni dhe ta dërgoni. Paketat për dasmë fillojnë nga 2.999 denarë, për ditëlindje nga 990 denarë, ndërsa për maturë, diplomim dhe ngjarje korporative nga 1.490 denarë. Nuk ka abonim mujor."
     },
     {
       "question": "Si ua dërgoj ftesat mysafirëve?",
-      "answer": "Pasi e dizajnoni ftesën, Ivy Events krijon një lidhje unike që mund ta ndani përmes WhatsApp, Viber, email, rrjeteve sociale ose çdo aplikacioni tjetër. Mund të dërgoni edhe lidhje personale për secilin mysafir, që ndjekja e përgjigjeve të jetë e saktë. Mysafiri thjesht e hap lidhjen dhe konfirmon — nga telefoni ose kompjuteri."
+      "answer": "Pas publikimit merrni një lidhje dhe një kod QR. Lidhjen e ndani përmes Viber, WhatsApp, email ose rrjeteve sociale. Mund t’i dërgoni edhe lidhje personale secilit mysafir, që ta dini saktë kush është përgjigjur. Mysafirët e hapin ftesën dhe përgjigjen nga telefoni ose kompjuteri, pa shkarkuar aplikacion."
     }
   ],
   "faqPageFaqs": [
@@ -3678,37 +3775,37 @@
     {
       "group": "invitations",
       "question": "Si krijoj një ftesë digjitale dasme në Ivy Events?",
-      "answer": "Është e thjeshtë. Hapni një llogari falas, zgjidhni kategorinë „Dasmë“ dhe shfletoni shabllonet e ftesave. Zgjidhni dizajnin që ju pëlqen dhe përshtatni tekstin, ngjyrat dhe detajet — sallën, datën dhe orën. Shtoni formularin e konfirmimit, shikoni parapamjen dhe ndani lidhjen me mysafirët. I gjithë procesi zgjat vetëm disa minuta."
+      "answer": "Zgjidhni „Dasmë“, shkruani emrat, datën dhe vendin dhe zgjidhni një dizajn. Pastaj ndryshoni tekstin, ngjyrat dhe fotot dhe shtoni programin dhe formularin e konfirmimit. Krijimi dhe ndryshimi i ftesës është falas, ndërsa llogaria ju duhet kur ta ruani. Paketën e paguani vetëm para se ta publikoni dhe t’ua dërgoni mysafirëve."
     },
     {
       "group": "invitations",
       "question": "A mund të krijoj ftesa ditëlindjeje për fëmijë dhe për të rritur?",
-      "answer": "Sigurisht. Ivy Events ka shabllone ditëlindjeje për të gjitha moshat — nga dizajne të gëzuara e me ngjyra për festat e fëmijëve, deri te shabllone elegante e moderne për ditëlindje të rëndësishme dhe festa të të rriturve. Çdo shabllon është plotësisht i personalizueshëm: ngjyrat, shkronjat, teksti dhe fotot përshtaten me temën e festës."
+      "answer": "Po. Kemi mbi 120 dizajne të animuara për ditëlindje, për fëmijë dhe për të rritur. Zgjidhni dizajnin, pastaj shënoni emrin, moshën, datën dhe vendin. Ka dy paketa: Ftesa për 990 denarë dhe Festa për 1.990 denarë, me radhitjen nëpër tavolina dhe fotot e mysafirëve."
     },
     {
       "group": "guests",
       "question": "Si funksionon ndjekja e përgjigjeve në Ivy Events?",
-      "answer": "Kur e ndani ftesën, mysafiri konfirmon pjesëmarrjen drejtpërdrejt nga faqja e ftesës, me një klikim. Të gjitha përgjigjet mblidhen automatikisht dhe shfaqen në panelin e ngjarjes në kohë reale. Shihni kush ka konfirmuar, kush ka refuzuar, sa shoqërues ka dhe çdo shënim të veçantë, si kërkesat për ushqim. Mund t’u dërgoni edhe kujtesë atyre që ende nuk janë përgjigjur."
+      "answer": "Mysafirët përgjigjen drejtpërdrejt nga faqja e ftesës. Përgjigjet shfaqen menjëherë në panelin tuaj: kush vjen, kush ka refuzuar, sa persona vijnë dhe shënime të veçanta, për shembull për ushqimin. Atyre që nuk janë përgjigjur mund t’u dërgoni kujtesë nga Viber-i ose WhatsApp-i juaj, ndërsa mysafirëve me email të shënuar kujtesën ua dërgojmë ne."
     },
     {
       "group": "guests",
       "question": "A mund ta përdor Ivy Events si planifikues digjital dasme?",
-      "answer": "Po. Ivy Events shkon përtej ftesave — është planifikues i plotë. Menaxhoni listën e mysafirëve, ndiqni përgjigjet, bëni planin e tavolinave, hartoni programin e ditës, vendosni buxhetin, ndërtoni faqen e historisë suaj dhe punoni bashkë me ekipin. Gjithçka është në një panel të vetëm, pa nevojë për disa aplikacione ose tabela."
+      "answer": "Po. Në një vend i mbani listën e mysafirëve, përgjigjet, planin e tavolinave, programin, detyrat dhe buxhetin. Plani i tavolinave përfshihet nga paketa Pro, ndërsa buxheti dhe detyrat me afate dhe kujtesa me email janë në Premium."
     },
     {
       "group": "invitations",
       "question": "Si ua ndaj ftesën digjitale mysafirëve?",
-      "answer": "Ivy Events krijon një lidhje unike që mund ta ndani kudo — WhatsApp, Viber, email, Facebook, Instagram ose çdo aplikacion tjetër. Mund të ndani një lidhje të përbashkët për të gjithë ose lidhje personale për secilin mysafir, që ndjekja e përgjigjeve të jetë e saktë. Mysafirët nuk kanë nevojë të shkarkojnë asnjë aplikacion."
+      "answer": "Pas publikimit merrni një lidhje dhe një kod QR. Lidhjen mund ta ndani përmes Viber, WhatsApp, email ose rrjeteve sociale. Mund të përdorni një lidhje të përbashkët për të gjithë ose lidhje personale për secilin mysafir, që ta dini saktë kush është përgjigjur. Mysafirët nuk kanë nevojë të shkarkojnë aplikacion."
     },
     {
       "group": "guests",
       "question": "Çfarë e dallon Ivy Events nga mjetet e tjera për ftesa?",
-      "answer": "Ivy Events nuk është vetëm krijues ftesash — është platformë e plotë për planifikimin e ngjarjeve. Shumica e mjeteve ju lejojnë vetëm të dizajnoni dhe të dërgoni një ftesë; Ivy Events i bashkon shabllonet e bukura me mjete të vërteta planifikimi: ndjekje përgjigjesh, listë mysafirësh, plan tavolinash, buxhet, program të ditës, punë ekipore dhe galeri fotosh."
+      "answer": "Përveç ftesës, merrni edhe mjetet për vetë ngjarjen: përgjigjet dhe listën e mysafirëve, planin e tavolinave, buxhetin, programin dhe detyrat. Mysafirët mund të shtojnë foto me kod QR, dhe fotot mund të shfaqen drejtpërdrejt në ekran në sallë. Çfarë përfshihet varet nga paketa."
     },
     {
       "group": "invitations",
       "question": "A mund të krijoj ftesa dhe njoftime për diplomim?",
-      "answer": "Po. Ivy Events ka shabllone të posaçme për diplomime — të shkollës së mesme, të universitetit dhe për festat e diplomës. Dizajnin e përshtatni me ngjyrat e shkollës, shtoni detajet e ngjarjes dhe një mesazh personal, dhe e ndani ftesën me shokë e familje. Ndjekja e përgjigjeve është e përfshirë, kështu që e dini saktë kush po vjen."
+      "answer": "Po. Kemi dizajne të veçanta të animuara për maturë dhe për diplomim, secili në 4 ngjyra. Në ftesën e maturës mund të shënoni shkollën, klasën dhe gjeneratën. Konfirmimi i pjesëmarrjes dhe lista e mysafirëve përfshihen në çdo paketë, ndërsa çmimet fillojnë nga 1.490 denarë."
     },
     {
       "group": "guests",
@@ -3728,7 +3825,7 @@
     {
       "group": "pricing",
       "question": "Sa kushton krijimi i një ftese digjitale?",
-      "answer": "Mund të krijoni një ftesë digjitale falas me planin Falas, i cili përfshin deri në 50 mysafirë, shabllonet bazë dhe ndjekjen e përgjigjeve. Për ngjarje më të mëdha ose veçori shtesë, plani Pro ofron deri në 300 mysafirë dhe shabllone premium. Detajet e plota për secilin plan i gjeni te faqja e çmimeve."
+      "answer": "Krijimi dhe ndryshimi i ftesës është falas. Paguani një herë, për një ngjarje, vetëm para se ta publikoni. Për dasmë: Basic 2.999, Pro 4.999 dhe Premium 8.999 denarë. Për ditëlindje: Ftesa 990 dhe Festa 1.990 denarë. Për maturë, diplomim dhe ngjarje korporative: Ftesa 1.490, Festa 2.490 dhe Kujtim 3.990 denarë. Galeria e fotove shitet edhe veçmas: 2.000 denarë me qasje 12 muaj ose 3.000 denarë me qasje 24 muaj. Nuk ka abonim mujor. Çfarë përfshin secila paketë e gjeni te faqja e çmimeve."
     },
     {
       "group": "invitations",
@@ -3738,12 +3835,12 @@
     {
       "group": "guests",
       "question": "Çfarë lloj ngjarjesh mund të planifikoj përveç dasmave?",
-      "answer": "Përveç dasmave, Ivy Events mbështet ditëlindje dhe festa, diplomime, festa për foshnjat, përvjetorë, ngjarje korporative, konferenca dhe darka private. Çdo lloj ngjarjeje ka shabllonet e veta të ftesave dhe mjetet përkatëse të planifikimit. Kategori dhe dizajne të reja shtohen vazhdimisht."
+      "answer": "Përveç dasmave, mund të krijoni ftesa për ditëlindje, maturë, diplomim dhe ngjarje korporative. Çdo lloj ngjarjeje ka dizajnet dhe paketat e veta."
     },
     {
       "group": "invitations",
       "question": "Si filloj me Ivy Events?",
-      "answer": "Fillimi është i shpejtë dhe falas. Hyni në ivyevents.mk, hapni llogarinë dhe zgjidhni llojin e ngjarjes. Shfletoni shabllonet, zgjidhni një dizajn dhe përshtatni detajet. Shtoni formularin e konfirmimit, shikoni parapamjen dhe ndani lidhjen unike me mysafirët. I gjithë procesi, nga regjistrimi te ftesa e parë, zgjat vetëm pak minuta."
+      "answer": "Në ivyevents.mk zgjidhni llojin e ngjarjes, shkruani të dhënat kryesore dhe zgjidhni një dizajn. Mund ta ndryshoni ftesën menjëherë, ndërsa llogarinë e hapni kur ta ruani. Kur të jeni të kënaqur, zgjidhni paketën, publikoni ftesën dhe ndani lidhjen me mysafirët."
     }
   ],
   "seating": {
@@ -3953,7 +4050,10 @@
     "pages": "Faqet",
     "previous": "E mëparshme",
     "next": "Tjetra",
-    "pageOf": "Faqja {n} nga {total}"
+    "pageOf": "Faqja {n} nga {total}",
+    "featured": "Të veçuar",
+    "featuredBadge": "I veçuar",
+    "featuredPaid": "Vend i paguar"
   },
   "vendorProfile": {
     "notFound": "Ky profil nuk është i disponueshëm.",
@@ -4728,7 +4828,8 @@
     "tabs": {
       "packages": "Paketat",
       "addOns": "Shërbime shtesë",
-      "orders": "Për t’u kryer"
+      "orders": "Për t’u kryer",
+      "vendorPlans": "Planet e furnizuesve"
     },
     "afterPayment": "Çfarë ndodh pas pagesës",
     "kinds": {
@@ -4950,6 +5051,28 @@
     "breadcrumb": "Shtegu"
   },
   "designs": {
+    "byCategory": {
+      "WEDDING": {
+        "title": "Ftesa për dasmë",
+        "lead": "Ftesa dasme digjitale që mysafirët i hapin në telefon: me konfirmim të pjesëmarrjes, hartë deri te salla, program dhe numërim mbrapsht. Zgjidhni dizajnin, pastaj ndryshoni emrat, datën dhe ngjyrën."
+      },
+      "BIRTHDAY": {
+        "title": "Ftesa për ditëlindje",
+        "lead": "Ftesa për ditëlindje fëmijësh dhe të rriturish: me konfirmim të pjesëmarrjes, hartë dhe program. Zgjidhni dizajnin, pastaj ndryshoni emrin, moshën dhe datën."
+      },
+      "PROM": {
+        "title": "Ftesa për mbrëmjen e maturës",
+        "lead": "Ftesa për mbrëmjen e maturës me shkollën, klasën dhe gjeneratën. Mysafirët konfirmojnë me një prekje. Zgjidhni dizajnin, pastaj ndryshoni detajet."
+      },
+      "GRADUATION": {
+        "title": "Ftesa për diplomim",
+        "lead": "Ftesa për diplomim dhe festën e diplomës: me konfirmim të pjesëmarrjes, hartë dhe program. Zgjidhni dizajnin, pastaj ndryshoni emrin, datën dhe ngjyrën."
+      },
+      "CORPORATE": {
+        "title": "Ftesa për evente korporative",
+        "lead": "Ftesa për konferenca, festa vjetore dhe promovime: me folës, agjendë, hartë dhe konfirmim të pjesëmarrjes. Zgjidhni dizajnin, pastaj shkruani detajet."
+      }
+    },
     "title": "Një dizajn për çdo rast",
     "lead": "Çdo dizajn është një ftesë e plotë interaktive: detajet, harta, programi dhe përgjigjet e mysafirëve. Zgjidhni një, pastaj ndryshoni emrat, datën dhe ngjyrën.",
     "filterLabel": "Filtro sipas rastit",
@@ -6937,7 +7060,8 @@
       "BR_PACKAGE_NOT_AVAILABLE": "Paketa e zgjedhur nuk është e disponueshme tani.",
       "BR_DISCOUNT_CODE_INVALID": "Kodi i zbritjes nuk është i vlefshëm.",
       "BR_UNIQUE_CONSTRAINT_VIOLATED": "Kjo ekziston tashmë.",
-      "EMAIL_NOT_VERIFIED": "Konfirmoni email-in me kodin që ju dërguam dhe provoni përsëri."
+      "EMAIL_NOT_VERIFIED": "Konfirmoni email-in me kodin që ju dërguam dhe provoni përsëri.",
+      "FEATURED_FULL": "Të gjitha vendet e veçuara për veprimtarinë dhe qytetin tuaj janë të zëna. Asgjë nuk u pagua."
     }
   },
   "uploadErrors": {
@@ -7461,5 +7585,174 @@
     "gallery": "Galeria",
     "failed": "Ftesa nuk u ngarkua. Kontrolloni lidhjen dhe provoni përsëri.",
     "retry": "Provo përsëri"
+  },
+  "vendorPlan": {
+    "title": "Plani dhe pagesa",
+    "subtitle": "Plani juaj për t’u shfaqur në IvyEvents, pagesat dhe faturat.",
+    "nav": "Plani dhe pagesa",
+    "loading": "Duke u ngarkuar…",
+    "none": "Profili ende nuk ka plan. Fillon kur të miratohet.",
+    "basic": "Plani bazë",
+    "founder": "Themelues",
+    "founderText": "Jeni themelues: falas deri më 1 maj 2027, pastaj përgjithmonë 30% zbritje.",
+    "choose": "Zgjidhni periudhën",
+    "period": {
+      "MONTH": "Mujore",
+      "YEAR": "Vjetore"
+    },
+    "den": "den.",
+    "vatIncluded": "Çmimet përfshijnë TVSH-në.",
+    "billingFirst": "Para pagesës plotësoni të dhënat e kompanisë më poshtë.",
+    "payCard": "Paguaj me kartë",
+    "payBank": "Paguaj me fletëpagesë",
+    "bankTitle": "Pagesë përmes bankës",
+    "bankText": "Paguani {amount} den. me numër reference {reference}. Plani vazhdon kur ta konfirmojmë pagesën.",
+    "payee": "Marrësi",
+    "bankName": "Banka",
+    "account": "Llogaria",
+    "reference": "Numri i referencës",
+    "company": "Të dhënat e kompanisë",
+    "companyHint": "Këto të dhëna shkojnë në profaturë dhe faturë.",
+    "companyName": "Emri i kompanisë",
+    "taxId": "NUI (ЕДБ)",
+    "taxIdInvalid": "NUI ka saktësisht 13 shifra.",
+    "address": "Adresa",
+    "city": "Qyteti",
+    "vatPayer": "Pagues i TVSH-së",
+    "saved": "U ruajt.",
+    "saveCompany": "Ruaj",
+    "history": "Historia e planit",
+    "noHistory": "Ende nuk ka pagesa.",
+    "documents": "Dokumentet",
+    "invoiceLater": "Këto janë dokumente prove. Faturat e vërteta vijnë së shpejti.",
+    "source": {
+      "CARD": "Kartë",
+      "BANK": "Fletëpagesë",
+      "ADMIN": "Nga IvyEvents"
+    },
+    "method": {
+      "CPAY": "Kartë",
+      "BANK_TRANSFER": "Fletëpagesë"
+    },
+    "paymentStatus": {
+      "PENDING": "Pret pagesën",
+      "SUCCESS": "E paguar",
+      "FAILED": "E pasuksesshme",
+      "CANCELED": "E anuluar",
+      "EXPIRED": "E skaduar"
+    },
+    "proforma": "Profaturë",
+    "invoice": "Faturë",
+    "status": {
+      "NONE": "Pa plan",
+      "FREE_PERIOD": "Periudhë falas deri më {date}",
+      "ACTIVE": "Aktiv deri më {date}",
+      "GRACE": "Ka skaduar. Profili shihet deri më {date}",
+      "HIDDEN": "Profili është i fshehur nga publiku. Paguani që të kthehet.",
+      "EXEMPT": "Pa pagesë"
+    },
+    "unavailable": "Ky furnizues aktualisht nuk është i disponueshëm.",
+    "banner": {
+      "ending": "Plani skadon pas {days} ditësh ({date}).",
+      "grace": "Plani ka skaduar. Profili do të fshihet më {date}.",
+      "hidden": "Profili është i fshehur nga publiku derisa të paguani.",
+      "pay": "Paguaj"
+    },
+    "admin": {
+      "title": "Planet e furnizuesve",
+      "subtitle": "Kush paguan, deri kur, dhe vazhdime falas.",
+      "filters": {
+        "all": "Të gjithë",
+        "expiring": "Skadojnë për 7 ditë",
+        "grace": "Në afat shtesë",
+        "hidden": "Të fshehur",
+        "founders": "Themelues"
+      },
+      "statuses": {
+        "null": "Pa plan",
+        "FREE_PERIOD": "Falas",
+        "ACTIVE": "Aktiv",
+        "GRACE": "Afat shtesë",
+        "HIDDEN": "I fshehur",
+        "EXEMPT": "Pa pagesë"
+      },
+      "empty": "Nuk ka furnizues për këtë filtër.",
+      "vendor": "Furnizuesi",
+      "status": "Statusi",
+      "paidUntil": "Paguar deri",
+      "company": "Kompania",
+      "actions": "Veprime",
+      "extend": "Vazhdo",
+      "extendTitle": "Vazhdim falas: {name}",
+      "until": "Deri më (përfshirë)",
+      "note": "Shënim (arsyeja)",
+      "cancel": "Anulo",
+      "extended": "Plani i {name} u vazhdua.",
+      "changed": "Ndryshimi për {name} u ruajt.",
+      "exemptOn": "Pa pagesë",
+      "exemptOff": "Rikthe pagesën",
+      "founderOn": "Bëje themelues",
+      "founderOff": "Hiqe themeluesin",
+      "transfersFilter": "Fletëpagesa",
+      "transfersIntro": "Fletëpagesa nga furnizuesit që presin konfirmim. Konfirmojeni kur ta shihni në ekstrakt.",
+      "pricesTitle": "Çmimet e planeve",
+      "pricesIntro": "Çmimet vlejnë për pagesat e reja. Themeluesit paguajnë 30% më pak.",
+      "plan": "Plani",
+      "period": "Periudha",
+      "price": "Çmimi (den.)",
+      "active": "Aktiv",
+      "pricesNote": "Çmimi i ndryshuar nuk i prek periudhat e paguara.",
+      "savePrices": "Ruaj çmimet",
+      "pricesSaved": "Çmimet u ruajtën.",
+      "tabs": {
+        "plans": "Planet",
+        "featured": "Vendet e veçuara"
+      },
+      "featured": {
+        "intro": "Tri vende për çdo veprimtari dhe qytet. Vendi i dhënë me dorë është falas për furnizuesin.",
+        "grantTitle": "Jep ose vazhdo një vend",
+        "pick": "Zgjidhni furnizuesin",
+        "grant": "Jep",
+        "empty": "Ende nuk ka vende të veçuara as listë pritjeje.",
+        "release": "Hiqe vendin",
+        "releaseAsk": "Arsyeja për heqjen e vendit të {name}:",
+        "waiting": "Lista e pritjes",
+        "paidLate": "Paguar pas afatit: ktheni paratë ose prisni një vend",
+        "remove": "Hiqe nga lista",
+        "removeAsk": "Ta heq {name} nga lista?",
+        "held": {
+          "CARD": "Paguan me kartë, deri më {date}",
+          "BANK": "Pret fletëpagesën, deri më {date}",
+          "OFFER": "Ofruar nga lista, deri më {date}"
+        }
+      }
+    },
+    "featured": {
+      "title": "I veçuar",
+      "intro": "Profili juaj në krye të listës, para të gjithëve. Vetëm tri vende për çdo veprimtari dhe qytet.",
+      "free": "Të lira {free} nga {places}",
+      "noCity": "Për një vend të veçuar, së pari shënoni qytetin në profil.",
+      "toProfile": "Hap profilin",
+      "oldCity": "Vendi mbetet për {old}, sepse për {city} momentalisht nuk ka vend të lirë.",
+      "difference": "deri më {date}. Paguani vetëm diferencën deri në fund të planit bazë të paguar.",
+      "withDifference": "Çmimi përfshin edhe diferencën për ditët e mbetura të planit bazë të paguar.",
+      "founder": "Çmimi është me zbritjen tuaj prej {pct}% si themelues.",
+      "until": "deri më {date}",
+      "holdNote": "Vendin e mbajmë 30 minuta për pagesë me kartë dhe 3 ditë pune për fletëpagesë.",
+      "join": "Më regjistro në listë",
+      "leave": "Më hiq nga lista",
+      "hoursLeft": "edhe {n} orë",
+      "minutesLeft": "edhe {n} min.",
+      "bankText": "Paguani {amount} den. me numër reference {reference}. Vendin e mbajmë 3 ditë pune; bëheni i veçuar kur ta konfirmojmë pagesën.",
+      "state": {
+        "ACTIVE": "Jeni i veçuar për {city} deri më {date}.",
+        "CARD": "Vendin e mbajmë për ju deri më {date} ({left}).",
+        "BANK": "Presim pagesën. Vendin e mbajmë për ju deri më {date} ({left}).",
+        "OFFER": "U lirua një vend për ju! E mbajmë deri më {date} ({left}).",
+        "FULL": "Të gjitha vendet momentalisht janë të zëna. Regjistrohuni dhe ju shkruajmë sapo të lirohet një vend.",
+        "WAITING": "Jeni i {n}-ti në listë. Ju shkruajmë sapo të lirohet një vend për ju.",
+        "PAID_WAITING": "Pagesa juaj arriti pas afatit dhe vendet janë të zëna. Jeni i pari në listë dhe vendi i ardhshëm i lirë është i juaji, pa pagesë të re."
+      }
+    }
   }
 }

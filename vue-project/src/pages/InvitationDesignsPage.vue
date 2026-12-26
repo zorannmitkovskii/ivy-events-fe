@@ -2,8 +2,8 @@
   <SitePage>
     <section class="page-hero">
       <div class="wrap">
-        <h1>{{ t('designs.title') }}</h1>
-        <p class="lead">{{ t('designs.lead') }}</p>
+        <h1>{{ heading.title }}</h1>
+        <p class="lead">{{ heading.lead }}</p>
         <div class="row">
           <router-link class="btn btn-primary" :to="createTo">
             {{ t('header.actions.createInvitation') }}
@@ -15,13 +15,14 @@
     <section class="section" style="padding-top: 0">
       <div class="wrap">
         <div class="filters" role="group" :aria-label="t('designs.filterLabel')">
-          <button
+          <!-- Links, not buttons: each category has its own address
+               (/designs/wedding), and a search engine follows only links. -->
+          <router-link
             v-for="option in filters"
             :key="option.value"
-            type="button"
-            :aria-pressed="category === option.value"
-            @click="category = option.value"
-          >{{ option.label }}</button>
+            :to="option.to"
+            :aria-current="category === option.value ? 'page' : null"
+          >{{ option.label }}</router-link>
         </div>
 
         <div v-if="loading" class="empty">{{ t('designs.loading') }}</div>
@@ -97,6 +98,7 @@ import { invitationTemplateService } from '@/services/invitationTemplate.service
 import { getErrorMessage } from '@/services/apiError'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
+import { categoryOfSlug, categorySlug, hasCategoryPage } from '@/utils/designSeo'
 
 /*
   The public catalogue — `pokani.html`.
@@ -133,7 +135,29 @@ const designs = ref([])
 
 /* Arriving from a category card on the landing page opens the catalogue on
    that category, which is what the card promised. */
-const category = ref(route.query.category || ALL)
+const category = ref(categoryFromRoute())
+
+/* The category is the address: /designs/wedding. The older ?category=WEDDING
+   (landing-page cards, links already shared) still opens the same list. */
+function categoryFromRoute() {
+  if (route.params.category) return categoryOfSlug(route.params.category)
+  return route.query.category || ALL
+}
+watch(() => [route.params.category, route.query.category], () => { category.value = categoryFromRoute() })
+
+/* A category with its own page says so in the heading — "Wedding invitations",
+   not "A design for every occasion" over a list of wedding designs. */
+const heading = computed(() =>
+  hasCategoryPage(category.value)
+    ? { title: t(`designs.byCategory.${category.value}.title`), lead: t(`designs.byCategory.${category.value}.lead`) }
+    : { title: t('designs.title'), lead: t('designs.lead') })
+
+function categoryTo(value) {
+  if (value === ALL) return { name: 'designs', params: { lang: lang.value } }
+  return hasCategoryPage(value)
+    ? { name: 'designsCategory', params: { lang: lang.value, category: categorySlug(value) } }
+    : { name: 'designs', params: { lang: lang.value }, query: { category: value } }
+}
 const loading = ref(true)
 const error = ref('')
 // Thumbnail addresses that failed to load. Keyed by address, not template, so
@@ -144,8 +168,8 @@ const brokenThumbs = ref({})
 const filters = computed(() => {
   const present = [...new Set(designs.value.map((d) => d.eventCategory).filter(Boolean))]
   return [
-    { value: ALL, label: t('designs.all') },
-    ...present.map((value) => ({ value, label: categoryLabel(value) })),
+    { value: ALL, label: t('designs.all'), to: categoryTo(ALL) },
+    ...present.map((value) => ({ value, label: categoryLabel(value), to: categoryTo(value) })),
   ]
 })
 
@@ -208,6 +232,12 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+/* The filters are links now (each category has an address); they keep the
+   look `ivy/site.css` gives the buttons. */
+.filters a {border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:500;color:var(--ink-2);text-decoration:none}
+.filters a:hover {border-color:var(--ivy);color:var(--ink)}
+.filters a[aria-current="page"] {background:var(--ivy);color:var(--on-ivy);border-color:var(--ivy)}
+
 /* `.page-hero`, `.filters`, `.designs`, `.design` and the seven tones are the
    design's, in `ivy/site.css`. The thumbnail is what the mockup has no version
    of — its cards are all drawn, ours can carry a real image. */

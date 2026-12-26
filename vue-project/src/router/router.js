@@ -16,6 +16,7 @@ import { linkedEventId, selectEventFromLink, refuseEventLink, settleEventLinkNot
 // Marketing (keep eager for above-the-fold)
 import HomePage from "@/pages/marketing/HomePage.vue";
 import { isKnownDesign, startsNewBuilder } from "@/router/knownDesigns";
+import { categoryOfSlug, hasCategoryPage } from "@/utils/designSeo";
 
 const NotFoundPage = () => import("@/pages/NotFoundPage.vue");
 const DEFAULT_LANG = "mk";
@@ -190,6 +191,18 @@ const routes = [
       // same page and is step two of creating an event. This one is marketing:
       // it lists every active template and links into the previews.
       { path: "designs", name: "designs", component: () => import("@/pages/InvitationDesignsPage.vue") },
+      // One address per kind of event (/designs/wedding): the page somebody
+      // searching for "wedding invitations" lands on, with its own title and
+      // heading. A category with no page of its own opens the whole catalogue.
+      {
+        path: "designs/:category",
+        name: "designsCategory",
+        component: () => import("@/pages/InvitationDesignsPage.vue"),
+        beforeEnter: (to) =>
+          hasCategoryPage(categoryOfSlug(to.params.category))
+            ? true
+            : { name: "designs", params: { lang: to.params.lang }, replace: true },
+      },
 
       // BLOG AND INSPIRATION HUBS (IVY-901, IVY-904)
       // Under the language prefix like every other public page: an article has
@@ -418,6 +431,8 @@ const routes = [
           { path: "profile", name: "vendor.profile", component: () => import("@/pages/vendorDashboard/VendorProfilePage.vue") },
           { path: "team", name: "vendor.team", component: () => import("@/pages/vendorDashboard/VendorTeamPage.vue") },
           { path: "insights", name: "vendor.insights", component: () => import("@/pages/vendorDashboard/VendorInsightsPage.vue") },
+          // TD-12: "Plan and payment".
+          { path: "plan", name: "vendor.plan", component: () => import("@/pages/vendorDashboard/VendorPlanPage.vue") },
           {
             path: "privileges",
             name: "vendor.privileges",
@@ -461,6 +476,7 @@ const routes = [
           { path: "settings", name: "admin.settings", component: () => import("@/pages/adminDashboard/AdminSettingsPage.vue") },
           { path: "reviews", name: "admin.reviews", component: () => import("@/pages/adminDashboard/AdminReviewsPage.vue") },
           { path: "vendor-queue", name: "admin.vendorQueue", component: () => import("@/pages/adminDashboard/AdminVendorQueuePage.vue") },
+          { path: "vendor-plans", name: "admin.vendorPlans", component: () => import("@/pages/adminDashboard/AdminVendorPlansPage.vue") },
           { path: "contacts", name: "admin.contacts", component: () => import("@/pages/adminDashboard/AdminContactsPage.vue") },
           { path: "faq", name: "admin.faq", component: () => import("@/pages/adminDashboard/AdminFaqPage.vue") },
           { path: "invitation-templates", name: "admin.invitationTemplates", component: () => import("@/pages/adminDashboard/AdminInvitationTemplatesPage.vue") },

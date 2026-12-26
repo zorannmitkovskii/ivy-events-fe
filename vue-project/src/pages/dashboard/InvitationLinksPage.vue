@@ -57,6 +57,12 @@
           :url="galleryUrl"
           qr-file-name="gallery-qr-code.png"
         >
+          <template #actions>
+            <button type="button" class="card-btn" data-testid="print-card-gallery" @click="openCard('GALLERY')">
+              <i class="bi bi-printer" aria-hidden="true"></i>
+              {{ t('printCard.gallery.button') }}
+            </button>
+          </template>
           <!-- IVA-4.4: a new token for the link; the old ones stop working. -->
           <template v-if="canRenewGallery" #footer>
             <div class="gallery-renew" data-testid="gallery-renew">
@@ -88,8 +94,17 @@
           :description="t('invitationLinks.tableLookupDesc')"
           :url="tableLookupUrl"
           qr-file-name="table-lookup-qr-code.png"
-        />
+        >
+          <template #actions>
+            <button type="button" class="card-btn" data-testid="print-card-table" @click="openCard('TABLE_LOOKUP')">
+              <i class="bi bi-printer" aria-hidden="true"></i>
+              {{ t('printCard.table.button') }}
+            </button>
+          </template>
+        </LinkCard>
       </div>
+
+      <PrintCardDialog v-if="cardKind" :event-id="String(eventId)" :kind="cardKind" @close="cardKind = null" />
     </template>
   </div>
 </template>
@@ -109,6 +124,9 @@ import { eventAddressService, invitationLinkFor } from "@/services/eventAddress.
 import { getErrorMessage } from "@/services/apiError";
 import { galleryLinkService } from "@/services/galleryLink.service";
 import { confirmDialog } from "@/composables/useConfirm";
+import { addOnsService } from "@/services/addOns.service";
+import { hasPhotoGallery } from "@/utils/addOns";
+import PrintCardDialog from "@/components/dashboard/settings/PrintCardDialog.vue";
 
 const { t, locale } = useI18n();
 const router = useRouter();
@@ -161,6 +179,25 @@ async function renewGalleryLink() {
   } finally {
     renewing.value = false;
   }
+}
+
+/** TD-17: which card is open, GALLERY or TABLE_LOOKUP. */
+const cardKind = ref(null);
+
+/** The card comes with a gallery package; without one the button leads to the packages. */
+async function openCard(kind) {
+  if (!eventId.value) return;
+  try {
+    const res = await addOnsService.forEvent(eventId.value);
+    if (!hasPhotoGallery((res?.data ?? res)?.packages)) {
+      const go = await confirmDialog(t("printCard.needsGallery"), { confirmLabel: t("printCard.seePackages") });
+      if (go) router.push({ name: "dashboard.packages", params: { lang: locale.value } });
+      return;
+    }
+  } catch {
+    // Could not ask: the dialog opens and the server decides.
+  }
+  cardKind.value = kind;
 }
 
 const closeFriendsUrl = computed(() => {
@@ -238,6 +275,22 @@ onMounted(loadEvent);
 </script>
 
 <style scoped>
+.card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--dash-charcoal);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dash-charcoal);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .edit-inv-bar {
   margin-bottom: 16px;
 }

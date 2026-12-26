@@ -30,8 +30,9 @@ export const paymentsService = {
    * confirmation" ones included), with why each waits — `reason`
    * (NO_BANK_RESPONSE, NEEDS_CONFIRMATION, CPAY_MISMATCH, …) and `reasonDetail`.
    */
-  awaitingConfirmation({ page = 0, size = 25 } = {}) {
-    return api.get('/admin/payments/awaiting-confirmation', { params: { page, size } })
+  awaitingConfirmation({ page = 0, size = 25, provider } = {}) {
+    // TD-12: provider BANK_TRANSFER lists the vendors' transfers; CPay by default.
+    return api.get('/admin/payments/awaiting-confirmation', { params: provider ? { page, size, provider } : { page, size } })
   },
 
   /**

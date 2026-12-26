@@ -3,6 +3,10 @@
        InvitationEditor; this page draws the invitation inside it. -->
   <InvitationEditor ref="editLayoutRef" :inv="inv" :editor="editor">
   <div ref="rootRef" class="unified-invitation" :class="[preset.id, { 'edit-active': isEditMode }]" :style="rootStyle">
+    <!-- A design's own demo names itself for screen readers and search
+         engines ("Ohrid: digital wedding invitation"). Not on a real
+         invitation: there the couple's names are the heading. -->
+    <h1 v-if="demoHeading" class="sr-only" data-testid="design-demo-heading">{{ demoHeading }}</h1>
     <!-- INV-202: inside the catalogue's preview — says what is only an example -->
     <InvitationLanguageSwitch v-if="!isEditMode && !isEmbedPreview && !isGuestPreview" />
     <!-- FD-06a §3: a visitor looking at a design can edit it right away -->
@@ -20,7 +24,7 @@
     <AnimatedInvitation
       v-if="isAnimated && !loading"
       v-bind="animated"
-      :music="plays ? musicTrack : ''"
+      :music="plays ? song : ''"
       @tap="startMusic"
       @enter="onEntered"
       @edit="({ key }) => editLayoutRef?.requestSection(key, { height: 'half' })"
@@ -189,10 +193,11 @@
       </div>
     </section>
 
-    <MusicCredit v-if="plays" v-show="!entryActive || entryOpening" :track-id="musicTrack" />
+    <MadeByIvy v-show="!entryActive || entryOpening" />
+    <MusicCredit v-if="plays" v-show="!entryActive || entryOpening" :track-id="song" />
     </div>
 
-    <InvitationMusic v-if="plays && !loading" ref="musicRef" :track="musicTrack" :covered="entryActive" />
+    <InvitationMusic v-if="plays && !loading" ref="musicRef" :track="song" :covered="entryActive" />
   </div>
   </InvitationEditor>
 </template>
@@ -213,6 +218,9 @@ import InvitationEditor from '@/components/invitations/editor/InvitationEditor.v
 import InvitationEntry from '@/components/invitations/entries/InvitationEntry.vue';
 import RsvpForm from '@/components/invitations/shared/RsvpForm.vue';
 import InvitationMusic from '@/components/invitations/shared/InvitationMusic.vue';
+import { ANIMATED_DESIGNS } from '@/animated';
+import { demoTrack } from '@/config/musicTracks.js';
+import MadeByIvy from '@/components/invitations/shared/MadeByIvy.vue';
 import MusicCredit from '@/components/invitations/shared/MusicCredit.vue';
 import InvitationLanguageSwitch from '@/components/invitations/shared/InvitationLanguageSwitch.vue';
 import DemoEditCta from '@/components/invitations/shared/DemoEditCta.vue';
@@ -224,6 +232,7 @@ import AnimatedInvitation from '@/components/invitations/animated/AnimatedInvita
 import DiamondDivider from '@/components/invitations/wedding/decorations/DiamondDivider.vue';
 import OrnamentDivider from '@/components/invitations/wedding/decorations/OrnamentDivider.vue';
 import SectionEditButton from '@/components/invitations/shared/SectionEditButton.vue';
+import { designSeoCopy } from '@/utils/designSeo';
 
 const route = useRoute();
 const designId = computed(() => route.params.design || route.query.design || 'coastal-breeze');
@@ -262,6 +271,13 @@ const shownWeddingDate = computed(() => {
  * same page may be showing a real event's content (dashboard).
  */
 const isEmbedPreview = computed(() => route.query.embed === '1' && route.query.preview === '1' && !isEditMode.value);
+
+// The page's heading on a design's demo: the same words as its title tag.
+const demoHeading = computed(() => {
+  if (!isDesignDemo.value || route.query.embed === '1') return '';
+  const copy = designSeoCopy(route);
+  return copy ? t(`${copy.base}.title`, copy.values) : '';
+});
 async function sendSampleRsvp() { /* a preview: nothing is sent */ }
 
 // FD-06a §3: "Edit this invitation" on a design's own demo, for a visitor who
@@ -322,6 +338,12 @@ function onUncovering() {
 // The song plays for guests and in "preview as guest", never while editing or
 // in the catalogue's small preview.
 const plays = computed(() => !isEditMode.value && !isEmbedPreview.value);
+// A design's demo has a song of its own. Never put in musicTrack: that one is
+// the couple's choice and is saved with their invitation.
+const song = computed(() => {
+  if (!isDesignDemo.value) return musicTrack.value;
+  return route.query.embed === '1' ? '' : demoTrack(ANIMATED_DESIGNS[designId.value]?.category);
+});
 const musicRef = ref(null);
 function startMusic() { musicRef.value?.start(); }
 

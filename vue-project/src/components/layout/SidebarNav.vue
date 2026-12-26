@@ -91,18 +91,20 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import DashSide from '@/components/dashboard/shell/DashSide.vue'
 import DashNavItem from '@/components/dashboard/shell/DashNavItem.vue'
 import SidebarAccount from '@/components/sidebar/SidebarAccount.vue'
 import { DashIcons } from '@/utils/dashIcons.js'
-import { getFullName, logout, getPackages, hasRole } from '@/services/auth.service'
+import { getFullName, logout, hasRole } from '@/services/auth.service'
 import { unsentCheckInCount } from '@/services/session'
 import { onboardingStore, clearOnboarding } from '@/store/onboarding.store'
+import { eventHasGallery, eventPackages, loadEventPackages } from '@/store/eventPackages.store'
 import { EventCategoryEnum } from '@/enums/EventCategory.js'
 import { eventsService } from '@/services/events.service'
+import { packageService } from '@/services/package.service'
 import { guestsService } from '@/services/guests.service'
 import { quotesService } from '@/services/quotes.service'
 import { agencyInviteService } from '@/services/agencyInvite.service'
@@ -126,18 +128,29 @@ const isActive = (section) => String(route.path || '').includes(`/dashboard/even
 
 const isGallery = computed(() => onboardingStore.selectedCategory === EventCategoryEnum.GALLERY)
 
-const userPackages = computed(() => getPackages() || [])
-const hasGalleryPackage = computed(() => userPackages.value.some((p) => p.startsWith('GALLERY_')))
-const hasInvPremium = computed(() => userPackages.value.includes('INV_PREMIUM'))
+// The selected event's own packages, not the user's: each event is paid for apart.
+const hasPackage = (type) => !!eventPackages.packages?.includes(type)
+const hasInvPremium = computed(() => hasPackage('INV_PREMIUM'))
 // Agency staff work for an agency, whose plan is the agency's — the couple's
 // Premium upsell on every event screen was an offer they cannot act on.
 const isAgencyStaff = computed(() => hasRole('AGENCY') || hasRole('AGENCY_MEMBER'))
-const showUpgrade = computed(() => !hasInvPremium.value && !isAgencyStaff.value)
+// Offered once it is known that the event does not have it.
+// Not every category sells a Premium package: birthdays do not.
+const premiumSold = ref(false)
+async function loadPremiumSold(category, current) {
+  try {
+    const list = await packageService.listByCategory(category)
+    if (current()) premiumSold.value = list.some((pkg) => pkg.packageType === 'INV_PREMIUM')
+  } catch {
+    // Not known: nothing is offered.
+  }
+}
+const showUpgrade = computed(() => premiumSold.value && !!eventPackages.packages && !hasInvPremium.value && !isAgencyStaff.value)
 
 /** The plan on the context card — the highest one bought, or nothing. */
 const planLabel = computed(() => {
   if (hasInvPremium.value) return 'Premium'
-  if (userPackages.value.includes('INV_PRO')) return 'Pro'
+  if (hasPackage('INV_PRO')) return 'Pro'
   return ''
 })
 
@@ -168,7 +181,7 @@ const GROUPS = ['main', 'plan', 'guests', 'day', 'after']
 const navGroups = computed(() => {
   const shown = allNavItems.filter((it) => {
     if (isGallery.value) return GALLERY_NAV_KEYS.includes(it.key)
-    if (it.key === 'gallery') return hasGalleryPackage.value
+    if (it.key === 'gallery') return eventHasGallery()
     // Approvals pass between a couple and its agency; without one there are none.
     if (it.key === 'approvals') return isAgencyStaff.value || hasAgency.value
     return true
@@ -216,14 +229,27 @@ const recentEvents = computed(() =>
     .map((r) => r.event),
 )
 
-onMounted(async () => {
-  await loadWorkspace()
+onMounted(loadWorkspace)
 
-  const id = onboardingStore.eventId
+// The menu stays on screen when another event is selected, so it reads each one.
+watch(() => onboardingStore.eventId, loadEvent, { immediate: true })
+
+async function loadEvent(id) {
+  eventName.value = ''
+  eventDate.value = ''
+  counts.value = {}
+  hasAgency.value = false
+  premiumSold.value = false
+  loadEventPackages(id)
   if (!id || id === 'demo') return
+  /** An answer about an event that is no longer the selected one is dropped. */
+  const current = () => onboardingStore.eventId === id
 
   try {
     const ev = await eventsService.getById(id)
+    if (!current()) return
+    // An event without a category is a wedding, as on the server.
+    loadPremiumSold(ev.categoryType || 'WEDDING', current)
     eventName.value = ev.name || ev.title || ''
     if (ev.date || ev.eventDate) {
       const d = new Date(ev.date || ev.eventDate)
@@ -237,21 +263,21 @@ onMounted(async () => {
     // The sidebar renders without the context card rather than not at all.
   }
 
-  quotesService.compare().then((offers) => { counts.value = { ...counts.value, quotes: (offers?.data ?? []).length } }, () => {})
+  quotesService.compare().then((offers) => { if (current()) counts.value = { ...counts.value, quotes: (offers?.data ?? []).length } }, () => {})
 
   if (!isAgencyStaff.value) {
-    agencyInviteService.eventAgency(id).then((agency) => { hasAgency.value = !!agency }, () => {})
+    agencyInviteService.eventAgency(id).then((agency) => { if (current()) hasAgency.value = !!agency }, () => {})
   }
 
   try {
     // The counts endpoint, not the guest list: the sidebar needs one number,
     // and pulling three hundred rows to compute it is three hundred rows.
     const status = await guestsService.getStatusCounts(id)
-    counts.value = { ...counts.value, guests: status?.awaitingReply || 0 }
+    if (current()) counts.value = { ...counts.value, guests: status?.awaitingReply || 0 }
   } catch {
     // A counter is an extra, never a reason for the navigation to fail.
   }
-})
+}
 
 /**
  * Switching stays on the current section — someone looking at the guest list of

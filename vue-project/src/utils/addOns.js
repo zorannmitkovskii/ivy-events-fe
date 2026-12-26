@@ -4,6 +4,11 @@ export const CARRIERS = Object.freeze(['INV_BASIC', 'INV_PRO', 'INV_PREMIUM', 'G
 /** Those of them that take photos from guests, so extra space has something to extend. */
 const WITH_GALLERY = CARRIERS.filter((type) => type !== 'INV_BASIC')
 
+/** Whether one of these packages has a gallery that guests add photos to. */
+export function hasPhotoGallery(packages = []) {
+  return packages.some((type) => WITH_GALLERY.includes(type))
+}
+
 /** The packages a service of this kind can be offered with. */
 export function carriersFor(kind) {
   return kind === 'STORAGE' ? WITH_GALLERY : CARRIERS

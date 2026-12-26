@@ -2,6 +2,7 @@ import { watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { applySeo } from '@/composables/useDocumentSeo';
+import { designSeoCopy } from '@/utils/designSeo';
 
 export const SITE_NAME = 'Ivy Events';
 const BASE_URL = (import.meta.env.VITE_PUBLIC_BASE_URL || 'https://ivyevents.mk').replace(/\/$/, '');
@@ -49,6 +50,10 @@ export function useSeo() {
   */
   const hasKey = (key) => te(key) || te(key, 'en');
   const copy = (field) => {
+    // A design's demo and a catalogue category name themselves (designSeo.js);
+    // every other page is described by its route name.
+    const own = designSeoCopy(route);
+    if (own && hasKey(`${own.base}.${field}`)) return t(`${own.base}.${field}`, own.values);
     const key = `seo.${String(route.name)}.${field}`;
     return route.name && hasKey(key) ? t(key) : null;
   };

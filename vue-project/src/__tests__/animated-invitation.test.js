@@ -26,6 +26,20 @@ beforeEach(() => { vi.useFakeTimers(); props.send.mockReset(); vi.clearAllMocks(
 afterEach(() => { wrapper?.unmount(); vi.useRealTimers() })
 
 describe('an animated invitation', () => {
+  it('is signed at the bottom once, with the song\'s author under it', async () => {
+    await open({ intro: '', music: 'evening' })
+    const page = frames()[0]
+    page.contentDocument.body.innerHTML = '<footer data-sec="foot"></footer>'
+    say(page, { pk: 'ready' })
+    const foot = page.contentDocument.querySelector('footer')
+    expect(foot.querySelector('[data-made-by] a').getAttribute('href')).toBe('https://ivyevents.mk')
+    expect(foot.querySelector('[data-made-by]').textContent).toContain('IvyEvents.mk')
+    expect(foot.querySelector('[data-music-credit]').textContent).toContain('Kevin MacLeod')
+    await wrapper.setProps({ music: '' })
+    expect(foot.querySelectorAll('[data-made-by]')).toHaveLength(1)
+    expect(foot.querySelector('[data-music-credit]')).toBeNull()
+  })
+
   it('waits under the intro, starts when it opens and is alone when it is over', async () => {
     await open()
     const page = frames().find((f) => f !== intro())

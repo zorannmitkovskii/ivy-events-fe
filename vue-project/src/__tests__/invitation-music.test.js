@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import { MUSIC_TRACKS, trackOfTheme } from '@/config/musicTracks.js'
+import { MUSIC_TRACKS, demoTrack, trackById, trackOfTheme } from '@/config/musicTracks.js'
 import { buildEventFullPayload } from '@/utils/buildEventFullPayload'
 import InvitationMusic from '@/components/invitations/shared/InvitationMusic.vue'
 import MusicPicker from '@/components/invitations/shared/MusicPicker.vue'
@@ -40,6 +40,10 @@ describe('the songs', () => {
       for (const m of [mk, sq, en]) expect(m.music.kinds[track.kind], track.kind).toBeTruthy()
     }
     expect(readdirSync('public/music').filter((f) => f.endsWith('.mp3'))).toHaveLength(MUSIC_TRACKS.length)
+  })
+
+  it('a demo of every category has a song that exists', () => {
+    for (const c of [undefined, 'BIRTHDAY', 'PROM', 'GRADUATION', 'CORPORATE']) expect(trackById(demoTrack(c)), c).toBeTruthy()
   })
 
   it('is saved in the theme; an unknown song is no music', () => {

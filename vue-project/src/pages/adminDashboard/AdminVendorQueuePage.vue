@@ -3,6 +3,7 @@
     <header class="head">
       <h1>{{ t('vendorQueue.title') }}</h1>
       <p class="sub">{{ t('vendorQueue.subtitle') }}</p>
+      <router-link :to="{ name: 'admin.vendorPlans' }" data-testid="vendor-plans-link">{{ t('vendorPlan.admin.title') }} →</router-link>
     </header>
 
     <!-- A vendor gets its account here and nowhere else: the portal needs the

@@ -4,12 +4,19 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import i18n from '@/i18n'
 import mk from '@/i18n/locales/mk.json'
 
-const auth = vi.hoisted(() => ({ roles: [], packages: [] }))
+const auth = vi.hoisted(() => ({ roles: [] }))
+const held = vi.hoisted(() => ({}))
 const agency = vi.hoisted(() => vi.fn())
 vi.mock('@/services/auth.service', () => ({
-  getFullName: () => 'Ана Стојанова', logout: vi.fn(), getPackages: () => auth.packages, hasRole: (r) => auth.roles.includes(r), isAuthenticated: () => true,
+  getFullName: () => 'Ана Стојанова', logout: vi.fn(), getPackages: () => ['INV_PREMIUM', 'GALLERY_BASIC'], hasRole: (r) => auth.roles.includes(r), isAuthenticated: () => true,
 }))
-vi.mock('@/services/events.service', () => ({ eventsService: { getById: vi.fn(async () => ({ name: 'Свадба', status: 'DRAFT' })) } }))
+vi.mock('@/services/events.service', () => ({ eventsService: { getById: vi.fn(async (id) => ({ name: `Свадба ${id}`, status: 'DRAFT', categoryType: id === 'e-4' ? 'BIRTHDAY' : 'WEDDING' })) } }))
+vi.mock('@/services/addOns.service', () => ({ addOnsService: { forEvent: vi.fn(async (id) => {
+  if (!held[id]) throw new Error('offline')
+  return { packages: held[id] }
+}) } }))
+vi.mock('@/services/package.service', () => ({ packageService: { listByCategory: vi.fn(async (category) =>
+  (category === 'BIRTHDAY' ? ['INV_BASIC', 'INV_PRO'] : ['INV_BASIC', 'INV_PRO', 'INV_PREMIUM']).map((packageType) => ({ packageType }))) } }))
 vi.mock('@/services/guests.service', () => ({ guestsService: { getStatusCounts: vi.fn(async () => ({ awaitingReply: 3 })) } }))
 vi.mock('@/services/agencyInvite.service', () => ({ agencyInviteService: { eventAgency: agency } }))
 vi.mock('@/composables/useWorkspaceEvents', async () => {
@@ -18,6 +25,7 @@ vi.mock('@/composables/useWorkspaceEvents', async () => {
 })
 
 const { onboardingStore } = await import('@/store/onboarding.store')
+const { setEventPackages } = await import('@/store/eventPackages.store')
 const SidebarNav = (await import('@/components/layout/SidebarNav.vue')).default
 const SetupChecklist = (await import('@/components/dashboard/overview/SetupChecklist.vue')).default
 const ShareApps = (await import('@/components/payment/ShareApps.vue')).default
@@ -38,7 +46,8 @@ const render = async (component, props) => {
 beforeEach(async () => {
   i18n.global.locale.value = 'mk'
   auth.roles = []
-  auth.packages = []
+  Object.assign(held, { 'e-1': [], 'e-2': ['INV_PREMIUM', 'GALLERY_BASIC'], 'e-3': null, 'e-4': ['INV_BASIC'] })
+  setEventPackages('', undefined)
   agency.mockReset().mockResolvedValue(null)
   onboardingStore.eventId = 'e-1'
   onboardingStore.selectedCategory = 'WEDDINGS'
@@ -60,6 +69,44 @@ describe('the couple menu', () => {
     expect(labels(await render(SidebarNav))).not.toContain(mk.sidebar.approvals)
     agency.mockResolvedValue({ agencyName: 'Ivy' })
     expect(labels(await render(SidebarNav))).toContain(mk.sidebar.approvals)
+  })
+
+  it('follows the packages of the selected event, not those of the user', async () => {
+    const wrapper = await render(SidebarNav)
+    const plan = () => wrapper.find('.badge-gold')
+    expect(plan().exists()).toBe(false)
+    expect(wrapper.find('.upgrade').exists()).toBe(true)
+    expect(labels(wrapper)).not.toContain(mk.sidebar.gallery)
+
+    onboardingStore.eventId = 'e-2'
+    await flushPromises()
+    expect(plan().text()).toBe('Premium')
+    expect(wrapper.find('.upgrade').exists()).toBe(false)
+    expect(labels(wrapper)).toContain(mk.sidebar.gallery)
+    expect(wrapper.text()).toContain('Свадба e-2')
+    expect(wrapper.text()).not.toContain('Свадба e-1')
+
+    // What the packages page reads after a payment shows here at once.
+    onboardingStore.eventId = 'e-1'
+    await flushPromises()
+    expect(plan().exists()).toBe(false)
+    setEventPackages('e-1', ['INV_PRO'])
+    await flushPromises()
+    expect(plan().text()).toBe('Pro')
+  })
+
+  it('offers no upgrade, and keeps the way to the gallery, when the packages cannot be read', async () => {
+    onboardingStore.eventId = 'e-3'
+    const wrapper = await render(SidebarNav)
+    expect(wrapper.find('.upgrade').exists()).toBe(false)
+    expect(labels(wrapper)).toContain(mk.sidebar.gallery)
+  })
+
+  it('does not offer Premium for a birthday, which has none', async () => {
+    onboardingStore.eventId = 'e-4'
+    const wrapper = await render(SidebarNav)
+    expect(wrapper.text()).toContain('Свадба e-4')
+    expect(wrapper.find('.upgrade').exists()).toBe(false)
   })
 
   it('keeps a gallery event to its two pages', async () => {

@@ -17,6 +17,7 @@
     </div>
     <AddOnsPanel v-if="tab === 'addOns'" />
     <AddOnOrdersPanel v-if="tab === 'orders'" />
+    <VendorPlanPricesPanel v-if="tab === 'vendorPlans'" />
 
     <template v-if="tab === 'packages'">
     <!-- Toolbar -->
@@ -255,6 +256,7 @@ import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import AddOnsPanel from '@/components/admin/AddOnsPanel.vue'
 import AddOnOrdersPanel from '@/components/admin/AddOnOrdersPanel.vue'
+import VendorPlanPricesPanel from '@/components/admin/VendorPlanPricesPanel.vue'
 import { useI18n } from "vue-i18n";
 
 const { t: tt } = useI18n()
@@ -275,7 +277,7 @@ import { PackageCategoryEnum } from "@/enums/PackageCategory";
 import { PackageTypeEnum } from "@/enums/PackageType";
 
 /** The packages, the services sold on top of them, and the paid services somebody has to do. */
-const TABS = ["packages", "addOns", "orders"];
+const TABS = ["packages", "addOns", "orders", "vendorPlans"];
 const tab = ref("packages");
 
 const packageCategoryOptions = Object.values(PackageCategoryEnum);

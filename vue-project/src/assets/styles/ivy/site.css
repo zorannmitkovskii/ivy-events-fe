@@ -710,7 +710,7 @@
 :is(.ivy-site, .ivy-dash) .hc-copy .hero-trust {margin-top:26px;color:var(--hink);opacity:.75}
 :is(.ivy-site, .ivy-dash) .hc-copy .hero-trust svg {color:currentColor}
 :is(.ivy-site, .ivy-dash) .hc-tag {font-size:14px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:14px}
-:is(.ivy-site, .ivy-dash) .hc h1 {font-size:clamp(44px,5.6vw,80px);line-height:.98;color:var(--hink);max-width:12ch}
+:is(.ivy-site, .ivy-dash) .hc :is(h1, .hc-title) {font-size:clamp(44px,5.6vw,80px);line-height:.98;color:var(--hink);max-width:12ch}
 :is(.ivy-site, .ivy-dash) .hc .lead {margin-top:20px;font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--hink);opacity:.85;max-width:46ch}
 :is(.ivy-site, .ivy-dash) .hc .hero-cta {margin-top:28px}
 :is(.ivy-site, .ivy-dash) .hc[data-tone="night"] .btn-primary {background:var(--gold);border-color:var(--gold);color:#1E2A14}
@@ -759,7 +759,7 @@
 @media (max-width:900px) {
   :is(.ivy-site, .ivy-dash) .hc {padding-bottom:120px}
   :is(.ivy-site, .ivy-dash) .hc .wrap {grid-template-columns:1fr;gap:32px}
-  :is(.ivy-site, .ivy-dash) .hc h1 {max-width:none}
+  :is(.ivy-site, .ivy-dash) .hc :is(h1, .hc-title) {max-width:none}
   :is(.ivy-site, .ivy-dash) .hc-stage {height:min(72vw,420px);order:-1}
   :is(.ivy-site, .ivy-dash) .hc-card {width:min(240px,60vw)}
   :is(.ivy-site, .ivy-dash) .hc-card strong {margin:34px 0 12px}

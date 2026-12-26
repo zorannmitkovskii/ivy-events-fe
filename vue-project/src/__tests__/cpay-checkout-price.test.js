@@ -23,6 +23,10 @@ const getEvent = vi.fn()
 vi.mock('@/services/events.service', () => ({ eventsService: { getById: (...a) => getEvent(...a) } }))
 let packages = []
 const listByCategory = vi.fn(async () => packages.map((p) => ({ ...p })))
+let held = []
+vi.mock('@/services/addOns.service', () => ({
+  addOnsService: { forEvent: vi.fn(async () => ({ packages: held, onSale: [], owned: [] })) },
+}))
 vi.mock('@/services/package.service', () => ({
   packageService: { listByCategory: (...a) => listByCategory(...a) },
 }))
@@ -78,6 +82,7 @@ async function checkout(w) {
 }
 
 beforeEach(() => {
+  held = []
   packages = [{ id: 'p1', packageType: 'INV_PREMIUM', name: 'Premium', price: 8999, currentPrice: 8999, currency: 'MKD', features: [] }]
   initPayment.mockReset()
   initPayment.mockResolvedValue({ data: { paymentUrl: 'https://cpay.example', fields: { Details2: 'abc' } } })
@@ -93,6 +98,21 @@ describe('every event category has its own packages', () => {
     const w = await mountPage()
 
     expect(listByCategory.mock.calls).toEqual([['GRADUATION']])
+    w.unmount()
+  })
+
+  it('with the highest one bought there is only the gallery left, also without a Premium', async () => {
+    getEvent.mockResolvedValue({ data: { categoryType: 'BIRTHDAY' } })
+    packages = ['INV_BASIC', 'INV_PRO'].map((packageType, i) => ({ id: packageType, packageType, name: packageType, price: 990 + i * 1000, currentPrice: 990 + i * 1000, currency: 'MKD', features: [] }))
+    held = ['INV_BASIC']
+    let w = await mountPage()
+    expect(w.findAll('.package-card')).toHaveLength(1)
+    expect(listByCategory).not.toHaveBeenCalledWith('GALLERY')
+    w.unmount()
+
+    held = ['INV_PRO']
+    w = await mountPage()
+    expect(listByCategory).toHaveBeenLastCalledWith('GALLERY')
     w.unmount()
   })
 

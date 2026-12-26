@@ -33,6 +33,7 @@ import SectionEditButton from '@/components/invitations/shared/SectionEditButton
 import { loadDesignPage, loadIntroPage } from '@/animated/pages.js';
 import { introColours } from '@/animated';
 import { trackById } from '@/config/musicTracks.js';
+import { IVY_SITE } from '@/config/ivySite.js';
 import { onFrameTap, passKeysOn } from '@/utils/frameTap';
 
 const props = defineProps({
@@ -146,30 +147,52 @@ async function drawPage() {
   }
 }
 
-/** The song's author, in the page's own foot: the page scrolls inside its frame. */
-function creditMusic(frame) {
+/**
+ * Who made the invitation and, under it, the song's author: in the page's own
+ * foot, because the page scrolls inside its frame. On a plate in the design's
+ * paper and ink: many feet end in a drawing the words would be lost on.
+ */
+function signFoot(frame) {
   const doc = frame?.contentDocument;
   const foot = doc?.querySelector('footer[data-sec="foot"]');
   if (!foot) return;
-  foot.querySelector('[data-music-credit]')?.remove();
-  const track = trackById(props.music);
-  if (!track?.credit) return;
-  const { author, site, siteUrl, license, licenseUrl } = track.credit;
-  const line = doc.createElement('p');
-  line.dataset.musicCredit = '';
-  line.style.cssText = 'position:relative;margin:24px auto 0;padding:0 24px 64px;max-width:44ch;font:400 12px/1.5 system-ui,sans-serif;letter-spacing:normal;text-transform:none;text-align:center;color:inherit';
+  foot.querySelector('[data-ivy-foot]')?.remove();
+  const box = doc.createElement('div');
+  box.dataset.ivyFoot = '';
+  box.style.cssText = 'position:relative;z-index:2;margin:24px auto 0;padding:0 24px 64px;text-align:center';
+  const { paper = '#ffffff', ink = '#1f2937' } = introColours(props.design, props.variant) || {};
+  const plate = doc.createElement('div');
+  plate.style.cssText = `display:inline-block;box-sizing:border-box;max-width:min(44ch,100%);padding:7px 16px;border-radius:18px;background:${paper};color:${ink};font:400 12px/1.5 system-ui,sans-serif;letter-spacing:normal;text-transform:none;text-shadow:none`;
+  box.append(plate);
+  const line = (name) => {
+    const p = doc.createElement('p');
+    p.dataset[name] = '';
+    p.style.cssText = 'margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit';
+    plate.append(p);
+    return p;
+  };
   const link = (href, text) => {
     const a = doc.createElement('a');
     Object.assign(a, { href, textContent: text, target: '_blank', rel: 'noopener' });
     a.style.color = 'inherit';
     return a;
   };
-  line.append(`${t('music.creditLabel')}: „${track.name}“, `, link(siteUrl, `${author} (${site})`), ', ', link(licenseUrl, license), `, ${t('music.adapted')}`);
-  foot.append(line);
+  const made = line('madeBy');
+  made.style.fontSize = '13px';
+  made.style.whiteSpace = 'nowrap';
+  made.append(`${t('invitation.madeBy')} `, link(IVY_SITE.url, IVY_SITE.name));
+  const track = trackById(props.music);
+  if (track?.credit) {
+    const { author, site, siteUrl, license, licenseUrl } = track.credit;
+    const credit = line('musicCredit');
+    credit.style.marginTop = '8px';
+    credit.append(`${t('music.creditLabel')}: „${track.name}“, `, link(siteUrl, `${author} (${site})`), ', ', link(licenseUrl, license), `, ${t('music.adapted')}`);
+  }
+  foot.append(box);
 }
 
 function showNextPage() {
-  creditMusic(nextPage);
+  signFoot(nextPage);
   passKeysOn(nextPage, ['Escape']);
   const scroll = page?.contentWindow?.scrollY || 0;
   if (scroll) nextPage.contentWindow.scrollTo({ top: scroll, behavior: 'instant' });
@@ -261,7 +284,7 @@ function redraw() {
   redrawTimer = setTimeout(drawPage, REDRAW_MS);
 }
 
-watch(() => props.music, () => creditMusic(page));
+watch(() => props.music, () => signFoot(page));
 
 onMounted(() => {
   window.addEventListener('message', onMessage);

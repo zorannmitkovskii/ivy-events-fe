@@ -21,6 +21,8 @@
         <button class="qr-download-btn" type="button" @click="downloadQr">
           {{ t('invitationLinks.downloadQr') }}
         </button>
+        <!-- More to do with the code (the card for the tables). -->
+        <slot name="actions" />
       </div>
     </div>
 

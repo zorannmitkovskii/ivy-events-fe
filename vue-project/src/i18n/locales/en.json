@@ -79,6 +79,54 @@
       "title": "Invitation preview",
       "description": "See what the digital invitation looks like — with RSVP, a map and a countdown to the event."
     },
+    "designDemo": {
+      "wedding": {
+        "title": "{design}: digital wedding invitation",
+        "description": "The “{design}” wedding invitation with RSVP, a map to the venue, the running order and a countdown. Open the example, then change the names, the date and the colour."
+      },
+      "birthday": {
+        "title": "{design}: digital birthday invitation",
+        "description": "The “{design}” birthday invitation with RSVP, a map and the running order. Open the example, then change the name, the age, the date and the colour."
+      },
+      "birthdayKids": {
+        "title": "{design}: kids’ birthday invitation",
+        "description": "The “{design}” invitation for a child’s birthday with RSVP, a map and the running order. Open the example, then change the name, the age and the date."
+      },
+      "prom": {
+        "title": "{design}: prom invitation",
+        "description": "The “{design}” prom invitation with the school, the class and the year, RSVP and a map. Open the example, then change the details."
+      },
+      "graduation": {
+        "title": "{design}: graduation invitation",
+        "description": "The “{design}” graduation invitation with RSVP, a map and the running order. Open the example, then change the name, the date and the colour."
+      },
+      "corporate": {
+        "title": "{design}: corporate event invitation",
+        "description": "The “{design}” invitation for a corporate event with speakers, an agenda, a map and RSVP. Open the example, then change the details."
+      }
+    },
+    "designsCategory": {
+      "WEDDING": {
+        "title": "Wedding invitations: digital, with RSVP",
+        "description": "Digital wedding invitations with RSVP, a map, the running order and a seating plan. Pick a design, change the names and the date, and send it as one link."
+      },
+      "BIRTHDAY": {
+        "title": "Birthday invitations for kids and adults",
+        "description": "Digital birthday invitations for a first birthday, a children’s party or an 18th, 30th, 40th or 50th. With RSVP and a map, sent as one link."
+      },
+      "PROM": {
+        "title": "Prom invitations",
+        "description": "Digital prom invitations with the school, the class and the year, RSVP and a map to the venue. Sent as one link."
+      },
+      "GRADUATION": {
+        "title": "Graduation invitations",
+        "description": "Digital graduation invitations with RSVP, a map and the running order. Sent as one link."
+      },
+      "CORPORATE": {
+        "title": "Corporate event invitations",
+        "description": "Digital invitations for conferences, company celebrations and launches, with speakers, an agenda, a map and RSVP."
+      }
+    },
     "TagPage": {
       "title": "Topic",
       "description": "Articles and vendors on one topic."
@@ -102,15 +150,15 @@
     },
     {
       "question": "What types of events does Ivy Events support?",
-      "answer": "Ivy Events supports a wide range of event types including weddings, birthdays, graduations, baby showers, anniversaries, corporate events, conferences, and private dinners. Each event category comes with tailored invitation templates and planning tools designed for that specific type of celebration."
+      "answer": "You can make invitations for weddings, birthdays, proms, graduations and corporate events. Each event type has its own designs and its own plans."
     },
     {
       "question": "Is Ivy Events free to use?",
-      "answer": "Yes, Ivy Events offers a free plan that includes up to 50 guests, RSVP tracking, and access to basic invitation templates. For larger events or premium features like advanced analytics and unlimited guests, affordable Pro and Premium plans are available. You can start free and upgrade anytime."
+      "answer": "Making and editing the invitation is free. You pay once, per event, just before you publish and send it. Wedding plans start at 2,999 MKD, birthday plans at 990 MKD, and plans for proms, graduations and corporate events start at 1,490 MKD. There is no monthly subscription."
     },
     {
       "question": "How do I send invitations to my guests?",
-      "answer": "Once you design your digital invitation, Ivy Events generates a unique link you can share via WhatsApp, Viber, email, social media, or any messaging app. You can also send personalized invitation links to individual guests for precise RSVP tracking. Guests simply open the link, view the invitation, and confirm attendance — all from their phone or computer."
+      "answer": "Once you publish, you get a link and a QR code. Share the link on Viber, WhatsApp, email or social media. You can also send each guest a personal link, so you know exactly who has replied. Guests open the invitation and reply from their phone or computer, with no app to download."
     }
   ],
   "faqPageFaqs": [
@@ -122,37 +170,37 @@
     {
       "group": "invitations",
       "question": "How do I create a digital wedding invitation on Ivy Events?",
-      "answer": "Creating a digital wedding invitation is simple. Sign up for a free account, select the Wedding category, and browse our collection of wedding invitation templates. Choose a design you love, customize the text, colors, and details like venue, date, and time. Add your RSVP form, preview your invitation, and share it with your guests via a unique link. The entire process takes just minutes."
+      "answer": "Choose Wedding, enter your names, date and venue, and pick a design. Then edit the text, colors and photos, and add your programme and RSVP form. Making and editing the invitation is free, and you only need an account when you save it. You pay for a plan just before you publish and send it to your guests."
     },
     {
       "group": "invitations",
       "question": "Can I create birthday invitations for both kids and adults?",
-      "answer": "Absolutely. Ivy Events offers birthday invitation templates suitable for all ages — from colorful, playful designs for children's parties to elegant and modern templates for milestone birthdays and adult celebrations. Each template is fully customizable, so you can adjust colors, fonts, text, and images to match the birthday theme."
+      "answer": "Yes. We have more than 120 animated birthday designs, for kids and for adults. Pick a design, then add the name, age, date and place. There are two plans: Invitation at 990 MKD, and Celebration at 1,990 MKD with table seating and photos from the guests."
     },
     {
       "group": "guests",
       "question": "How does RSVP tracking work on Ivy Events?",
-      "answer": "When you share your digital invitation, guests can confirm their attendance directly from the invitation page with one click. All responses are collected automatically and displayed on your event dashboard in real time. You can see who has confirmed, who has declined, the number of plus-ones, and any special notes like dietary requirements. You can also send reminders to guests who have not yet responded."
+      "answer": "Guests reply directly on the invitation page. Their replies appear on your dashboard right away: who is coming, who declined, how many people are coming, and notes such as dietary requirements. You can remind guests who have not replied from your own Viber or WhatsApp, and we send the reminder to guests whose email you have entered."
     },
     {
       "group": "guests",
       "question": "Can I use Ivy Events as a digital wedding planner?",
-      "answer": "Yes. Ivy Events goes beyond invitations — it is a complete digital wedding planner. You can manage your guest list, track RSVPs, create a seating chart, plan your event agenda, set a budget, build your wedding story page, and coordinate with your team. Everything is organized in one dashboard, so you do not need multiple apps or spreadsheets to plan your wedding."
+      "answer": "Yes. You manage the guest list, RSVPs, seating plan, programme, tasks and budget in one place. The seating plan is included from the Pro plan, while the budget and tasks with deadlines and email reminders are in Premium."
     },
     {
       "group": "invitations",
       "question": "How do I share my digital invitation with guests?",
-      "answer": "Ivy Events generates a unique link for your invitation that you can share through any channel — WhatsApp, Viber, email, Facebook, Instagram, or any other messaging app. You can share one general link for all guests or create personalized links for individual guests to enable precise RSVP tracking. There is no app download required for your guests."
+      "answer": "Once you publish, you get a link and a QR code. Share the link on Viber, WhatsApp, email or social media. You can use one general link for everyone or a personal link for each guest, so you know exactly who has replied. Guests do not need to download an app."
     },
     {
       "group": "guests",
       "question": "What makes Ivy Events different from other invitation tools?",
-      "answer": "Ivy Events is not just an invitation maker — it is an all-in-one event planning platform. While most tools only let you design and send invitations, Ivy Events combines beautiful invitation templates with powerful planning features: RSVP tracking, guest list management, seating charts, budget planning, event agenda, team collaboration, and a photo gallery."
+      "answer": "Besides the invitation, you get tools for the event itself: RSVPs and a guest list, a seating plan, budget, programme and tasks. Guests can add photos with a QR code, and the photos can be shown live on a screen at the venue. What is included depends on the plan."
     },
     {
       "group": "invitations",
       "question": "Can I create graduation invitations and announcements?",
-      "answer": "Yes. Ivy Events offers dedicated graduation invitation templates for high school graduations, university graduations, and diploma celebrations. You can customize the design with your school colors, add event details, include a personal message, and share the invitation with friends and family. RSVP tracking is included so you know exactly who is coming."
+      "answer": "Yes. We have separate animated designs for proms and for graduations, each in 4 colors. On a prom invitation you can add the school, class and generation. RSVP and the guest list are included in every plan, and prices start at 1,490 MKD."
     },
     {
       "group": "guests",
@@ -172,7 +220,7 @@
     {
       "group": "pricing",
       "question": "How much does it cost to create a digital invitation?",
-      "answer": "You can create a digital invitation for free with our Free plan, which includes up to 50 guests, basic templates, and RSVP tracking. For larger events or premium features, our Pro plan offers up to 300 guests and premium templates. Visit our pricing page for full details on each plan."
+      "answer": "Making and editing the invitation is free. You pay once, per event, just before you publish it. Weddings: Basic 2,999, Pro 4,999 and Premium 8,999 MKD. Birthdays: Invitation 990 and Celebration 1,990 MKD. Proms, graduations and corporate events: Invitation 1,490, Celebration 2,490 and Keepsake 3,990 MKD. The photo gallery is also sold separately: 2,000 MKD with 12 months of access or 3,000 MKD with 24 months. There is no monthly subscription. See the pricing page for what each plan includes."
     },
     {
       "group": "invitations",
@@ -182,12 +230,12 @@
     {
       "group": "guests",
       "question": "What event types can I plan with Ivy Events besides weddings?",
-      "answer": "Beyond weddings, Ivy Events supports birthdays and parties, graduations, baby showers, anniversaries, corporate events, conferences, and private dinners. Each event type has dedicated invitation templates and relevant planning tools. We are continuously adding new event categories and designs."
+      "answer": "Besides weddings, you can make invitations for birthdays, proms, graduations and corporate events. Each event type has its own designs and its own plans."
     },
     {
       "group": "invitations",
       "question": "How do I get started with Ivy Events?",
-      "answer": "Getting started is quick and free. Visit ivyevents.mk, create your account, and select your event type. Browse the invitation templates, pick a design, and customize it with your event details. Add your RSVP form, preview the invitation, and share the unique link with your guests. The whole process takes just a few minutes from signup to sending your first invitation."
+      "answer": "Go to ivyevents.mk, choose your event type, enter the basic details and pick a design. You can start editing right away and create an account when you save. When you are happy with the invitation, choose a plan, publish it and share the link with your guests."
     }
   ],
   "comingSoon": {
@@ -2417,6 +2465,53 @@
     "noLink": "No link available yet.",
     "activateToShare": "Activate your event to share links with guests."
   },
+  "printCard": {
+    "close": "Close",
+    "previewAlt": "Preview of the card",
+    "drawing": "Preparing the preview…",
+    "retry": "Try again",
+    "gallery": {
+      "button": "Table card",
+      "dialog": "Table card",
+      "title": "Scan and add your photos",
+      "line": "No app needed. Open your camera and scan."
+    },
+    "table": {
+      "button": "Entrance card",
+      "dialog": "“Find your table” card",
+      "title": "Find your table",
+      "line": "Scan and type your name."
+    },
+    "style": {
+      "label": "Look",
+      "LIGHT": "Light",
+      "DARK": "Dark",
+      "FLORAL": "Flowers"
+    },
+    "size": {
+      "label": "Size",
+      "A6X4": "A6 for a table: 4 on one sheet",
+      "A5_TENT": "A5 folded: stands on its own",
+      "A4": "A4 poster"
+    },
+    "lang": {
+      "label": "Language of the card",
+      "mk": "Македонски",
+      "sq": "Shqip",
+      "en": "English"
+    },
+    "title": "Headline",
+    "line": "Text under the code",
+    "download": "Download PDF",
+    "tip": "Print at 100%, without “fit to page”. Before you print them all, scan one with a phone.",
+    "needsGallery": "The card comes with a package that has a gallery for guests’ photos.",
+    "seePackages": "See the packages",
+    "errors": {
+      "refused": "The card is for a published event with a package that has a gallery.",
+      "tooMany": "Too many tries in a short time. Wait a minute.",
+      "failed": "The card could not be made. Try again."
+    }
+  },
   "tableLookup": {
     "title": "Find Your Table",
     "subtitle": "Enter your name to find your table assignment",
@@ -2567,6 +2662,7 @@
     "cartTotal": "Total",
     "checkout": "Proceed to Payment",
     "removeFromCart": "Remove",
+    "upgradeNote": "You pay only the difference. The price of your current plan ({paid}) is taken off.",
     "checkoutIssue": {
       "priceChanged": "The price has changed. The new amount is {amount}. Packages and cart have been refreshed — nothing was charged. Please check and continue again.",
       "inProgress": "A payment is in progress — if you closed the bank page, try again after {time}.",
@@ -2593,7 +2689,7 @@
       "advancedTasks": "Tasks, deadlines and reminders",
       "notifications": "Email notifications",
       "jump": "Compare",
-      "lead": "Pro is the right choice for almost any wedding or larger celebration. Basic is enough for a birthday or a smaller gathering. Premium is for when you want everything planned down to the last task.",
+      "lead": "Pro is the right choice for almost any wedding or larger celebration. Basic is enough for a smaller gathering. Premium is for when you want everything planned down to the last task.",
       "included": "included",
       "notIncluded": "not included",
       "guestList": "Guest list and overview",
@@ -2609,7 +2705,7 @@
     "faq": {
       "title": "Questions about paying",
       "upgradeQ": "Can I change plan after paying?",
-      "upgradeA": "Yes. You can move up to a higher plan at any time and pay only the difference.",
+      "upgradeA": "Yes. You can move up to a higher plan at any time and pay only the difference between the two. For example, moving a wedding from Basic to Pro costs 2,000 MKD.",
       "twoEventsQ": "What if I have two events?",
       "twoEventsA": "Each event is its own plan. For several events a year — agencies, restaurants — write to us about organiser pricing.",
       "printedQ": "Are printed invitations included in the price?",
@@ -2821,6 +2917,7 @@
     "error": "Upload failed. Please try again."
   },
   "invitation": {
+    "madeBy": "Made by",
     "ourStory": "Our Story",
     "ourLoveStory": "Our Love Story",
     "weddingDay": "Wedding Day",
@@ -3949,7 +4046,10 @@
     "pages": "Pages",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {n} of {total}"
+    "pageOf": "Page {n} of {total}",
+    "featured": "Featured",
+    "featuredBadge": "Featured",
+    "featuredPaid": "Paid placement"
   },
   "vendorProfile": {
     "notFound": "This profile is not available.",
@@ -4724,7 +4824,8 @@
     "tabs": {
       "packages": "Packages",
       "addOns": "Extra services",
-      "orders": "To do"
+      "orders": "To do",
+      "vendorPlans": "Vendor plans"
     },
     "afterPayment": "What happens after payment",
     "kinds": {
@@ -4946,6 +5047,28 @@
     "breadcrumb": "Breadcrumb"
   },
   "designs": {
+    "byCategory": {
+      "WEDDING": {
+        "title": "Wedding invitations",
+        "lead": "Digital wedding invitations your guests open on their phone: with RSVP, a map to the venue, the running order and a countdown. Pick a design, then change the names, the date and the colour."
+      },
+      "BIRTHDAY": {
+        "title": "Birthday invitations",
+        "lead": "Invitations for children’s and adults’ birthdays, with RSVP, a map and the running order. Pick a design, then change the name, the age and the date."
+      },
+      "PROM": {
+        "title": "Prom invitations",
+        "lead": "Prom invitations with the school, the class and the year. Guests reply with one tap. Pick a design, then change the details."
+      },
+      "GRADUATION": {
+        "title": "Graduation invitations",
+        "lead": "Invitations for a graduation and its party, with RSVP, a map and the running order. Pick a design, then change the name, the date and the colour."
+      },
+      "CORPORATE": {
+        "title": "Corporate event invitations",
+        "lead": "Invitations for conferences, annual celebrations and launches, with speakers, an agenda, a map and RSVP. Pick a design, then enter the details."
+      }
+    },
     "title": "A design for every occasion",
     "lead": "Every design is a complete interactive invitation: the details, a map, the running order and your guests’ replies. Pick one, then change the names, the date and the colour.",
     "filterLabel": "Filter by occasion",
@@ -6933,7 +7056,8 @@
       "BR_PACKAGE_NOT_AVAILABLE": "The selected package is not available right now.",
       "BR_DISCOUNT_CODE_INVALID": "The discount code is not valid.",
       "BR_UNIQUE_CONSTRAINT_VIOLATED": "This already exists.",
-      "EMAIL_NOT_VERIFIED": "Confirm your email with the code we sent you, then try again."
+      "EMAIL_NOT_VERIFIED": "Confirm your email with the code we sent you, then try again.",
+      "FEATURED_FULL": "All featured places for your trade and city are taken. Nothing was charged."
     }
   },
   "uploadErrors": {
@@ -7457,5 +7581,174 @@
     "gallery": "Gallery",
     "failed": "The invitation did not load. Check your connection and try again.",
     "retry": "Try again"
+  },
+  "vendorPlan": {
+    "title": "Plan and billing",
+    "subtitle": "Your plan for being listed on IvyEvents, payments and invoices.",
+    "nav": "Plan and billing",
+    "loading": "Loading…",
+    "none": "This profile has no plan yet. It starts when the profile is approved.",
+    "basic": "Basic plan",
+    "founder": "Founder",
+    "founderText": "You are a founder: free until 1 May 2027, then 30% off for good.",
+    "choose": "Choose a period",
+    "period": {
+      "MONTH": "Monthly",
+      "YEAR": "Yearly"
+    },
+    "den": "MKD",
+    "vatIncluded": "Prices include VAT.",
+    "billingFirst": "Fill in your company details below before paying.",
+    "payCard": "Pay by card",
+    "payBank": "Pay by bank transfer",
+    "bankTitle": "Bank transfer",
+    "bankText": "Pay {amount} MKD with reference {reference}. Your plan is extended once we confirm the payment.",
+    "payee": "Payee",
+    "bankName": "Bank",
+    "account": "Account",
+    "reference": "Reference",
+    "company": "Company details",
+    "companyHint": "These details go on the proforma and the invoice.",
+    "companyName": "Company name",
+    "taxId": "Tax ID (EDB)",
+    "taxIdInvalid": "The tax ID has exactly 13 digits.",
+    "address": "Address",
+    "city": "City",
+    "vatPayer": "VAT registered",
+    "saved": "Saved.",
+    "saveCompany": "Save",
+    "history": "Plan history",
+    "noHistory": "No payments yet.",
+    "documents": "Documents",
+    "invoiceLater": "These are test documents. Real invoices are coming soon.",
+    "source": {
+      "CARD": "Card",
+      "BANK": "Bank transfer",
+      "ADMIN": "From IvyEvents"
+    },
+    "method": {
+      "CPAY": "Card",
+      "BANK_TRANSFER": "Bank transfer"
+    },
+    "paymentStatus": {
+      "PENDING": "Awaiting payment",
+      "SUCCESS": "Paid",
+      "FAILED": "Failed",
+      "CANCELED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "proforma": "Proforma",
+    "invoice": "Invoice",
+    "status": {
+      "NONE": "No plan",
+      "FREE_PERIOD": "Free period until {date}",
+      "ACTIVE": "Active until {date}",
+      "GRACE": "Expired. Your profile stays visible until {date}",
+      "HIDDEN": "Your profile is hidden from the public. Pay to bring it back.",
+      "EXEMPT": "No charge"
+    },
+    "unavailable": "This vendor is not available right now.",
+    "banner": {
+      "ending": "Your plan ends in {days} days ({date}).",
+      "grace": "Your plan has expired. Your profile will be hidden on {date}.",
+      "hidden": "Your profile is hidden from the public until you pay.",
+      "pay": "Pay"
+    },
+    "admin": {
+      "title": "Vendor plans",
+      "subtitle": "Who pays, until when, and free extensions.",
+      "filters": {
+        "all": "All",
+        "expiring": "Ending within 7 days",
+        "grace": "In grace",
+        "hidden": "Hidden",
+        "founders": "Founders"
+      },
+      "statuses": {
+        "null": "No plan",
+        "FREE_PERIOD": "Free",
+        "ACTIVE": "Active",
+        "GRACE": "Grace",
+        "HIDDEN": "Hidden",
+        "EXEMPT": "No charge"
+      },
+      "empty": "No vendors for this filter.",
+      "vendor": "Vendor",
+      "status": "Status",
+      "paidUntil": "Paid until",
+      "company": "Company",
+      "actions": "Actions",
+      "extend": "Extend",
+      "extendTitle": "Free extension: {name}",
+      "until": "Until (inclusive)",
+      "note": "Note (reason)",
+      "cancel": "Cancel",
+      "extended": "The plan of {name} was extended.",
+      "changed": "The change for {name} was saved.",
+      "exemptOn": "No charge",
+      "exemptOff": "Charge again",
+      "founderOn": "Make founder",
+      "founderOff": "Remove founder",
+      "transfersFilter": "Bank transfers",
+      "transfersIntro": "Bank transfers from vendors awaiting confirmation. Confirm once you see the payment on the statement.",
+      "pricesTitle": "Plan prices",
+      "pricesIntro": "Prices apply to new payments. Founders pay 30% less.",
+      "plan": "Plan",
+      "period": "Period",
+      "price": "Price (MKD)",
+      "active": "Active",
+      "pricesNote": "A changed price does not touch periods already paid.",
+      "savePrices": "Save prices",
+      "pricesSaved": "Prices saved.",
+      "tabs": {
+        "plans": "Plans",
+        "featured": "Featured places"
+      },
+      "featured": {
+        "intro": "Three places for each trade and city. A place given by hand is free for the vendor.",
+        "grantTitle": "Give or extend a place",
+        "pick": "Choose a vendor",
+        "grant": "Give",
+        "empty": "No featured places and no waiting list yet.",
+        "release": "Take away",
+        "releaseAsk": "Why is the place taken away from {name}?",
+        "waiting": "Waiting list",
+        "paidLate": "Paid after the deadline: return the money or wait for a place",
+        "remove": "Remove from the list",
+        "removeAsk": "Remove {name} from the list?",
+        "held": {
+          "CARD": "Paying by card, until {date}",
+          "BANK": "Waiting for a transfer, until {date}",
+          "OFFER": "Offered from the list, until {date}"
+        }
+      }
+    },
+    "featured": {
+      "title": "Featured",
+      "intro": "Your profile at the top of the directory, before everybody else. Only three places for each trade and city.",
+      "free": "{free} of {places} free",
+      "noCity": "To be featured, first fill in the city in your profile.",
+      "toProfile": "Open the profile",
+      "oldCity": "The place stays in {old}, because nothing is free in {city} right now.",
+      "difference": "until {date}. You pay only the difference to the end of the Basic plan you have paid for.",
+      "withDifference": "The price includes the difference for the days left on the Basic plan you have paid for.",
+      "founder": "The price has your {pct}% founder's discount.",
+      "until": "until {date}",
+      "holdNote": "We keep the place for 30 minutes for a card payment, and 3 working days for a bank transfer.",
+      "join": "Put me on the list",
+      "leave": "Take me off the list",
+      "hoursLeft": "{n} h left",
+      "minutesLeft": "{n} min left",
+      "bankText": "Transfer {amount} den. with the reference {reference}. We keep the place for 3 working days; you are featured once we confirm the transfer.",
+      "state": {
+        "ACTIVE": "You are featured in {city} until {date}.",
+        "CARD": "We are keeping the place for you until {date} ({left}).",
+        "BANK": "We are waiting for your transfer. The place is kept for you until {date} ({left}).",
+        "OFFER": "A place is free for you! We are keeping it until {date} ({left}).",
+        "FULL": "Every place is taken right now. Join the list and we will write to you as soon as one is free.",
+        "WAITING": "You are number {n} on the list. We will write to you as soon as a place is free for you.",
+        "PAID_WAITING": "Your payment came after the deadline and the places are taken. You are first on the list and the next free place is yours, with nothing more to pay."
+      }
+    }
   }
 }

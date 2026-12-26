@@ -1,6 +1,7 @@
 <template>
   <div class="profile">
     <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
+    <p v-else-if="unavailable" class="state" data-testid="vendor-unavailable">{{ t('vendorPlan.unavailable') }}</p>
     <p v-else-if="notFound" class="state">{{ t('vendorProfile.notFound') }}</p>
 
     <article v-else-if="vendor">
@@ -8,6 +9,7 @@
         <img v-if="vendor.logoKey" class="logo" :src="mediaSrc(vendor.logoKey)" :alt="vendor.name" />
         <div>
           <h1>{{ vendor.name }}</h1>
+          <p v-if="vendor.founder" class="founder-badge" data-testid="founder-badge">★ {{ t('vendorPlan.founder') }}</p>
           <p class="meta">
             {{ t(`vendorType.${vendor.type}`, readable(vendor.type)) }}
             <template v-if="vendor.city"> · {{ vendor.city }}</template>
@@ -168,6 +170,8 @@ const reviews = ref([])
 const rating = ref(null)
 const loading = ref(true)
 const notFound = ref(false)
+/** TD-12: hidden for an unpaid plan (410 VENDOR_UNAVAILABLE) — "not available right now". */
+const unavailable = ref(false)
 
 const inquiryOpen = ref(false)
 const signedIn = isAuthenticated()
@@ -224,17 +228,20 @@ watch(() => route.params.lang, load)
 async function load() {
   loading.value = true
   notFound.value = false
+  unavailable.value = false
 
   try {
     const response = await vendorDirectoryService.bySlug(route.params.slug, lang.value)
     vendor.value = response?.data ?? response
     applyMetadata()
     await loadReviews()
-  } catch {
+  } catch (e) {
     // 404 covers suspended and rejected as well as never-existed. Saying "this
     // exists but you may not see it" tells a competitor more than it tells
-    // anybody else.
-    notFound.value = true
+    // anybody else. 410 is a vendor whose plan lapsed: back once it is paid.
+    const status = e?.status ?? e?.response?.status
+    if (status === 410 || e?.errorCode === 'VENDOR_UNAVAILABLE') unavailable.value = true
+    else notFound.value = true
   } finally {
     loading.value = false
   }
@@ -308,6 +315,10 @@ function readable(value) {
 .logo { width: 88px; height: 88px; border-radius: 14px; object-fit: cover; }
 .meta { margin: 4px 0 0; color: #8a8a8a; font-size: 14px; }
 .rating { margin: 6px 0 0; color: #b8954e; font-size: 15px; }
+.founder-badge {
+  display: inline-block; margin: 6px 0 0; padding: 3px 10px; border-radius: 999px;
+  background: #f5ecd7; color: #7a5a12; font-size: 13px; font-weight: 600;
+}
 .rating-count { color: #8a8a8a; font-size: 12.5px; margin-left: 6px; }
 
 .block { margin-top: 26px; }

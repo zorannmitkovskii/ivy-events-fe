@@ -161,7 +161,7 @@ import { useI18n } from "vue-i18n";
 import { useRouter, useRoute } from "vue-router";
 import { mediaService } from "@/services/media.service";
 import { onboardingStore } from "@/store/onboarding.store";
-import { getPackages } from "@/services/auth.service";
+import { eventHasGallery, eventPackages, loadEventPackages } from "@/store/eventPackages.store";
 import { EventCategoryEnum } from "@/enums/EventCategory.js";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
@@ -176,8 +176,8 @@ const isGalleryEvent = computed(() => onboardingStore.selectedCategory === Event
 const hasGalleryAccess = computed(() => {
   // Gallery events always have access (that's their purpose)
   if (isGalleryEvent.value) return true;
-  // Other events need a GALLERY_ package
-  return getPackages().some(p => p.startsWith("GALLERY_"));
+  // Other events need a GALLERY_ package of their own; no lock before that is known
+  return eventPackages.packages === undefined || eventHasGallery();
 });
 
 function goToPackages() {
@@ -378,6 +378,7 @@ async function deleteSelected() {
 }
 
 onMounted(async () => {
+  loadEventPackages(getEventId());
   await loadInitial();
 
   observer = new IntersectionObserver(

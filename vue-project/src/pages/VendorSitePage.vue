@@ -8,7 +8,7 @@
       napkin is worse than one that says the supplier is not here.
     -->
     <section v-else-if="missing" class="state missing">
-      <h1>{{ t('microsite.site.notFound') }}</h1>
+      <h1>{{ unavailable ? t('vendorPlan.unavailable') : t('microsite.site.notFound') }}</h1>
       <p>{{ t('microsite.site.notFoundHint') }}</p>
       <a class="home" :href="marketplaceHref">{{ t('microsite.site.browseAll') }}</a>
     </section>
@@ -48,6 +48,8 @@ const content = ref({})
 const theme = ref('CLASSIC')
 const loading = ref(true)
 const missing = ref(false)
+/** TD-12: hidden for an unpaid plan (410) — "not available right now". */
+const unavailable = ref(false)
 const error = ref('')
 
 const lang = computed(() => route.params.lang || locale.value || 'mk')
@@ -116,6 +118,9 @@ onMounted(async () => {
   } catch (e) {
     if (e?.status === 404 || e?.response?.status === 404) {
       missing.value = true
+    } else if (e?.status === 410 || e?.response?.status === 410) {
+      missing.value = true
+      unavailable.value = true
     } else {
       error.value = getErrorMessage(e)
     }

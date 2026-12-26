@@ -36,7 +36,7 @@ export function fakeToken({ sub, roles = ['ORGANIZER'], packages = [] }) {
  * router guard reads the token during the very first navigation, so a token
  * written afterwards is one redirect too late.
  */
-export async function signIn(page, { userId, eventId, lang = 'mk', roles = ['ORGANIZER'] }) {
+export async function signIn(page, { userId, eventId, lang = 'mk', roles = ['ORGANIZER'], packages = [] }) {
   await page.addInitScript(
     ({ token, eventId, lang }) => {
       localStorage.setItem('access_token', token)
@@ -55,7 +55,7 @@ export async function signIn(page, { userId, eventId, lang = 'mk', roles = ['ORG
         }),
       )
     },
-    { token: fakeToken({ sub: userId, roles }), eventId, lang },
+    { token: fakeToken({ sub: userId, roles, packages }), eventId, lang },
   )
 
   // A platform admin holds every admin screen, as the backend answers. The

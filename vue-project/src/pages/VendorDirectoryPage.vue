@@ -49,30 +49,20 @@
     </ul>
 
     <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
-    <p v-else-if="!results.length" class="state">{{ t('directory.noResults') }}</p>
+    <template v-else>
+      <!-- Paid places, on the first page only, and said so on every badge (TD-13). -->
+      <section v-if="featured.length" class="featured" aria-labelledby="featured-title" data-testid="featured-row">
+        <h2 id="featured-title">{{ t('directory.featured') }}</h2>
+        <ul class="cards">
+          <li v-for="vendor in featured" :key="vendor.id"><VendorDirectoryCard :vendor="vendor" featured /></li>
+        </ul>
+      </section>
 
-    <ul v-else class="cards">
-      <li v-for="vendor in results" :key="vendor.id">
-        <router-link class="card" :to="profileLink(vendor)">
-          <img v-if="vendor.logoKey" class="logo" :src="mediaSrc(vendor.logoKey)" :alt="vendor.name" />
-          <div v-else class="logo logo-placeholder" aria-hidden="true">
-            {{ vendor.name.charAt(0) }}
-          </div>
-
-          <div class="card-body">
-            <h2>{{ vendor.name }}</h2>
-            <p class="meta">
-              {{ t(`vendorType.${vendor.type}`, readable(vendor.type)) }}
-              <template v-if="vendor.city"> · {{ vendor.city }}</template>
-            </p>
-            <p v-if="vendor.description" class="blurb">{{ vendor.description }}</p>
-            <!-- No rating shown when there is none. A zero renders as one star,
-                 which is a worse lie than saying nothing. -->
-            <p v-if="vendor.rating" class="rating">★ {{ vendor.rating.toFixed(1) }}</p>
-          </div>
-        </router-link>
-      </li>
-    </ul>
+      <p v-if="!results.length && !featured.length" class="state">{{ t('directory.noResults') }}</p>
+      <ul v-if="results.length" class="cards" data-testid="directory-results">
+        <li v-for="vendor in results" :key="vendor.id"><VendorDirectoryCard :vendor="vendor" /></li>
+      </ul>
+    </template>
 
     <nav v-if="totalPages > 1" class="pager" :aria-label="t('directory.pages')">
       <button class="link-btn" :disabled="page === 0" @click="goTo(page - 1)">
@@ -104,7 +94,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { vendorDirectoryService } from '@/services/vendorDirectory.service'
 import { tagsService } from '@/services/tags.service'
-import { publicImageUrl } from '@/utils/publicImage'
+import VendorDirectoryCard from '@/components/vendor/VendorDirectoryCard.vue'
 import { useVendorTypes } from '@/composables/usePublicCatalog'
 
 /** Every trade the backend lists, so a vendor in any of them can be filtered for. */
@@ -116,6 +106,7 @@ const route = useRoute()
 const router = useRouter()
 
 const results = ref([])
+const featured = ref([])
 const cities = ref([])
 const loading = ref(true)
 const page = ref(0)
@@ -170,16 +161,32 @@ async function loadTags() {
 async function load() {
   loading.value = true
   try {
-    const response = await vendorDirectoryService.search({
-      type: filters.type, city: filters.city, q: filters.q, tag: filters.tag, page: page.value,
-    })
+    const wanted = { type: filters.type, city: filters.city, q: filters.q, tag: filters.tag }
+    const [response, onTop] = await Promise.all([
+      vendorDirectoryService.search({ ...wanted, page: page.value }),
+      page.value === 0 && (filters.type || filters.city) ? loadFeatured(wanted) : [],
+    ])
     const body = response?.data ?? response
-    results.value = body?.content ?? []
+    featured.value = onTop
+    // Whoever is on top is not repeated below.
+    const top = new Set(onTop.map((v) => v.id))
+    results.value = (body?.content ?? []).filter((v) => !top.has(v.id))
     totalPages.value = body?.totalPages ?? 1
   } catch {
     results.value = []
+    featured.value = []
   } finally {
     loading.value = false
+  }
+}
+
+/** The list is shown with or without them. */
+async function loadFeatured(wanted) {
+  try {
+    const response = await vendorDirectoryService.featured(wanted)
+    return response?.data ?? []
+  } catch {
+    return []
   }
 }
 
@@ -206,17 +213,6 @@ function pushQuery() {
   if (filters.tag) query.tag = filters.tag
   if (page.value > 0) query.page = page.value
   router.push({ query })
-}
-
-/** The canonical path: category and slug, so the URL says what the vendor
- *  does and the directory's own facets are crawlable. */
-function profileLink(vendor) {
-  const category = (vendor.type || 'OTHER').toLowerCase().replace(/_/g, '-')
-  return `/${locale.value}/vendors/${category}/${vendor.slug}`
-}
-
-function mediaSrc(key) {
-  return publicImageUrl(key)
 }
 
 function readable(type) {
@@ -247,20 +243,8 @@ function readable(type) {
 .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 
-.card { display: flex; gap: 14px; padding: 14px; border-radius: 12px;
-  background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: inherit; }
-.card:hover { border-color: var(--ink-4); }
-
-.logo { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
-.logo-placeholder {
-  display: flex; align-items: center; justify-content: center;
-  background: var(--sunken); font-size: 24px; color: var(--ink-4);
-}
-
-.card-body h2 { margin: 0; font-size: 16px; }
-.meta { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-3); }
-.blurb { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); }
-.rating { margin: 8px 0 0; font-size: 13px; color: var(--brand-gold); }
+.featured { margin-bottom: 28px; }
+.featured h2 { margin: 0 0 12px; font-size: 18px; }
 
 .pager { display: flex; gap: 16px; justify-content: center; align-items: center;
   margin-top: 28px; font-size: 14px; }

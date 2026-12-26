@@ -10,10 +10,16 @@ RUN npm ci
 COPY vue-project/ ./
 RUN npm run build
 
+# Ready-made HTML for the static public pages: landing, design catalogue and
+# its categories, every design's demo, packages, FAQ. For crawlers that run no
+# JavaScript (Bing, AI assistants, link previews). Needs no API, so it runs in
+# every build; it warns and never fails the build.
+ARG PRERENDER_API_BASE=""
+RUN timeout 300 npm run prerender:static || echo "[prerender] static pages left out"
+
 # Ready-made HTML for vendor profiles and blog posts (IVA-16.6), for crawlers
 # that run no JavaScript. Only where the build is told which API to read; an
 # API that does not answer leaves the pages out and never fails the build.
-ARG PRERENDER_API_BASE=""
 RUN if [ -n "$PRERENDER_API_BASE" ]; then \
       timeout 300 npm run prerender || echo "[prerender] vendors left out"; \
       timeout 300 npm run prerender:blog || echo "[prerender] blog left out"; \

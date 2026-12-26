@@ -77,6 +77,28 @@ test('the author is named at the bottom, in both kinds of design', async ({ page
     .toContainText('Kevin MacLeod (incompetech.com), CC BY 4.0')
 })
 
+async function tapAnimated(page) {
+  const frame = page.locator('[data-testid="animated-intro"] iframe').contentFrame()
+  await expect(frame.locator('#skip')).toBeVisible()
+  await frame.locator('body').click({ force: true })
+}
+
+test("a design's demo plays its own song after the tap; the catalogue's preview is silent and nothing is saved", async ({ page }) => {
+  await watchAudio(page)
+  await page.goto('/mk/invitations/ohrid')
+  await page.waitForTimeout(500)
+  expect(await songs(page)).toEqual([])
+  await tapAnimated(page)
+  await expect.poll(() => songs(page)).toEqual([{ src: '/music/canon-in-d.mp3', on: true }])
+  expect(await page.evaluate(() => JSON.stringify(Object.values(localStorage)))).not.toContain('canon-in-d')
+  await page.goto('/mk/invitations/bday-disco')
+  await tapAnimated(page)
+  await expect.poll(() => songs(page)).toEqual([{ src: '/music/heartwarming.mp3', on: true }])
+  await page.goto('/mk/invitations/ohrid?embed=1&preview=1')
+  await expect(page.getByTestId('sample-preview-badge')).toBeVisible()
+  await expect(page.getByTestId('sound-toggle')).toHaveCount(0)
+})
+
 test('no song: no button and no credit', async ({ page }) => {
   await guest(page, { track: null })
   await tapOpening(page)

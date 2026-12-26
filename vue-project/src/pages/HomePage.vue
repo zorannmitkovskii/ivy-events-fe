@@ -50,6 +50,7 @@ import FinalCtaSection from '@/components/landingPage/FinalCtaSection.vue'
 import { setSelectedCategory } from '@/store/onboarding.store'
 import { categoryIdToEnum } from '@/helper/CategoryMapping.helper.js'
 import { useReveal } from '@/composables/useReveal'
+import { categorySlug, hasCategoryPage } from '@/utils/designSeo'
 
 const router = useRouter()
 const route = useRoute()
@@ -73,7 +74,10 @@ watch(selectedCategory, async (newId) => {
   const enumValue = categoryIdToEnum(newId)
   if (enumValue) {
     setSelectedCategory(enumValue)
-    await router.push({ name: 'designs', params: { lang: lang.value }, query: { category: enumValue } })
+    // Its own address when the category has a page (/designs/wedding).
+    await router.push(hasCategoryPage(enumValue)
+      ? { name: 'designsCategory', params: { lang: lang.value, category: categorySlug(enumValue) } }
+      : { name: 'designs', params: { lang: lang.value }, query: { category: enumValue } })
   }
   selectedCategory.value = null
 })

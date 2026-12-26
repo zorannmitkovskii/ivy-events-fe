@@ -33,6 +33,13 @@ export function trackUrl(id) {
   return `/music/${id}.mp3`;
 }
 
+/** What a design's own demo plays, by the design's category (none = weddings). */
+const DEMO_TRACKS = { BIRTHDAY: 'heartwarming', PROM: 'heartwarming', GRADUATION: 'heartwarming', CORPORATE: 'prelude-in-c' };
+
+export function demoTrack(category) {
+  return DEMO_TRACKS[category] || 'canon-in-d';
+}
+
 /** The song of a saved look (`theme.music = { track }`); '' = no music. */
 export function trackOfTheme(theme) {
   return trackById(theme?.music?.track)?.id || '';

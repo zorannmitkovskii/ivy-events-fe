@@ -24,7 +24,7 @@ const listByCategory = vi.fn(async () => packagesOnSale.map((p) => ({ ...p })))
 vi.mock('@/services/backendApi', () => ({ default: { get: (...a) => publicGet(...a), post: vi.fn() } }))
 vi.mock('@/services/api', () => ({ api: { get: vi.fn(), post: vi.fn() }, default: {} }))
 vi.mock('@/services/auth.service', () => ({
-  getPackages: () => ownedPackages,
+  getPackages: () => [],
   refreshAccessToken: (...a) => refreshAccessToken(...a),
   isAuthenticated: () => true,
   getUserId: () => 'u1',
@@ -33,7 +33,7 @@ vi.mock('@/services/auth.service', () => ({
 vi.mock('@/services/events.service', () => ({ eventsService: { getById: vi.fn() } }))
 vi.mock('@/services/package.service', () => ({ packageService: { listByCategory: (...a) => listByCategory(...a) } }))
 vi.mock('@/services/addOns.service', () => ({
-  addOnsService: { forEvent: vi.fn(async () => ({ packages: [], onSale: [], owned: [] })) },
+  addOnsService: { forEvent: vi.fn(async () => ({ packages: ownedPackages, onSale: [], owned: [] })) },
 }))
 vi.mock('@/composables/useAuthUser', async () => {
   const { ref } = await import('vue')
@@ -188,7 +188,7 @@ describe('the packages page', () => {
     expect(w.findAll('.package-card')).toHaveLength(2)
     const loadsBefore = listByCategory.mock.calls.length
 
-    // The bank confirmed in the meantime; the fresh token carries the package.
+    // The bank confirmed in the meantime; the event has the package now.
     publicGet.mockResolvedValueOnce({ data: 'SUCCESS' })
     refreshAccessToken.mockImplementation(async () => { ownedPackages = ['INV_PRO'] })
     await press(w)

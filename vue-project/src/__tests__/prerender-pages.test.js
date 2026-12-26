@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest'
+import { STATIC_PAGES, pagesFor, translator, withBody } from '../../scripts/prerender-pages.mjs'
+import { renderHtml } from '../../scripts/prerender-shared.mjs'
+import { CATEGORY_PAGES, categorySlug, designSeoKind } from '@/utils/designSeo'
+import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
+import mk from '@/i18n/locales/mk.json'
+import en from '@/i18n/locales/en.json'
+import sq from '@/i18n/locales/sq.json'
+
+/**
+ * The HTML a crawler that runs no JavaScript gets (Bing, AI assistants, link
+ * previews). Every address used to answer with the same empty shell.
+ */
+
+const messages = { mk, en, sq }
+const BASE = 'https://ivyevents.mk'
+const designs = Object.values(DESIGN_PRESETS).map((preset) => ({
+  id: preset.id, name: preset.name, kind: designSeoKind(preset.id), category: preset.category || 'WEDDING',
+}))
+const data = { designs, categoryPages: CATEGORY_PAGES, categorySlug, extraFaqs: {} }
+const SHELL = `<!DOCTYPE html>
+<html lang="mk">
+<head>
+    <title>Ivy Events</title>
+    <meta name="description" content="Plan your perfect event">
+    <meta property="og:title" content="Ivy Events">
+</head>
+<body>
+<div id="app"></div>
+</body>
+</html>`
+
+const page = (lang, ...segments) =>
+  pagesFor(lang, messages, data, BASE).find((p) => p.segments.join('/') === [lang, ...segments].join('/'))
+
+describe('the pages written at build time', () => {
+  it('covers every static page, category and design in each language', () => {
+    for (const lang of ['mk', 'en', 'sq']) {
+      const pages = pagesFor(lang, messages, data, BASE)
+      expect(pages).toHaveLength(STATIC_PAGES.length + CATEGORY_PAGES.length + designs.length)
+      expect(new Set(pages.map((p) => p.segments.join('/'))).size).toBe(pages.length)
+    }
+  })
+
+  it('gives every page its own title and a description, never a raw key', () => {
+    for (const lang of ['mk', 'en', 'sq']) {
+      const pages = pagesFor(lang, messages, data, BASE)
+      for (const p of pages) {
+        expect(p.seo.title, p.segments.join('/')).toMatch(/ \| Ivy Events$/)
+        expect(p.seo.title).not.toMatch(/\{|seo\./)
+        expect(p.seo.description).toBeTruthy()
+        expect(p.body).toContain('<h1>')
+      }
+      expect(new Set(pages.map((p) => p.seo.title)).size).toBe(pages.length)
+    }
+  })
+
+  it('says the same as the running app for a design and a category', () => {
+    expect(page('mk', 'invitations', 'ohrid').seo.title).toBe('Ohrid: дигитална покана за свадба | Ivy Events')
+    expect(page('mk', 'designs', 'wedding').seo.title).toBe(`${mk.seo.designsCategory.WEDDING.title} | Ivy Events`)
+    expect(page('mk', 'designs', 'wedding').body).toContain(`<h1>${mk.designs.byCategory.WEDDING.title}</h1>`)
+  })
+
+  it('points the canonical and the languages at the page itself', () => {
+    const p = page('sq', 'designs', 'birthday')
+    expect(p.seo.canonicalUrl).toBe('https://ivyevents.mk/sq/designs/birthday')
+    expect(p.seo.alternates.map((a) => `${a.locale} ${a.url}`)).toEqual([
+      'mk https://ivyevents.mk/mk/designs/birthday',
+      'en https://ivyevents.mk/en/designs/birthday',
+      'sq https://ivyevents.mk/sq/designs/birthday',
+      'x-default https://ivyevents.mk/mk/designs/birthday',
+    ])
+    expect(page('mk').seo.canonicalUrl).toBe('https://ivyevents.mk/mk')
+  })
+
+  it('lists a category\'s designs as links, and only its own', () => {
+    const body = page('mk', 'designs', 'prom').body
+    const prom = designs.filter((d) => d.category === 'PROM')
+    expect(prom.length).toBeGreaterThan(0)
+    for (const design of prom) expect(body).toContain(`https://ivyevents.mk/mk/invitations/${design.id}"`)
+    expect(body).not.toContain('/invitations/ohrid"')
+  })
+
+  it('carries the questions and answers as text and as FAQ data', () => {
+    const faq = page('mk', 'faq')
+    expect(faq.seo.structuredData['@type']).toBe('FAQPage')
+    expect(faq.seo.structuredData.mainEntity).toHaveLength(mk.faqPageFaqs.length)
+    expect(faq.body).toContain(`<h3>${mk.faqPageFaqs[0].question}</h3>`)
+    expect(page('mk').seo.structuredData.mainEntity).toHaveLength(mk.homepageFaqs.length)
+  })
+
+  it('adds the questions an admin wrote when the API gave them', () => {
+    const withAdmin = { ...data, extraFaqs: { mk: [{ question: 'Ново прашање?', answer: 'Одговор.' }, { question: 'Без одговор' }] } }
+    const faq = pagesFor('mk', messages, withAdmin, BASE).find((p) => p.segments.join('/') === 'mk/faq')
+    expect(faq.body).toContain('<h3>Ново прашање?</h3>')
+    expect(faq.body).not.toContain('Без одговор')
+  })
+})
+
+describe('the file itself', () => {
+  it('replaces the shell\'s title and description, sets the language and adds the text', () => {
+    const p = page('sq', 'designs', 'wedding')
+    const html = withBody(renderHtml(SHELL, p.seo, { ogType: 'website' }), 'sq', p.body)
+    expect(html.match(/<title>/g)).toHaveLength(1)
+    expect(html).not.toContain('Plan your perfect event')
+    expect(html).toContain('<html lang="sq">')
+    expect(html).toContain('<div id="app"></div>\n<noscript>')
+    expect(html).toContain(`<h1>${sq.designs.byCategory.WEDDING.title}</h1>`)
+  })
+
+  it('escapes what it writes', () => {
+    const html = withBody(SHELL, 'mk', pagesFor('mk', messages, {
+      ...data, designs: [{ id: 'x', name: '<b>"Rock" & Roll</b>', kind: 'wedding', category: 'WEDDING' }],
+    }, BASE).find((p) => p.segments[2] === 'x').body)
+    expect(html).toContain('&lt;b&gt;&quot;Rock&quot; &amp; Roll&lt;/b&gt;')
+    expect(html).not.toContain('<b>')
+  })
+
+  it('refuses a shell it cannot put the text into', () => {
+    expect(() => withBody('<html lang="mk"><body></body></html>', 'mk', '<h1>x</h1>')).toThrow()
+  })
+
+  it('falls back to English for a missing message', () => {
+    const t = translator({ mk: {}, en: { a: { b: 'Hello {name}' } } }, 'mk')
+    expect(t('a.b', { name: 'Ana' })).toBe('Hello Ana')
+    expect(t('a.missing')).toBeNull()
+  })
+})

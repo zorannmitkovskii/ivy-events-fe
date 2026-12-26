@@ -22,6 +22,9 @@ const initPayment = vi.fn()
 vi.mock('@/services/cpay.service', () => ({ cpayService: { initPayment: (...a) => initPayment(...a) } }))
 const getById = vi.fn()
 vi.mock('@/services/events.service', () => ({ eventsService: { getById: (...a) => getById(...a) } }))
+vi.mock('@/services/addOns.service', () => ({
+  addOnsService: { forEvent: vi.fn(async () => ({ packages: [], onSale: [], owned: [] })) },
+}))
 vi.mock('@/services/package.service', () => ({
   packageService: {
     listByCategory: async () => [

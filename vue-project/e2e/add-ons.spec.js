@@ -30,6 +30,49 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))
 })
 
+test('a package bought for another event hides nothing here; one this event has does', async ({ page }) => {
+  const PREMIUM = { ...PRO, id: 'p2', name: 'Premium', packageType: 'INV_PREMIUM', price: 8999, currentPrice: 8999 }
+  let held = []
+  await stub(page, {
+    'GET /packages/category/WEDDING': [PRO, PREMIUM],
+    [`GET /events/${EVENT_ID}/add-ons`]: () => ({ data: { packages: held, onSale: [], owned: [], upgradeCredits: {} } }),
+  })
+  // The token says Premium, bought for some other event.
+  await signIn(page, { userId: USER_ID, eventId: EVENT_ID, roles: ['USER'], packages: ['INV_PREMIUM'] })
+  await page.goto('/mk/dashboard/events/packages')
+  await expect(page.locator('.package-card')).toHaveCount(2)
+
+  held = ['INV_PRO']
+  await page.reload()
+  await expect(page.locator('.package-card')).toHaveCount(1)
+  await expect(page.locator('.package-card')).toContainText('Premium')
+})
+
+test('an upgrade shows and charges only the difference, and the coupon lowers it', async ({ page }) => {
+  const calls = await stub(page, {
+    'GET /packages/category/WEDDING': [PRO],
+    [`GET /events/${EVENT_ID}/add-ons`]: { data: { packages: ['INV_BASIC'], onSale: [], owned: [], upgradeCredits: { INV_PRO: 2999, INV_PREMIUM: 2999 } } },
+    'POST /discounts/validate': { valid: true, discountPercent: 50, promotionName: 'Половина' },
+    'POST /init': { paymentUrl: 'about:blank', fields: { Details2: 'ref1' } },
+  })
+  await signIn(page, { userId: USER_ID, eventId: EVENT_ID, roles: ['USER'] })
+  await page.goto('/mk/dashboard/events/packages')
+
+  const card = page.locator('.package-card')
+  await expect(card.locator('.price-old')).toHaveText('4999 MKD')
+  await expect(card.locator('.price-amount')).toHaveText('2000 MKD')
+  await expect(card.getByTestId('upgrade-note')).toContainText('2999 MKD')
+  await card.locator('.add-cart-btn').click()
+  await expect(page.locator('.cart-total-amount')).toHaveText('2000 MKD')
+  await page.screenshot({ path: 'test-results/upgrade-difference.png', fullPage: true })
+
+  await page.locator('.discount-input').fill('HALF')
+  await page.locator('.discount-btn').click()
+  await expect(page.locator('.cart-total-amount')).toHaveText('1000 MKD')
+  await page.locator('.cart-checkout-btn').click()
+  await expect.poll(() => calls.find((c) => c.path.endsWith('/init'))?.body).toMatchObject({ amount: 1000, packageTypes: ['INV_PRO'] })
+})
+
 test('a customer adds services to the cart, with or without a package', async ({ page }) => {
   const calls = await stub(page, {
     'GET /packages/category/WEDDING': [PRO],

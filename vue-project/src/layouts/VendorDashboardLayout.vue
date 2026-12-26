@@ -55,6 +55,7 @@
     <p v-if="notLinked && route.name !== 'account'" class="empty">{{ t('vendorPortal.notLinked') }}</p>
     <template v-else>
       <VendorStatusBanner />
+      <VendorPlanBanner />
       <RouterView />
     </template>
   </DashShell>
@@ -80,6 +81,7 @@ import { hasRole, logout } from '@/services/auth.service'
 import { resolveCurrentEvent } from '@/services/eventSelection.service'
 import { useVendorApplication } from '@/composables/useVendorApplication'
 import VendorStatusBanner from '@/components/vendor/VendorStatusBanner.vue'
+import VendorPlanBanner from '@/components/vendor/VendorPlanBanner.vue'
 
 /** One icon per tab, by route name — the tab list itself stays about routing. */
 const icons = {
@@ -92,6 +94,7 @@ const icons = {
   'vendor.microsite': DashIcons.link,
   'vendor.team': DashIcons.team,
   'vendor.insights': DashIcons.reports,
+  'vendor.plan': DashIcons.budget,
 }
 
 /** Screens opened from inside another one light up the row they belong to. */

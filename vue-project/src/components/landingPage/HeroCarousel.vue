@@ -25,13 +25,15 @@
           :aria-hidden="i === index ? null : 'true'"
         >
           <p class="hc-tag">{{ $t(`home.hero.slides.${slide.kind}.tag`) }} · {{ padded(i + 1) }}</p>
-          <h1>{{ $t(`home.hero.slides.${slide.kind}.title`) }}</h1>
+          <!-- One h1 on the page: the slide a visitor (and a search engine)
+               arrives on. The others look the same and are h2. -->
+          <component :is="i === 0 ? 'h1' : 'h2'" class="hc-title">{{ $t(`home.hero.slides.${slide.kind}.title`) }}</component>
           <p class="lead">{{ $t(`home.hero.slides.${slide.kind}.lead`) }}</p>
           <div class="hero-cta">
             <router-link class="btn btn-primary" :to="demoTo(slide.kind)" :tabindex="i === index ? null : -1">
               {{ $t('home.hero.openInvitation') }}
             </router-link>
-            <router-link class="btn btn-ghost" :to="designsTo" :tabindex="i === index ? null : -1">
+            <router-link class="btn btn-ghost" :to="categoryTo(slide.kind)" :tabindex="i === index ? null : -1">
               {{ $t('home.hero.seeCategory') }}
             </router-link>
           </div>
@@ -108,6 +110,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { categorySlug, hasCategoryPage } from '@/utils/designSeo'
 
 /*
   The home page's opening: five categories on a turning card deck.
@@ -146,6 +149,14 @@ const current = computed(() => SLIDES[index.value])
 const DEMO_DESIGN = { wedding: 'elegant-chateau' }
 
 const designsTo = computed(() => ({ name: 'designs', params: { lang: lang.value } }))
+
+/* "See the category" opens that category's own catalogue page; a category
+   without one (baby showers have no designs yet) opens the whole catalogue. */
+const CATEGORY_OF = { wedding: 'WEDDING', birthday: 'BIRTHDAY', corporate: 'CORPORATE', graduation: 'GRADUATION' }
+const categoryTo = (kind) =>
+  hasCategoryPage(CATEGORY_OF[kind])
+    ? { name: 'designsCategory', params: { lang: lang.value, category: categorySlug(CATEGORY_OF[kind]) } }
+    : designsTo.value
 const demoTo = (kind) => {
   const design = DEMO_DESIGN[kind]
   return design ? `/${lang.value}/invitations/${design}` : designsTo.value

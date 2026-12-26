@@ -65,7 +65,7 @@ describe("vendor tabs", () => {
     expect(drawn.map((tab) => tab.name)).toEqual([
       "vendor.home", "vendor.inbox", "vendor.calendar",
       "vendor.portfolio", "vendor.packages", "vendor.profile", "vendor.microsite",
-      "vendor.team", "vendor.insights",
+      "vendor.team", "vendor.insights", "vendor.plan",
     ]);
   });
 
@@ -91,7 +91,10 @@ describe("staff privileges", () => {
   });
 
   it("never offers a hidden screen or one outside the member's grants", () => {
-    expect(firstAllowedTab((p) => p === "vendor:settings")).toBeNull();
+    // TD-12: "Plan and payment" is the one drawn screen for vendor:settings;
+    // the application stays hidden.
+    expect(firstAllowedTab((p) => p === "vendor:settings")).toBe("vendor.plan");
+    expect(firstAllowedTab((p) => p === "vendor:application")).toBeNull();
     expect(firstAllowedTab(() => false)).toBeNull();
   });
 });

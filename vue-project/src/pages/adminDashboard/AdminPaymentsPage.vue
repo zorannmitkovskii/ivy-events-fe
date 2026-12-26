@@ -8,13 +8,13 @@
           v-for="option in statusFilters"
           :key="option.value"
           type="button"
-          :data-testid="{ [AWAITING]: 'filter-awaiting', [REFUNDS]: 'filter-refunds' }[option.value]"
+          :data-testid="{ [AWAITING]: 'filter-awaiting', [TRANSFERS]: 'filter-transfers', [REFUNDS]: 'filter-refunds' }[option.value]"
           :aria-pressed="status === option.value"
           @click="select(option.value)"
         >{{ option.label }}</button>
       </div>
       <span v-if="status !== REFUNDS" class="muted small">{{
-        status === AWAITING ? t('adminPayments.awaiting.count', { n: total }) : t('adminPayments.count', { n: total })
+        isAwaiting ? t('adminPayments.awaiting.count', { n: total }) : t('adminPayments.count', { n: total })
       }}</span>
     </div>
 
@@ -30,6 +30,7 @@
     >{{ notice }}</p>
 
     <p v-if="status === AWAITING" class="muted intro">{{ t('adminPayments.awaiting.intro') }}</p>
+    <p v-else-if="status === TRANSFERS" class="muted intro">{{ t('vendorPlan.admin.transfersIntro') }}</p>
 
     <!-- Weekly reconciliation with the CPay merchant portal: a period, and the filtered list out. -->
     <template v-else-if="status !== REFUNDS">
@@ -104,7 +105,7 @@
     <p v-else-if="error" class="empty" role="alert">{{ error }}</p>
 
     <!-- CPay round 2 (5): payments CPay never confirmed, with why, and the admin's decision. -->
-    <template v-else-if="status === AWAITING">
+    <template v-else-if="isAwaiting">
       <div v-if="awaiting.length" class="card tbl-card">
         <table class="tbl" data-testid="awaiting-table">
           <caption class="sr-only">{{ t('adminPayments.awaitingFilter') }}</caption>
@@ -336,6 +337,8 @@ import {
 const ALL = ''
 const AWAITING = 'AWAITING'
 const REFUNDS = 'REFUNDS'
+// TD-12: vendors' bank transfers waiting for an admin to confirm them.
+const TRANSFERS = 'TRANSFERS'
 const PAGE_SIZE = 25
 const STATUSES = ['SUCCESS', 'PENDING', 'FAILED', 'CANCELED', 'EXPIRED']
 const ALREADY_SETTLED = 'CONFLICT_PAYMENT_ALREADY_SETTLED'
@@ -369,6 +372,7 @@ const decisionError = ref('')
 const saving = ref(false)
 
 const pages = computed(() => Math.ceil(total.value / PAGE_SIZE) || 1)
+const isAwaiting = computed(() => status.value === AWAITING || status.value === TRANSFERS)
 
 // A field that was flagged empty stops saying so once it has a value.
 watch(() => form.providerReference, (value) => { if (value.trim()) fieldErrors.providerReference = false })
@@ -377,6 +381,7 @@ watch(() => form.note, (value) => { if (value.trim()) fieldErrors.note = false }
 const statusFilters = computed(() => [
   { value: ALL, label: t('adminPayments.allStatuses') },
   { value: AWAITING, label: t('adminPayments.awaitingFilter') },
+  { value: TRANSFERS, label: t('vendorPlan.admin.transfersFilter') },
   { value: REFUNDS, label: t('adminPayments.refundsFilter') },
   ...STATUSES.map((value) => ({ value, label: t(`adminPayments.statuses.${value}`) })),
 ])
@@ -399,12 +404,14 @@ function go(next) {
 async function load() {
   loading.value = true
   try {
-    const response = status.value === AWAITING
-      ? await paymentsService.awaitingConfirmation({ page: page.value, size: PAGE_SIZE })
+    const response = isAwaiting.value
+      ? await paymentsService.awaitingConfirmation({
+          page: page.value, size: PAGE_SIZE, provider: status.value === TRANSFERS ? 'BANK_TRANSFER' : undefined,
+        })
       : await paymentsService.list({ ...listFilter(), page: page.value, size: PAGE_SIZE })
     const body = response?.data ?? response ?? {}
     const rows = body.content ?? (Array.isArray(body) ? body : [])
-    if (status.value === AWAITING) awaiting.value = rows
+    if (isAwaiting.value) awaiting.value = rows
     else payments.value = rows
     total.value = body.totalElements ?? rows.length
     error.value = ''

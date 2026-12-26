@@ -4,11 +4,13 @@ import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { addOnsService } from "@/services/addOns.service";
 import { offeredAddOns } from "@/utils/addOns";
+import { setEventPackages } from "@/store/eventPackages.store";
+import { coversPackage, upgradeCredit } from "@/utils/upgradeCredit";
 import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
 import { onboardingStore } from "@/store/onboarding.store";
 import { useAuthUser } from "@/composables/useAuthUser";
-import { getPackages, refreshAccessToken } from "@/services/auth.service";
+import { refreshAccessToken } from "@/services/auth.service";
 import { cpayService } from "@/services/cpay.service";
 import { redirectToCpay } from "@/utils/redirectToCpay";
 import { getErrorMessage } from "@/services/apiError";
@@ -34,15 +36,14 @@ const error = ref(null);
 const eventCategory = ref("");
 const isGalleryEvent = computed(() => (eventCategory.value || onboardingStore.selectedCategory) === "GALLERY");
 
-// The packages are a claim of the token: `entitlementsVersion` moves when a
-// fresh token was fetched, so what is shown follows it without a page reload.
-const entitlementsVersion = ref(0);
-const userPkgs = computed(() => {
-  void entitlementsVersion.value;
-  return getPackages() || [];
-});
-const hasInvPremium = computed(() => userPkgs.value.includes("INV_PREMIUM"));
-const hasInvPro = computed(() => userPkgs.value.includes("INV_PRO"));
+// Every event is a package of its own: what this event has decides what is
+// offered, not the token's packages, which the user may have for another event.
+const eventHas = type => addOns.value.packages.some(held => coversPackage(held, type));
+// The invitation packages sold for this event's category. Not every category
+// has a Premium one (birthdays have two), so the highest is read, not assumed.
+const soldInvitations = ref([]);
+const hasTopInvitation = computed(() => eventHas("INV_PREMIUM")
+  || (soldInvitations.value.length > 0 && soldInvitations.value.every(eventHas)));
 
 const activeTab = ref("invitation");
 
@@ -50,18 +51,11 @@ const tabList = computed(() => {
   if (isGalleryEvent.value) {
     return [{ key: "gallery", label: t("packages.tabs.gallery") }];
   }
-  // Premium has everything - show only gallery if they don't have it
-  if (hasInvPremium.value) {
+  // Nothing higher to buy - show only the gallery
+  if (hasTopInvitation.value) {
     return [{ key: "gallery", label: t("packages.tabs.gallery") }];
   }
-  // Pro - show only premium upgrade + gallery
-  if (hasInvPro.value) {
-    return [
-      { key: "invitation", label: t("packages.tabs.invitation") },
-      { key: "gallery", label: t("packages.tabs.gallery") },
-    ];
-  }
-  // Basic or no package - show all
+  // Otherwise the packages above the event's own, and the gallery
   return [
     { key: "invitation", label: t("packages.tabs.invitation") },
     { key: "gallery", label: t("packages.tabs.gallery") },
@@ -105,12 +99,20 @@ function addToCart(pkg) {
 }
 
 // The coupon is for packages; the server prices extra services in full too.
-const cartLines = computed(() =>
-  cart.value.map(item => ({ ...item, price: item.addOn ? item.basePrice : priceWithDiscount(item.basePrice) }))
-);
+const cartLines = computed(() => {
+  const types = cart.value.filter(item => !item.addOn).map(item => item.packageType);
+  return cart.value.map(item => ({
+    ...item,
+    price: item.addOn
+      ? item.basePrice
+      : priceWithDiscount(item.basePrice - upgradeCredit(addOns.value.upgradeCredits, item.packageType, types)),
+  }));
+});
 
 /* ---- Extra services ---- */
-const addOns = ref({ packages: [], onSale: [], owned: [] });
+// Also the packages the event has, and what they take off each higher one (upgradeCredits).
+const NO_ADD_ONS = { packages: [], onSale: [], owned: [], upgradeCredits: {} };
+const addOns = ref(NO_ADD_ONS);
 
 const offered = computed(() => {
   const inCart = cart.value.filter(item => !item.addOn).map(item => item.packageType);
@@ -133,7 +135,9 @@ async function fetchAddOns() {
   if (!id) return;
   try {
     const res = await addOnsService.forEvent(id);
-    addOns.value = res?.data ?? res ?? addOns.value;
+    addOns.value = { ...NO_ADD_ONS, ...(res?.data ?? res) };
+    // The menu follows a package paid for just now.
+    setEventPackages(id, addOns.value.packages);
   } catch {
     // The packages are what this page is for; it stands without the extras.
   }
@@ -302,14 +306,13 @@ const pendingPaymentRef = ref("");
 /** The check answered paid or failed: the "still waiting" line no longer holds. */
 const pendingSettled = ref(false);
 
-/** A fresh token (the packages are its claim), then the lists that depend on it. */
+/** A fresh token (it carries the packages), then what this event has now. */
 async function reloadEntitlements() {
   try {
     await refreshAccessToken();
   } catch {
     // The payment is settled either way; the next scheduled refresh brings the claim.
   }
-  entitlementsVersion.value++;
   await Promise.all([fetchPackages(), fetchAddOns()]);
 }
 
@@ -394,7 +397,12 @@ function priceWithDiscount(base) {
 }
 
 function getDisplayPrice(pkg) {
-  return priceWithDiscount(pkg.currentPrice ?? pkg.price);
+  return priceWithDiscount((pkg.currentPrice ?? pkg.price) - creditOn(pkg));
+}
+
+/** What the event already paid, taken off this package; 0 when it is not an upgrade. */
+function creditOn(pkg) {
+  return upgradeCredit(addOns.value.upgradeCredits, pkg.packageType);
 }
 
 async function validateDiscount() {
@@ -433,8 +441,12 @@ function clearDiscount() {
  * leaves the cart (the server would refuse it).
  */
 async function refreshPrices() {
+  // The extras and what an upgrade takes off may be what changed.
+  await Promise.all([refreshAddOnPrices(), refreshPackagePrices()]);
+}
+
+async function refreshPackagePrices() {
   await fetchPackages();
-  if (cart.value.some(item => item.addOn)) await refreshAddOnPrices();
   const categories = [...new Set(cart.value.map(c => c.category).filter(Boolean))];
   const fresh = new Map();
   for (const category of categories) {
@@ -463,6 +475,7 @@ async function fetchPackages() {
   try {
     const res = await packageService.listByCategory(tabCategory.value);
     packages.value = Array.isArray(res) ? res : (res.data ?? []);
+    if (activeTab.value === "invitation") soldInvitations.value = packages.value.map(pkg => pkg.packageType);
   } catch {
     error.value = t("packages.loadError");
     packages.value = [];
@@ -471,32 +484,19 @@ async function fetchPackages() {
   }
 }
 
-// Filter packages based on user's current tier
-const INV_TIER_ORDER = { INV_BASIC: 1, INV_PRO: 2, INV_PREMIUM: 3 };
-const currentInvTier = computed(() => {
-  if (hasInvPremium.value) return 3;
-  if (hasInvPro.value) return 2;
-  return 0;
-});
-
-const visiblePackages = computed(() => {
-  return packages.value.filter(pkg => {
-    const tier = INV_TIER_ORDER[pkg.packageType] || 0;
-    // Only show packages above current tier (upgrades)
-    if (tier > 0 && tier <= currentInvTier.value) return false;
-    // Already has this package type
-    if (userPkgs.value.includes(pkg.packageType)) return false;
-    return true;
-  });
-});
+// Without what the event has, and what a higher package of its own includes.
+const visiblePackages = computed(() => packages.value.filter(pkg => !eventHas(pkg.packageType)));
 
 watch(activeTab, () => fetchPackages());
+watch(hasTopInvitation, (top) => {
+  if (top) activeTab.value = "gallery";
+});
 onMounted(async () => {
-  fetchAddOns();
   lookForPendingPayment();
-  await loadEventCategory();
+  // Both before the list: what the event has decides which packages it is shown.
+  await Promise.all([fetchAddOns(), loadEventCategory()]);
   if (isGalleryEvent.value) activeTab.value = "gallery";
-  else if (hasInvPremium.value) activeTab.value = "gallery";
+  else if (hasTopInvitation.value) activeTab.value = "gallery";
   fetchPackages();
 });
 </script>
@@ -681,7 +681,12 @@ onMounted(async () => {
           </p>
 
           <div class="package-price">
-            <template v-if="discountResult?.valid && discountResult.discountPercent">
+            <template v-if="creditOn(pkg)">
+              <span class="price-old">{{ formatPrice(pkg.currentPrice ?? pkg.price, pkg.currency) }}</span>
+              <span class="price-amount">{{ formatPrice(getDisplayPrice(pkg), pkg.currency) }}</span>
+              <span v-if="discountResult?.valid && discountResult.discountPercent" class="price-badge">-{{ discountResult.discountPercent }}%</span>
+            </template>
+            <template v-else-if="discountResult?.valid && discountResult.discountPercent">
               <span class="price-old">{{ formatPrice(pkg.currentPrice ?? pkg.price, pkg.currency) }}</span>
               <span class="price-amount">{{ formatPrice(getDisplayPrice(pkg), pkg.currency) }}</span>
               <span class="price-badge">-{{ discountResult.discountPercent }}%</span>
@@ -693,6 +698,10 @@ onMounted(async () => {
             </template>
             <span v-else class="price-amount">{{ formatPrice(pkg.currentPrice ?? pkg.price, pkg.currency) }}</span>
           </div>
+
+          <p v-if="creditOn(pkg)" class="upgrade-note" data-testid="upgrade-note">
+            {{ t("packages.upgradeNote", { paid: formatPrice(creditOn(pkg), pkg.currency) }) }}
+          </p>
 
           <!-- Features -->
           <ul v-if="pkg.features && pkg.features.length" class="card__features">
@@ -1154,6 +1163,12 @@ onMounted(async () => {
   font-weight: 400;
   color: var(--dash-charcoal);
   margin: 0;
+}
+
+.upgrade-note {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .package-desc {

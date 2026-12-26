@@ -19,8 +19,9 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:real": "playwright test -c playwright.real.config.js",
     "prerender": "node scripts/prerender-vendors.mjs",
+    "prerender:static": "node scripts/prerender-static.mjs",
     "prerender:blog": "node scripts/prerender-blog.mjs",
-    "build:seo": "run-s build prerender prerender:blog"
+    "build:seo": "run-s build prerender:static prerender prerender:blog"
   },
   "dependencies": {
     "@tiptap/pm": "^3.31.3",
