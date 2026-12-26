@@ -224,7 +224,7 @@ import MadeByIvy from '@/components/invitations/shared/MadeByIvy.vue';
 import MusicCredit from '@/components/invitations/shared/MusicCredit.vue';
 import InvitationLanguageSwitch from '@/components/invitations/shared/InvitationLanguageSwitch.vue';
 import DemoEditCta from '@/components/invitations/shared/DemoEditCta.vue';
-import { isAuthenticated } from '@/services/auth.service';
+import { mayTakeDesign } from '@/utils/takeDesign';
 import { entryColours } from '@/config/entryCatalog.js';
 import { buildContent, greetingFor } from '@/animated/content.js';
 import { rememberEntrySeen } from '@/utils/entrySeen';
@@ -285,8 +285,7 @@ async function sendSampleRsvp() { /* a preview: nothing is sent */ }
 // catalogue's small preview, or for the builder (no longer started, TD-07 §5).
 const showDemoEdit = computed(() =>
   isDesignDemo.value && route.query.embed !== '1' && !isBuilder.value
-    // A design made for another kind of event would be saved as a wedding.
-    && !!DESIGN_PRESETS[designId.value] && !DESIGN_PRESETS[designId.value].category && !isAuthenticated());
+    && !!DESIGN_PRESETS[designId.value] && mayTakeDesign());
 
 /* ---- The final preview as a guest (INV-602) ------------------------ */
 // The editor's own "preview as guest" (INV-104, ?preview=1): this page, its

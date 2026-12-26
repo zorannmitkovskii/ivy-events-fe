@@ -32,6 +32,7 @@ import { useI18n } from 'vue-i18n';
 import SectionEditButton from '@/components/invitations/shared/SectionEditButton.vue';
 import { loadDesignPage, loadIntroPage } from '@/animated/pages.js';
 import { introColours } from '@/animated';
+import { footStrip } from '@/animated/foot.js';
 import { trackById } from '@/config/musicTracks.js';
 import { IVY_SITE } from '@/config/ivySite.js';
 import { onFrameTap, passKeysOn } from '@/utils/frameTap';
@@ -147,28 +148,16 @@ async function drawPage() {
   }
 }
 
-/**
- * Who made the invitation and, under it, the song's author: in the page's own
- * foot, because the page scrolls inside its frame. On a plate in the design's
- * paper and ink: many feet end in a drawing the words would be lost on.
- */
+/** Who made the invitation and, under it, the song's author (animated/foot.js). */
 function signFoot(frame) {
   const doc = frame?.contentDocument;
-  const foot = doc?.querySelector('footer[data-sec="foot"]');
-  if (!foot) return;
-  foot.querySelector('[data-ivy-foot]')?.remove();
-  const box = doc.createElement('div');
-  box.dataset.ivyFoot = '';
-  box.style.cssText = 'position:relative;z-index:2;margin:24px auto 0;padding:0 24px 64px;text-align:center';
-  const { paper = '#ffffff', ink = '#1f2937' } = introColours(props.design, props.variant) || {};
-  const plate = doc.createElement('div');
-  plate.style.cssText = `display:inline-block;box-sizing:border-box;max-width:min(44ch,100%);padding:7px 16px;border-radius:18px;background:${paper};color:${ink};font:400 12px/1.5 system-ui,sans-serif;letter-spacing:normal;text-transform:none;text-shadow:none`;
-  box.append(plate);
+  const strip = footStrip(doc, props.design);
+  if (!strip) return;
   const line = (name) => {
     const p = doc.createElement('p');
     p.dataset[name] = '';
-    p.style.cssText = 'margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit';
-    plate.append(p);
+    p.style.cssText = 'margin:0 auto;max-width:44ch;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit';
+    strip.append(p);
     return p;
   };
   const link = (href, text) => {
@@ -188,7 +177,6 @@ function signFoot(frame) {
     credit.style.marginTop = '8px';
     credit.append(`${t('music.creditLabel')}: „${track.name}“, `, link(siteUrl, `${author} (${site})`), ', ', link(licenseUrl, license), `, ${t('music.adapted')}`);
   }
-  foot.append(box);
 }
 
 function showNextPage() {

@@ -13,7 +13,15 @@ describe('demoBasicsLeft (FD-06a §3)', () => {
     expect(demoBasicsLeft({ ...demo, weddingDateTime: wall })).toEqual(['brideName', 'date', 'location'])
   })
   it('one own name is not enough: the other is still the example', () => {
-    expect(demoBasicsLeft({ ...own, groomName: demo.groomName })).toEqual(['brideName'])
+    expect(demoBasicsLeft({ ...own, groomName: demo.groomName }, 'coastal-breeze')).toEqual(['brideName'])
+  })
+  it('a name some other design\'s example has is the person\'s own', () => {
+    expect(demoBasicsLeft({ ...own, brideName: 'Ива' }, 'boho')).toEqual([])
+    expect(demoBasicsLeft({ ...own, brideName: 'Лука', groomName: '' }, 'kids-pirates')).toEqual([])
+  })
+  it('a whole example is one in any design', () => {
+    const { brideName, groomName } = DESIGN_PRESETS.ohrid.defaultConfig
+    expect(demoBasicsLeft({ ...own, brideName, groomName }, 'boho')).toEqual(['brideName'])
   })
   it('nothing for the person\'s own', () => {
     expect(demoBasicsLeft(own)).toEqual([])

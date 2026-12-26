@@ -31,7 +31,8 @@ describe('an animated invitation', () => {
     const page = frames()[0]
     page.contentDocument.body.innerHTML = '<footer data-sec="foot"></footer>'
     say(page, { pk: 'ready' })
-    const foot = page.contentDocument.querySelector('footer')
+    const foot = page.contentDocument.body
+    expect(foot.querySelector('footer').nextElementSibling.dataset.ivyFoot).toBe('')
     expect(foot.querySelector('[data-made-by] a').getAttribute('href')).toBe('https://ivyevents.mk')
     expect(foot.querySelector('[data-made-by]').textContent).toContain('IvyEvents.mk')
     expect(foot.querySelector('[data-music-credit]').textContent).toContain('Kevin MacLeod')

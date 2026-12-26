@@ -40,8 +40,8 @@ export default {
 
   // Default content for preview
   defaultConfig: {
-    brideName: 'Сара',
-    groomName: 'Филип',
+    brideName: 'Софија',
+    groomName: 'Леон',
     venue: 'Сала „Бела градина“',
     location: 'Скопје',
     heroPhotoUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=1200&fit=crop',

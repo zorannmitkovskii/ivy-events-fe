@@ -32,8 +32,8 @@ export default {
   decorations: [],
 
   defaultConfig: {
-    brideName: 'Билјана',
-    groomName: 'Зоран',
+    brideName: 'Весела',
+    groomName: 'Дамјан',
     venue: 'Градина „Бор“',
     location: 'Струга',
     heroPhotoUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=800&h=1000&fit=crop',

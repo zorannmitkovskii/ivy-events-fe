@@ -21,7 +21,7 @@
     },
     "pricing": {
       "title": "Çmimet",
-      "description": "Çmime të arsyeshme për ftesa dixhitale dhe mjete për planifikimin e eventeve, me opsione falas dhe premium."
+      "description": "Zgjidhni një paketë për eventin tuaj — ftesa dixhitale, RSVP, lista e të ftuarve dhe vendosja në tavolina në një vend."
     },
     "about": {
       "title": "Rreth nesh",
@@ -215,19 +215,6 @@
       }
     },
     "plans": {
-      "free": {
-        "name": "Falas",
-        "description": "Perfekte për ngjarje të vogla, personale",
-        "features": {
-          "upTo50Guests": "Deri në 50 mysafirë",
-          "oneEvent": "1 ngjarje njëkohësisht",
-          "basicTemplates": "Shabllone bazë",
-          "rsvpTracking": "Gjurmim RSVP",
-          "emailInvites": "Ftesa me email",
-          "customBranding": "Brendim i personalizuar",
-          "prioritySupport": "Mbështetje prioritare"
-        }
-      },
       "pro": {
         "name": "Pro",
         "description": "Ideale për organizatorë të shpeshtë",
@@ -1281,10 +1268,6 @@
         "q3": {
           "question": "Si funksionon gjurmimi i RSVP?",
           "answer": "Mysafirët përgjigjen me një klikim. Do t’i shihni përgjigjet në kohë reale dhe mund të dërgoni kujtesa për ata që nuk kanë përgjigjer."
-        },
-        "q4": {
-          "question": "A është IvyEvents falas?",
-          "answer": "Po! Ofrojmë një plan falas për ngjarje të vogla. Planet Pro dhe Premium hapin veçori të avancuara për ngjarje më të mëdha."
         },
         "q5": {
           "question": "A mund ta përdor IvyEvents për planifikim profesional?",

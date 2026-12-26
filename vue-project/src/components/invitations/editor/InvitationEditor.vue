@@ -650,7 +650,7 @@ let demoBasicsShown = false;
 function showDemoBasics() {
   const status = backendData.value?.event?.status;
   if (demoBasicsShown || (status && status !== 'DRAFT') || (!isNewUnsaved.value && !status)) return false;
-  const [field] = demoBasicsLeft(config);
+  const [field] = demoBasicsLeft(config, designId.value);
   if (!field) return false;
   demoBasicsShown = true;
   infoFocus.value = { field: field === 'brideName' && titleMode.value ? 'title' : field, n: Date.now() };

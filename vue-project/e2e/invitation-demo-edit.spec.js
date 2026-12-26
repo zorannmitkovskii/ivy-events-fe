@@ -74,15 +74,37 @@ test('"Done" with the design\'s example names opens Info first; a second "Done" 
   await expect(page.getByRole('dialog').getByText('Save your invitation')).toBeVisible()
 })
 
-test('not offered to somebody signed in, nor in the small preview or on a real invitation', async ({ page }) => {
+test('not offered to a vendor, nor in the small preview or on a real invitation', async ({ page }) => {
   await stub(page)
   for (const query of ['?preview=1&embed=1', '?eventId=11111111-1111-4111-8111-111111111111']) {
     await page.goto(DEMO + query)
     await expect(page.locator('.unified-invitation')).toHaveCount(1, { timeout: 20000 })
     await expect(page.getByTestId('demo-edit-cta')).toHaveCount(0)
   }
-  await signIn(page, { userId: 'u-1', eventId: '', lang: 'en', roles: ['USER'] })
+  await signIn(page, { userId: 'u-1', eventId: '', lang: 'en', roles: ['VENDOR'] })
   await page.goto(DEMO)
   await expect(page.locator('.unified-invitation')).toHaveCount(1, { timeout: 20000 })
   await expect(page.getByTestId('demo-edit-cta')).toHaveCount(0)
+})
+
+test('offered to somebody signed in too, as a new invitation', async ({ page }) => {
+  await stub(page)
+  await signIn(page, { userId: 'u-1', eventId: 'e-1', lang: 'en', roles: ['USER'] })
+  await page.goto(DEMO)
+  await page.getByTestId('demo-edit-cta').click({ timeout: 20000 })
+  await expect(page).toHaveURL(/edit=true&new=1/)
+  await expect(page.locator('[data-section-trigger="agendaList"]').first()).toBeVisible({ timeout: 20000 })
+})
+
+test('from a card of the catalogue straight into the editor, for its kind of event', async ({ page }) => {
+  await stub(page)
+  await page.route('**/invitation-templates**', (r) => r.fulfill(json([
+    { id: 't-1', name: 'Vinyl', path: 'invitations/bday-vinyl', eventCategory: 'BIRTHDAY' },
+  ])))
+  await page.goto('/en/designs')
+  await page.getByTestId('take-design').click({ timeout: 20000 })
+  await expect(page).toHaveURL(/\/en\/invitations\/bday-vinyl\?edit=true&new=1/)
+  await expect(page.locator('aside.edit-sidebar')).toBeVisible({ timeout: 20000 })
+  const chosen = await page.evaluate(() => Object.values(localStorage).find((v) => v.includes('selectedCategory')))
+  expect(JSON.parse(chosen)).toMatchObject({ selectedCategory: 'BIRTHDAY', selectedTypeCode: 'BIRTHDAY_ADULT' })
 })

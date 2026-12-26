@@ -21,7 +21,7 @@
     },
     "pricing": {
       "title": "Pricing",
-      "description": "Affordable pricing plans for digital invitations and event planning tools. Free and premium options available."
+      "description": "Choose a package for your event — digital invitations, RSVP, guest list and seating in one place."
     },
     "about": {
       "title": "About Us",
@@ -314,19 +314,6 @@
       }
     },
     "plans": {
-      "free": {
-        "name": "Free",
-        "description": "Perfect for small, personal events",
-        "features": {
-          "upTo50Guests": "Up to 50 guests",
-          "oneEvent": "1 event at a time",
-          "basicTemplates": "Basic templates",
-          "rsvpTracking": "RSVP tracking",
-          "emailInvites": "Email invitations",
-          "customBranding": "Custom branding",
-          "prioritySupport": "Priority support"
-        }
-      },
       "pro": {
         "name": "Pro",
         "description": "Ideal for frequent event planners",
@@ -1376,10 +1363,6 @@
         "q3": {
           "question": "How does RSVP tracking work?",
           "answer": "Guests RSVP with one click. You'll see responses in real-time and can send reminders to guests who haven't replied."
-        },
-        "q4": {
-          "question": "Is IvyEvents free to use?",
-          "answer": "Yes! We offer a free plan for small events. Pro and Premium plans unlock advanced features for larger events."
         },
         "q5": {
           "question": "Can I use IvyEvents for professional event planning?",

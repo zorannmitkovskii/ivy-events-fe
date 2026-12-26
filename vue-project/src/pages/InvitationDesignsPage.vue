@@ -65,6 +65,13 @@
                 <span>{{ categoryLabel(design.eventCategory) }}</span>
               </div>
               <p v-if="design.description">{{ design.description }}</p>
+              <router-link
+                v-if="canTake && presetOf(design)"
+                class="btn btn-ghost btn-sm take"
+                :to="takeDesignRoute(presetOf(design), lang)"
+                data-testid="take-design"
+                @click="takeDesign(presetOf(design))"
+              >{{ t('editSection.demoEdit.cta') }}</router-link>
             </div>
           </article>
         </div>
@@ -93,6 +100,9 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { publicImageUrl } from '@/utils/publicImage'
 import { defaultThumbnail, inRankOrder } from '@/utils/templateCatalog'
+import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
+import { designSlug } from '@/utils/creationDraft'
+import { mayTakeDesign, takeDesign, takeDesignRoute } from '@/utils/takeDesign'
 import SitePage from '@/layouts/SitePage.vue'
 import { invitationTemplateService } from '@/services/invitationTemplate.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -219,6 +229,13 @@ function previewTo(design) {
   return `/${lang.value}/${design.path}`
 }
 
+/** From the card straight into the editor with the design, no example first. */
+const canTake = mayTakeDesign()
+function presetOf(design) {
+  const id = designSlug(design.path)
+  return Object.hasOwn(DESIGN_PRESETS, id) ? id : ''
+}
+
 onMounted(async () => {
   try {
     const response = await invitationTemplateService.listAllActive()
@@ -237,6 +254,8 @@ onMounted(async () => {
 .filters a {border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:500;color:var(--ink-2);text-decoration:none}
 .filters a:hover {border-color:var(--ivy);color:var(--ink)}
 .filters a[aria-current="page"] {background:var(--ivy);color:var(--on-ivy);border-color:var(--ivy)}
+
+.take {margin-top:12px}
 
 /* `.page-hero`, `.filters`, `.designs`, `.design` and the seven tones are the
    design's, in `ivy/site.css`. The thumbnail is what the mockup has no version

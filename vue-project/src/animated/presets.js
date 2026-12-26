@@ -1,6 +1,7 @@
 /** The animated designs as presets, so the app treats them as any other design. */
 import { ANIMATED_DESIGNS } from './catalog.js';
 import { ANIMATED_FAMILY, INTRO_ENTRY_TYPE, lookOfVariant } from './index.js';
+import { demoNamesOf } from './demoNames.js';
 import coastalBreeze from '@/config/designPresets/coastal-breeze.js';
 
 const HERO = 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1600&fit=crop';
@@ -129,6 +130,8 @@ const ADULT_BIRTHDAY_DEMO = {
   },
 };
 
+const NAMES = demoNamesOf(ANIMATED_DESIGNS);
+
 export const ANIMATED_PRESETS = Object.fromEntries(Object.entries(ANIMATED_DESIGNS).map(([id, design]) => {
   const look = lookOfVariant(id, 1);
   const demo = design.group === 'adult' ? ADULT_BIRTHDAY_DEMO : DEMOS[design.category];
@@ -150,8 +153,8 @@ export const ANIMATED_PRESETS = Object.fromEntries(Object.entries(ANIMATED_DESIG
     rootBg: look.rootBg,
     sectionBgAlt: look.cardStyle.sectionBg,
     decorations: [],
-    // The demo couple, place, programme and story are the shared ones, unless its category has its own.
-    defaultConfig: demo?.defaultConfig || { ...coastalBreeze.defaultConfig, heroPhotoUrl: HERO },
+    // The demo's place, programme and story are the shared ones, unless its category has its own; the names are its own.
+    defaultConfig: { ...(demo?.defaultConfig || { ...coastalBreeze.defaultConfig, heroPhotoUrl: HERO }), ...NAMES[id] },
     defaultItems: demo?.defaultItems || coastalBreeze.defaultItems,
     legacyDefaultItems: coastalBreeze.legacyDefaultItems,
   }];

@@ -40,8 +40,8 @@ export default {
 
   // Default content for preview
   defaultConfig: {
-    brideName: 'Билјана',
-    groomName: 'Зоран',
+    brideName: 'Емилија',
+    groomName: 'Бојан',
     venue: 'Вила „Сонце“',
     location: 'Тетово',
     heroPhotoUrl: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=800&h=1200&fit=crop',

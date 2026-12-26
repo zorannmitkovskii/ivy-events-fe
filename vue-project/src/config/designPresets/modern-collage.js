@@ -40,8 +40,8 @@ export default {
 
   // Default content for preview
   defaultConfig: {
-    brideName: 'Билјана',
-    groomName: 'Зоран',
+    brideName: 'Јована',
+    groomName: 'Мартин',
     venue: 'Урбан лофт „Широк сокак“',
     location: 'Битола',
     heroPhotoUrl: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=800&h=1200&fit=crop',
