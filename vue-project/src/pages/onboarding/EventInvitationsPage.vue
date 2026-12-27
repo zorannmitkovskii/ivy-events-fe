@@ -102,6 +102,9 @@
         @select="onUseDesign"
         @preview="onPreview"
       />
+      <button v-if="hasOther" type="button" class="list-state__action other-ten" data-testid="show-other" @click="showOtherTen">
+        {{ $t('designs.other') }}
+      </button>
       </template>
 
       <p v-if="error" class="error">{{ error }}</p>
@@ -127,7 +130,7 @@
 
 <script setup>
 import { getErrorMessage } from '@/services/apiError';
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, nextTick, onMounted } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import CategoryFilterBar from '@/components/onboarding/CategoryFilterBar.vue';
 import InvitationGrid from '@/components/onboarding/InvitationGrid.vue';
@@ -143,6 +146,7 @@ import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js';
 import { invitationTemplateService } from '@/services/invitationTemplate.service';
 import { basicsDisplayName, hasBasics, normalizeBasics } from '@/utils/eventBasics';
 import { defaultThumbnail, inRankOrder, templateTraits, allShareRendererSections } from '@/utils/templateCatalog';
+import { useTenDesigns } from '@/composables/useTenDesigns';
 import { hasOwnDetails } from '@/utils/creationSteps';
 import { draftStore } from '@/store/invitationDraft.store';
 import TemplatePreviewDialog from '@/components/onboarding/TemplatePreviewDialog.vue';
@@ -235,9 +239,16 @@ const loadFailed = ref(false);
  * (utils/templateCatalog). The description is the localized one for a design
  * the code knows, else the server's as typed, else none.
  */
-const filteredInvitations = computed(() => {
+// Ten at a time, the same ten as in the public catalogue.
+const { ten, hasOther, showOther } = useTenDesigns(
   // Oldest first, as before; the animated designs in their set order.
-  const mapped = inRankOrder([...templates.value].reverse()).map(tpl => {
+  () => inRankOrder([...templates.value].reverse()), () => `${displayCategory.value}/`);
+const filteredInvitations = computed(() => {
+  // The chosen design is always among them, first.
+  const sel = onboardingStore.invitationName;
+  const chosen = templates.value.find(tpl => tpl.id === sel);
+  const shown = chosen ? [chosen, ...ten.value.filter(tpl => tpl !== chosen)] : ten.value;
+  return shown.map(tpl => {
     const known = templateTraits(tpl.path);
     return {
       id: tpl.id,
@@ -247,17 +258,14 @@ const filteredInvitations = computed(() => {
       thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || defaultThumbnail(tpl.path),
     };
   });
-  // Put the selected invitation first
-  const sel = onboardingStore.invitationName;
-  if (sel) {
-    const idx = mapped.findIndex(i => i.id === sel);
-    if (idx > 0) {
-      const [item] = mapped.splice(idx, 1);
-      mapped.unshift(item);
-    }
-  }
-  return mapped;
 });
+
+async function showOtherTen() {
+  showOther();
+  await nextTick();
+  document.querySelector('.grid-section')?.scrollIntoView?.({ block: 'start' });
+  document.querySelector('[data-testid="invitation-card-use"]')?.focus({ preventScroll: true });
+}
 
 // Said once above the cards, not repeated on each: every design the shared
 // renderer opens has these sections.
@@ -780,4 +788,6 @@ async function onContinue() {
     padding: 16px 16px 32px;
   }
 }
+.grid-section { scroll-margin-top: 140px; }
+.other-ten { display: block; margin: 28px auto 0; }
 </style>

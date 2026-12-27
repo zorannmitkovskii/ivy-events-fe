@@ -70,6 +70,11 @@
         </article>
       </div>
 
+      <!-- What people ask before they pay, right under the prices. -->
+      <ul class="plan-terms" data-testid="plan-terms">
+        <li v-for="term in ['once', 'freeToMake', 'noApp', 'upgrade']" :key="term">{{ $t(`packages.terms.${term}`) }}</li>
+      </ul>
+
       <div class="plans-note">
         <span>{{ $t('packages.noteGallery') }}</span>
         <span>{{ $t('packages.notePayment') }}</span>
@@ -195,6 +200,25 @@ onMounted(() => {
 /* `.plans`, `.plan` and everything inside a card are the design's, in
    `ivy/site.css`. What is here is the category switch and the three states
    the mockup has no version of, because it has no API to be in them. */
+
+.plan-terms {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.plan-terms li::before {
+  content: '✓';
+  margin-right: 8px;
+  color: var(--ivy);
+  font-weight: 600;
+}
 
 .pkg-tabs {
   display: inline-flex;

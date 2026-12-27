@@ -4,6 +4,8 @@ import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
 import mk from '@/i18n/locales/mk.json'
+import { forgetDesigns } from '@/composables/useTenDesigns'
+import { BEST_DESIGNS } from '@/config/bestDesigns'
 
 /** The public catalogue: a part at a time, by style, in the visitor's language. */
 
@@ -38,22 +40,53 @@ async function open(address) {
 }
 const cards = (wrapper) => wrapper.findAll('.design')
 
-beforeEach(() => window.history.replaceState(null, ''))
+beforeEach(() => forgetDesigns())
+const names = (wrapper) => cards(wrapper).map((card) => card.find('h3').text())
 
 describe('the catalogue', () => {
-  it('shows 24 cards, and 24 more on request', async () => {
-    const { wrapper } = await open('/mk/designs')
-    expect(cards(wrapper)).toHaveLength(24)
-    await wrapper.find('[data-testid="show-more"]').trigger('click')
+  it('shows ten, another ten on request, and the same ones on coming back', async () => {
+    const { wrapper } = await open('/mk/designs/wedding')
+    const first = names(wrapper)
+    expect(first).toHaveLength(10)
+    await wrapper.find('[data-testid="show-other"]').trigger('click')
     await flushPromises()
-    expect(cards(wrapper)).toHaveLength(48)
-    expect(window.history.state.designsShown).toBe(48)
+    const second = names(wrapper)
+    expect(second).toHaveLength(10)
+    expect(second.filter((name) => first.includes(name))).toEqual([])
+
+    const again = await open('/mk/designs/wedding')
+    expect(names(again.wrapper)).toEqual(second)
+  })
+
+  it('starts a visit with the best weddings, and every design is reachable', async () => {
+    const { wrapper } = await open('/mk/designs/wedding')
+    const best = BEST_DESIGNS.map((id) => mk.onboarding.invitations.card.names[id])
+    expect(names(wrapper).every((name) => best.includes(name))).toBe(true)
+
+    const all = templates.filter((tpl) => tpl.eventCategory === 'WEDDING').length
+    const seen = new Set(names(wrapper))
+    for (let i = 1; i < Math.ceil(all / 10); i++) {
+      await wrapper.find('[data-testid="show-other"]').trigger('click')
+      await flushPromises()
+      names(wrapper).forEach((name) => seen.add(name))
+    }
+    expect(seen.size).toBe(all)
+  })
+
+  it('with no occasion chosen shows several occasions', async () => {
+    const { wrapper } = await open('/mk/designs')
+    expect(new Set(wrapper.findAll('.category').map((el) => el.text())).size).toBeGreaterThan(3)
   })
 
   it('names and describes a design in the page’s language', async () => {
     const { wrapper } = await open('/mk/designs/birthday?style=animals')
-    expect(wrapper.text()).toContain('Диносауруси')
-    expect(wrapper.text()).toContain(mk.onboarding.invitations.card.designs['kids-dinosaurs'])
+    // Which ten is random: every card has to be one of ours, in Macedonian.
+    const card = mk.onboarding.invitations.card
+    for (const shown of cards(wrapper)) {
+      const id = Object.keys(card.names).find((key) => key.startsWith('kids-') && card.names[key] === shown.find('h3').text())
+      expect(id).toBeTruthy()
+      expect(shown.text()).toContain(card.designs[id])
+    }
     expect(wrapper.text()).not.toContain('Server ')
   })
 
@@ -63,16 +96,15 @@ describe('the catalogue', () => {
     await flushPromises()
     expect(router.currentRoute.value.fullPath).toBe('/mk/designs/wedding?style=sea')
     expect(cards(wrapper).length).toBeGreaterThan(3)
-    expect(cards(wrapper).length).toBeLessThan(24)
-    expect(wrapper.find('[data-testid="show-more"]').exists()).toBe(false)
+    expect(cards(wrapper).length).toBeLessThanOrEqual(10)
 
     const all = await open('/mk/designs?style=sea')
     expect(all.wrapper.find('[data-testid="style-filter"]').exists()).toBe(false)
-    expect(cards(all.wrapper)).toHaveLength(24)
+    expect(cards(all.wrapper)).toHaveLength(10)
   })
 
   it('a style the occasion does not have shows everything', async () => {
     const { wrapper } = await open('/mk/designs/wedding?style=vehicles')
-    expect(cards(wrapper)).toHaveLength(24)
+    expect(cards(wrapper)).toHaveLength(10)
   })
 })

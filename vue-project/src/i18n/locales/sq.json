@@ -2887,6 +2887,12 @@
     },
     "noteGallery": "Galeria e fotove është paketë e veçantë, me 3 GB hapësirë.",
     "notePayment": "Pagesë me kartë (cPay) ose me faturë.",
+    "terms": {
+      "once": "Paguani një herë, pa abonim",
+      "freeToMake": "Ftesën e krijoni falas",
+      "noApp": "Mysafirët nuk shkarkojnë aplikacion",
+      "upgrade": "Për paketë më të madhe paguani vetëm diferencën"
+    },
     "fullComparison": "Krahasimi i plotë i paketave",
     "finalTitle": "Filloni falas, paguani kur të jeni të sigurt",
     "finalBody": "E gjithë ftesa mund të jetë gati para se të vendosni për paketën.",
@@ -5369,7 +5375,7 @@
     "customCta": "Kërko dizajn me porosi",
     "styleLabel": "Filtro sipas stilit",
     "allStyles": "Të gjitha stilet",
-    "more": "Shfaq më shumë",
+    "other": "Shfaq 10 të tjera",
     "shown": "Po shfaqen {shown} nga {total}",
     "emptyStyle": "Nuk ka dizajne në këtë stil.",
     "styles": {

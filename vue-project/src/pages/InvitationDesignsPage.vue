@@ -44,7 +44,7 @@
         <p v-else-if="error" class="empty" role="alert">{{ error }}</p>
 
         <div v-else-if="shown.length" ref="grid" class="designs" :class="{ 'one-category': category !== ALL }">
-          <article v-for="(design, i) in visible" :key="design.id" class="design">
+          <article v-for="(design, i) in ten" :key="design.id" class="design">
             <div class="paper" :class="toneFor(design, i)">
               <!--
                 A real thumbnail when the template has one, and the design's
@@ -93,9 +93,9 @@
         <p v-else class="empty">{{ t('designs.empty') }}</p>
 
         <div v-if="!loading && shown.length" class="more">
-          <p role="status">{{ t('designs.shown', { shown: visible.length, total: shown.length }) }}</p>
-          <button v-if="visible.length < shown.length" type="button" class="btn btn-ghost" data-testid="show-more" @click="showMore">
-            {{ t('designs.more') }}
+          <p role="status">{{ t('designs.shown', { shown: ten.length, total: shown.length }) }}</p>
+          <button v-if="hasOther" type="button" class="btn btn-ghost" data-testid="show-other" data-track="designs-show-other" @click="showOtherTen">
+            {{ t('designs.other') }}
           </button>
         </div>
       </div>
@@ -120,6 +120,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { publicImageUrl } from '@/utils/publicImage'
+import { useTenDesigns } from '@/composables/useTenDesigns'
 import { defaultThumbnail, inRankOrder, templateTraits } from '@/utils/templateCatalog'
 import { stylesAmong, stylesOf } from '@/config/designStyles'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
@@ -251,11 +252,8 @@ const shown = computed(() =>
     : inCategory.value,
 )
 
-/* 296 cards were 180 phone screens. A part at a time; the rest on request. */
-const PAGE_SIZE = 24
-const limit = ref(Number(window.history.state?.designsShown) || PAGE_SIZE)
-const visible = computed(() => shown.value.slice(0, limit.value))
-watch([category, style], () => { limit.value = PAGE_SIZE })
+/* Ten of them, not all 296: with too many nobody chooses. */
+const { ten, hasOther, showOther } = useTenDesigns(shown, () => `${category.value}/${style.value}`)
 
 /* On a phone the filters slide sideways: the chosen one must be in sight. */
 const categoryBar = ref(null)
@@ -270,14 +268,12 @@ watch([filters, category, style], () => {
 }, { flush: 'post' })
 
 const grid = ref(null)
-async function showMore() {
-  const first = visible.value.length
-  limit.value += PAGE_SIZE
-  // Kept with this place in the history: back from a design finds as many.
-  window.history.replaceState({ ...window.history.state, designsShown: limit.value }, '')
+async function showOtherTen() {
+  showOther()
   await nextTick()
-  // The button moved down (or went away): a keyboard goes on at the new cards.
-  grid.value?.children[first]?.querySelector('h3')?.focus({ preventScroll: true })
+  // They took the place of the ten above the button: up to the first of them.
+  grid.value?.scrollIntoView?.({ block: 'start' })
+  grid.value?.querySelector('h3')?.focus({ preventScroll: true })
 }
 
 /** In the page's language for a design the code knows, else as the server has it. */
@@ -354,8 +350,17 @@ onMounted(async () => {
 .design h3:focus {outline:none}
 .design h3:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
 
+.designs {scroll-margin-top:96px}
 .more {display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:36px;color:var(--ink-2)}
 .more p {margin:0;font-size:15px}
+
+/* Ten are two full rows on a wide screen. */
+@media (min-width:1100px) {
+  .designs {grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:32px 20px}
+  .design .info h3 {font-size:17px}
+  .description {font-size:14px}
+  .take {width:100%;padding-inline:8px;font-size:13.5px;text-align:center}
+}
 
 /* Two in a row on a phone, and the filters on one line that slides. */
 @media (max-width:760px) {

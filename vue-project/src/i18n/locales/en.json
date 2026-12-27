@@ -2982,6 +2982,12 @@
     },
     "noteGallery": "The photo gallery is a separate plan, with 3 GB of storage.",
     "notePayment": "Pay by card (cPay) or against an invoice.",
+    "terms": {
+      "once": "Pay once, no subscription",
+      "freeToMake": "Making the invitation is free",
+      "noApp": "No app for your guests to download",
+      "upgrade": "Upgrade later and pay only the difference"
+    },
     "fullComparison": "Compare the plans in full",
     "finalTitle": "Start free, pay when you are sure",
     "finalBody": "The whole invitation can be finished before you decide on a plan.",
@@ -3043,7 +3049,7 @@
       },
       "payment": {
         "title": "4. Payment & Subscriptions",
-        "text": "Paid plans are billed according to the pricing displayed at the time of purchase. All payments are processed securely through our payment partners. Refunds are handled on a case-by-case basis."
+        "text": "Paid plans are billed according to the pricing displayed at the time of purchase. All payments are processed securely through our payment partners."
       },
       "content": {
         "title": "5. User Content",
@@ -5365,7 +5371,7 @@
     "customCta": "Ask for a bespoke design",
     "styleLabel": "Filter by style",
     "allStyles": "All styles",
-    "more": "Show more",
+    "other": "Show another 10",
     "shown": "Showing {shown} of {total}",
     "emptyStyle": "No designs in this style.",
     "styles": {
