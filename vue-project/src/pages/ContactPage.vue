@@ -99,7 +99,7 @@ import Breadcrumb from '@/components/ui/Breadcrumb.vue'
 import { contactService } from '@/services/contact.service'
 import { getErrorMessage } from '@/services/apiError'
 
-const SUPPORT_EMAIL = 'hello@ivyevents.mk'
+const SUPPORT_EMAIL = 'kontakt@ivyevents.mk'
 
 /*
   Five subjects, sent as the chosen label rather than as a code.

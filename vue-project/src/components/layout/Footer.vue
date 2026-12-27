@@ -57,7 +57,7 @@ const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 const year = new Date().getFullYear()
 
-const CONTACT_EMAIL = 'hello@ivyevents.mk'
+const CONTACT_EMAIL = 'kontakt@ivyevents.mk'
 
 /*
   Four columns, as the redesign has it: the brand, then product, resources and

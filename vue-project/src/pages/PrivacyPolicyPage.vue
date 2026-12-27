@@ -34,7 +34,7 @@ import SitePage from "@/layouts/SitePage.vue";
 import Breadcrumb from "@/components/ui/Breadcrumb.vue";
 
 // Kept out of the translations: vue-i18n reads a bare `@` as a linked key.
-const CONTACT_EMAIL = "hello@ivyevents.mk";
+const CONTACT_EMAIL = "kontakt@ivyevents.mk";
 
 const sectionKeys = [
   "controller",
