@@ -22,6 +22,10 @@
         @focus="$event.target.select()"
       />
       <p id="published-link-hint" class="link-hint">{{ t("cpay.publish.linkHint") }}</p>
+      <p v-if="addressSettingsTo" class="link-hint" data-testid="address-hint">
+        {{ t("cpay.publish.addressHint") }}
+        <router-link :to="addressSettingsTo" @click="emit('open-settings')">{{ t("cpay.publish.addressSettings") }}</router-link>
+      </p>
 
       <!-- INV-702: copy link / QR code / native share go here, for this same `publicUrl`. -->
       <slot name="share" :public-url="publicUrl" />
@@ -78,7 +82,10 @@ defineProps({
   editTo: { type: [Object, String], default: "" },
   /** Dashboard page with the invitation links, for when the link is missing. */
   linksTo: { type: [Object, String], default: "" },
+  /** Where the invitation's own address is changed or switched off, when `publicUrl` is one. */
+  addressSettingsTo: { type: [Object, String], default: "" },
 });
+const emit = defineEmits(["open-settings"]);
 
 const { t } = useI18n();
 </script>

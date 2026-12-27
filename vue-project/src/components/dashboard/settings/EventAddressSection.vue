@@ -108,7 +108,8 @@ async function load() {
     const address = await eventAddressService.get(props.eventId)
     saved.value = address?.label ? address : null
     draft.value = address?.label || address?.suggestion || ''
-    enabled.value = !!address?.enabled
+    // Without an address yet, saving one means wanting it (publishing turns it on too).
+    enabled.value = address?.label ? !!address.enabled : true
     await check()
   } catch {
     saveError.value = t('eventAddress.loadFailed')

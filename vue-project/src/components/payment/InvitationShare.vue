@@ -55,7 +55,7 @@
 <script setup>
 import { ref, computed, watch, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
-import { safePublicUrl } from "@/utils/publishOutcome";
+import { safeGuestUrl } from "@/utils/publishOutcome";
 import { copyText } from "@/utils/copyText";
 import ShareApps from "@/components/payment/ShareApps.vue";
 
@@ -63,8 +63,8 @@ import ShareApps from "@/components/payment/ShareApps.vue";
  * INV-702 — share the published invitation: copy the link, a downloadable QR
  * code and (where the browser has one) the native share sheet.
  *
- * Everything here uses one URL: the event's public guest link. It is checked
- * again with `safePublicUrl` (the parent already did), so the private link, an
+ * Everything here uses one URL: the event's own address or its public guest
+ * link. It is checked again with `safeGuestUrl` (the parent already did), so the private link, an
  * editor address or another event's link is never copied, encoded or shared —
  * the section is simply not rendered. Sharing only opens the system sheet; the
  * organizer picks who gets it, nothing is sent on their behalf.
@@ -87,7 +87,7 @@ const QR_OPTIONS = Object.freeze({
 
 const { t } = useI18n();
 
-const safeUrl = computed(() => safePublicUrl(props.url, props.eventId));
+const safeUrl = computed(() => safeGuestUrl(props.url, props.eventId));
 const qrFileName = computed(() => `ivy-invitation-qr-${String(props.eventId).slice(0, 8)}.png`);
 
 const copied = ref(false);

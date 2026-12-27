@@ -3,7 +3,8 @@ import { useRoute } from 'vue-router';
 import { ANIMATED_DESIGNS, ANIMATED_GALLERY_MAX, introFor, isAnimatedDesign, variantOfLook } from '@/animated';
 import { buildContent, greetingFor, hiddenParts, onlyEntered } from '@/animated/content.js';
 import { withoutUnsavedExamples } from '@/utils/creationSteps';
-import { ADULT_BIRTHDAY_DEMO_AGE, BIRTHDAY_DEMO_AGE, COMPANY_DEMOS, SCHOOL_DEMOS, isAdultBirthday } from '@/animated/presets.js';
+import { demoAgeOf } from '@/animated/demoAges.js';
+import { COMPANY_DEMOS, SCHOOL_DEMOS, isAdultBirthday } from '@/animated/presets.js';
 
 /**
  * What an animated design's page is drawn from: the open invitation's state as
@@ -70,7 +71,7 @@ export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotA
     const category = isDesignDemo.value && ANIMATED_DESIGNS[designId.value]?.category;
     if (category === 'PROM') return { ...config, schoolInfo: SCHOOL_DEMOS[lang.value] || SCHOOL_DEMOS.mk };
     if (category === 'CORPORATE') return { ...config, companyInfo: COMPANY_DEMOS[lang.value] || COMPANY_DEMOS.mk };
-    if (category === 'BIRTHDAY') return { ...config, celebratedAge: isAdultBirthday(designId.value) ? ADULT_BIRTHDAY_DEMO_AGE : BIRTHDAY_DEMO_AGE };
+    if (category === 'BIRTHDAY') return { ...config, celebratedAge: demoAgeOf(designId.value, isAdultBirthday(designId.value)) };
     return showsExamples.value || isGuestPreview.value ? config : onlyEntered(config, backendData.value || {});
   });
 

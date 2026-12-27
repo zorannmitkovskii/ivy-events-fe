@@ -27,6 +27,8 @@
         :event-id="eventId"
         :edit-to="editTo"
         :links-to="linksTo"
+        :address-settings-to="addressSettingsTo"
+        @open-settings="selectThisEvent"
       >
         <!-- INV-702: copy link / QR code / native share of the same public link. -->
         <template #share="{ publicUrl: shareUrl }">
@@ -109,7 +111,7 @@ import { getErrorMessage } from "@/services/apiError";
 import { onboardingStore, setEventId, setEventStatus } from "@/store/onboarding.store";
 import { usePublishConfirmation } from "@/composables/usePublishConfirmation";
 import { trackPaid } from "@/composables/useSiteAnalytics";
-import { safePublicUrl, editorLocation } from "@/utils/publishOutcome";
+import { safeAddressUrl, safePublicUrl, editorLocation } from "@/utils/publishOutcome";
 import PublishedInvitation from "@/components/payment/PublishedInvitation.vue";
 import InvitationShare from "@/components/payment/InvitationShare.vue";
 import RsvpNextStep from "@/components/payment/RsvpNextStep.vue";
@@ -161,7 +163,10 @@ const headingRef = ref(null);
 const isWaiting = computed(() => ["loading", "confirming", "slow"].includes(phase.value));
 
 const eventId = computed(() => (data.value?.eventId ? String(data.value.eventId) : ""));
-const publicUrl = computed(() => safePublicUrl(data.value?.publicUrl, eventId.value));
+// The invitation's own address once it has one, its ordinary link otherwise.
+const addressUrl = computed(() => safeAddressUrl(data.value?.addressUrl));
+const publicUrl = computed(() => addressUrl.value || safePublicUrl(data.value?.publicUrl, eventId.value));
+const addressSettingsTo = computed(() => (addressUrl.value ? { name: "dashboard.settings", params: { lang: lang.value } } : ""));
 const editTo = computed(() => editorLocation(lang.value, data.value?.design, eventId.value));
 const linksTo = computed(() => (eventId.value ? { name: "dashboard.invitation-links", params: { lang: lang.value } } : ""));
 const loginTo = computed(() => ({

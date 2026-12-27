@@ -24,7 +24,7 @@ const COMPONENTS = ['HeroCarousel', 'StatementStats', 'DemoShowcase', 'DemoModal
 
 /** What each interpolated expression in a `$t(\`...\`)` can resolve to. */
 const EXPANSIONS = {
-  'slide.kind': ['wedding', 'birthday', 'corporate', 'graduation', 'baby'],
+  'slide.kind': ['wedding', 'birthday', 'corporate', 'prom', 'baby'],
   'demo.key': ['wedding', 'birthday', 'corporate'],
   'stat.key': ['cost', 'planning', 'hours'],
   'unit.key': ['days', 'hours', 'minutes'],

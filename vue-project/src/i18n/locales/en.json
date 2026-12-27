@@ -170,7 +170,7 @@
     {
       "group": "invitations",
       "question": "How do I create a digital wedding invitation on Ivy Events?",
-      "answer": "Choose Wedding, enter your names, date and venue, and pick a design. Then edit the text, colors and photos, and add your programme and RSVP form. Making and editing the invitation is free, and you only need an account when you save it. You pay for a plan just before you publish and send it to your guests."
+      "answer": "Choose Wedding, enter your names, date and venue, and pick a design. Then edit the text, colors and photos, and add your programme and RSVP form. Colors and fonts can be changed from the Pro plan. Making and editing the invitation is free, and you only need an account when you save it. You pay for a plan just before you publish and send it to your guests."
     },
     {
       "group": "invitations",
@@ -199,7 +199,7 @@
     },
     {
       "group": "invitations",
-      "question": "Can I create graduation invitations and announcements?",
+      "question": "Can I create prom and graduation invitations and announcements?",
       "answer": "Yes. We have separate animated designs for proms and for graduations, each in 4 colors. On a prom invitation you can add the school, class and generation. RSVP and the guest list are included in every plan, and prices start at 1,490 MKD."
     },
     {
@@ -1549,11 +1549,11 @@
           "date": "06 · 11 · 2026",
           "place": "Skopje · North Macedonia"
         },
-        "graduation": {
-          "tag": "Graduation invitations",
-          "short": "Graduation",
+        "prom": {
+          "tag": "Prom invitations",
+          "short": "Prom",
           "title": "The next chapter begins.",
-          "lead": "A modern design for graduation parties, with the running order, the venue and the gallery in one place.",
+          "lead": "A modern design for prom parties, with the running order, the venue and the gallery in one place.",
           "cardLead": "Class of",
           "cardAccent": "2026",
           "cardTrail": "",
@@ -2859,6 +2859,8 @@
       "publishedDesc": "Guests can open it with the link below — they don't need an account.",
       "linkLabel": "Public invitation link",
       "linkHint": "This is the link for your guests. It never opens the editor.",
+      "addressHint": "We made the address from the names, so it is easy to guess. You can change it or switch it off.",
+      "addressSettings": "Event settings",
       "openInvitation": "Open invitation",
       "newTab": "(opens in a new tab)",
       "continueEditing": "Continue editing",
@@ -2990,7 +2992,7 @@
       "twoEventsQ": "What if I have two events?",
       "twoEventsA": "Each event is its own plan. For several events a year — agencies, restaurants — write to us about organiser pricing.",
       "printedQ": "Are printed invitations included in the price?",
-      "printedA": "Yes, on Pro and Premium. The design is the same as the digital invitation, with a QR code to it.",
+      "printedA": "Yes, for weddings: 10 printed invitations each on Pro and Premium. The design is the same as the digital invitation, with a QR code to it.",
       "invoiceQ": "Do I get an invoice?",
       "invoiceA": "Yes, automatically after payment, in your name or your company’s."
     },
@@ -7342,7 +7344,7 @@
     "saving": "Saving…",
     "copy": "Copy link",
     "copied": "Copied",
-    "note": "The invitation stays reachable at its usual address too; this is a second, shorter door.",
+    "note": "The invitation gets this address by itself when it is published; you can change it or switch it off here. An address made of names is easy to guess: whoever knows them can see the date and the place. The invitation stays reachable at its usual address too.",
     "loadFailed": "The address could not be loaded. Please try again.",
     "saveFailed": "The address was not saved. Please try again.",
     "problem": {

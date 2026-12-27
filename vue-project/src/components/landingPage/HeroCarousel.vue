@@ -127,7 +127,7 @@ const SLIDES = [
   { kind: 'wedding', tone: 'sage' },
   { kind: 'birthday', tone: 'rose' },
   { kind: 'corporate', tone: 'night' },
-  { kind: 'graduation', tone: 'lav' },
+  { kind: 'prom', tone: 'lav' },
   { kind: 'baby', tone: 'sky' },
 ]
 
@@ -152,7 +152,7 @@ const designsTo = computed(() => ({ name: 'designs', params: { lang: lang.value 
 
 /* "See the category" opens that category's own catalogue page; a category
    without one (baby showers have no designs yet) opens the whole catalogue. */
-const CATEGORY_OF = { wedding: 'WEDDING', birthday: 'BIRTHDAY', corporate: 'CORPORATE', graduation: 'GRADUATION' }
+const CATEGORY_OF = { wedding: 'WEDDING', birthday: 'BIRTHDAY', corporate: 'CORPORATE', prom: 'PROM' }
 const categoryTo = (kind) =>
   hasCategoryPage(CATEGORY_OF[kind])
     ? { name: 'designsCategory', params: { lang: lang.value, category: categorySlug(CATEGORY_OF[kind]) } }

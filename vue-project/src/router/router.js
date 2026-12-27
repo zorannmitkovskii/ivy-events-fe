@@ -8,6 +8,7 @@ import { useVendorProfile } from "@/composables/useVendorProfile";
 import { capabilityForRoute, firstAllowedTab, firstTabFor, privilegeForRoute } from "@/router/vendorTabs";
 import { usePrivileges } from "@/composables/usePrivileges";
 import { resolveVendorHost, siteTarget } from "@/services/vendorHost";
+import { rememberEntry, showShortAddress } from "@/services/siteAddress";
 import { api } from "@/services/api";
 import { homeForCurrentUser } from "@/router/landing";
 import { paymentReturnRef } from "@/utils/publishOutcome";
@@ -562,6 +563,7 @@ router.beforeEach(async (to) => {
       return { path: `/${lang}/s/${target.label}`, replace: true };
     }
     if (target?.kind === "EVENT") {
+      rememberEntry(to);
       // The query too: a guest's own link carries their code in it.
       return { path: `/${lang}/i/${target.label}`, query: to.query, replace: true };
     }
@@ -692,8 +694,9 @@ router.beforeEach(async (to) => {
   return true;
 });
 
-router.afterEach(() => {
+router.afterEach((to, from, failure) => {
   stopLoading();
+  if (!failure) showShortAddress(to);
 });
 
 export default router;

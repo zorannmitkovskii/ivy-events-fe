@@ -1450,7 +1450,7 @@
           "date": "06 · 11 · 2026",
           "place": "Shkup · Maqedoni"
         },
-        "graduation": {
+        "prom": {
           "tag": "Ftesa mature",
           "short": "Maturë",
           "title": "Kapitulli tjetër fillon.",
@@ -2764,6 +2764,8 @@
       "publishedDesc": "Të ftuarit e hapin me lidhjen më poshtë — nuk u nevojitet llogari.",
       "linkLabel": "Lidhja publike e ftesës",
       "linkHint": "Kjo është lidhja për të ftuarit. Nuk e hap kurrë redaktuesin.",
+      "addressHint": "Adresën e krijuam nga emrat, prandaj gjendet lehtë. Mund ta ndryshoni ose ta çaktivizoni.",
+      "addressSettings": "Cilësimet e eventit",
       "openInvitation": "Hap ftesën",
       "newTab": "(hapet në skedë të re)",
       "continueEditing": "Vazhdo redaktimin",
@@ -2895,7 +2897,7 @@
       "twoEventsQ": "Po nëse kam dy ngjarje?",
       "twoEventsA": "Çdo ngjarje është paketë më vete. Për disa ngjarje në vit — agjenci, restorante — na shkruani për çmim organizatori.",
       "printedQ": "A përfshihen ftesat e shtypura në çmim?",
-      "printedA": "Po, në Pro dhe Premium. Dizajni është i njëjtë si ftesa dixhitale, me një kod QR drejt saj.",
+      "printedA": "Po, për dasmë: nga 10 ftesa të shtypura në Pro dhe Premium. Dizajni është i njëjtë si ftesa dixhitale, me një kod QR drejt saj.",
       "invoiceQ": "A marr faturë?",
       "invoiceA": "Po, automatikisht pas pagesës, në emrin tuaj ose të kompanisë."
     },
@@ -4057,7 +4059,7 @@
     {
       "group": "invitations",
       "question": "Si krijoj një ftesë digjitale dasme në Ivy Events?",
-      "answer": "Zgjidhni „Dasmë“, shkruani emrat, datën dhe vendin dhe zgjidhni një dizajn. Pastaj ndryshoni tekstin, ngjyrat dhe fotot dhe shtoni programin dhe formularin e konfirmimit. Krijimi dhe ndryshimi i ftesës është falas, ndërsa llogaria ju duhet kur ta ruani. Paketën e paguani vetëm para se ta publikoni dhe t’ua dërgoni mysafirëve."
+      "answer": "Zgjidhni „Dasmë“, shkruani emrat, datën dhe vendin dhe zgjidhni një dizajn. Pastaj ndryshoni tekstin, ngjyrat dhe fotot dhe shtoni programin dhe formularin e konfirmimit. Ngjyrat dhe fonti ndryshohen nga paketa Pro. Krijimi dhe ndryshimi i ftesës është falas, ndërsa llogaria ju duhet kur ta ruani. Paketën e paguani vetëm para se ta publikoni dhe t’ua dërgoni mysafirëve."
     },
     {
       "group": "invitations",
@@ -4086,7 +4088,7 @@
     },
     {
       "group": "invitations",
-      "question": "A mund të krijoj ftesa dhe njoftime për diplomim?",
+      "question": "A mund të krijoj ftesa dhe njoftime për maturë dhe për diplomim?",
       "answer": "Po. Kemi dizajne të veçanta të animuara për maturë dhe për diplomim, secili në 4 ngjyra. Në ftesën e maturës mund të shënoni shkollën, klasën dhe gjeneratën. Konfirmimi i pjesëmarrjes dhe lista e mysafirëve përfshihen në çdo paketë, ndërsa çmimet fillojnë nga 1.490 denarë."
     },
     {
@@ -7346,7 +7348,7 @@
     "saving": "Po ruhet…",
     "copy": "Kopjo lidhjen",
     "copied": "U kopjua",
-    "note": "Ftesa mbetet e arritshme edhe në adresën e zakonshme; kjo është një derë e dytë, më e shkurtër.",
+    "note": "Ftesa e merr vetë këtë adresë kur publikohet; këtu mund ta ndryshoni ose ta çaktivizoni. Një adresë me emra gjendet lehtë: kush i di emrat, mund të shohë datën dhe vendin. Ftesa mbetet e arritshme edhe në adresën e zakonshme.",
     "loadFailed": "Adresa nuk u ngarkua. Provoni përsëri.",
     "saveFailed": "Adresa nuk u ruajt. Provoni përsëri.",
     "problem": {

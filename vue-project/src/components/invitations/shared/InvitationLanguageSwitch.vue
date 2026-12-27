@@ -15,6 +15,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { shortAddressIn } from '@/services/siteAddress'
 
 const LANGUAGES = [
   { code: 'mk', short: 'МК', name: 'Македонски' },
@@ -28,7 +29,8 @@ const router = useRouter()
 
 /** The same invitation, the guest's own link included, in another language. */
 function hrefFor(lang) {
-  return router.resolve({ name: route.name, params: { ...route.params, lang }, query: route.query }).href
+  return shortAddressIn(lang, route.fullPath)
+    || router.resolve({ name: route.name, params: { ...route.params, lang }, query: route.query }).href
 }
 </script>
 

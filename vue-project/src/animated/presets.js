@@ -34,10 +34,6 @@ export const COMPANY_DEMOS = {
   },
 };
 
-/** Which birthday the children's designs' demo celebrates. */
-export const BIRTHDAY_DEMO_AGE = 5;
-/** Which birthday the grown-ups' designs' demo celebrates. */
-export const ADULT_BIRTHDAY_DEMO_AGE = 40;
 /** A design for a grown-up's birthday (the others of its category are for children). */
 export const isAdultBirthday = (id) => ANIMATED_DESIGNS[id]?.group === 'adult';
 

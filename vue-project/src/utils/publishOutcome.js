@@ -8,6 +8,8 @@
  * confirming and keeps asking.
  */
 
+import { platformDomain } from '@/services/vendorHost'
+
 /** Payment states that end without publishing anything. */
 const FAILED_PAYMENTS = new Set(['FAILED', 'CANCELED', 'EXPIRED'])
 
@@ -64,6 +66,30 @@ export function safePublicUrl(url, eventId, origin = defaultOrigin()) {
   if (!/^\/[^/]+\/invitations\/[^/]+$/.test(parsed.pathname)) return ''
   if (parsed.search !== `?eventId=${encodeURIComponent(eventId)}`) return ''
   return parsed.href
+}
+
+/**
+ * The invitation's own address — `https://<label>.<platform domain>/`, nothing
+ * after it — or '' for anything else.
+ */
+export function safeAddressUrl(url, domain = platformDomain()) {
+  if (!url || typeof url !== 'string') return ''
+  let parsed
+  try {
+    parsed = new URL(url)
+  } catch {
+    return ''
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port) return ''
+  if (parsed.pathname !== '/' || parsed.search || parsed.hash) return ''
+  const suffix = `.${domain}`
+  if (!parsed.hostname.endsWith(suffix)) return ''
+  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(parsed.hostname.slice(0, -suffix.length)) ? parsed.href : ''
+}
+
+/** A link that may be given to guests: the event's own address or its ordinary public link. */
+export function safeGuestUrl(url, eventId) {
+  return safeAddressUrl(url) || safePublicUrl(url, eventId)
 }
 
 /** The editor's address for an event's invitation, or '' without a design. */

@@ -60,6 +60,7 @@ function makeRouter() {
       { path: '/:lang/dashboard/events/packages', name: 'dashboard.packages', component: Stub },
       { path: '/:lang/dashboard/events/invitation-links', name: 'dashboard.invitation-links', component: Stub },
       { path: '/:lang/dashboard/events/guests', name: 'dashboard.guests', component: Stub },
+      { path: '/:lang/dashboard/events/settings', name: 'dashboard.settings', component: Stub },
     ],
   })
 }
@@ -220,6 +221,17 @@ describe('usePublishConfirmation', () => {
 })
 
 describe('PaymentResultPage', () => {
+  it('gives the invitation\'s own address when it has one, and says where to change it', async () => {
+    getPublication.mockResolvedValue({ ...published, addressUrl: 'https://eva-i-pavle.ivyevents.mk/' })
+    const { wrapper } = await mountPage()
+    await flushPromises()
+    expect($(wrapper, 'public-url').element.value).toBe('https://eva-i-pavle.ivyevents.mk/')
+    expect($(wrapper, 'open-invitation').attributes('href')).toBe('https://eva-i-pavle.ivyevents.mk/')
+    expect($(wrapper, 'invitation-share').exists()).toBe(true)
+    expect($(wrapper, 'address-hint').find('a').attributes('href')).toBe('/en/dashboard/events/settings')
+    wrapper.unmount()
+  })
+
   it('back from CPay (only ?ref=) while the server still says PENDING → "confirming", no link, no success', async () => {
     getPublication.mockResolvedValue(pending)
     const { wrapper } = await mountPage()

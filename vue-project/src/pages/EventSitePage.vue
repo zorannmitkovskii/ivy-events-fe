@@ -18,6 +18,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/services/api'
 import { resolveVendorHost } from '@/services/vendorHost'
+import { pathForGuest, rememberInvitation } from '@/services/siteAddress'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -58,10 +59,12 @@ onMounted(async () => {
     // Only the path. The origin in that field is whatever host built it, and
     // following it would bounce a guest off the address they just typed.
     const inside = new URL(invitationUrl, window.location.origin)
-    router.replace({
-      path: inside.pathname,
+    const invitation = {
+      path: pathForGuest(inside.pathname),
       query: { ...Object.fromEntries(inside.searchParams), ...route.query },
-    })
+    }
+    rememberInvitation(router.resolve(invitation).fullPath)
+    router.replace(invitation)
   } catch (e) {
     if (e?.status === 404 || e?.response?.status === 404) {
       missing.value = true
