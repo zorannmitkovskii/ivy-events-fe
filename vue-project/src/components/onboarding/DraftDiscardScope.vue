@@ -46,7 +46,7 @@ const deleted = computed(() => {
   else if (d.category || d.hasDesign) lines.push(t("onboarding.category.draft.discard.eventPlain"));
 
   if (d.design) {
-    const design = d.design === BUILDER_DESIGN_ID ? t("editSection.designSwitch.builderName") : designName(d.design) || d.design;
+    const design = d.design === BUILDER_DESIGN_ID ? t("editSection.designSwitch.builderName") : designName(d.design, [], t) || d.design;
     lines.push(t("onboarding.category.draft.discard.design", { design }));
   }
   const counts = d.counts || {};

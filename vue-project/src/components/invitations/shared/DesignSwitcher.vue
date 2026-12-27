@@ -49,7 +49,7 @@
               <img v-if="d.thumbnailUrl && !brokenThumbs[d.presetId]" :src="d.thumbnailUrl" alt="" @error="brokenThumbs[d.presetId] = true" />
             </span>
             <span class="design-switch__text">
-              <span class="design-switch__name">{{ d.name }}</span>
+              <span class="design-switch__name">{{ d.nameKey ? t(d.nameKey) : d.name }}</span>
               <span v-if="d.descriptionKey" class="design-switch__desc">{{ t(d.descriptionKey) }}</span>
             </span>
             <span v-if="d.presetId === currentId" class="design-switch__badge">

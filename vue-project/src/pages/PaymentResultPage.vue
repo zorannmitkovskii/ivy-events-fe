@@ -108,6 +108,7 @@ import { isAuthenticated, refreshAccessToken } from "@/services/auth.service";
 import { getErrorMessage } from "@/services/apiError";
 import { onboardingStore, setEventId, setEventStatus } from "@/store/onboarding.store";
 import { usePublishConfirmation } from "@/composables/usePublishConfirmation";
+import { trackPaid } from "@/composables/useSiteAnalytics";
 import { safePublicUrl, editorLocation } from "@/utils/publishOutcome";
 import PublishedInvitation from "@/components/payment/PublishedInvitation.vue";
 import InvitationShare from "@/components/payment/InvitationShare.vue";
@@ -266,7 +267,10 @@ watch(phase, async (now, before) => {
     selectThisEvent();
     setEventStatus("ACTIVE");
   }
-  if (now !== before && (now === "published" || now === "paid")) reloadEntitlements();
+  if (now !== before && (now === "published" || now === "paid")) {
+    reloadEntitlements();
+    trackPaid(orderRef.value);
+  }
   if (now === before || now === "loading" || now === "confirming") return;
   await nextTick();
   headingRef.value?.focus?.();

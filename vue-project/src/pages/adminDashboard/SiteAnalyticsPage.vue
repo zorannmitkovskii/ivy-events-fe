@@ -81,6 +81,29 @@
                   :empty="t('siteAnalytics.noReferrers')" />
       </section>
 
+      <!-- Which post brings customers: every source to its last step. -->
+      <section class="sources" data-testid="traffic-sources">
+        <h2>{{ t('siteAnalytics.sources.title') }}</h2>
+        <p class="muted hint">{{ t('siteAnalytics.sources.hint') }}</p>
+        <p v-if="!report.sources?.length" class="muted">{{ t('siteAnalytics.sources.empty') }}</p>
+        <div v-else class="scroll" tabindex="0" role="region" :aria-label="t('siteAnalytics.sources.title')">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ t('siteAnalytics.sources.cols.name') }}</th>
+                <th v-for="col in SOURCE_COLS" :key="col" scope="col" class="num">{{ t('siteAnalytics.sources.cols.' + col) }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in report.sources" :key="row.name">
+                <th scope="row">{{ row.name || t('siteAnalytics.sources.unknown') }}</th>
+                <td v-for="col in SOURCE_COLS" :key="col" class="num">{{ col === 'revenue' ? money(row.revenue) : row[col].toLocaleString() }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- Errors visitors ran into: the first place to look when a page loses people. -->
       <dl class="tiles errors" data-testid="traffic-errors">
         <div>
@@ -142,7 +165,7 @@
           <li v-for="(step, index) in visit.steps" :key="index" :class="'step-' + step.type.toLowerCase()">
             <span class="when">{{ clock(step.at) }}</span>
             <span class="kind">{{ t('siteAnalytics.sessions.types.' + step.type) }}</span>
-            <span class="what">{{ step.type === 'PAGE_VIEW' ? step.path : step.label }}</span>
+            <span class="what">{{ stepText(step) }}</span>
             <span v-if="step.type !== 'PAGE_VIEW' && step.path" class="muted where">{{ step.path }}</span>
           </li>
         </ol>
@@ -175,7 +198,15 @@ const PERIOD_GROUPS = [
   { key: 'year', options: ['THIS_YEAR', 'LAST_YEAR', 'LAST_5_YEARS'] },
 ]
 
-const { t, locale } = useI18n()
+const SOURCE_COLS = ['visitors', 'designs', 'editors', 'signups', 'checkouts', 'purchases', 'revenue']
+
+const { t, te, locale } = useI18n()
+
+function stepText(step) {
+  if (step.type === 'PAGE_VIEW') return step.path
+  const key = `siteAnalytics.sessions.stepNames.${step.label}`
+  return step.type === 'STEP' && te(key) ? t(key) : step.label
+}
 
 const report = ref(null)
 const period = ref('THIS_MONTH')
@@ -257,6 +288,43 @@ async function load() {
 </script>
 
 <style scoped>
+.sources {
+  margin: 0 0 1.5rem;
+}
+
+.sources h2 {
+  font-size: 0.95rem;
+  margin: 0 0 0.25rem;
+}
+
+.sources .scroll {
+  overflow-x: auto;
+}
+
+.sources table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.sources th,
+.sources td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--line, #eee);
+  text-align: left;
+  font-weight: 400;
+}
+
+.sources thead th {
+  color: var(--ink-3, #777);
+  white-space: nowrap;
+}
+
+.sources .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .traffic-page {
   padding: 1.5rem;
 }

@@ -42,7 +42,7 @@
 
     <div class="field-row">
       <div class="field">
-        <label :for="ids.date">{{ t('editSection.weddingDate') }}</label>
+        <label :for="ids.date">{{ t(titleMode ? 'editSection.eventDate' : 'editSection.weddingDate') }}</label>
         <input :id="ids.date" class="input" type="date" v-model="draft.date" data-info-field="date" :aria-invalid="isInvalid('date')" :aria-describedby="describedBy('date')" />
         <p v-if="isInvalid('date')" :id="errorId('date')" class="field-error" data-testid="info-field-error"><span aria-hidden="true">! </span>{{ t('onboarding.eventBasics.errors.date') }}</p>
       </div>

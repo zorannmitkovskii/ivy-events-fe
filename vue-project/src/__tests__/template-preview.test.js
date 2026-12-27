@@ -279,7 +279,7 @@ describe('sample content is labelled', () => {
     route.params = { lang: 'mk' }
     const wrapper = mountPage('mk')
     await flushPromises()
-    await openPreview(wrapper)
+    await openPreview(wrapper, mk.onboarding.invitations.card.names['persian-wedding'])
     expect($('template-preview-sample').textContent).toContain(mk.onboarding.invitations.previewDialog.sample)
     expect($('template-preview-mobile').textContent.trim()).toBe(mk.onboarding.invitations.previewDialog.mobile)
     wrapper.unmount()

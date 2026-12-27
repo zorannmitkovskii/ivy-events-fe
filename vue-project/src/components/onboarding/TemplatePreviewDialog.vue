@@ -155,6 +155,7 @@ const stage = ref({ width: 0, height: 0 });
 let returnFocusTo = null;
 let observer = null;
 let frameWindow = null;
+let frameWait = 0;
 
 const ownItems = computed(() => [
   props.ownBasics && t('onboarding.invitations.previewDialog.items.basics'),
@@ -238,11 +239,11 @@ function onFrameKeydown(e) {
   if (e.key === 'Escape') close();
 }
 function detachFrame() {
+  clearInterval(frameWait);
   try { frameWindow?.removeEventListener('keydown', onFrameKeydown); } catch { /* frame gone */ }
   frameWindow = null;
 }
-function onFrameLoad() {
-  loaded.value = true;
+function listenToFrame() {
   detachFrame();
   try {
     frameWindow = frameRef.value?.contentWindow || null;
@@ -251,13 +252,30 @@ function onFrameLoad() {
     frameWindow = null;
   }
 }
+function onFrameLoad() {
+  loaded.value = true;
+  listenToFrame();
+}
+// "load" comes only after the last photo. The invitation is there to be
+// touched long before that, and Escape in it did nothing until then.
+function waitForFrame() {
+  clearInterval(frameWait);
+  frameWait = setInterval(() => {
+    try {
+      const doc = frameRef.value?.contentDocument;
+      if (doc && doc.URL !== 'about:blank' && doc.readyState !== 'loading') listenToFrame();
+    } catch {
+      clearInterval(frameWait);
+    }
+  }, 100);
+}
 
 function lockScroll(lock) {
   // The catalogue keeps its place underneath; it just does not scroll.
   document.body.style.overflow = lock ? 'hidden' : '';
 }
 
-watch(() => props.src, () => { loaded.value = false; });
+watch(() => props.src, () => { loaded.value = false; if (props.open) waitForFrame(); });
 
 watch(
   () => props.open,
@@ -268,6 +286,7 @@ watch(
       lockScroll(true);
       await nextTick();
       measure();
+      waitForFrame();
       if (typeof ResizeObserver !== 'undefined' && stageRef.value) {
         observer = new ResizeObserver(measure);
         observer.observe(stageRef.value);

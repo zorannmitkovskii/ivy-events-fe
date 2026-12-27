@@ -118,6 +118,10 @@
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
                 gtag('config', GA_ID);
+                // The steps to buying (useSiteAnalytics): only once this has loaded.
+                window.ivyTrack = function(name, params) {
+                    if (!window['ga-disable-' + GA_ID]) gtag('event', name, params || {});
+                };
             };
             // Withdrawing consent: GA's own switch stops it sending anything more.
             window.ivyDisableAnalytics = function() {

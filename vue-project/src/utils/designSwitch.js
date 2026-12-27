@@ -126,7 +126,7 @@ export function countOwnSlots(size, ...sources) {
  * draw (a known preset), once each, in the catalogue's order.
  *
  * @returns {{ presetId: string, templateId: string, name: string,
- *             descriptionKey: string, thumbnailUrl: string }[]}
+ *             nameKey: string, descriptionKey: string, thumbnailUrl: string }[]}
  */
 export function switchableDesigns(templates = []) {
   const seen = new Set();
@@ -140,6 +140,7 @@ export function switchableDesigns(templates = []) {
       presetId,
       templateId: tpl.id || presetId,
       name: tpl.name || DESIGN_PRESETS[presetId].name,
+      nameKey: templateTraits(tpl.path)?.nameKey || '',
       descriptionKey: templateTraits(tpl.path)?.descriptionKey || '',
       thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || defaultThumbnail(tpl.path),
     });
@@ -147,8 +148,10 @@ export function switchableDesigns(templates = []) {
   return out;
 }
 
-/** The name to show for the current design (builder included). */
-export function designName(designId, designs = []) {
+/** The name to show for the current design (builder included), in the page's language with `t`. */
+export function designName(designId, designs = [], t = null) {
+  const nameKey = templateTraits(designId)?.nameKey;
+  if (t && nameKey) return t(nameKey);
   const listed = designs.find((d) => d.presetId === designId);
   if (listed) return listed.name;
   return DESIGN_PRESETS[designId]?.name || '';

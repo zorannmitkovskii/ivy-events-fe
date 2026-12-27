@@ -88,6 +88,7 @@ import { resendVerificationCode, verifyEmail, exchangeOAuthCode, assignRole, ref
 import { landingAfterAuth } from "@/router/landing";
 import { pendingInvitePath } from "@/services/agencyInvite.service";
 import { takeGoogleIntent } from "@/services/googleOAuth";
+import { trackStep } from "@/composables/useSiteAnalytics";
 import { resumeDraftAfterAuth } from "@/composables/useDraftSync";
 import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 
@@ -125,11 +126,13 @@ onMounted(async () => {
     await exchangeOAuthCode(route.query.code, redirectUri);
 
     // Assign USER role only if user has no meaningful role yet
+    let newAccount = false;
     try {
       const claims = decodeJwtPayload(localStorage.getItem("access_token"));
       const existingRoles = claims?.realm_access?.roles || [];
       const hasExistingRole = ["ADMIN", "VENDOR", "VENDOR_MEMBER", "AGENCY", "AGENCY_MEMBER"].some(r => existingRoles.includes(r));
 
+      newAccount = !hasExistingRole && !existingRoles.includes("USER");
       if (!hasExistingRole) {
         await assignRole(claims.email, "USER");
       }
@@ -149,6 +152,7 @@ onMounted(async () => {
       await router.replace(vendorPath);
       return;
     }
+    if (newAccount) trackStep("signed_up");
 
     // A guest's invitation draft (INV-104) goes back to its editor: created
     // as the account's event, or with the choice when the account has one.

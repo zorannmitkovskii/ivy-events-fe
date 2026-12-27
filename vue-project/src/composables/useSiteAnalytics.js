@@ -1,4 +1,5 @@
 import { baseUrl } from '@/services/baseUrl'
+import { forgetVisitSource, visitSource } from '@/utils/visitSource'
 
 /**
  * Site-wide traffic: who came, what they clicked, how long they stayed
@@ -84,8 +85,11 @@ export function setConsent(accepted) {
     trackPageView(currentPath())
     // Google Analytics waits in index.html for the same answer.
     if (typeof window !== 'undefined' && typeof window.ivyLoadAnalytics === 'function') window.ivyLoadAnalytics()
+    // The design they were already looking at when they answered.
+    if (openStep) trackStep(openStep)
   } else {
     queue = []
+    forgetVisitSource()
     // Withdrawing stops Google Analytics too, at once, if it was already loaded.
     if (typeof window !== 'undefined' && typeof window.ivyDisableAnalytics === 'function') window.ivyDisableAnalytics()
   }
@@ -162,6 +166,7 @@ export function flush() {
   const payload = JSON.stringify({
     sessionId: sessionId(),
     consented: true,
+    source: visitSource(),
     events: queue,
   })
   queue = []
@@ -193,6 +198,89 @@ export function trackPageView(path, referrer = null) {
 export function trackClick(label, path = null) {
   if (!label) return
   enqueue({ type: 'CLICK', label, path: path ?? currentPath(), locale: currentLocale() })
+}
+
+// ── the way to buying ─────────────────────────────────────────────────────
+
+/** Our steps, and what Google Analytics calls the same thing. */
+const GOOGLE_NAMES = {
+  design_opened: 'view_item',
+  editor_opened: 'editor_opened',
+  signed_up: 'sign_up',
+  checkout_started: 'begin_checkout',
+}
+
+const PLATFORM_CURRENCY = 'MKD'
+const CHECKOUT_KEY = 'ivy_checkout'
+
+/** The step of the page that is open now, for a visitor who has not answered yet. */
+let openStep = null
+let openStepPath = ''
+
+/** One open page is one step, however often its address changes its query. */
+function openPage(to) {
+  const step = stepOfRoute(to)
+  const same = step === openStep && to?.path === openStepPath
+  openStep = step
+  openStepPath = to?.path || ''
+  if (step && !same) trackStep(step)
+}
+
+function toGoogle(name, params = {}) {
+  try {
+    if (hasConsent() && typeof window.ivyTrack === 'function') window.ivyTrack(name, params)
+  } catch {
+    // A counter never breaks a page.
+  }
+}
+
+export function trackStep(step) {
+  if (!GOOGLE_NAMES[step] || !hasConsent()) return
+  enqueue({ type: 'STEP', label: step, path: currentPath(), locale: currentLocale() })
+  toGoogle(GOOGLE_NAMES[step])
+}
+
+/**
+ * Which step a route is, if any: a design's example, or the editor with an
+ * invitation that is not saved yet. A guest reading an invitation and an owner
+ * editing a saved one are neither.
+ */
+export function stepOfRoute(to) {
+  if (to?.name !== 'weddingInvitation') return null
+  const query = to.query || {}
+  if (query.eventId || query.preview || query.token) return null
+  return query.edit === 'true' ? 'editor_opened' : 'design_opened'
+}
+
+/** The checkout is about to leave for the bank; the amount waits for the way back. */
+export function trackCheckout(orderRef, amount, currency) {
+  try {
+    if (hasConsent() && orderRef) {
+      const value = currency === PLATFORM_CURRENCY ? Number(amount) || null : null
+      sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({ orderRef, value }))
+    }
+  } catch {
+    // Without storage the payment is still made, only not counted here.
+  }
+  trackStep('checkout_started')
+  flush()
+}
+
+/**
+ * The server confirmed a payment. Counted once, and only in the visit that
+ * started it: opening the same result page again is not a second purchase.
+ */
+export function trackPaid(orderRef) {
+  try {
+    const started = JSON.parse(sessionStorage.getItem(CHECKOUT_KEY) || 'null')
+    if (!started || started.orderRef !== orderRef) return
+    sessionStorage.removeItem(CHECKOUT_KEY)
+    trackPurchase(started.value)
+    toGoogle('purchase', started.value ? { value: started.value, currency: PLATFORM_CURRENCY } : {})
+    flush()
+  } catch {
+    // Deliberately silent.
+  }
 }
 
 export function trackPurchase(valueAmount, label = null) {
@@ -373,10 +461,14 @@ export function installSiteAnalytics(router) {
     trackPageView(currentPath())
   }
 
+  // Opened straight on a design: the first navigation can be over by now.
+  openPage(router?.currentRoute?.value)
+
   if (router && typeof router.afterEach === 'function') {
     router.afterEach((to) => {
       const path = to.fullPath ? to.fullPath.split('?')[0] : to.path
       trackPageView(path)
+      openPage(to)
     })
   }
 
@@ -414,6 +506,8 @@ export function resetSiteAnalyticsForTest() {
   started = false
   referrerUsed = false
   errorsSent = 0
+  openStep = null
+  openStepPath = ''
 }
 
 export default function useSiteAnalytics() {

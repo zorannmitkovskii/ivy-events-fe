@@ -13,6 +13,7 @@ import { useAuthUser } from "@/composables/useAuthUser";
 import { refreshAccessToken } from "@/services/auth.service";
 import { cpayService } from "@/services/cpay.service";
 import { redirectToCpay } from "@/utils/redirectToCpay";
+import { trackCheckout } from "@/composables/useSiteAnalytics";
 import { getErrorMessage } from "@/services/apiError";
 import publicApi from "@/services/backendApi";
 import PricingFeature from "@/components/cards/PricingFeature.vue";
@@ -264,6 +265,7 @@ async function checkout() {
     const orderRef = fields?.Details2 || fields?.details2 || "";
     if (orderRef) sessionStorage.setItem(LAST_ORDER_REF_KEY, orderRef);
 
+    trackCheckout(orderRef, cartTotal.value, cartCurrency.value);
     redirectToCpay(paymentUrl, fields);
   } catch (e) {
     const kind = publishFailureKind(e);

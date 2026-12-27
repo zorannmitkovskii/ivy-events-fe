@@ -241,7 +241,7 @@ const filteredInvitations = computed(() => {
     const known = templateTraits(tpl.path);
     return {
       id: tpl.id,
-      name: tpl.name,
+      name: known ? t(known.nameKey) : tpl.name,
       subtitle: known ? t(known.descriptionKey) : (tpl.description || ''),
       traits: known ? known.traits : [],
       thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || defaultThumbnail(tpl.path),

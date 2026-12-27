@@ -134,8 +134,8 @@ describe('the cards', () => {
     const wrapper = mountPage('mk')
     await flushPromises()
 
-    const card = cardByName(wrapper, 'Persian Wedding')
-    // The localized text wins over the admin's untranslated line.
+    // The name and the text in the page's language win over the server's.
+    const card = cardByName(wrapper, mk.onboarding.invitations.card.names['persian-wedding'])
     expect(card.find('[data-testid="invitation-card-description"]').text()).toBe(mk.onboarding.invitations.card.designs['persian-wedding'])
     const traits = card.find('[data-testid="invitation-card-traits"]')
     expect(traits.element.tagName).toBe('DL')

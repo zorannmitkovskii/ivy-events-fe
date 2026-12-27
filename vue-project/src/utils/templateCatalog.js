@@ -84,7 +84,7 @@ export function inRankOrder(templates = []) {
  * The traits of a template, or null when its path is not a design the code
  * knows. `traits` are i18n keys under onboarding.invitations.card.traits.
  *
- * @returns {{ presetId: string, descriptionKey: string,
+ * @returns {{ presetId: string, nameKey: string, descriptionKey: string,
  *             traits: { kind: string, value: string }[] } | null}
  */
 export function templateTraits(path) {
@@ -95,6 +95,7 @@ export function templateTraits(path) {
   const values = { ...family, opening: openingOf(preset) };
   return {
     presetId,
+    nameKey: `onboarding.invitations.card.names.${presetId}`,
     descriptionKey: `onboarding.invitations.card.designs.${presetId}`,
     traits: TRAIT_KINDS.filter((k) => values[k]).map((kind) => ({ kind, value: values[kind] })),
   };

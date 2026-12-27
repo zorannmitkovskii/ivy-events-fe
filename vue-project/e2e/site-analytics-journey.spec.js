@@ -17,6 +17,11 @@ const REPORT = {
   errors: 7, errorVisitors: 3,
   topErrors: [{ name: 'PUT /guests/{id} 500', total: 5 }],
   topErrorPages: [{ name: '/mk/dashboard/events/guests', total: 5 }],
+  sources: [
+    { name: 'instagram / bio / zima27', visitors: 21, designs: 15, editors: 6, signups: 3, checkouts: 2, purchases: 1, revenue: 1990 },
+    { name: 'google.com', visitors: 9, designs: 4, editors: 1, signups: 0, checkouts: 0, purchases: 0, revenue: 0 },
+    { name: '', visitors: 10, designs: 2, editors: 0, signups: 0, checkouts: 0, purchases: 0, revenue: 0 },
+  ],
 }
 
 const FUNNEL = {
@@ -61,6 +66,11 @@ test('the traffic page shows errors, the funnel and the latest visits', async ({
   const errors = page.getByTestId('traffic-errors')
   await expect(errors).toContainText('7')
   await expect(page.getByText('PUT /guests/{id} 500').first()).toBeVisible()
+
+  const sources = page.getByTestId('traffic-sources')
+  await expect(sources.locator('tbody tr')).toHaveCount(3)
+  await expect(sources.locator('tbody tr').first()).toContainText('instagram / bio / zima27')
+  await expect(sources).toContainText('Директно или непознато')
 
   const funnel = page.getByTestId('traffic-funnel')
   await expect(funnel.locator('li')).toHaveCount(5)

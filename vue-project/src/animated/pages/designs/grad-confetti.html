@@ -356,7 +356,9 @@ html,body{overflow-x:clip}
   const nm=(cls)=>words.map((w,i)=>w==='&'?`<span class="w amp">&amp;</span>`:`<span class="w${cls&&!D.groom&&words.length>1&&i===words.length-1?' hl':''}">${esc(w)}</span>`).join(' ');
   $('#cnames').innerHTML=nm(1);$('#fnames').innerHTML=nm(0);
   function fit(el,min){el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&fs>min){fs-=1.5;el.style.fontSize=fs+'px'}}
-  const lay=()=>{fit($('#cnames'),22);fit($('#fnames'),20)};lay();addEventListener('resize',lay);document.fonts&&document.fonts.ready.then(lay);
+  /* wide letters (МК, ШЖ) are wider than the circle at the set size */
+  const fitIni=()=>{const e=$('.ini');if(!e)return;e.style.fontSize='';const w=$('#disc').clientWidth*.78,r=e.offsetWidth;if(r>w)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*w/r+'px'};
+  const lay=()=>{fit($('#cnames'),22);fit($('#fnames'),20);fitIni()};lay();addEventListener('resize',lay);document.fonts&&document.fonts.ready.then(lay);
 
   const cd={};$$('[data-cd]').forEach(e=>cd[e.dataset.cd]=e);
   P.countdown(t=>{for(const k in cd)cd[k].textContent=String(t[k]).padStart(2,'0')});

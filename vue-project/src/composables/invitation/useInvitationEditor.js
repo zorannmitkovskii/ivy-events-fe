@@ -1,3 +1,4 @@
+import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { guestPreviewNotes, basicsProblems } from '@/utils/guestPreviewNotes';
@@ -76,7 +77,9 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
 
   // A title, not a couple, for everything but weddings and anniversaries (INV-104).
   const titleMode = computed(() => {
-    const category = backendData.value?.event?.eventCategory || (eventId ? '' : onboardingStore.selectedCategory);
+    const category = backendData.value?.event?.eventCategory || (eventId ? '' : onboardingStore.selectedCategory
+      // Opened by its address, no occasion chosen: the one the design is for.
+      || DESIGN_PRESETS[designId.value]?.category);
     return !!category && !usesCoupleNames(category);
   });
 
@@ -389,7 +392,7 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
   const currentDesignName = computed(() =>
     designId.value === BUILDER_DESIGN_ID
       ? t('editSection.designSwitch.builderName')
-      : designName(designId.value, switchDesigns.value)
+      : designName(designId.value, switchDesigns.value, t)
   );
 
   async function switchDesign(target) {

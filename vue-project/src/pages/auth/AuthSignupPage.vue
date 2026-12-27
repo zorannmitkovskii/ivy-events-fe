@@ -253,6 +253,7 @@ import { agencyRegistryService, stashApplication } from "@/services/agencyRegist
 import { resumePendingGoogleSignIn, startGoogleSignIn } from '@/services/googleOAuth';
 import { setEmail, setTempPassword, setTempUsername, clearTempCredentials } from "@/store/onboarding.store";
 import { passwordProblems } from "@/utils/passwordRules";
+import { trackStep } from "@/composables/useSiteAnalytics";
 import { ApiError } from "@/services/apiError";
 import { clearVendorDraft, emptyVendorBasics, stashVendorDraft, vendorBasicsComplete } from "@/services/vendorOnboarding.service";
 import { useI18n } from "vue-i18n";
@@ -599,6 +600,9 @@ async function onRegister() {
       // is the application below, which the administrator approves.
       accountType: "PERSONAL",
     });
+
+    // Those who came to make an invitation; vendors and agencies are not buyers.
+    if (![AGENCY, VENDOR].includes(accountType.value)) trackStep("signed_up");
 
     if (accountType.value === AGENCY) {
       await sendAgencyApplication(firstNameVal, lastNameVal);

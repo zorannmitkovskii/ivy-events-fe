@@ -296,6 +296,17 @@ describe('labels and errors tied to their fields', () => {
     w.unmount()
   })
 
+  it('Info: only a couple’s event has a wedding date', async () => {
+    const dateLabel = (titleMode) => {
+      const w = mount(EditInfoPanel, { props: { titleMode }, global: { plugins: [i18n] } })
+      const label = w.get(`label[for="${w.get('[data-info-field="date"]').attributes('id')}"]`).text()
+      w.unmount()
+      return label
+    }
+    expect(dateLabel(false)).toBe('Wedding Date')
+    expect(dateLabel(true)).toBe('Event date')
+  })
+
   it('programme items: a real toggle button with aria-expanded, a named delete, labelled fields', async () => {
     const w = mount(EditAgendaModal, {
       props: { open: true, items: [{ id: 'a-1', type: 'CEREMONY', time: '16:30' }] },
