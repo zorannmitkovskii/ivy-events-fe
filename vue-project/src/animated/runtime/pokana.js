@@ -319,35 +319,42 @@
       });
       box.querySelectorAll('label').forEach(l => { l.style.display = ''; });
     }
-    // колку придружници: полиња по човек
-    const extra = document.createElement('div');
-    function companions(n, first) {
-      const old = {}; extra.querySelectorAll('input,select').forEach(f => { old[f.name] = f.value; });
-      extra.innerHTML = '';
-      if (first) diet(extra, 'g0').forEach(x => extra.appendChild(x));
-      for (let i = 1; i <= n; i++) {
-        extra.appendChild(clone(nameL, 'Име и презиме на придружник', 'n' + i));
-        extra.appendChild(options(clone(selL, 'Возраст', 'c' + i), [['0', 'Возрасен'], ['1', 'Дете']]));
-        diet(extra, 'g' + i).forEach(x => extra.appendChild(x));
-      }
-      extra.querySelectorAll('label').forEach(l => { l.hidden = false; l.style.display = ''; });
-      extra.querySelectorAll('input,select').forEach(f => { if (old[f.name] !== undefined) f.value = old[f.name]; });
+    // „+ Додади гостин“: секој нов гостин е свој блок со име, возраст и исхрана, и може да се отстрани
+    const extra = document.createElement('div'), rows = [], maxMore = people.length ? 5 : max - 1;
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'pk-add';
+    add.innerHTML = '<span aria-hidden="true">+</span><span>' + esc(tr('Додади гостин')) + '</span>';
+    function renumber() {
+      rows.forEach((r, k) => {
+        const i = k + 1, t = tr('Гостин') + ' ' + (i + 1 - (people.length ? 1 : 0));
+        r.querySelector('.pk-who').textContent = t;
+        r.querySelector('.pk-del').setAttribute('aria-label', tr('Отстрани') + ': ' + t);
+        r.querySelectorAll('[data-pk]').forEach(f => { f.name = f.dataset.pk + i; });
+      });
+      add.hidden = rows.length >= maxMore;
     }
+    function addGuest() {
+      if (rows.length >= maxMore) return;
+      const r = document.createElement('div'), top = document.createElement('div'), del = document.createElement('button');
+      r.className = 'pk-guest'; top.className = 'pk-top';
+      del.type = 'button'; del.className = 'pk-del'; del.textContent = tr('Отстрани');
+      del.addEventListener('click', () => { rows.splice(rows.indexOf(r), 1); r.remove(); renumber(); showErr(''); add.focus(); });
+      top.append(head(''), del);
+      r.append(top, clone(nameL, 'Име и презиме', 'n'), options(clone(selL, 'Возраст', 'c'), [['0', 'Возрасен'], ['1', 'Дете']]), ...diet(r, 'g'));
+      r.querySelectorAll('label').forEach(l => { l.hidden = false; l.style.display = ''; });
+      r.querySelectorAll('input,select').forEach(f => { f.dataset.pk = f.name; });
+      rows.push(r); extra.append(r); renumber(); r.querySelector('input').focus();
+    }
+    add.addEventListener('click', addGuest);
     if (ctx) {
       dietL.style.display = 'none';
-      const s = selL.querySelector('select');
-      if (people.length) {
-        selL.style.display = ''; setCap(selL, 'Дополнителни придружници');
-        options(selL, [0, 1, 2, 3, 4, 5].map(n => [String(n), String(n)]));
-        selL.before(box); selL.after(extra);
-        s.addEventListener('change', () => companions(+s.value, false));
-      } else {
-        options(selL, Array.from({ length: max }, (_, i) => [String(i + 1), String(i + 1)]));
-        selL.after(extra); companions(0, true);
-        s.addEventListener('change', () => companions(+s.value - 1, true));
+      selL.style.display = 'none';
+      selL.before(box); selL.after(extra, add); renumber();
+      if (!people.length) {
+        diet(box, 'g0').forEach(x => { x.style.display = ''; box.appendChild(x); });
         const how = options(clone(selL, 'Како да ве известиме?', 'how'), [['', 'Не е потребно'], ['email', 'Е-пошта'], ['phone', 'Телефон']]);
+        how.style.display = '';
         const via = clone(nameL, 'Е-пошта', 'via'); via.style.display = 'none';
-        extra.after(how, via);
+        add.after(how, via);
         how.querySelector('select').addEventListener('change', e => { const v = e.target.value; via.style.display = v ? '' : 'none'; setCap(via, v === 'phone' ? 'Телефон' : 'Е-пошта'); via.querySelector('input').type = v === 'phone' ? 'tel' : 'email'; });
       }
       if (R.closed) { showErr('Одговорите сè уште не се отворени.'); form.querySelector('[type=submit]').disabled = true; }
@@ -369,6 +376,8 @@
       if (!ans) return showErr('Изберете дали ќе дојдете.');
       if (!n) { f.focus(); f.classList.add('err'); return showErr('Напишете го вашето име.'); }
       f.classList.remove('err'); showErr('');
+      const noName = ans === 'yes' && rows.map(r => r.querySelector('input')).find(x => !x.value.trim());
+      if (noName) { noName.focus(); return showErr('Напишете го името на гостинот или отстранете го.'); }
       const val = k => (form.elements[k] ? form.elements[k].value.trim() : ''), yesA = ans === 'yes';
       if (ctx && R.send) {
         const guests = people.length
@@ -384,7 +393,7 @@
       const first = n.split(' ')[0];
       const m = ans === 'no'
         ? { t: tr('Ви благодариме што ни јавивте'), s: tr('Ќе ни недостасувате') + (first ? ', ' + first : '') + '.' }
-        : { t: tr('Ви благодариме') + (first ? ', ' + first : '') + '!', s: !data.day ? tr('Се гледаме!') : LANG === 'en' ? 'See you on ' + data.month + ' ' + data.day + '.' : tr('Се гледаме на') + ' ' + data.day + ' ' + data.month + '.' };
+        : { t: tr('Ви благодариме') + (first ? ', ' + first : '') + '!', s: !data.day || document.documentElement.classList.contains('ivg-krie') ? tr('Се гледаме!') : LANG === 'en' ? 'See you on ' + data.month + ' ' + data.day + '.' : tr('Се гледаме на') + ' ' + data.day + ' ' + data.month + '.' };
       const th = form.querySelector('[data-thanks]');
       if (th) {
         const t = th.querySelector('[data-thx-t]'), s = th.querySelector('[data-thx-s]');
@@ -418,7 +427,12 @@
     lang: LANG, tr, esc, boja, theme, mix, readable, contrast, open, finish, start, go, sign, signs, signSvg, paintSign, still, embedded: !!ctx };
   // font-size без премин: кај „намалено движење“ скриптата за долго име инаку ја чита старата големина
   const nm = document.createElement('style');
-  nm.textContent = '@media (prefers-reduced-motion:reduce){.hero h1,footer .n,.name{transition-property:none!important}}';
+  nm.textContent = `.pk-add,.pk-del{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;font:inherit!important;color:inherit!important;text-align:center!important}
+.pk-add{display:flex!important;align-items:center!important;justify-content:center!important;gap:.5em!important;width:100%!important;min-height:50px!important;margin:18px 0 6px!important;padding:8px 16px!important;border:1.5px dashed currentColor!important;border-radius:10px!important}
+.pk-add[hidden]{display:none!important}.pk-add span:first-child{font-size:1.5em;line-height:1}
+.pk-add:focus-visible,.pk-del:focus-visible{outline:2px solid currentColor!important;outline-offset:3px!important}
+.pk-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px}.pk-del{min-height:44px!important;padding:0 4px!important;display:inline-flex!important;align-items:center!important;text-decoration:underline!important;text-underline-offset:3px!important;opacity:.85;font-size:.92em!important}
+` + '@media (prefers-reduced-motion:reduce){.hero h1,footer .n,.name{transition-property:none!important}}';
   document.head.appendChild(nm);
   if (document.readyState !== 'loading') fill(); else document.addEventListener('DOMContentLoaded', () => fill());
   // во srcdoc „#дел“ би ја отворил страницата на домаќинот: скроламе сами; надворешен линк секогаш во нов таб

@@ -184,6 +184,22 @@ window.PREVOD={
   "Emri dhe mbiemri i shoqëruesit",
   "Companion’s full name"
  ],
+ "Гостин": [
+  "Mysafiri",
+  "Guest"
+ ],
+ "Додади гостин": [
+  "Shto mysafir",
+  "Add guest"
+ ],
+ "Отстрани": [
+  "Hiqe",
+  "Remove"
+ ],
+ "Напишете го името на гостинот или отстранете го.": [
+  "Shkruani emrin e mysafirit ose hiqeni.",
+  "Enter the guest’s name or remove them."
+ ],
  "Возраст": [
   "Mosha",
   "Age"
