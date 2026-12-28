@@ -1,25 +1,17 @@
 <template>
   <SitePage>
   <div class="directory-page">
-    <!--
-      The directory had neither header nor footer: a reader who arrived here
-      had no way on to any other part of the site, and no way back. It is a
-      public marketing page and now looks like one (IVY-1401) — SitePage is
-      what brings both, and the redesign's stylesheet with them.
-    -->
-    <PageHero :eyebrow="t('directory.title')" :title="t('directory.subtitle')" />
+    <section class="page-hero">
+      <div class="wrap">
+        <h1>{{ t('directory.heading') }}</h1>
+        <p class="lead">{{ t('directory.lead') }}</p>
+      </div>
+    </section>
 
   <div class="directory">
-
-    <form class="filters" @submit.prevent="search">
-      <input
-        v-model="filters.q"
-        class="search"
-        type="search"
-        :placeholder="t('directory.searchPlaceholder')"
-        :aria-label="t('directory.searchPlaceholder')"
-      />
-
+    <!-- No filters over an empty base: there is nothing to narrow, and a
+         visitor must not think they searched wrongly. -->
+    <form v-if="showFilters" class="filters" data-testid="directory-filters" @submit.prevent="search">
       <select v-model="filters.type" :aria-label="t('directory.category')">
         <option value="">{{ t('directory.allCategories') }}</option>
         <option v-for="type in TYPES" :key="type" :value="type">
@@ -32,12 +24,21 @@
         <option v-for="city in cities" :key="city" :value="city">{{ city }}</option>
       </select>
 
-      <button class="btn" type="submit">{{ t('directory.search') }}</button>
+      <input
+        v-if="hasResults || filters.q"
+        v-model="filters.q"
+        class="search"
+        type="search"
+        :placeholder="t('directory.searchPlaceholder')"
+        :aria-label="t('directory.searchPlaceholder')"
+      />
+
+      <button class="btn btn-primary" type="submit">{{ t('directory.search') }}</button>
     </form>
 
     <!-- The shared tags vendors picked. Only the ones somebody carries: a chip
          that leads to an empty list is a dead end dressed as a filter. -->
-    <ul v-if="tagChips.length" class="tag-filter" :aria-label="t('tags.filter')">
+    <ul v-if="showFilters && tagChips.length && (hasResults || filters.tag)" class="tag-filter" :aria-label="t('tags.filter')">
       <li v-for="tag in tagChips" :key="tag.slug">
         <button
           type="button"
@@ -48,7 +49,20 @@
       </li>
     </ul>
 
-    <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
+    <p v-if="status === 'loading'" class="state" role="status">{{ t('directory.loading') }}</p>
+    <div v-else-if="status === 'error'" class="state" role="alert" data-testid="directory-error">
+      <p>{{ t('directory.loadError') }}</p>
+      <button type="button" class="btn btn-ghost" @click="load">{{ t('directory.retry') }}</button>
+    </div>
+    <div v-else-if="status === 'empty'" class="state" data-testid="directory-empty">
+      <h2>{{ t('directory.preparing') }}</h2>
+      <p>{{ t('directory.preparingText') }}</p>
+      <router-link class="btn btn-primary" :to="{ name: 'BecomeVendor' }">{{ t('directory.openProfile') }}</router-link>
+    </div>
+    <div v-else-if="status === 'no-match'" class="state" data-testid="directory-no-match">
+      <p>{{ t('directory.noResults') }}</p>
+      <button type="button" class="btn btn-ghost" @click="clearFilters">{{ t('directory.clearFilters') }}</button>
+    </div>
     <template v-else>
       <!-- Paid places, on the first page only, and said so on every badge (TD-13). -->
       <section v-if="featured.length" class="featured" aria-labelledby="featured-title" data-testid="featured-row">
@@ -58,13 +72,12 @@
         </ul>
       </section>
 
-      <p v-if="!results.length && !featured.length" class="state">{{ t('directory.noResults') }}</p>
       <ul v-if="results.length" class="cards" data-testid="directory-results">
         <li v-for="vendor in results" :key="vendor.id"><VendorDirectoryCard :vendor="vendor" /></li>
       </ul>
     </template>
 
-    <nav v-if="totalPages > 1" class="pager" :aria-label="t('directory.pages')">
+    <nav v-if="status === 'ready' && totalPages > 1" class="pager" :aria-label="t('directory.pages')">
       <button class="link-btn" :disabled="page === 0" @click="goTo(page - 1)">
         {{ t('directory.previous') }}
       </button>
@@ -74,7 +87,7 @@
       </button>
     </nav>
 
-    <aside class="join">
+    <aside v-if="status !== 'empty'" class="join">
       <div>
         <h2>{{ t('vendorJoin.directoryTitle') }}</h2>
         <p>{{ t('vendorJoin.directoryText') }}</p>
@@ -89,7 +102,6 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import SitePage from '@/layouts/SitePage.vue'
-import PageHero from '@/components/ui/PageHero.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { vendorDirectoryService } from '@/services/vendorDirectory.service'
@@ -108,11 +120,16 @@ const router = useRouter()
 const results = ref([])
 const featured = ref([])
 const cities = ref([])
-const loading = ref(true)
+/** loading · ready · empty (nobody has a public profile yet) · no-match (the filters fit nobody) · error */
+const status = ref('loading')
+/** Whether there is anybody to filter; null until the first answer. */
+const baseHasVendors = ref(null)
 const page = ref(0)
 const totalPages = ref(1)
 const tags = ref([])
 
+const showFilters = computed(() => baseHasVendors.value === true)
+const hasResults = computed(() => results.value.length > 0 || featured.value.length > 0)
 const tagChips = computed(() => tags.value.filter((tag) => tag.vendorCount > 0))
 
 const filters = reactive({
@@ -152,14 +169,15 @@ async function loadCities() {
 async function loadTags() {
   try {
     const response = await tagsService.catalog(locale.value)
-    tags.value = response?.data ?? response ?? []
+    const list = response?.data ?? response
+    tags.value = Array.isArray(list) ? list : []
   } catch {
     tags.value = []
   }
 }
 
 async function load() {
-  loading.value = true
+  status.value = 'loading'
   try {
     const wanted = { type: filters.type, city: filters.city, q: filters.q, tag: filters.tag }
     const [response, onTop] = await Promise.all([
@@ -172,12 +190,29 @@ async function load() {
     const top = new Set(onTop.map((v) => v.id))
     results.value = (body?.content ?? []).filter((v) => !top.has(v.id))
     totalPages.value = body?.totalPages ?? 1
+
+    if (hasResults.value) baseHasVendors.value = true
+    else if (!isFiltered()) baseHasVendors.value = page.value > 0
+    // Nothing for these filters: is it the filters, or is the base still empty?
+    else if (baseHasVendors.value === null) baseHasVendors.value = await anybodyListed()
+    status.value = hasResults.value ? 'ready' : baseHasVendors.value ? 'no-match' : 'empty'
   } catch {
     results.value = []
     featured.value = []
-  } finally {
-    loading.value = false
+    status.value = 'error'
   }
+}
+
+const isFiltered = () => Boolean(filters.type || filters.city || filters.q || filters.tag)
+
+async function anybodyListed() {
+  const response = await vendorDirectoryService.search({ page: 0 })
+  return ((response?.data ?? response)?.content ?? []).length > 0
+}
+
+function clearFilters() {
+  Object.assign(filters, { q: '', type: '', city: '', tag: '' })
+  search()
 }
 
 /** The list is shown with or without them. */
@@ -225,20 +260,22 @@ function readable(type) {
 .directory-page > .directory { flex: 1; }
 .directory { max-width: 1080px; margin: 0 auto; padding: 24px 16px; }
 
-.head { text-align: center; margin-bottom: 24px; }
-.head h1 { margin: 0 0 6px; font-size: 28px; }
-.sub { margin: 0; color: var(--ink-3); }
-
 .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
 .filters input, .filters select {
-  padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 10px; font-size: 15px;
+  min-height: 48px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px;
+  background: var(--card); color: var(--ink); font: inherit; font-size: 16px;
 }
+.filters select { flex: 1 1 200px; min-width: 0; }
 .search { flex: 1 1 240px; }
+/* The site styles every button inside `.filters` as a chip; this one searches. */
+.filters .btn-primary { min-height: 48px; padding: 0 24px; border-color: var(--ivy); background: var(--ivy); color: var(--on-ivy); font-size: 16px; font-weight: 600; }
+.filters .btn-primary:hover { color: var(--on-ivy); }
 
 .tag-filter { list-style: none; margin: -12px 0 24px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .tag-filter button { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line-2);
-  background: var(--surface); color: var(--ink-2); font-size: 13px; cursor: pointer; }
-.tag-filter button.active { background: var(--brand); border-color: var(--brand); color: var(--surface); }
+  min-height: 48px; background: var(--surface); color: var(--ink-2); font-size: 16px; cursor: pointer; }
+.tag-filter button.active { background: var(--mist); border-color: var(--ivy); color: var(--ink); }
+.tag-filter button.active::before { content: '✓ '; }
 
 .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
@@ -249,10 +286,10 @@ function readable(type) {
 .pager { display: flex; gap: 16px; justify-content: center; align-items: center;
   margin-top: 28px; font-size: 14px; }
 
-.state { text-align: center; padding: 40px 0; color: var(--ink-3); }
+.state { text-align: center; padding: 40px 0; color: var(--ink-2); }
+.state h2 { margin: 0 0 8px; }
+.state p { margin: 0 0 18px; }
 
-.btn { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand);
-  color: var(--surface); font-size: 15px; cursor: pointer; }
 .link-btn { border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 14px; }
 .link-btn:disabled { opacity: 0.4; cursor: default; }
 
@@ -275,11 +312,11 @@ function readable(type) {
 .join-link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 20px;
   border-radius: 999px;
-  background: var(--brand);
-  color: #fff;
+  background: var(--ivy);
+  color: var(--on-ivy);
   font-weight: 600;
   text-decoration: none;
 }

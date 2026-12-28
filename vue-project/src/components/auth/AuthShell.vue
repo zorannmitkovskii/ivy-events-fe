@@ -14,12 +14,13 @@
       </router-link>
 
       <section class="authvisual" aria-hidden="true">
-        <div class="authinvite">
+        <BusinessExample v-if="business" :role="business" />
+        <div v-else class="authinvite">
           <small>{{ $t('auth.common.visualLabel') }}</small>
           <strong>{{ cardFirstName }} <i>&</i> {{ cardSecondName }}</strong>
           <span>{{ $t('auth.common.visualDate') }}</span>
         </div>
-        <blockquote>{{ $t('auth.common.visualQuote') }}</blockquote>
+        <blockquote v-if="!business">{{ $t('auth.common.visualQuote') }}</blockquote>
       </section>
 
       <section class="authform">
@@ -33,6 +34,12 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
+import BusinessExample from "@/components/auth/BusinessExample.vue";
+
+defineProps({
+  /** `vendor` or `agency`: an example of what they get, instead of a couple's invitation. */
+  business: { type: String, default: "" }
+});
 
 const route = useRoute();
 const { t } = useI18n();

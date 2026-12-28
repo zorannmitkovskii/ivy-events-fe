@@ -21,7 +21,20 @@
       </div>
     </section>
 
-    <section id="blog-posts" class="bl-posts">
+    <!-- Nothing published in this language is a normal state for a young blog:
+         no search and no lone "All" filter over an empty shelf. -->
+    <section v-if="nothingYet" class="page-hero" data-testid="blog-empty">
+      <div class="wrap">
+        <h1>{{ t('blog.title') }}</h1>
+        <p class="lead">{{ t('blog.soon') }}</p>
+        <div class="row">
+          <router-link class="btn btn-primary" :to="{ name: 'designs', params: { lang } }">{{ t('blog.soonDesigns') }}</router-link>
+          <router-link class="btn btn-ghost" :to="{ name: 'faq', params: { lang } }">{{ t('blog.soonFaq') }}</router-link>
+        </div>
+      </div>
+    </section>
+
+    <section v-else id="blog-posts" class="bl-posts">
       <div class="wrap">
         <div class="bl-posts-head">
           <div>
@@ -31,7 +44,7 @@
           <p>{{ t('blog.subtitle') }}</p>
         </div>
 
-        <div class="bl-controls">
+        <div v-if="all.length" class="bl-controls">
           <!-- Only categories that have something in them: a chip that
                always leads to an empty page teaches readers to ignore chips. -->
           <div class="filters" role="group" :aria-label="t('blog.filterLabel')">
@@ -66,13 +79,11 @@
         <div v-else-if="shown.length" class="bl-grid">
           <BlogCard v-for="post in shown" :key="post.slug" :post="post" />
         </div>
-        <!-- Nothing published in this language is a normal state for a young
-             blog, and saying so beats an empty page that looks broken. -->
-        <p v-else class="empty">{{ filtering ? t('blog.noResults') : t('blog.empty') }}</p>
+        <p v-else-if="filtering" class="empty">{{ t('blog.noResults') }}</p>
       </div>
     </section>
 
-    <section class="bl-newsletter">
+    <section v-if="all.length" class="bl-newsletter">
       <div class="wrap bl-newsletter-grid">
         <div>
           <span class="bl-eyebrow">{{ t('blog.newsletterEyebrow') }}</span>
@@ -119,6 +130,9 @@ const error = ref('')
 
 const tag = computed(() => route.query.tag || null)
 const filtering = computed(() => Boolean(category.value || tag.value || query.value))
+
+const lang = computed(() => route.params.lang || 'mk')
+const nothingYet = computed(() => !loading.value && !error.value && !all.value.length)
 
 const lead = computed(() => {
   if (filtering.value || !all.value.length) return null
@@ -194,7 +208,7 @@ function categoryLabel(option) {
 }
 
 function postLink(post) {
-  return { name: 'BlogPost', params: { lang: route.params.lang || 'mk', slug: post.slug } }
+  return { name: 'BlogPost', params: { lang: lang.value, slug: post.slug } }
 }
 
 function clearTag() {
@@ -203,3 +217,23 @@ function clearTag() {
   router.replace({ query: next })
 }
 </script>
+
+<style scoped>
+/* On a phone the whole lead story is the link, like the cards under it. */
+@media (max-width: 860px) {
+  .bl-featured-grid {
+    position: relative;
+  }
+
+  .bl-featured .bl-read::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+  }
+}
+
+/* The address field and its button share one line on a phone. */
+.bl-newsletter-grid > * { min-width: 0; }
+.bl-newsletter-grid :deep(.newsletter p) { min-width: 0; }
+</style>

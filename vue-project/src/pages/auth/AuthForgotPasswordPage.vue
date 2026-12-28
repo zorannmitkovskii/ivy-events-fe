@@ -15,6 +15,7 @@
             :label="$t('auth.fields.email')"
             :placeholder="$t('auth.fields.emailPlaceholder')"
             type="email"
+            autocomplete="email"
             required
           >
             <template #icon>
@@ -43,20 +44,28 @@
       <template v-else-if="step === 'code'">
         <AuthCardTitle
           :title="$t('auth.forgot.codeTitle')"
-          :subtitle="$t('auth.forgot.sentSubtitle')"
+          :subtitle="$t('auth.forgot.sentSubtitle', { email })"
         />
+
+        <button type="button" class="change-email" data-testid="forgot-change-email" @click="changeEmail">
+          {{ $t('auth.forgot.changeEmail') }}
+        </button>
 
         <form class="auth-form" @submit.prevent="onConfirmReset">
           <div class="code-field">
-            <label class="code-label">{{ $t('auth.forgot.codeLabel') }}</label>
+            <label class="code-label" for="reset-code">{{ $t('auth.forgot.codeLabel') }}</label>
+            <!-- No maxlength: it would cut a pasted "123 456" before the
+                 spaces are taken out. -->
             <input
-              v-model="code"
+              id="reset-code"
+              :value="code"
               type="text"
               inputmode="numeric"
-              maxlength="6"
+              autocomplete="one-time-code"
               class="code-input"
               :placeholder="'000000'"
               required
+              @input="onCodeInput"
             />
           </div>
 
@@ -65,6 +74,7 @@
             :label="$t('auth.fields.newPassword')"
             :placeholder="$t('auth.fields.passwordPlaceholder')"
             type="password"
+            autocomplete="new-password"
             required
           >
             <template #icon>
@@ -81,6 +91,7 @@
             :label="$t('auth.fields.confirmPassword')"
             :placeholder="$t('auth.fields.passwordPlaceholder')"
             type="password"
+            autocomplete="new-password"
             required
           >
             <template #icon>
@@ -103,8 +114,15 @@
             :disabled="!code || !newPassword"
           />
 
-          <button type="button" class="resend-btn" @click="onResendCode" :disabled="isLoading">
-            {{ $t('auth.forgot.resend') }}
+          <p v-if="resent" class="resent" role="status" data-testid="forgot-resent">{{ $t('auth.forgot.resent') }}</p>
+          <button
+            type="button"
+            class="resend-btn"
+            data-testid="forgot-resend"
+            :disabled="isLoading || cooldown > 0"
+            @click="onResendCode"
+          >
+            {{ cooldown > 0 ? $t('auth.verify.resendIn', { s: cooldown }) : $t('auth.forgot.resend') }}
           </button>
         </form>
       </template>
@@ -126,7 +144,7 @@
       </template>
 
       <template #footer>
-        <RouterLink class="card-footer-link" :to="{ name: 'login', params: { lang } }">
+        <RouterLink class="card-footer-link" :to="{ name: 'login', params: { lang }, query: backTo }">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="m12 19-7-7 7-7" /><path d="M19 12H5" />
@@ -139,7 +157,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onUnmounted, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import AuthShell from "@/components/auth/AuthShell.vue";
@@ -149,11 +167,15 @@ import AuthInput from "@/components/auth/AuthInput.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import { requestPasswordReset, confirmPasswordReset } from "@/services/auth.service";
 import { getErrorMessage } from "@/services/apiError";
+import { internalRedirect } from "@/utils/internalRedirect";
 
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const lang = computed(() => route.params.lang || 'mk');
+
+/** Where they were headed when they were asked to sign in; it survives the reset. */
+const backTo = computed(() => internalRedirect(route.query));
 
 const step = ref('email'); // 'email' | 'code' | 'done'
 const email = ref("");
@@ -163,14 +185,47 @@ const confirmPassword = ref("");
 const isLoading = ref(false);
 const formError = ref("");
 
+const CODE_LENGTH = 6;
+/** The same wait as on the verify page; the service allows five codes a minute. */
+const RESEND_WAIT_S = 30;
+const cooldown = ref(0);
+const resent = ref(false);
+let timer = null;
+
+function startCooldown() {
+  cooldown.value = RESEND_WAIT_S;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    cooldown.value -= 1;
+    if (cooldown.value <= 0) clearInterval(timer);
+  }, 1000);
+}
+onUnmounted(() => clearInterval(timer));
+
+/** Digits only, so the whole code can be pasted as it stands in the e-mail. */
+function onCodeInput(event) {
+  code.value = event.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH);
+  event.target.value = code.value;
+}
+
+function changeEmail() {
+  step.value = 'email';
+  code.value = "";
+  formError.value = "";
+  resent.value = false;
+}
+
+const sendError = (e) => getErrorMessage(e, { 429: t('auth.verify.resendTooMany') }) || t('auth.forgot.error');
+
 async function onSendCode() {
   formError.value = "";
   isLoading.value = true;
   try {
     await requestPasswordReset(email.value);
     step.value = 'code';
+    startCooldown();
   } catch (e) {
-    formError.value = getErrorMessage(e) || t('auth.forgot.error');
+    formError.value = sendError(e);
   } finally {
     isLoading.value = false;
   }
@@ -178,12 +233,15 @@ async function onSendCode() {
 
 async function onResendCode() {
   formError.value = "";
+  resent.value = false;
   isLoading.value = true;
   try {
     await requestPasswordReset(email.value);
-    formError.value = ""; // clear any previous error
+    resent.value = true;
+    code.value = "";
+    startCooldown();
   } catch (e) {
-    formError.value = getErrorMessage(e) || t('auth.forgot.error');
+    formError.value = sendError(e);
   } finally {
     isLoading.value = false;
   }
@@ -220,7 +278,7 @@ async function onConfirmReset() {
   // which says so. The success step stays as the fallback if that fails.
   step.value = 'done';
   try {
-    await router.replace({ name: 'login', params: { lang: lang.value }, query: { reset: '1' } });
+    await router.replace({ name: 'login', params: { lang: lang.value }, query: { reset: '1', ...backTo.value } });
   } catch {
     // The success step is on screen, with its link to the login page.
   }
@@ -272,11 +330,9 @@ async function onConfirmReset() {
   gap: 8px;
 }
 .code-label {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(51, 67, 56, 0.75);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-2);
 }
 .code-input {
   width: 100%;
@@ -304,16 +360,44 @@ async function onConfirmReset() {
 .resend-btn {
   display: block;
   width: 100%;
+  min-height: 48px;
   padding: 8px;
   border: none;
   background: none;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
-  color: var(--neutral-500);
+  color: var(--ink-2);
   cursor: pointer;
   font-family: inherit;
   transition: color 0.15s;
 }
-.resend-btn:hover { color: var(--brand-gold); }
+.resend-btn:hover { color: var(--ivy); }
+
+.change-email {
+  justify-self: start;
+  align-self: flex-start;
+  min-height: 48px;
+  margin: -14px 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.resent {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.change-email:focus-visible,
+.resend-btn:focus-visible {
+  outline: 3px solid var(--moss);
+  outline-offset: 2px;
+}
 .resend-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>

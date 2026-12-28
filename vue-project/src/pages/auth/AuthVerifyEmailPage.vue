@@ -28,8 +28,16 @@
         :title="$t('auth.verify.title')"
         :subtitle="$t('auth.verify.subtitle', { email })"
       />
+      <p v-if="nextForRole" class="next-for-role" data-testid="verify-next-role">{{ $t(nextForRole) }}</p>
       <form class="auth-form" @submit.prevent="onVerify">
-        <AuthInput v-model="code" @complete="onVerify"  label=""/>
+        <AuthInput
+          :model-value="code"
+          :label="$t('auth.verify.codeLabel')"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          @update:model-value="code = $event.replace(/\s+/g, '')"
+          @complete="onVerify"
+        />
 
         <p v-if="error" class="error">{{ error }}</p>
         <p v-if="resendInfo" class="resend-info" role="status" data-testid="verify-resend-info">{{ resendInfo }}</p>
@@ -91,6 +99,7 @@ import { takeGoogleIntent } from "@/services/googleOAuth";
 import { trackStep } from "@/composables/useSiteAnalytics";
 import { resumeDraftAfterAuth } from "@/composables/useDraftSync";
 import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
+import { forgetSignupForm, rememberedSignupForm } from "@/store/signupForm.store";
 
 const router = useRouter();
 const route = useRoute();
@@ -100,6 +109,9 @@ const email = computed(() => onboardingStore.email || "");
 const code = ref("");
 /** Signed-in accounts come here for the code only; they know they have one. */
 const signedIn = isAuthenticated();
+/** A business hears what happens after the code; the two are reviewed differently. */
+const NEXT_FOR_ROLE = { VENDOR: "auth.verify.nextVendor", ORGANIZER: "auth.verify.nextAgency" };
+const nextForRole = NEXT_FOR_ROLE[rememberedSignupForm().accountType];
 const loading = ref(false);
 const error = ref("");
 
@@ -142,6 +154,7 @@ onMounted(async () => {
     }
 
     setEmailVerified(true);
+    forgetSignupForm();
 
     // Signed up as a vendor: the profile first, whatever else is waiting.
     // Only on the way back from "sign up": a draft with no address left by
@@ -181,6 +194,7 @@ async function onVerify() {
   try {
     await verifyEmail(code.value.trim(), email.value.trim());
     setEmailVerified(true);
+    forgetSignupForm();
 
     // Auto-login with credentials stored during registration
     let resume = null;
@@ -324,6 +338,14 @@ function onChangeEmail() {
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.next-for-role {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--mist);
+  color: var(--ink);
 }
 
 .have-account {

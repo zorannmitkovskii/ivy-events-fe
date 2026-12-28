@@ -13,6 +13,7 @@
           :label="$t('auth.fields.newPassword')"
           :placeholder="$t('auth.fields.passwordPlaceholder')"
           type="password"
+          autocomplete="new-password"
           required
         >
           <template #icon>
@@ -29,6 +30,7 @@
           :label="$t('auth.fields.confirmPassword')"
           :placeholder="$t('auth.fields.passwordPlaceholder')"
           type="password"
+          autocomplete="new-password"
           required
         >
           <template #icon>
@@ -43,7 +45,7 @@
         <p v-if="formError" class="auth-error">{{ formError }}</p>
 
         <ButtonMain
-          :label="isLoading ? 'Saving...' : $t('auth.reset.cta')"
+          :label="$t('auth.reset.cta')"
           variant="main"
           type="submit"
           class="auth-submit-btn"
@@ -96,11 +98,11 @@ async function onReset() {
   formError.value = "";
 
   if (password.value.length < 8) {
-    formError.value = "Password must be at least 8 characters";
+    formError.value = t("auth.reset.minLength");
     return;
   }
   if (password.value !== confirmPassword.value) {
-    formError.value = "Passwords do not match";
+    formError.value = t("auth.reset.mismatch");
     return;
   }
 

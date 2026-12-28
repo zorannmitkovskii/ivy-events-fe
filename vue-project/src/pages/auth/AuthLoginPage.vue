@@ -2,10 +2,13 @@
   <AuthShell>
     <AuthCard>
       <AuthCardTitle
-        :eyebrow="$t('auth.login.eyebrow')"
-        :title="$t('auth.login.heading')"
-        :subtitle="$t('auth.login.subtitle')"
+        :eyebrow="designLine || $t('auth.login.eyebrow')"
+        :title="$t(draftWaiting ? 'auth.login.draftHeading' : 'auth.login.heading')"
+        :subtitle="$t(draftWaiting ? 'auth.login.draftSubtitle' : 'auth.login.subtitle')"
       />
+
+      <DraftAuthNotice />
+      <ChosenPlan />
 
       <AuthLoginForm />
 
@@ -25,10 +28,15 @@ import { RouterLink, useRoute } from 'vue-router';
 import AuthShell from '@/components/auth/AuthShell.vue';
 import AuthCard from '@/components/auth/AuthCard.vue';
 import AuthCardTitle from '@/components/auth/AuthCardTitle.vue';
+import DraftAuthNotice from '@/components/auth/DraftAuthNotice.vue';
+import ChosenPlan from '@/components/landingPage/ChosenPlan.vue';
+import { useDraftHeading } from '@/composables/useDraftHeading';
 import AuthLoginForm from '@/components/auth/AuthLoginForm.vue';
 
 const route = useRoute();
 const lang = computed(() => route.params.lang || 'mk');
+/** They built an invitation as a guest and came here to keep it. */
+const { draftWaiting, designLine } = useDraftHeading();
 </script>
 
 <style>

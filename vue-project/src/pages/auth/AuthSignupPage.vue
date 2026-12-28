@@ -1,50 +1,77 @@
 <template>
-  <AuthShell>
-    <p class="tag">{{ $t('auth.register.eyebrow') }}</p>
-    <h1 class="title">{{ t('register.title') }}</h1>
-    <p class="subtitle">{{ t('register.subtitle') }}</p>
+  <AuthShell :business="business">
+    <p class="tag">{{ business ? typeLabel(accountType) : designLine || $t('auth.register.eyebrow') }}</p>
+    <h1 class="title">{{ heading.title }}</h1>
+    <p v-if="heading.subtitle" class="subtitle">{{ heading.subtitle }}</p>
 
     <DraftAuthNotice />
+    <ChosenPlan v-if="!business" />
 
-    <GoogleButton :label="t('register.googleButton')" @click="onGoogle" />
+    <!--
+      Asked before Google and before the form, because it changes what both of
+      them mean and what the account can do afterwards. Left to be inferred,
+      everyone became personal and an agency met a wall of refusals with
+      nothing on screen saying an account type had been chosen for them.
 
-    <AuthDivider :label="t('register.divider')" />
+      Somebody here to save an invitation needs a personal account, so for them
+      it waits behind one line instead of standing in the way.
+    -->
+    <button
+      v-if="draftWaiting && !rolesShown"
+      type="button"
+      class="business-toggle"
+      data-testid="signup-business-toggle"
+      aria-expanded="false"
+      @click="rolesShown = true"
+    >{{ $t('auth.signup.businessToggle') }}</button>
+
+    <fieldset v-else class="account-type">
+      <legend>{{ t('register.accountType') }}</legend>
+
+      <!--
+        A segmented switch rather than stacked cards: there are three
+        mutually exclusive options, and side by side they can be compared
+        in one glance instead of read in sequence.
+
+        Still radios underneath. A row of styled buttons would look the
+        same and lose keyboard arrow-key selection, the focus ring and
+        what a screen reader announces.
+      -->
+      <div class="segmented">
+        <label
+          v-for="option in ACCOUNT_TYPES"
+          :key="option"
+          class="segment"
+          :class="{ picked: accountType === option }"
+        >
+          <input v-model="accountType" type="radio" name="account-type" :value="option" />
+          <span class="segment-title">{{ typeLabel(option) }}</span>
+        </label>
+      </div>
+
+      <!-- One hint, for whichever is selected. Two hints side by side
+           is twice the text to compare and half the room to say it in. -->
+      <p class="segment-hint">{{ typeHint(accountType) }}</p>
+    </fieldset>
+
+    <BusinessIntro v-if="business" :role="business" />
+
+    <!-- Google opens an ordinary account and carries nothing else back, so an
+         agency's request can only be sent from the form. Said here, before
+         the click, instead of after it. -->
+    <p v-if="accountType === AGENCY" class="google-note" data-testid="google-not-for-agency">{{ $t('auth.signup.googleAgency') }}</p>
+    <template v-else>
+      <GoogleButton :label="t('register.googleButton')" @click="onGoogle" />
+      <p v-if="accountType === VENDOR" class="google-note" data-testid="google-for-vendor">{{ $t('auth.signup.googleVendor') }}</p>
+      <AuthDivider :label="t('register.divider')" />
+    </template>
 
     <form class="signup-form" @submit.prevent="onRegister">
-      <!--
-        Asked first, because it changes what the rest of the form means and
-        what the account can do afterwards. Left to be inferred, everyone
-        became personal and an agency met a wall of refusals with nothing
-        on screen saying an account type had been chosen for them.
-      -->
-      <fieldset class="account-type">
-        <legend>{{ t('register.accountType') }}</legend>
-
-        <!--
-          A segmented switch rather than stacked cards: there are three
-          mutually exclusive options, and side by side they can be compared
-          in one glance instead of read in sequence.
-
-          Still radios underneath. A row of styled buttons would look the
-          same and lose keyboard arrow-key selection, the focus ring and
-          what a screen reader announces.
-        -->
-        <div class="segmented" :style="{ '--picked': ACCOUNT_TYPES.indexOf(accountType) }">
-          <label
-            v-for="option in ACCOUNT_TYPES"
-            :key="option"
-            class="segment"
-            :class="{ picked: accountType === option }"
-          >
-            <input v-model="accountType" type="radio" :value="option" />
-            <span class="segment-title">{{ typeLabel(option) }}</span>
-          </label>
-        </div>
-
-        <!-- One hint, for whichever is selected. Two hints side by side
-             is twice the text to compare and half the room to say it in. -->
-        <p class="segment-hint">{{ typeHint(accountType) }}</p>
-      </fieldset>
+      <!-- A business is asked for two things. On a wide screen both are there;
+           on a phone they are two short parts, one after the other. -->
+      <section v-if="business" class="part" :class="{ waiting: part !== 1 }" data-testid="signup-part-business">
+        <p class="part-of">{{ $t('auth.signup.partOf', { n: 1 }) }}</p>
+        <h2>{{ $t('auth.signup.partBusiness') }}</h2>
 
       <!--
         An agency's business details. The account itself is an ordinary one;
@@ -56,6 +83,7 @@
         <AuthInput
           v-model="organizationName"
           :label="t('register.organizationName')"
+          autocomplete="organization"
           required
         >
           <template #icon>
@@ -66,7 +94,7 @@
           </template>
         </AuthInput>
 
-        <AuthInput v-model="agencyCity" :label="t('register.agencyCity')" required>
+        <AuthInput v-model="agencyCity" :label="t('register.agencyCity')" autocomplete="address-level2" autocapitalize="words" required>
           <template #icon>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -82,7 +110,7 @@
           </select>
         </label>
 
-        <AuthInput v-model="agencyPhone" :label="t('register.agencyPhone')" type="tel" required>
+        <AuthInput v-model="agencyPhone" :label="t('register.agencyPhone')" type="tel" autocomplete="tel" required>
           <template #icon>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -91,7 +119,7 @@
           </template>
         </AuthInput>
 
-        <AuthInput v-model="agencyWebsite" :label="t('register.agencyWebsite')">
+        <AuthInput v-model="agencyWebsite" :label="t('register.agencyWebsite')" inputmode="url" autocapitalize="none">
           <template #icon>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -100,17 +128,33 @@
           </template>
         </AuthInput>
 
-        <p class="segment-hint review-note">{{ t('register.agencyReviewNote') }}</p>
       </template>
 
       <!-- A vendor's business. It waits in this browser until the address is
            confirmed; then the profile is opened and the portal with it. -->
       <template v-if="accountType === VENDOR">
         <VendorBasicsFields v-model="vendorBasics" />
-        <p class="segment-hint review-note">{{ $t('vendorJoin.reviewNote') }}</p>
       </template>
 
-      <AuthInput v-model="firstName" :label="t('register.firstName')" required autofocus>
+        <ButtonMain
+          :label="$t('auth.signup.next')"
+          variant="main"
+          class="cta part-step"
+          type="button"
+          data-testid="signup-next"
+          :disabled="!businessReady"
+          @click="goToPart(2)"
+        />
+      </section>
+
+      <section class="part" :class="{ waiting: business && part !== 2 }" data-testid="signup-part-contact">
+      <template v-if="business">
+        <p class="part-of">{{ $t('auth.signup.partOf', { n: 2 }) }}</p>
+        <h2 ref="contactTitle" tabindex="-1">{{ $t('auth.signup.partContact') }}</h2>
+        <button type="button" class="part-back part-step" data-testid="signup-back" @click="goToPart(1)">{{ $t('auth.signup.back') }}</button>
+      </template>
+
+      <AuthInput v-model="firstName" :label="t('register.firstName')" autocomplete="given-name" autocapitalize="words" required>
         <template #icon>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -119,7 +163,7 @@
         </template>
       </AuthInput>
 
-      <AuthInput v-model="lastName" :label="t('register.lastName')" required>
+      <AuthInput v-model="lastName" :label="t('register.lastName')" autocomplete="family-name" autocapitalize="words" required>
         <template #icon>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -132,6 +176,7 @@
         v-model="email"
         :label="t('register.email')"
         type="email"
+        autocomplete="email"
         required
         :invalid="showEmailError"
         :described-by="showEmailError ? 'signup-email-error' : ''"
@@ -153,6 +198,7 @@
         v-model="password"
         :label="t('register.password')"
         type="password"
+        autocomplete="new-password"
         required
         @blur="validatePassword"
       >
@@ -190,6 +236,7 @@
         v-model="confirmPassword"
         :label="t('register.confirmPassword')"
         type="password"
+        autocomplete="new-password"
         required
         @blur="checkPasswordMatch"
       >
@@ -214,7 +261,7 @@
       </AuthCheckbox>
 
       <!-- Error message -->
-      <p v-if="formError" class="error">{{ formError }}</p>
+      <p v-if="formError" class="error" role="alert">{{ formError }}</p>
 
       <ButtonMain
         :label="t('register.createAccount')"
@@ -224,6 +271,7 @@
         :loading="isLoading"
         :disabled="!canSubmit"
       />
+      </section>
 
       <p class="signin">
         {{ t('register.haveAccount') }}
@@ -243,15 +291,17 @@
 
 <script setup>
 import { getErrorMessage } from "@/services/apiError";
-import { computed, ref, onMounted, watch } from "vue";
+import { computed, nextTick, ref, onMounted, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { register, loginWithCredentials } from "@/services/auth.service";
 import { landingAfterAuth } from "@/router/landing";
+import { useDraftHeading } from "@/composables/useDraftHeading";
 import { resumeDraftAfterAuth } from "@/composables/useDraftSync";
 import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 import { agencyRegistryService, stashApplication } from "@/services/agencyRegistry.service";
 import { resumePendingGoogleSignIn, startGoogleSignIn } from '@/services/googleOAuth';
 import { setEmail, setTempPassword, setTempUsername, clearTempCredentials } from "@/store/onboarding.store";
+import { forgetSignupForm, rememberedSignupForm, rememberSignupForm } from "@/store/signupForm.store";
 import { passwordProblems } from "@/utils/passwordRules";
 import { trackStep } from "@/composables/useSiteAnalytics";
 import { ApiError } from "@/services/apiError";
@@ -267,6 +317,8 @@ import VendorBasicsFields from "@/components/vendor/VendorBasicsFields.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import GoogleButton from "@/components/auth/GoogleButton.vue";
 import DraftAuthNotice from "@/components/auth/DraftAuthNotice.vue";
+import ChosenPlan from "@/components/landingPage/ChosenPlan.vue";
+import BusinessIntro from "@/components/auth/BusinessIntro.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -297,16 +349,60 @@ const { t: tApp } = useI18n();
 const typeLabel = (type) => (type === VENDOR ? tApp("vendorJoin.option") : t(`register.${type.toLowerCase()}`));
 const typeHint = (type) => (type === VENDOR ? tApp("vendorJoin.optionHint") : t(`register.${type.toLowerCase()}Hint`));
 
-// "Become a vendor" links here with the choice already made.
-const accountType = ref(route.query.type === "vendor" ? VENDOR : "PERSONAL");
-const vendorBasics = ref(emptyVendorBasics());
-const organizationName = ref("");
-const agencyCity = ref("");
-const agencyCountry = ref("MK");
-const agencyPhone = ref("");
-const agencyWebsite = ref("");
-const firstName = ref("");
-const lastName = ref("");
+// "Become a vendor" links here with the choice already made; otherwise what
+// was chosen before in this tab (a trip to Google, "Change email").
+const TYPE_FROM_LINK = { vendor: VENDOR, agency: AGENCY };
+const before = rememberedSignupForm();
+const accountType = ref(TYPE_FROM_LINK[route.query.type]
+  ?? (ACCOUNT_TYPES.includes(before.accountType) ? before.accountType : "PERSONAL"));
+/** What the business components call it; empty for a personal account. */
+const business = computed(() => ({ [VENDOR]: "vendor", [AGENCY]: "agency" }[accountType.value] ?? ""));
+
+const { draftWaiting, designLine } = useDraftHeading();
+const rolesShown = ref(accountType.value !== "PERSONAL");
+
+const heading = computed(() => {
+  if (business.value) return { title: tApp(`auth.signup.${business.value}.title`), subtitle: "" };
+  if (draftWaiting) return { title: tApp("auth.signup.draftTitle"), subtitle: tApp("auth.signup.draftSubtitle") };
+  return { title: t("register.title"), subtitle: t("register.subtitle") };
+});
+
+const vendorBasics = ref({ ...emptyVendorBasics(), ...before.vendorBasics });
+const organizationName = ref(before.organizationName ?? "");
+const agencyCity = ref(before.agencyCity ?? "");
+const agencyCountry = ref(before.agencyCountry ?? "MK");
+const agencyPhone = ref(before.agencyPhone ?? "");
+const agencyWebsite = ref(before.agencyWebsite ?? "");
+const firstName = ref(before.firstName ?? "");
+const lastName = ref(before.lastName ?? "");
+
+watch(
+  [accountType, vendorBasics, organizationName, agencyCity, agencyCountry, agencyPhone, agencyWebsite, firstName, lastName],
+  () => rememberSignupForm({
+    accountType: accountType.value,
+    vendorBasics: vendorBasics.value,
+    organizationName: organizationName.value,
+    agencyCity: agencyCity.value,
+    agencyCountry: agencyCountry.value,
+    agencyPhone: agencyPhone.value,
+    agencyWebsite: agencyWebsite.value,
+    firstName: firstName.value,
+    lastName: lastName.value,
+  }),
+  { deep: true, flush: "sync" },
+);
+
+/** Which of a business's two parts a phone shows (a wide screen shows both). */
+const part = ref(1);
+const contactTitle = ref(null);
+watch(accountType, () => { part.value = 1; });
+
+async function goToPart(n) {
+  part.value = n;
+  await nextTick();
+  if (n === 2) contactTitle.value?.focus();
+}
+
 const email = ref("");
 const password = ref("");
 const confirmPassword = ref("");
@@ -340,7 +436,6 @@ const translations = {
     'register.agencyCountry': 'Country',
     'register.agencyPhone': 'Phone (Viber / WhatsApp)',
     'register.agencyWebsite': 'Instagram or website (optional)',
-    'register.agencyReviewNote': 'The Ivy team reviews every agency, usually the same day. Until then you can use Ivy with a personal account.',
     'register.country.MK': 'North Macedonia',
     'register.country.AL': 'Albania',
     'register.country.RS': 'Serbia',
@@ -364,18 +459,11 @@ const translations = {
     'register.terms': 'Terms of Service',
     'register.and': 'and',
     'register.privacy': 'Privacy Policy',
-    'register.createAccount': 'Create Account',
+    'register.createAccount': 'Create account',
     'register.haveAccount': 'Already have an account?',
     'register.signIn': 'Sign in',
     'register.help': 'Help',
     'register.contact': 'Contact',
-    'register.promoTitle': 'Plan your perfect day',
-    'register.promoSubtitle': 'From guest lists to seating arrangements, manage every detail of your wedding in one place.',
-    'register.promoItem1': 'Create beautiful wedding websites',
-    'register.promoItem2': 'Manage guest list easily',
-    'register.promoItem3': 'Design perfect seating arrangement',
-    'register.promoItem4': 'Collaborate with your partner',
-    'register.promoItem5': 'Find and book trusted professionals',
     'register.error.network': 'Network error. Please try again.',
     'register.error.termsRequired': 'You must accept the Terms and Privacy Policy.',
     'register.error.invalidEmail': 'Enter a valid email address, e.g. name@gmail.com.',
@@ -389,7 +477,7 @@ const translations = {
     'register.subtitle': 'Започнете со планирањето на вашата незаборавна прослава.',
     'register.googleButton': 'Продолжи со Google',
     'register.divider': 'Или продолжи со е-пошта',
-    'register.accountType': 'Каков профил ти треба?',
+    'register.accountType': 'Каква сметка ви треба?',
     'register.personal': 'Личен',
     'register.personalHint': 'Планирам сопствен настан',
     'register.organizer': 'Агенција',
@@ -399,7 +487,6 @@ const translations = {
     'register.agencyCountry': 'Држава',
     'register.agencyPhone': 'Телефон (Viber / WhatsApp)',
     'register.agencyWebsite': 'Instagram или веб-страница (незадолжително)',
-    'register.agencyReviewNote': 'Тимот на Ivy ја проверува секоја агенција, обично истиот ден. Дотогаш можете да го користите Ivy со лична сметка.',
     'register.country.MK': 'Северна Македонија',
     'register.country.AL': 'Албанија',
     'register.country.RS': 'Србија',
@@ -411,7 +498,7 @@ const translations = {
     'register.lastName': 'Презиме',
     'register.email': 'Е-пошта',
     'register.password': 'Лозинка',
-    'register.confirmPassword': 'Потврди Лозинка',
+    'register.confirmPassword': 'Потврди лозинка',
     'register.passwordRequirements': 'Лозинката мора да содржи:',
     'register.passwordLength': 'Најмалку 8 карактери',
     'register.passwordUppercase': 'Една голема буква',
@@ -423,18 +510,11 @@ const translations = {
     'register.terms': 'Условите за користење',
     'register.and': 'и',
     'register.privacy': 'Политиката за приватност',
-    'register.createAccount': 'Креирај Сметка',
+    'register.createAccount': 'Креирај сметка',
     'register.haveAccount': 'Веќе имате сметка?',
     'register.signIn': 'Најави се',
     'register.help': 'Помош',
     'register.contact': 'Контакт',
-    'register.promoTitle': 'Планирајте го вашиот совршен ден',
-    'register.promoSubtitle': 'Од списоци на гости до распоред на седење, управувајте со секој детал на вашата свадба на едно место.',
-    'register.promoItem1': 'Креирајте прекрасни венчални веб-страници',
-    'register.promoItem2': 'Управувајте со листата на гости лесно',
-    'register.promoItem3': 'Дизајнирајте совршен распоред на седење',
-    'register.promoItem4': 'Соработувајте со вашиот партнер',
-    'register.promoItem5': 'Најдете и резервирајте доверливи професионалци',
     'register.error.network': 'Грешка во мрежата. Ве молиме обидете се повторно.',
     'register.error.termsRequired': 'Мора да ги прифатите Условите и Политиката за приватност.',
     'register.error.invalidEmail': 'Внесете важечка е-пошта, на пр. ime@gmail.com.',
@@ -460,7 +540,6 @@ translations.sq = {
   'register.agencyCountry': 'Shteti',
   'register.agencyPhone': 'Telefoni (Viber / WhatsApp)',
   'register.agencyWebsite': 'Instagram ose faqja e internetit (opsionale)',
-  'register.agencyReviewNote': 'Ekipi i Ivy e kontrollon çdo agjenci, zakonisht të njëjtën ditë. Deri atëherë mund ta përdorni Ivy me llogari personale.',
   'register.country.MK': 'Maqedonia e Veriut',
   'register.country.AL': 'Shqipëria',
   'register.country.RS': 'Serbia',
@@ -530,19 +609,21 @@ const passwordsMatch = computed(() => {
   return password.value === confirmPassword.value;
 });
 
+// An agency without a name cannot be created, and the server refuses it. The
+// button says so first rather than letting somebody fill in a whole form to
+// be told at the end.
+const businessReady = computed(() => {
+  if (accountType.value === VENDOR) return vendorBasicsComplete(vendorBasics.value);
+  if (accountType.value !== AGENCY) return true;
+  return organizationName.value.trim().length > 0
+    && agencyCity.value.trim().length > 0
+    && agencyPhone.value.trim().length >= 6;
+});
+
 // Enable submit button only when all validations pass
 const canSubmit = computed(() => {
-  // An agency without a name cannot be created, and the server refuses it. The
-  // button says so first rather than letting somebody fill in a whole form to
-  // be told at the end.
-  const organizationNamed = accountType.value !== AGENCY
-    || (organizationName.value.trim().length > 0
-      && agencyCity.value.trim().length > 0
-      && agencyPhone.value.trim().length >= 6);
-
   return (
-    organizationNamed &&
-    (accountType.value !== VENDOR || vendorBasicsComplete(vendorBasics.value)) &&
+    businessReady.value &&
     firstName.value.trim().length > 0 &&
     // Keycloak refuses the sign-in of an account without a last name.
     lastName.value.trim().length > 0 &&
@@ -668,6 +749,7 @@ async function signInAfterSignup(address, pw) {
     return null;
   }
   clearTempCredentials();
+  forgetSignupForm();
   const vendorPath = await resumeVendorSignup(lang.value);
   if (vendorPath) return { next: vendorPath };
   const resume = await resumeDraftAfterAuth(lang.value);
@@ -852,9 +934,8 @@ function onGoogle() {
 </style>
 
 <style scoped>
-/* A segmented switch: the parts of one control, with a thumb that slides
-   between them. It is the most consequential field on the form and the
-   smallest one by default. */
+/* A segmented switch: the parts of one control. The chosen one has a light
+   ground and a tick, like every chosen filter on the site. */
 .account-type {
   border: 0;
   padding: 0;
@@ -871,31 +952,12 @@ function onGoogle() {
 }
 
 .segmented {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
   padding: 4px;
   border: 1px solid var(--line-2);
-  border-radius: 999px;
-  background: var(--sunken);
-  isolation: isolate;
-}
-
-/* The moving half. One element rather than a background on each label, so the
-   travel between them is a slide instead of two independent fades. */
-.segmented::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / 3);
-  transform: translateX(calc(var(--picked) * 100%));
-  border-radius: 999px;
-  background: var(--brand);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-  transition: transform 0.2s ease;
+  border-radius: 14px;
 }
 
 .country-field {
@@ -919,18 +981,23 @@ function onGoogle() {
   background: var(--surface, #fff);
 }
 
-.review-note {
-  margin: -4px 0 4px;
-}
-
 .segment {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.55rem 0.5rem;
-  border-radius: 999px;
+  min-height: 48px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  text-align: center;
   cursor: pointer;
   user-select: none;
+}
+
+.segment.picked {
+  border-color: var(--ivy);
+  background: var(--mist);
 }
 
 /* Visually hidden, not removed. Styled buttons would look identical and lose
@@ -945,34 +1012,115 @@ function onGoogle() {
 
 .segment-title {
   font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--ink-2);
-  transition: color 0.2s ease;
 }
 
 .segment.picked .segment-title {
-  color: #fff;
+  color: var(--ink);
 }
 
-/* Keyboard users need to see where they are; the thumb alone does not say
-   which part has focus. */
-.segment input:focus-visible + .segment-title {
-  outline: 2px solid var(--brand-mid);
-  outline-offset: 4px;
-  border-radius: 4px;
+/* In the corner, not before the word: the longest name fills its part. */
+.segment.picked::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ivy);
+}
+
+/* Three words side by side on the narrowest phones. */
+@media (max-width: 400px) {
+  .segment-title {
+    font-size: 15px;
+  }
+}
+
+.segment:has(input:focus-visible) {
+  outline: 3px solid var(--moss);
+  outline-offset: 2px;
 }
 
 .segment-hint {
-  margin: 0.5rem 0 0;
-  font: 12px/1.5 var(--font-display);
-  color: var(--ink-3);
-  min-height: 1.1rem;
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .segmented::before {
-    transition: none;
+/* Without a subtitle the title itself keeps the distance. */
+.title:not(:has(+ .subtitle)) {
+  margin-bottom: 22px;
+}
+
+.account-type {
+  margin-bottom: 20px;
+}
+
+.business-toggle,
+.part-back {
+  justify-self: start;
+  align-self: flex-start;
+  min-height: 48px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.business-toggle:focus-visible,
+.part-back:focus-visible {
+  outline: 3px solid var(--moss);
+  outline-offset: 2px;
+}
+
+.google-note {
+  margin: 10px 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.part {
+  display: grid;
+  gap: 14px;
+}
+
+.part h2 {
+  margin: 0;
+  font-size: 22px;
+  outline: none;
+}
+
+.part .part-of,
+.part .part-step {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .part.waiting {
+    display: none;
+  }
+
+  .part .part-of {
+    display: block;
+    margin: 8px 0 -10px;
+    font-size: 15px;
+    color: var(--ink-3);
+  }
+
+  .part .part-step {
+    display: inline-flex;
   }
 }
 </style>

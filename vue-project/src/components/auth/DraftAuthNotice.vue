@@ -34,10 +34,9 @@ const backTo = computed(() => ({
   margin: 0 0 16px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #f0f9ff;
-  border: 1px solid #b9e6fe;
-  color: #026aa2;
-  font-size: 13px;
+  background: var(--mist);
+  color: var(--ink);
+  font-size: 16px;
 }
 
 .draft-auth-notice__text {
@@ -46,6 +45,9 @@ const backTo = computed(() => ({
 }
 
 .draft-auth-notice__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   justify-self: start;
   font-weight: 600;
   color: inherit;

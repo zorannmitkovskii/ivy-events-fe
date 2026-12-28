@@ -22,6 +22,8 @@
         :value="modelValue"
         @input="$emit('update:modelValue', $event.target.value)"
         :autocomplete="autocomplete"
+        :inputmode="inputmode || null"
+        :autocapitalize="autocapitalize || null"
         :aria-invalid="invalid ? 'true' : null"
         :aria-describedby="describedBy || null"
       />
@@ -40,6 +42,9 @@ defineProps({
   type: { type: String, default: "text" },
   modelValue: { type: [String, Number], default: "" },
   autocomplete: { type: String, default: "off" },
+  // The phone keyboard to open: "tel", "url", "numeric"…
+  inputmode: { type: String, default: "" },
+  autocapitalize: { type: String, default: "" },
   // Ties an error line under the field to the input, for screen readers.
   invalid: { type: Boolean, default: false },
   describedBy: { type: String, default: "" }

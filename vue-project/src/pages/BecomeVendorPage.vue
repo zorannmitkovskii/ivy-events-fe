@@ -1,14 +1,16 @@
 <template>
-  <AuthShell>
-    <p class="tag">{{ t('vendorJoin.become') }}</p>
-    <h1 class="title">{{ t('vendorJoin.title') }}</h1>
+  <AuthShell business="vendor">
+    <p class="tag">{{ t('vendorJoin.option') }}</p>
+    <h1 class="title">{{ t('auth.signup.vendor.title') }}</h1>
     <p class="subtitle">{{ t('vendorJoin.subtitle') }}</p>
 
     <p v-if="error" class="error" role="alert" data-testid="become-vendor-error">{{ error }}</p>
 
+    <BusinessIntro role="vendor" signed-in />
+
     <form class="become-form" @submit.prevent="submit">
+      <h2>{{ t('auth.signup.partBusiness') }}</h2>
       <VendorBasicsFields v-model="basics" />
-      <p class="note">{{ t('vendorJoin.reviewNote') }}</p>
       <ButtonMain
         :label="t('vendorJoin.start')"
         variant="main"
@@ -33,6 +35,7 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import AuthShell from '@/components/auth/AuthShell.vue'
+import BusinessIntro from '@/components/auth/BusinessIntro.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
 import VendorBasicsFields from '@/components/vendor/VendorBasicsFields.vue'
 import { useVendorProfile } from '@/composables/useVendorProfile'
@@ -86,11 +89,9 @@ function leave() {
   margin-top: 20px;
 }
 
-.note {
+.become-form h2 {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink-3);
+  font-size: 22px;
 }
 
 .cta {

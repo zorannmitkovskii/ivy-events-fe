@@ -20,21 +20,29 @@
             <h2>{{ groupTitle(group.key) }}</h2>
           </div>
           <div>
-            <!--
-              Native `<details>`, which is what the redesign uses. The previous
-              accordion was a button, an `aria-expanded` and a max-height
-              transition capped at a pixel value chosen to clear the longest
-              answer — all of it reproducing behaviour the element already has,
-              including the ceiling bug it was working around.
-            -->
-            <details
-              v-for="(item, idx) in group.items"
-              :key="item.id || item.question"
-              :open="group.key === firstGroupKey && idx === 0"
+            <FaqItem
+              v-for="item in group.items"
+              :key="item.id"
+              :item-id="item.id"
+              :question="item.question"
+              :answer="item.answer"
+              :open="opened.has(item.id)"
+              @toggle="toggle(item.id)"
             >
-              <summary>{{ item.question }}</summary>
-              <p>{{ item.answer }}</p>
-            </details>
+              <!-- The sums are never typed here: they are read from the same
+                   packages the price cards show. -->
+              <div v-if="item.prices" class="prices" data-testid="faq-prices">
+                <b>{{ $t('faq.pricesFor') }}</b>
+                <ul>
+                  <li v-for="category in item.prices" :key="category">
+                    <router-link :to="{ name: 'packages', params: { lang }, query: { category: categorySlug(category) } }">
+                      <span>{{ $t(categoryLabelKey(category)) }}</span>
+                      <span v-if="cheapestPackage(category)" class="amount">{{ priceLabel(category) }}</span>
+                    </router-link>
+                  </li>
+                </ul>
+              </div>
+            </FaqItem>
           </div>
         </div>
       </div>
@@ -55,19 +63,29 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
 import Breadcrumb from '@/components/ui/Breadcrumb.vue'
+import FaqItem from '@/components/cards/FaqItem.vue'
 import { faqService } from '@/services/faq.service'
+import { cheapestPackage, loadPackages, priceText } from '@/composables/usePackagePrices'
+import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
+import { categorySlug } from '@/utils/designSeo.js'
 
+/** The three people ask first, above the groups they belong to. */
+const TOP = ['payment', 'edit-after-sending', 'photos']
 /** The order the design lists them in; anything else follows, in place. */
 const GROUP_ORDER = ['invitations', 'pricing', 'guests']
 
 const { tm, t, te } = useI18n()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
+
+const builtIn = computed(() => tm('faqPageFaqs') || [])
+
+const priceLabel = (category) => t('faq.from', { price: priceText(cheapestPackage(category), lang.value) })
 
 /*
   The questions written in the admin's FAQ (for this language or for every
@@ -82,24 +100,26 @@ async function loadAdminItems() {
     const data = await faqService.listActive(lang.value)
     adminItems.value = (Array.isArray(data) ? data : [])
       .filter((item) => item?.question && item?.answer)
-      .map((item) => ({ id: item.id, question: item.question, answer: item.answer, group: item.groupKey || undefined }))
+      .map((item, index) => ({
+        id: `q-${item.id ?? index}`, question: item.question, answer: item.answer, group: item.groupKey || undefined,
+      }))
   } catch {
     adminItems.value = []
   }
 }
 
-onMounted(loadAdminItems)
-watch(lang, loadAdminItems)
-
 function groupTitle(key) {
+  if (key === 'top') return t('faq.top')
   return te(`faq.groups.${key}`) ? t(`faq.groups.${key}`) : t('faq.groups.other')
 }
 
 const groups = computed(() => {
-  const all = [...(tm('faqPageFaqs') || []), ...adminItems.value]
+  const all = [...builtIn.value, ...adminItems.value]
+  const top = TOP.map((id) => all.find((item) => item.id === id)).filter(Boolean)
   const byKey = new Map()
 
   for (const item of all) {
+    if (top.includes(item)) continue
     const key = item.group || GROUP_ORDER[0]
     if (!byKey.has(key)) byKey.set(key, [])
     byKey.get(key).push(item)
@@ -109,8 +129,83 @@ const groups = computed(() => {
   // known order comes first and whatever is left follows rather than vanishing.
   const keys = [...GROUP_ORDER.filter((k) => byKey.has(k)), ...[...byKey.keys()].filter((k) => !GROUP_ORDER.includes(k))]
 
-  return keys.map((key) => ({ key, items: byKey.get(key) }))
+  return [
+    ...(top.length ? [{ key: 'top', items: top }] : []),
+    ...keys.map((key) => ({ key, items: byKey.get(key) })),
+  ]
 })
 
-const firstGroupKey = computed(() => groups.value[0]?.key)
+/** The question a link leads to, if it is one of ours. */
+const linked = computed(() => {
+  const id = decodeURIComponent((route.hash || '').slice(1))
+  return groups.value.some((group) => group.items.some((item) => item.id === id)) ? id : null
+})
+
+const opened = ref(new Set([linked.value || TOP[0]]))
+
+function toggle(id) {
+  const next = new Set(opened.value)
+  if (!next.delete(id)) next.add(id)
+  opened.value = next
+}
+
+async function showLinked() {
+  if (!linked.value) return
+  opened.value = new Set([...opened.value, linked.value])
+  await nextTick()
+  // Honours the question's scroll-margin-top, so the sticky header is clear of it.
+  document.getElementById(linked.value)?.scrollIntoView?.({ block: 'start' })
+}
+
+watch(linked, showLinked)
+watch(lang, loadAdminItems)
+onMounted(() => {
+  showLinked()
+  loadAdminItems()
+  // Without a price the link still leads to the packages.
+  new Set(builtIn.value.flatMap((item) => item.prices || [])).forEach((category) => loadPackages(category).catch(() => {}))
+})
 </script>
+
+<style scoped>
+.prices {
+  margin-top: 16px;
+  color: var(--ink);
+}
+
+.prices b {
+  font-weight: 600;
+}
+
+.prices ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prices a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.prices a:hover {
+  border-color: var(--ivy);
+}
+
+.prices .amount {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+</style>

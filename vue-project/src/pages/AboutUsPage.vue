@@ -5,6 +5,9 @@
         <Breadcrumb :current="$t('about.title')" />
         <h1>{{ $t('about.heroTitle') }}</h1>
         <p class="lead">{{ $t('about.heroSubtitle') }}</p>
+        <div class="row">
+          <router-link class="btn btn-primary" :to="createLink">{{ $t('about.tryCta') }}</router-link>
+        </div>
       </div>
     </section>
 
@@ -27,7 +30,9 @@
       </div>
     </section>
 
-    <section class="section" style="padding-top: 0">
+    <GuestDemo />
+
+    <section class="section">
       <div class="wrap">
         <div class="section-head"><h2>{{ $t('about.valuesTitle') }}</h2></div>
         <div class="values">
@@ -45,9 +50,12 @@
           <h2>{{ $t('about.talkTitle') }}</h2>
           <p>{{ $t('about.talkBody') }}</p>
         </div>
-        <router-link class="btn btn-primary" :to="{ name: 'contact', params: { lang } }">
-          {{ $t('about.talkCta') }}
-        </router-link>
+        <div class="talk">
+          <router-link class="btn btn-primary" :to="createLink">{{ $t('about.tryCta') }}</router-link>
+          <router-link class="btn btn-ghost" :to="{ name: 'contact', params: { lang }, query: { topic: 'partnership' } }">
+            {{ $t('about.partnerCta') }}
+          </router-link>
+        </div>
       </div>
     </section>
   </SitePage>
@@ -59,10 +67,13 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
 import Breadcrumb from '@/components/ui/Breadcrumb.vue'
+import GuestDemo from '@/components/landingPage/GuestDemo.vue'
+import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 
 const route = useRoute()
 const { t } = useI18n()
 const lang = computed(() => route.params.lang || 'mk')
+const createLink = useCreateInvitationLink()
 
 /* The year and the language codes read the same in every locale; the city's
    name does not (Skopje, Shkup), so it is translated like the lines under them.
@@ -79,3 +90,11 @@ const values = [
   { titleKey: 'about.valueInclusion', textKey: 'about.valueInclusionDesc' },
 ]
 </script>
+
+<style scoped>
+.talk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+</style>

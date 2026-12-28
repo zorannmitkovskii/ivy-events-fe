@@ -46,8 +46,33 @@ test('the public page adds the admin questions for its language, in the chosen s
 test('when the FAQ service fails, the built-in questions still show', async ({ page }) => {
   await page.route('**/public/faq**', (route) => json(route, { message: 'down' }, 500))
   await page.goto('/mk/faq')
-  await expect(page.locator('details').first()).toBeVisible()
+  await expect(page.locator('.faq-item').first()).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Друго' })).toHaveCount(0)
+})
+
+test('a copied link opens the exact question, clear of the sticky header', async ({ page }) => {
+  await page.route('**/public/faq**', (route) => json(route, []))
+  await page.route('**/public/packages/category/**', (route) => {
+    const birthday = route.request().url().endsWith('BIRTHDAY')
+    return json(route, [
+      { packageType: 'INV_BASIC', price: birthday ? 990 : 2999, currentPrice: birthday ? 990 : 2999 },
+      { packageType: 'GALLERY_BASIC', price: 500, currentPrice: 500 },
+    ])
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/mk/faq#edit-after-sending')
+
+  const item = page.locator('#edit-after-sending')
+  await expect(item.locator('.faq-question')).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#payment .faq-question')).toHaveAttribute('aria-expanded', 'false')
+  await expect.poll(async () => Math.round((await item.boundingBox()).y)).toBeLessThan(140)
+  const header = await page.locator('header').first().boundingBox()
+  expect((await item.boundingBox()).y).toBeGreaterThanOrEqual(Math.max(0, header.y + header.height) - 1)
+
+  await page.locator('#payment .faq-question').click()
+  const birthday = page.getByTestId('faq-prices').first().getByRole('link', { name: /Родендени/ })
+  await expect(birthday).toContainText('од 990 ден.')
+  await expect(birthday).toHaveAttribute('href', '/mk/packages?category=birthday')
 })
 
 test('the admin form sends the language and section', async ({ page }) => {

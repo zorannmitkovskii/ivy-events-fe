@@ -1,6 +1,5 @@
 <template>
   <form class="auth-form" @submit.prevent="onSubmit">
-    <DraftAuthNotice />
     <p v-if="passwordResetDone" class="auth-notice" role="status" data-testid="password-reset-done">
       {{ $t('auth.passwordResetDone') }}
     </p>
@@ -39,7 +38,7 @@
     </AuthInput>
 
     <div class="auth-row">
-      <RouterLink class="auth-link" :to="{ name: 'forgot-password', params: { lang } }">
+      <RouterLink class="auth-link" :to="{ name: 'forgot-password', params: { lang }, query: internalRedirect(route.query) }">
         {{ $t('auth.login.forgotPassword') }}
       </RouterLink>
     </div>
@@ -67,7 +66,6 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 import AuthDivider from '@/components/auth/AuthDivider.vue';
 import AuthInput from '@/components/auth/AuthInput.vue';
 import GoogleButton from '@/components/auth/GoogleButton.vue';
-import DraftAuthNotice from '@/components/auth/DraftAuthNotice.vue';
 import ButtonMain from '@/components/generic/ButtonMain.vue';
 import { loginWithCredentials } from '@/services/auth.service';
 import { landingAfterAuth } from '@/router/landing';
@@ -75,6 +73,7 @@ import { resumeDraftAfterAuth } from '@/composables/useDraftSync';
 import { resumePendingGoogleSignIn, startGoogleSignIn } from '@/services/googleOAuth';
 import { useI18n } from 'vue-i18n';
 import { getErrorMessage } from '@/services/apiError';
+import { internalRedirect } from '@/utils/internalRedirect';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -144,8 +143,8 @@ function onGoogle() {
   margin: 0;
   padding: 10px 12px;
   border-radius: 8px;
-  font-size: 13px;
-  color: #1b5e20;
-  background: #e8f5e9;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--mist);
 }
 </style>

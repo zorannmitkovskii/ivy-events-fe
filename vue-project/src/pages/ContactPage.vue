@@ -1,5 +1,5 @@
 <template>
-  <SitePage>
+  <SitePage :sticky-cta="false">
     <section class="page-hero">
       <div class="wrap">
         <Breadcrumb :current="$t('contact.title')" />
@@ -10,49 +10,33 @@
 
     <section class="section" style="padding-top: 0">
       <div class="wrap">
-        <div class="contact-grid">
-          <div>
-            <h2 style="font-size: 30px">{{ $t('contact.leadTitle') }}</h2>
-            <div class="contact-list">
-              <div>
-                <b>{{ $t('contact.info.email') }}</b>
-                <span><a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a></span>
-              </div>
-              <div>
-                <b>{{ $t('contact.hoursLabel') }}</b>
-                <span>{{ $t('contact.hoursValue') }}</span>
-              </div>
-              <div>
-                <b>{{ $t('contact.info.location') }}</b>
-                <span>{{ $t('contact.info.city') }}</span>
-              </div>
-              <div>
-                <b>{{ $t('contact.partnersLabel') }}</b>
-                <span>{{ $t('contact.partnersValue') }}</span>
-              </div>
-            </div>
-          </div>
-
+        <div class="contact-main">
           <!--
             The sent state replaces the form rather than sitting beside it: a
             confirmation that leaves a filled-in form on screen invites a
             second send of the same message.
           -->
           <form v-if="!success" class="form" @submit.prevent="submit">
+            <!-- What they came to ask about. Said, removable, and sent with the message. -->
+            <p v-if="designName" class="chosen wide" data-testid="contact-design">
+              <span>{{ $t('contact.chosenDesign') }}: <b>{{ designName }}</b></span>
+              <button type="button" @click="designRemoved = true">{{ $t('contact.removeDesign') }}</button>
+            </p>
+
             <label>
               {{ $t('contact.name') }}
-              <input v-model="form.name" type="text" :placeholder="$t('contact.namePh')" required />
+              <input v-model="form.name" type="text" autocomplete="name" :placeholder="$t('contact.namePh')" required />
             </label>
 
             <label>
               {{ $t('contact.email') }}
-              <input v-model="form.email" type="email" :placeholder="$t('contact.emailPh')" required />
+              <input v-model="form.email" type="email" autocomplete="email" :placeholder="$t('contact.emailPh')" required />
             </label>
 
             <label>
               {{ $t('contact.subject') }}
               <select v-model="form.subject" required>
-                <option v-for="key in SUBJECTS" :key="key" :value="$t(`contact.subjects.${key}`)">
+                <option v-for="key in SUBJECTS" :key="key" :value="key">
                   {{ $t(`contact.subjects.${key}`) }}
                 </option>
               </select>
@@ -86,18 +70,40 @@
             <button type="button" class="btn btn-ghost" @click="reset">{{ $t('contact.sendAnother') }}</button>
           </div>
         </div>
+
+        <div class="contact-list" data-testid="contact-details">
+          <div>
+            <b>{{ $t('contact.info.email') }}</b>
+            <span><a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a></span>
+          </div>
+          <div>
+            <b>{{ $t('contact.hoursLabel') }}</b>
+            <span>{{ $t('contact.hoursValue') }}</span>
+            <span>{{ $t('contact.urgent') }}</span>
+          </div>
+          <div>
+            <b>{{ $t('contact.info.location') }}</b>
+            <span>{{ $t('contact.info.city') }}</span>
+          </div>
+          <div>
+            <b>{{ $t('contact.partnersLabel') }}</b>
+            <span>{{ $t('contact.partnersValue') }}</span>
+          </div>
+        </div>
       </div>
     </section>
   </SitePage>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
 import Breadcrumb from '@/components/ui/Breadcrumb.vue'
 import { contactService } from '@/services/contact.service'
 import { getErrorMessage } from '@/services/apiError'
+import { useDesignName } from '@/composables/useDesignName'
 
 const SUPPORT_EMAIL = 'kontakt@ivyevents.mk'
 
@@ -112,13 +118,25 @@ const SUPPORT_EMAIL = 'kontakt@ivyevents.mk'
 */
 const SUBJECTS = ['invitation', 'billing', 'customDesign', 'partnership', 'other']
 
+/** What a link may ask for (`?topic=`). Anything else is a general question. */
+const TOPIC_SUBJECTS = { 'custom-design': 'customDesign', partnership: 'partnership' }
+const GENERAL = 'invitation'
+
 const { t } = useI18n()
+const route = useRoute()
+const nameOfDesign = useDesignName()
+
+const subjectFromLink = () => (Object.hasOwn(TOPIC_SUBJECTS, route.query.topic) ? TOPIC_SUBJECTS[route.query.topic] : GENERAL)
+
+const designRemoved = ref(false)
+/** Null for an id that names no design: the page never repeats an unknown one. */
+const designName = computed(() => (designRemoved.value ? null : nameOfDesign(route.query.design)))
 
 function emptyForm() {
   return {
     name: '',
     email: '',
-    subject: t('contact.subjects.invitation'),
+    subject: subjectFromLink(),
     eventDate: '',
     message: '',
   }
@@ -129,6 +147,19 @@ const submitting = ref(false)
 const success = ref(false)
 const error = ref('')
 
+// The same page opened from another link keeps what was typed, not the topic.
+watch(() => [route.query.topic, route.query.design], () => {
+  form.value.subject = subjectFromLink()
+  designRemoved.value = false
+})
+
+/** The design goes with the message, where whoever answers will read it. */
+function messageToSend() {
+  const message = form.value.message.trim()
+  if (!designName.value) return message
+  return `${message}\n\n${t('contact.designLine', { name: designName.value, id: route.query.design })}`
+}
+
 async function submit() {
   error.value = ''
   submitting.value = true
@@ -136,9 +167,9 @@ async function submit() {
     await contactService.submitPublic({
       name: form.value.name.trim(),
       email: form.value.email.trim(),
-      subject: form.value.subject,
+      subject: t(`contact.subjects.${form.value.subject}`),
       eventDate: form.value.eventDate || undefined,
-      message: form.value.message.trim(),
+      message: messageToSend(),
     })
     success.value = true
   } catch (failure) {
@@ -156,9 +187,65 @@ function reset() {
 </script>
 
 <style scoped>
-/* `.contact-grid`, `.contact-list` and `.form` are the design's, in
-   `ivy/site.css`. What is local is the error line and the sent state, which
-   it has no version of. */
+/* `.contact-list` and `.form` are the design's, in `ivy/site.css`. What is
+   local is the order (the form first, the hours and address under it), the
+   chosen design, the error line and the sent state. */
+.contact-main {
+  max-width: 760px;
+}
+
+.contact-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.contact-list span {
+  display: block;
+}
+
+.form input,
+.form select {
+  min-height: 48px;
+}
+
+/* On a 320 px phone the fields shrink with the card instead of leaving it. */
+.form :is(label, input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 4px 16px;
+  border-radius: var(--radius-control);
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.chosen button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.chosen button:focus-visible {
+  outline: 3px solid var(--moss);
+  outline-offset: 2px;
+}
+
 .form-error {
   margin: 0;
   padding: 10px 14px;
