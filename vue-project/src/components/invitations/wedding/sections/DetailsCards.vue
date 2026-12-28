@@ -7,6 +7,7 @@
 
     <div class="details-grid">
       <DetailCard
+        v-if="ceremonyVenue || ceremonyDate || ceremonyTime"
         :title="ceremonyVenue || ceremonyLabel"
         :bg-color="cardBg"
         :border-width="cardBorder"
@@ -29,6 +30,7 @@
       </DetailCard>
 
       <DetailCard
+        v-if="receptionVenue || receptionDate || receptionTime"
         :title="receptionVenue || receptionLabel"
         :bg-color="cardBg"
         :border-width="cardBorder"

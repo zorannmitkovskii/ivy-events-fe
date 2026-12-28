@@ -1,6 +1,20 @@
 <template>
-  <nav class="cstep" :aria-label="t('creationSteps.label')" data-testid="creation-stepper">
-    <ol class="cstep__list" @keydown="onKeydown">
+  <nav class="cstep" :class="{ 'cstep--open': open, 'cstep--compact': compact }" :aria-label="t('creationSteps.label')" data-testid="creation-stepper">
+    <div class="cstep__head">
+      <p class="cstep__summary" aria-live="polite" data-testid="creation-stepper-summary">
+        {{ summary }}
+      </p>
+      <button
+        type="button"
+        class="cstep__all"
+        :aria-expanded="open ? 'true' : 'false'"
+        :aria-controls="listId"
+        data-testid="creation-stepper-all"
+        @click="open = !open"
+      >{{ t('creationSteps.all') }}</button>
+      <div class="cstep__bar" aria-hidden="true"><span :style="{ width: progress }" /></div>
+    </div>
+    <ol :id="listId" class="cstep__list" @keydown="onKeydown">
       <li
         v-for="step in steps"
         :key="step.key"
@@ -15,7 +29,7 @@
           :data-status="step.status"
           :aria-current="step.current ? 'step' : undefined"
           :title="hint(step) || undefined"
-          @click="emit('go', step.key)"
+          @click="go(step.key)"
         >
           <span class="cstep__marker" aria-hidden="true">
             <svg v-if="step.status === 'complete'" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -30,14 +44,11 @@
         </button>
       </li>
     </ol>
-    <p class="cstep__summary" aria-live="polite" data-testid="creation-stepper-summary">
-      {{ summary }}
-    </p>
   </nav>
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
 
 /**
@@ -46,6 +57,9 @@ import { useI18n } from "vue-i18n";
  * `utils/creationSteps` and a click only says which step was asked for; the
  * page decides where that leads (useCreationSteps).
  *
+ * Where it is narrow (a phone, the editor's sidebar) it is one line, "Basics ·
+ * step 1 of 5" with a progress bar, and "All steps" opens the list.
+ *
  * Status is never colour alone: a tick, a "!" or the step number, plus the
  * status in words for screen readers and, where something is missing, the
  * fields by name. Tab reaches each step; the arrow keys, Home and End move
@@ -53,10 +67,19 @@ import { useI18n } from "vue-i18n";
  */
 const props = defineProps({
   steps: { type: Array, required: true },
+  /** One line at any width: above the guest preview, where height is the invitation's. */
+  compact: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["go"]);
 const { t } = useI18n();
+
+const listId = useId();
+const open = ref(false);
+function go(key) {
+  open.value = false;
+  emit("go", key);
+}
 
 const buttons = [];
 function setButton(index, el) {
@@ -79,7 +102,7 @@ function fieldList(step) {
 
 function hint(step) {
   if (step.showProblems) return t("creationSteps.fix", { fields: fieldList(step) });
-  if (step.status === "optional" || step.status === "skipped") return t(`creationSteps.status.${step.status}`);
+  if (step.status === "optional" || step.status === "skipped" || step.status === "default") return t(`creationSteps.status.${step.status}`);
   return "";
 }
 
@@ -93,8 +116,11 @@ function srText(step) {
   return ", " + parts.join(", ");
 }
 
+const currentStep = computed(() => props.steps.find((s) => s.current) || props.steps[0]);
+const progress = computed(() => `${Math.round((((currentStep.value?.index ?? 0) + 1) / (props.steps.length || 1)) * 100)}%`);
+
 const summary = computed(() => {
-  const current = props.steps.find((s) => s.current) || props.steps[0];
+  const current = currentStep.value;
   if (!current) return "";
   const line = t("creationSteps.progress", {
     n: current.index + 1,
@@ -110,6 +136,36 @@ const summary = computed(() => {
 .cstep {
   container-type: inline-size;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cstep__head {
+  order: 2;
+}
+
+.cstep__all,
+.cstep__bar {
+  display: none;
+}
+
+.cstep__all {
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--neutral-700, var(--ink-2, #344054));
+  cursor: pointer;
+}
+
+.cstep__all:focus-visible {
+  outline: 3px solid var(--brand-gold, #c4956a);
+  outline-offset: 1px;
 }
 
 .cstep__list {
@@ -138,6 +194,7 @@ const summary = computed(() => {
 }
 
 .cstep__item--complete + .cstep__item::before,
+.cstep__item--default + .cstep__item::before,
 .cstep__item--skipped + .cstep__item::before {
   background: var(--brand-main, #334338);
 }
@@ -197,6 +254,7 @@ const summary = computed(() => {
 }
 
 .cstep__item--optional .cstep__marker,
+.cstep__item--default .cstep__marker,
 .cstep__item--skipped .cstep__marker {
   border-style: dashed;
 }
@@ -258,19 +316,90 @@ const summary = computed(() => {
   border: 0;
 }
 
-/* Narrow (a phone, the editor's sidebar): markers only, the current step and
-   what it needs are spelled out in the summary line below. */
+/* One line at any width; the steps on request. */
+.cstep--compact .cstep__head {
+  order: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cstep--compact .cstep__summary { margin: 0; font-size: 13px; font-weight: 600; text-align: left; }
+.cstep--compact .cstep__all { display: block; order: 3; white-space: nowrap; }
+.cstep--compact .cstep__bar {
+  display: block;
+  flex: 1 1 60px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2, #d0d5dd);
+  overflow: hidden;
+}
+.cstep--compact .cstep__bar span { display: block; height: 100%; background: var(--brand-main, #334338); }
+.cstep--compact:not(.cstep--open) .cstep__list { display: none; }
+
+/* Narrow (a phone, the editor's sidebar): the current step in one line and how
+   far it is; the list under it, on request. */
 @container (max-width: 520px) {
-  .cstep__hint {
+  .cstep__head {
+    order: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  .cstep__summary {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .cstep__all {
+    display: block;
+  }
+
+  .cstep__bar {
+    display: block;
+    grid-column: 1 / -1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line-2, #d0d5dd);
+    overflow: hidden;
+  }
+
+  .cstep__bar span {
+    display: block;
+    height: 100%;
+    background: var(--brand-main, #334338);
+  }
+
+  .cstep__list {
     display: none;
+    flex-direction: column;
+    margin-top: 6px;
+  }
+
+  .cstep--open .cstep__list {
+    display: flex;
+  }
+
+  .cstep__item + .cstep__item::before {
+    display: none;
+  }
+
+  .cstep__btn {
+    flex-direction: row;
+    gap: 10px;
+    padding: 6px 4px;
+    text-align: left;
   }
 
   .cstep__label {
-    display: none;
+    font-size: 14px;
   }
 
-  .cstep__item--current .cstep__label {
-    display: block;
+  .cstep__hint {
+    white-space: normal;
   }
 }
 

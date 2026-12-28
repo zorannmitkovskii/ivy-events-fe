@@ -53,7 +53,7 @@ test.describe('desktop', () => {
     await expect(sidebar.getByTestId('editor-mode')).toHaveCount(0)
     await expect(sidebar.locator('[data-section-trigger="info"]')).toBeVisible()
     expect(await rowsOf(sidebar)).toEqual([
-      'Info', 'Cover photo', 'Opening animation', 'Event details', 'Programme', 'Our story', 'RSVP', 'Appearance',
+      'Basics', 'Cover photo', 'Opening animation', 'Event details', 'Programme', 'Our story', 'RSVP', 'Appearance',
     ])
 
     // Info.
@@ -114,7 +114,7 @@ test.describe('phone', () => {
     const sheet = page.locator('.mobile-sheet')
     await expect(sheet.locator('[data-section-trigger="info"]')).toBeVisible()
     expect(await rowsOf(sheet)).toEqual([
-      'Инфо', 'Насловна фотографија', 'Воведна анимација', 'Детали за настанот', 'Програма', 'Нашата приказна', 'RSVP', 'Изглед',
+      'Основни податоци', 'Насловна фотографија', 'Воведна анимација', 'Детали за настанот', 'Програма', 'Нашата приказна', 'Потврда на присуство', 'Изглед',
     ])
 
     const toggle = sheet.getByRole('switch', { name: 'Прикажи „Програма“ на поканата' })

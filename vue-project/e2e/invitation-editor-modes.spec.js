@@ -80,7 +80,7 @@ test.describe('desktop', () => {
     await asGuestInEditor(page)
     const sidebar = page.locator('aside.edit-sidebar')
     const done = sidebar.getByTestId('editor-save')
-    await expect(done).toHaveText('Done')
+    await expect(done).toHaveText('Save to account')
     await expect(done).toBeEnabled()
     await expect(sidebar.locator('.edit-sidebar__status')).toBeVisible()
     await expect(sidebar.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0)
@@ -166,7 +166,7 @@ test.describe('phone', () => {
     expect(await rootStyle(page)).toBe(styled)
 
     // Done and the save status are on the phone too.
-    await expect(sheet.getByTestId('sheet-done')).toHaveText(/Done/)
+    await expect(sheet.getByTestId('sheet-done')).toHaveText(/Save to account/)
     await expect(sheet.locator('.mobile-sheet__status')).toBeVisible()
 
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)

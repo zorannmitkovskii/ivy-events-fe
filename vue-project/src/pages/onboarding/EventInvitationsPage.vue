@@ -18,7 +18,7 @@
              for coming back with a design already chosen. -->
         <ButtonMain
           v-if="fromDashboard || onboardingStore.invitationName"
-          :label="$t('onboarding.invitations.continue')"
+          :label="continueLabel"
           variant="main"
           :disabled="!onboardingStore.invitationName || loading"
           :loading="loading"
@@ -32,6 +32,7 @@
 
     <!-- Scrollable content -->
     <div class="content">
+      <ChosenPlan v-if="!fromDashboard" />
       <!-- INV-104: the designs are shown with the user's own basics -->
       <section v-if="!fromDashboard && categoryChosen" class="basics-summary" data-testid="basics-summary">
         <div v-if="personalization" class="basics-summary__text">
@@ -90,8 +91,8 @@
       </div>
 
       <template v-else>
-      <p v-if="sharedSectionsNote" class="shared-sections" data-testid="designs-shared-sections">
-        {{ $t('onboarding.invitations.card.sharedSections') }}
+      <p v-if="choiceGone" class="choice-gone" role="status" data-testid="design-unavailable">
+        {{ $t('onboarding.invitations.unavailable') }}
       </p>
       <InvitationGrid
         class="grid-section"
@@ -147,12 +148,13 @@ import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js';
 import { invitationTemplateService } from '@/services/invitationTemplate.service';
 import { basicsDisplayName, hasBasics, normalizeBasics } from '@/utils/eventBasics';
 import { isPremiumDesign } from '@/animated';
-import { defaultThumbnail, inRankOrder, presetIdOf, templateTraits, allShareRendererSections } from '@/utils/templateCatalog';
+import { defaultThumbnail, inRankOrder, presetIdOf, templateTraits } from '@/utils/templateCatalog';
 import { useTenDesigns } from '@/composables/useTenDesigns';
 import { hasOwnDetails } from '@/utils/creationSteps';
 import { draftStore } from '@/store/invitationDraft.store';
 import TemplatePreviewDialog from '@/components/onboarding/TemplatePreviewDialog.vue';
 import { useI18n } from 'vue-i18n';
+import ChosenPlan from '@/components/landingPage/ChosenPlan.vue';
 import { formatLocalDate } from '@/utils/localeDate';
 import { publicImageUrl } from '@/utils/publicImage';
 
@@ -270,11 +272,16 @@ async function showOtherTen() {
   document.querySelector('[data-testid="invitation-card-use"]')?.focus({ preventScroll: true });
 }
 
-// Said once above the cards, not repeated on each: every design the shared
-// renderer opens has these sections.
-const sharedSectionsNote = computed(() =>
-  allShareRendererSections(templates.value.map(tpl => tpl.path))
-);
+// The design chosen before is not among this event's any more: said, not
+// dropped without a word.
+const choiceGone = ref(false);
+
+const continueLabel = computed(() => {
+  const chosen = templates.value.find(tpl => tpl.id === onboardingStore.invitationName);
+  if (fromDashboard.value || !chosen) return t('onboarding.invitations.continue');
+  const known = templateTraits(chosen.path);
+  return t('onboarding.eventBasics.continueWith', { design: known ? t(known.nameKey) : chosen.name });
+});
 
 async function loadTemplates() {
   if (!categoryChosen.value) return;
@@ -285,13 +292,17 @@ async function loadTemplates() {
     templates.value = (data || []).filter(t => t.active !== false);
 
     // Preselect invitation: resolve stored name (path/slug from BE) to template id
-    if (onboardingStore.invitationName) {
-      const match = resolveTemplate(onboardingStore.invitationName);
+    const stored = onboardingStore.invitationName || (fromDashboard.value ? '' : onboardingStore.invitationPath);
+    choiceGone.value = false;
+    if (stored) {
+      const match = resolveTemplate(stored);
       if (match) {
         setInvitationName(match.id);
         if (!fromDashboard.value && match.path) setInvitationPath(match.path);
       } else if (!fromDashboard.value) {
-        // A design of another category (INV-101): not a choice for this one.
+        // A design of another category (INV-101), or one no longer offered:
+        // not a choice for this event. Everything typed stays.
+        choiceGone.value = true;
         setInvitationName('');
         setInvitationPath('');
       }
@@ -719,13 +730,17 @@ async function onContinue() {
   margin-top: 20px;
 }
 
-.shared-sections {
+.choice-gone {
   margin: 20px 0 0;
-  font-size: 13px;
-  color: var(--ink-2);
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fffaeb;
+  border: 1px solid #fedf89;
+  font-size: 14px;
+  color: #7a2e0e;
 }
 
-.shared-sections + .grid-section {
+.choice-gone + .grid-section {
   margin-top: 12px;
 }
 

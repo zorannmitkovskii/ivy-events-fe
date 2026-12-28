@@ -54,7 +54,6 @@ test.describe('desktop', () => {
     await page.goto('/en/event-invitations')
 
     await expect(page.getByTestId('invitation-card')).toHaveCount(2)
-    await expect(page.getByTestId('designs-shared-sections')).toContainText('event details, a programme, your story and an RSVP form')
     const persian = card(page, 'Persian Wedding')
     await expect(persian.getByTestId('invitation-card-description')).toContainText('red curtain')
     await expect(persian.getByTestId('invitation-card-traits')).toContainText('Opening')

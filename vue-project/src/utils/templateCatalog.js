@@ -101,13 +101,4 @@ export function templateTraits(path) {
   };
 }
 
-/**
- * True when every template listed opens in the shared wedding renderer, which
- * always has event details, programme, story and RSVP. Only then can the
- * catalogue say so for all of them.
- */
-export function allShareRendererSections(paths) {
-  return paths.length > 0 && paths.every((p) => !!presetIdOf(p));
-}
-
 export const FAMILY_TRAITS_FOR_TEST = FAMILY_TRAITS;

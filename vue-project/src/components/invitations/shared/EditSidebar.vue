@@ -13,7 +13,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
-          {{ t('editSection.done') }}
+          {{ doneLabel || t('editSection.done') }}
         </button>
         <SaveStatus
           class="edit-sidebar__status"
@@ -128,6 +128,8 @@ const { t } = useI18n();
 defineProps({
   sections: { type: Array, required: true },
   activeSection: { type: String, default: null },
+  /** What the main button does here, in words. */
+  doneLabel: { type: String, default: '' },
   previewMode: { type: String, default: 'desktop' },
   sectionVisibility: { type: Object, default: () => ({}) },
   saveStatus: { type: String, default: 'idle' },

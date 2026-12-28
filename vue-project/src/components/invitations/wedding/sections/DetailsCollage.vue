@@ -19,7 +19,7 @@
     <!-- 2 color-coded cards (ceremony + reception) -->
     <div class="details-grid">
       <!-- Ceremony Card (rose) -->
-      <div class="detail-card detail-card--rose">
+      <div v-if="ceremonyVenue || ceremonyDate || ceremonyTime" class="detail-card detail-card--rose">
         <div class="detail-icon detail-icon--rose">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 21V8a6 6 0 0 0-12 0v13"/><path d="M2 21h20"/><path d="M12 2v4"/><path d="M10 12h4"/>
@@ -32,7 +32,7 @@
       </div>
 
       <!-- Reception Card (stone) -->
-      <div class="detail-card detail-card--stone">
+      <div v-if="receptionVenue || receptionDate || receptionTime" class="detail-card detail-card--stone">
         <div class="detail-icon detail-icon--stone">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-1-3.5-1-3.5H8S7 8 7 10a5 5 0 0 0 5 5z"/><path d="M12 10V2"/>

@@ -63,7 +63,7 @@ test.describe('desktop, keyboard only', () => {
     await asGuestInEditor(page)
     const sidebar = page.locator('aside.edit-sidebar')
     // One named list of sections (TD-06), no tabs.
-    await expect(sidebar.getByRole('list', { name: 'Invitation sections' })).toBeVisible()
+    await expect(sidebar.getByRole('group', { name: 'Invitation sections' })).toBeVisible()
     await expect(sidebar.getByRole('tablist')).toHaveCount(0)
 
     // RSVP: Enter opens it in place of the list, focus on its way back; Escape
@@ -75,7 +75,7 @@ test.describe('desktop, keyboard only', () => {
     await expect(sidebar.locator('[data-open-section="rsvp"]')).toBeVisible()
     expect((await focused(page)).testid).toBe('section-back')
     const deadline = sidebar.locator('[data-rsvp-field="deadline"] input[type="text"]')
-    await expect(sidebar.getByLabel('RSVP Deadline')).toBeVisible()
+    await expect(sidebar.getByLabel('Reply by')).toBeVisible()
     await deadline.focus()
     await page.keyboard.type('20/05/2099')
     await page.keyboard.press('Tab')

@@ -22,14 +22,14 @@
         <p v-if="missing.attendance" class="field-missing" role="alert" data-testid="rsvp-missing-attendance">{{ t('invitation.rsvpPickAnswer') }}</p>
       </div>
 
-      <!-- Guest entries -->
-      <div class="guests-block">
+      <!-- Guest entries: after the answer. A decline asks only who it is from. -->
+      <div v-if="attendance" class="guests-block">
         <div
-          v-for="(guest, idx) in guests"
+          v-for="(guest, idx) in askedGuests"
           :key="idx"
           class="guest-card"
         >
-          <div class="guest-card-header">
+          <div v-if="isPersonal || askedGuests.length > 1" class="guest-card-header">
             <span class="guest-card-title">
               <span class="guest-number">{{ idx + 1 }}</span>
               {{ guest.guestId ? guest.fullName : guestCardLabel(idx) }}
@@ -114,7 +114,7 @@
 
       <!-- Notification Type. Not asked on a personal link: the couple already
            reached this guest. -->
-      <div v-if="!isPersonal && accepting" class="field-group">
+      <div v-if="!isPersonal && accepting && !phoneOnly" class="field-group">
         <label class="field-label">{{ resolvedNotificationLabel }}</label>
         <div class="attendance-row">
           <label class="radio-card" :class="{ 'radio-card--selected-accent': notificationType === 'email' }">
@@ -133,13 +133,13 @@
         <label class="field-label">{{ resolvedEmailLabel }}</label>
         <input v-model="contactEmail" type="email" class="field-input" :placeholder="emailPlaceholder || t('auth.fields.emailPlaceholder')" />
       </div>
-      <div v-else-if="accepting && notificationType === 'phone'" class="field-group">
+      <div v-else-if="accepting && (notificationType === 'phone' || (phoneOnly && !isPersonal))" class="field-group">
         <label class="field-label">{{ resolvedPhoneLabel }}</label>
         <input v-model="contactPhone" type="tel" class="field-input" :placeholder="phonePlaceholder" />
       </div>
 
       <!-- Message -->
-      <div class="field-group">
+      <div v-if="attendance" class="field-group">
         <label class="field-label">{{ messageLabel }}</label>
         <textarea
           v-model="message"
@@ -162,7 +162,7 @@
       <button
         type="submit"
         class="submit-btn"
-        :disabled="isSubmitting || eventInactive"
+        :disabled="isSubmitting || isSent || eventInactive"
       >
         <span v-if="isSubmitting" class="spinner"></span>
         {{ isSubmitting ? submittingLabel : submitLabel }}
@@ -212,6 +212,12 @@ const props = defineProps({
   dietaryLabel: { type: String, default: '' },
   dietaryOptions: { type: Array, default: null },
   eventInactive: { type: Boolean, default: false },
+  /**
+   * How the couple wants to reach their guests. Only `phone` narrows the form:
+   * `email` is also what every invitation was saved with without being asked,
+   * so with it the guest still picks (buildEventFullPayload).
+   */
+  contactMethod: { type: String, default: '' },
   /** The people on the guest's own link: `{ guestId, name, status, dietary, allergies }`. */
   invitedPeople: { type: Array, default: () => [] },
   /**
@@ -231,11 +237,17 @@ const message = ref('');
 const isSubmitting = ref(false);
 const submitMessage = ref('');
 const isSuccess = ref(false);
+// The reply is stored and nothing was changed since: a second press would only
+// add the same people again.
+const isSent = ref(false);
 // What a "Send" on an incomplete form points at, instead of a grey button.
 const missing = ref({ attendance: false, name: false });
 // The rest of the form (companions, child, food, contact) is for those who come.
 const accepting = computed(() => attendance.value === 'accept');
 watch(attendance, () => { missing.value.attendance = false; });
+
+const phoneOnly = computed(() => props.contactMethod === 'phone');
+const sentPhone = computed(() => notificationType.value === 'phone' || (phoneOnly.value && !!contactPhone.value.trim()));
 
 const cssVars = computed(() => ({
   '--rsvp-accent': props.accentColor,
@@ -277,6 +289,10 @@ const canAddGuest = computed(() => {
   return isPersonal.value ? companions < MAX_COMPANIONS : guests.value.length < props.maxGuests;
 });
 
+// On a decline: the people on the link, or the one who answers.
+const askedGuests = computed(() =>
+  (accepting.value ? guests.value : guests.value.filter((g, i) => g.guestId || i === 0)));
+
 // The names are known, so the guest only answers.
 watch(() => props.invitedPeople, (people) => {
   if (!people.length) return;
@@ -298,6 +314,8 @@ watch(attendance, (answer) => {
   guests.value.forEach(g => { if (g.guestId) g.attending = true; });
 });
 
+watch([guests, attendance, notificationType, contactEmail, contactPhone, message], () => { isSent.value = false; }, { deep: true });
+
 function addGuest() {
   if (canAddGuest.value) {
     guests.value.push({ fullName: '', isChild: false, dietary: '', allergies: '' });
@@ -314,7 +332,10 @@ function removeGuest(idx) {
 }
 
 async function onSubmit() {
-  missing.value = { attendance: !attendance.value, name: !guests.value[0]?.fullName?.trim() };
+  // Enter pressed twice, or a second tap before the button is redrawn.
+  if (isSubmitting.value || isSent.value) return;
+  // The name is asked after the answer, so it is not missing before it.
+  missing.value = { attendance: !attendance.value, name: !!attendance.value && !guests.value[0]?.fullName?.trim() };
   if (missing.value.attendance || missing.value.name) return;
 
   isSubmitting.value = true;
@@ -331,9 +352,9 @@ async function onSubmit() {
       dietary: accepting.value ? g.dietary || '' : '',
       allergies: accepting.value ? g.allergies?.trim() || '' : '',
     })),
-    notificationType: accepting.value ? notificationType.value : '',
+    notificationType: !accepting.value ? '' : sentPhone.value ? 'phone' : notificationType.value,
     email: accepting.value && notificationType.value === 'email' ? contactEmail.value.trim() : '',
-    phone: accepting.value && notificationType.value === 'phone' ? contactPhone.value.trim() : '',
+    phone: accepting.value && sentPhone.value ? contactPhone.value.trim() : '',
     attendance: attendance.value,
     message: message.value.trim(),
   };
@@ -341,6 +362,7 @@ async function onSubmit() {
   try {
     await props.send(payload);
     isSuccess.value = true;
+    isSent.value = true;
     submitMessage.value = t('invitation.rsvpSuccess');
   } catch (e) {
     // The answers stay in the form, so trying again is one click.
@@ -401,7 +423,8 @@ async function onSubmit() {
   background: var(--item-bg, #fafafa);
   border: 2px solid var(--border-color, #e5e5e5);
   font-family: var(--rsvp-body-font);
-  font-size: 15px;
+  /* 16px: a smaller field makes iPhones zoom into the form. */
+  font-size: 16px;
   color: var(--theme-text, #333);
   transition: border-color 0.2s ease;
   box-sizing: border-box;
@@ -425,29 +448,21 @@ async function onSubmit() {
 .guests-block {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
 }
 
-.guest-card {
-  border: 1px solid var(--border-color, #e5e5e5);
-  border-radius: var(--rsvp-radius);
-  background: var(--item-bg, #fafafa);
-  overflow: hidden;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.guest-card:focus-within {
-  border-color: var(--rsvp-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rsvp-accent) 18%, transparent);
+/* The form has one frame, the invitation's own card: the people in it are
+   parted by a line. */
+.guest-card + .guest-card {
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color, #e5e5e5);
 }
 
 .guest-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
-  background: color-mix(in srgb, var(--rsvp-accent) 10%, transparent);
-  border-bottom: 1px solid var(--border-color, #e5e5e5);
+  min-height: 44px;
 }
 
 .guest-card-title {
@@ -479,7 +494,6 @@ async function onSubmit() {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px;
 }
 
 .field-row {
@@ -560,8 +574,8 @@ async function onSubmit() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -580,6 +594,7 @@ async function onSubmit() {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   padding: 8px 16px;
   border: 2px dashed #ddd;
   border-radius: var(--rsvp-radius);
@@ -614,9 +629,13 @@ async function onSubmit() {
 }
 
 .radio-card span {
-  display: block;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
   text-align: center;
-  padding: 12px 16px;
+  padding: 10px 12px;
   border-radius: var(--rsvp-radius);
   border: 2px solid var(--border-color, #e5e5e5);
   color: var(--theme-text-muted, #888);
@@ -624,6 +643,11 @@ async function onSubmit() {
   font-size: 14px;
   font-weight: 600;
   transition: all 0.2s ease;
+}
+
+.radio-card input:focus-visible + span {
+  outline: 3px solid var(--rsvp-accent);
+  outline-offset: 2px;
 }
 
 .radio-card:hover span {
@@ -662,7 +686,8 @@ async function onSubmit() {
 /* Submit */
 .submit-btn {
   width: 100%;
-  padding: 16px;
+  min-height: 48px;
+  padding: 14px 16px;
   border: none;
   border-radius: var(--rsvp-radius);
   background: var(--rsvp-btn-bg);
@@ -737,12 +762,5 @@ async function onSubmit() {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-@container (max-width: 480px) {
-  .attendance-row {
-    flex-direction: column;
-    gap: 8px;
-  }
 }
 </style>

@@ -12,6 +12,7 @@
     :save-status-detail="saveStatusDetail"
     :last-synced-at="lastSyncedAt"
     :info-focus="infoFocus"
+    :done-label="t(isNewUnsaved ? 'editSection.saveToAccount' : 'editSection.saveAndExit')"
     :guest-device="isGuestPreview ? previewDevice : null"
     :history="isEditMode ? historyState : null"
     @undo="undoEdit"
@@ -31,13 +32,21 @@
       :device="previewDevice"
       :private-link="isPrivate"
       :timezone="config.eventTimezone"
+      :checks="previewChecks"
+      :next="previewNext"
+      :can-save="previewCanSave"
+      :busy="saveStatus === 'saving'"
+      :focus-next="checksReturn"
+      @check-action="onPreviewCheck"
+      @next="onPreviewNext"
+      @focused="checksReturn = false"
       @back="backToEditor"
       @set-device="previewDevice = $event"
       @set-private="setPreviewPrivate"
       @note-action="editFromPreview"
     >
       <template v-if="showStepper" #steps>
-        <CreationStepper :steps="creationSteps" @go="goToStep" />
+        <CreationStepper compact :steps="creationSteps" @go="goToStep" />
       </template>
     </GuestPreviewBar>
   </template>
@@ -103,8 +112,13 @@
         :busy="saveStatus === 'saving'"
         @retry="retrySave"
       />
+      <!-- A design taken straight from its example: what was chosen, and what comes first. -->
+      <div v-if="showStepper && eventLoad !== 'failed'" class="chosen-design" data-testid="editor-chosen-design">
+        <p>{{ t('editSection.chosenDesign', { design: currentDesignName }) }}</p>
+        <p class="invitation-lang__hint">{{ t('editSection.enterYourBasics') }}</p>
+      </div>
       <EditInfoPanel
-        v-else
+        v-if="eventLoad !== 'failed'"
         :bride-name="config.brideName"
         :groom-name="config.groomName"
         :wedding-date="config.weddingDateTime ? config.weddingDateTime.slice(0, 10) : ''"
@@ -372,7 +386,6 @@
         :guest-message="config.rsvpMessage"
         :max-guests="rsvpConfig.maxGuests"
         :show-dietary="rsvpConfig.showDietary"
-        :border-radius="rsvpConfig.borderRadius"
         :allow-plus-one="rsvpConfig.allowPlusOne"
         :show-child="rsvpConfig.showChild"
         :contact-method="rsvpConfig.contactMethod"
@@ -507,6 +520,12 @@
         <h3 class="look-panel__heading">{{ t('music.title') }}</h3>
         <MusicPicker :current="musicTrack" @select="onMusicChange" />
 
+        <!-- Only the forms built from components have them (an animated design draws its own). -->
+        <template v-if="!isAnimated">
+          <h3 class="look-panel__heading">{{ t('editSection.borderRadius') }}</h3>
+          <RadiusPicker :current="rsvpConfig.borderRadius" @select="onRsvpChange({ borderRadius: $event })" />
+        </template>
+
         <!-- The builder: how each section is laid out -->
         <template v-if="isBuilder">
           <h3 class="look-panel__heading">{{ t('editSection.look.layouts') }}</h3>
@@ -544,6 +563,7 @@ import InvitationEditLayout from '@/components/invitations/shared/InvitationEdit
 // Edit modal imports
 import IntroPicker from '@/components/invitations/animated/IntroPicker.vue';
 import MusicPicker from '@/components/invitations/shared/MusicPicker.vue';
+import RadiusPicker from '@/components/invitations/shared/RadiusPicker.vue';
 import SignPicker from '@/components/invitations/shared/SignPicker.vue';
 import { takesScratch, takesSign } from '@/animated';
 import { initialsOf } from '@/animated/content.js';
@@ -627,6 +647,7 @@ const {
   preset, designId, isBuilder, isGuestPreview,
   titleMode, asksAge, weddingTimeValue,
   previewDevice, setPreviewPrivate, previewNotes, editFromPreview,
+  previewChecks, onPreviewCheck, checksReturn, previewNext, previewCanSave, onPreviewNext,
   showStepper, infoFocus, creationSteps, goToStep, infoInvalidFields,
   switchDesigns, designsLoading, designsError, designSwitching, designAnnouncement,
   loadDesigns, onDesignSwitchOpen, currentDesignName, switchDesign, hiddenContent,
@@ -697,6 +718,9 @@ const langFieldId = 'invitation-lang-field';
 .scratch-date { margin-top: 16px; min-height: 44px; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--ink); cursor: pointer; }
 .scratch-date input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--moss, #5e7f58); }
 .scratch-date strong { display: block; margin-bottom: 4px; font-weight: 600; }
+.chosen-design { margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; background: var(--sunken); }
+.chosen-design p { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.chosen-design .invitation-lang__hint { margin-top: 2px; font-size: 13px; font-weight: 400; }
 .invitation-lang { margin-top: 16px; display: grid; gap: 6px; }
 .invitation-lang__label { font-size: 12px; font-weight: 700; color: var(--neutral-500, var(--ink-3)); letter-spacing: 0.03em; text-transform: uppercase; }
 .invitation-lang__select { width: 100%; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }

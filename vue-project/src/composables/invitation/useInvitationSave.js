@@ -466,7 +466,8 @@ export function createInvitationSave(ctx) {
     return autosave.retry();
   }
 
-  async function onGlobalSave() {
+  /** @param {{ to?: string }} [next] where a saved invitation leads, by route name */
+  async function onGlobalSave({ to } = {}) {
     // TD-06 §4: an open entry's last change first (it saves by itself 1.5 s later).
     await ctx.flushItemEdits?.();
     if (isAuthenticated()) {
@@ -478,7 +479,7 @@ export function createInvitationSave(ctx) {
       if (outcome.synced && autosave.isPending()) outcome = await autosave.flush();
       if (outcome.synced) {
         clearDirty();
-        await router.push({ name: isDraft ? 'dashboard.invitation-saved' : 'dashboard.overview', params: { lang: locale.value } });
+        await router.push({ name: to || (isDraft ? 'dashboard.invitation-saved' : 'dashboard.overview'), params: { lang: locale.value } });
       } else if (isSectionsNotLoaded(outcome.error)) {
         toast.error(t('editSection.sectionStates.loadFailed.saveBlocked'));
       } else if (outcome.error) {

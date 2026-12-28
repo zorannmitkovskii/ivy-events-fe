@@ -69,7 +69,7 @@ async function enterBasics(page) {
   await page.getByLabel('Start time').fill('17:30')
   await expect(page.getByLabel('Timezone')).toHaveValue('Europe/Skopje')
   await page.getByLabel('Venue', { exact: true }).fill('Охрид')
-  await expect(page.getByText('kept only in this browser on this device')).toBeVisible()
+  await expect(page.getByText('The draft is kept on this device')).toBeVisible()
   // Keyboard only: Enter submits the form.
   await page.getByLabel('Venue', { exact: true }).press('Enter')
   await expect(page).toHaveURL(/\/en\/event-invitations/)

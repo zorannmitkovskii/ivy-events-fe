@@ -21,7 +21,7 @@ import { formatLocalDate } from "@/utils/localeDate";
 import {
   clearDraft, clearDraftNotice, draftExpiresAt, getDraftNotice, getUnsyncedSnapshot, DRAFT_NOTICE,
 } from "@/store/invitationDraft.store";
-import { clearCreationProgress, clearForNewEvent, getOnboardingLoadIssue } from "@/store/onboarding.store";
+import { clearCreationProgress, clearForNewEvent, getOnboardingLoadIssue, onboardingStore, setChosenPackage } from "@/store/onboarding.store";
 import { eventsService } from "@/services/events.service";
 
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -44,7 +44,8 @@ function draftHasContent(draft) {
   );
 }
 
-function basicsTyped(raw) {
+/** Anything typed in the basics, whole or not. */
+export function basicsTyped(raw) {
   const b = normalizeBasics(raw);
   return !!(
     b.brideName.trim() || b.groomName.trim() || b.title.trim() ||
@@ -118,9 +119,12 @@ export function discardLocalDraft() {
  * "continue or start new", which would otherwise skip straight to a
  * half-filled step. Drafts saved in the account are untouched.
  */
-export function startNewEvent() {
+export function startNewEvent({ keepPlan = false } = {}) {
+  const { selectedPackageType, selectedPackageCategory } = onboardingStore;
   clearDraft();
   clearForNewEvent();
+  // The package picked on the price list is for the invitation starting now.
+  if (keepPlan && selectedPackageType) setChosenPackage(selectedPackageType, selectedPackageCategory);
   clearDraftNotice();
   setStartChoice(START_CHOICE.NEW);
 }

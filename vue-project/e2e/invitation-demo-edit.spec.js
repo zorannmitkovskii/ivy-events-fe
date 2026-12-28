@@ -22,7 +22,16 @@ async function editFromDemo(page) {
   await page.goto(DEMO)
   await page.getByTestId('demo-edit-cta').click({ timeout: 20000 })
   await expect(page).toHaveURL(/edit=true/)
-  await expect(page.locator('[data-section-trigger="agendaList"]').first()).toBeVisible({ timeout: 20000 })
+  await toList(page)
+}
+
+/** The editor opens at the basics, with the design that was chosen; Back leads to the list. */
+async function toList(page) {
+  await expect(page.getByTestId('editor-chosen-design')).toContainText('Chosen design', { timeout: 20000 })
+  await expect(page.locator('aside [data-info-field="brideName"]')).toBeFocused()
+  await expect(page.locator('[data-step="event"]').first()).toHaveAttribute('data-status', 'incomplete')
+  await page.getByTestId('section-back').click()
+  await expect(page.locator('[data-section-trigger="agendaList"]').first()).toBeVisible()
 }
 
 /** A change of the person's own: the programme is switched off. */
@@ -63,9 +72,9 @@ test('Back with nothing changed asks nothing', async ({ page }) => {
   await expect(page.getByTestId('unsaved-dialog')).toHaveCount(0)
 })
 
-test('"Done" with the design\'s example names opens Info first; a second "Done" goes on', async ({ page }) => {
+test('"Save to account" with the design\'s example names opens Info first; a second press goes on', async ({ page }) => {
   await editFromDemo(page)
-  const done = page.locator('aside.edit-sidebar').getByRole('button', { name: 'Done', exact: true })
+  const done = page.locator('aside.edit-sidebar').getByRole('button', { name: 'Save to account', exact: true })
   await done.click()
   await expect(page.locator('.info-panel')).toBeVisible()
   await expect(page.getByText(/still the design's example/).first()).toBeVisible()
@@ -93,7 +102,44 @@ test('offered to somebody signed in too, as a new invitation', async ({ page }) 
   await page.goto(DEMO)
   await page.getByTestId('demo-edit-cta').click({ timeout: 20000 })
   await expect(page).toHaveURL(/edit=true&new=1/)
-  await expect(page.locator('[data-section-trigger="agendaList"]').first()).toBeVisible({ timeout: 20000 })
+  await toList(page)
+})
+
+test('the bar is above the opening, and Back returns to the designs as they were left', async ({ page }) => {
+  await stub(page)
+  await page.route('**/invitation-templates**', (r) => r.fulfill(json([
+    { id: 't-1', name: 'Coastal Breeze', path: 'invitations/coastal-breeze', eventCategory: 'WEDDING' },
+  ])))
+  await page.goto('/en/designs/wedding')
+  await page.locator('a[href*="/invitations/coastal-breeze"]').first().click({ timeout: 20000 })
+  const bar = await page.getByTestId('demo-bar').boundingBox()
+  const opening = await page.locator('[data-testid="entry-intro"]').boundingBox()
+  expect(bar.height).toBeGreaterThanOrEqual(56)
+  expect(opening.y).toBeGreaterThanOrEqual(bar.y + bar.height)
+  expect(opening.y + opening.height).toBeLessThanOrEqual(900)
+  await page.getByTestId('demo-back').click()
+  await expect(page).toHaveURL(/\/en\/designs\/wedding/)
+  // Opened by its address: to the designs of its kind.
+  await page.goto('/en/invitations/bday-vinyl')
+  await expect(page.getByTestId('demo-back')).toHaveAttribute('href', '/en/designs/birthday', { timeout: 20000 })
+})
+
+test('another invitation already begun: nothing is replaced before the answer', async ({ page }) => {
+  await editFromDemo(page)
+  await page.locator('[data-section-trigger="info"]').click()
+  await page.locator('aside [data-info-field="brideName"]').fill('Ема')
+  await expect.poll(() => hasDraft(page)).toBe(true)
+  await page.goto('/en/invitations/kids-space')
+  await page.getByTestId('demo-edit-cta').click({ timeout: 20000 })
+  await expect(page.getByTestId('draft-summary')).toContainText('Ема')
+  await expect(page.getByTestId('draft-effect')).toContainText('deleted')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('draft-in-the-way')).toHaveCount(0)
+  expect(await hasDraft(page)).toBe(true)
+  await page.getByTestId('demo-edit-cta').click()
+  await page.getByTestId('draft-resume').click()
+  await expect(page).toHaveURL(/coastal-breeze\?edit=true&new=1/)
+  await expect(page.locator('.hero-names, .couple-names').first()).toContainText('Ема', { timeout: 20000 })
 })
 
 test('from a card of the catalogue straight into the editor, for its kind of event', async ({ page }) => {

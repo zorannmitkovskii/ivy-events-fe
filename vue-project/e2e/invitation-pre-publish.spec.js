@@ -61,8 +61,8 @@ test.describe('INV-601 check before publishing', () => {
     await expect(blockers.getByRole('heading')).toHaveText('Must be fixed before publishing (2)')
     await expect(blockers).toContainText('already passed in Europe/Skopje')
     await expect(blockers.locator('[data-section="rsvp"]')).toContainText('The RSVP deadline has already passed')
-    // The empty programme is advice only.
-    const advice = page.getByTestId('publish-group-recommendations')
+    // The empty programme is only left out.
+    const advice = page.getByTestId('publish-group-hidden')
     await expect(advice.locator('[data-section="agendaList"]')).toContainText('is empty')
     await expect(blockers.locator('[data-section="agendaList"]')).toHaveCount(0)
 

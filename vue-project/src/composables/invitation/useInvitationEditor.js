@@ -1,10 +1,14 @@
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { guestPreviewNotes, basicsProblems } from '@/utils/guestPreviewNotes';
+import { guestPreviewNotes, basicsProblems, exampleChecks } from '@/utils/guestPreviewNotes';
 import { onboardingStore, setInvitationName, setInvitationPath } from '@/store/onboarding.store';
 import { useCreationSteps } from '@/composables/useCreationSteps';
 import { editorCurrentStep, hasOwnDetails, isExampleItem, isUnsavedExample } from '@/utils/creationSteps';
+import { demoBasicsLeft } from '@/utils/demoBasics';
+import { isAuthenticated } from '@/services/auth.service';
+import { useToast } from '@/composables/useToast';
+import { basicsTyped } from '@/utils/creationDraft';
 import { celebratedAgeError, usesCoupleNames, validateBasics, rsvpDeadlineProblem } from '@/utils/eventBasics';
 import { parseHex } from '@/composables/useBrandContrast';
 import { readabilityChecks } from '@/utils/colorReadability';
@@ -15,7 +19,7 @@ import {
   BUILDER_DESIGN_ID, switchableDesigns, designName, hiddenContentFor, ownStoryCounts,
 } from '@/utils/designSwitch';
 import { needsHigherPackage, premiumUpgradeOffers } from '@/utils/premiumDesign';
-import { DESIGN_NEEDS_PACKAGE_ERROR_CODE } from '@/utils/prePublishCheck';
+import { DESIGN_NEEDS_PACKAGE_ERROR_CODE, prePublishCheck } from '@/utils/prePublishCheck';
 import { addOnsService } from '@/services/addOns.service';
 import { packageService } from '@/services/package.service';
 import { ENTRY_TYPES } from '@/config/entryCatalog.js';
@@ -64,6 +68,7 @@ export const EDITOR_SECTION_LINKS = Object.freeze({
 export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedPreview, isGuestPreview, eventNotActive }) {
   const route = useRoute();
   const router = useRouter();
+  const toast = useToast();
   const {
     config, palette, fonts, buttonStyle, cardStyle, rsvpConfig, rootBg,
     showEntry, showAgenda, entryType, heroFamily, scheduleFamily, storyFamily,
@@ -140,7 +145,10 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
         agenda: examples(agenda.items.value, 'agenda'),
         ourStory: examples(ourStory.items.value, 'ourStory'),
       },
-      ownDetails: eventDetails.items.value.filter((i) => !isExampleItem(i, 'eventDetails')).length,
+      // Not published: said above the preview, with what to do (previewChecks).
+      // An animated design draws no example details for guests.
+      ownDetails: notPublishedYet.value || isAnimated.value ? undefined
+        : eventDetails.items.value.filter((i) => !isUnsavedExample(i, 'eventDetails')).length,
       photos: {
         heroOwn: photos.slot('hero', 0).own,
         storyDrawn: isAnimated.value ? 0 : storyImageMax.value,
@@ -158,6 +166,91 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
       },
     });
   });
+
+  /* ---- Example times and basics, checked above the preview (task 04) -- */
+  // Confirmed as they are: remembered for this visit (they are the person's
+  // answer about this preview, not content).
+  const confirmedBasics = reactive(new Set());
+  const basicsKeyOf = (field) => `${field}:${{
+    brideName: `${config.brideName}&${config.groomName}`, date: config.weddingDateTime, location: config.venue,
+  }[field]}`;
+
+  const previewChecks = computed(() => {
+    if (!isGuestPreview.value || !notPublishedYet.value || loading.value) return [];
+    const drawsExamples = !isAnimated.value && isSectionVisible('details');
+    const items = eventDetails.items.value;
+    return exampleChecks({
+      details: drawsExamples ? items.filter((i) => isUnsavedExample(i, 'eventDetails')) : [],
+      noDetails: drawsExamples && !items.length,
+      // Nothing of the person's own yet: one note says it for all (demoBasics).
+      basics: basicsKnown.value || eventId
+        ? demoBasicsLeft(config, designId.value).filter((f) => !confirmedBasics.has(basicsKeyOf(f)))
+        : [],
+      titleMode: titleMode.value,
+    });
+  });
+
+  // Gone to change one of them: the next preview starts at what is left.
+  const checksReturn = ref(false);
+
+  /** The time of an entry in the Details panel, by its place in the list. */
+  async function focusDetailTime(item) {
+    const items = eventDetails.items.value;
+    const at = items.findIndex((i) => (item.id ? i.id === item.id : i.type === item.type));
+    editLayoutRef.value?.requestSection('details');
+    await nextTick();
+    await nextTick();
+    const card = document.querySelectorAll('[data-open-section="details"] .item-card')[at];
+    const toggle = card?.querySelector('.item-toggle');
+    if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click();
+    await nextTick();
+    card?.querySelector('.time-selects select')?.focus();
+  }
+
+  async function onPreviewCheck(check, action) {
+    const { item, fields } = check;
+    if (action === 'edit') {
+      checksReturn.value = true;
+      if (fields) return editFromPreview({ section: 'info', field: fields[0] });
+      await backToEditor();
+      await nextTick();
+      await nextTick();
+      showEntry.value = false;
+      return focusDetailTime(item);
+    }
+    if (action === 'confirm' && fields) {
+      for (const field of fields) confirmedBasics.add(basicsKeyOf(field === 'title' ? 'brideName' : field));
+      return;
+    }
+    try {
+      if (action === 'confirm') {
+        // The same entry, now the person's own: saved with the event.
+        const { _example, ...own } = item;
+        await inv.handleEventDetailUpdate(own, item);
+      } else {
+        const others = eventDetails.items.value.filter((i) => (item?.id ? i.id !== item.id : i !== item));
+        if (item?.id) await inv.handleEventDetailDelete(item.id, item);
+        else if (item) eventDetails.items.value = others;
+        // Nothing left to show: the part goes, or the example's times would.
+        if (!others.length) setSectionShown('details', false);
+      }
+      await flushBeforeLeaving();
+    } catch (e) {
+      toast.apiError(e);
+    }
+  }
+
+  /** What is left to do from here: check, save to the account, choose a package. */
+  const previewNext = computed(() => {
+    if (!notPublishedYet.value) return '';
+    if (previewChecks.value.length || !prePublishCheck(previewNotes.value).ready) return 'check';
+    return isAuthenticated() ? 'packages' : 'save';
+  });
+  const previewCanSave = computed(() => isGuestPreview.value && !inv.editEventId?.value && !eventId);
+
+  function onPreviewNext(action) {
+    return inv.onGlobalSave(action === 'packages' ? { to: 'dashboard.packages' } : undefined);
+  }
 
   /**
    * A note's "Edit": back to the editor — the same page, so nothing typed is
@@ -224,12 +317,18 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     }
   }
 
+  // Straight from a design to the editor: no basics were asked for on the way,
+  // so they are entered here, in the Info panel (task 15, 28.12).
+  const basicsUntouched = computed(() => !basicsKnown.value && !basicsTyped(onboardingStore.eventDetails));
+
   const { steps: creationSteps, go: goToStep } = useCreationSteps({
     current: () => editorCurrentStep({ preview: isDraftPreview.value, activeSection: activeRootSection.value }),
     context: () => ({
       // The design's demo couple is not the person's basics: until their own are
       // in the editor, the Event step is judged on what onboarding saved.
       basics: basicsKnown.value ? editorBasics.value : onboardingStore.eventDetails,
+      basicsState: basicsKnown.value ? 'edited' : basicsUntouched.value ? 'untouched' : undefined,
+      rsvpShown: isSectionVisible('rsvp'),
       celebratedAge: requiredAge.value,
       hasDesign: true,
       hasDetails: hasOwnDetails({
@@ -244,6 +343,12 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
         // Asked for by the design, so it is only in the editor's Info panel.
         if (problem.field === 'celebratedAge') {
           openEditorStep('info').then(() => { infoFocus.value = { field: problem.field, n: ++infoFocusSeq }; });
+          return true;
+        }
+        if (step === 'event' && basicsUntouched.value) {
+          openEditorStep('info').then(() => {
+            infoFocus.value = { field: titleMode.value && problem.field === 'brideName' ? 'title' : problem.field, n: ++infoFocusSeq };
+          });
           return true;
         }
         if (step === 'event' && isEditMode.value && basicsKnown.value && problem.field !== 'category' && problem.field !== 'type') {
@@ -759,6 +864,7 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     editLayoutRef, preset, designId, isBuilder, isGuestPreview,
     titleMode, asksAge, weddingTimeValue,
     previewDevice, setPreviewPrivate, previewNotes, editFromPreview,
+    previewChecks, onPreviewCheck, checksReturn, previewNext, previewCanSave, onPreviewNext,
     showStepper, infoFocus, creationSteps, goToStep, infoInvalidFields,
     switchDesigns, designsLoading, designsError, designSwitching, designAnnouncement,
     loadDesigns, onDesignSwitchOpen, currentDesignName, switchDesign, hiddenContent,

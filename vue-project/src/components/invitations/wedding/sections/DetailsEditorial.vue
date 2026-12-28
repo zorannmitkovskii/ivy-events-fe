@@ -7,7 +7,7 @@
 
     <div class="details-rows">
       <!-- Ceremony -->
-      <div class="detail-row">
+      <div v-if="ceremonyVenue || ceremonyDate || ceremonyTime" class="detail-row">
         <div class="detail-label">{{ ceremonyVenue || ceremonyLabel }}</div>
         <div class="detail-line"></div>
         <div class="detail-info">
@@ -21,7 +21,7 @@
       </div>
 
       <!-- Reception -->
-      <div class="detail-row">
+      <div v-if="receptionVenue || receptionDate || receptionTime" class="detail-row">
         <div class="detail-label">{{ receptionVenue || receptionLabel }}</div>
         <div class="detail-line"></div>
         <div class="detail-info">

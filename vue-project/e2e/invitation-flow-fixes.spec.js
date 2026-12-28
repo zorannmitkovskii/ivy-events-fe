@@ -81,7 +81,7 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['pho
       await stubApi(page)
       await page.goto('/en/event-basics')
       const summary = page.getByTestId('creation-stepper-summary')
-      await expect(summary).toHaveText('Step 1 of 5: Event')
+      await expect(summary).toHaveText('Basics · step 1 of 5')
       await page.getByTestId('event-basics-continue').click()
       await expect(page.locator('#basics-bride')).toBeFocused()
       await expect(summary).toContainText('Fill in or fix')

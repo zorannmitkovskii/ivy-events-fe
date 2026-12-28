@@ -449,7 +449,7 @@ function onStartNew() {
   // No draft on this device to ask about, so what the store holds is the last
   // saved event: its names, date and venue must not open the new one
   // (production, 20.12: "QA Ана & QA Марко" prefilled a new invitation).
-  startNewEvent();
+  startNewEvent({ keepPlan: true });
   if (!onboardingStore.selectedCategory) selectedCategoryId.value = null;
   startChoice.value = START_CHOICE.NEW;
   focusFirstCategory();

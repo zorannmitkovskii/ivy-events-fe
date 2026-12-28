@@ -47,6 +47,7 @@
       :save-status-detail="saveStatusDetail"
       :last-synced-at="lastSyncedAt"
       :history="history"
+      :done-label="doneLabel"
       @undo="emit('undo')"
       @redo="emit('redo')"
       @preview-guest="emit('preview-guest')"
@@ -101,7 +102,7 @@
               <circle cx="12" cy="12" r="3"/>
             </svg>
           </button>
-          <button class="mobile-fab mobile-fab--save" type="button" :aria-label="t('editSection.done')" data-testid="editor-save" @click="emit('save')">
+          <button class="mobile-fab mobile-fab--save" type="button" :aria-label="doneLabel || t('editSection.done')" data-testid="editor-save" @click="emit('save')">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 6 9 17 4 12"/>
             </svg>
@@ -213,7 +214,7 @@
                   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
-                  {{ t('editSection.done') }}
+                  {{ doneLabel || t('editSection.done') }}
                 </button>
               </div>
             </div>
@@ -273,6 +274,8 @@ const props = defineProps({
   lastSyncedAt: { type: Date, default: null },
   // { field, n } — the stepper asks for an Info field to be fixed (INV-102).
   infoFocus: { type: Object, default: null },
+  /** What the main button does here, in words. */
+  doneLabel: { type: String, default: '' },
   // INV-602: the guest preview's view — 'mobile' | 'desktop'; null = none
   // (the editor, a guest's own visit, the catalogue's embedded preview).
   guestDevice: { type: String, default: null },
@@ -567,7 +570,8 @@ function onPreviewClick(e) {
 <style scoped>
 .inv-layout--split {
   display: grid;
-  grid-template-columns: 70% 30%;
+  /* Wide enough for a label and a whole date in the panels. */
+  grid-template-columns: minmax(0, 1fr) clamp(400px, 30%, 440px);
   min-height: 100vh;
 }
 
@@ -628,6 +632,8 @@ function onPreviewClick(e) {
 .inv-layout__preview--guest {
   position: relative;
   flex: 1 1 auto;
+  /* the preview's bar above it; its bottom bar on a phone after it */
+  order: 1;
   min-height: 0;
   overflow: hidden;
 }

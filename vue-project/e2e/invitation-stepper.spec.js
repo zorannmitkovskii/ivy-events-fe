@@ -36,6 +36,13 @@ async function asGuest(page) {
 const stepper = (page) => page.getByTestId('creation-stepper').filter({ visible: true }).first()
 const step = (page, key) => stepper(page).locator(`[data-step="${key}"]`)
 
+/** In the editor and the preview the steps are one line: the list opens on request. */
+async function goTo(page, key) {
+  await expect(step(page, key)).toBeAttached()
+  if (!(await step(page, key).isVisible())) await stepper(page).getByTestId('creation-stepper-all').click()
+  await step(page, key).click()
+}
+
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1400, height: 900 } })
 
@@ -49,7 +56,7 @@ test.describe('desktop', () => {
 
     // Asking for a later step with nothing entered: to the first missing field.
     await page.getByLabel("Bride's Name").fill('Ана')
-    await step(page, 'details').click()
+    await goTo(page, 'details')
     await expect(page).toHaveURL(/\/en\/event-basics/)
     await expect(page.getByLabel("Groom's Name")).toBeFocused()
 
@@ -74,19 +81,19 @@ test.describe('desktop', () => {
     await expect(step(page, 'design')).toHaveAttribute('data-status', 'complete')
 
     // Details is optional: straight on to RSVP, in the editor.
-    await step(page, 'rsvp').click()
+    await goTo(page, 'rsvp')
     await expect(page).toHaveURL(/\/en\/invitations\/coastal-breeze\?.*new=1/)
     await expect(step(page, 'rsvp')).toHaveAttribute('aria-current', 'step')
     await expect(step(page, 'details')).toHaveAttribute('data-status', /optional|skipped/)
 
     // Back to the Event step: everything entered is still there.
-    await step(page, 'event').click()
+    await goTo(page, 'event')
     await expect(page).toHaveURL(/\/en\/event-basics/)
     await expect(page.getByLabel("Bride's Name")).toHaveValue('Ана')
     await expect(page.getByLabel('Venue', { exact: true })).toHaveValue('Охрид')
 
     // And forward again to the same design, still with those names.
-    await step(page, 'details').click()
+    await goTo(page, 'details')
     await expect(page).toHaveURL(/\/en\/invitations\/coastal-breeze\?.*new=1/)
     await expect(page.locator('.hero-names, .couple-names').first()).toContainText('Ана')
 
@@ -96,17 +103,17 @@ test.describe('desktop', () => {
     const bride = page.locator('aside [data-info-field="brideName"]')
     await bride.fill('')
     await expect(step(page, 'event')).toHaveAttribute('data-status', 'error')
-    await step(page, 'event').click()
+    await goTo(page, 'event')
     await expect(bride).toBeFocused()
     await expect(bride).toHaveAttribute('aria-invalid', 'true')
     await bride.fill('Ана')
     await expect(step(page, 'event')).toHaveAttribute('data-status', 'complete')
 
     // Preview, then back into the editor through the stepper.
-    await step(page, 'preview').click()
+    await goTo(page, 'preview')
     await expect(page).toHaveURL(/preview=1/)
     await expect(step(page, 'preview')).toHaveAttribute('aria-current', 'step')
-    await step(page, 'details').click()
+    await goTo(page, 'details')
     await expect(page).toHaveURL(/edit=true/)
   })
 })
@@ -125,7 +132,7 @@ test.describe('desktop, basics left unfinished', () => {
     })
     await page.goto('/en/invitations/coastal-breeze?new=1&edit=true')
     await expect(step(page, 'event')).toHaveAttribute('data-status', 'error')
-    await step(page, 'event').click()
+    await goTo(page, 'event')
     await expect(page).toHaveURL(/\/en\/event-basics\?focus=groomName/)
     await expect(page.getByLabel("Groom's Name")).toBeFocused()
     await expect(page.getByLabel("Bride's Name")).toHaveValue('Ана')
@@ -144,7 +151,7 @@ test.describe('phone', () => {
     await expect(nav).toBeVisible()
     const box = await nav.boundingBox()
     expect(box.width).toBeLessThanOrEqual(390)
-    await expect(page.getByTestId('creation-stepper-summary').first()).toContainText('Step 1 of 5: Event')
+    await expect(page.getByTestId('creation-stepper-summary').first()).toContainText('Basics · step 1 of 5')
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(scrollWidth).toBeLessThanOrEqual(390)
   })
@@ -167,7 +174,7 @@ test.describe('phone editor', () => {
 
     await expect(step(page, 'details')).toHaveAttribute('aria-current', 'step')
     await expect(step(page, 'event')).toHaveAttribute('data-status', 'complete')
-    await step(page, 'preview').click()
+    await goTo(page, 'preview')
     await expect(page).toHaveURL(/preview=1/)
     await expect(step(page, 'preview')).toHaveAttribute('aria-current', 'step')
   })

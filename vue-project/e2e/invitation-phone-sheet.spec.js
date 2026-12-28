@@ -219,7 +219,7 @@ test.describe('phone', () => {
       if (height === 'half') await page.getByTestId('sheet-handle').click()
       await expect(sheet).toHaveAttribute('data-sheet-height', height)
       await openSection(sheet, 'look')
-      await expect(sheet.getByTestId('sheet-done')).toHaveText(/Done/)
+      await expect(sheet.getByTestId('sheet-done')).toHaveText(/Save and exit/)
       await expect(sheet.locator('[data-testid="save-status"]')).toBeVisible()
       expect(await inView(sheet.getByTestId('sheet-done'))).toBe(true)
       expect(await inView(sheet.locator('[data-testid="save-status"]'))).toBe(true)

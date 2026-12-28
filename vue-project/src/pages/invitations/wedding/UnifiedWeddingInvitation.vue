@@ -1,7 +1,7 @@
 <template>
   <!-- TD-06 §9: the editor (its layout, bars, dialogs and sections) is
        InvitationEditor; this page draws the invitation inside it. -->
-  <component :is="InvitationShell" ref="editLayoutRef" :inv="inv" :editor="editor">
+  <component :is="InvitationShell" ref="editLayoutRef" :inv="inv" :editor="editor" v-bind="shellProps">
   <div ref="rootRef" class="unified-invitation" :class="[preset.id, { 'edit-active': isEditMode }]" :style="rootStyle">
     <!-- A design's own demo names itself for screen readers and search
          engines ("Ohrid: digital wedding invitation"). Not on a real
@@ -9,8 +9,6 @@
     <h1 v-if="demoHeading" class="sr-only" data-testid="design-demo-heading">{{ demoHeading }}</h1>
     <!-- INV-202: inside the catalogue's preview — says what is only an example -->
     <InvitationLanguageSwitch v-if="!isEditMode && !isEmbedPreview && !isGuestPreview" />
-    <!-- FD-06a §3: a visitor looking at a design can edit it right away -->
-    <DemoEditCta v-if="showDemoEdit" />
     <p v-if="isEmbedPreview" class="sample-preview-badge" data-testid="sample-preview-badge">
       {{ t('editSection.samplePreview.badge') }}
     </p>
@@ -187,6 +185,7 @@
             :body-font="fonts.body"
             :border-radius="rsvpConfig.borderRadius"
             :max-guests="rsvpConfig.maxGuests"
+            :contact-method="rsvpConfig.contactMethod"
             :event-inactive="eventNotActive"
             :invited-people="invitedPeople"
             :send="isEmbedPreview || isGuestPreview ? sendSampleRsvp : onRsvpSubmit"
@@ -227,7 +226,6 @@ import { demoTrack } from '@/config/musicTracks.js';
 import MadeByIvy from '@/components/invitations/shared/MadeByIvy.vue';
 import MusicCredit from '@/components/invitations/shared/MusicCredit.vue';
 import InvitationLanguageSwitch from '@/components/invitations/shared/InvitationLanguageSwitch.vue';
-import DemoEditCta from '@/components/invitations/shared/DemoEditCta.vue';
 import { mayTakeDesign } from '@/utils/takeDesign';
 import { DEFAULT_ENTRY, ENTRY_INTROS, entryColours } from '@/config/entryCatalog.js';
 import { buildContent, greetingFor } from '@/animated/content.js';
@@ -305,6 +303,9 @@ async function sendSampleRsvp() { /* a preview: nothing is sent */ }
 const showDemoEdit = computed(() =>
   isDesignDemo.value && route.query.embed !== '1' && !isBuilder.value
     && !!DESIGN_PRESETS[designId.value] && mayTakeDesign());
+// Its bar (back to the designs, "Edit this invitation") is the page's frame.
+const shellProps = computed(() =>
+  (InvitationShell === InvitationViewLayout ? { demo: showDemoEdit.value, covered: entryActive.value } : {}));
 
 /* ---- The final preview as a guest (INV-602) ------------------------ */
 // The editor's own "preview as guest" (INV-104, ?preview=1): this page, its
@@ -513,6 +514,12 @@ const heroProps = computed(() => ({
   opacity: 0.8;
 }
 
+/* A phone: 16px on each side of the reply form, not two edges one in another. */
+@container (max-width: 480px) {
+  #rsvp-section { padding-left: 16px; padding-right: 16px; }
+  #rsvp-section .section-inner { padding: 0; }
+  .rsvp-wrapper { padding: 20px 16px; }
+}
 
 @container (min-width: 1024px) { .section-title { font-size: 48px; } }
 </style>

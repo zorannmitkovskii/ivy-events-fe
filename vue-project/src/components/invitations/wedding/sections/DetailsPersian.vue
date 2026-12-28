@@ -47,6 +47,7 @@
     <!-- Fallback cards (preview mode) -->
     <div class="details-grid" v-else>
       <DetailCard
+        v-if="ceremonyVenue || ceremonyDate || ceremonyTime"
         :title="ceremonyVenue || ceremonyLabel"
         :accent-color="accentColor"
         :bg-color="accentBg"
@@ -70,6 +71,7 @@
       </DetailCard>
 
       <DetailCard
+        v-if="receptionVenue || receptionDate || receptionTime"
         :title="receptionVenue || receptionLabel"
         :accent-color="secondaryColor"
         :bg-color="secondaryBg"

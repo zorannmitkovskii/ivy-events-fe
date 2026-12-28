@@ -24,6 +24,8 @@ export const STEP_STATUS = Object.freeze({
   INCOMPLETE: "incomplete",
   OPTIONAL: "optional",
   SKIPPED: "skipped",
+  // An optional step nobody touched whose part is on the invitation anyway.
+  DEFAULT: "default",
 });
 
 /** Basics field → the label the stepper names it by (the form's own label). */
@@ -77,6 +79,11 @@ export function eventStepProblems({ category, typeRequired = false, typeCode = "
  * @param {boolean} [ctx.hasDetails]    any detail, programme or story entry
  * @param {string} [ctx.rsvpDeadline]   YYYY-MM-DD or ""
  * @param {boolean} [ctx.attempted]     the person tried to go on from the current step
+ * @param {'untouched'|'edited'} [ctx.basicsState]  in the editor: a design was
+ *   taken before any basics were asked for ('untouched': not a mistake, and in
+ *   nobody's way), or the person changed them there ('edited': what is wrong is
+ *   an error at once)
+ * @param {boolean} [ctx.rsvpShown]     the reply form is on the invitation
  * @param {number} [ctx.now]
  * @returns {{key, index, required, current, status, problems, showProblems}[]}
  *   `showProblems`: name what is missing. Not on a step only just reached — a
@@ -110,17 +117,23 @@ export function computeCreationSteps(ctx = {}) {
       // yet is only unfinished. A wrong value (an RSVP deadline already
       // past) is an error wherever it is.
       status = step.required && !passed ? STEP_STATUS.INCOMPLETE : STEP_STATUS.ERROR;
+      if (step.key === "event" && ctx.basicsState === "edited") status = STEP_STATUS.ERROR;
+      // Looking at the preview is the first try to go on.
+      if (step.key === "event" && ctx.basicsState === "untouched" && ctx.current !== "preview") status = STEP_STATUS.INCOMPLETE;
     } else if (step.required) {
       status = STEP_STATUS.COMPLETE;
     } else if (step.key === "details") {
       status = ctx.hasDetails ? STEP_STATUS.COMPLETE : passed ? STEP_STATUS.SKIPPED : STEP_STATUS.OPTIONAL;
     } else if (step.key === "rsvp") {
-      status = ctx.rsvpDeadline ? STEP_STATUS.COMPLETE : passed ? STEP_STATUS.SKIPPED : STEP_STATUS.OPTIONAL;
+      status = ctx.rsvpDeadline ? STEP_STATUS.COMPLETE
+        : !passed ? STEP_STATUS.OPTIONAL
+        : ctx.rsvpShown ? STEP_STATUS.DEFAULT : STEP_STATUS.SKIPPED;
     } else {
       status = STEP_STATUS.OPTIONAL;
     }
     const showProblems = problems.length > 0 && (status === STEP_STATUS.ERROR || (current && !!ctx.attempted));
-    return { key: step.key, index, required: step.required, current, status, problems, showProblems };
+    const blocks = step.required && problems.length > 0 && !(step.key === "event" && ctx.basicsState === "untouched");
+    return { key: step.key, index, required: step.required, current, status, problems, showProblems, blocks };
   });
 }
 
@@ -132,7 +145,7 @@ export function computeCreationSteps(ctx = {}) {
 export function blockingStep(steps, target) {
   const targetIndex = steps.findIndex((s) => s.key === target);
   if (targetIndex < 0) return null;
-  const blocker = steps.slice(0, targetIndex).find((s) => s.required && s.problems.length);
+  const blocker = steps.slice(0, targetIndex).find((s) => s.blocks);
   return blocker || steps[targetIndex];
 }
 
@@ -140,6 +153,7 @@ export function blockingStep(steps, target) {
 export function editorCurrentStep({ preview = false, activeSection = null } = {}) {
   if (preview) return "preview";
   if (activeSection === "rsvp") return "rsvp";
+  if (activeSection === "info") return "event";
   return "details";
 }
 

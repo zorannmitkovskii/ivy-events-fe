@@ -49,9 +49,12 @@
     </div>
 
     <!-- The list: every section the design shows, in the invitation's order. -->
-    <ul v-else class="section-list__rows" :aria-label="t('editSection.sectionList.label')">
+    <div v-else role="group" :aria-label="t('editSection.sectionList.label')">
+    <div v-for="group in groups" :key="group.key" class="section-list__group" :data-section-group="group.key">
+    <h3 v-if="group.heading" :id="`${idPrefix}-group-${group.key}`" class="section-list__heading">{{ group.heading }}</h3>
+    <ul class="section-list__rows" :aria-labelledby="group.heading ? `${idPrefix}-group-${group.key}` : undefined">
       <li
-        v-for="s in sections"
+        v-for="s in group.sections"
         :key="s.key"
         class="section-list__row"
         :data-section-row="s.key"
@@ -89,6 +92,8 @@
         </button>
       </li>
     </ul>
+    </div>
+    </div>
   </div>
 </template>
 
@@ -125,6 +130,24 @@ const rootRef = ref(null);
 const backRef = ref(null);
 
 const openSection = computed(() => props.sections.find((s) => s.key === props.activeSection) || null);
+
+// The list in four parts: the basics, what the invitation says, the reply form,
+// the look. A part named as its one row needs no heading over it.
+const GROUPS = [
+  { key: 'basics', has: ['info', 'company', 'school'] },
+  { key: 'rsvp', has: ['rsvp'] },
+  { key: 'look', has: ['look'] },
+];
+const groups = computed(() => {
+  const out = [];
+  for (const s of props.sections) {
+    const key = GROUPS.find((g) => g.has.includes(s.key))?.key || 'content';
+    let group = out.find((g) => g.key === key);
+    if (!group) out.push(group = { key, heading: key === 'content' ? t('editSection.sectionList.content') : '', sections: [] });
+    group.sections.push(s);
+  }
+  return out;
+});
 
 const triggerId = (key) => `${props.idPrefix}-trigger-${key}`;
 const panelId = (key) => `${props.idPrefix}-panel-${key}`;
@@ -169,6 +192,19 @@ defineExpose({ focusBack: () => backRef.value?.focus() });
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.section-list__group + .section-list__group {
+  border-top: 8px solid var(--sunken);
+}
+
+.section-list__heading {
+  margin: 0;
+  padding: 14px 16px 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-3);
 }
 
 .section-list__row {

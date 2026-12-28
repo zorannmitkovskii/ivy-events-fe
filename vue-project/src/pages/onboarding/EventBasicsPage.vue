@@ -21,6 +21,17 @@
     <AgencyApplicationBanner v-if="loggedIn" class="agency-slot" />
 
     <form class="content" novalidate data-testid="event-basics-form" @submit.prevent="onContinue">
+      <!-- The invitation was already chosen: it is not asked for again. -->
+      <div v-if="chosen" class="chosen" data-testid="chosen-design">
+        <img v-if="chosen.thumbnail" class="chosen__img" :src="chosen.thumbnail" alt="" />
+        <p class="chosen__name">{{ $t('onboarding.eventBasics.chosen', { design: chosen.name }) }}</p>
+        <RouterLink class="chosen__change" :to="{ name: 'EventInvitationsPage', params: { lang } }" data-testid="change-design">
+          {{ $t('onboarding.eventBasics.changeDesign') }}
+        </RouterLink>
+      </div>
+
+      <ChosenPlan />
+
       <p class="lead">{{ $t('onboarding.eventBasics.lead') }}</p>
 
       <fieldset class="group">
@@ -50,7 +61,7 @@
           <label for="basics-title">{{ $t('onboarding.eventBasics.fields.title') }}</label>
           <input
             id="basics-title" v-model="form.title" class="input" type="text"
-            autocomplete="off" :placeholder="$t('onboarding.eventBasics.placeholders.title')"
+            autocomplete="off" :placeholder="titleExample"
             :aria-invalid="!!shown.title" :aria-describedby="shown.title ? 'basics-title-err' : undefined"
           />
           <p v-if="shown.title" id="basics-title-err" class="error">{{ $t(shown.title) }}</p>
@@ -77,7 +88,19 @@
             <p v-if="shown.time" id="basics-time-err" class="error">{{ $t(shown.time) }}</p>
           </div>
         </div>
-        <div class="field">
+        <!-- A date field is written the way the browser writes dates (mm/dd or
+             dd/mm); this line is how the invitation will write it. -->
+        <p v-if="dateAsShown" class="as-shown" aria-live="polite" data-testid="basics-date-shown">
+          {{ $t('onboarding.eventBasics.dateShown', { date: dateAsShown }) }}
+        </p>
+        <p v-if="!tzVisible" class="tz-line">
+          <span>{{ tzLine }}</span>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="tz-change" aria-controls="basics-tz-field" aria-expanded="false" data-testid="change-timezone" @click="openTimezone">
+            {{ $t('onboarding.eventBasics.changeTimezone') }}
+          </button>
+        </p>
+        <div v-show="tzVisible" id="basics-tz-field" class="field">
           <label for="basics-tz">{{ $t('onboarding.eventBasics.fields.timezone') }}</label>
           <select
             id="basics-tz" v-model="form.timezone" class="input"
@@ -116,8 +139,8 @@
       </p>
 
       <div class="actions">
-        <button type="submit" class="action-btn" data-testid="event-basics-continue">
-          {{ $t('onboarding.eventBasics.actions.continue') }}
+        <button type="submit" class="action-btn" :disabled="opening" data-testid="event-basics-continue">
+          {{ chosen ? $t('onboarding.eventBasics.continueWith', { design: chosen.name }) : $t('onboarding.eventBasics.actions.continue') }}
         </button>
       </div>
     </form>
@@ -128,7 +151,8 @@
 
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import OnboardingFooterLinks from '@/components/onboarding/OnboardingFooterLinks.vue';
 import AgencyApplicationBanner from '@/components/agency/AgencyApplicationBanner.vue';
 import { onlyCategory, useEventCategories } from '@/composables/usePublicCatalog';
@@ -138,8 +162,13 @@ import { onboardingStore, setEventDetails } from '@/store/onboarding.store';
 import { seedDraftInfo } from '@/store/invitationDraft.store';
 import { isAuthenticated } from '@/services/auth.service';
 import {
-  basicsToInvitationInfo, coupleNameKeys, hasBasics, normalizeBasics, timezoneOptions, usesCoupleNames, validateBasics,
+  basicsToInvitationInfo, coupleNameKeys, DEFAULT_TIMEZONE, hasBasics, normalizeBasics, timezoneOptions, usesCoupleNames, validateBasics,
 } from '@/utils/eventBasics';
+import { formatLocalDate } from '@/utils/localeDate';
+import ChosenPlan from '@/components/landingPage/ChosenPlan.vue';
+import { designName } from '@/utils/designSwitch';
+import { defaultThumbnail, presetIdOf } from '@/utils/templateCatalog';
+import { invitationTemplateService } from '@/services/invitationTemplate.service';
 
 /**
  * Step two of making an invitation (INV-104): only what the design needs to
@@ -150,6 +179,7 @@ import {
  * Open to guests: nothing here needs an account, and nothing is sent to the
  * server. The answers stay in this browser until the invitation is saved.
  */
+const { t, te, locale } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const lang = computed(() => route.params.lang || 'mk');
@@ -162,6 +192,43 @@ const nameKeys = computed(() => coupleNameKeys(category.value));
 
 const form = reactive(normalizeBasics(onboardingStore.eventDetails));
 const tzOptions = computed(() => timezoneOptions(form.timezone));
+
+// The example is of the event being made: a child's birthday does not suggest
+// somebody's 30th.
+const titleExample = computed(() => {
+  const kind = onboardingStore.selectedTypeCode || category.value;
+  const key = `onboarding.eventBasics.placeholders.titleBy.${kind}`;
+  return te(key) ? t(key) : t('onboarding.eventBasics.placeholders.title');
+});
+
+const dateAsShown = computed(() => {
+  if (!form.date) return '';
+  // A calendar date, not an instant: formatted as is, in no zone.
+  const date = formatLocalDate(`${form.date}T00:00:00Z`, locale.value, {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+  return date && form.time ? `${date}, ${form.time}` : date;
+});
+
+// The timezone is one line until it is changed (or is what is wrong).
+const tzOpened = ref(false);
+const tzVisible = computed(() => tzOpened.value || !!shown.value.timezone);
+const tzLine = computed(() => (form.timezone === DEFAULT_TIMEZONE
+  ? t('onboarding.eventBasics.timezoneSkopje')
+  : t('onboarding.eventBasics.timezoneOther', { timezone: form.timezone })));
+async function openTimezone() {
+  tzOpened.value = true;
+  await nextTick();
+  document.getElementById('basics-tz')?.focus();
+}
+
+/** The invitation chosen before the basics (from its own page, or on the way back). */
+const chosen = computed(() => {
+  const design = presetIdOf(onboardingStore.invitationPath);
+  if (!design) return null;
+  return { design, name: designName(design, [], t), thumbnail: defaultThumbnail(onboardingStore.invitationPath) };
+});
+const opening = ref(false);
 
 // Errors appear after the first attempt to continue, then follow the typing.
 const attempted = ref(false);
@@ -182,6 +249,7 @@ const FIELD_IDS = {
 
 async function focusField(field) {
   attempted.value = true;
+  if (field === 'timezone') tzOpened.value = true;
   await nextTick();
   const input = document.getElementById(FIELD_IDS[field]);
   if (!input) return;
@@ -245,7 +313,28 @@ async function onContinue() {
   // The editor restores names, date and place from the draft's info block;
   // writing it here keeps an older draft from showing somebody else's names.
   seedDraftInfo(basicsToInvitationInfo(basics, category.value));
+  if (chosen.value && await stillOffered(chosen.value.design)) {
+    await router.push({
+      path: `/${lang.value}/invitations/${chosen.value.design}`,
+      query: { new: '1', edit: 'true' },
+    });
+    return;
+  }
+  // No choice yet, one no longer offered (the page says so), or a catalogue
+  // that did not answer (the page offers to try again; the choice is kept).
   await router.push({ name: 'EventInvitationsPage', params: { lang: lang.value } });
+}
+
+async function stillOffered(design) {
+  opening.value = true;
+  try {
+    const templates = await invitationTemplateService.listByCategory(category.value);
+    return (templates || []).some((tpl) => tpl.active !== false && presetIdOf(tpl.path) === design);
+  } catch {
+    return false;
+  } finally {
+    opening.value = false;
+  }
 }
 
 function onBack() {
@@ -374,7 +463,8 @@ function onBack() {
   border-radius: 10px;
   padding: 10px 12px;
   font: inherit;
-  font-size: 15px;
+  /* Below 16px an iPhone zooms into the field. */
+  font-size: 16px;
   background: #fff;
   color: var(--neutral-900, var(--ink));
 }
@@ -386,6 +476,65 @@ function onBack() {
 
 .input[aria-invalid='true'] {
   border-color: #b42318;
+}
+
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid rgba(16, 24, 40, 0.08);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.chosen__img {
+  width: 42px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.chosen__name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--neutral-900, var(--ink));
+}
+
+.chosen__change,
+.tz-change {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-main, #334338);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.as-shown,
+.tz-line {
+  margin: 0;
+  font-size: 14px;
+  color: var(--neutral-700, var(--ink-2));
+}
+
+.tz-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
 }
 
 .hint {
@@ -429,6 +578,8 @@ function onBack() {
 }
 
 .action-btn:focus-visible,
+.chosen__change:focus-visible,
+.tz-change:focus-visible,
 .back-btn:focus-visible {
   outline: 3px solid var(--brand-gold, #c4956a);
   outline-offset: 2px;

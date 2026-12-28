@@ -107,9 +107,9 @@ test.describe('desktop', () => {
     const rsvp = frame(page).locator('#rsvp-section')
     await rsvp.scrollIntoViewIfNeeded()
     await expect(rsvp.getByTestId('guest-preview-rsvp')).toContainText('a reply sent here is not saved')
+    await rsvp.getByText("I'll be there").click()
     await rsvp.locator('input[type="text"]').first().fill('Гостин')
-    await rsvp.getByText('Joyfully Accept').click()
-    await rsvp.getByRole('button', { name: 'Send RSVP' }).click()
+    await rsvp.getByRole('button', { name: 'Send reply' }).click()
     await page.waitForTimeout(300)
     expect(sent).toEqual([])
 
@@ -200,9 +200,9 @@ test.describe('desktop', () => {
     const rsvp = frame(page).locator('#rsvp-section')
     await expect(rsvp).toBeVisible()
     await expect((await openNotes(page)).locator('[data-section="rsvp"]')).toHaveCount(0)
+    await rsvp.getByText("I'll be there").click()
     await rsvp.locator('input[type="text"]').first().fill('Гостин')
-    await rsvp.getByText('Joyfully Accept').click()
-    await rsvp.getByRole('button', { name: 'Send RSVP' }).click()
+    await rsvp.getByRole('button', { name: 'Send reply' }).click()
     await page.waitForTimeout(300)
     // A real event — before, the preview sent this reply for real.
     expect(sent).toEqual([])
@@ -221,7 +221,7 @@ test.describe('phone', () => {
     await expect(page).toHaveURL(/preview=1/)
 
     const bar = page.getByTestId('draft-preview-bar')
-    await expect(bar.getByTestId('preview-back-to-editor')).toContainText('Назад кон уредување')
+    await expect(page.getByTestId('preview-bottom-bar').getByTestId('preview-back-to-editor')).toContainText('Назад кон уредување')
     await expect(bar.locator('[data-device="mobile"]')).toHaveAttribute('aria-pressed', 'true')
     await expect(frame(page)).not.toHaveClass(/preview-frame--constrained/)
     await noHorizontalScroll(page)

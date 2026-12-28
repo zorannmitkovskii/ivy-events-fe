@@ -66,7 +66,7 @@ test('a guest edit is saved on this device and survives a reload', async ({ page
   await page.goto('/en/invitations/coastal-breeze?edit=true')
   // The status is there before any edit, next to "Done" (TD-06 §4).
   await expect(status(page)).toBeVisible()
-  await expect(page.getByTestId('editor-save').first()).toHaveText('Done')
+  await expect(page.getByTestId('editor-save').first()).toHaveText('Save to account')
   await openInfo(page)
   await brideInput(page).fill('Ана')
 

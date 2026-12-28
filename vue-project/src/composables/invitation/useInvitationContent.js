@@ -256,6 +256,26 @@ export function createInvitationContent(ctx) {
   /*  Backend data application                                        */
   /* ================================================================ */
 
+  /**
+   * The event's own details on the ceremony and reception cards. One it does
+   * not have is left out: the design's example time ("16:00") next to a real
+   * reception would be read as the event's.
+   */
+  function drawDetails(sorted) {
+    const draw = (key, item) => {
+      config[`${key}Date`]   = item?.eventDate || '';
+      config[`${key}Time`]   = item?.time || '';
+      config[`${key}Venue`]  = item ? t('detailTypes.' + item.type) : '';
+      config[`${key}MapUrl`] = item ? buildMapUrl(item.location) : '';
+    };
+    const ceremony = sorted.find((d) => d.type === 'CHURCH' || d.type === 'REGISTRATION');
+    const reception = sorted.find((d) => d.type === 'RECEPTION');
+    // Only a place or a countdown entered: the cards stay as they were.
+    if (!ceremony && !reception) return;
+    draw('ceremony', ceremony);
+    draw('reception', reception);
+  }
+
   function applyBackendData(data) {
     const ev = data.event;
     if (!ev) return;
@@ -307,22 +327,7 @@ export function createInvitationContent(ctx) {
       const sorted = [...data.weddingDetails].sort(
         (a, b) => (EventDetailTypeSortOrder[a.type] || 99) - (EventDetailTypeSortOrder[b.type] || 99)
       );
-
-      const churchItem = sorted.find(d => d.type === 'CHURCH' || d.type === 'REGISTRATION');
-      if (churchItem) {
-        config.ceremonyDate    = churchItem.eventDate || '';
-        config.ceremonyTime    = churchItem.time || '';
-        config.ceremonyVenue   = t('detailTypes.' + churchItem.type);
-        config.ceremonyMapUrl  = buildMapUrl(churchItem.location);
-      }
-
-      const receptionItem = sorted.find(d => d.type === 'RECEPTION');
-      if (receptionItem) {
-        config.receptionDate   = receptionItem.eventDate || '';
-        config.receptionTime   = receptionItem.time || '';
-        config.receptionVenue  = t('detailTypes.' + receptionItem.type);
-        config.receptionMapUrl = buildMapUrl(receptionItem.location);
-      }
+      drawDetails(sorted);
     }
 
     // INV-402: on the invitation guests open, an event without a programme or
@@ -639,20 +644,7 @@ export function createInvitationContent(ctx) {
       const sorted = [...unique].sort(
         (a, b) => (EventDetailTypeSortOrder[a.type] || 99) - (EventDetailTypeSortOrder[b.type] || 99)
       );
-      const churchItem = sorted.find(d => d.type === 'CHURCH' || d.type === 'REGISTRATION');
-      if (churchItem) {
-        config.ceremonyDate   = churchItem.eventDate || '';
-        config.ceremonyTime   = churchItem.time || '';
-        config.ceremonyVenue  = t('detailTypes.' + churchItem.type);
-        config.ceremonyMapUrl = buildMapUrl(churchItem.location);
-      }
-      const receptionItem = sorted.find(d => d.type === 'RECEPTION');
-      if (receptionItem) {
-        config.receptionDate   = receptionItem.eventDate || '';
-        config.receptionTime   = receptionItem.time || '';
-        config.receptionVenue  = t('detailTypes.' + receptionItem.type);
-        config.receptionMapUrl = buildMapUrl(receptionItem.location);
-      }
+      drawDetails(sorted);
     }, { deep: true });
 
     // INV-602: the guest preview draws what guests get — an example that is
