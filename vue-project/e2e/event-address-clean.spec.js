@@ -14,8 +14,9 @@ async function guestAt(page, baseURL) {
   await page.route(/.*/, async (route) => {
     const url = new URL(route.request().url())
     if (url.hostname === 'eva-i-pavle.ivyevents.mk' && !url.pathname.startsWith('/v1/')) {
-      const response = await route.fetch({ url: baseURL + url.pathname + url.search, headers: { ...route.request().headers(), host: new URL(baseURL).host } })
-      return route.fulfill({ response })
+      // A file still on its way when the test goes to the next address is nobody's.
+      const response = await route.fetch({ url: baseURL + url.pathname + url.search, headers: { ...route.request().headers(), host: new URL(baseURL).host } }).catch(() => null)
+      return response ? route.fulfill({ response }).catch(() => {}) : route.abort().catch(() => {})
     }
     const json = (data, status = 200) => route.fulfill({
       status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(data),

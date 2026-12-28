@@ -7,10 +7,10 @@ import { signIn } from './support/session.js'
  */
 
 const ADMIN = '11111111-1111-1111-1111-111111111111'
-const row = (id, name, active) => ({ id, name, path: `invitations/${id}`, eventCategory: 'WEDDING', active, thumbnailImage: null })
+const row = (id, name, active, premium = false) => ({ id, name, path: `invitations/${id}`, eventCategory: 'WEDDING', active, premium, thumbnailImage: null })
 
 async function stubApi(page, { failUpdate = false } = {}) {
-  const list = [row('ohrid', 'Ohrid', true), row('boho', 'Boho', false)]
+  const list = [row('ohrid', 'Ohrid', true), row('boho', 'Boho', false), row('satin-bow', 'Satin Bow', true, true)]
   const updates = []
   await page.route('**/v1/api/**', async (route) => {
     const request = route.request()
@@ -48,6 +48,25 @@ test('a design is switched off and on again from the list', async ({ page }) => 
   expect(updates.map((u) => u.path)).toEqual(['/invitation-templates/ohrid', '/invitation-templates/ohrid'])
   expect(updates[0].body).toMatch(/name="active"\s+false/)
   expect(updates[1].body).toMatch(/name="active"\s+true/)
+  // The server keeps `premium` as it is when the switch does not send it.
+  expect(updates[0].body).not.toContain('name="premium"')
+})
+
+test('the form shows and saves whether a design is premium', async ({ page }) => {
+  const updates = await stubApi(page)
+  await page.goto('/en/admin/invitation-templates')
+
+  const satin = page.locator('tbody tr', { hasText: 'Satin Bow' })
+  await expect(satin.getByTestId('premium-badge')).toBeVisible()
+  await expect(page.locator('tbody tr', { hasText: 'Ohrid' }).getByTestId('premium-badge')).toHaveCount(0)
+
+  await satin.getByTitle('Edit').click()
+  await expect(page.getByTestId('form-premium')).toBeChecked()
+  await page.getByTestId('form-premium').uncheck()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => updates.length).toBe(1)
+  expect(updates[0].path).toBe('/invitation-templates/satin-bow')
+  expect(updates[0].body).toMatch(/name="premium"\s+false/)
 })
 
 test('a switch the server refuses goes back and says so', async ({ page }) => {

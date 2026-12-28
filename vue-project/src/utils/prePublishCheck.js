@@ -137,12 +137,14 @@ export const PRICE_CHANGED_ERROR_CODE = 'CONFLICT_PRICE_CHANGED';
 export const PAYMENT_IN_PROGRESS_ERROR_CODE = 'CONFLICT_PAYMENT_IN_PROGRESS';
 /** CPay fix 1: the coupon sent with the payment is not valid on the server (422). */
 export const DISCOUNT_INVALID_ERROR_CODE = 'BR_DISCOUNT_CODE_INVALID';
+/** TD-18: a premium design without one of the two higher packages (422). */
+export const DESIGN_NEEDS_PACKAGE_ERROR_CODE = 'BR_DESIGN_NEEDS_HIGHER_PACKAGE';
 
 /**
  * INV-603: why a publish (the package payment) did not start — `notReady`
  * (the blockers above), `alreadyPublished` (409, nothing new to buy),
  * `forbidden` (403, not this caller's event), `priceChanged` / `paymentInProgress`
- * (409, CPay fixes 1 and 7), `discountInvalid` (422) or `failed` (network, server…).
+ * (409, CPay fixes 1 and 7), `discountInvalid` (422), `designNeedsPackage` (422) or `failed` (network, server…).
  * In every case nothing was charged and the cart and the invitation draft are
  * kept, so trying again is safe: the server never starts a second publish of
  * a published event.
@@ -153,6 +155,7 @@ export function publishFailureKind(err) {
   if (err?.errorCode === PRICE_CHANGED_ERROR_CODE) return 'priceChanged';
   if (err?.errorCode === PAYMENT_IN_PROGRESS_ERROR_CODE) return 'paymentInProgress';
   if (err?.errorCode === DISCOUNT_INVALID_ERROR_CODE) return 'discountInvalid';
+  if (err?.errorCode === DESIGN_NEEDS_PACKAGE_ERROR_CODE) return 'designNeedsPackage';
   // A 403 of its own: the address is not confirmed (the code dialog was closed). Not "no access".
   if (err?.errorCode === 'EMAIL_NOT_VERIFIED') return 'emailNotVerified';
   if (err?.status === 403 || err?.errorCode === 'AUTHZ_ACCESS_DENIED') return 'forbidden';

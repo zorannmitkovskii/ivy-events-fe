@@ -4,12 +4,15 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { VitePWA } from 'vite-plugin-pwa'
+import { guestParts } from './vite/guestParts.js'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
+    // What a guest's invitation downloads of the catalogue and the texts.
+    guestParts(),
 
     /**
      * Offline check-in (IVY-602).
@@ -63,7 +66,11 @@ export default defineConfig({
       // source is swapped for the one that has all three up front. It has to
       // stand BEFORE '@': aliases are tried in order and '@' also matches it.
       ...(process.env.VITEST
-        ? { '@/i18n/messages': fileURLToPath(new URL('./src/i18n/messages.eager.js', import.meta.url)) }
+        ? {
+          '@/i18n/messages': fileURLToPath(new URL('./src/i18n/messages.eager.js', import.meta.url)),
+          // The same for the designs' colourings.
+          '@/animated/designs.js': fileURLToPath(new URL('./src/animated/designs.eager.js', import.meta.url)),
+        }
         : {}),
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
@@ -81,7 +88,7 @@ export default defineConfig({
       output: {
         // Each animated page is its own chunk, kept apart so the service
         // worker can leave them out of its precache (globIgnores above).
-        chunkFileNames: (chunk) => (/[\\/]src[\\/]animated[\\/](pages|runtime)[\\/]/.test(chunk.facadeModuleId || '')
+        chunkFileNames: (chunk) => (/[\\/]src[\\/]animated[\\/](pages|runtime)[\\/]|virtual:design-look\//.test(chunk.facadeModuleId || '')
           ? 'assets/animated/[name]-[hash].js' : 'assets/[name]-[hash].js'),
         manualChunks: {
           'vendor-vue': ['vue', 'vue-router', 'vue-i18n'],

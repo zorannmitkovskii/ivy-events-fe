@@ -42,7 +42,7 @@
       </template>
 
       <template #cell-name="{ row }">
-        <div class="cell-title">{{ row.name || '—' }}</div>
+        <div class="cell-title">{{ row.name || '—' }}<PremiumBadge v-if="row.premium" class="cell-title__premium" /></div>
       </template>
 
       <template #cell-path="{ row }">
@@ -121,6 +121,10 @@
             <input type="checkbox" v-model="form.active" />
             <span>{{ $t('admin.invitationTemplates.active') }}</span>
           </label>
+          <label class="form-check">
+            <input type="checkbox" v-model="form.premium" data-testid="form-premium" />
+            <span>{{ $t('admin.invitationTemplates.premium') }}</span>
+          </label>
         </div>
       </div>
       <template #footer>
@@ -141,6 +145,7 @@ import { useI18n } from 'vue-i18n'
 import StatusPill from '@/components/ui/StatusPill.vue'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
+import PremiumBadge from '@/components/ui/PremiumBadge.vue'
 import { ref, computed, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 import BaseModal from "@/components/ui/BaseModal.vue";
@@ -231,7 +236,7 @@ const isEditing = ref(false);
 const editingId = ref(null);
 const saving = ref(false);
 
-const form = ref({ name: "", path: "", thumbnailImage: "", eventCategory: "", active: true });
+const form = ref({ name: "", path: "", thumbnailImage: "", eventCategory: "", active: true, premium: false });
 const thumbnailFile = ref(null);
 const fileInput = ref(null);
 
@@ -260,7 +265,7 @@ function removeThumbnail() {
 function openCreate() {
   isEditing.value = false;
   editingId.value = null;
-  form.value = { name: "", path: "", thumbnailImage: "", eventCategory: "", active: true };
+  form.value = { name: "", path: "", thumbnailImage: "", eventCategory: "", active: true, premium: false };
   thumbnailFile.value = null;
   modalOpen.value = true;
 }
@@ -274,6 +279,7 @@ function openEdit(row) {
     thumbnailImage: row.thumbnailImage || "",
     eventCategory: row.eventCategory || "",
     active: row.active ?? true,
+    premium: row.premium ?? false,
   };
   thumbnailFile.value = null;
   modalOpen.value = true;
@@ -285,6 +291,7 @@ function buildFormData() {
   fd.append("path", form.value.path);
   fd.append("eventCategory", form.value.eventCategory);
   fd.append("active", String(form.value.active));
+  fd.append("premium", String(form.value.premium));
   if (thumbnailFile.value) {
     fd.append("thumbnail", thumbnailFile.value);
   }
@@ -389,6 +396,7 @@ async function confirmDelete(row) {
 .thumbnail-placeholder { width: 56px; height: 40px; border-radius: 6px; background: var(--sunken); display: flex; align-items: center; justify-content: center; color: var(--ink-4); font-size: 12px; }
 
 .cell-title { font-weight: 600; color: var(--brand-main); }
+.cell-title__premium { margin-left: 8px; }
 .text-mono { font-size: 13px; color: var(--ink-3); font-family: monospace; }
 
 .switch {

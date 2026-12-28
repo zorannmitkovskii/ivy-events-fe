@@ -1,6 +1,6 @@
 /* Generated from the animated collections (vo-ivy.mjs). Do not edit by hand.
  *
- * DESIGNS: id -> { name, category (none = weddings), group ('adult' = a grown-up's birthday), intros (first = default),
+ * DESIGNS: id -> { name, category (none = weddings), group ('adult' = a grown-up's birthday), premium (sold with the two higher packages), intros (first = default),
  * variants: 4 colourings }.
  * A variant's `t` holds the six colours an opening is painted with.
  * INTROS:  id -> name per language.
@@ -28231,6 +28231,896 @@ export const ANIMATED_DESIGNS = {
         }
       }
     ]
+  },
+  "satin-bow": {
+    "name": "Satin Bow",
+    "premium": true,
+    "intros": [
+      "pr-satin-bow"
+    ],
+    "variants": [
+      {
+        "name": {
+          "mk": "Руменило",
+          "sq": "Rozë në skuqje",
+          "en": "Blush"
+        },
+        "sw": [
+          "#dcc3bb",
+          "#f6ebe6",
+          "#a8736a"
+        ],
+        "t": {
+          "scene": "#dcc3bb",
+          "paper": "#f5eae5",
+          "ink": "#4f312c",
+          "accent": "#b98479",
+          "metal": "#e9d3cb",
+          "soft": "#fbf5f2"
+        }
+      },
+      {
+        "name": {
+          "mk": "Шампањ",
+          "sq": "Shampanjë",
+          "en": "Champagne"
+        },
+        "sw": [
+          "#dccfb8",
+          "#f7f1e6",
+          "#9a7c50"
+        ],
+        "t": {
+          "scene": "#dccfb8",
+          "paper": "#f5efe3",
+          "ink": "#48371f",
+          "accent": "#a98b5e",
+          "metal": "#efe5d2",
+          "soft": "#fbf8f1"
+        }
+      },
+      {
+        "name": {
+          "mk": "Прашно сина",
+          "sq": "Blu pluhuri",
+          "en": "Dusty blue"
+        },
+        "sw": [
+          "#b5c3d1",
+          "#ebf0f5",
+          "#55708c"
+        ],
+        "t": {
+          "scene": "#b5c3d1",
+          "paper": "#e9eff4",
+          "ink": "#23364a",
+          "accent": "#6f8aa5",
+          "metal": "#ccd8e3",
+          "soft": "#f5f8fa"
+        }
+      },
+      {
+        "name": {
+          "mk": "Жалфија",
+          "sq": "Sherebelë",
+          "en": "Sage"
+        },
+        "sw": [
+          "#b9c4ad",
+          "#eef1e8",
+          "#657754"
+        ],
+        "t": {
+          "scene": "#b9c4ad",
+          "paper": "#ecf0e5",
+          "ink": "#2c3a24",
+          "accent": "#7f926b",
+          "metal": "#d2dac6",
+          "soft": "#f6f8f2"
+        }
+      }
+    ]
+  },
+  "stitched-linen": {
+    "name": "Stitched Linen",
+    "premium": true,
+    "intros": [
+      "pr-stitched-linen"
+    ],
+    "variants": [
+      {
+        "name": {
+          "mk": "Природен лен",
+          "sq": "Li natyral",
+          "en": "Natural linen"
+        },
+        "sw": [
+          "#d4d0c4",
+          "#43562e",
+          "#e2ac2f"
+        ],
+        "t": {
+          "scene": "#d4d0c4",
+          "paper": "#f3efe6",
+          "ink": "#2f3823",
+          "accent": "#43562e",
+          "metal": "#b8862f",
+          "soft": "#f7f4ec"
+        }
+      },
+      {
+        "name": {
+          "mk": "Бледа жалфија",
+          "sq": "Sherebelë e zbehtë",
+          "en": "Pale sage"
+        },
+        "sw": [
+          "#bcc1b2",
+          "#52396b",
+          "#fbfaf5"
+        ],
+        "t": {
+          "scene": "#bcc1b2",
+          "paper": "#eef1e4",
+          "ink": "#2d2a3a",
+          "accent": "#52396b",
+          "metal": "#a87a28",
+          "soft": "#f5f7ee"
+        }
+      },
+      {
+        "name": {
+          "mk": "Прашно сина",
+          "sq": "Blu pluhuri",
+          "en": "Dusty blue"
+        },
+        "sw": [
+          "#aab5be",
+          "#263a60",
+          "#fbfaf5"
+        ],
+        "t": {
+          "scene": "#aab5be",
+          "paper": "#e9eef2",
+          "ink": "#1c2a42",
+          "accent": "#263a60",
+          "metal": "#8f6a22",
+          "soft": "#f3f6f8"
+        }
+      },
+      {
+        "name": {
+          "mk": "Топла руменика",
+          "sq": "Rozë e ngrohtë",
+          "en": "Warm blush"
+        },
+        "sw": [
+          "#d0bdb6",
+          "#782a3b",
+          "#fbfaf5"
+        ],
+        "t": {
+          "scene": "#d0bdb6",
+          "paper": "#f8ece6",
+          "ink": "#4a2229",
+          "accent": "#782a3b",
+          "metal": "#a06f2a",
+          "soft": "#fdf5f1"
+        }
+      }
+    ]
+  },
+  "gatefold-seal": {
+    "name": "Gatefold & Seal",
+    "premium": true,
+    "intros": [
+      "pr-gatefold-seal"
+    ],
+    "variants": [
+      {
+        "name": {
+          "mk": "Маслинеста и злато",
+          "sq": "Ulliri dhe ar",
+          "en": "Olive and gold"
+        },
+        "sw": [
+          "#5f6a56",
+          "#c9a86a",
+          "#ece8dd"
+        ],
+        "t": {
+          "scene": "#ddd3c6",
+          "paper": "#f0ece1",
+          "ink": "#333a2d",
+          "accent": "#5f6a56",
+          "metal": "#cfae72",
+          "soft": "#f6f2ea"
+        }
+      },
+      {
+        "name": {
+          "mk": "Ноќно сина и злато",
+          "sq": "Blu nate dhe ar",
+          "en": "Night blue and gold"
+        },
+        "sw": [
+          "#2f3b54",
+          "#c9a86a",
+          "#ece8dd"
+        ],
+        "t": {
+          "scene": "#ddd3c6",
+          "paper": "#f0ece1",
+          "ink": "#273147",
+          "accent": "#2f3b54",
+          "metal": "#cfae72",
+          "soft": "#f6f2ea"
+        }
+      },
+      {
+        "name": {
+          "mk": "Бордо и злато",
+          "sq": "Bordo dhe ar",
+          "en": "Burgundy and gold"
+        },
+        "sw": [
+          "#602836",
+          "#c9a86a",
+          "#ece8dd"
+        ],
+        "t": {
+          "scene": "#ddd3c6",
+          "paper": "#f0ece1",
+          "ink": "#47202a",
+          "accent": "#602836",
+          "metal": "#cfae72",
+          "soft": "#f6f2ea"
+        }
+      },
+      {
+        "name": {
+          "mk": "Пепелаво розова и злато",
+          "sq": "Rozë e hirtë dhe ar",
+          "en": "Dusty rose and gold"
+        },
+        "sw": [
+          "#c3a69f",
+          "#b08d55",
+          "#ece8dd"
+        ],
+        "t": {
+          "scene": "#ddd3c6",
+          "paper": "#f0ece1",
+          "ink": "#4b3230",
+          "accent": "#c3a69f",
+          "metal": "#b08d55",
+          "soft": "#f6f2ea"
+        }
+      }
+    ]
+  },
+  "magnolia-envelope": {
+    "name": "Magnolia Envelope",
+    "premium": true,
+    "intros": [
+      "pr-magnolia-envelope"
+    ],
+    "variants": [
+      {
+        "name": {
+          "mk": "Бисерна и шампањ",
+          "sq": "Perlë dhe shampanjë",
+          "en": "Pearl and champagne"
+        },
+        "sw": [
+          "#d8d0c2",
+          "#f3eee5",
+          "#b99a70"
+        ],
+        "t": {
+          "scene": "#d8d0c2",
+          "paper": "#f2ede4",
+          "ink": "#54402a",
+          "accent": "#a98a62",
+          "metal": "#bea384",
+          "soft": "#f7f3eb"
+        }
+      },
+      {
+        "name": {
+          "mk": "Пудра розова",
+          "sq": "Rozë pudër",
+          "en": "Powder pink"
+        },
+        "sw": [
+          "#e0c5be",
+          "#f6eae6",
+          "#b57f70"
+        ],
+        "t": {
+          "scene": "#e0c5be",
+          "paper": "#f6eae6",
+          "ink": "#59372f",
+          "accent": "#ad7c6e",
+          "metal": "#bd8979",
+          "soft": "#fbf3f0"
+        }
+      },
+      {
+        "name": {
+          "mk": "Пепелаво сина",
+          "sq": "Blu e hirtë",
+          "en": "Ash blue"
+        },
+        "sw": [
+          "#bccad5",
+          "#ecf1f4",
+          "#9aa3ab"
+        ],
+        "t": {
+          "scene": "#bccad5",
+          "paper": "#ecf1f4",
+          "ink": "#2b3c4b",
+          "accent": "#7890a3",
+          "metal": "#a9afb5",
+          "soft": "#f5f8fa"
+        }
+      },
+      {
+        "name": {
+          "mk": "Жалфија",
+          "sq": "Sherebelë",
+          "en": "Sage"
+        },
+        "sw": [
+          "#bcc6ae",
+          "#eef0e6",
+          "#b39c66"
+        ],
+        "t": {
+          "scene": "#bcc6ae",
+          "paper": "#eef0e6",
+          "ink": "#36412c",
+          "accent": "#7f8f69",
+          "metal": "#b9a26e",
+          "soft": "#f6f7f0"
+        }
+      }
+    ]
+  },
+  "crystal-curtain": {
+    "name": "Crystal Curtain",
+    "premium": true,
+    "intros": [
+      "pr-crystal-curtain"
+    ],
+    "variants": [
+      {
+        "name": {
+          "mk": "Полноќно сина",
+          "sq": "Blu mesnate",
+          "en": "Midnight blue"
+        },
+        "sw": [
+          "#1a2b42",
+          "#c9ced6",
+          "#0d1930"
+        ],
+        "t": {
+          "scene": "#0d1830",
+          "paper": "#1a2b42",
+          "ink": "#f0f3f7",
+          "accent": "#2b4a76",
+          "metal": "#c9ced6",
+          "soft": "#eef2f7"
+        }
+      },
+      {
+        "name": {
+          "mk": "Смарагдна ноќ",
+          "sq": "Natë smeraldi",
+          "en": "Emerald night"
+        },
+        "sw": [
+          "#14463b",
+          "#c9ced6",
+          "#08201c"
+        ],
+        "t": {
+          "scene": "#08201c",
+          "paper": "#14463b",
+          "ink": "#f0f5f1",
+          "accent": "#1d5a4c",
+          "metal": "#c9ced6",
+          "soft": "#edf4ef"
+        }
+      },
+      {
+        "name": {
+          "mk": "Зимска слива",
+          "sq": "Kumbull dimri",
+          "en": "Winter plum"
+        },
+        "sw": [
+          "#4d2546",
+          "#c9ced6",
+          "#1f0d20"
+        ],
+        "t": {
+          "scene": "#1f0d20",
+          "paper": "#4d2546",
+          "ink": "#f7f0f5",
+          "accent": "#65345c",
+          "metal": "#c9ced6",
+          "soft": "#f5edf3"
+        }
+      },
+      {
+        "name": {
+          "mk": "Слонова коска и сребро",
+          "sq": "Fildish dhe argjend",
+          "en": "Ivory and silver"
+        },
+        "sw": [
+          "#ece7dc",
+          "#8d939c",
+          "#0d1930"
+        ],
+        "t": {
+          "scene": "#0d1830",
+          "paper": "#ece7dc",
+          "ink": "#26304a",
+          "accent": "#2b4a76",
+          "metal": "#c9ced6",
+          "soft": "#eef2f7"
+        }
+      }
+    ]
+  },
+  "ring-box": {
+    "name": "Ring Box",
+    "premium": true,
+    "intros": [
+      "pr-ring-box"
+    ],
+    "variants": [
+      {
+        "name": {
+          "mk": "Смарагд",
+          "sq": "Smerald",
+          "en": "Emerald"
+        },
+        "sw": [
+          "#1b5243",
+          "#c39a58",
+          "#ece2d2"
+        ],
+        "t": {
+          "scene": "#cfc3b2",
+          "paper": "#efe7da",
+          "ink": "#23362e",
+          "accent": "#1b5243",
+          "metal": "#c39a58",
+          "soft": "#f7f1e7"
+        }
+      },
+      {
+        "name": {
+          "mk": "Полноќно сина",
+          "sq": "Blu mesnate",
+          "en": "Midnight blue"
+        },
+        "sw": [
+          "#1f2d50",
+          "#c39a58",
+          "#ece2d2"
+        ],
+        "t": {
+          "scene": "#cfc3b2",
+          "paper": "#efe7da",
+          "ink": "#222c45",
+          "accent": "#1f2d50",
+          "metal": "#c39a58",
+          "soft": "#f7f1e7"
+        }
+      },
+      {
+        "name": {
+          "mk": "Бордо",
+          "sq": "Bordo",
+          "en": "Burgundy"
+        },
+        "sw": [
+          "#6a1a2e",
+          "#c39a58",
+          "#ece2d2"
+        ],
+        "t": {
+          "scene": "#cfc3b2",
+          "paper": "#efe7da",
+          "ink": "#451a24",
+          "accent": "#6a1a2e",
+          "metal": "#c39a58",
+          "soft": "#f7f1e7"
+        }
+      },
+      {
+        "name": {
+          "mk": "Пепелава роза",
+          "sq": "Trëndafil i hirtë",
+          "en": "Dusty rose"
+        },
+        "sw": [
+          "#a7666c",
+          "#c39a58",
+          "#ece2d2"
+        ],
+        "t": {
+          "scene": "#cfc3b2",
+          "paper": "#efe7da",
+          "ink": "#41252a",
+          "accent": "#a7666c",
+          "metal": "#c39a58",
+          "soft": "#f7f1e7"
+        }
+      }
+    ]
+  },
+  "pearl-shell": {
+    "name": "Pearl Shell",
+    "premium": true,
+    "intros": [
+      "pr-pearl-shell"
+    ],
+    "variants": [
+      {
+        "name": {
+          "mk": "Песок и слонова коска",
+          "sq": "Rërë dhe fildish",
+          "en": "Sand and ivory"
+        },
+        "sw": [
+          "#dfccab",
+          "#f4eee6",
+          "#8a6a4c"
+        ],
+        "t": {
+          "scene": "#dfccab",
+          "paper": "#f5efe7",
+          "ink": "#46331f",
+          "accent": "#8a6a4c",
+          "metal": "#c2a077",
+          "soft": "#fbf7f1"
+        }
+      },
+      {
+        "name": {
+          "mk": "Нежно руменило",
+          "sq": "Rozë e butë",
+          "en": "Soft blush"
+        },
+        "sw": [
+          "#e8d0c6",
+          "#f8ece8",
+          "#94594f"
+        ],
+        "t": {
+          "scene": "#e8d0c6",
+          "paper": "#f8ece8",
+          "ink": "#51302a",
+          "accent": "#94594f",
+          "metal": "#c8937f",
+          "soft": "#fdf5f2"
+        }
+      },
+      {
+        "name": {
+          "mk": "Бледа аквамарин",
+          "sq": "Akuamarin i zbehtë",
+          "en": "Pale aquamarine"
+        },
+        "sw": [
+          "#cddad5",
+          "#eaf2f0",
+          "#3f6b69"
+        ],
+        "t": {
+          "scene": "#cddad5",
+          "paper": "#eaf2f0",
+          "ink": "#1f3f40",
+          "accent": "#3f6b69",
+          "metal": "#b3a588",
+          "soft": "#f5faf9"
+        }
+      },
+      {
+        "name": {
+          "mk": "Шампањ",
+          "sq": "Shampanjë",
+          "en": "Champagne"
+        },
+        "sw": [
+          "#ecdfc3",
+          "#fbf4e4",
+          "#87672c"
+        ],
+        "t": {
+          "scene": "#ecdfc3",
+          "paper": "#fbf4e4",
+          "ink": "#4a3818",
+          "accent": "#87672c",
+          "metal": "#c9a458",
+          "soft": "#fffaf0"
+        }
+      }
+    ]
+  },
+  "porcelain-relief": {
+    "name": "Porcelain Relief",
+    "premium": true,
+    "intros": [
+      "pr-porcelain-relief"
+    ],
+    "variants": [
+      {
+        "name": {
+          "mk": "Бел порцелан",
+          "sq": "Porcelan i bardhë",
+          "en": "White porcelain"
+        },
+        "sw": [
+          "#eceeed",
+          "#fbfcfc",
+          "#64809f"
+        ],
+        "t": {
+          "scene": "#eceeed",
+          "paper": "#f9fafa",
+          "ink": "#33455a",
+          "accent": "#7a93ad",
+          "metal": "#c3d0dc",
+          "soft": "#fdfdfd"
+        }
+      },
+      {
+        "name": {
+          "mk": "Светло сина",
+          "sq": "Blu e çelët",
+          "en": "Light blue"
+        },
+        "sw": [
+          "#b1c4dc",
+          "#f8fafc",
+          "#4a6488"
+        ],
+        "t": {
+          "scene": "#b1c4dc",
+          "paper": "#f6f8fb",
+          "ink": "#1e3049",
+          "accent": "#5d7aa1",
+          "metal": "#e6edf5",
+          "soft": "#fafcfe"
+        }
+      },
+      {
+        "name": {
+          "mk": "Селадон",
+          "sq": "Seladon",
+          "en": "Celadon"
+        },
+        "sw": [
+          "#b4ccbd",
+          "#f7faf8",
+          "#4d705d"
+        ],
+        "t": {
+          "scene": "#b4ccbd",
+          "paper": "#f5f9f6",
+          "ink": "#1f362b",
+          "accent": "#628872",
+          "metal": "#e6f0ea",
+          "soft": "#fafdfb"
+        }
+      },
+      {
+        "name": {
+          "mk": "Пудра розова",
+          "sq": "Rozë pudër",
+          "en": "Powder pink"
+        },
+        "sw": [
+          "#eccfc9",
+          "#fdf8f6",
+          "#9b5f58"
+        ],
+        "t": {
+          "scene": "#eccfc9",
+          "paper": "#fcf7f5",
+          "ink": "#51302c",
+          "accent": "#b07a72",
+          "metal": "#f8e6e2",
+          "soft": "#fefbfa"
+        }
+      }
+    ]
+  },
+  "velvet-album": {
+    "name": "Velvet Album",
+    "premium": true,
+    "intros": [
+      "pr-velvet-album"
+    ],
+    "variants": [
+      {
+        "name": {
+          "mk": "Бордо кадифе",
+          "sq": "Kadife bordo",
+          "en": "Burgundy velvet"
+        },
+        "sw": [
+          "#6a1526",
+          "#c9a565",
+          "#e9e1d2"
+        ],
+        "t": {
+          "scene": "#dcd2c4",
+          "paper": "#e9e2d4",
+          "ink": "#3f1a20",
+          "accent": "#5c1220",
+          "metal": "#cfae72",
+          "soft": "#f6f0e6"
+        }
+      },
+      {
+        "name": {
+          "mk": "Смарагдно кадифе",
+          "sq": "Kadife smeraldi",
+          "en": "Emerald velvet"
+        },
+        "sw": [
+          "#0d4a39",
+          "#c9a565",
+          "#e9e1d2"
+        ],
+        "t": {
+          "scene": "#dcd2c4",
+          "paper": "#e9e2d4",
+          "ink": "#16362c",
+          "accent": "#0c4031",
+          "metal": "#cfae72",
+          "soft": "#f6f0e6"
+        }
+      },
+      {
+        "name": {
+          "mk": "Полноќно сино кадифе",
+          "sq": "Kadife blu mesnate",
+          "en": "Midnight blue velvet"
+        },
+        "sw": [
+          "#1c2b55",
+          "#c9a565",
+          "#e9e1d2"
+        ],
+        "t": {
+          "scene": "#dcd2c4",
+          "paper": "#e9e2d4",
+          "ink": "#1d2743",
+          "accent": "#182448",
+          "metal": "#cfae72",
+          "soft": "#f6f0e6"
+        }
+      },
+      {
+        "name": {
+          "mk": "Пепелаво розово кадифе",
+          "sq": "Kadife rozë e hirtë",
+          "en": "Dusty rose velvet"
+        },
+        "sw": [
+          "#b06f70",
+          "#c9a565",
+          "#e9e1d2"
+        ],
+        "t": {
+          "scene": "#dcd2c4",
+          "paper": "#e9e2d4",
+          "ink": "#4a272a",
+          "accent": "#874e53",
+          "metal": "#cfae72",
+          "soft": "#f6f0e6"
+        }
+      }
+    ]
+  },
+  "garden-gate": {
+    "name": "Garden Gate",
+    "premium": true,
+    "intros": [
+      "pr-garden-gate"
+    ],
+    "variants": [
+      {
+        "name": {
+          "mk": "Зелен самрак",
+          "sq": "Muzg i gjelbër",
+          "en": "Green dusk"
+        },
+        "sw": [
+          "#24352c",
+          "#d9b878",
+          "#f3ecdb"
+        ],
+        "t": {
+          "scene": "#24352c",
+          "paper": "#f1ecdd",
+          "ink": "#24352c",
+          "accent": "#4a5d44",
+          "metal": "#d9b878",
+          "soft": "#f6f0df"
+        }
+      },
+      {
+        "name": {
+          "mk": "Златна вечер",
+          "sq": "Mbrëmje e artë",
+          "en": "Golden evening"
+        },
+        "sw": [
+          "#f2cf98",
+          "#8a4f12",
+          "#3f2a12"
+        ],
+        "t": {
+          "scene": "#f0cb93",
+          "paper": "#fdf1dc",
+          "ink": "#46301a",
+          "accent": "#8a5a1e",
+          "metal": "#b07a28",
+          "soft": "#fff6e4"
+        }
+      },
+      {
+        "name": {
+          "mk": "Лаванда во самрак",
+          "sq": "Livandë në muzg",
+          "en": "Lavender dusk"
+        },
+        "sw": [
+          "#3b3150",
+          "#d8bfa0",
+          "#efe8f3"
+        ],
+        "t": {
+          "scene": "#3b3150",
+          "paper": "#f3eef6",
+          "ink": "#382e4c",
+          "accent": "#66567f",
+          "metal": "#d9bf9a",
+          "soft": "#f7f2fa"
+        }
+      },
+      {
+        "name": {
+          "mk": "Мирно утро",
+          "sq": "Mëngjes i qetë",
+          "en": "Quiet morning"
+        },
+        "sw": [
+          "#dfe4d3",
+          "#8a6a35",
+          "#3b4a38"
+        ],
+        "t": {
+          "scene": "#dfe4d3",
+          "paper": "#f7f6ee",
+          "ink": "#2f3d2e",
+          "accent": "#6b7d5e",
+          "metal": "#a5803f",
+          "soft": "#fbfaf4"
+        }
+      }
+    ]
   }
 };
 
@@ -29689,5 +30579,55 @@ export const ANIMATED_INTROS = {
     "mk": "Прскалката",
     "sq": "Shkëndija",
     "en": "The sparkler"
+  },
+  "pr-satin-bow": {
+    "mk": "Машна",
+    "sq": "Fjongo",
+    "en": "Bow"
+  },
+  "pr-stitched-linen": {
+    "mk": "Везење",
+    "sq": "Qëndisje",
+    "en": "Embroidery"
+  },
+  "pr-gatefold-seal": {
+    "mk": "Преклоп-картичка",
+    "sq": "Kartelë që hapet",
+    "en": "Gatefold card"
+  },
+  "pr-magnolia-envelope": {
+    "mk": "Плик со релјеф",
+    "sq": "Zarf me reliev",
+    "en": "Embossed envelope"
+  },
+  "pr-crystal-curtain": {
+    "mk": "Кристална завеса",
+    "sq": "Perde kristali",
+    "en": "Crystal curtain"
+  },
+  "pr-ring-box": {
+    "mk": "Кадифена кутија",
+    "sq": "Kuti kadifeje",
+    "en": "Velvet box"
+  },
+  "pr-pearl-shell": {
+    "mk": "Школка и бран",
+    "sq": "Guaska dhe vala",
+    "en": "Shell and wave"
+  },
+  "pr-porcelain-relief": {
+    "mk": "Порцелански рози",
+    "sq": "Trëndafila porcelani",
+    "en": "Porcelain roses"
+  },
+  "pr-velvet-album": {
+    "mk": "Кадифен албум",
+    "sq": "Album kadifeje",
+    "en": "Velvet album"
+  },
+  "pr-garden-gate": {
+    "mk": "Порта со рози",
+    "sq": "Portë me trëndafila",
+    "en": "Gate with roses"
   }
 };

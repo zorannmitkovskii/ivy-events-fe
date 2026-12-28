@@ -115,6 +115,7 @@
       v-model:device="previewDevice"
       :open="!!previewTemplate"
       :name="previewTemplate?.name || ''"
+      :premium="isPremiumDesign(presetIdOf(previewTemplate?.path))"
       :src="previewSrc"
       :selected="!!previewTemplate && onboardingStore.invitationName === previewTemplate.id"
       :for-event="!!previewEventId"
@@ -145,7 +146,8 @@ import { EventCategoryEnum } from '@/enums/EventCategory';
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js';
 import { invitationTemplateService } from '@/services/invitationTemplate.service';
 import { basicsDisplayName, hasBasics, normalizeBasics } from '@/utils/eventBasics';
-import { defaultThumbnail, inRankOrder, templateTraits, allShareRendererSections } from '@/utils/templateCatalog';
+import { isPremiumDesign } from '@/animated';
+import { defaultThumbnail, inRankOrder, presetIdOf, templateTraits, allShareRendererSections } from '@/utils/templateCatalog';
 import { useTenDesigns } from '@/composables/useTenDesigns';
 import { hasOwnDetails } from '@/utils/creationSteps';
 import { draftStore } from '@/store/invitationDraft.store';
@@ -255,6 +257,7 @@ const filteredInvitations = computed(() => {
       name: known ? t(known.nameKey) : tpl.name,
       subtitle: known ? t(known.descriptionKey) : (tpl.description || ''),
       traits: known ? known.traits : [],
+      premium: isPremiumDesign(known?.presetId),
       thumbnailUrl: publicImageUrl(tpl.thumbnailImage) || defaultThumbnail(tpl.path),
     };
   });

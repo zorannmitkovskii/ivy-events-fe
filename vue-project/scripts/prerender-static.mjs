@@ -44,7 +44,11 @@ async function appData() {
     format: 'esm',
     platform: 'node',
     outfile,
-    alias: { '@': resolve(root, 'src') },
+    alias: {
+      '@': resolve(root, 'src'),
+      // The whole catalogue: the site's own file is cut in parts by its build.
+      '@/animated/designs.js': resolve(root, 'src/animated/designs.eager.js'),
+    },
     logLevel: 'warning',
     define: { 'import.meta.env': '{}' },
   })

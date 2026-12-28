@@ -16,3 +16,10 @@ export const loaders = {
   en: () => import("./locales/en.json"),
   sq: () => import("./locales/sq.json"),
 };
+
+/** Only what an invitation shows (vite/guestTexts.js), for a guest opening one. */
+export const guestLoaders = {
+  mk: () => import("virtual:guest-texts/mk"),
+  en: () => import("virtual:guest-texts/en"),
+  sq: () => import("virtual:guest-texts/sq"),
+};

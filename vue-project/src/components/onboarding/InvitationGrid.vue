@@ -8,6 +8,7 @@
           :subtitle="inv.subtitle"
           :thumbnail-url="inv.thumbnailUrl"
           :traits="inv.traits || []"
+          :premium="!!inv.premium"
           :selected="inv.id === selectedId"
           :color-index="idx"
           :personalization="personalization"
@@ -32,7 +33,7 @@ import { useI18n } from 'vue-i18n';
 import InvitationCard from './InvitationCard.vue';
 
 const props = defineProps({
-  // [{ id, name, subtitle, thumbnailUrl, traits }]
+  // [{ id, name, subtitle, thumbnailUrl, traits, premium }]
   invitations: { type: Array, required: true },
   selectedId: { type: String, default: '' },
   emptyMessage: { type: String, default: 'No invitations available for this category yet.' },

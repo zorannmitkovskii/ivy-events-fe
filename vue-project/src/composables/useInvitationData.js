@@ -64,7 +64,8 @@ export function useInvitationData() {
     });
   }
 
-  async function fetchData() {
+  /** @param {(data: object) => Promise<boolean>} [leaves] true: this page is being replaced, show nothing */
+  async function fetchData(leaves) {
     if (!eventId) {
       loading.value = false;
       return null;
@@ -72,6 +73,7 @@ export function useInvitationData() {
     loading.value = true;
     try {
       const result = await invitationPageService.getByEventId(eventId);
+      if (await leaves?.(result)) return null;
       data.value = result;
       return result;
     } catch (e) {

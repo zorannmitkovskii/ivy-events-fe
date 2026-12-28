@@ -38,3 +38,8 @@ async function load(pages, folder, id, lang) {
 
 export const loadDesignPage = (id, lang) => load(DESIGN_PAGES, 'designs', id, lang);
 export const loadIntroPage = (id, lang) => load(INTRO_PAGES, 'intros', id, lang);
+
+/** Starts the download; whoever needs the intro asks for it again and says if it fails. */
+export function preloadIntroPage(id, lang) {
+  loadIntroPage(id, lang).catch(() => {});
+}

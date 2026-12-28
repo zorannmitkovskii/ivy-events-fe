@@ -81,6 +81,9 @@ let introTimer = 0;
 let redrawTimer = 0;
 let pageRun = 0;
 let introRun = 0;
+// The invitation is asked for once its closed intro is on screen: on a slow
+// connection the two together kept the guest waiting for both.
+let pageWaits = false;
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -197,6 +200,10 @@ function letPageStart() {
   page?.contentWindow?.postMessage({ pk: 'go' }, '*');
 }
 
+// What the closed intro shows, and what the one on screen was drawn from.
+const introShows = () => JSON.stringify([props.design, props.variant, props.lang, props.content.bride, props.content.groom, props.content.age, props.content.dateText, props.content.company, props.content.kind, props.content.tagline, props.content.school, props.content.klas, props.content.generation, props.dear, props.photo]);
+let introDrawn = '';
+
 async function drawIntro() {
   const run = ++introRun;
   clearTimeout(introTimer);
@@ -208,6 +215,7 @@ async function drawIntro() {
   try {
     const html = await loadIntroPage(props.intro, props.lang);
     if (run !== introRun || !introHost.value) return;
+    introDrawn = introShows();
     introFrame = createFrame(introHost.value, html, context({ t: introColours(props.design, props.variant) }), t('invitation.tapToOpen'));
   } catch (e) {
     if (run !== introRun) return;
@@ -219,6 +227,7 @@ async function drawIntro() {
 /** Takes the intro away without telling the page it was watched. */
 function closeIntro() {
   introRun++;
+  drawWaitingPage();
   clearTimeout(introTimer);
   introFrame?.remove();
   introFrame = null;
@@ -234,9 +243,16 @@ function finishIntro() {
   emit('enter');
 }
 
+function drawWaitingPage() {
+  if (!pageWaits) return;
+  pageWaits = false;
+  drawPage();
+}
+
 function drawAll() {
   drawIntro();
-  drawPage();
+  pageWaits = introShown.value;
+  if (!pageWaits) drawPage();
 }
 
 function onMessage(e) {
@@ -245,6 +261,7 @@ function onMessage(e) {
   if (introFrame && e.source === introFrame.contentWindow) {
     if (type === 'ready') {
       clearTimeout(introTimer);
+      drawWaitingPage();
       onFrameTap(introFrame, () => emit('tap'));
       passKeysOn(introFrame);
     }
@@ -268,6 +285,8 @@ function sectionOf({ sec, item }) {
 }
 
 function redraw() {
+  // Not asked for yet: it will be drawn from what is known by then.
+  if (pageWaits) return;
   clearTimeout(redrawTimer);
   redrawTimer = setTimeout(drawPage, REDRAW_MS);
 }
@@ -307,11 +326,11 @@ watch(() => [props.intro, props.introVisible], ([intro, visible], [oldIntro, was
 // The closed intro shows the names and the colours too: typed under it, drawn again.
 let introRedrawTimer = 0;
 watch(
-  () => JSON.stringify([props.design, props.variant, props.lang, props.content.bride, props.content.groom, props.content.age, props.content.dateText, props.content.company, props.content.kind, props.content.tagline, props.content.school, props.content.klas, props.content.generation, props.dear, props.photo]),
+  introShows,
   () => {
     if (!introShown.value) return;
     clearTimeout(introRedrawTimer);
-    introRedrawTimer = setTimeout(() => { if (introShown.value) drawIntro(); }, REDRAW_MS);
+    introRedrawTimer = setTimeout(() => { if (introShown.value && introShows() !== introDrawn) drawIntro(); }, REDRAW_MS);
   },
 );
 onBeforeUnmount(() => clearTimeout(introRedrawTimer));

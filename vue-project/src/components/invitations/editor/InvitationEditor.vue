@@ -394,6 +394,10 @@
           :confirm-leaving="isBuilder"
           :existing-event="!isNewUnsaved"
           :announcement="designAnnouncement"
+          :premium-note="notPublishedYet"
+          :needs-package="designNeedsPackage"
+          @packages="goToPackages"
+          @keep="designNeedsPackage = null"
           @open="onDesignSwitchOpen"
           @retry="loadDesigns"
           @switch="switchDesign"
@@ -611,6 +615,7 @@ const {
   showStepper, infoFocus, creationSteps, goToStep, infoInvalidFields,
   switchDesigns, designsLoading, designsError, designSwitching, designAnnouncement,
   loadDesigns, onDesignSwitchOpen, currentDesignName, switchDesign, hiddenContent,
+  notPublishedYet, designNeedsPackage, goToPackages,
   storyImageMax, COLLAGE_MAX, photoSlot, collageOwnCount,
   THEME_PALETTES, activePaletteName, hexDrafts, hexErrors, applyThemePalette,
   individualColorFields, colorInputId, paletteHeadingId, onHexChange, colorContrastChecks, onIndividualColorChange,

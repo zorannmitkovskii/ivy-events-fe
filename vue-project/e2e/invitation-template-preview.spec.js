@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { openingIn } from './support/opening.js'
 
 /**
  * INV-202 — a design previewed before it is chosen, inside the catalogue.
@@ -138,6 +139,8 @@ test.describe('desktop', () => {
 
     // Into the invitation, then Escape there.
     await expect(frameOf(page).locator('.unified-invitation')).toBeAttached()
+    // The doors over it are drawn: before that they pass no key on.
+    await openingIn(frameOf(page)).locator('#skip').waitFor()
     await frameOf(page).locator('body').click({ position: { x: 5, y: 5 } })
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)

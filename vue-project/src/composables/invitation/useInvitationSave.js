@@ -745,7 +745,7 @@ export function createInvitationSave(ctx) {
   return {
     invitationLang, setInvitationLang,
     savingExistingEvent, sectionToSend, currentPayloadArgs,
-    createRequested, unsyncedFromBefore, autosave, saveStatus, lastSyncedAt, saveStatusDetail,
+    createRequested, unsyncedFromBefore, autosave, saveStatus, saveError: autosave.lastError, lastSyncedAt, saveStatusDetail,
     canEditInvitation, noteEditRefused,
     unsavedPhotoCount, syncToServer,
     serverBacked, entriesField, settleEntrySyncs,

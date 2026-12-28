@@ -34,6 +34,8 @@
         </span>
       </div>
 
+      <PremiumBadge v-if="premium" class="premium-mark" />
+
       <!-- Selected: a check and a word, not only the gold border. -->
       <span v-if="selected" class="selected-badge" data-testid="invitation-card-selected">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -94,6 +96,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
+import PremiumBadge from '@/components/ui/PremiumBadge.vue';
 
 const props = defineProps({
   id: { type: String, default: '' },
@@ -102,6 +105,7 @@ const props = defineProps({
   subtitle: { type: String, default: '' },
   thumbnailUrl: { type: String, default: '' },
   selected: { type: Boolean, default: false },
+  premium: { type: Boolean, default: false },
   colorIndex: { type: Number, default: 0 },
   // { names, date, place } — the basics entered before the design (INV-104).
   personalization: { type: Object, default: null },
@@ -163,6 +167,13 @@ watch(() => props.thumbnailUrl, () => { thumbnailFailed.value = false; });
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 48px;
   color: var(--neutral-500, var(--ink-3));
+}
+
+.premium-mark {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
 }
 
 .selected-badge {

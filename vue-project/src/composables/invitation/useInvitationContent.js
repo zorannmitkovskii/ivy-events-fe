@@ -15,6 +15,8 @@ import { withoutUnsavedExamples } from '@/utils/creationSteps';
 import { companyInfoOf } from '@/utils/companyInfo';
 import { ageOf } from '@/utils/celebratedAge';
 import { schoolInfoOf } from '@/utils/schoolInfo';
+import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
+import { BUILDER_DESIGN_ID } from '@/utils/designSwitch';
 
 /**
  * The invitation's content (TD-06 §9): the event's data and its loading,
@@ -25,7 +27,7 @@ import { schoolInfoOf } from '@/utils/schoolInfo';
  */
 export function createInvitationContent(ctx) {
   const {
-    t, locale, route, preset,
+    t, locale, route, router, preset,
     eventId, eventLoad, eventReadError, fetchData, localized, formatDate, formatDateFull, formatTime,
     isEditMode, markDirty, openModal, refreshCallback, editEventId,
     agenda, eventDetails, ourStory,
@@ -487,12 +489,24 @@ export function createInvitationContent(ctx) {
     return run;
   }
 
+  /**
+   * Guests see the design the event was saved with, whatever the address says:
+   * a link sent before a change of design, or an address typed by hand.
+   */
+  async function goToSavedDesign(data) {
+    if (!eventId || isEditMode.value || route.query.preview === '1') return false;
+    const saved = String(data?.invitationName || '').split('/').filter(Boolean).pop() || '';
+    if (saved === route.params.design || !(saved === BUILDER_DESIGN_ID || Object.hasOwn(DESIGN_PRESETS, saved))) return false;
+    const failure = await router.replace({ name: route.name, params: { ...route.params, design: saved }, query: route.query });
+    return !failure;
+  }
+
   async function readEvent() {
     // INV-403: once read, the event's data stays on screen even if a later
     // re-read fails; until then a failed read stops every save of it.
     if (eventId && eventLoad.value !== 'loaded') eventLoad.value = 'loading';
     eventReadError.value = null;
-    const data = await fetchData();
+    const data = await fetchData(goToSavedDesign);
     if (data) {
       backendData.value = data;
       const defaultHero = config.heroPhotoUrl;

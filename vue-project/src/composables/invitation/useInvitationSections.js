@@ -1,8 +1,7 @@
 import { computed, watch } from 'vue';
 import { useSectionState } from '@/composables/useSectionState';
 import { photoSectionsDrawn } from '@/utils/designSwitch';
-import { ANIMATED_FAMILY } from '@/animated';
-import { ANIMATED_DESIGNS } from '@/animated/catalog.js';
+import { ANIMATED_DESIGNS, ANIMATED_FAMILY } from '@/animated';
 
 /**
  * The invitation's sections (TD-06 §9): the editor's list of them, their

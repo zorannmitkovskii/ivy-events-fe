@@ -178,10 +178,30 @@ describe('DesignSwitcher', () => {
     expect(box.text()).toContain('Nothing has been deleted')
   })
 
+  it('a premium design says so, and what it takes to publish it', async () => {
+    const w = mountSwitcher({ currentId: 'satin-bow', premiumNote: true })
+    expect(w.get('[data-testid="design-switch-current"]').text()).toContain('Premium')
+    expect(w.get('[data-testid="design-switch-premium-note"]').text()).toBe('Published with the Pro or Premium package.')
+    await w.setProps({ premiumNote: false })
+    expect(w.find('[data-testid="design-switch-premium-note"]').exists()).toBe(false)
+    await w.setProps({ currentId: 'coastal-breeze', premiumNote: true })
+    expect(w.find('[data-testid="design-switch-premium-note"]').exists()).toBe(false)
+  })
+
+  it('offers the difference for a design the package does not include', async () => {
+    const w = mountSwitcher({ needsPackage: { name: 'Satin Bow', offers: [{ type: 'INV_PRO', amount: 2000, currency: 'MKD' }] } })
+    const box = w.get('[data-testid="design-switch-package"]')
+    expect(box.text()).toContain('2000 MKD')
+    await box.get('[data-testid="design-switch-to-packages"]').trigger('click')
+    await box.get('[data-testid="design-switch-keep"]').trigger('click')
+    expect(w.emitted('packages')).toHaveLength(1)
+    expect(w.emitted('keep')).toHaveLength(1)
+  })
+
   it('an existing event is told its link changes; a load error offers a retry', async () => {
     const w = mountSwitcher({ existingEvent: true, error: true, designs: [] })
     await w.get('[data-testid="design-switch-toggle"]').trigger('click')
-    expect(w.get('[data-testid="design-switch-link-note"]').text()).toContain('links you have already sent keep opening the previous design')
+    expect(w.get('[data-testid="design-switch-link-note"]').text()).toContain('links you have already sent will open the new design too')
     const alert = w.get('[role="alert"]')
     await alert.get('button').trigger('click')
     expect(w.emitted('retry')).toHaveLength(1)

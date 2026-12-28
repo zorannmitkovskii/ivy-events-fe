@@ -40,6 +40,9 @@ let run = 0;
 let readyTimer = 0;
 let redrawTimer = 0;
 let started = false;
+let drawn = ''; // what the closed intro on screen shows
+
+const shown = () => JSON.stringify([props.intro, props.lang, props.content, props.dear, props.colours, props.photo]);
 
 function finish() {
   run++;
@@ -56,6 +59,7 @@ async function draw() {
     const html = await loadIntroPage(props.intro, props.lang);
     if (mine !== run || !host.value) return;
     frame?.remove();
+    drawn = shown();
     frame = document.createElement('iframe');
     frame.className = 'intro-entry__frame';
     frame.title = props.title;
@@ -98,11 +102,11 @@ onBeforeUnmount(() => {
 // The closed intro shows the names, the greeting and the colours: drawn again
 // when they change, but not under a guest who already tapped.
 watch(
-  () => JSON.stringify([props.intro, props.lang, props.content, props.dear, props.colours, props.photo]),
+  shown,
   () => {
     if (started) return;
     clearTimeout(redrawTimer);
-    redrawTimer = setTimeout(() => { if (!started) draw(); }, REDRAW_MS);
+    redrawTimer = setTimeout(() => { if (!started && shown() !== drawn) draw(); }, REDRAW_MS);
   },
 );
 

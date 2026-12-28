@@ -120,7 +120,7 @@ export function useWeddingInvitation(preset) {
     onAgendaAdd, onAgendaEdit, onAgendaDelete,
     onOurStoryAdd, onOurStoryEdit, onOurStoryDelete,
     refreshAllData,
-    unsyncedFromBefore, autosave, saveStatus, lastSyncedAt, saveStatusDetail, unsavedPhotoCount, canEditInvitation,
+    unsyncedFromBefore, autosave, saveStatus, saveError, lastSyncedAt, saveStatusDetail, unsavedPhotoCount, canEditInvitation,
     retrySave, onGlobalSave, authGateOpen, closeAuthGate, continueToAuth,
     resumeMode, resumeConflict, photosToReAdd, saveDraftAsNewEvent, keepDraftForLater, discardDraft,
     savedNotice, dismissSavedNotice, dismissPhotosNotice, flushBeforeLeaving,
@@ -241,7 +241,7 @@ export function useWeddingInvitation(preset) {
     isEditMode, activeModal, activeRootSection, editingItem,
     openModal, closeModal, closeAllModals, selectSection,
     dirty, previewMode, markDirty, clearDirty, saving,
-    saveStatus, saveStatusDetail, lastSyncedAt, retrySave,
+    saveStatus, saveError, saveStatusDetail, lastSyncedAt, retrySave,
     // TD-06 §10: false once the server refused an edit (403)
     canEditInvitation,
     // INV-104: account only at the final action; resuming after sign-in

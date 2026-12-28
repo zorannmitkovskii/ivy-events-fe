@@ -58,10 +58,13 @@ describe('the catalogue', () => {
     expect(names(again.wrapper)).toEqual(second)
   })
 
-  it('starts a visit with the best weddings, and every design is reachable', async () => {
+  it('starts a visit with three premium and seven of the best weddings, and every design is reachable', async () => {
     const { wrapper } = await open('/mk/designs/wedding')
     const best = BEST_DESIGNS.map((id) => mk.onboarding.invitations.card.names[id])
-    expect(names(wrapper).every((name) => best.includes(name))).toBe(true)
+    const premium = () => cards(wrapper).filter((card) => card.find('[data-testid="premium-badge"]').exists())
+    expect(premium()).toHaveLength(3)
+    expect(names(wrapper).filter((name) => best.includes(name))).toHaveLength(7)
+    const perTen = [3]
 
     const all = templates.filter((tpl) => tpl.eventCategory === 'WEDDING').length
     const seen = new Set(names(wrapper))
@@ -69,8 +72,19 @@ describe('the catalogue', () => {
       await wrapper.find('[data-testid="show-other"]').trigger('click')
       await flushPromises()
       names(wrapper).forEach((name) => seen.add(name))
+      perTen.push(premium().length)
     }
     expect(seen.size).toBe(all)
+    expect(perTen.slice(0, 5)).toEqual([3, 3, 3, 1, 0])
+  })
+
+  it('has a premium filter first, for weddings only', async () => {
+    const { wrapper } = await open('/mk/designs/wedding?style=premium')
+    expect(wrapper.findAll('[data-style]')[1].text()).toBe('Премиум')
+    expect(cards(wrapper)).toHaveLength(10)
+    expect(cards(wrapper).every((card) => card.find('[data-testid="premium-badge"]').exists())).toBe(true)
+    const kids = await open('/mk/designs/birthday')
+    expect(kids.wrapper.find('[data-style="premium"]').exists()).toBe(false)
   })
 
   it('with no occasion chosen shows several occasions', async () => {

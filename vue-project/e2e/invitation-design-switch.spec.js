@@ -181,7 +181,7 @@ test.describe('desktop', () => {
     const sw = sidebar.getByTestId('design-switch')
     await openSection(sidebar, 'look')
     await sw.getByTestId('design-switch-toggle').click()
-    await expect(sw.getByTestId('design-switch-link-note')).toContainText('links you have already sent keep opening the previous design')
+    await expect(sw.getByTestId('design-switch-link-note')).toContainText('links you have already sent will open the new design too')
 
     // Typed, and the design changed before the autosave went out.
     await openSection(sidebar, 'info')

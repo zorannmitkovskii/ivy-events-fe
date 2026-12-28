@@ -8,6 +8,7 @@
 
 /** The styles, in the order the filter shows them (texts: designs.styles.*). */
 export const DESIGN_STYLES = [
+  'premium',
   'kids', 'adult', 'flowers', 'nature', 'sea', 'elegant',
   'classic', 'modern', 'retro', 'original', 'fun', 'school',
   'animals', 'tales', 'adventure', 'vehicles', 'sport', 'music',
@@ -311,6 +312,16 @@ const STYLES_OF = {
   'wildflowers': 'flowers nature',
   'winter-tale': 'nature elegant',
   'winter-warmth': 'nature',
+  'satin-bow': 'premium elegant',
+  'stitched-linen': 'premium flowers nature',
+  'gatefold-seal': 'premium classic elegant',
+  'magnolia-envelope': 'premium flowers elegant',
+  'crystal-curtain': 'premium elegant nature',
+  'ring-box': 'premium classic elegant',
+  'pearl-shell': 'premium sea elegant',
+  'porcelain-relief': 'premium flowers classic',
+  'velvet-album': 'premium classic retro',
+  'garden-gate': 'premium flowers nature',
 };
 
 /** The styles of a design; none for one that is not listed. */

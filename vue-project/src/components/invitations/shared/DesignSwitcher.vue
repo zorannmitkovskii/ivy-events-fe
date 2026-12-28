@@ -3,7 +3,10 @@
     <div class="design-switch__head">
       <div class="design-switch__heading">
         <h3 :id="ids.title" class="design-switch__title">{{ t('editSection.designSwitch.title') }}</h3>
-        <p class="design-switch__current" data-testid="design-switch-current">{{ currentName }}</p>
+        <p class="design-switch__current" data-testid="design-switch-current">{{ currentName }} <PremiumBadge v-if="isPremiumDesign(currentId)" /></p>
+        <p v-if="premiumNote && isPremiumDesign(currentId)" class="design-switch__hint" data-testid="design-switch-premium-note">
+          {{ t('editSection.designSwitch.premiumNote') }}
+        </p>
       </div>
       <button
         type="button"
@@ -16,6 +19,23 @@
       >
         {{ open ? t('editSection.designSwitch.close') : t('editSection.designSwitch.change') }}
       </button>
+    </div>
+
+    <!-- A premium design for an invitation published with the basic package. -->
+    <div v-if="needsPackage" ref="packageRef" class="design-switch__confirm" role="group" tabindex="-1" :aria-labelledby="ids.packageTitle" data-testid="design-switch-package">
+      <p :id="ids.packageTitle" class="design-switch__confirm-title">{{ t('editSection.designSwitch.packageTitle', { name: needsPackage.name }) }}</p>
+      <p class="design-switch__confirm-body">{{ needsPackage.offers.length ? t('editSection.designSwitch.packageDifference') : t('packages.premiumDesign.included') }}</p>
+      <ul v-if="needsPackage.offers.length" class="design-switch__offers">
+        <li v-for="o in needsPackage.offers" :key="o.type">{{ t(`adminRevenue.packages.${o.type}`) }}: <strong>{{ o.amount }} {{ o.currency }}</strong></li>
+      </ul>
+      <div class="design-switch__confirm-actions">
+        <button type="button" class="design-switch__primary" data-testid="design-switch-to-packages" @click="emit('packages')">
+          {{ t('editSection.designSwitch.toPackages') }}
+        </button>
+        <button type="button" class="design-switch__secondary" data-testid="design-switch-keep" @click="emit('keep')">
+          {{ t('editSection.designSwitch.keepCurrent') }}
+        </button>
+      </div>
     </div>
 
     <div v-if="open" :id="ids.panel" class="design-switch__panel">
@@ -49,7 +69,7 @@
               <img v-if="d.thumbnailUrl && !brokenThumbs[d.presetId]" :src="d.thumbnailUrl" alt="" @error="brokenThumbs[d.presetId] = true" />
             </span>
             <span class="design-switch__text">
-              <span class="design-switch__name">{{ d.nameKey ? t(d.nameKey) : d.name }}</span>
+              <span class="design-switch__name">{{ d.nameKey ? t(d.nameKey) : d.name }} <PremiumBadge v-if="isPremiumDesign(d.presetId)" /></span>
               <span v-if="d.descriptionKey" class="design-switch__desc">{{ t(d.descriptionKey) }}</span>
             </span>
             <span v-if="d.presetId === currentId" class="design-switch__badge">
@@ -96,8 +116,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, nextTick, useId } from "vue";
+import { ref, reactive, nextTick, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { isPremiumDesign } from "@/animated";
+import PremiumBadge from "@/components/ui/PremiumBadge.vue";
 
 /*
  * INV-203: change the design of an invitation being edited. Only the look
@@ -120,8 +142,12 @@ const props = defineProps({
   // An event exists: its invitation link names the design.
   existingEvent: { type: Boolean, default: false },
   announcement: { type: String, default: "" },
+  // Not published yet: a premium design says which packages it comes with.
+  premiumNote: { type: Boolean, default: false },
+  // { name, offers: [{ type, amount, currency }] } — a design this event's package does not include.
+  needsPackage: { type: Object, default: null },
 });
-const emit = defineEmits(["open", "switch", "retry"]);
+const emit = defineEmits(["open", "switch", "retry", "packages", "keep"]);
 const { t } = useI18n();
 
 const uid = useId();
@@ -131,12 +157,20 @@ const ids = {
   hint: `design-switch-hint-${uid}`,
   confirmTitle: `design-switch-confirm-title-${uid}`,
   confirmBody: `design-switch-confirm-body-${uid}`,
+  packageTitle: `design-switch-package-${uid}`,
 };
 
 const open = ref(false);
 const pending = ref(null);
 const confirmBtn = ref(null);
 const brokenThumbs = reactive({});
+const packageRef = ref(null);
+watch(() => props.needsPackage, async (now) => {
+  if (!now) return;
+  await nextTick();
+  packageRef.value?.scrollIntoView?.({ block: "nearest" });
+  packageRef.value?.focus();
+});
 const itemRefs = {};
 
 function setItemRef(id, el) {
@@ -257,6 +291,13 @@ function hiddenText(h) {
 .design-switch__link:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+.design-switch__offers {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .design-switch__panel {

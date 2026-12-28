@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import {
-  ANIMATED_DESIGNS, ANIMATED_INTROS, introFor, introsOf, isAnimatedDesign, lookOfVariant, variantOfLook, variantsOf,
+  ANIMATED_DESIGNS, ANIMATED_INTROS, introFor, introsOf, isAnimatedDesign, isPremiumDesign, lookOfVariant, variantOfLook, variantsOf,
 } from '@/animated'
 import { composePage, loadDesignPage, loadIntroPage } from '@/animated/pages.js'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
@@ -15,13 +15,14 @@ const file = (...p) => path.resolve(process.cwd(), ...p)
 
 describe('every animated design', () => {
   it('is a preset, with its page, picture, four colourings and its own openings', () => {
-    expect(ids).toHaveLength(290)
+    expect(ids).toHaveLength(300)
     for (const id of ids) {
       expect(DESIGN_PRESETS[id].family, id).toBe('animated')
       expect(fs.existsSync(file('src/animated/pages/designs', `${id}.html`)), id).toBe(true)
       expect(fs.existsSync(file('public', defaultThumbnail(`invitations/${id}`).slice(1))), `${id} thumbnail`).toBe(true)
       expect(ANIMATED_DESIGNS[id].variants, id).toHaveLength(4)
-      expect(new Set(ANIMATED_DESIGNS[id].intros).size, id).toBeGreaterThanOrEqual(3)
+      // A premium opening ends exactly on its own cover, so it has just the one.
+      expect(new Set(ANIMATED_DESIGNS[id].intros).size, id).toBeGreaterThanOrEqual(isPremiumDesign(id) ? 1 : 3)
       for (const intro of ANIMATED_DESIGNS[id].intros) {
         expect(ANIMATED_INTROS[intro], intro).toBeTruthy()
         expect(fs.existsSync(file('src/animated/pages/intros', `${intro}.html`)), intro).toBe(true)
@@ -45,6 +46,17 @@ describe('every animated design', () => {
         for (const i of introsOf(id, lang)) expect(i.name).toBeTruthy()
       }
     }
+  })
+})
+
+describe('the premium designs', () => {
+  it('are these ten weddings, the same ones as on the server (InvitationTemplateSeeder)', () => {
+    expect(ids.filter(isPremiumDesign)).toEqual([
+      'satin-bow', 'stitched-linen', 'gatefold-seal', 'magnolia-envelope', 'crystal-curtain',
+      'ring-box', 'pearl-shell', 'porcelain-relief', 'velvet-album', 'garden-gate',
+    ])
+    expect(isPremiumDesign('coastal-breeze')).toBe(false)
+    expect(isPremiumDesign('')).toBe(false)
   })
 })
 

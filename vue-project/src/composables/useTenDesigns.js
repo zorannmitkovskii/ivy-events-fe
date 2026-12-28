@@ -1,4 +1,5 @@
 import { computed, ref, toValue } from 'vue'
+import { isPremiumDesign } from '@/animated'
 import { BEST_DESIGNS } from '@/config/bestDesigns'
 import { designSlug } from '@/utils/creationDraft'
 
@@ -6,8 +7,12 @@ import { designSlug } from '@/utils/creationDraft'
  * Ten designs at a time instead of the whole catalogue: the best ones first,
  * the rest behind "show another 10". Which ten is random, but the same for the
  * whole visit, so a design somebody liked is still there when they come back.
+ * Each ten has three premium designs, as long as there are any left.
  */
 export const DESIGNS_AT_ONCE = 10
+
+/** Where in each ten the premium ones are. */
+const PREMIUM_AT = [0, 3, 6]
 
 const KEY = 'ivy.designs'
 let memory = null
@@ -43,21 +48,34 @@ function hash(text) {
   return (h ^ (h >>> 13)) >>> 0
 }
 
+/** The premium designs three to a ten among the others, both in the order given. */
+function spreadPremium(designs) {
+  const premium = designs.filter((design) => isPremiumDesign(designSlug(design.path)))
+  const others = designs.filter((design) => !premium.includes(design))
+  if (!premium.length || !others.length) return designs
+  const out = []
+  while (premium.length && others.length) {
+    out.push((PREMIUM_AT.includes(out.length % DESIGNS_AT_ONCE) ? premium : others).shift())
+  }
+  return [...out, ...premium, ...others]
+}
+
 /** All of them in the order of this draw; occasions take turns. */
 export function drawOrder(designs, seed) {
   const best = new Set(BEST_DESIGNS)
-  const drawn = designs
+  const drawn = spreadPremium(designs
     .map((design) => {
       const id = designSlug(design.path)
       return { design, first: best.has(id) ? 0 : 1, at: hash(`${seed}:${id}`) }
     })
     .sort((a, b) => a.first - b.first || a.at - b.at)
+    .map((entry) => entry.design))
   const turn = {}
   return drawn
-    .map((entry) => {
-      const occasion = entry.design.eventCategory || ''
+    .map((design) => {
+      const occasion = design.eventCategory || ''
       turn[occasion] = (turn[occasion] ?? -1) + 1
-      return { design: entry.design, turn: turn[occasion] }
+      return { design, turn: turn[occasion] }
     })
     .sort((a, b) => a.turn - b.turn)
     .map((entry) => entry.design)

@@ -8155,5 +8155,25 @@ window.PREVOD={
  "Виза": [
   "Viza",
   "Visa"
+ ],
+ "Со голема радост ве покануваме на нашата венчавка. Секој бод од овој ден го чуваме за вас.": [
+  "Me shumë gëzim ju ftojmë në dasmën tonë. Çdo qepje të kësaj dite e ruajmë për ju.",
+  "With great joy we invite you to our wedding. Every stitch of this day is made with you in mind."
+ ],
+ "Со голема радост ве покануваме на нашата венчавка. Дојдете да ја отвориме заедно првата страница.": [
+  "Me shumë gëzim ju ftojmë në dasmën tonë. Ejani ta hapim së bashku faqen e parë.",
+  "With great joy we invite you to our wedding. Come and open the first page with us."
+ ],
+ "Драги гости,": [
+  "Të dashur mysafirë,",
+  "Dear guests,"
+ ],
+ "Како бисер во школка, овој ден го чувавме за вас. Со радост ве покануваме на нашата венчавка.": [
+  "Si një perlë në guaskë, këtë ditë e kemi ruajtur për ju. Me gëzim ju ftojmë në dasmën tonë.",
+  "Like a pearl in its shell, we have been keeping this day for you. With joy we invite you to our wedding."
+ ],
+ "Портата е отворена за вас. Со радост ве покануваме на нашата венчавка, меѓу розите и најблиските.": [
+  "Porta është e hapur për ju. Me gëzim ju ftojmë në dasmën tonë, mes trëndafilave dhe njerëzve më të dashur.",
+  "The gate is open for you. With joy we invite you to our wedding, among the roses and the people we love."
  ]
 };

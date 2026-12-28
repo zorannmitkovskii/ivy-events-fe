@@ -6,6 +6,8 @@ import { addOnsService } from "@/services/addOns.service";
 import { offeredAddOns } from "@/utils/addOns";
 import { setEventPackages } from "@/store/eventPackages.store";
 import { coversPackage, upgradeCredit } from "@/utils/upgradeCredit";
+import { needsHigherPackage } from "@/utils/premiumDesign";
+import { presetIdOf } from "@/utils/templateCatalog";
 import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
 import { onboardingStore } from "@/store/onboarding.store";
@@ -16,6 +18,7 @@ import { redirectToCpay } from "@/utils/redirectToCpay";
 import { trackCheckout } from "@/composables/useSiteAnalytics";
 import { getErrorMessage } from "@/services/apiError";
 import publicApi from "@/services/backendApi";
+import PremiumBadge from "@/components/ui/PremiumBadge.vue";
 import PricingFeature from "@/components/cards/PricingFeature.vue";
 import PaymentStatusCheck from "@/components/payment/PaymentStatusCheck.vue";
 import { paymentCheckOutcome, lastOrderRef, forgetLastOrderRef, LAST_ORDER_REF_KEY } from "@/utils/paymentCheck";
@@ -35,6 +38,9 @@ const error = ref(null);
 
 // The event's own category, once it is read; until then the one chosen last.
 const eventCategory = ref("");
+const eventDesign = ref("");
+// A premium design is not published with the basic package.
+const designNeedsMore = computed(() => needsHigherPackage(eventDesign.value, addOns.value.packages));
 const isGalleryEvent = computed(() => (eventCategory.value || onboardingStore.selectedCategory) === "GALLERY");
 
 // Every event is a package of its own: what this event has decides what is
@@ -78,7 +84,25 @@ async function loadEventCategory() {
   } catch {
     // The category chosen at the start stands in; a wrong price is refused at checkout.
   }
+  eventDesign.value = presetIdOf(event?.invitation?.invitationName);
   eventCategory.value = event?.categoryType || onboardingStore.selectedCategory || "";
+}
+
+const tooLowForDesign = pkg => designNeedsMore.value && pkg.packageType === "INV_BASIC";
+
+const packagesRef = ref(null);
+async function showHigherPackages() {
+  activeTab.value = "invitation";
+  await nextTick();
+  packagesRef.value?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+}
+
+/** The editor, at its list of designs: everything typed stays. */
+function chooseOtherDesign() {
+  router.push({
+    path: `/${locale.value}/invitations/${eventDesign.value}`,
+    query: { edit: "true", eventId: eventId.value || authEventId.value, fix: "design" },
+  });
 }
 
 /* ---- Cart ---- */
@@ -88,6 +112,7 @@ async function loadEventCategory() {
 const cart = ref([]);
 
 function addToCart(pkg) {
+  if (tooLowForDesign(pkg)) return;
   if (cart.value.some(c => c.id === pkg.id)) return;
   cart.value.push({
     id: pkg.id,
@@ -289,6 +314,11 @@ async function checkout() {
       // The payment in progress is the one this tab started: offer to check it.
       pendingPaymentRef.value = lastOrderRef();
       pendingSettled.value = false;
+    } else if (kind === "designNeedsPackage") {
+      // The design was changed since this page was opened.
+      eventDesign.value = e.validationErrors?.design || eventDesign.value;
+      cart.value = cart.value.filter(item => !tooLowForDesign(item));
+      checkoutError.value = t("packages.premiumDesign.included");
     } else if (kind === "discountInvalid") {
       clearDiscount();
       checkoutError.value = t("packages.checkoutIssue.discountInvalid");
@@ -606,6 +636,18 @@ onMounted(async () => {
       </template>
     </div>
 
+    <div v-if="designNeedsMore" class="premium-design" role="status" data-testid="design-needs-package">
+      <p class="premium-design__text"><PremiumBadge /> {{ t("packages.premiumDesign.included") }}</p>
+      <div class="premium-design__actions">
+        <button type="button" class="premium-design__btn premium-design__btn--main" data-testid="choose-higher-package" @click="showHigherPackages">
+          {{ t("packages.premiumDesign.chooseHigher") }}
+        </button>
+        <button type="button" class="premium-design__btn" data-testid="choose-other-design" @click="chooseOtherDesign">
+          {{ t("packages.premiumDesign.chooseOther") }}
+        </button>
+      </div>
+    </div>
+
     <!-- Category Tabs -->
     <div class="tab-group">
       <button
@@ -660,7 +702,7 @@ onMounted(async () => {
       </div>
 
       <!-- Package Cards -->
-      <div class="packages-grid">
+      <div ref="packagesRef" class="packages-grid">
         <div
           v-for="pkg in visiblePackages"
           :key="pkg.id"
@@ -716,7 +758,11 @@ onMounted(async () => {
             </PricingFeature>
           </ul>
 
+          <p v-if="tooLowForDesign(pkg)" class="premium-design__in-card" data-testid="package-too-low">
+            {{ t("packages.premiumDesign.included") }}
+          </p>
           <button
+            v-else
             class="add-cart-btn"
             :class="{ added: isInCart(pkg.id) }"
             @click.stop="isInCart(pkg.id) ? removeFromCart(pkg.id) : addToCart(pkg)"
@@ -1033,6 +1079,56 @@ onMounted(async () => {
 .publish-blockers__hint {
   margin: 8px 0 0;
   color: #475467;
+}
+
+/* ---- A premium design ---- */
+.premium-design {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  border: 1px solid #c9a65b;
+  border-radius: var(--dash-radius);
+  background: #fffaf0;
+}
+.premium-design__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.premium-design__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.premium-design__btn {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--dash-charcoal);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--dash-charcoal);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.premium-design__btn--main {
+  background: var(--dash-charcoal);
+  color: #fff;
+}
+.premium-design__btn:focus-visible {
+  outline: 3px solid var(--brand-gold, #c4956a);
+  outline-offset: 2px;
+}
+.premium-design__in-card {
+  margin: auto 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 /* ---- Tabs ---- */

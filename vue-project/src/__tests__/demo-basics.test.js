@@ -35,6 +35,11 @@ describe('invitationPageKey (FD-06a)', () => {
     expect(key({})).toBe(key({ preview: '1', embed: '1' }))
     expect(key({})).not.toBe(key({ edit: 'true' }))
   })
+  it('an event sent on to its saved design starts anew; its editor does not', () => {
+    const at = (design, query) => invitationPageKey({ name: 'weddingInvitation', params: { design }, query: { eventId: 'e1', ...query } })
+    expect(at('satin-bow', {})).not.toBe(at('lavender', {}))
+    expect(at('satin-bow', { edit: 'true' })).toBe(at('lavender', { edit: 'true' }))
+  })
   it('no key for other routes', () => {
     expect(key({}, 'home')).toBeUndefined()
   })

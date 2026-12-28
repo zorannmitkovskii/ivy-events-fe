@@ -43,13 +43,16 @@ describe('an animated invitation', () => {
 
   it('waits under the intro, starts when it opens and is alone when it is over', async () => {
     await open()
+    // On a slow connection the closed invitation comes first, alone.
+    expect(loadDesignPage).not.toHaveBeenCalled()
+    say(intro(), { pk: 'ready' })
+    await flushPromises()
     const page = frames().find((f) => f !== intro())
     expect(page.__ivy).toMatchObject({ boja: 2, wait: true, still: false, hide: ['info'], data: { bride: 'Ана' } })
     expect(intro().__ivy.t).toBeTruthy()
     const post = vi.spyOn(page.contentWindow, 'postMessage')
     say(page, { pk: 'ready' })
     expect(post).not.toHaveBeenCalled()
-    say(intro(), { pk: 'ready' })
     say(intro(), { pk: 'open' })
     expect(post).toHaveBeenCalledWith({ pk: 'go' }, '*')
     expect(wrapper.emitted('enter')).toBeUndefined()
@@ -73,6 +76,9 @@ describe('an animated invitation', () => {
     await open()
     vi.advanceTimersByTime(8000)
     expect(wrapper.emitted('enter')).toHaveLength(1)
+    await flushPromises()
+    expect(frames()).toHaveLength(1)
+    expect(frames()[0].__ivy.wait).toBe(false)
   })
 
   it('ignores messages of other windows', async () => {
@@ -84,7 +90,7 @@ describe('an animated invitation', () => {
   it('says the invitation did not load, and loads it again', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     loadDesignPage.mockRejectedValueOnce(new Error('offline'))
-    await open()
+    await open({ intro: '' })
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
     await wrapper.find('[role="alert"] button').trigger('click')
     await flushPromises()

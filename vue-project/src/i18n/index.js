@@ -1,5 +1,5 @@
 import { createI18n } from "vue-i18n";
-import { loaders, preloaded } from "@/i18n/messages";
+import { guestLoaders, loaders, preloaded } from "@/i18n/messages";
 
 export const SUPPORTED_LOCALES = ["mk", "en", "sq"];
 
@@ -75,6 +75,30 @@ export function loadLocaleMessages(code) {
   return job;
 }
 
+const guestReady = new Map();
+
+/**
+ * The texts of an invitation alone, for a guest: a tenth of the language file.
+ * The whole file follows when the page is quiet, and whenever another page
+ * asks for the language (`setLocale` without `guest`).
+ */
+export function loadGuestMessages(code) {
+  if (!isSupported(code)) return Promise.resolve(false);
+  if (loaded.has(code)) return Promise.resolve(true);
+  if (!guestReady.has(code)) {
+    guestReady.set(code, guestLoaders[code]()
+      .then((mod) => {
+        if (!loaded.has(code)) i18n.global.setLocaleMessage(code, mod.default || mod);
+        return true;
+      })
+      .catch(() => {
+        guestReady.delete(code);
+        return loadLocaleMessages(code);
+      }));
+  }
+  return guestReady.get(code);
+}
+
 function applyLocale(newLocale) {
   i18n.global.locale.value = newLocale;
 
@@ -97,7 +121,7 @@ function applyLocale(newLocale) {
  * was in. Synchronous when the language is already loaded; always returns a
  * promise the router can wait on.
  */
-export function setLocale(newLocale) {
+export function setLocale(newLocale, { guest = false } = {}) {
   if (!isSupported(newLocale)) {
     console.warn(`[i18n] Unsupported locale: ${newLocale}`);
     return Promise.resolve(false);
@@ -108,7 +132,7 @@ export function setLocale(newLocale) {
     return Promise.resolve(true);
   }
 
-  return loadLocaleMessages(newLocale)
+  return (guest ? loadGuestMessages : loadLocaleMessages)(newLocale)
     .then(() => {
       applyLocale(newLocale);
       return true;

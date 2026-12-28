@@ -15,8 +15,10 @@ import { paymentReturnRef } from "@/utils/publishOutcome";
 import { linkedEventId, selectEventFromLink, refuseEventLink, settleEventLinkNotice } from "@/services/eventSelection.service";
 
 // Marketing (keep eager for above-the-fold)
-import HomePage from "@/pages/marketing/HomePage.vue";
 import { isKnownDesign, startsNewBuilder } from "@/router/knownDesigns";
+import { loadAllLooks, loadLook } from "@/animated/designs.js";
+import { loadInvitationEditor } from "@/components/invitations/editor/loadEditor";
+import { isGuestPage, isInvitationEditor } from "@/utils/invitationPageKey";
 import { categoryOfSlug, hasCategoryPage } from "@/utils/designSeo";
 
 const NotFoundPage = () => import("@/pages/NotFoundPage.vue");
@@ -51,6 +53,9 @@ function safeDecode(segment) {
 const DESIGN_ROUTES = new Set(["weddingInvitation", "weddingInvitationPrivate"]);
 
 // Lazy-loaded pages
+// The home page too: a guest opening an invitation does not wait for it. main.js
+// asks for it at once when it is the page being opened.
+const HomePage = () => import("@/pages/marketing/HomePage.vue");
 const PricingPage = () => import("@/pages/marketing/PricingPage.vue");
 
 const AuthLoginPage = () => import("@/pages/auth/AuthLoginPage.vue");
@@ -550,12 +555,21 @@ router.beforeEach(async (to) => {
   // Waits for the language file (IVA-16.1): each language is its own chunk now,
   // and the page must not render in raw keys while it arrives. Instant when the
   // language is already loaded.
-  await setLocale(lang);
+  // An invitation being looked at needs its own texts and its design's colours,
+  // not the whole site's; every other page gets everything, as before.
+  const onSubdomain = resolveVendorHost();
+  const guestPage = isGuestPage(to, { onOwnAddress: onSubdomain.viaHost });
+  const guest = guestPage && !isAuthenticated();
+  await Promise.all([
+    setLocale(lang, { guest }),
+    // Without its colours an invitation still opens, in the design's first ones.
+    guestPage || to.name === "RsvpSuccessSubmitPage" ? loadLook(to.params.design).catch(() => {}) : loadAllLooks(),
+    DESIGN_ROUTES.has(to.name) && isInvitationEditor(to) ? loadInvitationEditor() : null,
+  ]);
 
   // On `<label>.ivyevents.mk` the address belongs to somebody — a supplier or
   // a couple — not to the marketplace. Which of the two is the registry's
   // answer, not a guess from the name: both draw from one namespace.
-  const onSubdomain = resolveVendorHost();
   if (onSubdomain.viaHost && (to.name === "home" || to.path === "/")) {
     const target = await siteTarget(api);
 

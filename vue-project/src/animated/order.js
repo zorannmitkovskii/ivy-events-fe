@@ -83,6 +83,17 @@ export const ANIMATED_ORDER = [
   'patisserie',
   'fairytale',
   'old-oak',
+  // Weddings, the premium collection, approved 28.12.2026.
+  'satin-bow',
+  'stitched-linen',
+  'gatefold-seal',
+  'magnolia-envelope',
+  'crystal-curtain',
+  'ring-box',
+  'pearl-shell',
+  'porcelain-relief',
+  'velvet-album',
+  'garden-gate',
   // Graduations: not reviewed yet, in the collection's order.
   'grad-academic',
   'grad-diploma',

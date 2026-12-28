@@ -50,6 +50,7 @@ export function extractApiError(axiosError) {
 
 /** Codes with their own text in every language (`errors.codes`). */
 const CODES = [
+  "BR_DESIGN_NEEDS_HIGHER_PACKAGE",
   "AUTHN_FAILED",
   "AUTHZ_ACCESS_DENIED",
   "VAL_REQUEST_BODY_INVALID",

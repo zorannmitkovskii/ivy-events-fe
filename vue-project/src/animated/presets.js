@@ -1,6 +1,5 @@
 /** The animated designs as presets, so the app treats them as any other design. */
-import { ANIMATED_DESIGNS } from './catalog.js';
-import { ANIMATED_FAMILY, INTRO_ENTRY_TYPE, lookOfVariant } from './index.js';
+import { ANIMATED_DESIGNS, ANIMATED_FAMILY, INTRO_ENTRY_TYPE, lookOfVariant } from './index.js';
 import { demoNamesOf } from './demoNames.js';
 import coastalBreeze from '@/config/designPresets/coastal-breeze.js';
 
@@ -128,8 +127,29 @@ const ADULT_BIRTHDAY_DEMO = {
 
 const NAMES = demoNamesOf(ANIMATED_DESIGNS);
 
+/**
+ * The first colouring, as a preset's colours. Read when asked: the colourings
+ * arrive after this file (designs.js), before any page that draws one opens.
+ */
+function coloursOf(id) {
+  let known = null;
+  return () => {
+    if (known) return known;
+    const look = lookOfVariant(id, 1);
+    const colours = {
+      palette: look?.palette || { ...coastalBreeze.palette },
+      buttonStyle: { ...(look?.buttonStyle || coastalBreeze.buttonStyle), radius: '8px' },
+      cardStyle: { ...coastalBreeze.cardStyle, ...look?.cardStyle },
+      rootBg: look?.rootBg || coastalBreeze.rootBg,
+      sectionBgAlt: look?.cardStyle.sectionBg || coastalBreeze.sectionBgAlt,
+    };
+    if (look) known = colours;
+    return colours;
+  };
+}
+
 export const ANIMATED_PRESETS = Object.fromEntries(Object.entries(ANIMATED_DESIGNS).map(([id, design]) => {
-  const look = lookOfVariant(id, 1);
+  const colours = coloursOf(id);
   const demo = design.group === 'adult' ? ADULT_BIRTHDAY_DEMO : DEMOS[design.category];
   return [id, {
     id,
@@ -137,17 +157,17 @@ export const ANIMATED_PRESETS = Object.fromEntries(Object.entries(ANIMATED_DESIG
     family: ANIMATED_FAMILY,
     // The events it is made for; none = weddings.
     category: design.category || '',
-    palette: look.palette,
+    get palette() { return colours().palette; },
     // Its colourings are the four variants (variantsOf), its fonts the page's.
     palettePresets: [],
     fonts: { ...coastalBreeze.fonts },
     fontUrls: [],
-    buttonStyle: { ...look.buttonStyle, radius: '8px' },
-    cardStyle: { ...coastalBreeze.cardStyle, ...look.cardStyle },
+    get buttonStyle() { return colours().buttonStyle; },
+    get cardStyle() { return colours().cardStyle; },
     entryType: INTRO_ENTRY_TYPE,
     entryDesign: design.intros[0],
-    rootBg: look.rootBg,
-    sectionBgAlt: look.cardStyle.sectionBg,
+    get rootBg() { return colours().rootBg; },
+    get sectionBgAlt() { return colours().sectionBgAlt; },
     decorations: [],
     // The demo's place, programme and story are the shared ones, unless its category has its own; the names are its own.
     defaultConfig: { ...(demo?.defaultConfig || { ...coastalBreeze.defaultConfig, heroPhotoUrl: HERO }), ...NAMES[id] },

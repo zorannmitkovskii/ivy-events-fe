@@ -1,7 +1,7 @@
 <template>
   <!-- TD-06 §9: the editor (its layout, bars, dialogs and sections) is
        InvitationEditor; this page draws the invitation inside it. -->
-  <InvitationEditor ref="editLayoutRef" :inv="inv" :editor="editor">
+  <component :is="InvitationShell" ref="editLayoutRef" :inv="inv" :editor="editor">
   <div ref="rootRef" class="unified-invitation" :class="[preset.id, { 'edit-active': isEditMode }]" :style="rootStyle">
     <!-- A design's own demo names itself for screen readers and search
          engines ("Ohrid: digital wedding invitation"). Not on a real
@@ -32,9 +32,10 @@
 
     <div v-else-if="!isAnimated" v-show="!loading">
 
-    <!-- ENTRY OVERLAY -->
+    <!-- ENTRY OVERLAY. Not before the event is there: it was drawn with the
+         design's example names, then again under the guest's first tap. -->
     <InvitationEntry
-      v-if="isSectionVisible('entry')"
+      v-if="isSectionVisible('entry') && !loading"
       ref="entryRef"
       :type="entryType"
       :visible="showEntry"
@@ -199,11 +200,11 @@
 
     <InvitationMusic v-if="plays && !loading" ref="musicRef" :track="song" :covered="entryActive" />
   </div>
-  </InvitationEditor>
+  </component>
 </template>
 
 <script setup>
-import { computed, ref, watch, onBeforeUnmount } from 'vue';
+import { computed, defineAsyncComponent, ref, watch, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
 import { useWeddingInvitation } from '@/composables/useWeddingInvitation';
@@ -214,18 +215,20 @@ import { readableText } from '@/utils/contrast.js';
 import { useAnimatedInvitation } from '@/composables/invitation/useAnimatedInvitation';
 
 // Shared component imports
-import InvitationEditor from '@/components/invitations/editor/InvitationEditor.vue';
+import { loadedInvitationEditor, loadInvitationEditor } from '@/components/invitations/editor/loadEditor';
+import InvitationViewLayout from '@/components/invitations/shared/InvitationViewLayout.vue';
 import InvitationEntry from '@/components/invitations/entries/InvitationEntry.vue';
 import RsvpForm from '@/components/invitations/shared/RsvpForm.vue';
 import InvitationMusic from '@/components/invitations/shared/InvitationMusic.vue';
 import { ANIMATED_DESIGNS } from '@/animated';
+import { preloadIntroPage } from '@/animated/pages.js';
 import { demoTrack } from '@/config/musicTracks.js';
 import MadeByIvy from '@/components/invitations/shared/MadeByIvy.vue';
 import MusicCredit from '@/components/invitations/shared/MusicCredit.vue';
 import InvitationLanguageSwitch from '@/components/invitations/shared/InvitationLanguageSwitch.vue';
 import DemoEditCta from '@/components/invitations/shared/DemoEditCta.vue';
 import { mayTakeDesign } from '@/utils/takeDesign';
-import { entryColours } from '@/config/entryCatalog.js';
+import { DEFAULT_ENTRY, ENTRY_INTROS, entryColours } from '@/config/entryCatalog.js';
 import { buildContent, greetingFor } from '@/animated/content.js';
 import { rememberEntrySeen } from '@/utils/entrySeen';
 import AnimatedInvitation from '@/components/invitations/animated/AnimatedInvitation.vue';
@@ -233,14 +236,28 @@ import DiamondDivider from '@/components/invitations/wedding/decorations/Diamond
 import OrnamentDivider from '@/components/invitations/wedding/decorations/OrnamentDivider.vue';
 import SectionEditButton from '@/components/invitations/shared/SectionEditButton.vue';
 import { designSeoCopy } from '@/utils/designSeo';
+import { isInvitationEditor } from '@/utils/invitationPageKey';
 
 const route = useRoute();
+// The editor is downloaded only where it is used: a page is either the editor
+// or an invitation being looked at for as long as it is open.
+const InvitationShell = isInvitationEditor(route)
+  ? loadedInvitationEditor() || defineAsyncComponent(loadInvitationEditor)
+  : InvitationViewLayout;
 const designId = computed(() => route.params.design || route.query.design || 'coastal-breeze');
 const isBuilder = computed(() => designId.value === 'my-wedding');
 const preset = computed(() => {
   if (isBuilder.value) return DESIGN_PRESETS['coastal-breeze'];
   return DESIGN_PRESETS[designId.value] || DESIGN_PRESETS['coastal-breeze'];
 });
+
+// A guest waits for the closed invitation. A design with a single opening needs
+// no answer from the server to know which one: both are asked for at once.
+if (route.query.eventId && route.query.edit !== 'true') {
+  const own = ENTRY_INTROS[preset.value.entryType || DEFAULT_ENTRY];
+  const intros = ANIMATED_DESIGNS[designId.value]?.intros || (own ? [own] : []);
+  if (intros.length === 1) preloadIntroPage(intros[0], route.params.lang || 'mk');
+}
 
 // Destructure everything from the master composable
 const inv = useWeddingInvitation(preset.value);

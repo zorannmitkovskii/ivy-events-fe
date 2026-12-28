@@ -9,7 +9,7 @@
  * asks about them: which design and intro ids exist, and the colouring an
  * invitation is saved with.
  */
-import { ANIMATED_DESIGNS, ANIMATED_INTROS } from './catalog.js';
+import { ANIMATED_DESIGNS, ANIMATED_INTROS } from '@/animated/designs.js';
 
 /** The preset family of every animated design. */
 export const ANIMATED_FAMILY = 'animated';
@@ -20,6 +20,11 @@ export const ANIMATED_GALLERY_MAX = 6;
 
 export function isAnimatedDesign(id) {
   return Object.hasOwn(ANIMATED_DESIGNS, id || '');
+}
+
+/** Sold with the two higher packages (the server's `invitation_templates.premium`). */
+export function isPremiumDesign(id) {
+  return isAnimatedDesign(id) && !!ANIMATED_DESIGNS[id].premium;
 }
 
 const inLang = (names, lang) => names?.[lang] || names?.en || '';
@@ -37,7 +42,7 @@ export function introFor(designId, entryType, entryDesign) {
 
 /** The look (as the invitation saves it) of one colouring. */
 export function lookOfVariant(designId, number) {
-  const v = ANIMATED_DESIGNS[designId]?.variants[number - 1];
+  const v = ANIMATED_DESIGNS[designId]?.variants?.[number - 1];
   if (!v) return null;
   const { paper, ink, accent, metal, soft } = v.t;
   return {

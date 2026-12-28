@@ -68,6 +68,7 @@
                 <span>{{ t('designs.interactiveInvitation') }}</span>
               </template>
 
+              <PremiumBadge v-if="isPremiumDesign(designSlug(design.path))" class="on-picture" />
               <router-link class="btn btn-light btn-sm" :to="previewTo(design)">
                 {{ t('eventCategories.openExample') }}
               </router-link>
@@ -120,6 +121,8 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { publicImageUrl } from '@/utils/publicImage'
+import { isPremiumDesign } from '@/animated'
+import PremiumBadge from '@/components/ui/PremiumBadge.vue'
 import { useTenDesigns } from '@/composables/useTenDesigns'
 import { defaultThumbnail, inRankOrder, templateTraits } from '@/utils/templateCatalog'
 import { stylesAmong, stylesOf } from '@/config/designStyles'
@@ -380,6 +383,12 @@ onMounted(async () => {
 /* `.page-hero`, `.filters`, `.designs`, `.design` and the seven tones are the
    design's, in `ivy/site.css`. The thumbnail is what the mockup has no version
    of — its cards are all drawn, ours can carry a real image. */
+.design .paper .on-picture {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+}
 .design .paper img {
   position: absolute;
   inset: 0;

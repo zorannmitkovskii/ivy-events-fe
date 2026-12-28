@@ -14,3 +14,5 @@ export const loaders = {
   en: () => Promise.resolve({ default: en }),
   sq: () => Promise.resolve({ default: sq }),
 };
+
+export const guestLoaders = loaders;

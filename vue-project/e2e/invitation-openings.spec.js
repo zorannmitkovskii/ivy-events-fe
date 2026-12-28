@@ -83,6 +83,23 @@ test('an animated design also goes straight in the second time', async ({ page }
   await expect(page.locator('[data-testid="animated-intro"] iframe')).toHaveCount(0)
 })
 
+// It was drawn with the design's example names first, then again with the
+// couple's: a tap between the two was lost.
+for (const design of ['coastal-breeze', 'ohrid']) {
+  test(`${design}: the closed opening is drawn once, with the couple's own names`, async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__openings = []
+      new MutationObserver((all) => all.forEach((m) => m.addedNodes.forEach((n) => {
+        if (n.tagName === 'IFRAME' && n.closest('[data-testid="entry-intro"], [data-testid="animated-intro"]')) window.__openings.push(n.__ivy.data.bride)
+      }))).observe(document, { subtree: true, childList: true })
+    })
+    await guest(page, { design, entry: null })
+    await page.locator('[data-testid="entry-intro"] iframe, [data-testid="animated-intro"] iframe').contentFrame().locator('#skip').waitFor()
+    await page.waitForTimeout(1200)
+    expect(await page.evaluate(() => window.__openings)).toEqual(['Елена'])
+  })
+}
+
 test('the editor offers the six and "no animation"', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 })
   await page.addInitScript(() => {

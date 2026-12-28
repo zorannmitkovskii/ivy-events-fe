@@ -10,9 +10,14 @@ import { parseHex } from '@/composables/useBrandContrast';
 import { readabilityChecks } from '@/utils/colorReadability';
 import { historyShortcut, isTextEditingTarget } from '@/composables/useEditHistory';
 import { invitationTemplateService } from '@/services/invitationTemplate.service';
+import { presetIdOf } from '@/utils/templateCatalog';
 import {
   BUILDER_DESIGN_ID, switchableDesigns, designName, hiddenContentFor, ownStoryCounts,
 } from '@/utils/designSwitch';
+import { needsHigherPackage, premiumUpgradeOffers } from '@/utils/premiumDesign';
+import { DESIGN_NEEDS_PACKAGE_ERROR_CODE } from '@/utils/prePublishCheck';
+import { addOnsService } from '@/services/addOns.service';
+import { packageService } from '@/services/package.service';
 import { ENTRY_TYPES } from '@/config/entryCatalog.js';
 import { ANIMATED_DESIGNS, isAnimatedDesign, lookOfVariant, variantOfLook, variantsOf, introsOf, introFor, INTRO_ENTRY_TYPE } from '@/animated';
 import { ageOf } from '@/utils/celebratedAge';
@@ -284,7 +289,7 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
   // INV-601: arriving from the check before publishing (?fix=<field>) — the
   // editor opens at that exact control once the event is loaded: an Info field,
   // or the RSVP deadline. Used once, then taken off the address.
-  const FIX_INFO_FIELDS = new Set(['brideName', 'groomName', 'title', 'celebratedAge', 'date', 'time', 'timezone', 'location']);
+  const FIX_INFO_FIELDS = new Set(['brideName', 'groomName', 'title', 'celebratedAge', 'date', 'time', 'timezone', 'location', 'design']);
   watch(
     () => [route.query.fix, isEditMode.value, loading.value],
     async ([fix, editing, busy]) => {
@@ -395,10 +400,53 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
       : designName(designId.value, switchDesigns.value, t)
   );
 
+  /* ---- A premium design and the event's package (TD-18) -------------- */
+  const notPublishedYet = computed(() =>
+    ['DRAFT', 'PENDING'].includes(backendData.value?.event?.status || 'DRAFT'));
+  // The design asked for that the event's package does not include.
+  const designNeedsPackage = ref(null);
+  // The last design the server took, to go back to when it refuses one.
+  let acceptedDesign = '';
+
+  async function upgradeOffers() {
+    if (!eventId || notPublishedYet.value) return [];
+    try {
+      const [held, sold] = await Promise.all([addOnsService.forEvent(eventId), packageService.listByCategory(switchCategory.value)]);
+      return premiumUpgradeOffers(held?.data ?? held, sold?.data ?? sold);
+    } catch {
+      return []; // not known: the save says it
+    }
+  }
+
+  function goToPackages() {
+    designNeedsPackage.value = null;
+    router.push({ name: 'dashboard.packages', params: { lang: route.params.lang || 'mk' } });
+  }
+
+  // Refused on saving: a payment with the basic package is under way, or the
+  // design was changed in the address.
+  watch(inv.saveError, async (err) => {
+    if (err?.errorCode !== DESIGN_NEEDS_PACKAGE_ERROR_CODE) return;
+    const refused = { name: designName(designId.value, switchDesigns.value, t), offers: await upgradeOffers() };
+    const back = acceptedDesign || presetIdOf(backendData.value?.invitationName);
+    if (back && back !== designId.value) await switchDesign({ presetId: back, name: designName(back, switchDesigns.value, t) });
+    designNeedsPackage.value = refused;
+  });
+
   async function switchDesign(target) {
     if (!target?.presetId || target.presetId === designId.value || designSwitching.value) return;
     designSwitching.value = true;
     designAnnouncement.value = '';
+    designNeedsPackage.value = null;
+    if (needsHigherPackage(target.presetId, [])) {
+      const offers = await upgradeOffers();
+      if (offers.length) {
+        designNeedsPackage.value = { name: target.name, offers };
+        designSwitching.value = false;
+        return;
+      }
+    }
+    acceptedDesign = designId.value;
     // Not leaving the editor — the content stays on this page — so the
     // "unsaved changes" guard (meant for leaving) is not asked; the design
     // watcher marks the invitation unsaved again right after.
@@ -714,6 +762,7 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     showStepper, infoFocus, creationSteps, goToStep, infoInvalidFields,
     switchDesigns, designsLoading, designsError, designSwitching, designAnnouncement,
     loadDesigns, onDesignSwitchOpen, currentDesignName, switchDesign, hiddenContent,
+    notPublishedYet, designNeedsPackage, goToPackages,
     storyImageMax, COLLAGE_MAX, photoSlot, collageOwnCount,
     THEME_PALETTES, activePaletteName, hexDrafts, hexErrors, applyThemePalette, resetToOriginal,
     individualColorFields, colorInputId, paletteHeadingId, onHexChange, colorContrastChecks, onIndividualColorChange,

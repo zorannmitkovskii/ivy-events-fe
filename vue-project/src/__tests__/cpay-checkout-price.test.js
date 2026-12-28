@@ -125,6 +125,52 @@ describe('every event category has its own packages', () => {
   })
 })
 
+describe('a premium design', () => {
+  const three = () => ['INV_BASIC', 'INV_PRO', 'INV_PREMIUM'].map((packageType, i) => ({ id: packageType, packageType, name: packageType, price: 3000 * (i + 1), currentPrice: 3000 * (i + 1), currency: 'MKD', features: [] }))
+  const event = (invitationName) => ({ data: { categoryType: 'WEDDING', invitation: { invitationName } } })
+
+  it('is not sold with the basic package: the page says so and offers two ways on', async () => {
+    getEvent.mockResolvedValue(event('invitations/satin-bow'))
+    packages = three()
+    const w = await mountPage()
+    expect(w.get('[data-testid="design-needs-package"]').text()).toContain('This design comes with the Pro and Premium packages.')
+    expect(w.findAll('[data-testid="package-too-low"]')).toHaveLength(1)
+    expect(w.findAll('.add-cart-btn')).toHaveLength(2)
+    const push = vi.spyOn(w.vm.$router, 'push').mockResolvedValue()
+    await w.get('[data-testid="choose-other-design"]').trigger('click')
+    expect(push).toHaveBeenCalledWith({ path: '/en/invitations/satin-bow', query: { edit: 'true', eventId: 'ev-1', fix: 'design' } })
+    w.unmount()
+  })
+
+  it('with Pro bought, or another design, nothing is said', async () => {
+    packages = three()
+    getEvent.mockResolvedValue(event('satin-bow'))
+    held = ['INV_PRO']
+    let w = await mountPage()
+    expect(w.find('[data-testid="design-needs-package"]').exists()).toBe(false)
+    w.unmount()
+    held = []
+    getEvent.mockResolvedValue(event('lavender'))
+    w = await mountPage()
+    expect(w.find('[data-testid="design-needs-package"]').exists()).toBe(false)
+    expect(w.findAll('.add-cart-btn')).toHaveLength(3)
+    w.unmount()
+  })
+
+  it('chosen after the page was opened: the refusal takes the basic package out of the cart', async () => {
+    getEvent.mockResolvedValue(event('lavender'))
+    packages = three()
+    const w = await mountPage()
+    await w.get('.add-cart-btn').trigger('click')
+    initPayment.mockRejectedValue(Object.assign(new Error('x'), { status: 422, errorCode: 'BR_DESIGN_NEEDS_HIGHER_PACKAGE', validationErrors: { design: 'satin-bow', packages: 'INV_PRO,INV_PREMIUM' } }))
+    await checkout(w)
+    expect(w.find('[data-testid="design-needs-package"]').exists()).toBe(true)
+    expect(w.findAll('.cart-item')).toHaveLength(0)
+    expect(redirect).not.toHaveBeenCalled()
+    w.unmount()
+  })
+})
+
 describe('CPay fix 1 — the coupon goes to the server', () => {
   it('sends the applied code with the discounted amount — also for an item added before the code', async () => {
     const w = await mountPage()

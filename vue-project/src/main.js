@@ -1,7 +1,10 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router/router.js'
-import i18n, { initialLocale, loadLocaleMessages, setLocale } from '@/i18n'
+import i18n, { initialLocale, loadGuestMessages, loadLocaleMessages, setLocale } from '@/i18n'
+import { loadAllLooks, loadLook } from '@/animated/designs.js'
+import { isGuestPage } from '@/utils/invitationPageKey'
+import { resolveVendorHost } from '@/services/vendorHost'
 import { installChunkReload } from '@/utils/chunkReload'
 import './services/auth.service'
 import './services/events.service'
@@ -67,9 +70,23 @@ async function bootstrap() {
   // says which one (/mk/..., /en/..., /sq/...). A failed download must not stop
   // the app: the router asks again on its first navigation.
   const lang = initialLocale();
+  // Known before the router is: which page is being opened. Its code comes with
+  // the language, not after it, and a guest's invitation takes only its own part
+  // of the texts and of the design catalogue.
+  const opened = router.resolve(window.location.pathname + window.location.search);
+  const viewed = isGuestPage(opened, { onOwnAddress: resolveVendorHost().viaHost });
+  const guest = viewed && !isAuthenticated();
+  const ahead = (part) => part.catch(() => {}); // asked again, and reported, where it is used
+  if (viewed) {
+    ahead(import('@/pages/invitations/wedding/UnifiedWeddingInvitation.vue'));
+    ahead(loadLook(opened.params.design));
+  } else {
+    ahead(loadAllLooks());
+    if (opened.name === 'home') ahead(import('@/pages/marketing/HomePage.vue'));
+  }
   try {
-    await loadLocaleMessages(lang);
-    await setLocale(lang);
+    await (guest ? loadGuestMessages(lang) : loadLocaleMessages(lang));
+    await setLocale(lang, { guest });
   } catch (err) {
     console.warn('[i18n] initial language failed to load', err);
   }
@@ -84,6 +101,10 @@ async function bootstrap() {
     console.error(err);
   };
   app.mount('#app');
+
+  // The rest of the texts, once the guest has the invitation: nothing on it
+  // waits for them, and the next page opens without a wait.
+  if (guest) setTimeout(() => ahead(loadLocaleMessages(lang)), 12000);
 
   // Site traffic (IVY-906). After mount so a counter never delays first paint,
   // and with the router so a view is one route rather than one full page load.

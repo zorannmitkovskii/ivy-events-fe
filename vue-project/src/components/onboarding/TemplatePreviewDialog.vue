@@ -13,7 +13,7 @@
         @keydown="onKeydown"
       >
         <header class="tpd__header">
-          <h2 :id="titleId" class="tpd__title">{{ t('onboarding.invitations.previewDialog.title', { name }) }}</h2>
+          <h2 :id="titleId" class="tpd__title">{{ t('onboarding.invitations.previewDialog.title', { name }) }}<PremiumBadge v-if="premium" class="tpd__premium" /></h2>
 
           <div class="tpd__devices" role="group" :aria-label="t('onboarding.invitations.previewDialog.device')">
             <button
@@ -109,6 +109,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import PremiumBadge from '@/components/ui/PremiumBadge.vue';
 
 /**
  * INV-202 — a design looked at before it is chosen, inside the catalogue.
@@ -127,6 +128,7 @@ import { useI18n } from 'vue-i18n';
 const props = defineProps({
   open: { type: Boolean, default: false },
   name: { type: String, default: '' },
+  premium: { type: Boolean, default: false },
   src: { type: String, default: '' },
   device: { type: String, default: 'desktop' },
   selected: { type: Boolean, default: false },
@@ -346,6 +348,10 @@ onBeforeUnmount(() => {
   gap: 8px 12px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--line, rgba(16, 24, 40, 0.08));
+}
+
+.tpd__premium {
+  margin-left: 8px;
 }
 
 .tpd__title {
