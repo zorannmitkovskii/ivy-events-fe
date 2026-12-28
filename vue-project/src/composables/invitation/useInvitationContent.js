@@ -1,5 +1,6 @@
 import { normalizeEntry } from '@/config/entryCatalog.js';
 import { trackOfTheme } from '@/config/musicTracks.js';
+import { signOfTheme } from '@/config/signLooks.js';
 import { ref, computed, watch } from 'vue';
 import { mediaService } from '@/services/media.service';
 import { buildMapUrl } from '@/utils/invitation';
@@ -431,7 +432,10 @@ export function createInvitationContent(ctx) {
     const savedFor = data.invitationName || data.invitation?.invitationName || null;
     const ownLook = applyDesign || !savedFor || savedFor === currentDesign;
     if (data.theme && ownLook) ctx.applySavedLook(data.theme, { families: applyDesign });
-    if (data.theme) ctx.musicTrack.value = trackOfTheme(data.theme);
+    if (data.theme) {
+      ctx.musicTrack.value = trackOfTheme(data.theme);
+      ctx.signLook.value = signOfTheme(data.theme);
+    }
 
     if (data.rsvpConfig) Object.assign(rsvpConfig, data.rsvpConfig);
 

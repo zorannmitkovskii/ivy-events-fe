@@ -299,7 +299,7 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 
 <footer class="foot" data-sec="foot">
   <svg class="bq" data-bq viewBox="0 0 200 170" aria-hidden="true"></svg><svg class="bq l" data-bq viewBox="0 0 200 170" aria-hidden="true"></svg>
-  <div class="mono" data-r><span data-k="i1"></span><span class="a" data-g>&amp;</span><span data-k="i2"></span></div>
+  <div class="mono" data-znak="130px" data-r><span data-k="i1"></span><span class="a" data-g>&amp;</span><span data-k="i2"></span></div>
   <div class="div" data-r><i></i><b></b><i></i></div>
   <p class="love" data-r>Со љубов,</p>
   <p class="fn" id="fnames" data-r></p>
@@ -325,7 +325,7 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
   if(D.initials.length<2)document.querySelectorAll('[data-g]').forEach(x=>x.remove());
   hide('rsvpBy','.foot .by');hide('place','.c-place');hide('dateText','.c-date');
   $('[data-cap]').textContent=[D.place,D.year].filter(Boolean).join(' · ');
-  $('#sm').textContent=(D.initials[0]||'')+(D.initials[1]||'');
+  if(P.sign)$('#sm').outerHTML=P.signSvg({font:'italic 400 $ "Playfair Display",serif',x:50,y:50,width:100,color:'var(--acc)'});else $('#sm').textContent=(D.initials[0]||'')+(D.initials[1]||'');
   // натпис по кругот: се повторува и се распоредува точно по целиот круг
   {const u=[D.bride,D.groom,D.dateNum].filter(Boolean).join(' · ')+' · ',n=Math.max(1,Math.round(84/u.length)),t=$('#ringtxt');t.textContent=u.repeat(n);t.setAttribute('textLength','496');t.setAttribute('lengthAdjust','spacing');if(u.length*n>90)t.parentNode.style.fontSize='5.6px'}
   // роза: слоевити ливчиња со превиткан раб и сенка меѓу нив; боите доаѓаат од --f1 (раб) --f2 --f3 (длабочина)

@@ -1,6 +1,6 @@
 /* Generated from the animated collections (vo-ivy.mjs). Do not edit by hand.
  *
- * DESIGNS: id -> { name, category (none = weddings), group ('adult' = a grown-up's birthday), premium (sold with the two higher packages), intros (first = default),
+ * DESIGNS: id -> { name, category (none = weddings), group ('adult' = a grown-up's birthday), premium (sold with the two higher packages), sign (has a place for the couple's sign), intros (first = default),
  * variants: 4 colourings }.
  * A variant's `t` holds the six colours an opening is painted with.
  * INTROS:  id -> name per language.
@@ -1268,6 +1268,7 @@ export const ANIMATED_DESIGNS = {
   },
   "japanese-calm": {
     "name": "Japanese Calm",
+    "sign": true,
     "intros": [
       "origami",
       "ink",
@@ -1628,6 +1629,7 @@ export const ANIMATED_DESIGNS = {
   },
   "night-sky": {
     "name": "Night Sky",
+    "sign": true,
     "intros": [
       "constellation",
       "lanterns",
@@ -1898,6 +1900,7 @@ export const ANIMATED_DESIGNS = {
   },
   "classic-mono": {
     "name": "Classic Mono",
+    "sign": true,
     "intros": [
       "old-film",
       "fountain-pen",
@@ -2618,6 +2621,7 @@ export const ANIMATED_DESIGNS = {
   },
   "magnolia": {
     "name": "Magnolia",
+    "sign": true,
     "intros": [
       "w2-magnolia",
       "w2-watercolor-mountains",
@@ -2708,6 +2712,7 @@ export const ANIMATED_DESIGNS = {
   },
   "dark-botanical": {
     "name": "Dark Botanical",
+    "sign": true,
     "intros": [
       "w2-dark-botanical",
       "w2-rococo",
@@ -3698,6 +3703,7 @@ export const ANIMATED_DESIGNS = {
   },
   "art-nouveau": {
     "name": "Art Nouveau",
+    "sign": true,
     "intros": [
       "w2-art-nouveau",
       "w2-peacock",
@@ -3788,6 +3794,7 @@ export const ANIMATED_DESIGNS = {
   },
   "rococo": {
     "name": "Rococo",
+    "sign": true,
     "intros": [
       "w2-rococo",
       "w2-dark-botanical",
@@ -3878,6 +3885,7 @@ export const ANIMATED_DESIGNS = {
   },
   "blue-porcelain": {
     "name": "Blue Porcelain",
+    "sign": true,
     "intros": [
       "w2-blue-porcelain",
       "w2-kintsugi",
@@ -3968,6 +3976,7 @@ export const ANIMATED_DESIGNS = {
   },
   "paper-lace": {
     "name": "Paper Lace",
+    "sign": true,
     "intros": [
       "w2-paper-lace",
       "w2-white-paper",
@@ -5318,6 +5327,7 @@ export const ANIMATED_DESIGNS = {
   },
   "letterpress-crest": {
     "name": "Letterpress Crest",
+    "sign": true,
     "intros": [
       "w2-letterpress-crest",
       "w2-paper-lace",
@@ -6308,6 +6318,7 @@ export const ANIMATED_DESIGNS = {
   },
   "kintsugi": {
     "name": "Kintsugi",
+    "sign": true,
     "intros": [
       "w2-kintsugi",
       "w2-blue-porcelain",
@@ -6398,6 +6409,7 @@ export const ANIMATED_DESIGNS = {
   },
   "white-paper": {
     "name": "White Paper",
+    "sign": true,
     "intros": [
       "w2-white-paper",
       "w2-paper-lace",
@@ -28235,6 +28247,7 @@ export const ANIMATED_DESIGNS = {
   "satin-bow": {
     "name": "Satin Bow",
     "premium": true,
+    "sign": true,
     "intros": [
       "pr-satin-bow"
     ],
@@ -28324,6 +28337,7 @@ export const ANIMATED_DESIGNS = {
   "stitched-linen": {
     "name": "Stitched Linen",
     "premium": true,
+    "sign": true,
     "intros": [
       "pr-stitched-linen"
     ],
@@ -28413,6 +28427,7 @@ export const ANIMATED_DESIGNS = {
   "gatefold-seal": {
     "name": "Gatefold & Seal",
     "premium": true,
+    "sign": true,
     "intros": [
       "pr-gatefold-seal"
     ],
@@ -28502,6 +28517,7 @@ export const ANIMATED_DESIGNS = {
   "magnolia-envelope": {
     "name": "Magnolia Envelope",
     "premium": true,
+    "sign": true,
     "intros": [
       "pr-magnolia-envelope"
     ],
@@ -28591,6 +28607,7 @@ export const ANIMATED_DESIGNS = {
   "crystal-curtain": {
     "name": "Crystal Curtain",
     "premium": true,
+    "sign": true,
     "intros": [
       "pr-crystal-curtain"
     ],
@@ -28680,6 +28697,7 @@ export const ANIMATED_DESIGNS = {
   "ring-box": {
     "name": "Ring Box",
     "premium": true,
+    "sign": true,
     "intros": [
       "pr-ring-box"
     ],
@@ -28769,6 +28787,7 @@ export const ANIMATED_DESIGNS = {
   "pearl-shell": {
     "name": "Pearl Shell",
     "premium": true,
+    "sign": true,
     "intros": [
       "pr-pearl-shell"
     ],
@@ -28858,6 +28877,7 @@ export const ANIMATED_DESIGNS = {
   "porcelain-relief": {
     "name": "Porcelain Relief",
     "premium": true,
+    "sign": true,
     "intros": [
       "pr-porcelain-relief"
     ],
@@ -28947,6 +28967,7 @@ export const ANIMATED_DESIGNS = {
   "velvet-album": {
     "name": "Velvet Album",
     "premium": true,
+    "sign": true,
     "intros": [
       "pr-velvet-album"
     ],
@@ -29036,6 +29057,7 @@ export const ANIMATED_DESIGNS = {
   "garden-gate": {
     "name": "Garden Gate",
     "premium": true,
+    "sign": true,
     "intros": [
       "pr-garden-gate"
     ],

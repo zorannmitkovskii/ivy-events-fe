@@ -3315,6 +3315,20 @@
       "typeRequired": "Lloji është i detyrueshëm"
     }
   },
+  "sign": {
+    "title": "Shenja me iniciale",
+    "looks": {
+      "none": "Si në dizajn",
+      "circle": "Rreth",
+      "wreath": "Kurorë",
+      "seal": "Vulë",
+      "woven": "Gërshet",
+      "oval": "Ovale",
+      "letters": "Vetëm shkronja"
+    },
+    "hint": "Shfaqet në ftesë, në kartelën me kod QR dhe në figurën kur e dërgoni lidhjen.",
+    "needsNames": "Shkruani emrat për ta parë shenjën."
+  },
   "music": {
     "title": "Muzika",
     "none": "Pa muzikë",

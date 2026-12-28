@@ -111,7 +111,7 @@ body,.skip{font-family:"EB Garamond",serif;font-weight:500}.skip{font-size:17px}
   // грбот се црта од иницијалите: висинска мапа -> светло и сенка (сув жиг) или мастило
   const FF='"Cormorant SC",serif';
   function crestShape(x,S,ini){ // x: 2d context, црно = рамна хартија, посветло = повисоко
-    const g=v=>`rgb(${v},${v},${v})`,u=S/200;x.save();x.scale(u,u);x.lineJoin=x.lineCap='round';
+    x.fillStyle='#fff';if(POKANA.paintSign(x,{cx:S/2,cy:S/2,size:S*.94,font:'600 $ '+FF,line:1.4}))return;const g=v=>`rgb(${v},${v},${v})`,u=S/200;x.save();x.scale(u,u);x.lineJoin=x.lineCap='round';
     const leaf=(px,py,a,L,W,v)=>{x.save();x.translate(px,py);x.rotate(a);const q=x.createLinearGradient(0,-W,0,W);q.addColorStop(0,g(v));q.addColorStop(.5,g(v*.62));q.addColorStop(1,g(v));x.fillStyle=q;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(L*.22,-W*1.15,L*.72,-W*.95,L,0);x.bezierCurveTo(L*.72,W*.95,L*.22,W*1.15,0,0);x.fill();x.strokeStyle=g(20);x.lineWidth=.55;x.beginPath();x.moveTo(L*.08,0);x.lineTo(L*.86,0);x.stroke();x.restore()};
     // ловорови гранчиња лево и десно
     for(const s of[1,-1]){x.save();x.translate(100,100);x.scale(s,1);const R=78,A=t=>1.50-t*2.62;x.strokeStyle=g(170);x.lineWidth=2.1;x.beginPath();for(let i=0;i<=40;i++){const a=A(i/40);x[i?'lineTo':'moveTo'](Math.cos(a)*R,Math.sin(a)*R)}x.stroke();

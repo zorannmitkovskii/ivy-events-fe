@@ -96,7 +96,7 @@ canvas{display:block}
   async function pechat(c,ini){try{await document.fonts.load('600 100px "Cormorant Infant"',ini.join(''))}catch(e){}
     const k=c.width/468,X0=Math.round(126*k),Y0=Math.round(134*k),W=Math.round(214*k),H=Math.round(272*k),t=document.createElement('canvas');t.width=W;t.height=H;const g=t.getContext('2d',{willReadFrequently:true}),two=ini.length>1;
     let f=(two?122:178)*k;const font=()=>g.font=`600 ${f}px "Cormorant Infant",Georgia,serif`,gap=()=>two?f*.10:0,wd=()=>{font();return ini.reduce((s,z)=>s+g.measureText(z).width,0)+gap()};
-    while(wd()>W*(two?.80:.70)&&f>20)f-=1;const w=wd();g.fillStyle='#000';g.textBaseline='alphabetic';const mt=g.measureText('П'),y=H/2+(mt.actualBoundingBoxAscent||f*.63)/2;let x=(W-w)/2;ini.forEach(z=>{g.fillText(z,x,y);x+=g.measureText(z).width+gap()});
+    while(wd()>W*(two?.80:.70)&&f>20)f-=1;const w=wd();g.fillStyle='#000';g.textBaseline='alphabetic';const mt=g.measureText('П'),y=H/2+(mt.actualBoundingBoxAscent||f*.63)/2;let x=(W-w)/2;if(!POKANA.paintSign(g,{cx:W/2,cy:H/2,size:W*.98,font:'600 $ "Cormorant Infant",Georgia,serif',line:1.4}))ini.forEach(z=>{g.fillText(z,x,y);x+=g.measureText(z).width+gap()});
     const M=g.getImageData(0,0,W,H).data,N=W*H;let m=new Float32Array(N);for(let i=0;i<N;i++)m[i]=M[i*4+3]/255;
     const box=(a,r)=>{for(let p=0;p<2;p++){let b=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,n=0;for(let d=-r;d<=r;d++){const q=p?y+d:x+d;if(q<0||q>=(p?H:W))continue;s+=a[p?q*W+x:y*W+q];n++}b[y*W+x]=s/n}a=b}return a};
     const h=box(box(m,Math.max(1,Math.round(1.3*k))),1),ao=box(box(m,Math.round(4*k)),Math.round(4*k)),cx=c.getContext('2d'),D=cx.getImageData(X0,Y0,W,H),a=D.data;

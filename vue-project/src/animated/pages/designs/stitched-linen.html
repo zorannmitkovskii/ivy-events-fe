@@ -335,6 +335,12 @@ const LIC=(()=>{
     const W=Math.ceil(o.box||mx*z+(sc?Math.max(26,z*.7):8)),lh=z*(o.lh||1.12),H=Math.ceil(z*(sc?1.5:1.3)+lh*(rows.length-1)),e=new Vez(W,H,o.S||S,o.seed||4);
     rows.forEach((t,i)=>e.text(t,W/2,z*(sc?1.0:.96)+lh*i,{font:f,size:z,pitch:o.p||(sc?.86:z>34?.8:.6),c:Vez.hex(o.c),sh:o.sh==null?.22:o.sh,align:'center'}));
     const c=e.finish({shadow:.5,anim:o.anim});c.vez=e;c.z=z;return c}
+  /* избраниот знак: рамката е стебленце по линијата, точките се јазолчиња, буквите се бодови */
+  function znak(w,c){const ini=D.initials.filter(Boolean),s=ZNAK.shape(P.sign,ini.length),k=w/200,o=8,e=new Vez(w+2*o,w+2*o,S,6),C=Vez.hex(c),el=document.createElementNS('http://www.w3.org/2000/svg','path');
+    for(const p of s.paths)for(const d of p.d.match(/M[^M]*/g)){el.setAttribute('d',d);const L=el.getTotalLength(),q=t=>{const a=el.getPointAtLength(t);return[o+a.x*k,o+a.y*k]};if(!p.w&&L<20){const a=el.getBBox();e.knot(o+(a.x+a.width/2)*k,o+(a.y+a.height/2)*k,1.5,C);continue}
+      const n=Math.max(3,Math.ceil(L*k/3)),pts=[];for(let i=0;i<=n;i++)pts.push(q(L*i/n));e.stem(pts,C,{r:p.w>2?.8:.6})}
+    for(const a of ZNAK.place(ini,s,SK))e.text(a.t,o+a.x*k,o+a.y*k,{font:SK,size:a.size*k,pitch:.8,c:C,sh:.22});
+    return e.finish({shadow:.5})}
   const ime=(w,z)=>{const one=D.groom?D.bride+' & '+D.groom:D.bride;return !D.groom||sir(one,SK)*z*.86<=w-14?[one]:[D.bride,'& '+D.groom]};
   // исечок од венецот по граница што минува низ празниот лен (координати во сликата 590x684)
   const DEL={dolu:[95,578,130,576,165,582,185,594,200,600,203,590,190,565,188,530,260,530,300,560,437,528,443,560,425,590,430,662,230,684,165,650,95,625],
@@ -343,7 +349,7 @@ const LIC=(()=>{
   const parce=(im,n)=>{const p=DEL[n],X=p.filter((_,i)=>!(i&1)),Y=p.filter((_,i)=>i&1),x=Math.min(...X),y=Math.min(...Y),c=document.createElement('canvas');c.width=Math.max(...X)-x;c.height=Math.max(...Y)-y;const g=c.getContext('2d');g.beginPath();X.forEach((q,i)=>g.lineTo(q-x,Y[i]-y));g.closePath();g.clip();g.drawImage(im,-x,-y);c.setAttribute('aria-hidden','true');return c};
   const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
   const fonts=()=>Promise.race([Promise.all(['60px "Great Vibes"','500 40px Lora','400 18px Lora','italic 400 18px Lora'].map(f=>document.fonts.load(f,'АаИиПп&09·'))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
-  return{bod,ime,sir,parce,load,fonts,SK,LO}})();
+  return{bod,znak,ime,sir,parce,load,fonts,SK,LO}})();
 
 (function(){
   const P=POKANA,D=P.data,root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=P.esc,S=root.style;
@@ -371,7 +377,7 @@ const LIC=(()=>{
   const Q=[];let W0=0;
   function plan(){const w=root.clientWidth;if(w===W0)return;W0=w;Q.length=0;
     const hv=$('.hero .ven').clientWidth;
-    Q.push(()=>{const m=$$('[data-mon]');m.forEach((el,i)=>{if(!i&&P.photo())return;const b=el.clientWidth;const t=D.initials.filter(Boolean);let z=b*.35;const cv=LIC.bod(t.join(t.length>1?' ':''),{w:b*.49,z,c:kon});cv.style.margin=-cv.z*.16+'px 0 0 '+-b*.03+'px';put(el,cv)})});
+    Q.push(()=>{const m=$$('[data-mon]');m.forEach((el,i)=>{if(!i&&P.photo())return;const b=el.clientWidth;if(P.sign){put(el,LIC.znak(b*.56,kon));return}const t=D.initials.filter(Boolean);let z=b*.35;const cv=LIC.bod(t.join(t.length>1?' ':''),{w:b*.49,z,c:kon});cv.style.margin=-cv.z*.16+'px 0 0 '+-b*.03+'px';put(el,cv)})});
     if(P.photo())Q.unshift(()=>{const o=$('#ov'),a=o.clientWidth,b=o.clientHeight,e=new Vez(a+16,b+16,2,9),rx=a/2-2,ry=b/2-2,n=Math.round(Math.PI*(rx+ry)/1.55);for(let i=0;i<n;i++){const t=i/n*6.2832,x=a/2+8+Math.cos(t)*rx,y=b/2+8+Math.sin(t)*ry,k=Math.hypot(Math.cos(t)*ry,Math.sin(t)*rx),nx=Math.cos(t)*ry/k,ny=Math.sin(t)*rx/k,l=2.7+e.R()*.5;e.strand(x-nx*l,y-ny*l,x+nx*l,y+ny*l,{r:.8,lift:1,base:.2,c,sh:.2})}o.querySelectorAll('canvas').forEach(x=>x.remove());o.append(e.finish({shadow:.55}))});
     $$('[data-ime]').forEach((el,i)=>Q.splice(i?Q.length:1,0,()=>{const mw=Math.min(w-28,i?400:520),z=i?50:Math.min(70,innerHeight*.078),rr=LIC.ime(mw,z);put(el,LIC.bod(rr,{w:mw,z,c:kon,lh:.98}),i?D.names:'')}));
     if(D.dateText)Q.splice(2,0,()=>{$('#dat').textContent=D.dateText});

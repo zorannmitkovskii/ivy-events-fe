@@ -44,6 +44,8 @@ const props = defineProps({
   /** The intro's id; '' = the invitation opens by itself. */
   intro: { type: String, default: '' },
   introVisible: { type: Boolean, default: false },
+  /** The couple's sign (config/signLooks.js); '' = the design's own initials. */
+  sign: { type: String, default: '' },
   lang: { type: String, default: 'mk' },
   /** animated/content.js: the page's data, greeting, and the parts left out. */
   content: { type: Object, required: true },
@@ -93,6 +95,7 @@ function context(extra) {
     data: plain(props.content),
     dear: props.dear,
     boja: props.variant,
+    sign: props.sign,
     photo: props.photo || null,
     photos: [...props.photos],
     hide: [...props.hide],
@@ -128,7 +131,7 @@ async function sendReply(payload) {
 async function drawPage() {
   const run = ++pageRun;
   try {
-    const html = await loadDesignPage(props.design, props.lang);
+    const html = await loadDesignPage(props.design, props.lang, !!props.sign);
     if (run !== pageRun || !pageHost.value) return;
     nextPage?.remove();
     const waits = !props.isEditMode && introShown.value;
@@ -200,8 +203,10 @@ function letPageStart() {
   page?.contentWindow?.postMessage({ pk: 'go' }, '*');
 }
 
+// What is put into the page's file itself, not handed to it.
+const pageParts = () => `${props.lang}|${!!props.sign}`;
 // What the closed intro shows, and what the one on screen was drawn from.
-const introShows = () => JSON.stringify([props.design, props.variant, props.lang, props.content.bride, props.content.groom, props.content.age, props.content.dateText, props.content.company, props.content.kind, props.content.tagline, props.content.school, props.content.klas, props.content.generation, props.dear, props.photo]);
+const introShows = () => JSON.stringify([props.design, props.variant, props.sign, props.lang, props.content.bride, props.content.groom, props.content.age, props.content.dateText, props.content.company, props.content.kind, props.content.tagline, props.content.school, props.content.klas, props.content.generation, props.dear, props.photo]);
 let introDrawn = '';
 
 async function drawIntro() {
@@ -213,8 +218,11 @@ async function drawIntro() {
   if (!introShown.value) return;
   introTimer = setTimeout(finishIntro, INTRO_READY_MS);
   try {
-    const html = await loadIntroPage(props.intro, props.lang);
+    const asked = pageParts();
+    const html = await loadIntroPage(props.intro, props.lang, !!props.sign);
     if (run !== introRun || !introHost.value) return;
+    // The invitation arrived meanwhile with a sign or another language: this page lacks them.
+    if (asked !== pageParts()) { drawIntro(); return; }
     introDrawn = introShows();
     introFrame = createFrame(introHost.value, html, context({ t: introColours(props.design, props.variant) }), t('invitation.tapToOpen'));
   } catch (e) {
@@ -309,7 +317,7 @@ onBeforeUnmount(() => {
 // on every edit, also when nothing in it changed.
 watch(
   () => JSON.stringify([
-    props.design, props.variant, props.lang, props.content, props.dear, props.hide, props.photo, props.photos,
+    props.design, props.variant, props.sign, props.lang, props.content, props.dear, props.hide, props.photo, props.photos,
     props.isEditMode, props.invitedPeople, props.maxGuests, props.rsvpClosed,
   ]),
   redraw,

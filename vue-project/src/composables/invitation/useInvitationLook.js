@@ -1,6 +1,7 @@
 ﻿import { computed } from 'vue';
 import { DEFAULT_ENTRY, normalizeEntry } from '@/config/entryCatalog.js';
 import { trackOfTheme } from '@/config/musicTracks.js';
+import { signOfTheme } from '@/config/signLooks.js';
 import { readableText } from '@/utils/contrast.js';
 import {
   getDraftTheme, setDraftTheme,
@@ -44,7 +45,7 @@ function isCatalogueExampleRoute(query) {
 export function createInvitationLook(ctx) {
   const {
     t, route, markDirty, editEventId, showEntry,
-    entryType, entryDesign, musicTrack, heroFamily, detailsFamily, scheduleFamily, storyFamily,
+    entryType, entryDesign, musicTrack, signLook, heroFamily, detailsFamily, scheduleFamily, storyFamily,
     rootBg, palette, fonts, buttonStyle, cardStyle, spacingPreset, rsvpConfig,
     getSectionState, loadSectionState,
   } = ctx;
@@ -257,6 +258,12 @@ export function createInvitationLook(ctx) {
     markDirty();
   }
 
+  function onSignChange(look) {
+    if (signLook.value === look) return;
+    signLook.value = look;
+    markDirty();
+  }
+
   function onColorsChange(colors) {
     Object.assign(palette, colors);
     markDirty();
@@ -289,6 +296,7 @@ export function createInvitationLook(ctx) {
         cardStyle:     { ...cardStyle },
         spacingPreset: spacingPreset.value,
         music:         musicTrack.value ? { track: musicTrack.value } : null,
+        sign:          signLook.value || null,
         rsvpConfig:    { ...rsvpConfig },
         heroFamily:    heroFamily.value,
         detailsFamily: detailsFamily.value,
@@ -363,7 +371,10 @@ export function createInvitationLook(ctx) {
     // the event opened in another design, keeps that design's own).
     const ownLook = isBuilder || !savedFor || savedFor === currentDesign;
     if (theme && ownLook) applySavedLook(theme, { families: isBuilder });
-    if (theme) musicTrack.value = trackOfTheme(theme);
+    if (theme) {
+      musicTrack.value = trackOfTheme(theme);
+      signLook.value = signOfTheme(theme);
+    }
     if (rsvpData || theme?.rsvpConfig) Object.assign(rsvpConfig, rsvpData || theme.rsvpConfig);
     if (entry && ownLook) {
       if (entry.type) ({ type: entryType.value, design: entryDesign.value } = normalizeEntry(entry));
@@ -455,7 +466,7 @@ export function createInvitationLook(ctx) {
     onHeroFamilyChange, onDetailsFamilyChange, onScheduleFamilyChange, onStoryFamilyChange,
     colorFields, shadows, contrastCardBg, rootStyle,
     extractFontName, loadGoogleFont,
-    onEntryChange, onMusicChange, onColorsChange, onFontsChange,
+    onEntryChange, onMusicChange, onSignChange, onColorsChange, onFontsChange,
     saveThemeToDraft, loadThemeFromDraft, applySavedLook,
     resetToPreset,
   };

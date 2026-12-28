@@ -492,6 +492,11 @@
           {{ t('editSection.look.editEntry') }}
         </button>
 
+        <template v-if="takesSign(designId)">
+          <h3 class="look-panel__heading">{{ t('sign.title') }}</h3>
+          <SignPicker :current="signLook" :initials="initialsOf(config.brideName || '', config.groomName || '')" @select="onSignChange" />
+        </template>
+
         <h3 class="look-panel__heading">{{ t('music.title') }}</h3>
         <MusicPicker :current="musicTrack" @select="onMusicChange" />
 
@@ -532,6 +537,9 @@ import InvitationEditLayout from '@/components/invitations/shared/InvitationEdit
 // Edit modal imports
 import IntroPicker from '@/components/invitations/animated/IntroPicker.vue';
 import MusicPicker from '@/components/invitations/shared/MusicPicker.vue';
+import SignPicker from '@/components/invitations/shared/SignPicker.vue';
+import { takesSign } from '@/animated';
+import { initialsOf } from '@/animated/content.js';
 import VariantPicker from '@/components/invitations/animated/VariantPicker.vue';
 import EditFontsModal from '@/components/modals/EditFontsModal.vue';
 import EditDetailsModal from '@/components/modals/EditDetailsModal.vue';
@@ -595,7 +603,7 @@ const {
   agenda, eventDetails, ourStory,
   eventLoad, pickPhoto, removePhoto, restorePhoto, brokenPhoto,
   onInfoChange, onCompanyChange, onSchoolChange,
-  onFontsChange, onRsvpChange, musicTrack, onMusicChange,
+  onFontsChange, onRsvpChange, musicTrack, onMusicChange, signLook, onSignChange,
   onGlobalSave,
   onDetailsDelete, onAgendaDelete, onOurStoryDelete,
   t, extractFontName,

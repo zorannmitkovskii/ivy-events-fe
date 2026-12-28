@@ -3410,6 +3410,20 @@
       "typeRequired": "Type is required"
     }
   },
+  "sign": {
+    "title": "Sign with initials",
+    "looks": {
+      "none": "As in the design",
+      "circle": "Circle",
+      "wreath": "Wreath",
+      "seal": "Seal",
+      "woven": "Woven",
+      "oval": "Oval",
+      "letters": "Letters only"
+    },
+    "hint": "Shown on the invitation, on the card with the QR code and in the picture when you send the link.",
+    "needsNames": "Enter the names to see the sign."
+  },
   "music": {
     "title": "Music",
     "none": "No music",

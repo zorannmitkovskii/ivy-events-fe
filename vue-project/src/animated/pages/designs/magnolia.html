@@ -51,6 +51,7 @@ body{background:var(--paper);color:var(--ink);font:400 18px/1.7 Spectral,Georgia
 .names .amp{color:var(--hi);font-size:.72em}
 .ttl .row{display:flex;align-items:center;gap:18px;margin-top:clamp(12px,2svh,20px)}
 .seal{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #fff;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px color-mix(in srgb,#fff 60%,transparent);font:400 19px/1 Forum,serif;white-space:nowrap}
+.seal.so-znak,.foot .seal.so-znak{width:auto;height:auto;border:0;box-shadow:none}
 .c-date{font-weight:500;font-size:clamp(16px,4.3vw,20px);line-height:1.35}
 .c-place{font-style:italic;font-size:clamp(16px,4.2vw,19px);line-height:1.35}
 .fall{position:absolute;top:0;left:0;animation:fall 13s linear infinite;opacity:0}
@@ -184,7 +185,7 @@ form{margin-top:40px}
   <div class="ttl">
     <p class="k">Покана за венчавка</p>
     <h1 class="names" data-names id="cn"></h1>
-    <div class="row"><span class="seal" data-mono="·"></span><div><p class="c-date" data-k="dateText"></p><p class="c-place" data-k="place"></p></div></div>
+    <div class="row"><span class="seal" data-mono="·" data-znak="84px"></span><div><p class="c-date" data-k="dateText"></p><p class="c-place" data-k="place"></p></div></div>
   </div>
 </header>
 
@@ -238,7 +239,7 @@ form{margin-top:40px}
 </div></section>
 
 <footer class="foot" data-sec="foot"><div class="bb" aria-hidden="true"></div><div class="col">
-  <span class="seal" data-mono="·" data-r></span>
+  <span class="seal" data-mono="·" data-znak="130px" data-r></span>
   <p class="love" data-r>Со љубов,</p>
   <p class="fn" data-names id="fn" data-r></p>
   <p class="by" data-by data-r><span>Ве молиме одговорете до</span> <span class="nw" data-k="rsvpBy"></span></p>

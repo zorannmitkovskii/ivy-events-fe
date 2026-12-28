@@ -211,7 +211,7 @@ const MAT=(()=>{
     x.putImageData(d,0,y0);return c}
   /* лиени букви: заоблен пресек, старо злато со потемнети длабнатини, сенка врз подлогата */
   function lieno(t,font,tw,th,k,fs,sv){const p=Math.round(26*k),W=Math.round(tw+2*p),H=Math.round(th+2*p);let base;
-    const M=maska(W,H,g=>{g.textBaseline='alphabetic';let f=fs||th*1.5,w,cap,gap;const L=t.filter(Boolean);for(;f>10;f-=1){g.font=font.replace('$',f+'px');w=L.map(s=>{const m=g.measureText(s);return[m.actualBoundingBoxLeft,m.actualBoundingBoxRight]});cap=g.measureText('Н').actualBoundingBoxAscent;gap=f*.13;const s=w.reduce((s,b)=>s+b[0]+b[1],0)+gap*(L.length-1);if(fs||s<=tw&&cap<=th){let X=W/2-s/2;L.forEach((z,i)=>{g.fillText(z,X+w[i][0],H/2+cap/2);X+=w[i][0]+w[i][1]+gap});break}}});
+    const M=maska(W,H,g=>{if(t===POKANA.data.initials&&POKANA.paintSign(g,{cx:W/2,cy:H/2,size:Math.min(tw,th),font:font.replace(/^\D*\$/,'400 $'),line:1.5}))return;g.textBaseline='alphabetic';let f=fs||th*1.5,w,cap,gap;const L=t.filter(Boolean);for(;f>10;f-=1){g.font=font.replace('$',f+'px');w=L.map(s=>{const m=g.measureText(s);return[m.actualBoundingBoxLeft,m.actualBoundingBoxRight]});cap=g.measureText('Н').actualBoundingBoxAscent;gap=f*.13;const s=w.reduce((s,b)=>s+b[0]+b[1],0)+gap*(L.length-1);if(fs||s<=tw&&cap<=th){let X=W/2-s/2;L.forEach((z,i)=>{g.fillText(z,X+w[i][0],H/2+cap/2);X+=w[i][0]+w[i][1]+gap});break}}});
     const r=Math.max(1,Math.round(1.6*k)),a1=box(M.slice(),W,H,1),a2=box(M.slice(),W,H,r),a3=box(M.slice(),W,H,Math.round(3.2*k)),h_=new Float32Array(W*H);for(let i=0;i<h_.length;i++)h_[i]=M[i]*(a2[i]*1.1*r+a3[i]*1.9*k)+a1[i]*.5;
     const hh=box(h_,W,H,1),c=cv(W,H),x=c.getContext('2d'),d=x.createImageData(W,H),a=d.data;let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;const N=box(Float32Array.from({length:W*H},rn),W,H,1);
     for(let y=1;y<H-1;y++)for(let q=1;q<W-1;q++){const i=y*W+q;if(M[i]<.01)continue;let nx=-(hh[i+1]-hh[i-1])*.8,ny=-(hh[i+W]-hh[i-W])*.8;const l=Math.hypot(nx,ny,1);nx/=l;ny/=l;const nz=1/l,df=nx*-.52+ny*-.62+nz*.58,rz=2*df*nz-.58,sp=Math.pow(cl(df),14);
@@ -235,7 +235,7 @@ const NASL=(()=>{
   function fit(el,box){box=box||el.parentElement;el.style.fontSize='';el.style.whiteSpace='nowrap';el.style.display='inline-block';let z=parseFloat(getComputedStyle(el).fontSize);const m=z,ov=()=>el.scrollWidth>box.clientWidth+1||el.offsetWidth>box.clientWidth+1;while(ov()&&z>m*.84){z-=1;el.style.fontSize=z+'px'}if(ov()){z=m;el.style.fontSize='';el.style.whiteSpace='normal';while((ov()||[...el.querySelectorAll('.nw')].some(n=>n.offsetWidth>box.clientWidth))&&z>18){z-=1;el.style.fontSize=z+'px'}}}
   /* медалјон: рамката од корицата, во неа истото кадифе и лиени иницијали */
   function medal(im,k){const c=MAT.cv(592,736),x=c.getContext('2d'),v=MAT.kad(im.medal,k);x.imageSmoothingQuality='high';x.save();x.beginPath();x.ellipse(148*2,180*2,106*2,139*2,0,0,7);x.clip();x.drawImage(v,0,0,592,736);x.restore();x.drawImage(im.ramka,0,0,592,736);
-    const l=MAT.lieno(D.initials,'$ '+FN,278,D.initials.length>1?188:230,2.6);x.drawImage(l,296-l.width/2,364-l.height/2);return c}
+    const l=MAT.lieno(D.initials,'$ '+FN,P.sign?352:278,P.sign?352:D.initials.length>1?188:230,2.6);x.drawImage(l,296-l.width/2,364-l.height/2);return c}
   return{html,ime,fit,medal,FN}})();
 
 (function(){

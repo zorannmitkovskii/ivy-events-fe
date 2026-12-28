@@ -37,6 +37,7 @@ export function buildEventFullPayload({
   entryType,
   entryDesign,
   musicTrack,
+  signLook,
   sectionOrder,
   sectionVisibility,
   sectionLayouts,
@@ -205,6 +206,7 @@ export function buildEventFullPayload({
       scheduleFamily: scheduleFamily || "",
       storyFamily: storyFamily || "",
       music: musicTrack ? { track: musicTrack } : null,
+      sign: signLook || null,
     },
 
     sectionOrder: orderMap,

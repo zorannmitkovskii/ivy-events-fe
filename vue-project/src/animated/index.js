@@ -27,6 +27,11 @@ export function isPremiumDesign(id) {
   return isAnimatedDesign(id) && !!ANIMATED_DESIGNS[id].premium;
 }
 
+/** Has a place for the couple's sign (config/signLooks.js). */
+export function takesSign(id) {
+  return isAnimatedDesign(id) && !!ANIMATED_DESIGNS[id].sign;
+}
+
 const inLang = (names, lang) => names?.[lang] || names?.en || '';
 
 /** The intros offered with a design, the default first. */

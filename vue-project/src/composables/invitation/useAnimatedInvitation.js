@@ -1,6 +1,6 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { ANIMATED_DESIGNS, ANIMATED_GALLERY_MAX, introFor, isAnimatedDesign, variantOfLook } from '@/animated';
+import { ANIMATED_DESIGNS, ANIMATED_GALLERY_MAX, introFor, isAnimatedDesign, takesSign, variantOfLook } from '@/animated';
 import { buildContent, greetingFor, hiddenParts, onlyEntered } from '@/animated/content.js';
 import { withoutUnsavedExamples } from '@/utils/creationSteps';
 import { demoAgeOf } from '@/animated/demoAges.js';
@@ -24,7 +24,7 @@ import { COMPANY_DEMOS, SCHOOL_DEMOS, isAdultBirthday } from '@/animated/presets
 export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotActive, send }) {
   const route = useRoute();
   const {
-    config, rootBg, palette, rsvpConfig, showEntry, entryType, entryDesign,
+    config, rootBg, palette, rsvpConfig, showEntry, entryType, entryDesign, signLook,
     showAgenda, showOurStory, isEditMode, isPrivate, isDesignDemo, isSectionVisible, sectionHasContent,
     eventDetails, photos, backendData, invitedPeople, t,
   } = inv;
@@ -90,6 +90,8 @@ export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotA
     variant: variantOfLook(designId.value, { rootBg: rootBg.value, palette }),
     intro: isSectionVisible('entry') ? introFor(designId.value, entryType.value, entryDesign.value) : '',
     introVisible: showEntry.value,
+    // Chosen with another design: kept, shown only where it has a place.
+    sign: takesSign(designId.value) ? signLook.value : '',
     lang: lang.value,
     content: content.value,
     dear: greetingFor(invitedPeople.value, lang.value, {

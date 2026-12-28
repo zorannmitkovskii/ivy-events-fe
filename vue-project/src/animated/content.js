@@ -18,7 +18,7 @@ const CALENDAR_HOURS = 2;
 const capital = (s) => (s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : '');
 const initial = (name) => (Array.from((name || '').trim())[0] || '').toLocaleUpperCase();
 /** A couple’s two, or one person’s: "Ана Петровска" is АП, while a title keeps its first letter. */
-const initialsOf = (one, other) => {
+export const initialsOf = (one, other) => {
   const words = one.split(/\s+/).filter(Boolean);
   return (!other && words.length === 2 ? words : [one, other]).map(initial).filter(Boolean);
 };

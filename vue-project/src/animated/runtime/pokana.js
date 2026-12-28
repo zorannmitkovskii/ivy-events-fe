@@ -58,6 +58,49 @@
     data.born = ok && y ? String(y - n) : '';
   })();
 
+  /* Знакот со иницијали (shared/znak.js, вчитан само кога парот го избрал). Место во страницата: data-znak="<ширина>";
+     буквите се тогаш заменети со знакот, во бојата и фонтот на елементот. data-znak-fol: елемент со фолија (background-clip:text).
+     За платна: paintSign(g,{cx,cy,size,font}) враќа false кога нема знак, па останува цртањето на буквите. */
+  const INI = (data.initials || []).filter(Boolean).slice(0, 2);
+  const sign = ctx && ctx.sign && window.ZNAK && INI.length && window.ZNAK.LOOKS.includes(ctx.sign) ? ctx.sign : '';
+  const signOpt = o => Object.assign({ look: sign, ini: INI }, o);
+  const paintSign = (g, o) => !!sign && window.ZNAK.paint(g, signOpt(o));
+  const signFont = (font, fn) => { try { document.fonts.load(font.replace('$', '60px'), INI.join('') + 'Н').then(fn, () => {}); } catch (e) { /* останува првото цртање */ } };
+  let signNo = 0;
+  function signSvg(o) {
+    if (!sign) return '';
+    const id = 'z' + (++signNo), box = o.width ? ` x="${o.x}" y="${o.y}" width="${o.width}" height="${o.width}"` : '';
+    const make = () => window.ZNAK.svg(signOpt({ font: o.font, attrs: ` data-z="${id}"${box}${o.color ? ` style="color:${o.color}"` : ''}` }));
+    signFont(o.font, () => document.querySelectorAll(`[data-z="${id}"]`).forEach(e => { e.outerHTML = make(); }));
+    return make();
+  }
+  function signs() {
+    if (!sign) return;
+    document.querySelectorAll('[data-znak]:not(.so-znak)').forEach(el => {
+      const cs = getComputedStyle(el), font = `${cs.fontStyle} ${cs.fontWeight} $ ${cs.fontFamily}`, width = el.dataset.znak;
+      let draw;
+      if ('znakFol' in el.dataset) {
+        const i = document.createElement('i'), c = document.createElement('canvas');
+        for (const k of ['backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'backgroundBlendMode']) i.style[k] = cs[k];
+        i.style.cssText += `;display:block;width:${width};aspect-ratio:1`;
+        c.width = c.height = 640;
+        el.style.background = 'none'; el.style.padding = '0'; el.style.display = 'inline-block';
+        el.replaceChildren(i);
+        draw = () => {
+          const g = c.getContext('2d'); g.clearRect(0, 0, 640, 640);
+          paintSign(g, { font, cx: 320, cy: 320, size: 640 });
+          i.style.webkitMask = i.style.mask = `url(${c.toDataURL()}) center/100% 100% no-repeat`;
+        };
+      } else {
+        // text-shadow не важи за SVG: истите сенки како filter
+        const shade = cs.textShadow && cs.textShadow !== 'none' ? cs.textShadow.split(/,(?![^(]*\))/).map(s => `drop-shadow(${s.trim()})`).join(' ') : '';
+        draw = () => { el.innerHTML = window.ZNAK.svg(signOpt({ font })); const s = el.firstChild.style; s.width = width; s.height = 'auto'; s.flex = 'none'; s.display = 'block'; s.margin = 'auto'; if (shade) { s.filter = shade; s.overflow = 'visible'; } };
+      }
+      el.classList.add('so-znak'); draw(); signFont(font, draw);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', signs);
+
   const qs = new URLSearchParams(location.search);
   const g = (qs.get('g') || '').trim().slice(0, 60);
   const LANG = (ctx && ctx.lang) || qs.get('lang') || 'mk';
@@ -130,7 +173,7 @@
   function finish() { if (finished) return; open(); finished = true; post('finish'); }
   // покана: fn се вика кога насловната навистина ќе се види (веднаш ако нема intro)
   let waiting = !!((ctx && ctx.wait) || qs.get('cekaj') === '1'), queue = [];
-  const start = fn => waiting ? queue.push(fn) : fn();
+  const start = fn => { signs(); return waiting ? queue.push(fn) : fn(); };
   function go() { if (!waiting) return; waiting = false; queue.splice(0).forEach(f => f()); }
   addEventListener('message', e => { if (e.source === window.parent && e.data && e.data.pk === 'go') go(); });
   const still = !!(ctx && ctx.still) || matchMedia('(prefers-reduced-motion: reduce)').matches; // без движење: сè веднаш видливо
@@ -372,7 +415,7 @@
 
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   window.POKANA = { data, dear, guest: g, PHOTO_IDS, photoUrl: U, choice, photo, photos, fill, reveal, countdown, mapUrl, mapOf, hasMap, hasCal, gcalUrl, ics, rsvp,
-    lang: LANG, tr, esc, boja, theme, mix, readable, contrast, open, finish, start, go, still, embedded: !!ctx };
+    lang: LANG, tr, esc, boja, theme, mix, readable, contrast, open, finish, start, go, sign, signs, signSvg, paintSign, still, embedded: !!ctx };
   // font-size без премин: кај „намалено движење“ скриптата за долго име инаку ја чита старата големина
   const nm = document.createElement('style');
   nm.textContent = '@media (prefers-reduced-motion:reduce){.hero h1,footer .n,.name{transition-property:none!important}}';

@@ -116,7 +116,7 @@ const MAT=(()=>{
   /* печат: буквите се вдлабнати, горниот лев ѕид е во сенка, долниот десен фаќа светло; дното ја задржува шарата на восокот */
   function pechat(img,ini,font,ton){const c=put(img),x=c.getContext('2d'),t=ini.filter(Boolean),W=220,H=300,ox=TX[0]-110,oy=TX[1]-150;
     if(ton){const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){a[i]*=ton[0];a[i+1]*=ton[1];a[i+2]*=ton[2]}x.putImageData(d,0,0)}
-    const M=maska(W,H,g=>{g.textAlign='left';g.textBaseline='alphabetic';let f=126,ws,cap,gap;for(;f>24;f-=2){g.font='500 '+f+'px '+font;ws=t.map(s=>{const m=g.measureText(s);return[m.actualBoundingBoxLeft,m.actualBoundingBoxRight]});cap=g.measureText('Н').actualBoundingBoxAscent;gap=f*.1;
+    const M=maska(W,H,g=>{if(POKANA.paintSign(g,{cx:W/2,cy:H/2,size:2*TX[2]*1.02,font:'500 $ '+font,line:1.5}))return;g.textAlign='left';g.textBaseline='alphabetic';let f=126,ws,cap,gap;for(;f>24;f-=2){g.font='500 '+f+'px '+font;ws=t.map(s=>{const m=g.measureText(s);return[m.actualBoundingBoxLeft,m.actualBoundingBoxRight]});cap=g.measureText('Н').actualBoundingBoxAscent;gap=f*.1;
         const w=ws.reduce((s,b)=>s+b[0]+b[1],0)+gap*(t.length-1);if((w/2/(TX[2]*.9))**2+(cap/2/(TX[3]*.9))**2<=1&&w/2<TX[2]*.8){let X=W/2-w/2;t.forEach((s,i)=>{g.fillText(s,X+ws[i][0],H/2+cap/2);X+=ws[i][0]+ws[i][1]+gap});break}}});
     const b1=box(M.slice(),W,H,1),b2=box(M.slice(),W,H,4),d=x.getImageData(ox,oy,W,H),a=d.data;
     for(let y=1;y<H-1;y++)for(let q=1;q<W-1;q++){const i=y*W+q,s1=(b1[i+1]-b1[i-1])*.6+(b1[i+W]-b1[i-W])*.75,s2=(b2[i+1]-b2[i-1])*.6+(b2[i+W]-b2[i-W])*.75;if(!s1&&!s2&&!M[i])continue;

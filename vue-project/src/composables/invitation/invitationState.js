@@ -33,6 +33,8 @@ export function createInvitationState({ preset, t, isEditMode, formatDateFull, r
   // The song (config/musicTracks.js); '' = none. The couple's, not the design's:
   // it stays when the design is switched.
   const musicTrack = ref('');
+  // The couple's sign (config/signLooks.js); '' = the design's own initials.
+  const signLook = ref('');
 
   /* ---- Hero/section family (switchable in edit mode) ------------- */
   const heroFamily = ref(preset.family || 'coastal');
@@ -135,7 +137,7 @@ export function createInvitationState({ preset, t, isEditMode, formatDateFull, r
 
   return {
     rootRef, entryRef, editsOnPhone,
-    isGuestVisit, showEntry, showAgenda, showOurStory, entryType, entryDesign, musicTrack,
+    isGuestVisit, showEntry, showAgenda, showOurStory, entryType, entryDesign, musicTrack, signLook,
     heroFamily, detailsFamily, scheduleFamily, storyFamily,
     rootBg, palette, fonts, buttonStyle, cardStyle, spacingPreset, rsvpConfig,
     config, backendData, serverStoryImageCount,
