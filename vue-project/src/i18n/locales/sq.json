@@ -3213,6 +3213,11 @@
     "theGroom": "Dhëndri",
     "and": "&",
     "tapToEnter": "Prekni një foto për të hyrë",
+    "scratch": {
+      "hint": "Gërvishtni datën",
+      "show": "Shfaq datën",
+      "first": "Zbuloni datën së pari"
+    },
     "tapToOpen": "Prekni për ta hapur",
     "skipIntro": "Kalo",
     "heroQuote": "Përgjithmonë fillon tani.",
@@ -3836,6 +3841,10 @@
     "sectionList": {
       "label": "Pjesët e ftesës",
       "back": "Kthehu"
+    },
+    "scratchDate": {
+      "label": "Data të gërvishtet",
+      "hint": "Mysafirët e zbulojnë datën duke gërvishtur me gisht. Deri atëherë janë të fshehura edhe numërimi, programi dhe afati i përgjigjes."
     },
     "invitationLang": {
       "label": "Gjuha e ftesës",

@@ -1,6 +1,6 @@
 /* Generated from the animated collections (vo-ivy.mjs). Do not edit by hand.
  *
- * DESIGNS: id -> { name, category (none = weddings), group ('adult' = a grown-up's birthday), premium (sold with the two higher packages), sign (has a place for the couple's sign), intros (first = default),
+ * DESIGNS: id -> { name, category (none = weddings), group ('adult' = a grown-up's birthday), premium (sold with the two higher packages), sign (has a place for the couple's sign), scratch (its date can be scratched off), intros (first = default),
  * variants: 4 colourings }.
  * A variant's `t` holds the six colours an opening is painted with.
  * INTROS:  id -> name per language.
@@ -8,6 +8,7 @@
 export const ANIMATED_DESIGNS = {
   "ohrid": {
     "name": "Ohrid",
+    "scratch": true,
     "intros": [
       "waves",
       "bloom",
@@ -188,6 +189,7 @@ export const ANIMATED_DESIGNS = {
   },
   "velvet-gold": {
     "name": "Velvet & Gold",
+    "scratch": true,
     "intros": [
       "curtain",
       "doors",
@@ -278,6 +280,7 @@ export const ANIMATED_DESIGNS = {
   },
   "watercolor-bloom": {
     "name": "Watercolor Bloom",
+    "scratch": true,
     "intros": [
       "bloom",
       "butterflies",
@@ -368,6 +371,7 @@ export const ANIMATED_DESIGNS = {
   },
   "mediterranean": {
     "name": "Mediterranean",
+    "scratch": true,
     "intros": [
       "shutters",
       "waves",
@@ -548,6 +552,7 @@ export const ANIMATED_DESIGNS = {
   },
   "art-deco": {
     "name": "Art Deco",
+    "scratch": true,
     "intros": [
       "champagne",
       "curtain",
@@ -638,6 +643,7 @@ export const ANIMATED_DESIGNS = {
   },
   "boho": {
     "name": "Boho",
+    "scratch": true,
     "intros": [
       "paper-layers",
       "butterflies",
@@ -818,6 +824,7 @@ export const ANIMATED_DESIGNS = {
   },
   "winter-tale": {
     "name": "Winter Tale",
+    "scratch": true,
     "intros": [
       "sparklers",
       "constellation",
@@ -908,6 +915,7 @@ export const ANIMATED_DESIGNS = {
   },
   "spring-garden": {
     "name": "Spring Garden",
+    "scratch": true,
     "intros": [
       "butterflies",
       "bloom",
@@ -998,6 +1006,7 @@ export const ANIMATED_DESIGNS = {
   },
   "vineyard": {
     "name": "Vineyard",
+    "scratch": true,
     "intros": [
       "book",
       "doors",
@@ -1088,6 +1097,7 @@ export const ANIMATED_DESIGNS = {
   },
   "scrapbook": {
     "name": "Scrapbook",
+    "scratch": true,
     "intros": [
       "instant-photo",
       "photo-stack",
@@ -1178,6 +1188,7 @@ export const ANIMATED_DESIGNS = {
   },
   "rose-marble": {
     "name": "Rose Marble",
+    "scratch": true,
     "intros": [
       "keyhole",
       "envelope-crack",
@@ -1269,6 +1280,7 @@ export const ANIMATED_DESIGNS = {
   "japanese-calm": {
     "name": "Japanese Calm",
     "sign": true,
+    "scratch": true,
     "intros": [
       "origami",
       "ink",
@@ -1359,6 +1371,7 @@ export const ANIMATED_DESIGNS = {
   },
   "tropical": {
     "name": "Tropical",
+    "scratch": true,
     "intros": [
       "puzzle",
       "waves",
@@ -1449,6 +1462,7 @@ export const ANIMATED_DESIGNS = {
   },
   "retro-seventies": {
     "name": "Retro Seventies",
+    "scratch": true,
     "intros": [
       "vinyl",
       "old-film",
@@ -1539,6 +1553,7 @@ export const ANIMATED_DESIGNS = {
   },
   "french-garden": {
     "name": "French Garden",
+    "scratch": true,
     "intros": [
       "doors",
       "envelope",
@@ -1630,6 +1645,7 @@ export const ANIMATED_DESIGNS = {
   "night-sky": {
     "name": "Night Sky",
     "sign": true,
+    "scratch": true,
     "intros": [
       "constellation",
       "lanterns",
@@ -1720,6 +1736,7 @@ export const ANIMATED_DESIGNS = {
   },
   "mountain-lodge": {
     "name": "Mountain Lodge",
+    "scratch": true,
     "intros": [
       "lanterns",
       "shutters",
@@ -1810,6 +1827,7 @@ export const ANIMATED_DESIGNS = {
   },
   "city-lights": {
     "name": "City Lights",
+    "scratch": true,
     "intros": [
       "scratch",
       "champagne",
@@ -1901,6 +1919,7 @@ export const ANIMATED_DESIGNS = {
   "classic-mono": {
     "name": "Classic Mono",
     "sign": true,
+    "scratch": true,
     "intros": [
       "old-film",
       "fountain-pen",
@@ -1991,6 +2010,7 @@ export const ANIMATED_DESIGNS = {
   },
   "blush-pearls": {
     "name": "Blush & Pearls",
+    "scratch": true,
     "intros": [
       "petals",
       "envelope-crack",
@@ -2081,6 +2101,7 @@ export const ANIMATED_DESIGNS = {
   },
   "eucalyptus": {
     "name": "Eucalyptus",
+    "scratch": true,
     "intros": [
       "envelope-crack",
       "envelope",
@@ -2171,6 +2192,7 @@ export const ANIMATED_DESIGNS = {
   },
   "parchment": {
     "name": "Parchment",
+    "scratch": true,
     "intros": [
       "scroll",
       "envelope-crack",
@@ -2261,6 +2283,7 @@ export const ANIMATED_DESIGNS = {
   },
   "lavender": {
     "name": "Lavender Fields",
+    "scratch": true,
     "intros": [
       "w2-lavender",
       "w2-wildflowers",
@@ -2351,6 +2374,7 @@ export const ANIMATED_DESIGNS = {
   },
   "olive-branch": {
     "name": "Olive Branch",
+    "scratch": true,
     "intros": [
       "w2-olive-branch",
       "w2-tuscany",
@@ -2441,6 +2465,7 @@ export const ANIMATED_DESIGNS = {
   },
   "wildflowers": {
     "name": "Wildflowers",
+    "scratch": true,
     "intros": [
       "w2-wildflowers",
       "w2-sunflowers",
@@ -2531,6 +2556,7 @@ export const ANIMATED_DESIGNS = {
   },
   "sunflowers": {
     "name": "Sunflowers",
+    "scratch": true,
     "intros": [
       "w2-sunflowers",
       "w2-honeycomb",
@@ -2622,6 +2648,7 @@ export const ANIMATED_DESIGNS = {
   "magnolia": {
     "name": "Magnolia",
     "sign": true,
+    "scratch": true,
     "intros": [
       "w2-magnolia",
       "w2-watercolor-mountains",
@@ -2713,6 +2740,7 @@ export const ANIMATED_DESIGNS = {
   "dark-botanical": {
     "name": "Dark Botanical",
     "sign": true,
+    "scratch": true,
     "intros": [
       "w2-dark-botanical",
       "w2-rococo",
@@ -2803,6 +2831,7 @@ export const ANIMATED_DESIGNS = {
   },
   "herbarium": {
     "name": "Herbarium",
+    "scratch": true,
     "intros": [
       "w2-herbarium",
       "w2-magnolia",
@@ -2893,6 +2922,7 @@ export const ANIMATED_DESIGNS = {
   },
   "fern-forest": {
     "name": "Fern Forest",
+    "scratch": true,
     "intros": [
       "w2-fern-forest",
       "w2-old-oak",
@@ -2983,6 +3013,7 @@ export const ANIMATED_DESIGNS = {
   },
   "rose-garden": {
     "name": "Rose Garden",
+    "scratch": true,
     "intros": [
       "w2-rose-garden",
       "w2-fairytale",
@@ -3073,6 +3104,7 @@ export const ANIMATED_DESIGNS = {
   },
   "tuscany": {
     "name": "Tuscany",
+    "scratch": true,
     "intros": [
       "w2-tuscany",
       "w2-olive-branch",
@@ -3163,6 +3195,7 @@ export const ANIMATED_DESIGNS = {
   },
   "santorini": {
     "name": "Santorini",
+    "scratch": true,
     "intros": [
       "w2-santorini",
       "w2-seashore",
@@ -3253,6 +3286,7 @@ export const ANIMATED_DESIGNS = {
   },
   "seashore": {
     "name": "Seashore",
+    "scratch": true,
     "intros": [
       "w2-seashore",
       "w2-santorini",
@@ -3343,6 +3377,7 @@ export const ANIMATED_DESIGNS = {
   },
   "nautical": {
     "name": "Nautical",
+    "scratch": true,
     "intros": [
       "w2-nautical",
       "w2-seashore",
@@ -3433,6 +3468,7 @@ export const ANIMATED_DESIGNS = {
   },
   "autumn-leaves": {
     "name": "Autumn Leaves",
+    "scratch": true,
     "intros": [
       "w2-autumn-leaves",
       "w2-fern-forest",
@@ -3523,6 +3559,7 @@ export const ANIMATED_DESIGNS = {
   },
   "winter-warmth": {
     "name": "Winter Warmth",
+    "scratch": true,
     "intros": [
       "w2-winter-warmth",
       "w2-long-table",
@@ -3613,6 +3650,7 @@ export const ANIMATED_DESIGNS = {
   },
   "sun-and-moon": {
     "name": "Sun and Moon",
+    "scratch": true,
     "intros": [
       "w2-sun-and-moon",
       "w2-pocket-watch",
@@ -3704,6 +3742,7 @@ export const ANIMATED_DESIGNS = {
   "art-nouveau": {
     "name": "Art Nouveau",
     "sign": true,
+    "scratch": true,
     "intros": [
       "w2-art-nouveau",
       "w2-peacock",
@@ -3795,6 +3834,7 @@ export const ANIMATED_DESIGNS = {
   "rococo": {
     "name": "Rococo",
     "sign": true,
+    "scratch": true,
     "intros": [
       "w2-rococo",
       "w2-dark-botanical",
@@ -3886,6 +3926,7 @@ export const ANIMATED_DESIGNS = {
   "blue-porcelain": {
     "name": "Blue Porcelain",
     "sign": true,
+    "scratch": true,
     "intros": [
       "w2-blue-porcelain",
       "w2-kintsugi",
@@ -3977,6 +4018,7 @@ export const ANIMATED_DESIGNS = {
   "paper-lace": {
     "name": "Paper Lace",
     "sign": true,
+    "scratch": true,
     "intros": [
       "w2-paper-lace",
       "w2-white-paper",
@@ -4067,6 +4109,7 @@ export const ANIMATED_DESIGNS = {
   },
   "newspaper": {
     "name": "Wedding Gazette",
+    "scratch": true,
     "intros": [
       "w2-newspaper",
       "w2-typewriter",
@@ -4157,6 +4200,7 @@ export const ANIMATED_DESIGNS = {
   },
   "boarding-pass": {
     "name": "Boarding Pass",
+    "scratch": true,
     "intros": [
       "w2-boarding-pass",
       "w2-nautical",
@@ -4247,6 +4291,7 @@ export const ANIMATED_DESIGNS = {
   },
   "postcard": {
     "name": "Vintage Postcard",
+    "scratch": true,
     "intros": [
       "w2-postcard",
       "w2-boarding-pass",
@@ -4337,6 +4382,7 @@ export const ANIMATED_DESIGNS = {
   },
   "cinema": {
     "name": "Cinema",
+    "scratch": true,
     "intros": [
       "w2-cinema",
       "w2-neon-glow",
@@ -4427,6 +4473,7 @@ export const ANIMATED_DESIGNS = {
   },
   "neon-glow": {
     "name": "Neon Glow",
+    "scratch": true,
     "intros": [
       "w2-neon-glow",
       "w2-cinema",
@@ -4517,6 +4564,7 @@ export const ANIMATED_DESIGNS = {
   },
   "music-festival": {
     "name": "Music Festival",
+    "scratch": true,
     "intros": [
       "w2-music-festival",
       "w2-neon-glow",
@@ -4607,6 +4655,7 @@ export const ANIMATED_DESIGNS = {
   },
   "one-line": {
     "name": "One Line",
+    "scratch": true,
     "intros": [
       "w2-one-line",
       "w2-watercolor-mountains",
@@ -4697,6 +4746,7 @@ export const ANIMATED_DESIGNS = {
   },
   "watercolor-mountains": {
     "name": "Watercolour Mountains",
+    "scratch": true,
     "intros": [
       "w2-watercolor-mountains",
       "w2-one-line",
@@ -4787,6 +4837,7 @@ export const ANIMATED_DESIGNS = {
   },
   "terrazzo": {
     "name": "Terrazzo",
+    "scratch": true,
     "intros": [
       "w2-terrazzo",
       "w2-agate",
@@ -4877,6 +4928,7 @@ export const ANIMATED_DESIGNS = {
   },
   "golden-geometry": {
     "name": "Golden Geometry",
+    "scratch": true,
     "intros": [
       "w2-golden-geometry",
       "w2-rings",
@@ -4967,6 +5019,7 @@ export const ANIMATED_DESIGNS = {
   },
   "agate": {
     "name": "Agate",
+    "scratch": true,
     "intros": [
       "w2-agate",
       "w2-kintsugi",
@@ -5057,6 +5110,7 @@ export const ANIMATED_DESIGNS = {
   },
   "peacock": {
     "name": "Peacock",
+    "scratch": true,
     "intros": [
       "w2-peacock",
       "w2-art-nouveau",
@@ -5147,6 +5201,7 @@ export const ANIMATED_DESIGNS = {
   },
   "swans": {
     "name": "Swans",
+    "scratch": true,
     "intros": [
       "w2-swans",
       "w2-white-doves",
@@ -5237,6 +5292,7 @@ export const ANIMATED_DESIGNS = {
   },
   "white-doves": {
     "name": "White Doves",
+    "scratch": true,
     "intros": [
       "w2-white-doves",
       "w2-swans",
@@ -5328,6 +5384,7 @@ export const ANIMATED_DESIGNS = {
   "letterpress-crest": {
     "name": "Letterpress Crest",
     "sign": true,
+    "scratch": true,
     "intros": [
       "w2-letterpress-crest",
       "w2-paper-lace",
@@ -5418,6 +5475,7 @@ export const ANIMATED_DESIGNS = {
   },
   "long-table": {
     "name": "Long Table",
+    "scratch": true,
     "intros": [
       "w2-long-table",
       "w2-tuscany",
@@ -5508,6 +5566,7 @@ export const ANIMATED_DESIGNS = {
   },
   "picnic": {
     "name": "Picnic",
+    "scratch": true,
     "intros": [
       "w2-picnic",
       "w2-honeycomb",
@@ -5598,6 +5657,7 @@ export const ANIMATED_DESIGNS = {
   },
   "just-married": {
     "name": "Just Married",
+    "scratch": true,
     "intros": [
       "w2-just-married",
       "w2-picnic",
@@ -5688,6 +5748,7 @@ export const ANIMATED_DESIGNS = {
   },
   "pocket-watch": {
     "name": "Pocket Watch",
+    "scratch": true,
     "intros": [
       "w2-pocket-watch",
       "w2-library-card",
@@ -5868,6 +5929,7 @@ export const ANIMATED_DESIGNS = {
   },
   "library-card": {
     "name": "Library Card",
+    "scratch": true,
     "intros": [
       "w2-library-card",
       "w2-typewriter",
@@ -5958,6 +6020,7 @@ export const ANIMATED_DESIGNS = {
   },
   "our-song": {
     "name": "Our Song",
+    "scratch": true,
     "intros": [
       "w2-our-song",
       "w2-first-dance",
@@ -6048,6 +6111,7 @@ export const ANIMATED_DESIGNS = {
   },
   "first-dance": {
     "name": "First Dance",
+    "scratch": true,
     "intros": [
       "w2-first-dance",
       "w2-our-song",
@@ -6138,6 +6202,7 @@ export const ANIMATED_DESIGNS = {
   },
   "rings": {
     "name": "Wedding Rings",
+    "scratch": true,
     "intros": [
       "w2-rings",
       "w2-agate",
@@ -6228,6 +6293,7 @@ export const ANIMATED_DESIGNS = {
   },
   "honeycomb": {
     "name": "Honeycomb",
+    "scratch": true,
     "intros": [
       "w2-honeycomb",
       "w2-picnic",
@@ -6319,6 +6385,7 @@ export const ANIMATED_DESIGNS = {
   "kintsugi": {
     "name": "Kintsugi",
     "sign": true,
+    "scratch": true,
     "intros": [
       "w2-kintsugi",
       "w2-blue-porcelain",
@@ -6410,6 +6477,7 @@ export const ANIMATED_DESIGNS = {
   "white-paper": {
     "name": "White Paper",
     "sign": true,
+    "scratch": true,
     "intros": [
       "w2-white-paper",
       "w2-paper-lace",
@@ -6500,6 +6568,7 @@ export const ANIMATED_DESIGNS = {
   },
   "patisserie": {
     "name": "Patisserie",
+    "scratch": true,
     "intros": [
       "w2-patisserie",
       "w2-picnic",
@@ -6590,6 +6659,7 @@ export const ANIMATED_DESIGNS = {
   },
   "fairytale": {
     "name": "Fairytale",
+    "scratch": true,
     "intros": [
       "w2-fairytale",
       "w2-rose-garden",
@@ -6680,6 +6750,7 @@ export const ANIMATED_DESIGNS = {
   },
   "old-oak": {
     "name": "Old Oak",
+    "scratch": true,
     "intros": [
       "w2-old-oak",
       "w2-fern-forest",
@@ -6771,6 +6842,7 @@ export const ANIMATED_DESIGNS = {
   "grad-academic": {
     "name": "Classic Academic",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-crest-envelope",
       "grad-laurel",
@@ -7044,6 +7116,7 @@ export const ANIMATED_DESIGNS = {
   "grad-chalkboard": {
     "name": "Chalkboard",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-chalkboard",
       "grad-notebook",
@@ -7135,6 +7208,7 @@ export const ANIMATED_DESIGNS = {
   "grad-gala": {
     "name": "Black and Gold Gala",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-confetti",
       "grad-toast",
@@ -7226,6 +7300,7 @@ export const ANIMATED_DESIGNS = {
   "grad-yearbook": {
     "name": "Yearbook",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-polaroid",
       "grad-student-record",
@@ -7317,6 +7392,7 @@ export const ANIMATED_DESIGNS = {
   "grad-notebook": {
     "name": "Notebook",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-notebook",
       "grad-student-record",
@@ -7499,6 +7575,7 @@ export const ANIMATED_DESIGNS = {
   "grad-laurel": {
     "name": "Laurel and Olive",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-laurel",
       "grad-ribbon-diploma",
@@ -7590,6 +7667,7 @@ export const ANIMATED_DESIGNS = {
   "grad-confetti": {
     "name": "Confetti Party",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-balloons",
       "grad-confetti",
@@ -7681,6 +7759,7 @@ export const ANIMATED_DESIGNS = {
   "grad-deco": {
     "name": "Deco Night",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-rosette",
       "grad-stage-curtain",
@@ -7772,6 +7851,7 @@ export const ANIMATED_DESIGNS = {
   "grad-to-the-stars": {
     "name": "To the Stars",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-star-cap",
       "grad-fireworks",
@@ -7863,6 +7943,7 @@ export const ANIMATED_DESIGNS = {
   "grad-blueprint": {
     "name": "Blueprint",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-paper-plane",
       "grad-chalkboard",
@@ -7954,6 +8035,7 @@ export const ANIMATED_DESIGNS = {
   "grad-white-coat": {
     "name": "White Coat",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-hall-doors",
       "grad-cap-toss",
@@ -8045,6 +8127,7 @@ export const ANIMATED_DESIGNS = {
   "grad-columns": {
     "name": "Columns",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-hall-doors",
       "grad-crest-envelope",
@@ -8136,6 +8219,7 @@ export const ANIMATED_DESIGNS = {
   "grad-retro-college": {
     "name": "Retro College",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-cap-toss",
       "grad-tassel",
@@ -8227,6 +8311,7 @@ export const ANIMATED_DESIGNS = {
   "grad-memories": {
     "name": "Student Memories",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-polaroid",
       "grad-confetti",
@@ -8318,6 +8403,7 @@ export const ANIMATED_DESIGNS = {
   "grad-june-garden": {
     "name": "June Garden",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-laurel",
       "grad-balloons",
@@ -8409,6 +8495,7 @@ export const ANIMATED_DESIGNS = {
   "grad-neon": {
     "name": "Neon",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-fireworks",
       "grad-toast",
@@ -8500,6 +8587,7 @@ export const ANIMATED_DESIGNS = {
   "grad-next-stop": {
     "name": "Next Stop",
     "category": "GRADUATION",
+    "scratch": true,
     "intros": [
       "grad-paper-plane",
       "grad-star-cap",
@@ -8591,6 +8679,7 @@ export const ANIMATED_DESIGNS = {
   "corp-classic": {
     "name": "Corporate Classic",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-box",
       "corp-ballroom",
@@ -8682,6 +8771,7 @@ export const ANIMATED_DESIGNS = {
   "corp-swiss": {
     "name": "Swiss Grid",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-panels",
       "corp-business-card",
@@ -8773,6 +8863,7 @@ export const ANIMATED_DESIGNS = {
   "corp-glass": {
     "name": "Glass and Steel",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-glass-doors",
       "corp-elevator",
@@ -8864,6 +8955,7 @@ export const ANIMATED_DESIGNS = {
   "corp-conference": {
     "name": "Conference",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-badge",
       "corp-stage",
@@ -8955,6 +9047,7 @@ export const ANIMATED_DESIGNS = {
   "corp-tech": {
     "name": "Tech Dark",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-network",
       "corp-laptop",
@@ -9137,6 +9230,7 @@ export const ANIMATED_DESIGNS = {
   "corp-launch": {
     "name": "Product Launch",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-unveiling",
       "corp-rocket",
@@ -9319,6 +9413,7 @@ export const ANIMATED_DESIGNS = {
   "corp-awards": {
     "name": "Awards Night",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-trophy",
       "corp-fame-star",
@@ -9410,6 +9505,7 @@ export const ANIMATED_DESIGNS = {
   "corp-jubilee": {
     "name": "Jubilee",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-confetti",
       "corp-toast",
@@ -9501,6 +9597,7 @@ export const ANIMATED_DESIGNS = {
   "corp-new-year": {
     "name": "New Year Party",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-fireworks",
       "corp-lights",
@@ -9592,6 +9689,7 @@ export const ANIMATED_DESIGNS = {
   "corp-winter": {
     "name": "Winter Cocktail",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-snow-globe",
       "corp-lights",
@@ -9683,6 +9781,7 @@ export const ANIMATED_DESIGNS = {
   "corp-terrace": {
     "name": "Summer Terrace",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-toast",
       "corp-lights",
@@ -9774,6 +9873,7 @@ export const ANIMATED_DESIGNS = {
   "corp-mountain": {
     "name": "Team Building: Mountain",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-compass",
       "corp-paper-plane",
@@ -10138,6 +10238,7 @@ export const ANIMATED_DESIGNS = {
   "corp-breakfast": {
     "name": "Business Breakfast",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-coffee",
       "corp-business-card",
@@ -10229,6 +10330,7 @@ export const ANIMATED_DESIGNS = {
   "corp-networking": {
     "name": "Networking",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-business-card",
       "corp-toast",
@@ -10320,6 +10422,7 @@ export const ANIMATED_DESIGNS = {
   "corp-opening": {
     "name": "Grand Opening",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-ribbon-cut",
       "corp-glass-doors",
@@ -10502,6 +10605,7 @@ export const ANIMATED_DESIGNS = {
   "corp-report": {
     "name": "Annual Report",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-chart",
       "corp-projector",
@@ -10593,6 +10697,7 @@ export const ANIMATED_DESIGNS = {
   "corp-assembly": {
     "name": "Formal Assembly",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-stamp",
       "corp-signature",
@@ -10684,6 +10789,7 @@ export const ANIMATED_DESIGNS = {
   "corp-press": {
     "name": "Press Conference",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-microphone",
       "corp-stamp",
@@ -10775,6 +10881,7 @@ export const ANIMATED_DESIGNS = {
   "corp-magazine": {
     "name": "Business Magazine",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-panels",
       "corp-business-card",
@@ -10957,6 +11064,7 @@ export const ANIMATED_DESIGNS = {
   "corp-bauhaus": {
     "name": "Bauhaus",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-panels",
       "corp-cubes",
@@ -11048,6 +11156,7 @@ export const ANIMATED_DESIGNS = {
   "corp-poster": {
     "name": "Fifties Poster",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-panels",
       "corp-clapper",
@@ -11139,6 +11248,7 @@ export const ANIMATED_DESIGNS = {
   "corp-mid-century": {
     "name": "Mid-Century",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-calendar",
       "corp-flip-clock",
@@ -11230,6 +11340,7 @@ export const ANIMATED_DESIGNS = {
   "corp-deco-tower": {
     "name": "Deco Tower",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-ballroom",
       "corp-elevator",
@@ -11321,6 +11432,7 @@ export const ANIMATED_DESIGNS = {
   "corp-marble": {
     "name": "Marble and Brass",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-vault",
       "corp-fame-star",
@@ -11412,6 +11524,7 @@ export const ANIMATED_DESIGNS = {
   "corp-private-dinner": {
     "name": "Private Dinner",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-velvet-rope",
       "corp-box",
@@ -11503,6 +11616,7 @@ export const ANIMATED_DESIGNS = {
   "corp-wine": {
     "name": "Wine Tasting",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-toast",
       "corp-box",
@@ -11594,6 +11708,7 @@ export const ANIMATED_DESIGNS = {
   "corp-fair": {
     "name": "Trade Fair",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-badge",
       "corp-ticket",
@@ -11685,6 +11800,7 @@ export const ANIMATED_DESIGNS = {
   "corp-ticket": {
     "name": "Ticket",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-ticket",
       "corp-departures",
@@ -11776,6 +11892,7 @@ export const ANIMATED_DESIGNS = {
   "corp-travel": {
     "name": "Business Trip",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-departures",
       "corp-paper-plane",
@@ -11958,6 +12075,7 @@ export const ANIMATED_DESIGNS = {
   "corp-charity": {
     "name": "Charity Evening",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-letter",
       "corp-toast",
@@ -12049,6 +12167,7 @@ export const ANIMATED_DESIGNS = {
   "corp-green": {
     "name": "Sustainability",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-paper-plane",
       "corp-folder",
@@ -12140,6 +12259,7 @@ export const ANIMATED_DESIGNS = {
   "corp-medical": {
     "name": "Medical Congress",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-network",
       "corp-badge",
@@ -12231,6 +12351,7 @@ export const ANIMATED_DESIGNS = {
   "corp-symposium": {
     "name": "Scientific Symposium",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-signature",
       "corp-folder",
@@ -12322,6 +12443,7 @@ export const ANIMATED_DESIGNS = {
   "corp-gallery": {
     "name": "Gallery",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-unveiling",
       "corp-glass-doors",
@@ -12413,6 +12535,7 @@ export const ANIMATED_DESIGNS = {
   "corp-fashion": {
     "name": "Fashion Show",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-searchlights",
       "corp-red-carpet",
@@ -12504,6 +12627,7 @@ export const ANIMATED_DESIGNS = {
   "corp-car": {
     "name": "Car Premiere",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-searchlights",
       "corp-unveiling",
@@ -12686,6 +12810,7 @@ export const ANIMATED_DESIGNS = {
   "corp-demo-day": {
     "name": "Demo Day",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-notification",
       "corp-rocket",
@@ -12777,6 +12902,7 @@ export const ANIMATED_DESIGNS = {
   "corp-city": {
     "name": "Isometric City",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-cubes",
       "corp-skyline",
@@ -12868,6 +12994,7 @@ export const ANIMATED_DESIGNS = {
   "corp-gradient": {
     "name": "Soft Gradient",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-notification",
       "corp-network",
@@ -12959,6 +13086,7 @@ export const ANIMATED_DESIGNS = {
   "corp-folk": {
     "name": "Macedonian Motif",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-letter",
       "corp-box",
@@ -13050,6 +13178,7 @@ export const ANIMATED_DESIGNS = {
   "corp-photo": {
     "name": "Full Photo",
     "category": "CORPORATE",
+    "scratch": true,
     "intros": [
       "corp-blinds",
       "corp-neon",
@@ -13141,6 +13270,7 @@ export const ANIMATED_DESIGNS = {
   "prom-red-carpet": {
     "name": "Red Carpet",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-red-carpet",
       "prom-spotlights",
@@ -13232,6 +13362,7 @@ export const ANIMATED_DESIGNS = {
   "prom-disco": {
     "name": "Disco Ball",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-disco",
       "prom-foil-curtain",
@@ -13323,6 +13454,7 @@ export const ANIMATED_DESIGNS = {
   "prom-neon": {
     "name": "Neon Sign",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-neon",
       "prom-playlist",
@@ -13414,6 +13546,7 @@ export const ANIMATED_DESIGNS = {
   "prom-chalkboard": {
     "name": "School Board",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-chalkboard",
       "prom-last-bell",
@@ -13505,6 +13638,7 @@ export const ANIMATED_DESIGNS = {
   "prom-notebook": {
     "name": "Maths Notebook",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-notebook",
       "prom-paper-plane",
@@ -13687,6 +13821,7 @@ export const ANIMATED_DESIGNS = {
   "prom-golden-confetti": {
     "name": "Golden Confetti",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-confetti",
       "prom-cap-toss",
@@ -13778,6 +13913,7 @@ export const ANIMATED_DESIGNS = {
   "prom-ticket": {
     "name": "Admit One",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-ticket",
       "prom-spotlights",
@@ -13869,6 +14005,7 @@ export const ANIMATED_DESIGNS = {
   "prom-photo-booth": {
     "name": "Photo Booth",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-photo-booth",
       "prom-vanity-mirror",
@@ -13960,6 +14097,7 @@ export const ANIMATED_DESIGNS = {
   "prom-hologram": {
     "name": "Hologram",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-playlist",
       "prom-neon",
@@ -14233,6 +14371,7 @@ export const ANIMATED_DESIGNS = {
   "prom-aurora": {
     "name": "Aurora",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-fireworks",
       "prom-confetti",
@@ -14324,6 +14463,7 @@ export const ANIMATED_DESIGNS = {
   "prom-skyline": {
     "name": "Skyline at Night",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-fireworks",
       "prom-spotlights",
@@ -14415,6 +14555,7 @@ export const ANIMATED_DESIGNS = {
   "prom-peonies": {
     "name": "Rose Gold Peonies",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-vanity-mirror",
       "prom-foil-curtain",
@@ -14506,6 +14647,7 @@ export const ANIMATED_DESIGNS = {
   "prom-velvet": {
     "name": "Emerald Velvet",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-diploma",
       "prom-red-carpet",
@@ -14597,6 +14739,7 @@ export const ANIMATED_DESIGNS = {
   "prom-tuxedo": {
     "name": "Tuxedo",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-walk-of-fame",
       "prom-red-carpet",
@@ -14779,6 +14922,7 @@ export const ANIMATED_DESIGNS = {
   "prom-certificate": {
     "name": "Certificate",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-diploma",
       "prom-class-register",
@@ -14870,6 +15014,7 @@ export const ANIMATED_DESIGNS = {
   "prom-playlist": {
     "name": "Playlist",
     "category": "PROM",
+    "scratch": true,
     "intros": [
       "prom-playlist",
       "prom-disco",
@@ -14961,6 +15106,7 @@ export const ANIMATED_DESIGNS = {
   "kids-space": {
     "name": "Space Adventure",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-space",
       "kids-aliens",
@@ -15052,6 +15198,7 @@ export const ANIMATED_DESIGNS = {
   "kids-dinosaurs": {
     "name": "Dinosaurs",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-dinosaurs",
       "kids-safari",
@@ -15143,6 +15290,7 @@ export const ANIMATED_DESIGNS = {
   "kids-unicorn": {
     "name": "Unicorn and Rainbow",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-unicorn",
       "kids-balloons",
@@ -15234,6 +15382,7 @@ export const ANIMATED_DESIGNS = {
   "kids-pirates": {
     "name": "Pirates",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-pirates",
       "kids-beach",
@@ -15325,6 +15474,7 @@ export const ANIMATED_DESIGNS = {
   "kids-princess": {
     "name": "Princess Castle",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-princess",
       "kids-fairies",
@@ -15507,6 +15657,7 @@ export const ANIMATED_DESIGNS = {
   "kids-safari": {
     "name": "Jungle Safari",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-safari",
       "kids-camping",
@@ -15598,6 +15749,7 @@ export const ANIMATED_DESIGNS = {
   "kids-under-the-sea": {
     "name": "Under the Sea",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-under-the-sea",
       "kids-beach",
@@ -15689,6 +15841,7 @@ export const ANIMATED_DESIGNS = {
   "kids-farm": {
     "name": "Farm",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-farm",
       "kids-flower-garden",
@@ -15780,6 +15933,7 @@ export const ANIMATED_DESIGNS = {
   "kids-circus": {
     "name": "Circus",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-circus",
       "kids-funfair",
@@ -15871,6 +16025,7 @@ export const ANIMATED_DESIGNS = {
   "kids-racing": {
     "name": "Racing",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-racing",
       "kids-train",
@@ -15962,6 +16117,7 @@ export const ANIMATED_DESIGNS = {
   "kids-construction": {
     "name": "Building Site",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-construction",
       "kids-blocks",
@@ -16053,6 +16209,7 @@ export const ANIMATED_DESIGNS = {
   "kids-train": {
     "name": "Little Train",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-train",
       "kids-racing",
@@ -16144,6 +16301,7 @@ export const ANIMATED_DESIGNS = {
   "kids-robots": {
     "name": "Robots",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-robots",
       "kids-pixel-game",
@@ -16235,6 +16393,7 @@ export const ANIMATED_DESIGNS = {
   "kids-wizard": {
     "name": "Wizard",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-wizard",
       "kids-circus",
@@ -16326,6 +16485,7 @@ export const ANIMATED_DESIGNS = {
   "kids-fairies": {
     "name": "Fairy Garden",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-fairies",
       "kids-flower-garden",
@@ -16417,6 +16577,7 @@ export const ANIMATED_DESIGNS = {
   "kids-teddy-picnic": {
     "name": "Teddy Bear Picnic",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-teddy-picnic",
       "kids-bees",
@@ -16508,6 +16669,7 @@ export const ANIMATED_DESIGNS = {
   "kids-candy-land": {
     "name": "Candy Land",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-candy-land",
       "kids-ice-cream",
@@ -16690,6 +16852,7 @@ export const ANIMATED_DESIGNS = {
   "kids-cake": {
     "name": "Cake and Candles",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-cake",
       "kids-balloons",
@@ -16781,6 +16944,7 @@ export const ANIMATED_DESIGNS = {
   "kids-balloons": {
     "name": "Balloons",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-balloons",
       "kids-cake",
@@ -16872,6 +17036,7 @@ export const ANIMATED_DESIGNS = {
   "kids-football": {
     "name": "Football",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-football",
       "kids-racing",
@@ -16963,6 +17128,7 @@ export const ANIMATED_DESIGNS = {
   "kids-basketball": {
     "name": "Basketball",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-basketball",
       "kids-rock-star",
@@ -17054,6 +17220,7 @@ export const ANIMATED_DESIGNS = {
   "kids-ballerina": {
     "name": "Ballerina",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-ballerina",
       "kids-princess",
@@ -17145,6 +17312,7 @@ export const ANIMATED_DESIGNS = {
   "kids-little-star": {
     "name": "Little Star",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-little-star",
       "kids-fairies",
@@ -17236,6 +17404,7 @@ export const ANIMATED_DESIGNS = {
   "kids-penguins": {
     "name": "Penguins",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-penguins",
       "kids-snowman",
@@ -17327,6 +17496,7 @@ export const ANIMATED_DESIGNS = {
   "kids-bees": {
     "name": "Little Bees",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-bees",
       "kids-flower-garden",
@@ -17418,6 +17588,7 @@ export const ANIMATED_DESIGNS = {
   "kids-flower-garden": {
     "name": "Flower Garden",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-flower-garden",
       "kids-bees",
@@ -17509,6 +17680,7 @@ export const ANIMATED_DESIGNS = {
   "kids-kittens": {
     "name": "Kittens",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-kittens",
       "kids-pyjama-party",
@@ -17620,6 +17792,7 @@ export const ANIMATED_DESIGNS = {
   "kids-puppies": {
     "name": "Puppies",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-puppies",
       "kids-teddy-picnic",
@@ -17735,6 +17908,7 @@ export const ANIMATED_DESIGNS = {
   "kids-dragon-knight": {
     "name": "Dragon and Knight",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-dragon-knight",
       "kids-princess",
@@ -17850,6 +18024,7 @@ export const ANIMATED_DESIGNS = {
   "kids-ninjas": {
     "name": "Ninjas",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-ninjas",
       "kids-superheroes",
@@ -17941,6 +18116,7 @@ export const ANIMATED_DESIGNS = {
   "kids-wild-west": {
     "name": "Wild West",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-wild-west",
       "kids-train",
@@ -18032,6 +18208,7 @@ export const ANIMATED_DESIGNS = {
   "kids-aliens": {
     "name": "Aliens",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-aliens",
       "kids-space",
@@ -18123,6 +18300,7 @@ export const ANIMATED_DESIGNS = {
   "kids-pixel-game": {
     "name": "Pixel Game",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-pixel-game",
       "kids-robots",
@@ -18214,6 +18392,7 @@ export const ANIMATED_DESIGNS = {
   "kids-blocks": {
     "name": "Building Blocks",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-blocks",
       "kids-construction",
@@ -18305,6 +18484,7 @@ export const ANIMATED_DESIGNS = {
   "kids-little-artist": {
     "name": "Little Artist",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-little-artist",
       "kids-candy-land",
@@ -18396,6 +18576,7 @@ export const ANIMATED_DESIGNS = {
   "kids-rock-star": {
     "name": "Rock Star",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-rock-star",
       "kids-funfair",
@@ -18487,6 +18668,7 @@ export const ANIMATED_DESIGNS = {
   "kids-mad-scientist": {
     "name": "Mad Scientist",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-mad-scientist",
       "kids-robots",
@@ -18578,6 +18760,7 @@ export const ANIMATED_DESIGNS = {
   "kids-camping": {
     "name": "Camping",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-camping",
       "kids-safari",
@@ -18669,6 +18852,7 @@ export const ANIMATED_DESIGNS = {
   "kids-planes": {
     "name": "Planes",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-planes",
       "kids-space",
@@ -18760,6 +18944,7 @@ export const ANIMATED_DESIGNS = {
   "kids-beach": {
     "name": "Beach",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-beach",
       "kids-under-the-sea",
@@ -18942,6 +19127,7 @@ export const ANIMATED_DESIGNS = {
   "kids-pyjama-party": {
     "name": "Pyjama Party",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-pyjama-party",
       "kids-little-star",
@@ -19033,6 +19219,7 @@ export const ANIMATED_DESIGNS = {
   "kids-tea-party": {
     "name": "Tea Party",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-tea-party",
       "kids-ballerina",
@@ -19215,6 +19402,7 @@ export const ANIMATED_DESIGNS = {
   "kids-monsters": {
     "name": "Friendly Monsters",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-monsters",
       "kids-mad-scientist",
@@ -19306,6 +19494,7 @@ export const ANIMATED_DESIGNS = {
   "kids-storybook": {
     "name": "Storybook",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-storybook",
       "kids-princess",
@@ -19500,6 +19689,7 @@ export const ANIMATED_DESIGNS = {
   "kids-firefighters": {
     "name": "Firefighters",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-firefighters",
       "kids-construction",
@@ -19591,6 +19781,7 @@ export const ANIMATED_DESIGNS = {
   "kids-red-riding-hood": {
     "name": "Red Riding Hood",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-red-riding-hood",
       "kids-safari",
@@ -19822,6 +20013,7 @@ export const ANIMATED_DESIGNS = {
   "kids-cinderella": {
     "name": "Cinderella",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-cinderella",
       "kids-princess",
@@ -20061,6 +20253,7 @@ export const ANIMATED_DESIGNS = {
   "kids-snow-white": {
     "name": "Snow White",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-snow-white",
       "kids-fairies",
@@ -20220,6 +20413,7 @@ export const ANIMATED_DESIGNS = {
   "kids-pinocchio": {
     "name": "Pinocchio",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-pinocchio",
       "kids-circus",
@@ -20498,6 +20692,7 @@ export const ANIMATED_DESIGNS = {
   "kids-three-pigs": {
     "name": "Three Little Pigs",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-three-pigs",
       "kids-blocks",
@@ -20645,6 +20840,7 @@ export const ANIMATED_DESIGNS = {
   "kids-pop-concert": {
     "name": "Pop Concert",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-pop-concert",
       "kids-rock-star",
@@ -20812,6 +21008,7 @@ export const ANIMATED_DESIGNS = {
   "kids-rescue-team": {
     "name": "Rescue Team",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-rescue-team",
       "kids-firefighters",
@@ -21178,6 +21375,7 @@ export const ANIMATED_DESIGNS = {
   "kids-gamer": {
     "name": "Gamer",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-gamer",
       "kids-pixel-game",
@@ -21365,6 +21563,7 @@ export const ANIMATED_DESIGNS = {
   "kids-parkour": {
     "name": "Parkour Island",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-parkour",
       "kids-pixel-game",
@@ -21552,6 +21751,7 @@ export const ANIMATED_DESIGNS = {
   "kids-capybara": {
     "name": "Capybara",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-capybara",
       "kids-under-the-sea",
@@ -21747,6 +21947,7 @@ export const ANIMATED_DESIGNS = {
   "kids-axolotl": {
     "name": "Axolotl",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-axolotl",
       "kids-under-the-sea",
@@ -21910,6 +22111,7 @@ export const ANIMATED_DESIGNS = {
   "kids-surprise-capsule": {
     "name": "Surprise Capsule",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-surprise-capsule",
       "kids-candy-land",
@@ -22057,6 +22259,7 @@ export const ANIMATED_DESIGNS = {
   "kids-slime": {
     "name": "Slime",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-slime",
       "kids-mad-scientist",
@@ -22200,6 +22403,7 @@ export const ANIMATED_DESIGNS = {
   "kids-anime-heroes": {
     "name": "Anime Heroes",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-anime-heroes",
       "kids-superheroes",
@@ -22459,6 +22663,7 @@ export const ANIMATED_DESIGNS = {
   "kids-vlogger": {
     "name": "Vlogger",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-vlogger",
       "kids-rock-star",
@@ -22610,6 +22815,7 @@ export const ANIMATED_DESIGNS = {
   "kids-living-toys": {
     "name": "Toys Come Alive",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-living-toys",
       "kids-blocks",
@@ -22821,6 +23027,7 @@ export const ANIMATED_DESIGNS = {
   "kids-koala-family": {
     "name": "Koala Family",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-koala-family",
       "kids-pyjama-party",
@@ -23024,6 +23231,7 @@ export const ANIMATED_DESIGNS = {
   "kids-mixed-up": {
     "name": "Crazy Mix-ups",
     "category": "BIRTHDAY",
+    "scratch": true,
     "intros": [
       "kids-mixed-up",
       "kids-monsters",
@@ -23188,6 +23396,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Golden Balloons",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-golden-balloons",
       "bday-rose-gold",
@@ -23280,6 +23489,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Champagne",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-champagne",
       "bday-art-deco",
@@ -23372,6 +23582,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Vintage",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-vintage",
       "bday-well-aged",
@@ -23464,6 +23675,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Well Aged",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-well-aged",
       "bday-vintage",
@@ -23556,6 +23768,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Art Deco",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-art-deco",
       "bday-champagne",
@@ -23648,6 +23861,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Neon Sign",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-neon-sign",
       "bday-synthwave",
@@ -23740,6 +23954,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Disco",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-disco",
       "bday-rose-gold",
@@ -23832,6 +24047,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Vinyl",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-vinyl",
       "bday-jazz-club",
@@ -23924,6 +24140,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Mixtape",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-mixtape",
       "bday-vinyl",
@@ -24016,6 +24233,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Film Premiere",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-premiere",
       "bday-red-carpet",
@@ -24108,6 +24326,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Front Page",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-front-page",
       "bday-typewriter",
@@ -24200,6 +24419,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Magazine Cover",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-magazine",
       "bday-red-carpet",
@@ -24292,6 +24512,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Boarding Pass",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-boarding-pass",
       "bday-departures",
@@ -24384,6 +24605,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Departures Board",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-departures",
       "bday-boarding-pass",
@@ -24568,6 +24790,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Road Sign",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-road-sign",
       "bday-mileage",
@@ -24660,6 +24883,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Classic Car",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-classic-car",
       "bday-mileage",
@@ -24752,6 +24976,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Poker Night",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-poker-night",
       "bday-jackpot",
@@ -24844,6 +25069,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Jackpot",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-jackpot",
       "bday-poker-night",
@@ -24936,6 +25162,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Cocktail Bar",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-cocktail-bar",
       "bday-champagne",
@@ -25028,6 +25255,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Kafana Night",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-kafana",
       "bday-vintage",
@@ -25120,6 +25348,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Macedonian Embroidery",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-embroidery",
       "bday-kafana",
@@ -25212,6 +25441,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Garden Barbecue",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-barbecue",
       "bday-garden-party",
@@ -25304,6 +25534,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Garden Party",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-garden-party",
       "bday-peonies",
@@ -25396,6 +25627,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Peonies",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-peonies",
       "bday-garden-party",
@@ -25488,6 +25720,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Rose Gold",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-rose-gold",
       "bday-disco",
@@ -25580,6 +25813,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Black Tie",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-black-tie",
       "bday-art-deco",
@@ -25672,6 +25906,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Masquerade",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-masquerade",
       "bday-jazz-club",
@@ -25856,6 +26091,7 @@ export const ANIMATED_DESIGNS = {
     "name": "The Crown",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-crown",
       "bday-black-tie",
@@ -25948,6 +26184,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Around the Sun",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-around-the-sun",
       "bday-constellation",
@@ -26040,6 +26277,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Constellation",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-constellation",
       "bday-around-the-sun",
@@ -26132,6 +26370,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Tree Rings",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-tree-rings",
       "bday-mountain",
@@ -26224,6 +26463,7 @@ export const ANIMATED_DESIGNS = {
     "name": "New Chapter",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-new-chapter",
       "bday-typewriter",
@@ -26316,6 +26556,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Typewriter",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-typewriter",
       "bday-new-chapter",
@@ -26408,6 +26649,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Bold Typography",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-typography",
       "bday-front-page",
@@ -26500,6 +26742,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Passport",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-passport",
       "bday-boarding-pass",
@@ -26684,6 +26927,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Marble and Gold",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-marble-and-gold",
       "bday-black-tie",
@@ -26776,6 +27020,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Rock Concert",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-rock-concert",
       "bday-festival",
@@ -26868,6 +27113,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Jazz Club",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-jazz-club",
       "bday-vinyl",
@@ -26960,6 +27206,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Karaoke",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-karaoke",
       "bday-rock-concert",
@@ -27144,6 +27391,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Synthwave",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-synthwave",
       "bday-neon-sign",
@@ -27236,6 +27484,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Next Level",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-next-level",
       "bday-jackpot",
@@ -27328,6 +27577,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Jersey Number",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-jersey",
       "bday-next-level",
@@ -27420,6 +27670,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Mountain Summit",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-mountain",
       "bday-tree-rings",
@@ -27512,6 +27763,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Sails and Sea",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-sailing",
       "bday-fishing",
@@ -27604,6 +27856,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Tropical Night",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-tropical-night",
       "bday-pool-party",
@@ -27788,6 +28041,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Gone Fishing",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-fishing",
       "bday-sailing",
@@ -27880,6 +28134,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Surprise Party",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-surprise",
       "bday-golden-balloons",
@@ -27972,6 +28227,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Pocket Watch",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-pocket-watch",
       "bday-around-the-sun",
@@ -28156,6 +28412,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Cake and Sparklers",
     "category": "BIRTHDAY",
     "group": "adult",
+    "scratch": true,
     "intros": [
       "bday-cake-and-sparklers",
       "bday-golden-balloons",
@@ -28248,6 +28505,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Satin Bow",
     "premium": true,
     "sign": true,
+    "scratch": true,
     "intros": [
       "pr-satin-bow"
     ],
@@ -28338,6 +28596,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Stitched Linen",
     "premium": true,
     "sign": true,
+    "scratch": true,
     "intros": [
       "pr-stitched-linen"
     ],
@@ -28428,6 +28687,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Gatefold & Seal",
     "premium": true,
     "sign": true,
+    "scratch": true,
     "intros": [
       "pr-gatefold-seal"
     ],
@@ -28518,6 +28778,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Magnolia Envelope",
     "premium": true,
     "sign": true,
+    "scratch": true,
     "intros": [
       "pr-magnolia-envelope"
     ],
@@ -28608,6 +28869,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Crystal Curtain",
     "premium": true,
     "sign": true,
+    "scratch": true,
     "intros": [
       "pr-crystal-curtain"
     ],
@@ -28698,6 +28960,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Ring Box",
     "premium": true,
     "sign": true,
+    "scratch": true,
     "intros": [
       "pr-ring-box"
     ],
@@ -28788,6 +29051,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Pearl Shell",
     "premium": true,
     "sign": true,
+    "scratch": true,
     "intros": [
       "pr-pearl-shell"
     ],
@@ -28878,6 +29142,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Porcelain Relief",
     "premium": true,
     "sign": true,
+    "scratch": true,
     "intros": [
       "pr-porcelain-relief"
     ],
@@ -28968,6 +29233,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Velvet Album",
     "premium": true,
     "sign": true,
+    "scratch": true,
     "intros": [
       "pr-velvet-album"
     ],
@@ -29058,6 +29324,7 @@ export const ANIMATED_DESIGNS = {
     "name": "Garden Gate",
     "premium": true,
     "sign": true,
+    "scratch": true,
     "intros": [
       "pr-garden-gate"
     ],

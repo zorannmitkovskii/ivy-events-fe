@@ -35,6 +35,8 @@ export function createInvitationState({ preset, t, isEditMode, formatDateFull, r
   const musicTrack = ref('');
   // The couple's sign (config/signLooks.js); '' = the design's own initials.
   const signLook = ref('');
+  // Guests scratch the date off to see it (theme.scratchDate).
+  const scratchDate = ref(false);
 
   /* ---- Hero/section family (switchable in edit mode) ------------- */
   const heroFamily = ref(preset.family || 'coastal');
@@ -137,7 +139,7 @@ export function createInvitationState({ preset, t, isEditMode, formatDateFull, r
 
   return {
     rootRef, entryRef, editsOnPhone,
-    isGuestVisit, showEntry, showAgenda, showOurStory, entryType, entryDesign, musicTrack, signLook,
+    isGuestVisit, showEntry, showAgenda, showOurStory, entryType, entryDesign, musicTrack, signLook, scratchDate,
     heroFamily, detailsFamily, scheduleFamily, storyFamily,
     rootBg, palette, fonts, buttonStyle, cardStyle, spacingPreset, rsvpConfig,
     config, backendData, serverStoryImageCount,

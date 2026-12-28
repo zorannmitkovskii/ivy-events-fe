@@ -1,8 +1,9 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { ANIMATED_DESIGNS, ANIMATED_GALLERY_MAX, introFor, isAnimatedDesign, takesSign, variantOfLook } from '@/animated';
+import { ANIMATED_DESIGNS, ANIMATED_GALLERY_MAX, introFor, isAnimatedDesign, takesScratch, takesSign, variantOfLook } from '@/animated';
 import { buildContent, greetingFor, hiddenParts, onlyEntered } from '@/animated/content.js';
 import { withoutUnsavedExamples } from '@/utils/creationSteps';
+import { dateSeen } from '@/utils/dateSeen';
 import { demoAgeOf } from '@/animated/demoAges.js';
 import { COMPANY_DEMOS, SCHOOL_DEMOS, isAdultBirthday } from '@/animated/presets.js';
 
@@ -24,10 +25,13 @@ import { COMPANY_DEMOS, SCHOOL_DEMOS, isAdultBirthday } from '@/animated/presets
 export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotActive, send }) {
   const route = useRoute();
   const {
-    config, rootBg, palette, rsvpConfig, showEntry, entryType, entryDesign, signLook,
+    config, rootBg, palette, rsvpConfig, showEntry, entryType, entryDesign, signLook, scratchDate,
     showAgenda, showOurStory, isEditMode, isPrivate, isDesignDemo, isSectionVisible, sectionHasContent,
-    eventDetails, photos, backendData, invitedPeople, t,
+    eventDetails, photos, backendData, invitedPeople, t, eventId, isGuestVisit,
   } = inv;
+
+  // Asked once: a date scratched off now stays as it is, it is not drawn again.
+  const seen = isGuestVisit() && dateSeen(eventId);
 
   const isAnimated = computed(() => isAnimatedDesign(designId.value));
   const lang = computed(() => route.params.lang || 'mk');
@@ -92,6 +96,7 @@ export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotA
     introVisible: showEntry.value,
     // Chosen with another design: kept, shown only where it has a place.
     sign: takesSign(designId.value) ? signLook.value : '',
+    scratch: scratchDate.value && !seen && takesScratch(designId.value) && !!content.value.dateText,
     lang: lang.value,
     content: content.value,
     dear: greetingFor(invitedPeople.value, lang.value, {

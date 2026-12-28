@@ -32,6 +32,7 @@ import { useI18n } from 'vue-i18n';
 import SectionEditButton from '@/components/invitations/shared/SectionEditButton.vue';
 import { loadDesignPage, loadIntroPage } from '@/animated/pages.js';
 import { introColours } from '@/animated';
+import { withoutDate } from '@/animated/content.js';
 import { footStrip } from '@/animated/foot.js';
 import { trackById } from '@/config/musicTracks.js';
 import { IVY_SITE } from '@/config/ivySite.js';
@@ -46,6 +47,8 @@ const props = defineProps({
   introVisible: { type: Boolean, default: false },
   /** The couple's sign (config/signLooks.js); '' = the design's own initials. */
   sign: { type: String, default: '' },
+  /** The date is covered until the guest scratches it off (runtime/grebi.js). */
+  scratch: { type: Boolean, default: false },
   lang: { type: String, default: 'mk' },
   /** animated/content.js: the page's data, greeting, and the parts left out. */
   content: { type: Object, required: true },
@@ -64,7 +67,7 @@ const props = defineProps({
   /** The song's id (config/musicTracks.js): its author is named at the bottom. */
   music: { type: String, default: '' },
 });
-const emit = defineEmits(['tap', 'enter', 'edit']);
+const emit = defineEmits(['tap', 'enter', 'edit', 'date-seen']);
 const { t } = useI18n();
 
 // An intro that does not come up in this time never blocks the invitation.
@@ -86,6 +89,10 @@ let introRun = 0;
 // The invitation is asked for once its closed intro is on screen: on a slow
 // connection the two together kept the guest waiting for both.
 let pageWaits = false;
+
+// The guest scratched the date off: later drawings (another language) show it.
+let dateOpen = false;
+const covered = () => props.scratch && !dateOpen;
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -131,7 +138,7 @@ async function sendReply(payload) {
 async function drawPage() {
   const run = ++pageRun;
   try {
-    const html = await loadDesignPage(props.design, props.lang, !!props.sign);
+    const html = await loadDesignPage(props.design, props.lang, !!props.sign, covered());
     if (run !== pageRun || !pageHost.value) return;
     nextPage?.remove();
     const waits = !props.isEditMode && introShown.value;
@@ -140,6 +147,9 @@ async function drawPage() {
       // In the editor nothing moves: a redraw would replay the animations.
       still: props.isEditMode,
       edit: props.isEditMode,
+      scratch: covered() ? {
+        hint: t('invitation.scratch.hint'), show: t('invitation.scratch.show'), first: t('invitation.scratch.first'), edit: props.isEditMode,
+      } : null,
       rsvp: {
         people: plain(props.invitedPeople), max: props.maxGuests, closed: props.rsvpClosed, send: sendReply,
       },
@@ -206,7 +216,7 @@ function letPageStart() {
 // What is put into the page's file itself, not handed to it.
 const pageParts = () => `${props.lang}|${!!props.sign}`;
 // What the closed intro shows, and what the one on screen was drawn from.
-const introShows = () => JSON.stringify([props.design, props.variant, props.sign, props.lang, props.content.bride, props.content.groom, props.content.age, props.content.dateText, props.content.company, props.content.kind, props.content.tagline, props.content.school, props.content.klas, props.content.generation, props.dear, props.photo]);
+const introShows = () => JSON.stringify([props.design, props.variant, props.sign, props.lang, props.content.bride, props.content.groom, props.content.age, covered() ? '' : props.content.dateText, props.content.company, props.content.kind, props.content.tagline, props.content.school, props.content.klas, props.content.generation, props.dear, props.photo]);
 let introDrawn = '';
 
 async function drawIntro() {
@@ -224,7 +234,10 @@ async function drawIntro() {
     // The invitation arrived meanwhile with a sign or another language: this page lacks them.
     if (asked !== pageParts()) { drawIntro(); return; }
     introDrawn = introShows();
-    introFrame = createFrame(introHost.value, html, context({ t: introColours(props.design, props.variant) }), t('invitation.tapToOpen'));
+    introFrame = createFrame(introHost.value, html, context({
+      t: introColours(props.design, props.variant),
+      ...(covered() ? { data: plain(withoutDate(props.content)) } : {}),
+    }), t('invitation.tapToOpen'));
   } catch (e) {
     if (run !== introRun) return;
     console.error('Intro could not be drawn:', e);
@@ -281,6 +294,11 @@ function onMessage(e) {
     if (type === 'ready') showNextPage();
     return;
   }
+  if (page && e.source === page.contentWindow && type === 'date') {
+    dateOpen = true;
+    emit('date-seen');
+    return;
+  }
   if (page && e.source === page.contentWindow && type === 'edit') {
     emit('edit', { key: sectionOf(e.data), sec: e.data.sec });
   }
@@ -300,6 +318,8 @@ function redraw() {
 }
 
 watch(() => props.music, () => signFoot(page));
+// Every "preview as guest" starts with the date covered.
+watch(() => props.isEditMode, () => { dateOpen = false; }, { flush: 'sync' });
 
 onMounted(() => {
   window.addEventListener('message', onMessage);
@@ -317,7 +337,7 @@ onBeforeUnmount(() => {
 // on every edit, also when nothing in it changed.
 watch(
   () => JSON.stringify([
-    props.design, props.variant, props.sign, props.lang, props.content, props.dear, props.hide, props.photo, props.photos,
+    props.design, props.variant, props.sign, props.scratch, props.lang, props.content, props.dear, props.hide, props.photo, props.photos,
     props.isEditMode, props.invitedPeople, props.maxGuests, props.rsvpClosed,
   ]),
   redraw,

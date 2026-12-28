@@ -3308,6 +3308,11 @@
     "theGroom": "The Groom",
     "and": "&",
     "tapToEnter": "Tap any photo to enter",
+    "scratch": {
+      "hint": "Scratch to see the date",
+      "show": "Show the date",
+      "first": "Reveal the date first"
+    },
     "tapToOpen": "Tap to open",
     "skipIntro": "Skip",
     "heroQuote": "Forever begins now.",
@@ -3931,6 +3936,10 @@
     "sectionList": {
       "label": "Invitation sections",
       "back": "Back"
+    },
+    "scratchDate": {
+      "label": "Scratch to reveal the date",
+      "hint": "Guests uncover the date by scratching with a finger. Until then the countdown, the programme and the reply deadline are hidden too."
     },
     "invitationLang": {
       "label": "Invitation language",

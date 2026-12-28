@@ -435,6 +435,7 @@ export function createInvitationContent(ctx) {
     if (data.theme) {
       ctx.musicTrack.value = trackOfTheme(data.theme);
       ctx.signLook.value = signOfTheme(data.theme);
+      ctx.scratchDate.value = data.theme.scratchDate === true;
     }
 
     if (data.rsvpConfig) Object.assign(rsvpConfig, data.rsvpConfig);

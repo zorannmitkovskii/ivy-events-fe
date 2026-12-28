@@ -45,7 +45,7 @@ function isCatalogueExampleRoute(query) {
 export function createInvitationLook(ctx) {
   const {
     t, route, markDirty, editEventId, showEntry,
-    entryType, entryDesign, musicTrack, signLook, heroFamily, detailsFamily, scheduleFamily, storyFamily,
+    entryType, entryDesign, musicTrack, signLook, scratchDate, heroFamily, detailsFamily, scheduleFamily, storyFamily,
     rootBg, palette, fonts, buttonStyle, cardStyle, spacingPreset, rsvpConfig,
     getSectionState, loadSectionState,
   } = ctx;
@@ -264,6 +264,12 @@ export function createInvitationLook(ctx) {
     markDirty();
   }
 
+  function onScratchDateChange(on) {
+    if (scratchDate.value === on) return;
+    scratchDate.value = on;
+    markDirty();
+  }
+
   function onColorsChange(colors) {
     Object.assign(palette, colors);
     markDirty();
@@ -297,6 +303,7 @@ export function createInvitationLook(ctx) {
         spacingPreset: spacingPreset.value,
         music:         musicTrack.value ? { track: musicTrack.value } : null,
         sign:          signLook.value || null,
+        scratchDate:   scratchDate.value || null,
         rsvpConfig:    { ...rsvpConfig },
         heroFamily:    heroFamily.value,
         detailsFamily: detailsFamily.value,
@@ -374,6 +381,7 @@ export function createInvitationLook(ctx) {
     if (theme) {
       musicTrack.value = trackOfTheme(theme);
       signLook.value = signOfTheme(theme);
+      scratchDate.value = theme.scratchDate === true;
     }
     if (rsvpData || theme?.rsvpConfig) Object.assign(rsvpConfig, rsvpData || theme.rsvpConfig);
     if (entry && ownLook) {
@@ -466,7 +474,7 @@ export function createInvitationLook(ctx) {
     onHeroFamilyChange, onDetailsFamilyChange, onScheduleFamilyChange, onStoryFamilyChange,
     colorFields, shadows, contrastCardBg, rootStyle,
     extractFontName, loadGoogleFont,
-    onEntryChange, onMusicChange, onSignChange, onColorsChange, onFontsChange,
+    onEntryChange, onMusicChange, onSignChange, onScratchDateChange, onColorsChange, onFontsChange,
     saveThemeToDraft, loadThemeFromDraft, applySavedLook,
     resetToPreset,
   };

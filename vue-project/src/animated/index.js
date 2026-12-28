@@ -27,6 +27,11 @@ export function isPremiumDesign(id) {
   return isAnimatedDesign(id) && !!ANIMATED_DESIGNS[id].premium;
 }
 
+/** Its date can be hidden until the guest scratches it off (TD-18 §7). */
+export function takesScratch(id) {
+  return isAnimatedDesign(id) && !!ANIMATED_DESIGNS[id].scratch;
+}
+
 /** Has a place for the couple's sign (config/signLooks.js). */
 export function takesSign(id) {
   return isAnimatedDesign(id) && !!ANIMATED_DESIGNS[id].sign;

@@ -145,6 +145,11 @@ export function buildContent({ config, details, agenda, stories = [], rsvpDeadli
   };
 }
 
+/** The same without its date: for an opening shown before the date is scratched off. */
+export function withoutDate(content) {
+  return { ...content, dateISO: '', weekday: '', day: '', month: '', monthShort: '', year: '', dateText: '', dateNum: '', rsvpBy: '', program: [] };
+}
+
 /** The parts of the page left out: switched off, or with nothing in them. */
 export function hiddenParts(data, { photos = [], rsvp = true } = {}) {
   return [

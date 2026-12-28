@@ -27,6 +27,7 @@
       :music="plays ? song : ''"
       @tap="startMusic"
       @enter="onEntered"
+      @date-seen="onDateSeen"
       @edit="({ key }) => editLayoutRef?.requestSection(key, { height: 'half' })"
     />
 
@@ -230,6 +231,7 @@ import DemoEditCta from '@/components/invitations/shared/DemoEditCta.vue';
 import { mayTakeDesign } from '@/utils/takeDesign';
 import { DEFAULT_ENTRY, ENTRY_INTROS, entryColours } from '@/config/entryCatalog.js';
 import { buildContent, greetingFor } from '@/animated/content.js';
+import { rememberDateSeen } from '@/utils/dateSeen';
 import { rememberEntrySeen } from '@/utils/entrySeen';
 import AnimatedInvitation from '@/components/invitations/animated/AnimatedInvitation.vue';
 import DiamondDivider from '@/components/invitations/wedding/decorations/DiamondDivider.vue';
@@ -362,6 +364,10 @@ const song = computed(() => {
 });
 const musicRef = ref(null);
 function startMusic() { musicRef.value?.start(); }
+
+function onDateSeen() {
+  if (isGuestVisit()) rememberDateSeen(eventId);
+}
 
 function onEntered() {
   showEntry.value = false;

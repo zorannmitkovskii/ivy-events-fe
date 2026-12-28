@@ -117,6 +117,13 @@
         :invalid-fields="showStepper ? infoInvalidFields : []"
         @change="onInfoChange"
       />
+      <label v-if="takesScratch(designId) && config.weddingDateTime" class="scratch-date">
+        <input type="checkbox" data-testid="scratch-date" :checked="scratchDate" @change="onScratchDateChange($event.target.checked)" />
+        <span>
+          <strong>{{ t('editSection.scratchDate.label') }}</strong>
+          <span class="invitation-lang__hint">{{ t('editSection.scratchDate.hint') }}</span>
+        </span>
+      </label>
       <!-- TD-06 §7: what guests first see; they can still switch it themselves -->
       <div class="invitation-lang" data-info-field="lang">
         <label class="invitation-lang__label" :for="langFieldId">{{ t('editSection.invitationLang.label') }}</label>
@@ -538,7 +545,7 @@ import InvitationEditLayout from '@/components/invitations/shared/InvitationEdit
 import IntroPicker from '@/components/invitations/animated/IntroPicker.vue';
 import MusicPicker from '@/components/invitations/shared/MusicPicker.vue';
 import SignPicker from '@/components/invitations/shared/SignPicker.vue';
-import { takesSign } from '@/animated';
+import { takesScratch, takesSign } from '@/animated';
 import { initialsOf } from '@/animated/content.js';
 import VariantPicker from '@/components/invitations/animated/VariantPicker.vue';
 import EditFontsModal from '@/components/modals/EditFontsModal.vue';
@@ -603,7 +610,7 @@ const {
   agenda, eventDetails, ourStory,
   eventLoad, pickPhoto, removePhoto, restorePhoto, brokenPhoto,
   onInfoChange, onCompanyChange, onSchoolChange,
-  onFontsChange, onRsvpChange, musicTrack, onMusicChange, signLook, onSignChange,
+  onFontsChange, onRsvpChange, musicTrack, onMusicChange, signLook, onSignChange, scratchDate, onScratchDateChange,
   onGlobalSave,
   onDetailsDelete, onAgendaDelete, onOurStoryDelete,
   t, extractFontName,
@@ -687,6 +694,9 @@ const langFieldId = 'invitation-lang-field';
 .inv-no-rights :deep(.section-edit-btn) { display: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .section-note { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--sunken); font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.scratch-date { margin-top: 16px; min-height: 44px; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--ink); cursor: pointer; }
+.scratch-date input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--moss, #5e7f58); }
+.scratch-date strong { display: block; margin-bottom: 4px; font-weight: 600; }
 .invitation-lang { margin-top: 16px; display: grid; gap: 6px; }
 .invitation-lang__label { font-size: 12px; font-weight: 700; color: var(--neutral-500, var(--ink-3)); letter-spacing: 0.03em; text-transform: uppercase; }
 .invitation-lang__select { width: 100%; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
