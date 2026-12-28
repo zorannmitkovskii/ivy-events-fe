@@ -92,12 +92,12 @@ test('the privacy policy exists in every language and the footer links it', asyn
   await expect(footer.locator('a[href="/mk/feedback"]')).toHaveCount(0)
 })
 
-test('the home page opens a real wedding design and sends other categories to the catalogue', async ({ page }) => {
+test('the home page opens a real design for every occasion, never a demo that is not there', async ({ page }) => {
   await page.goto('/mk')
-  const ctas = page.locator('.hc-slide .btn-primary')
-
-  await expect(ctas.first()).toHaveAttribute('href', '/mk/invitations/elegant-chateau')
-  const hrefs = await ctas.evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  await expect(page.getByTestId('hero-example')).toHaveAttribute('href', '/mk/invitations/elegant-chateau')
+  const hrefs = await page.locator('#demo a[href*="/invitations/"], .examples a[href*="/invitations/"]')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  expect(hrefs).toHaveLength(5)
   expect(hrefs.filter((h) => h.includes('/invitations/demo-'))).toEqual([])
 })
 

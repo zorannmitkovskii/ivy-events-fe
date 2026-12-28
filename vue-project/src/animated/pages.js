@@ -40,7 +40,9 @@ async function load(pages, folder, id, lang, signed, scratched) {
 }
 
 export const loadDesignPage = (id, lang, signed = false, scratched = false) => load(DESIGN_PAGES, 'designs', id, lang, signed, scratched);
-export const loadIntroPage = (id, lang, signed = false) => load(INTRO_PAGES, 'intros', id, lang, signed);
+/** The collection's button says only "Skip": here it says what is skipped. */
+const nameSkip = (html) => html.replace('>Прескокни</button>', '>Прескокни анимација</button>');
+export const loadIntroPage = async (id, lang, signed = false) => nameSkip(await load(INTRO_PAGES, 'intros', id, lang, signed));
 
 /** Starts the download; whoever needs the intro asks for it again and says if it fails. */
 export function preloadIntroPage(id, lang) {

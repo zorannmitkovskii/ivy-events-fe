@@ -1,28 +1,33 @@
 <template>
-  <header class="header">
+  <header class="header" :class="{ scrolled }">
     <div class="wrap">
       <router-link :to="`/${lang}`" class="brand" :aria-label="$t('header.logo')">
         <span class="ivy-logo" role="img" :aria-label="$t('header.logo')"></span>
       </router-link>
 
       <nav class="nav" :aria-label="$t('header.menu.primary')">
-        <router-link
-          v-for="link in links"
-          :key="link.labelKey"
-          :to="`/${lang}/${link.path}`"
-        >{{ $t(link.labelKey) }}</router-link>
+        <HeaderMenu id="menu-invitations" :label="$t('header.menu.invitations')">
+          <router-link v-for="link in invitationLinks" :key="link.key" :to="link.to">{{ link.text }}</router-link>
+        </HeaderMenu>
+        <router-link :to="howTo">{{ $t('header.menu.how') }}</router-link>
+        <router-link :to="`/${lang}/packages`">{{ $t('header.menu.pricing') }}</router-link>
+        <router-link v-if="has.vendors" :to="`/${lang}/vendors`">{{ $t('header.menu.vendors') }}</router-link>
+        <HeaderMenu id="menu-help" :label="$t('header.menu.help')">
+          <router-link v-for="link in helpLinks" :key="link.key" :to="link.to">{{ link.text }}</router-link>
+        </HeaderMenu>
       </nav>
 
       <div class="header-actions">
-        <div class="langs" role="group" :aria-label="$t('header.menu.language')">
-          <button
-            v-for="loc in locales"
-            :key="loc"
-            type="button"
-            :aria-pressed="lang === loc"
-            @click="switchLang(loc)"
-          >{{ loc.toUpperCase() }}</button>
-        </div>
+        <HeaderMenu
+          id="menu-language"
+          class="language"
+          :label="lang.toUpperCase()"
+          :aria-label="`${$t('header.menu.language')}: ${LANGUAGES[lang] || lang}`"
+          trigger-class="lang-button"
+          end
+        >
+          <button v-for="(name, code) in LANGUAGES" :key="code" type="button" :lang="code" :aria-pressed="lang === code" @click="switchLang(code)">{{ name }}</button>
+        </HeaderMenu>
 
         <template v-if="loggedIn">
           <router-link class="btn btn-primary btn-sm" :to="dashboardTo">
@@ -57,21 +62,16 @@
     -->
     <nav v-if="isMenuOpen" id="mnav" class="mobile-nav open" :aria-label="$t('header.menu.primary')">
       <div class="wrap">
-        <router-link
-          v-for="link in mobileLinks"
-          :key="link.labelKey"
-          :to="`/${lang}/${link.path}`"
-          @click="closeMenu"
-        >{{ $t(link.labelKey) }}</router-link>
+        <p class="group">{{ $t('header.menu.invitations') }}</p>
+        <router-link v-for="link in invitationLinks" :key="link.key" :to="link.to" @click="closeMenu">{{ link.text }}</router-link>
+        <p class="group">{{ $t('header.menu.more') }}</p>
+        <router-link :to="howTo" @click="closeMenu">{{ $t('header.menu.how') }}</router-link>
+        <router-link :to="`/${lang}/packages`" @click="closeMenu">{{ $t('header.menu.pricing') }}</router-link>
+        <router-link v-if="has.vendors" :to="`/${lang}/vendors`" @click="closeMenu">{{ $t('header.menu.vendors') }}</router-link>
+        <router-link v-for="link in helpLinks" :key="link.key" :to="link.to" @click="closeMenu">{{ link.text }}</router-link>
 
-        <div class="langs langs--panel" role="group" :aria-label="$t('header.menu.language')">
-          <button
-            v-for="loc in locales"
-            :key="loc"
-            type="button"
-            :aria-pressed="lang === loc"
-            @click="switchLang(loc)"
-          >{{ loc.toUpperCase() }}</button>
+        <div class="langs" role="group" :aria-label="$t('header.menu.language')">
+          <button v-for="(name, code) in LANGUAGES" :key="code" type="button" :lang="code" :aria-label="name" :aria-pressed="lang === code" @click="switchLang(code)">{{ code.toUpperCase() }}</button>
         </div>
 
         <div class="cta-row">
@@ -97,43 +97,42 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import HeaderMenu from '@/components/header/HeaderMenu.vue'
 import { isAuthenticated, getFullName } from '@/services/auth.service'
 import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
+import { usePublicContent } from '@/composables/usePublicContent'
+import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
+import { CATEGORY_PAGES, categorySlug } from '@/utils/designSeo'
+
+const LANGUAGES = { mk: 'Македонски', en: 'English', sq: 'Shqip' }
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 const lang = computed(() => route.params.lang || 'mk')
 const createTo = useCreateInvitationLink()
 const loggedIn = computed(() => isAuthenticated())
 const fullName = computed(() => getFullName())
 
-const isMenuOpen = ref(false)
-const locales = ['mk', 'en', 'sq']
+const { has, load } = usePublicContent()
 
-/*
-  The redesign's nav is six flat links and no dropdown. The category menu the
-  old header carried is gone on purpose, not lost: the same eight categories
-  are now the filter row on the invitation catalogue, which is a better place
-  for them — they filter something visible instead of teleporting you.
-
-  The vendor directory keeps its link. It is not in the mockup's nav, but it
-  was linked from nowhere once already and ninety-six approved vendors were
-  invisible for it; that is not a mistake to repeat for the sake of parity.
-*/
-const links = [
-  { labelKey: 'header.menu.invitations', path: 'designs' },
-  { labelKey: 'header.menu.vendors', path: 'vendors' },
-  { labelKey: 'header.menu.packages', path: 'packages' },
-  { labelKey: 'header.menu.blog', path: 'blog' },
-  { labelKey: 'header.menu.about', path: 'about' },
-  { labelKey: 'header.menu.faq', path: 'faq' },
-  { labelKey: 'header.menu.contact', path: 'contact' },
-]
-
-const mobileLinks = computed(() => [{ labelKey: 'header.menu.home', path: '' }, ...links])
-
+const invitationLinks = computed(() => [
+  ...CATEGORY_PAGES.map((category) => ({
+    key: category, to: `/${lang.value}/designs/${categorySlug(category)}`, text: t(categoryLabelKey(category)),
+  })),
+  { key: 'all', to: `/${lang.value}/designs`, text: t('eventCategories.allDesigns') },
+])
+const helpLinks = computed(() => [
+  { key: 'faq', to: `/${lang.value}/faq`, text: t('header.menu.faq') },
+  { key: 'contact', to: `/${lang.value}/contact`, text: t('header.menu.contact') },
+  { key: 'about', to: `/${lang.value}/about`, text: t('header.menu.about') },
+  ...(has.blog[lang.value] ? [{ key: 'blog', to: `/${lang.value}/blog`, text: t('header.menu.blog') }] : []),
+])
+const howTo = computed(() => ({ path: `/${lang.value}`, hash: '#how' }))
 const dashboardTo = computed(() => ({ name: 'dashboard.overview', params: { lang: lang.value } }))
 
+const isMenuOpen = ref(false)
 function closeMenu() {
   isMenuOpen.value = false
 }
@@ -148,88 +147,69 @@ function onKeydown(e) {
   if (e.key === 'Escape') closeMenu()
 }
 
-watch(() => route.fullPath, closeMenu)
+/** A shadow only once the page has moved under the header. */
+const scrolled = ref(false)
+function onScroll() {
+  scrolled.value = window.scrollY > 8
+}
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+watch(() => route.fullPath, closeMenu)
+watch(lang, load)
+
+onMounted(() => {
+  load(lang.value)
+  onScroll()
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('scroll', onScroll)
+})
 </script>
 
 <style scoped>
-/* Layout and colour come from `.header` in `ivy/site.css` — the design's own
-   rules. Only the two things the mockup had no need for live here. */
+/* Layout and colour come from `.header` in `ivy/site.css`; here only what the
+   mockup had no need for. */
 
-/* The mark is the real one. The mockup draws an ivy leaf plus a wordmark set
-   in Fraunces because it had no asset to hand; `public/logo.svg` is the
-   artwork, and as a mask painted with `currentColor` it sits on the paper
-   header, the dark sidebar and the footer from a single file. */
+/* The mark is the real one: `public/logo.svg` as a mask painted with
+   `currentColor`, so one file sits on every ground. */
 .brand .ivy-logo {
   --logo-h: 26px;
   color: var(--ink);
 }
 
-/* One line under a nav link, never two. `site.css` underlines every hovered
-   link with a rule more specific than its own `.nav a:hover` opt-out, so the
-   active link showed the gold bar plus a text underline beneath it. The hover
-   line is drawn where the gold bar sits instead, and the active link keeps
-   its gold one. The selector repeats the generic rule's `:not()`s to outrank it. */
-.header .nav a {
-  position: relative;
+.header.scrolled {box-shadow:0 6px 24px rgba(20,32,25,.08)}
+
+.nav {align-items:center}
+.header .nav > a {display:inline-flex;align-items:center;min-height:44px;padding-block:0}
+.header .nav > a:not(.btn):not(.brand):not(.card-link):hover {text-decoration:none}
+/* "How it works" is a place on the home page, not a page: never the current one. */
+.header .nav > a[href$='#how']:not(:hover) {color:var(--ink-2)}
+.header .nav > a[href$='#how']::after {display:none}
+
+.language :deep(.lang-button) {
+  /* As tall as the "Make an invitation" button beside it (.btn-sm). */
+  min-height:42px;
+  padding:0 14px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--card);
+  font-size:15px;
+  font-weight:600;
 }
 
-.header .nav a:not(.btn):not(.brand):not(.card-link):hover {
-  text-decoration: none;
-}
+.langs {display:inline-flex;margin-top:16px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.langs button {min-width:52px;min-height:44px;border:0;border-radius:999px;background:none;font-size:15px;font-weight:600;color:var(--ink-2)}
+.langs button[aria-pressed='true'] {background:var(--ivy);color:var(--on-ivy)}
+.group {padding:18px 0 4px;font-size:14px;font-weight:600;color:var(--ink-3)}
 
-.nav a:not([aria-current='page']):hover::after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 5px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--ink);
-}
-
-/* Three languages, in the pill idiom the design uses for the invitation's own
-   MK/EN switch. Hidden with the rest of the header actions on narrow screens
-   — the panel carries the switch there. */
-.langs {
-  display: inline-flex;
-  align-items: stretch;
-  box-sizing: border-box;
-  /* As tall as the "Make an invitation" button beside it (.btn-sm, 42px). */
-  min-height: 42px;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-}
-
-.langs button {
-  padding: 5px 10px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink-3);
-}
-
-.langs button[aria-pressed='true'] {
-  background: var(--ivy);
-  color: var(--on-ivy);
-}
-
-@media (max-width: 1020px) {
-  .langs {
-    display: none;
-  }
-
-  /* …except the one inside the panel, which is where it went. */
-  .langs--panel {
-    display: inline-flex;
-    margin: 16px 0 0;
-  }
+@media (max-width:1020px) {
+  .language {display:none}
+  .ivy-site .header > .wrap {height:64px}
+  .ivy-site .header .mobile-nav .wrap {display:block;height:auto;padding-bottom:8px}
+  /* The whole list is reachable on a short phone. */
+  .mobile-nav {max-height:calc(100dvh - 64px);overflow-y:auto}
+  .ivy-site .mobile-nav a:not(.btn) {padding:13px 0;border-radius:0}
 }
 </style>

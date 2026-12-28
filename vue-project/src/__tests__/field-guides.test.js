@@ -267,6 +267,9 @@ describe('RSVP message', () => {
     expect(guide.text()).toContain(en.editSection.guide.rsvp.guests)
     expect(w.get('[data-testid="rsvp-deadline-default"]').text()).toBe(en.editSection.guide.rsvp.deadlineDefault)
 
+    w = mountPanel(EditRsvpModal, { open: true, liveEdit: true, eventDateTime: '2099-06-13T16:00:00' })
+    expect(w.get('[data-testid="rsvp-deadline-default"]').text()).toBe('If you choose no date, May 30, 2099 is shown.')
+
     w = mountPanel(EditRsvpModal, { open: true, liveEdit: true, guestMessage: '', rsvpDeadline: '2099-05-30' })
     expect(w.find('[data-testid="field-guide-example"]').exists()).toBe(false)
     expect(w.get('[data-testid="rsvp-guide-empty"]').text()).toBe(en.editSection.guide.rsvp.noMessage)

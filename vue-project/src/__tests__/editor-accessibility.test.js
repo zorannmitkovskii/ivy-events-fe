@@ -30,6 +30,7 @@ const BaseModal = (await import('@/components/ui/BaseModal.vue')).default
 const EditInfoPanel = (await import('@/components/invitations/shared/EditInfoPanel.vue')).default
 const EditAgendaModal = (await import('@/components/modals/EditAgendaModal.vue')).default
 const EditRsvpModal = (await import('@/components/modals/EditRsvpModal.vue')).default
+const RadiusPicker = (await import('@/components/invitations/shared/RadiusPicker.vue')).default
 const EditFontsModal = (await import('@/components/modals/EditFontsModal.vue')).default
 const IntroPicker = (await import('@/components/invitations/animated/IntroPicker.vue')).default
 const AddOurStoryModal = (await import('@/components/modals/AddOurStoryModal.vue')).default
@@ -160,7 +161,7 @@ describe('desktop sidebar', () => {
     const { wrapper } = mountEditor()
     await flushPromises()
     expect(document.querySelector('[role="tablist"]')).toBe(null)
-    const list = document.querySelector('[data-testid="section-list"] ul')
+    const list = document.querySelector('[data-testid="section-list"] [role="group"]')
     expect(list.getAttribute('aria-label')).toBe('Invitation sections')
     const triggers = [...list.querySelectorAll('[data-section-trigger]')]
     expect(triggers.map((b) => b.dataset.sectionTrigger)).toEqual(['hero', 'agendaList', 'ourStoryImages', 'rsvp', 'look'])
@@ -330,23 +331,30 @@ describe('labels and errors tied to their fields', () => {
 
   it('RSVP: the deadline has its label and is read with its problem; choices are pressed and ticked, not only coloured', async () => {
     const w = mount(EditRsvpModal, {
-      props: { open: true, liveEdit: true, rsvpDeadline: '2099-12-31', eventDateTime: '2099-06-01T16:00', contactMethod: 'phone', borderRadius: '12px' },
+      props: { open: true, liveEdit: true, rsvpDeadline: '2099-12-31', eventDateTime: '2099-06-01T16:00', contactMethod: 'phone' },
       global: { plugins: [i18n], provide: { editPanelMode: ref(true) } },
       attachTo: document.body,
     })
     await flushPromises()
     const deadline = w.get('[data-rsvp-field="deadline"] input[type="text"]').element
-    expect(document.querySelector(`label[for="${deadline.id}"]`).textContent).toBe('RSVP Deadline')
+    expect(document.querySelector(`label[for="${deadline.id}"]`).textContent).toBe('Reply by')
     expect(deadline.getAttribute('aria-invalid')).toBe('true')
     expect(describedTexts(deadline).join(' ')).toContain(w.get('[data-testid="rsvp-deadline-warning"]').text().replace(/^!\s*/, ''))
     const phone = w.findAll('.chip').find((c) => c.attributes('aria-pressed') === 'true')
     expect(phone.text()).toBe('✓ Phone (Viber/WhatsApp)')
     expect(w.findAll('.chip').filter((c) => c.attributes('aria-pressed') === 'true')).toHaveLength(1)
+    expect(w.findAll('.stepper-btn').map((b) => b.attributes('aria-label'))).toEqual(['Fewer: Most people in one reply', 'More: Most people in one reply'])
+    w.unmount()
+  })
+
+  it('the corners of the reply form are chosen among the looks: pressed and ticked too', async () => {
+    const w = mount(RadiusPicker, { props: { current: '12px' }, global: { plugins: [i18n] } })
     const radius = w.findAll('.radius-chip')
     expect(radius.map((r) => r.attributes('aria-label'))).toEqual(['Corners: 4px', 'Corners: 8px', 'Corners: 12px', 'Corners: 24px'])
     expect(radius[2].attributes('aria-pressed')).toBe('true')
     expect(radius[2].find('.radius-check').exists()).toBe(true)
-    expect(w.findAll('.stepper-btn').map((b) => b.attributes('aria-label'))).toEqual(['Fewer: Max Guests', 'More: Max Guests'])
+    await radius[0].trigger('click')
+    expect(w.emitted('select')).toEqual([['4px']])
     w.unmount()
   })
 

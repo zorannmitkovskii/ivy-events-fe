@@ -15,6 +15,15 @@ export const DESIGN_STYLES = [
   'sweet', 'travel', 'business', 'launch', 'celebration', 'team',
 ];
 
+/**
+ * Not how a design looks but whom or what it is for: a filter of their own.
+ * The older addresses (?style=kids, ?style=business) still mean them.
+ */
+export const AUDIENCES = ['kids', 'adult'];
+export const PURPOSES = ['business', 'launch', 'team', 'celebration'];
+const NOT_A_LOOK = ['premium', ...AUDIENCES, ...PURPOSES];
+export const looksAmong = (ids) => stylesAmong(ids).filter((style) => !NOT_A_LOOK.includes(style));
+
 const STYLES_OF = {
   'bday-around-the-sun': 'adult elegant',
   'bday-art-deco': 'adult elegant retro',

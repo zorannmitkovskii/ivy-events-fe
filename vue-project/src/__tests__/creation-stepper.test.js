@@ -107,6 +107,22 @@ describe('step statuses', () => {
     expect(done.rsvp.status).toBe('complete')
   })
 
+  it('a design taken straight into the editor: the empty basics are no error, nor in the way, until the preview', () => {
+    const at = (current, basicsState) => computeCreationSteps({ current, category: 'WEDDING', basics: {}, hasDesign: true, basicsState, now: NOW })
+    const steps = at('details', 'untouched')
+    expect(byKey(steps).event).toMatchObject({ status: 'incomplete', showProblems: false })
+    expect(blockingStep(steps, 'rsvp').key).toBe('rsvp')
+    expect(byKey(at('preview', 'untouched')).event.status).toBe('error')
+    // Emptied by the person in Info: said at once, though that is the step they are on.
+    expect(byKey(at('event', 'edited')).event.status).toBe('error')
+  })
+
+  it('a reply form left as it is has its standard settings; only a hidden one was skipped', () => {
+    const rsvp = (rsvpShown) => byKey(computeCreationSteps({ current: 'preview', category: 'WEDDING', basics: BASICS, hasDesign: true, rsvpShown, now: NOW })).rsvp.status
+    expect(rsvp(true)).toBe('default')
+    expect(rsvp(false)).toBe('skipped')
+  })
+
   it('reports an RSVP deadline after the event as an error on the RSVP step', () => {
     const s = byKey(computeCreationSteps({
       current: 'details', category: 'WEDDING', basics: BASICS, hasDesign: true, rsvpDeadline: '2099-07-01', now: NOW,
@@ -127,6 +143,7 @@ describe('step statuses', () => {
   it("reads the editor's step from its state", () => {
     expect(editorCurrentStep({})).toBe('details')
     expect(editorCurrentStep({ activeSection: 'rsvp' })).toBe('rsvp')
+    expect(editorCurrentStep({ activeSection: 'info' })).toBe('event')
     expect(editorCurrentStep({ preview: true, activeSection: 'rsvp' })).toBe('preview')
   })
 })
@@ -158,7 +175,7 @@ describe('the stepper', () => {
     const nav = wrapper.find('nav')
     expect(nav.attributes('aria-label')).toBe(en.creationSteps.label)
 
-    const buttons = wrapper.findAll('button')
+    const buttons = wrapper.findAll('[data-step]')
     expect(buttons).toHaveLength(5)
     expect(buttons[1].attributes('aria-current')).toBe('step')
     expect(buttons.filter((b) => b.attributes('aria-current')).length).toBe(1)
@@ -170,12 +187,22 @@ describe('the stepper', () => {
     expect(buttons[0].text()).toContain(en.creationSteps.status.error)
     expect(buttons[0].text()).toContain(en.onboarding.eventBasics.fields.groomName)
     expect(buttons[2].text()).toContain(en.creationSteps.status.optional)
-    expect(wrapper.find('[data-testid="creation-stepper-summary"]').text()).toContain('Step 2 of 5: Design')
+    expect(wrapper.find('[data-testid="creation-stepper-summary"]').text()).toBe('Design · step 2 of 5')
+  })
+
+  it('"All steps" opens the list where it is narrow, and going to a step closes it', async () => {
+    const wrapper = mount(CreationStepper, { props: { steps }, global })
+    const all = wrapper.find('[data-testid="creation-stepper-all"]')
+    expect(all.attributes('aria-expanded')).toBe('false')
+    await all.trigger('click')
+    expect(all.attributes('aria-expanded')).toBe('true')
+    await wrapper.find('[data-step="event"]').trigger('click')
+    expect(all.attributes('aria-expanded')).toBe('false')
   })
 
   it('works from the keyboard: arrows, Home and End move between steps', async () => {
     const wrapper = mount(CreationStepper, { props: { steps }, global, attachTo: document.body })
-    const buttons = wrapper.findAll('button')
+    const buttons = wrapper.findAll('[data-step]')
     buttons[1].element.focus()
     await buttons[1].trigger('keydown', { key: 'ArrowRight' })
     expect(document.activeElement).toBe(buttons[2].element)
@@ -196,7 +223,8 @@ describe('the stepper', () => {
     const keys = [
       'creationSteps.label', 'creationSteps.current', 'creationSteps.position', 'creationSteps.progress', 'creationSteps.fix',
       ...['event', 'design', 'details', 'rsvp', 'preview'].map((k) => `creationSteps.steps.${k}`),
-      ...['complete', 'error', 'incomplete', 'optional', 'skipped'].map((k) => `creationSteps.status.${k}`),
+      'creationSteps.all',
+      ...['complete', 'error', 'incomplete', 'optional', 'skipped', 'default'].map((k) => `creationSteps.status.${k}`),
       ...['category', 'type', 'design', 'rsvpDeadline'].map((k) => `creationSteps.fields.${k}`),
     ]
     for (const locale of [mk, en, sq]) {

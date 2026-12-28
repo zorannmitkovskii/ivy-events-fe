@@ -21,7 +21,7 @@
 
     <!-- The design's phone-only bar. Shown by `.sticky-cta` in `site.css` below
          760px and nowhere else, so it costs nothing on desktop. -->
-    <div v-if="!loggedIn" class="sticky-cta">
+    <div v-if="stickyCta && !loggedIn" class="sticky-cta">
       <router-link class="btn btn-primary" :to="createTo">
         {{ $t('header.actions.createInvitation') }}
       </router-link>
@@ -36,6 +36,9 @@ import Footer from '@/components/layout/Footer.vue'
 import { isAuthenticated } from '@/services/auth.service'
 import { useReveal } from '@/composables/useReveal'
 import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
+
+// Off on a page with a form of its own, which the bar would cover.
+defineProps({ stickyCta: { type: Boolean, default: true } })
 
 const createTo = useCreateInvitationLink()
 const loggedIn = computed(() => isAuthenticated())

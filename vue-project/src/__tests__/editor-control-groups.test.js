@@ -95,7 +95,7 @@ describe('the list per design (only what the design shows)', () => {
     ])
     // The names are the editor's own nouns.
     expect(inv.editorSections.value.map((s) => s.label)).toEqual([
-      'Info', 'Cover photo', 'Opening animation', 'Event details', 'Programme', 'Our story', 'RSVP', 'Appearance',
+      'Basics', 'Cover photo', 'Opening animation', 'Event details', 'Programme', 'Our story', 'RSVP', 'Appearance',
     ])
     wrapper.unmount()
   })
@@ -283,8 +283,9 @@ describe('labels', () => {
       for (const k of ['editorMode', 'editorGroups', 'contentTab', 'layoutTab', 'advancedTab', 'save']) {
         expect(messages.editSection[k], k).toBeUndefined()
       }
-      // "Press Done", not the old Save, where the status explains it.
-      expect(messages.editSection.saveStatus.localNotCreated).toContain(messages.editSection.done)
+      // The status names the button by what is written on it.
+      expect(messages.editSection.saveStatus.localNotCreated).toContain(messages.editSection.saveToAccount)
+      expect(messages.editSection.demoEdit.basicsLeft).toContain(messages.editSection.saveToAccount)
     }
   })
 
@@ -296,6 +297,9 @@ describe('labels', () => {
     const aside = document.querySelector('aside.edit-sidebar')
     expect(aside.textContent).toContain('Програма')
     expect(aside.textContent).toContain('Изглед')
+    // Four parts; only the one with several rows has a heading.
+    expect([...aside.querySelectorAll('[data-section-group]')].map((g) => g.dataset.sectionGroup)).toEqual(['basics', 'content', 'rsvp', 'look'])
+    expect([...aside.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Содржина'])
     expect(aside.querySelector('[data-testid="editor-save"]').textContent.trim()).toBe('Готово')
     wrapper.unmount()
     state.unmount()

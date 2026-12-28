@@ -94,6 +94,8 @@ const columns = computed(() => [
       // start of a linked key — so the address lives here, where it is one
       // constant rather than three identical strings that fail to compile.
       { text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+      { labelKey: 'footer.links.contact', to: `/${lang.value}/contact` },
+      { labelKey: 'footer.links.partnership', to: `/${lang.value}/contact?topic=partnership` },
       { labelKey: 'footer.contact.city' },
       { labelKey: 'footer.contact.hours' },
     ],

@@ -30,7 +30,7 @@ vi.mock('@/services/invitationTemplate.service', () => ({
 
 const { onboardingStore, setSelectedCategory, setEventDetails, setInvitationName, setInvitationPath, setEventId } =
   await import('@/store/onboarding.store')
-const { templateTraits, presetIdOf, allShareRendererSections, TRAIT_KINDS, FAMILY_TRAITS_FOR_TEST } =
+const { templateTraits, presetIdOf, TRAIT_KINDS, FAMILY_TRAITS_FOR_TEST } =
   await import('@/utils/templateCatalog')
 const { DESIGN_PRESETS } = await import('@/config/designPresets/index.js')
 const { HERO_COMPONENTS, SCHEDULE_COMPONENTS, STORY_COMPONENTS } =
@@ -104,14 +104,12 @@ describe('what a design has — only what the code draws', () => {
     expect(templateTraits('invitations/birthday-balloons')).toBeNull()
     expect(templateTraits('')).toBeNull()
     expect(presetIdOf('invitations/my-wedding')).toBe('')
-    expect(allShareRendererSections(['invitations/coastal-breeze', 'invitations/birthday-balloons'])).toBe(false)
-    expect(allShareRendererSections([])).toBe(false)
   })
 
   it('has every description and trait text in mk, en and sq', () => {
     for (const messages of [en, mk, sq]) {
       const card = messages.onboarding.invitations.card
-      for (const key of ['preview', 'use', 'selectedStatus', 'traitsLabel', 'sharedSections']) {
+      for (const key of ['preview', 'use', 'selectedStatus', 'traitsLabel']) {
         expect(card[key], key).toBeTruthy()
       }
       for (const id of Object.keys(DESIGN_PRESETS)) {
@@ -147,11 +145,10 @@ describe('the cards', () => {
       mk.onboarding.invitations.card.traits.opening.label,
     ])
     expect(traits.text()).toContain(mk.onboarding.invitations.card.traits.opening.curtain)
-    expect(wrapper.find('[data-testid="designs-shared-sections"]').text()).toBe(mk.onboarding.invitations.card.sharedSections)
     wrapper.unmount()
   })
 
-  it('a template the code does not know: the server description as typed, no traits, no shared note', async () => {
+  it('a template the code does not know: the server description as typed, no traits', async () => {
     templates = [...KNOWN, UNKNOWN]
     const wrapper = mountPage()
     await flushPromises()
@@ -159,7 +156,6 @@ describe('the cards', () => {
     const card = cardByName(wrapper, 'Birthday Balloons')
     expect(card.find('[data-testid="invitation-card-description"]').text()).toBe('Colourful balloons')
     expect(card.find('[data-testid="invitation-card-traits"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="designs-shared-sections"]').exists()).toBe(false)
 
     templates = [{ ...UNKNOWN, description: null }]
     const bare = mountPage()

@@ -86,6 +86,50 @@ describe('sending an RSVP', () => {
   })
 })
 
+describe('a short reply (28.12)', () => {
+  const pick = (w, value) => w.find(`input[type="radio"][value="${value}"]`).setValue(true)
+
+  it('asks only whether they come; the rest follows the answer', async () => {
+    const w = render(vi.fn())
+    expect(w.find('input[type="text"]').exists()).toBe(false)
+    expect(w.find('textarea').exists()).toBe(false)
+    await pick(w, 'accept')
+    await w.find('.add-guest-btn').trigger('click')
+    expect(w.findAll('.guest-card')).toHaveLength(2)
+    await pick(w, 'decline')
+    expect(w.findAll('.guest-card')).toHaveLength(1)
+    expect(w.find('select').exists()).toBe(false)
+    expect(w.find('textarea').exists()).toBe(true)
+  })
+
+  it('sends once for two quick presses, and again only after a change', async () => {
+    let resolve
+    const send = vi.fn(() => new Promise((r) => { resolve = r }))
+    const w = render(send)
+    await answer(w)
+    w.find('form').trigger('submit')
+    w.find('form').trigger('submit')
+    expect(send).toHaveBeenCalledTimes(1)
+    resolve()
+    await flushPromises()
+    await w.find('form').trigger('submit')
+    expect(send).toHaveBeenCalledTimes(1)
+    await w.find('textarea').setValue('See you there')
+    await w.find('form').trigger('submit')
+    expect(send).toHaveBeenCalledTimes(2)
+  })
+
+  it('asks for a phone only when the couple wants to reach guests by phone', async () => {
+    const send = vi.fn().mockResolvedValue()
+    const w = mount(RsvpForm, { props: { send, contactMethod: 'phone' }, global: { plugins: [i18n] } })
+    await answer(w)
+    expect(w.find('input[type="radio"][value="email"]').exists()).toBe(false)
+    await w.find('input[type="tel"]').setValue('070 111 222')
+    await w.find('form').trigger('submit')
+    expect(send.mock.calls[0][0]).toMatchObject({ notificationType: 'phone', phone: '070 111 222', email: '' })
+  })
+})
+
 describe('the RSVP request', () => {
   it('carries each guest\'s allergies to the server', async () => {
     publicApi.post.mockResolvedValue({ data: {} })

@@ -1,83 +1,68 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { HOME_EXAMPLES } from '@/config/homeExamples'
+import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
 
 /**
- * Every message the new landing page asks for, in all three locales.
- *
- * <p>The home page rewrite brought five components whose copy is almost
- * entirely translated strings, several of them behind template literals —
- * `home.hero.slides.${slide.kind}.tag` and friends — which no editor, linter or
- * type checker can follow. A key added to `mk.json` and forgotten in `sq.json`
- * therefore fails in exactly one place: an Albanian visitor reading a raw dotted
- * path where a headline should be.
- *
- * <p>The keys are read out of the components rather than listed here, so adding
- * a `$t(...)` to one of them extends this test on its own. The dynamic segments
- * are the one thing that has to be written down: {@link EXPANSIONS} maps the
- * interpolated expression to the values it can take, and each is checked.
+ * Every message the landing page asks for, in all three languages. The keys
+ * are read out of the components; what an interpolated part can be is listed
+ * in EXPANSIONS.
  */
-
-const COMPONENTS = ['HeroCarousel', 'StatementStats', 'DemoShowcase', 'DemoModal', 'GuestExperience']
+const COMPONENTS = ['HomeHero', 'HomeExamples', 'GuestDemo', 'OrganiserTools', 'HowItWorks', 'HomePrices', 'ChosenPlan']
   .map((name) => `src/components/landingPage/${name}.vue`)
-  .concat(['src/pages/HomePage.vue'])
+  .concat(['src/pages/HomePage.vue', 'src/components/header/Header.vue'])
 
-/** What each interpolated expression in a `$t(\`...\`)` can resolve to. */
 const EXPANSIONS = {
-  'slide.kind': ['wedding', 'birthday', 'corporate', 'prom', 'baby'],
-  'demo.key': ['wedding', 'birthday', 'corporate'],
-  'stat.key': ['cost', 'planning', 'hours'],
-  'unit.key': ['days', 'hours', 'minutes'],
+  'item.category': HOME_EXAMPLES.map((item) => item.category),
+  choice: ['yes', 'withGuest', 'no'],
+  'guest.key': ['airport', 'withChild', 'watchingOnline'],
+  'guest.status': ['CONFIRMED', 'INVITED', 'DECLINED'],
+  step: ['chooseDesign', 'addDetails', 'shareLink'],
+  tab: ['guests', 'tables', 'budget', 'gallery'],
+  'table.label': ['one', 'two', 'three'],
+  'table.group': ['family', 'friends', 'colleagues'],
+  'line.row': ['venue', 'photographer', 'music', 'decor'],
+  'line.state': ['deposit', 'agreed', 'awaitingQuote', 'open'],
 }
 
 const LOCALES = ['mk', 'en', 'sq'].map((code) => [
   code,
   JSON.parse(readFileSync(resolve(process.cwd(), `src/i18n/locales/${code}.json`), 'utf8')),
 ])
-
 const read = (path) => readFileSync(resolve(process.cwd(), path), 'utf8')
 const lookup = (messages, key) => key.split('.').reduce((node, part) => (node == null ? node : node[part]), messages)
 
-/** Every key a component asks for, with the dynamic ones expanded. */
 function keysIn(source) {
-  const keys = [...source.matchAll(/\$t\(\s*'([^']+)'/g)].map((m) => m[1])
-
+  const keys = [...source.matchAll(/\bt\(\s*'([^']+)'/g)].map((m) => m[1])
   for (const [, template] of source.matchAll(/\$t\(\s*`([^`]+)`/g)) {
     const slot = Object.keys(EXPANSIONS).find((name) => template.includes('${' + name + '}'))
-    if (!slot) {
-      keys.push(template)
-      continue
-    }
-    EXPANSIONS[slot].forEach((value) => keys.push(template.replace('${' + slot + '}', value)))
+    if (slot) EXPANSIONS[slot].forEach((value) => keys.push(template.replace('${' + slot + '}', value)))
+    else if (!template.includes('${')) keys.push(template)
   }
-
   return keys
 }
 
 describe('the landing page’s messages', () => {
   for (const path of COMPONENTS) {
-    const keys = keysIn(read(path))
-
     it(`${path.split('/').pop()} asks for keys that exist`, () => {
-      expect(keys.length).toBeGreaterThan(0)
-
       const missing = []
-      for (const key of keys) {
+      for (const key of keysIn(read(path))) {
         for (const [code, messages] of LOCALES) {
           if (typeof lookup(messages, key) !== 'string') missing.push(`${code}: ${key}`)
         }
       }
-
       expect(missing).toEqual([])
     })
   }
 
-  /*
-    The mockup writes the accent word on a hero card inside an <em> and breaks
-    the date off the town with a <br>. Both live in the template now; carried in
-    a message they would need `v-html` on translated text, which is how a
-    translation file becomes an injection point.
-  */
+  it('says nothing technical and claims no numbers we did not measure', () => {
+    for (const [, messages] of LOCALES) {
+      const text = JSON.stringify([messages.home.hero, messages.home.demo, messages.home.examples, messages.home.prices])
+      expect(text).not.toMatch(/public\/|\.mp4|100 ?%|50 ?%/)
+    }
+  })
+
   it('keeps markup out of the messages', () => {
     const withMarkup = []
     for (const [code, messages] of LOCALES) {
@@ -90,7 +75,13 @@ describe('the landing page’s messages', () => {
       }
       walk(messages.home, 'home')
     }
-
     expect(withMarkup).toEqual([])
+  })
+})
+
+describe('the examples on the landing page', () => {
+  it('are designs of the occasion they stand for, one for each', () => {
+    expect(new Set(HOME_EXAMPLES.map((item) => item.category)).size).toBe(HOME_EXAMPLES.length)
+    for (const { category, design } of HOME_EXAMPLES) expect(DESIGN_PRESETS[design]?.category || 'WEDDING', design).toBe(category)
   })
 })

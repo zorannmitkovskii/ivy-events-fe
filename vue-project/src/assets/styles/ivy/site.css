@@ -405,7 +405,11 @@
 :is(.ivy-site, .ivy-dash) .filters {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
 :is(.ivy-site, .ivy-dash) .filters button {border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:500;color:var(--ink-2)}
 :is(.ivy-site, .ivy-dash) .filters button:hover {border-color:var(--ivy);color:var(--ink)}
-:is(.ivy-site, .ivy-dash) .filters button[aria-pressed="true"] {background:var(--ivy);color:var(--on-ivy);border-color:var(--ivy)}
+/* A chosen filter is a light chip with a tick; the dark fill is the page's main action's. */
+:is(.ivy-site, .ivy-dash) .filters button[aria-pressed="true"],
+:is(.ivy-site, .ivy-dash) .filters a[aria-current="page"] {background:var(--mist);color:var(--ink);border-color:var(--ivy);font-weight:600}
+:is(.ivy-site, .ivy-dash) .filters button[aria-pressed="true"]::before,
+:is(.ivy-site, .ivy-dash) .filters a[aria-current="page"]::before {content:"✓" / "";margin-right:7px}
 :is(.ivy-site, .ivy-dash) .designs {display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 :is(.ivy-site, .ivy-dash) .design {display:flex;flex-direction:column;gap:12px;position:relative}
 :is(.ivy-site, .ivy-dash) .design[hidden] {display:none}

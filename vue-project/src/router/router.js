@@ -111,8 +111,8 @@ const routes = [
       { path: "", name: "home", component: HomePage },
       // Never written: the home page tells what Ivy does.
       { path: "features/:rest(.*)*", redirect: (to) => `/${to.params.lang || 'mk'}` },
-      { path: "pricing", name: "pricing", component: PricingPage },
-      { path: "packages", name: "packages", component: () => import("@/pages/PackagesPage.vue") },
+      { path: "pricing", name: "pricing", component: PricingPage, meta: { keepScroll: true } },
+      { path: "packages", name: "packages", component: () => import("@/pages/PackagesPage.vue"), meta: { keepScroll: true } },
       { path: "about", name: "about", component: () => import("@/pages/AboutUsPage.vue") },
       { path: "terms", name: "terms", component: () => import("@/pages/TermsAndConditionsPage.vue") },
       { path: "privacy", name: "privacy", component: () => import("@/pages/PrivacyPolicyPage.vue") },
@@ -196,13 +196,14 @@ const routes = [
       // Not to be confused with `event-invitations` above, which looks like the
       // same page and is step two of creating an event. This one is marketing:
       // it lists every active template and links into the previews.
-      { path: "designs", name: "designs", component: () => import("@/pages/InvitationDesignsPage.vue") },
+      { path: "designs", name: "designs", component: () => import("@/pages/InvitationDesignsPage.vue"), meta: { keepScroll: true } },
       // One address per kind of event (/designs/wedding): the page somebody
       // searching for "wedding invitations" lands on, with its own title and
       // heading. A category with no page of its own opens the whole catalogue.
       {
         path: "designs/:category",
         name: "designsCategory",
+        meta: { keepScroll: true },
         component: () => import("@/pages/InvitationDesignsPage.vue"),
         beforeEnter: (to) =>
           hasCategoryPage(categoryOfSlug(to.params.category))
@@ -534,7 +535,14 @@ const router = createRouter({
     if (savedPosition) return savedPosition;
     // An in-page link (the admin dashboard's "Извештаи" tile → #charts) goes to
     // its section. Always returning the top made those links do nothing.
-    if (to.hash) return { el: to.hash, top: 16, behavior: "smooth" };
+    // A section that sets scroll-margin-top (room for the sticky header) keeps it.
+    if (to.hash) {
+      const section = document.getElementById(decodeURIComponent(to.hash.slice(1)));
+      const room = section ? parseFloat(getComputedStyle(section).scrollMarginTop) : 0;
+      return { el: to.hash, top: room || 16, behavior: "smooth" };
+    }
+    // Filters and tabs kept in the address: the list changes, the page stays.
+    if (to.meta.keepScroll && to.path === from.path) return false;
     return { top: 0 };
   },
 });

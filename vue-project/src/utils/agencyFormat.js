@@ -33,7 +33,7 @@ export function formatMoney(amount, currency = DEFAULT_CURRENCY, locale = 'mk') 
   const code = currency || DEFAULT_CURRENCY
   try {
     if (code === DEFAULT_CURRENCY && !Intl.NumberFormat.supportedLocalesOf([locale]).length) {
-      return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(value)} ден.`
+      return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(value)} ${String(locale).startsWith('sq') ? 'den' : 'ден.'}`
     }
     return new Intl.NumberFormat(locale, { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(value)
   } catch {

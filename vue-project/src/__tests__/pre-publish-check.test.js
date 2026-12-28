@@ -18,6 +18,7 @@ import sq from '@/i18n/locales/sq.json'
  */
 
 const initPayment = vi.fn()
+vi.mock('@/composables/useMediaQuery', () => ({ useMediaQuery: () => ({ value: true, __v_isRef: true }) }))
 vi.mock('@/services/cpay.service', () => ({ cpayService: { initPayment: (...a) => initPayment(...a) } }))
 const getById = vi.fn()
 vi.mock('@/services/events.service', () => ({ eventsService: { getById: (...a) => getById(...a) } }))
@@ -218,15 +219,18 @@ describe('GuestPreviewBar: the check before publishing', () => {
     expect(readiness.attributes('data-ready')).toBe('false')
     expect(readiness.text()).toContain('To fix before publishing: 1')
 
+    // What must be fixed is in sight without opening the notes.
+    expect(w.get('[data-testid="preview-checks"]').find('[data-testid="publish-group-blockers"]').exists()).toBe(true)
     await w.get('[data-testid="preview-notes-toggle"]').trigger('click')
     const groups = w.findAll('[class="gp-bar__group-notes"]')
     expect(groups.map((g) => g.attributes('data-testid'))).toEqual([
-      'publish-group-blockers', 'publish-group-recommendations', 'publish-group-info',
+      'publish-group-blockers', 'publish-group-hidden', 'publish-group-info',
     ])
     expect(groups[0].get('h3').text()).toBe('Must be fixed before publishing (1)')
     expect(groups[0].get('ul').attributes('aria-labelledby')).toBe(groups[0].get('h3').attributes('id'))
     expect(groups[0].text()).toContain('This date and time have already passed in Europe/Skopje')
-    expect(groups[1].get('[data-testid="preview-note"]').attributes('data-severity')).toBe('recommendations')
+    expect(groups[1].get('[data-testid="preview-note"]').attributes('data-severity')).toBe('hidden')
+    expect(groups[1].get('h3').text()).toBe('Will not be shown (1)')
     expect(groups[1].text()).toContain('“Event details” is hidden')
 
     // Each blocker leads to its exact control.

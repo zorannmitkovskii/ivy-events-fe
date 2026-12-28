@@ -31,7 +31,10 @@ const defaultState = () => ({
   // address, not a progress flag.
   invitationPath: '',
   eventStatus: '',
-  selectedPackageType: ''
+  selectedPackageType: '',
+  // The occasion the package was chosen for on the price list: every occasion
+  // has packages of the same types at its own prices.
+  selectedPackageCategory: ''
 });
 
 export const onboardingStore = reactive(defaultState());
@@ -139,6 +142,7 @@ export function initOnboarding() {
     onboardingStore.eventDetails =
       saved.eventDetails && typeof saved.eventDetails === 'object' ? saved.eventDetails : defaultState().eventDetails;
     onboardingStore.selectedPackageType = str(saved.selectedPackageType);
+    onboardingStore.selectedPackageCategory = str(saved.selectedPackageCategory);
   } catch (e) {
     console.warn('[onboarding] failed to parse saved state; it was removed', e);
     loadIssue = 'unreadable';
@@ -181,6 +185,7 @@ export function clearForNewEvent() {
   onboardingStore.invitationName = '';
   onboardingStore.invitationPath = '';
   onboardingStore.selectedPackageType = '';
+  onboardingStore.selectedPackageCategory = '';
   try { persist(); } catch { /* storage refused: memory is cleared */ }
 }
 
@@ -195,6 +200,7 @@ function persist() {
     eventId: onboardingStore.eventId,
     eventDetails: onboardingStore.eventDetails,
     selectedPackageType: onboardingStore.selectedPackageType,
+    selectedPackageCategory: onboardingStore.selectedPackageCategory,
   }));
 }
 
@@ -265,6 +271,12 @@ export function setEventStatus(status) {
 export function setSelectedPackageType(type) {
   onboardingStore.selectedPackageType = type || '';
   persist();
+}
+
+/** A package picked on the price list, before there is an invitation. */
+export function setChosenPackage(type, category) {
+  onboardingStore.selectedPackageCategory = category || '';
+  setSelectedPackageType(type);
 }
 
 export function setEventDetails(details) {

@@ -163,79 +163,114 @@
   ],
   "faqPageFaqs": [
     {
+      "id": "what-is-a-digital-invitation",
       "group": "invitations",
       "question": "What is a digital invitation and why should I use one instead of paper?",
       "answer": "A digital invitation is an online invitation you design, personalize, and send electronically to your guests. Unlike paper invitations, digital invitations are instant, eco-friendly, and cost-effective. With Ivy Events, your invitation includes interactive features like built-in RSVP, animated designs, and real-time guest tracking. You save time on printing and mailing, and your guests get a modern, convenient experience they can access from any device."
     },
     {
+      "id": "wedding-invitation",
       "group": "invitations",
       "question": "How do I create a digital wedding invitation on Ivy Events?",
       "answer": "Choose Wedding, enter your names, date and venue, and pick a design. Then edit the text, colors and photos, and add your programme and RSVP form. Colors and fonts can be changed from the Pro plan. Making and editing the invitation is free, and you only need an account when you save it. You pay for a plan just before you publish and send it to your guests."
     },
     {
+      "id": "birthday-invitations",
       "group": "invitations",
       "question": "Can I create birthday invitations for both kids and adults?",
-      "answer": "Yes. We have more than 120 animated birthday designs, for kids and for adults. Pick a design, then add the name, age, date and place. There are two plans: Invitation at 990 MKD, and Celebration at 1,990 MKD with table seating and photos from the guests."
+      "answer": "Yes. We have more than 120 animated birthday designs, for kids and for adults. Pick a design, then add the name, age, date and place. There are two plans, and the larger one includes table seating and photos from the guests.",
+      "prices": [
+        "BIRTHDAY"
+      ]
     },
     {
+      "id": "rsvp",
       "group": "guests",
       "question": "How does RSVP tracking work on Ivy Events?",
       "answer": "Guests reply directly on the invitation page. Their replies appear on your dashboard right away: who is coming, who declined, how many people are coming, and notes such as dietary requirements. You can remind guests who have not replied from your own Viber or WhatsApp, and we send the reminder to guests whose email you have entered."
     },
     {
+      "id": "wedding-planner",
       "group": "guests",
       "question": "Can I use Ivy Events as a digital wedding planner?",
       "answer": "Yes. You manage the guest list, RSVPs, seating plan, programme, tasks and budget in one place. The seating plan is included from the Pro plan, while the budget and tasks with deadlines and email reminders are in Premium."
     },
     {
+      "id": "share-invitation",
       "group": "invitations",
       "question": "How do I share my digital invitation with guests?",
       "answer": "Once you publish, you get a link and a QR code. Share the link on Viber, WhatsApp, email or social media. You can use one general link for everyone or a personal link for each guest, so you know exactly who has replied. Guests do not need to download an app."
     },
     {
+      "id": "how-ivy-is-different",
       "group": "guests",
       "question": "What makes Ivy Events different from other invitation tools?",
       "answer": "Besides the invitation, you get tools for the event itself: RSVPs and a guest list, a seating plan, budget, programme and tasks. Guests can add photos with a QR code, and the photos can be shown live on a screen at the venue. What is included depends on the plan."
     },
     {
+      "id": "prom-and-graduation",
       "group": "invitations",
       "question": "Can I create prom and graduation invitations and announcements?",
-      "answer": "Yes. We have separate animated designs for proms and for graduations, each in 4 colors. On a prom invitation you can add the school, class and generation. RSVP and the guest list are included in every plan, and prices start at 1,490 MKD."
+      "answer": "Yes. We have separate animated designs for proms and for graduations, each in 4 colors. On a prom invitation you can add the school, class and generation. RSVP and the guest list are included in every plan.",
+      "prices": [
+        "PROM",
+        "GRADUATION"
+      ]
     },
     {
+      "id": "guest-data",
       "group": "guests",
       "question": "Is my guest list data private and secure?",
       "answer": "Absolutely. Ivy Events takes data privacy seriously. Your guest list, RSVP responses, and personal event details are stored securely and are never shared with third parties. Only you and any team members you explicitly grant access to can view your event data. We use industry-standard encryption to protect all information on the platform."
     },
     {
+      "id": "edit-after-sending",
       "group": "invitations",
       "question": "Can I edit my invitation after I have already sent it?",
       "answer": "Yes. One of the biggest advantages of digital invitations is flexibility. With Ivy Events, you can edit your invitation anytime — update the date, venue, text, or design even after you have shared the link with guests. Changes are reflected instantly, so your guests always see the latest version. No need to resend the link."
     },
     {
+      "id": "mobile",
       "group": "guests",
       "question": "Does Ivy Events work as an event planning app on mobile?",
       "answer": "Yes. Ivy Events is fully responsive and works seamlessly on smartphones, tablets, and desktop computers. You can create invitations, manage your guest list, check RSVPs, and update your event details from any device with a browser. No app download is needed — everything runs in the browser."
     },
     {
+      "id": "payment",
       "group": "pricing",
-      "question": "How much does it cost to create a digital invitation?",
-      "answer": "Making and editing the invitation is free. You pay once, per event, just before you publish it. Weddings: Basic 2,999, Pro 4,999 and Premium 8,999 MKD. Birthdays: Invitation 990 and Celebration 1,990 MKD. Proms, graduations and corporate events: Invitation 1,490, Celebration 2,490 and Keepsake 3,990 MKD. The photo gallery is also sold separately: 2,000 MKD with 12 months of access or 3,000 MKD with 24 months. There is no monthly subscription. See the pricing page for what each plan includes."
+      "question": "When do I pay?",
+      "answer": "You pay once, before you publish. Editing is free. There is no monthly subscription.",
+      "prices": [
+        "WEDDING",
+        "BIRTHDAY",
+        "PROM",
+        "GRADUATION",
+        "CORPORATE"
+      ]
     },
     {
+      "id": "event-page",
       "group": "invitations",
       "question": "Can I create an event website or invitation page for my event?",
       "answer": "Yes. Every invitation you create on Ivy Events functions as a dedicated event page or mini website. It showcases your event details, design, and RSVP form all in one beautiful, shareable page. Guests visit the link and see everything they need — date, time, venue, map, your personal message, and a button to confirm attendance."
     },
     {
+      "id": "event-types",
       "group": "guests",
       "question": "What event types can I plan with Ivy Events besides weddings?",
       "answer": "Besides weddings, you can make invitations for birthdays, proms, graduations and corporate events. Each event type has its own designs and its own plans."
     },
     {
+      "id": "getting-started",
       "group": "invitations",
       "question": "How do I get started with Ivy Events?",
       "answer": "Go to ivyevents.mk, choose your event type, enter the basic details and pick a design. You can start editing right away and create an account when you save. When you are happy with the invitation, choose a plan, publish it and share the link with your guests."
+    },
+    {
+      "id": "photos",
+      "group": "guests",
+      "question": "How do guests upload photos?",
+      "answer": "Guests scan the QR code or open the link and upload photos from their phone, with no app. Whether the gallery is included depends on the plan, and you can also get it separately."
     }
   ],
   "comingSoon": {
@@ -363,7 +398,7 @@
       "about": "About Us",
       "blog": "Blog",
       "careers": "Careers",
-      "contact": "Contact",
+      "contact": "Write to us",
       "help": "Help Center",
       "terms": "Terms",
       "privacy": "Privacy",
@@ -371,7 +406,8 @@
       "designs": "Designs",
       "feedback": "Feedback",
       "vendors": "Professionals",
-      "becomeVendor": "Become a vendor"
+      "becomeVendor": "Become a vendor",
+      "partnership": "Partnership"
     },
     "copyright": "All rights reserved.",
     "contact": {
@@ -417,7 +453,10 @@
       "invitations": "Invitations",
       "blog": "Blog",
       "language": "Language",
-      "closeMenu": "Close menu"
+      "closeMenu": "Close menu",
+      "how": "How it works",
+      "help": "Help",
+      "more": "More"
     },
     "theme": {
       "toDark": "Dark theme",
@@ -529,12 +568,14 @@
       "noAccount": "Don't have an account?",
       "createAccount": "Create account",
       "eyebrow": "WELCOME BACK",
-      "heading": "Sign in"
+      "heading": "Sign in",
+      "draftHeading": "Sign in to continue with your invitation",
+      "draftSubtitle": "The invitation you made is waiting for you."
     },
     "register": {
       "title": "Create your account",
       "subtitle": "Begin planning your unforgettable celebration",
-      "createAccount": "Create Account",
+      "createAccount": "Create account",
       "haveAccount": "Already have an account?",
       "signIn": "Sign in",
       "agree": "I agree to the Terms of Service and Privacy Policy",
@@ -561,7 +602,10 @@
       "resent": "We sent a new code to {email}. The previous code no longer works.",
       "resendIn": "Resend in {s}s",
       "resendFailed": "The code could not be sent right now. Please try again.",
-      "resendTooMany": "Too many requests. Wait a minute and try again."
+      "resendTooMany": "Too many requests. Wait a minute and try again.",
+      "codeLabel": "Code from the email",
+      "nextVendor": "Then we open your vendor profile. It stays private until the Ivy team approves it.",
+      "nextAgency": "The Ivy team reviews your agency request, usually the same day. Until then you use a personal account."
     },
     "verifyLater": {
       "bannerTitle": "Your email is not confirmed yet",
@@ -579,22 +623,24 @@
     "forgot": {
       "title": "Forgot your password?",
       "subtitle": "Enter your email and we’ll send you a code to set a new password.",
-      "sentSubtitle": "If an account exists with that email, we’ve sent a code. Check your inbox and spam folder.",
+      "sentSubtitle": "If an account exists with {email}, we’ve sent a code. Check your inbox and spam folder.",
       "sentMessage": "If an account exists with that email, we’ve sent a code to set a new password. Please check your inbox and spam folder.",
       "error": "Something went wrong. Please try again.",
       "cta": "Send code",
       "resend": "Send a new code",
-      "backToLogin": "Back to login",
+      "backToLogin": "Back to sign in",
       "codeTitle": "Enter the code",
       "codeLabel": "Code from the email",
-      "invalidCode": "The code is wrong or has expired. Ask for a new one."
+      "invalidCode": "The code is wrong or has expired. Ask for a new one.",
+      "changeEmail": "Change email",
+      "resent": "We sent a new code. The previous one no longer works."
     },
     "reset": {
       "title": "Create a new password",
       "subtitle": "Please choose a secure password for your account.",
       "cta": "Reset password",
       "successMessage": "Your password has been reset successfully. You can now sign in.",
-      "backToLogin": "Back to login",
+      "backToLogin": "Back to sign in",
       "successTitle": "Password changed",
       "successSubtitle": "You can now log in with your new password.",
       "minLength": "The password needs at least 8 characters.",
@@ -607,7 +653,44 @@
     },
     "draftNotice": {
       "text": "Your invitation is saved only in this browser. Once you are signed in it will be saved to your account.",
-      "back": "Back to your invitation"
+      "back": "Back to your invitation",
+      "design": "Chosen design: {name}"
+    },
+    "signup": {
+      "draftTitle": "Save your invitation",
+      "draftSubtitle": "Create an account to continue from another device.",
+      "businessToggle": "Business sign-up",
+      "googleAgency": "Google opens a personal account only. For an agency, fill in the form below, because our team reviews the request.",
+      "googleVendor": "With Google you sign in first, then fill in the business details.",
+      "partBusiness": "Business details",
+      "partContact": "Contact person",
+      "partOf": "Part {n} of 2",
+      "next": "Continue",
+      "back": "Back",
+      "nextSteps": "What happens next",
+      "example": "Example",
+      "vendor": {
+        "title": "Open a profile for your services",
+        "result": "You get a public profile where organisers send you inquiries.",
+        "step1": "You confirm your email with a code.",
+        "step2": "You fill in the profile with a description, services and photos.",
+        "step3": "The Ivy team reviews it, then the profile goes public.",
+        "exampleName": "“Light” Photo Studio",
+        "exampleMeta": "Photography · Skopje",
+        "exampleText": "Weddings, birthdays and proms. Delivery in 30 days.",
+        "exampleCta": "Send an inquiry"
+      },
+      "agency": {
+        "title": "Request access to organise events for clients",
+        "result": "You get one workspace for all your clients’ events.",
+        "step1": "You send the request with your agency’s details.",
+        "step2": "The Ivy team reviews it, usually the same day, and lets you know by email.",
+        "step3": "Until it is approved you use a personal account.",
+        "exampleName": "Client events",
+        "example1": "Wedding · Skopje",
+        "example2": "Corporate event · Bitola",
+        "example3": "Prom · Ohrid"
+      }
     }
   },
   "onboarding": {
@@ -705,10 +788,18 @@
         "brideName": "e.g. Sarah",
         "groomName": "e.g. Michael",
         "location": "e.g. Napa Valley, CA",
-        "title": "e.g. Mila's 30th birthday",
+        "title": "e.g. Mila's celebration",
         "venue": "e.g. Hotel Aleksandar Palace",
         "partnerOne": "e.g. Anna",
-        "partnerTwo": "e.g. Mark"
+        "partnerTwo": "e.g. Mark",
+        "titleBy": {
+          "BIRTHDAY_CHILD": "e.g. Mila turns 8",
+          "BIRTHDAY_ADULT": "e.g. Mila's 30th birthday",
+          "BIRTHDAY": "e.g. Mila's birthday",
+          "CORPORATE": "e.g. Annual conference",
+          "PROM": "e.g. Mila's prom",
+          "GRADUATION": "e.g. Mila's graduation"
+        }
       },
       "hints": {
         "weddingDate": "Don't have a date yet? No worries.",
@@ -741,8 +832,15 @@
         "partnerOne": "Enter the first partner's name.",
         "partnerTwo": "Enter the second partner's name."
       },
-      "noteGuest": "No account needed yet. What you enter is kept only in this browser on this device until you save the invitation.",
-      "noteSignedIn": "Nothing is created in your account until you save the invitation."
+      "noteGuest": "The draft is kept on this device. You need an account only when you save the invitation.",
+      "noteSignedIn": "The draft is kept on this device. It goes to your account when you save the invitation.",
+      "chosen": "Chosen design · {design}",
+      "changeDesign": "Change design",
+      "continueWith": "Continue with {design}",
+      "dateShown": "This is how the date will read · {date}",
+      "timezoneSkopje": "Skopje time",
+      "timezoneOther": "Time in {timezone}",
+      "changeTimezone": "Change"
     },
     "invitations": {
       "title": "Choose Your Invitation",
@@ -770,7 +868,6 @@
         "use": "Use this design",
         "selectedStatus": "Selected design: {name}. Press Continue when you are ready.",
         "traitsLabel": "What this design has",
-        "sharedSections": "Every design here has event details, a programme, your story and an RSVP form. The cards show how each one lays them out.",
         "traits": {
           "layout": {
             "label": "Layout",
@@ -1445,7 +1542,8 @@
           "mobile": "{name} as guests see it on a phone",
           "desktop": "{name} as guests see it on a computer"
         }
-      }
+      },
+      "unavailable": "This design is no longer available. Choose another one for the same event."
     },
     "builder": {
       "title": "Invitation Builder",
@@ -1524,74 +1622,13 @@
   "home": {
     "hero": {
       "cardNames": "Ana & Marko",
-      "trustLabel": "Terms",
-      "trustFree": "Free until you publish",
-      "carouselLabel": "Invitation categories",
-      "openInvitation": "Open the invitation",
-      "seeCategory": "See the category",
-      "seeDemo": "Watch the demo",
-      "openCategory": "Open {name}",
-      "previous": "Previous category",
-      "next": "Next category",
-      "trustNoApp": "No app to install",
-      "trustBilingual": "Macedonian and English",
-      "slides": {
-        "wedding": {
-          "tag": "Wedding invitations",
-          "short": "Wedding",
-          "title": "Your story starts here.",
-          "lead": "An elegant digital invitation with RSVP, a map to the venue, the menu and plus-ones, in Macedonian and English.",
-          "cardLead": "Elena",
-          "cardAccent": "&",
-          "cardTrail": "Nikola",
-          "date": "24 · 08 · 2026",
-          "place": "Ohrid · North Macedonia"
-        },
-        "birthday": {
-          "tag": "Birthday invitations",
-          "short": "Birthday",
-          "title": "A celebration with its own rhythm.",
-          "lead": "A playful birthday invitation with a quick reply from the parents, the venue and every detail of the party.",
-          "cardLead": "Mia turns",
-          "cardAccent": "8",
-          "cardTrail": "",
-          "date": "12 · 10 · 2026",
-          "place": "Skopje · North Macedonia"
-        },
-        "corporate": {
-          "tag": "Corporate events",
-          "short": "Corporate",
-          "title": "Professional. And still memorable.",
-          "lead": "A branded invitation for conferences, launches and galas, with registration, an agenda and QR check-in.",
-          "cardLead": "Ideas in",
-          "cardAccent": "motion",
-          "cardTrail": "",
-          "date": "06 · 11 · 2026",
-          "place": "Skopje · North Macedonia"
-        },
-        "prom": {
-          "tag": "Prom invitations",
-          "short": "Prom",
-          "title": "The next chapter begins.",
-          "lead": "A modern design for prom parties, with the running order, the venue and the gallery in one place.",
-          "cardLead": "Class of",
-          "cardAccent": "2026",
-          "cardTrail": "",
-          "date": "18 · 06 · 2026",
-          "place": "Skopje · North Macedonia"
-        },
-        "baby": {
-          "tag": "Baby invitations",
-          "short": "Christening",
-          "title": "A small moment. A great joy.",
-          "lead": "A gentle invitation for a christening or the newest arrival’s first party, with RSVP and photographs from your guests.",
-          "cardLead": "Welcome,",
-          "cardAccent": "Luka",
-          "cardTrail": "",
-          "date": "20 · 09 · 2026",
-          "place": "Veles · North Macedonia"
-        }
-      }
+      "title": "Digital invitations your guests open on their phone.",
+      "lead": "Send the invitation with one link. Guests say if they are coming, and you see the answers right away.",
+      "occasion": "Choose the occasion",
+      "choose": "Choose a design",
+      "openExample": "Open an example",
+      "price": "Edit for free. Publishing from {price} for one event, no subscription.",
+      "priceUnknown": "Edit for free. You pay only when you publish, no subscription."
     },
     "howItWorks": {
       "eyebrow": "How It Works",
@@ -1600,71 +1637,19 @@
       "titleAccent": "It is where the experience begins.",
       "subtitle": "From template to sent invitation — in less than 10 minutes",
       "steps": {
-        "chooseTemplate": {
-          "title": "Choose a Template",
-          "description": "Browse our collection of elegant, customizable invitation designs"
-        },
-        "customizeEvent": {
-          "title": "Customize Your Event",
-          "description": "Add your details, photos, and personal touches with our easy editor"
-        },
-        "sendInvitations": {
-          "title": "Send Invitations",
-          "description": "Share via email, text, or social media with one click"
-        },
-        "trackRsvps": {
-          "title": "Track RSVPs",
-          "description": "Monitor responses and manage your guest list in real-time"
-        },
         "chooseDesign": {
           "title": "Choose a design",
-          "description": "Pick the occasion and the design. Everything you change you see at once, exactly as your guests will see it on a phone.",
-          "time": "about 5 minutes"
+          "description": "Choose the occasion and a design you like."
         },
         "addDetails": {
           "title": "Add the details and the guests",
-          "description": "Date, venue with a map, the running order, and the questions you want answered: plus-ones, menu, children. Type the guest list or import it.",
-          "time": "10–15 minutes"
+          "description": "Add names, the date, the place and the guest list."
         },
         "shareLink": {
           "title": "Share the link",
-          "description": "Every guest gets a private link over Viber, WhatsApp or email. The replies reach you on their own, without a single phone call.",
-          "time": "you pick a plan only before publishing"
+          "description": "Send it by Viber, WhatsApp or e-mail and follow the answers."
         }
-      },
-      "explore": "EXPLORE"
-    },
-    "templates": {
-      "eyebrow": "Designs",
-      "title": "Stunning Templates for Every Occasion",
-      "titleBefore": "Beautiful templates for",
-      "titleAccent": "every occasion",
-      "subtitle": "Professionally designed, fully customizable invitations",
-      "cta": "View all templates",
-      "items": {
-        "elegantWedding": {
-          "title": "Classic Wedding",
-          "subtitle": "Elegant style · Forest",
-          "cardNames": "Ana & Boban",
-          "cardDate": "June 15 · Ohrid"
-        },
-        "birthday": {
-          "title": "Bohemian Wedding",
-          "subtitle": "Warm style · Sage",
-          "cardNames": "Sara & Darko",
-          "cardDate": "Aug 3 · Skopje"
-        },
-        "corporate": {
-          "title": "Modern Celebration",
-          "subtitle": "Natural style · Garden",
-          "cardNames": "18th Birthday",
-          "cardDate": "May 12 · Bitola"
-        }
-      },
-      "paperLabel": "TOGETHER WITH THEIR FAMILIES",
-      "paperDate": "24 · 08 · 2026",
-      "cardCaption": "Interactive wedding invitation",
-      "empty": "No designs available yet."
+      }
     },
     "faq": {
       "title": "Frequently Asked Questions",
@@ -1706,22 +1691,6 @@
       "subtitle": "Free, no card needed. If you like it, pick a plan when you are ready to send.",
       "primaryCta": "Create an invitation, free",
       "secondaryCta": "View Templates"
-    },
-    "demo": {
-      "stageLabel": "Interactive example: try it as a guest",
-      "phoneLabel": "Digital invitation preview",
-      "tryIt": "Try it as a guest",
-      "tryItSub": "reply to the invitation and watch what the organiser sees",
-      "inviteLanguage": "Invitation language",
-      "fewer": "Fewer",
-      "more": "More",
-      "organiser": "Organiser",
-      "organiserView": "What the organiser sees",
-      "confirmedOf": "confirmed of {total}",
-      "waiting": "awaiting a reply",
-      "declined": "replied: not coming",
-      "justConfirmed": "just confirmed",
-      "justConfirmedWith": "just confirmed · +{n}"
     },
     "planner": {
       "title": "The invitation is where the work starts. Ivy is there for the rest.",
@@ -1810,99 +1779,58 @@
       "subscribing": "Sending…",
       "subscribed": "You're signed up"
     },
-    "demos": {
-      "title": "What your invitation could look like",
-      "subtitle": "Finished invitations from our clients. Yours is built in your colours, with the sections and features you choose. More examples on request.",
-      "watch": "Watch the demo",
-      "rsvp": "RSVP",
-      "yes": "Yes, I'm coming",
-      "no": "Can't make it",
-      "modalTitle": "Demo · {name}",
-      "modalNote": "The demo is a short excerpt; the real invitation is interactive.",
-      "makeOne": "Make one like this",
-      "noRecordingTitle": "Demo recording",
-      "noRecordingBody": "The recording is not in place yet. Put an .mp4 in public/demo and name it in the demo list.",
-      "cards": {
-        "wedding": {
-          "line": "The running order",
-          "name": "Marina & Viktor",
-          "when": "12 · 09 · 2026 · Skopje",
-          "about": "Personalised with initials on the seal, and the colours, flowers and sections you choose."
-        },
-        "birthday": {
-          "line": "First birthday",
-          "name": "Luka turns 1",
-          "when": "15 · 08 · 2026 · Veles",
-          "about": "Personalised with music, the details and the colours you choose."
-        },
-        "corporate": {
-          "line": "Agenda · 2–5 pm",
-          "name": "Grand opening",
-          "when": "30 · 09 · 2026 · Kavadarci",
-          "about": "Personalised with your logo on the seal, and your brand’s colours and borders."
-        }
-      }
-    },
     "guest": {
-      "title": "What your guest experiences",
-      "subtitle": "The invitation opens without an app, on any phone. Press the seal to see.",
-      "back": "Back",
-      "openInvitation": "Open the invitation",
       "tapToOpen": "Tap to open",
-      "upload": {
-        "title": "Upload photographs",
-        "subtitle": "Share your moments with us",
-        "nameLabel": "Your name (optional)",
-        "namePlaceholder": "Type your name…",
-        "drop": "Choose or drag photographs",
-        "formats": "JPG, PNG, HEIC · up to 10 at a time",
-        "cta": "Upload photographs",
-        "privacy": "Photographs are stored privately and are visible only to the hosts."
-      },
       "invite": {
         "kicker": "Together with our families",
         "days": "days",
-        "hours": "hours",
-        "minutes": "min",
-        "rsvp": "Confirm attendance",
-        "close": "Close",
-        "whenDate": "Saturday, 24 August 2026, 6 pm",
         "whenPlace": "Hotel Inex Gorica, Ohrid"
       },
-      "seat": {
-        "title": "Find your seat",
-        "subtitle": "Type your name to find your table",
-        "table": "table",
-        "where": "Table 4 · by the window",
-        "onMap": "See on the map",
-        "mapLabel": "Room plan",
-        "stage": "Stage"
-      },
-      "couple": "Elena & Nikola",
       "coupleLead": "Elena",
       "coupleTrail": "Nikola",
       "seal": "E",
-      "sealTrail": "N",
-      "guestName": "Adrijana Cepevska",
-      "guestQuery": "Adrijana C",
-      "sampleDate": "24.08.2026"
+      "sealTrail": "N"
     },
-    "statement": {
-      "title": "A digital invitation with every detail of the day, a map to the venue, the seating plan, a gallery from your guests and RSVPs that collect themselves.",
-      "stats": {
-        "cost": {
-          "label": "lower cost",
-          "note": "no printing, and no reprinting"
-        },
-        "planning": {
-          "label": "easier planning",
-          "note": "the replies become the list on their own"
-        },
-        "hours": {
-          "label": "hours saved",
-          "note": "no calls and no \"are you coming?\" messages"
-        }
+    "examples": {
+      "lead": "Open a finished example exactly as a guest would see it.",
+      "WEDDING": {
+        "occasion": "Wedding"
+      },
+      "BIRTHDAY": {
+        "occasion": "Birthday"
+      },
+      "PROM": {
+        "occasion": "Prom"
+      },
+      "GRADUATION": {
+        "occasion": "Graduation"
+      },
+      "CORPORATE": {
+        "occasion": "Business event"
       }
+    },
+    "demo": {
+      "title": "Try the invitation from both sides",
+      "lead": "Answer as a guest and watch the organiser’s list change. This is an example, nothing is sent.",
+      "asGuest": "Try it as a guest",
+      "asOrganiser": "What the organiser sees",
+      "question": "Will you come?",
+      "answers": {
+        "yes": "I am coming",
+        "withGuest": "Coming with a guest",
+        "no": "I can’t come"
+      },
+      "confirmed": "people confirmed",
+      "ana": "Ana",
+      "thatIsYou": "your answer will appear here",
+      "justNow": "answered just now",
+      "restart": "Start again"
+    },
+    "prices": {
+      "lead": "You make and edit the invitation for free. You pay once, before publishing.",
+      "from": "from {price}",
+      "see": "See packages",
+      "gallery": "Only need a gallery for your guests’ photos?"
     }
   },
   "guests": {
@@ -2981,32 +2909,38 @@
     "heroTitle": "Clear prices, paid once, for one event",
     "heroLead": "Building and editing the invitation is free. You pay for a plan only before you publish and send it. No monthly subscription.",
     "gallery": {
-      "title": "The photo gallery has its own plan",
-      "text": "Independent of the invitation. Guests upload photographs and video through a private link or a QR code on the tables, and you approve what is visible. It combines with any invitation plan.",
-      "cta": "Create a gallery",
-      "tierBasic": "Access to the gallery for 12 months.",
-      "tierPremium": "Access to the gallery for 24 months.",
       "jump": "Photo gallery plans",
-      "choose": "Choose"
+      "alone": "A gallery on its own · No invitation needed",
+      "rows": {
+        "storage": "Storage",
+        "upload": "Uploading photos",
+        "access": "Access to the gallery",
+        "gb3": "3 GB",
+        "days30": "30 days",
+        "months12": "12 months",
+        "months24": "24 months"
+      }
     },
     "compare": {
-      "title": "Which plan is for you?",
       "feature": "Feature",
       "invitation": "Digital invitation and replies",
-      "allDesigns": "Every design",
       "seating": "Guests seated by table",
       "advancedTasks": "Tasks, deadlines and reminders",
       "notifications": "Email notifications",
-      "jump": "Compare",
-      "lead": "Pro is the right choice for almost any wedding or larger celebration. Basic is enough for a smaller gathering. Premium is for when you want everything planned down to the last task.",
+      "jump": "Compare packages",
       "included": "included",
       "notIncluded": "not included",
       "guestList": "Guest list and overview",
-      "menu": "Menu choice and personalisation",
       "printed": "Printed invitations",
-      "prioritySupport": "Priority support"
+      "prioritySupport": "Priority support",
+      "titleFor": "Compare packages: {occasion}",
+      "titleGallery": "Compare the two galleries",
+      "shared": "In every package:",
+      "whatExtra": "What do you get for the extra cost?",
+      "showAll": "Show all features",
+      "onlyDifferences": "Only differences",
+      "premiumDesigns": "Premium designs"
     },
-    "noteGallery": "The photo gallery is a separate plan, with 3 GB of storage.",
     "notePayment": "Pay by card (cPay) or against an invoice.",
     "terms": {
       "once": "Pay once, no subscription",
@@ -3014,7 +2948,6 @@
       "noApp": "No app for your guests to download",
       "upgrade": "Upgrade later and pay only the difference"
     },
-    "fullComparison": "Compare the plans in full",
     "finalTitle": "Start free, pay when you are sure",
     "finalBody": "The whole invitation can be finished before you decide on a plan.",
     "faq": {
@@ -3028,11 +2961,29 @@
       "invoiceQ": "Do I get an invoice?",
       "invoiceA": "Yes, automatically after payment, in your name or your company’s."
     },
-    "startWith": "Start with {plan}"
+    "pickOccasion": "Choose the occasion",
+    "denar": "MKD",
+    "loading": "Loading the packages…",
+    "retry": "Try again",
+    "youGet": "You get:",
+    "extra": "For {price} more than “{plan}” you also get:",
+    "choosePlan": "Choose {plan}",
+    "whoFor": {
+      "INV_BASIC": "When you need an invitation and a guest list.",
+      "INV_PRO": "For a celebration with guests seated at tables.",
+      "INV_PREMIUM": "When you also want deadlines, reminders and a detailed PDF.",
+      "GALLERY_BASIC": "For photos you will download within the year.",
+      "GALLERY_PREMIUM": "For photos you want to keep online for two years."
+    },
+    "chosen": {
+      "line": "{occasion} · {plan} · {price} when you publish",
+      "notNow": "You do not pay now.",
+      "change": "Change package"
+    }
   },
   "about": {
     "title": "About Us",
-    "heroSubtitle": "Ivy Events exists so that organising is calm, clear and beautiful, from the first idea to the day itself.",
+    "heroSubtitle": "How many guests are coming? Ivy Events began with that question, before our own wedding.",
     "missionTitle": "Our Mission",
     "missionText": "Ivy Events puts the invitation, the guests, their replies, the tables, the tasks, the budget and the photographs in one place. It is built for the Macedonian market — for our celebrations, our diaspora and our guests — with the intention of travelling further later.",
     "visionTitle": "Our Vision",
@@ -3044,21 +2995,22 @@
     "valueEleganceDesc": "The design adapts to the event, not the other way round. A christening should not look like a corporate conference.",
     "valueInclusion": "Safe",
     "valueInclusionDesc": "Your guests and your memories stay under your control. Private links, no public lists, no selling data.",
-    "heroTitle": "Technology that leaves room for the feeling",
+    "heroTitle": "140 rows, three versions of the list and one question.",
     "storyTitle": "The moments that matter most should not begin in a spreadsheet",
-    "storyOrigin": "We started from a wedding of our own and one spreadsheet: 140 rows, 3 versions and not a single accurate number. Guests replied by phone, by message, through their parents. The tables were drawn on paper. The budget was known \"roughly\".",
+    "storyOrigin": "We started from a wedding of our own and one spreadsheet without a single accurate number. Guests replied by phone, by message, through their parents. The tables were drawn on paper. The budget was known \"roughly\".",
     "statFirstInvitation": "first invitation sent",
     "statBilingual": "bilingual from day one",
     "statTeam": "team and support, local",
-    "talkTitle": "Talk to us",
-    "talkBody": "An agency, a restaurant, or several events a year? We have terms for you.",
-    "talkCta": "Get in touch",
+    "talkTitle": "Planning an event, or working with events?",
+    "talkBody": "Make an invitation for your event, free until you publish. For agencies, restaurants and several events a year we have separate terms.",
     "statCity": "Skopje",
-    "statLanguages": "Macedonian, English and Albanian"
+    "statLanguages": "Macedonian, English and Albanian",
+    "tryCta": "Try an invitation",
+    "partnerCta": "Talk about a partnership"
   },
   "terms": {
     "title": "Terms & Conditions",
-    "lastUpdated": "Last updated: February 2026",
+    "lastUpdated": "Last updated: December 2026",
     "intro": "Please read these terms and conditions carefully before using the IvyEvents platform.",
     "sections": {
       "acceptance": {
@@ -3074,8 +3026,8 @@
         "text": "You are responsible for maintaining the confidentiality of your account credentials. You must provide accurate information during registration and keep it up to date."
       },
       "payment": {
-        "title": "4. Payment & Subscriptions",
-        "text": "Paid plans are billed according to the pricing displayed at the time of purchase. All payments are processed securely through our payment partners."
+        "title": "4. Payment",
+        "text": "An event plan is paid for once, at the price displayed at the time of purchase. All payments are processed securely through our payment partners."
       },
       "content": {
         "title": "5. User Content",
@@ -3100,7 +3052,7 @@
   },
   "contact": {
     "title": "Contact Us",
-    "subtitle": "We reply the same working day. In the days before an event, Premium customers have a priority line for anything urgent.",
+    "subtitle": "We will reply the same working day.",
     "name": "Full Name",
     "namePh": "e.g. Jane Doe",
     "email": "Email Address",
@@ -3114,7 +3066,7 @@
     "send": "Send Message",
     "sending": "Sending...",
     "successTitle": "Message Sent!",
-    "successText": "Thank you for reaching out. We'll get back to you as soon as possible.",
+    "successText": "Thank you. We will reply the same working day.",
     "info": {
       "email": "Email",
       "phone": "Phone",
@@ -3122,7 +3074,6 @@
       "city": "Skopje, North Macedonia"
     },
     "heroTitle": "We are here for any question",
-    "leadTitle": "Write to us",
     "leadText": "For support, include the email address you registered with and the name of your event.",
     "hoursLabel": "Opening hours",
     "hoursValue": "Monday–Friday, 9am–5pm (CET)",
@@ -3138,7 +3089,11 @@
       "customDesign": "A bespoke design",
       "partnership": "Partnership (agency, restaurant)",
       "other": "Something else"
-    }
+    },
+    "urgent": "In the days before an event, Premium customers have a priority line for anything urgent.",
+    "chosenDesign": "Chosen design",
+    "removeDesign": "Remove",
+    "designLine": "Design: {name} ({id})"
   },
   "feedback": {
     "title": "Share Your Feedback",
@@ -3268,16 +3223,16 @@
     "rsvpTitle": "RSVP",
     "rsvpSubtitle": "Please respond by {date}",
     "rsvpKindlyRespond": "Please kindly respond by {date}",
-    "willYouAttend": "Will you be attending?",
+    "willYouAttend": "Will you come?",
     "rsvpPickAnswer": "Please choose whether you will come.",
     "rsvpNameMissing": "Please enter your name.",
-    "joyfullyAccept": "Joyfully Accept",
+    "joyfullyAccept": "I'll be there",
     "joyfullyAccepts": "Joyfully Accepts",
-    "regretfullyDecline": "Regretfully Decline",
+    "regretfullyDecline": "I can't make it",
     "regretfullyDeclines": "Regretfully Declines",
-    "yourMessage": "Message for the Couple",
+    "yourMessage": "Message to the hosts (optional)",
     "messagePlaceholder": "Song requests, dietary restrictions, or well wishes...",
-    "sendRsvp": "Send RSVP",
+    "sendRsvp": "Send reply",
     "submitResponse": "Submit Response",
     "submitRsvp": "Submit RSVP",
     "numberOfGuests": "Number of Guests",
@@ -3314,7 +3269,7 @@
       "first": "Reveal the date first"
     },
     "tapToOpen": "Tap to open",
-    "skipIntro": "Skip",
+    "skipIntro": "Skip animation",
     "heroQuote": "Forever begins now.",
     "weddingDetails": "Wedding Details",
     "celebrationOfLove": "A celebration of love in the City of Light",
@@ -3339,7 +3294,7 @@
     "allergiesLabel": "Allergies",
     "allergiesPlaceholder": "e.g. nuts, shellfish, gluten...",
     "sending": "Sending...",
-    "rsvpSuccess": "Thank you! Your RSVP has been received.",
+    "rsvpSuccess": "Thank you. Your reply has been received.",
     "rsvpError": "Your reply was not sent. Check your connection and try again — what you entered is still in the form.",
     "youreInvited": "You're Invited",
     "youAreInvited": "You are invited to the wedding of",
@@ -3500,8 +3455,8 @@
     "spacing": "Spacing",
     "uploadPhoto": "Upload Photo",
     "deletePhoto": "Delete",
-    "rsvpDeadline": "RSVP Deadline",
-    "maxGuests": "Max Guests",
+    "rsvpDeadline": "Reply by",
+    "maxGuests": "Most people in one reply",
     "showDietary": "Show Dietary Options",
     "buttonBg": "Button Color",
     "buttonText": "Text Color",
@@ -3572,7 +3527,7 @@
       "label": "Save status",
       "saving": "Saving…",
       "localGuest": "Saved on this device. Sign up to keep it in your account.",
-      "localNotCreated": "Saved on this device. Press Done to create the event in your account.",
+      "localNotCreated": "Saved on this device. Press Save to account to create the event in your account.",
       "localPrevious": "Changes from your last visit are saved only on this device and not yet in your account.",
       "synced": "Saved to your account",
       "syncedAt": "Saved to your account at {time}",
@@ -3604,7 +3559,21 @@
     },
     "demoEdit": {
       "cta": "Edit this invitation",
-      "basicsLeft": "The names, date or place are still the design's example. Enter your own, or press Done again to go on."
+      "basicsLeft": "The names, date or place are still the design's example. Enter your own, or press Save to account again to go on.",
+      "back": "Back",
+      "backToDesigns": "Back to designs",
+      "example": "Example",
+      "ctaShort": "Edit",
+      "draft": {
+        "title": "You already have an invitation in progress",
+        "design": "Design: {design}",
+        "updated": "Last changed: {when}",
+        "keeps": "If you start with {design}, everything you entered stays and only the design changes.",
+        "replaces": "{design} is for another kind of event. If you start with it, the draft on this device is deleted and cannot be restored.",
+        "resume": "Continue with the draft",
+        "take": "Start with this design",
+        "cancel": "Cancel"
+      }
     },
     "previewAsGuest": "Preview as guest",
     "authGate": {
@@ -3635,8 +3604,10 @@
       "existingStay": "Nothing in your account will be changed or merged — your existing events are in “My events”."
     },
     "previewBar": {
-      "text": "This is how guests will see your invitation.",
-      "back": "Back to editing"
+      "text": "Only you can see this preview.",
+      "back": "Back to editing",
+      "check": "Check the details",
+      "packages": "Continue to packages"
     },
     "rsvpDeadlineProblem": {
       "past": "This deadline has already passed in {timezone}.",
@@ -3685,6 +3656,32 @@
         "deadlineAfterEvent": "The RSVP deadline is after the event starts.",
         "rsvpNotOpen": "Guests can reply once the invitation is published; until then the form is inactive for them.",
         "designHidden": "Kept, but not shown in this design: {item}"
+      },
+      "checks": {
+        "label": "From the design's example",
+        "ceremony": "Check the ceremony time. {time} is from the example.",
+        "reception": "Check the reception time. {time} is from the example.",
+        "details": "The event details show the example's times.",
+        "time": {
+          "edit": "Change the time",
+          "confirm": "The time is right"
+        },
+        "basics": {
+          "edit": "Change",
+          "confirm": "It is right"
+        },
+        "hide": {
+          "ceremony": "Hide ceremony",
+          "reception": "Hide reception",
+          "details": "Hide details"
+        },
+        "basicsLeft": "Check: {what}. It is the same as in the example.",
+        "what": {
+          "brideName": "names",
+          "title": "title",
+          "date": "date",
+          "location": "place"
+        }
       }
     },
     "prePublish": {
@@ -3693,7 +3690,8 @@
       "groups": {
         "blockers": "Must be fixed before publishing ({count})",
         "recommendations": "Recommendations — these don't block publishing ({count})",
-        "info": "Good to know ({count})"
+        "info": "Good to know ({count})",
+        "hidden": "Will not be shown ({count})"
       },
       "serverBlocked": "The invitation can't be published yet. Fix the following ({count}):",
       "serverHint": "Nothing has been charged. Once it is fixed, try again.",
@@ -3705,7 +3703,8 @@
       },
       "alreadyPublished": "This invitation is already published and already has these packages. Nothing has been charged.",
       "forbidden": "You can't pay for this event — sign in with the account that manages it. Nothing has been charged.",
-      "retryHint": "Nothing has been charged and your cart and invitation are kept. You can try again."
+      "retryHint": "Nothing has been charged and your cart and invitation are kept. You can try again.",
+      "toCheck": "To check: {count}"
     },
     "designSwitch": {
       "title": "Design",
@@ -3762,7 +3761,7 @@
         "guests": "Above the form guests see the message with the deadline; in the form they enter their name, whether they are coming and an optional message to you.",
         "messageLabel": "Guests will see:",
         "noMessage": "Enter the event date or a reply deadline and the message for guests will appear here.",
-        "deadlineDefault": "Without a deadline, the message shows the date 14 days before the event."
+        "deadlineDefault": "If you choose no date, the day 14 days before the event is shown."
       },
       "examples": {
         "badge": "Example",
@@ -3879,7 +3878,7 @@
       "hint": "Everything is optional. What is empty is not shown on the invitation."
     },
     "controls": {
-      "info": "Info",
+      "info": "Basics",
       "company": "Company and speakers",
       "school": "School and class",
       "entry": "Opening animation",
@@ -3935,7 +3934,8 @@
     "phoneOption": "Phone (Viber/WhatsApp)",
     "sectionList": {
       "label": "Invitation sections",
-      "back": "Back"
+      "back": "Back",
+      "content": "Content"
     },
     "scratchDate": {
       "label": "Scratch to reveal the date",
@@ -3953,7 +3953,13 @@
       "editEntry": "Edit the opening animation",
       "layouts": "Layout of each section"
     },
-    "noEditRights": "You do not have permission to edit this invitation"
+    "noEditRights": "You do not have permission to edit this invitation",
+    "chosenDesign": "Chosen design · {design}",
+    "enterYourBasics": "Enter your details.",
+    "maxGuestsHint": "How many people one guest can include in a reply, themselves included. It is not a limit for the whole event.",
+    "saveToAccount": "Save to account",
+    "saveAndExit": "Save and exit",
+    "rsvpDeadlineDefault": "If you choose no date, {date} is shown."
   },
   "organizerOverview": {
     "title": "Organizer Overview",
@@ -4377,8 +4383,6 @@
     "cancelled": "The package is cancelled. Save again to restore it."
   },
   "directory": {
-    "title": "Professionals",
-    "subtitle": "Find a photographer, venue, band or decorator.",
     "searchPlaceholder": "Search by name…",
     "category": "Category",
     "allCategories": "All categories",
@@ -4386,14 +4390,22 @@
     "allCities": "All cities",
     "search": "Search",
     "loading": "Loading…",
-    "noResults": "Nothing matches that search.",
+    "noResults": "No matches.",
     "pages": "Pages",
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {n} of {total}",
     "featured": "Featured",
     "featuredBadge": "Featured",
-    "featuredPaid": "Paid placement"
+    "featuredPaid": "Paid placement",
+    "heading": "Find a professional",
+    "lead": "A photographer, venue, band or decorator for your event.",
+    "preparing": "We are preparing the directory",
+    "preparingText": "Do you offer services for events?",
+    "openProfile": "Open a profile",
+    "clearFilters": "Clear the filters",
+    "loadError": "We could not load the list.",
+    "retry": "Try again"
   },
   "vendorProfile": {
     "notFound": "This profile is not available.",
@@ -4802,7 +4814,6 @@
     "categoryVENUE": "Venues",
     "categoryVENDOR": "Professionals",
     "categoryPLANNING": "Planning",
-    "empty": "Nothing published in this language yet.",
     "notFound": "This article is not available in this language.",
     "alsoIn": "Also in:",
     "related": "Related",
@@ -4861,7 +4872,10 @@
       "pending": "Awaiting reply",
       "declined": "Declined",
       "foot": "Illustrative interface and sample names — not connected to any data."
-    }
+    },
+    "soon": "We are publishing guides in English soon.",
+    "soonFaq": "See common questions",
+    "soonDesigns": "Browse invitations"
   },
   "inspiration": {
     "subtitle": "{count} professionals",
@@ -5383,8 +5397,13 @@
       "other": "Other"
     },
     "noAnswerTitle": "Not found your answer?",
-    "noAnswerBody": "We reply the same working day.",
-    "noAnswerCta": "Write to us"
+    "noAnswerBody": "We will reply the same working day.",
+    "noAnswerCta": "Write to us",
+    "top": "Asked most often",
+    "pricesFor": "See prices for my event",
+    "from": "from {price}",
+    "copyLink": "Copy a link to this question",
+    "copied": "Link copied"
   },
   "a11y": {
     "skipToContent": "Skip to content",
@@ -5394,23 +5413,28 @@
     "byCategory": {
       "WEDDING": {
         "title": "Wedding invitations",
-        "lead": "Digital wedding invitations your guests open on their phone: with RSVP, a map to the venue, the running order and a countdown. Pick a design, then change the names, the date and the colour."
+        "lead": "Digital wedding invitations your guests open on their phone: with RSVP, a map to the venue, the running order and a countdown. Pick a design, then change the names, the date and the colour.",
+        "choose": "Choose a wedding design"
       },
       "BIRTHDAY": {
         "title": "Birthday invitations",
-        "lead": "Invitations for children’s and adults’ birthdays, with RSVP, a map and the running order. Pick a design, then change the name, the age and the date."
+        "lead": "Invitations for children’s and adults’ birthdays, with RSVP, a map and the running order. Pick a design, then change the name, the age and the date.",
+        "choose": "Choose a birthday design"
       },
       "PROM": {
         "title": "Prom invitations",
-        "lead": "Prom invitations with the school, the class and the year. Guests reply with one tap. Pick a design, then change the details."
+        "lead": "Your class, your prom invitation: with the school, the class and the year. Guests reply with one tap.",
+        "choose": "Choose a prom design"
       },
       "GRADUATION": {
         "title": "Graduation invitations",
-        "lead": "Invitations for a graduation and its party, with RSVP, a map and the running order. Pick a design, then change the name, the date and the colour."
+        "lead": "Invitations for a graduation and its party, with RSVP, a map and the running order. Pick a design, then change the name, the date and the colour.",
+        "choose": "Choose a graduation design"
       },
       "CORPORATE": {
-        "title": "Corporate event invitations",
-        "lead": "Invitations for conferences, annual celebrations and launches, with speakers, an agenda, a map and RSVP. Pick a design, then enter the details."
+        "title": "Invitations for conferences and business events",
+        "lead": "Invitations for conferences, annual celebrations and launches, with speakers, an agenda, a map and RSVP. Pick a design, then enter the details.",
+        "choose": "Choose a business design"
       }
     },
     "title": "A design for every occasion",
@@ -5418,16 +5442,13 @@
     "filterLabel": "Filter by occasion",
     "all": "All",
     "loading": "Loading the designs…",
-    "empty": "No designs in this category yet. Tell us what you need.",
     "interactiveInvitation": "An interactive digital invitation",
     "customTitle": "Not found your style?",
-    "customBody": "On the Premium plan we design one to your brief, with you.",
-    "customCta": "Ask for a bespoke design",
+    "customBody": "Tell us what invitation you have in mind and we will send you an offer.",
+    "customCta": "Ask for an offer",
     "styleLabel": "Filter by style",
     "allStyles": "All styles",
-    "other": "Show another 10",
     "shown": "Showing {shown} of {total}",
-    "emptyStyle": "No designs in this style.",
     "styles": {
       "premium": "Premium",
       "kids": "For children",
@@ -5454,7 +5475,39 @@
       "launch": "Launches",
       "celebration": "Celebrations",
       "team": "Team and training"
-    }
+    },
+    "agendaExample": "See an example with an agenda",
+    "groups": {
+      "for": "Who for",
+      "purpose": "Purpose",
+      "package": "Package",
+      "style": "Style"
+    },
+    "purposes": {
+      "business": "Conference",
+      "launch": "Launch",
+      "team": "Team event",
+      "celebration": "Celebration"
+    },
+    "packages": {
+      "basic": "Basic",
+      "premium": "Pro and Premium"
+    },
+    "count": "{n} design | {n} designs",
+    "allDesigns": "All designs",
+    "saved": "Saved",
+    "save": "Save design",
+    "unsave": "Remove from saved",
+    "price": "Publish from {price} · {plan}",
+    "more": "Show {n} more",
+    "emptyChoice": "No designs for this choice.",
+    "emptySaved": "You have no saved designs for this choice.",
+    "showAll": {
+      "kids": "Show all children’s invitations",
+      "adult": "Show all adults’ invitations",
+      "any": "Show all designs"
+    },
+    "other": "Show another 10"
   },
   "dash": {
     "roleSwitchLabel": "Workspace",
@@ -7468,7 +7521,7 @@
   "creationSteps": {
     "label": "Invitation steps",
     "steps": {
-      "event": "Event",
+      "event": "Basics",
       "design": "Design",
       "details": "Details",
       "rsvp": "RSVP",
@@ -7479,18 +7532,20 @@
       "error": "Needs attention",
       "incomplete": "Not done yet",
       "optional": "Optional",
-      "skipped": "Skipped"
+      "skipped": "Skipped",
+      "default": "Standard settings"
     },
     "current": "current step",
     "position": "Step {n} of {total}",
-    "progress": "Step {n} of {total}: {step}",
+    "progress": "{step} · step {n} of {total}",
     "fix": "Fill in or fix: {fields}",
     "fields": {
       "category": "Event type",
       "type": "Kind of event",
       "design": "Design",
       "rsvpDeadline": "RSVP deadline"
-    }
+    },
+    "all": "All steps"
   },
   "privacy": {
     "title": "Privacy Policy",
@@ -7859,9 +7914,7 @@
     "choose": "Choose…",
     "city": "City",
     "phone": "Phone (Viber / WhatsApp)",
-    "reviewNote": "After signing up you fill in your profile, and the Ivy team reviews it before it goes public.",
     "become": "Become a vendor",
-    "title": "Open a profile for your business",
     "subtitle": "Your account and your events stay as they are. The profile is private until we approve it.",
     "start": "Open profile",
     "retry": "Your account is open, but the profile was not created. Check the details and try again.",
@@ -8149,6 +8202,18 @@
         "WAITING": "You are number {n} on the list. We will write to you as soon as a place is free for you.",
         "PAID_WAITING": "Your payment came after the deadline and the places are taken. You are first on the list and the next free place is yours, with nothing more to pay."
       }
+    }
+  },
+  "legal": {
+    "contents": "Contents",
+    "jump": "Go to a section",
+    "back": "Back to contents",
+    "quick": "Most looked for",
+    "quickLinks": {
+      "guests": "Guest data",
+      "photos": "Photos",
+      "retention": "How long we keep data",
+      "rights": "Your rights"
     }
   }
 }

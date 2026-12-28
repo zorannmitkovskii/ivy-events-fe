@@ -10,9 +10,6 @@ import { test, expect } from '@playwright/test'
  */
 
 test('the headline is written in each language and does not say the same noun twice', async ({ page }) => {
-  // The hero is a carousel of categories now (HeroCarousel), so the headline
-  // is the first slide's own title and no longer ends in "events". What still
-  // holds: it is translated, and it does not repeat its closing noun.
   const seen = new Set()
   for (const lang of ['mk', 'en', 'sq']) {
     await page.goto(`/${lang}`)
@@ -49,11 +46,11 @@ test('the controls in the header row share a height and a corner', async ({ page
 
   // Waited for rather than sampled: the header mounts after the first paint.
   await expect(page.locator('.header .header-actions .btn')).toBeVisible()
-  // The redesigned header (Header.vue): the language pill and the call to
+  // The redesigned header (Header.vue): the language button and the call to
   // action are the boxed controls; "Најави се" is a plain text link with no
   // box of its own, so it is not part of this comparison.
   const boxes = await page.evaluate(() =>
-    ['.header .header-actions .langs', '.header .header-actions .btn']
+    ['.header .header-actions .lang-button', '.header .header-actions .btn']
       .map((sel) => document.querySelector(sel))
       .filter(Boolean)
       .map((el) => ({
@@ -74,10 +71,13 @@ test('an available category can be chosen from the keyboard, an unavailable one 
     contentType: 'application/json',
     body: JSON.stringify({ success: true, message: null, data: [
       { category: 'WEDDING', order: 1, available: true, featured: true, tint: '', sample: { mk: 'Елена & Никола' }, types: ['WEDDING'] },
+      // Two open ones: a single open category is not asked about at all.
+      { category: 'PROM', order: 3, available: true, featured: false, tint: '', sample: { mk: 'Матура 2027' }, types: ['PROM'] },
       { category: 'GRADUATION', order: 4, available: false, featured: false, tint: 'lav', sample: { mk: 'Генерација 2026' }, types: ['GRADUATION'] },
     ] }),
   }))
-  await page.goto('/mk')
+  // The same cards open the making of an invitation.
+  await page.goto('/mk/event-category')
   const available = page.locator('.cat:not(.disabled)').first()
   const soon = page.locator('.cat.disabled').first()
 

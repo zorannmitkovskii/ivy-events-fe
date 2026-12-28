@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import en from '@/i18n/locales/en.json'
 import mk from '@/i18n/locales/mk.json'
 import sq from '@/i18n/locales/sq.json'
 import { PackageCategoryEnum } from '@/enums/PackageCategory'
 
 /** Every event category has its own packages (Zoran, 25.12.2026). */
-const h = vi.hoisted(() => ({ cards: [], list: vi.fn() }))
+const h = vi.hoisted(() => ({ cards: [], list: vi.fn(), route: null }))
 vi.mock('@/services/publicCatalog.service', () => ({
   publicCatalogService: { vendorTypes: vi.fn(), eventCategories: () => Promise.resolve({ data: h.cards }) },
 }))
@@ -16,11 +16,15 @@ vi.mock('@/services/package.service', () => ({ packageService: { listByCategory:
 vi.mock('@/services/auth.service', () => ({ isAuthenticated: () => false, hasRole: () => false }))
 vi.mock('vue-router', async () => ({
   ...(await vi.importActual('vue-router')),
-  useRoute: () => ({ params: { lang: 'en' }, query: {} }),
-  useRouter: () => ({ push: vi.fn() }),
+  useRoute: () => h.route,
+  useRouter: () => ({ push: vi.fn(), replace: async ({ query }) => { h.route.query = query } }),
 }))
 
 const { __resetPublicCatalog } = await import('@/composables/usePublicCatalog')
+const { forgetPackages } = await import('@/composables/usePackagePrices')
+const { onboardingStore } = await import('@/store/onboarding.store')
+const ChosenPlan = (await import('@/components/landingPage/ChosenPlan.vue')).default
+const PackageCompare = (await import('@/components/landingPage/PackageCompare.vue')).default
 const { usePublishPrice } = await import('@/composables/usePublishPrice')
 const PackagesSection = (await import('@/components/landingPage/PackagesSection.vue')).default
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -35,23 +39,60 @@ async function tabsWith(...open) {
 enableAutoUnmount(afterEach)
 beforeEach(() => {
   __resetPublicCatalog()
+  forgetPackages()
+  h.route = reactive({ params: { lang: 'en' }, query: {} })
   h.list.mockReset().mockResolvedValue([])
 })
 
 describe('the public price list', () => {
   it('stays as it was while only weddings are open', async () => {
     const w = await tabsWith('WEDDING')
-    expect(w.findAll('[role=tab]').map((b) => b.text())).toEqual([en.packages.tabs.invitation, en.packages.tabs.gallery])
+    expect(w.findAll('[data-category]').map((b) => b.text())).toEqual([en.packages.tabs.invitation, en.packages.tabs.gallery])
     expect(h.list).toHaveBeenLastCalledWith('WEDDING')
   })
 
   it('has a tab for each open category, with its own packages', async () => {
     const w = await tabsWith('WEDDING', 'GRADUATION')
-    const tabs = w.findAll('[role=tab]')
+    const tabs = w.findAll('[data-category]')
     expect(tabs.map((b) => b.text())).toEqual(['Weddings', 'Graduations', en.packages.tabs.gallery])
     await tabs[1].trigger('click')
     await flushPromises()
     expect(h.list).toHaveBeenLastCalledWith('GRADUATION')
+    expect(h.route.query).toEqual({ category: 'graduation' })
+  })
+})
+
+describe('the price cards', () => {
+  const pkg = (id, packageType, name, price, features) => ({
+    id, packageType, name, nameI18n: { en: name }, price, currentPrice: price, currency: 'MKD',
+    features: features.map((text) => ({ name: text, nameI18n: { en: text }, included: true })),
+  })
+  const two = [pkg('1', 'INV_BASIC', 'Invitation', 1490, ['Map']), pkg('2', 'INV_PRO', 'Celebration', 2490, ['Map', 'Tables'])]
+
+  it('say what the extra money brings and remember the plan with its occasion', async () => {
+    h.route.query = { category: 'graduation' }
+    h.list.mockResolvedValue(two)
+    const w = await tabsWith('WEDDING', 'GRADUATION')
+    const cards = w.findAll('[data-testid=plan]')
+    expect(cards[1].text()).toContain('1,000')
+    expect(cards[1].findAll('li').map((li) => li.text())).toEqual(['Tables'])
+    await cards[1].get('a').trigger('click')
+    expect(onboardingStore.selectedPackageType).toBe('INV_PRO')
+    expect(onboardingStore.selectedPackageCategory).toBe('GRADUATION')
+
+    // Shown again where the account is made, with its own occasion's price.
+    const chosen = mount(ChosenPlan, { global: { plugins: [i18n], stubs: { RouterLink: { props: ['to'], template: '<a><slot /></a>' } } } })
+    await flushPromises()
+    expect(chosen.get('[data-testid=chosen-plan]').text()).toMatch(/Celebration.*2,490/)
+    onboardingStore.selectedCategory = 'BIRTHDAY'
+    await flushPromises()
+    expect(chosen.find('[data-testid=chosen-plan]').exists()).toBe(false)
+    onboardingStore.selectedCategory = ''
+
+    const compare = mount(PackageCompare, { global: { plugins: [i18n] } })
+    expect(compare.findAll('tbody tr').map((tr) => tr.get('th').text())).toEqual(['Tables'])
+    await compare.get('[data-testid=compare-all]').trigger('click')
+    expect(compare.findAll('tbody tr')).toHaveLength(2)
   })
 })
 

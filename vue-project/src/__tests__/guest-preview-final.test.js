@@ -47,12 +47,13 @@ vi.mock('@/services/auth.service', () => ({
   hasRole: () => false,
 }))
 
-const { guestPreviewNotes, basicsProblems, NOTE_KINDS, NOTE_ACTIONS } = await import('@/utils/guestPreviewNotes')
+const { guestPreviewNotes, exampleChecks, basicsProblems, NOTE_KINDS, NOTE_ACTIONS } = await import('@/utils/guestPreviewNotes')
 const { validateBasics } = await import('@/utils/eventBasics')
 const GuestPreviewBar = (await import('@/components/invitations/shared/GuestPreviewBar.vue')).default
 const InvitationEditLayout = (await import('@/components/invitations/shared/InvitationEditLayout.vue')).default
 const EditRsvpModal = (await import('@/components/modals/EditRsvpModal.vue')).default
 const { useWeddingInvitation } = await import('@/composables/useWeddingInvitation')
+const { clearDraft } = await import('@/store/invitationDraft.store')
 const { setEventId } = await import('@/store/onboarding.store')
 const { DESIGN_PRESETS } = await import('@/config/designPresets/index.js')
 
@@ -232,7 +233,7 @@ describe('GuestPreviewBar', () => {
     const notes = guestPreviewNotes(s)
     const w = mountBar({ notes })
     const toggle = w.get('[data-testid="preview-notes-toggle"]')
-    expect(toggle.text()).toContain('Notes (3)')
+    expect(toggle.text()).toContain('Notes (2)')
     expect(toggle.attributes('aria-expanded')).toBe('false')
     expect(w.get('[data-testid="preview-notes"]').isVisible()).toBe(false)
     await toggle.trigger('click')
@@ -249,6 +250,44 @@ describe('GuestPreviewBar', () => {
     expect(w.emitted('note-action')[0][0]).toMatchObject({ section: 'details' })
     await items[2].get('[data-testid="preview-note-private"]').trigger('click')
     expect(w.emitted('set-private')).toEqual([[true]])
+    w.unmount()
+  })
+
+  it('example times above the preview: each with its actions, never "ready"; the focus moves on when one is settled', async () => {
+    const checks = exampleChecks({ details: [{ type: 'CHURCH', time: '16:00' }, { type: 'RECEPTION', time: '19:00' }] })
+    const w = mountBar({ checks, next: 'check', canSave: true })
+    expect(w.get('[data-testid="publish-readiness"]').attributes('data-ready')).toBe('false')
+    expect(w.text()).not.toContain('Nothing blocks publishing')
+    const rows = w.findAll('[data-testid="preview-check"]')
+    expect(rows[0].isVisible()).toBe(true)
+    expect(rows[0].text()).toContain('Check the ceremony time. 16:00 is from the example.')
+    expect(rows[0].findAll('button').map((b) => b.text())).toEqual(['Change the time', 'The time is right', 'Hide ceremony'])
+
+    // The main button leads to them; saving is possible all the same.
+    await w.get('[data-testid="preview-next"]').trigger('click')
+    expect(w.emitted('next')).toBeUndefined()
+    expect(document.activeElement).toBe(rows[0].findAll('button')[0].element)
+    await w.get('[data-testid="preview-save"]').trigger('click')
+    expect(w.emitted('next')).toEqual([['save']])
+
+    await rows[0].get('[data-action="confirm"]').trigger('click')
+    expect(w.emitted('check-action')[0][1]).toBe('confirm')
+    await w.setProps({ checks: checks.slice(1) })
+    await flushPromises()
+    expect(document.activeElement.closest('[data-check]').dataset.check).toBe('details:reception')
+    await w.get('[data-action="hide"]').trigger('click')
+    await w.setProps({ checks: [], next: 'packages' })
+    await flushPromises()
+    expect(document.activeElement.dataset.next).toBe('packages')
+    expect(w.get('[data-testid="publish-readiness"]').attributes('data-ready')).toBe('true')
+    w.unmount()
+  })
+
+  it('on a phone the actions are in a bar of their own, outside the top one', () => {
+    desktop.value = false
+    const w = mountBar({ next: 'save' })
+    expect(w.get('[data-testid="draft-preview-bar"]').find('[data-testid="preview-next"]').exists()).toBe(false)
+    expect(w.get('[data-testid="preview-bottom-bar"]').get('[data-testid="preview-next"]').text()).toBe('Save to account')
     w.unmount()
   })
 
@@ -466,6 +505,99 @@ describe('the preview draws what guests get', () => {
     await inv.openGuestPreview()
     await flushPromises()
     expect(inv.config.scheduleEvents.length).toBe(0)
+    wrapper.unmount()
+  })
+
+  /** The editor's own state over a real invitation, in the guest preview. */
+  async function previewOf(url) {
+    clearDraft()
+    const { useInvitationEditor } = await import('@/composables/invitation/useInvitationEditor')
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/:lang/invitations/:design', name: 'weddingInvitation', component: { render: () => null } }],
+    })
+    await router.push(url)
+    let inv, editor
+    const Harness = defineComponent({
+      setup() {
+        const preset = DESIGN_PRESETS['coastal-breeze']
+        inv = useWeddingInvitation(preset)
+        editor = useInvitationEditor({
+          inv, preset: ref(preset), designId: ref('coastal-breeze'), isBuilder: ref(false),
+          isEmbedPreview: ref(false), isGuestPreview: inv.isDraftPreview, eventNotActive: ref(false),
+        })
+        return () => h('div')
+      },
+    })
+    const wrapper = mount(Harness, { global: { plugins: [i18n, router] } })
+    await flushPromises()
+    return { inv, editor, router, wrapper }
+  }
+  const left = (editor) => editor.previewChecks.value.filter((c) => c.item || c.id === 'details:all')
+
+  it('a trial draft: an example time is confirmed as it is, the other one is hidden', async () => {
+    authed = false
+    const { inv, editor, wrapper } = await previewOf('/en/invitations/coastal-breeze?edit=true&new=1')
+    inv.onInfoChange({ brideName: 'Ема', groomName: 'Филип' })
+    await inv.openGuestPreview()
+    await flushPromises()
+    expect(left(editor).map((c) => c.textKey)).toEqual(['ceremony', 'reception'])
+    expect(editor.previewNext.value).toBe('check')
+    // Read here, not among the folded notes.
+    expect(editor.previewNotes.value.some((n) => n.textKey === 'detailsDefault')).toBe(false)
+
+    const [ceremony, reception] = left(editor)
+    await editor.onPreviewCheck(ceremony, 'confirm')
+    expect(left(editor).map((c) => c.textKey)).toEqual(['reception'])
+    const kept = JSON.parse(localStorage.getItem('invitation_draft_v1')).eventDetails.find((d) => d.type === ceremony.item.type)
+    expect(kept.time).toBe(ceremony.item.time)
+    expect(kept._example).toBeUndefined()
+
+    await editor.onPreviewCheck(reception, 'hide')
+    expect(left(editor)).toEqual([])
+    expect(inv.eventDetails.items.value).toHaveLength(1)
+    // Its card goes, not back to the example's time.
+    expect([inv.config.receptionTime, inv.config.receptionVenue]).toEqual(['', ''])
+    expect(inv.isSectionVisible('details')).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('names, date and place that are still the example\'s are asked about once, together', async () => {
+    authed = false
+    const { inv, editor, wrapper } = await previewOf('/en/invitations/coastal-breeze?edit=true&new=1')
+    inv.onInfoChange({ brideName: 'Ема', groomName: 'Филип' })
+    await inv.openGuestPreview()
+    await flushPromises()
+    const basics = () => editor.previewChecks.value.find((c) => c.id === 'basics')
+    expect(basics().fields).toEqual(['date', 'location'])
+    expect(basics().actions).toEqual(['edit', 'confirm'])
+    await editor.onPreviewCheck(basics(), 'confirm')
+    expect(basics()).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('both hidden: the part itself is hidden, or guests would get the example times', async () => {
+    authed = false
+    const { inv, editor, wrapper } = await previewOf('/en/invitations/coastal-breeze?edit=true&new=1')
+    await inv.openGuestPreview()
+    await flushPromises()
+    for (const c of left(editor)) await editor.onPreviewCheck(c, 'hide')
+    expect(inv.isSectionVisible('details')).toBe(false)
+    expect(left(editor)).toEqual([])
+    wrapper.unmount()
+  })
+
+  it('a published event is never asked, whatever its times are', async () => {
+    pageData.mockResolvedValue({
+      event: { coupleNames: { bride: 'Ана', groom: 'Марко' }, eventCategory: 'WEDDING', timezone: 'Europe/Skopje', status: 'ACTIVE' },
+      agenda: [], ourStory: [], weddingDetails: [], ourStoryImages: [], collageImages: [],
+    })
+    const { inv, editor, wrapper } = await previewOf('/en/invitations/coastal-breeze?edit=true&eventId=ev-604')
+    await inv.openGuestPreview()
+    await flushPromises()
+    expect(editor.previewChecks.value).toEqual([])
+    expect(editor.previewNext.value).toBe('')
+    expect(editor.previewNotes.value.some((n) => n.textKey === 'detailsDefault')).toBe(true)
     wrapper.unmount()
   })
 

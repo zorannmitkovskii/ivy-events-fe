@@ -214,7 +214,7 @@ describe('SaveStatus', () => {
   it.each([
     ['saving', null, 'Saving…'],
     ['local', 'guest', 'Saved on this device. Sign up to keep it in your account.'],
-    ['local', 'notCreated', 'Saved on this device. Press Done to create the event in your account.'],
+    ['local', 'notCreated', 'Saved on this device. Press Save to account to create the event in your account.'],
     ['synced', null, 'Saved to your account'],
     ['offline', null, "You're offline. Your changes are saved on this device and will sync when you're back online."],
     ['error', null, "Couldn't save to your account. Your changes are kept on this device."],

@@ -34,7 +34,7 @@ vi.mock('@/services/invitationTemplate.service', () => ({
   },
 }))
 
-const { onboardingStore, setSelectedCategory, setEventDetails, setInvitationName, setEventId } = await import('@/store/onboarding.store')
+const { onboardingStore, setSelectedCategory, setEventDetails, setInvitationName, setInvitationPath, setEventId, setSelectedTypeCode } = await import('@/store/onboarding.store')
 const draft = await import('@/store/invitationDraft.store')
 const EventBasicsPage = (await import('@/pages/onboarding/EventBasicsPage.vue')).default
 const EventInvitationsPage = (await import('@/pages/onboarding/EventInvitationsPage.vue')).default
@@ -53,6 +53,8 @@ beforeEach(() => {
   setSelectedCategory('WEDDING')
   setEventDetails(null)
   setInvitationName('')
+  setInvitationPath('')
+  setSelectedTypeCode('')
 })
 
 async function fill(wrapper, values) {
@@ -124,6 +126,79 @@ describe('the basics page', () => {
     const wrapper = mount(EventBasicsPage, { global })
     expect(wrapper.find('#basics-title').exists()).toBe(true)
     expect(wrapper.find('#basics-bride').exists()).toBe(false)
+  })
+})
+
+describe('the basics page follows what was chosen', () => {
+  const BASICS = {
+    brideName: 'Ана', groomName: 'Марко', date: '2027-09-18', time: '18:00',
+    timezone: 'Europe/Skopje', location: { name: 'Охрид', address: '' },
+  }
+
+  it.each([
+    ['BIRTHDAY', 'BIRTHDAY_CHILD', /8/], ['BIRTHDAY', 'BIRTHDAY_ADULT', /30/], ['CORPORATE', '', /conference/],
+  ])('%s %s has an example of its own', (category, type, example) => {
+    setSelectedCategory(category)
+    setSelectedTypeCode(type)
+    const wrapper = mount(EventBasicsPage, { global })
+    expect(wrapper.find('#basics-title').attributes('placeholder')).toMatch(example)
+  })
+
+  it('writes the date in words, in the language of the page', () => {
+    setEventDetails(BASICS)
+    const mkI18n = createI18n({ legacy: false, locale: 'mk', messages: { en, mk, sq } })
+    const wrapper = mount(EventBasicsPage, { global: { ...global, plugins: [mkI18n] } })
+    expect(wrapper.find('[data-testid="basics-date-shown"]').text()).toMatch(/сабота, 18 септември 2027.*, 18:00$/)
+  })
+
+  it('keeps the timezone to one line until it is changed, and keeps another zone', async () => {
+    setEventDetails({ ...BASICS, timezone: 'Europe/Zurich' })
+    const wrapper = mount(EventBasicsPage, { global, attachTo: document.body })
+    expect(wrapper.find('#basics-tz-field').element.style.display).toBe('none')
+    expect(wrapper.text()).toContain('Europe/Zurich')
+    await wrapper.find('[data-testid="change-timezone"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('#basics-tz-field').element.style.display).toBe('')
+    expect(document.activeElement.id).toBe('basics-tz')
+    expect(wrapper.find('#basics-tz').element.value).toBe('Europe/Zurich')
+    wrapper.unmount()
+  })
+
+  it('opens the invitation already chosen instead of a second catalogue', async () => {
+    setEventDetails(BASICS)
+    setInvitationPath('invitations/persian-wedding')
+    const wrapper = mount(EventBasicsPage, { global })
+    expect(wrapper.find('[data-testid="chosen-design"]').text()).toContain('Persian')
+    expect(wrapper.find('[data-testid="event-basics-continue"]').text()).toContain('Persian')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(push).toHaveBeenCalledWith({ path: '/en/invitations/persian-wedding', query: { new: '1', edit: 'true' } })
+  })
+
+  it('a chosen design that is gone: to the catalogue, which says so and keeps the basics', async () => {
+    setEventDetails(BASICS)
+    setInvitationPath('invitations/elegant-chateau')
+    const wrapper = mount(EventBasicsPage, { global })
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(push).toHaveBeenCalledWith({ name: 'EventInvitationsPage', params: { lang: 'en' } })
+
+    const designs = mount(EventInvitationsPage, { global })
+    await flushPromises()
+    expect(designs.find('[data-testid="design-unavailable"]').exists()).toBe(true)
+    expect(onboardingStore.invitationPath).toBe('')
+    expect(onboardingStore.eventDetails.brideName).toBe('Ана')
+  })
+
+  it('a catalogue that does not answer keeps the choice', async () => {
+    setEventDetails(BASICS)
+    setInvitationPath('invitations/elegant-chateau')
+    const { invitationTemplateService } = await import('@/services/invitationTemplate.service')
+    invitationTemplateService.listByCategory.mockRejectedValueOnce(new Error('offline'))
+    const designs = mount(EventInvitationsPage, { global })
+    await flushPromises()
+    expect(designs.find('[data-testid="designs-error"]').exists()).toBe(true)
+    expect(onboardingStore.invitationPath).toBe('invitations/elegant-chateau')
   })
 })
 

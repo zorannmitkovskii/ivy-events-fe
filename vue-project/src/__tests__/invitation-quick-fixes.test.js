@@ -135,6 +135,11 @@ describe('the RSVP form', () => {
     await w.find('form').trigger('submit')
     expect(send).not.toHaveBeenCalled()
     expect(w.find('[data-testid="rsvp-missing-attendance"]').text()).toBe(en.invitation.rsvpPickAnswer)
+    // The name is asked once there is an answer.
+    expect(w.find('[data-testid="rsvp-missing-name"]').exists()).toBe(false)
+    await w.find('input[type="radio"][value="decline"]').setValue(true)
+    await w.find('form').trigger('submit')
+    expect(send).not.toHaveBeenCalled()
     expect(w.find('[data-testid="rsvp-missing-name"]').text()).toBe(en.invitation.rsvpNameMissing)
   })
 })

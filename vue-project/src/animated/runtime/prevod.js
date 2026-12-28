@@ -28,6 +28,10 @@ window.PREVOD={
   "Kalo",
   "Skip"
  ],
+ "Прескокни анимација": [
+  "Kalo animacionin",
+  "Skip animation"
+ ],
  "Изгребете": [
   "Gërvisht",
   "Scratch"

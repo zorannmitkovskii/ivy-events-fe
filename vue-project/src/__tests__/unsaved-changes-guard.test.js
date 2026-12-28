@@ -519,12 +519,13 @@ describe('UnsavedChangesDialog', () => {
   })
 
   it('has the same keys in mk, en and sq', () => {
-    const keys = (o) => Object.keys(o).sort()
+    const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, `${p}${k}.`) : [[p + k, v]]))
+    const keys = (o) => flat(o).map(([k]) => k).sort()
     for (const group of ['leaveGuest', 'demoEdit']) {
       expect(keys(mk.editSection[group])).toEqual(keys(en.editSection[group]))
       expect(keys(sq.editSection[group])).toEqual(keys(en.editSection[group]))
       for (const l of [en, mk, sq]) {
-        for (const v of Object.values(l.editSection[group])) expect(v.trim()).not.toBe('')
+        for (const [, v] of flat(l.editSection[group])) expect(v.trim()).not.toBe('')
       }
     }
   })

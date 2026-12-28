@@ -33,6 +33,13 @@ function keep() {
   } catch { /* private window: remembered until the page is reloaded */ }
 }
 
+/** What this visit's order is drawn from. */
+export const visitSeed = () => {
+  const { seed } = visit()
+  keep()
+  return seed
+}
+
 /** For tests: the next visit. */
 export function forgetDesigns() {
   memory = null

@@ -261,6 +261,7 @@ export function useWeddingInvitation(preset) {
     historyState, undoEdit, redoEdit, onHistoryRestored, forgetStyleHistory, editHistory,
     // The names/date/place are the user's own, not the design's demo (INV-102 stepper).
     basicsKnown,
+    editEventId,
     isNewUnsaved: computed(() => isEditMode.value && !editEventId.value),
 
     // INV-402: empty / hidden sections, and sections that could not be read

@@ -264,7 +264,7 @@
       "about": "Rreth nesh",
       "blog": "Blogu",
       "careers": "Karrierë",
-      "contact": "Kontakt",
+      "contact": "Na shkruani",
       "help": "Qendra e ndihmës",
       "terms": "Kushtet",
       "privacy": "Privatësia",
@@ -272,7 +272,8 @@
       "designs": "Dizajne",
       "feedback": "Reagime",
       "vendors": "Profesionistët",
-      "becomeVendor": "Bëhu ofrues"
+      "becomeVendor": "Bëhu ofrues",
+      "partnership": "Bashkëpunim"
     },
     "copyright": "Të gjitha të drejtat e rezervuara.",
     "contact": {
@@ -318,7 +319,10 @@
       "invitations": "Ftesa",
       "blog": "Blogu",
       "language": "Gjuha",
-      "closeMenu": "Mbyll menynë"
+      "closeMenu": "Mbyll menynë",
+      "how": "Si funksionon",
+      "help": "Ndihmë",
+      "more": "Më shumë"
     },
     "theme": {
       "toDark": "Tema e errët",
@@ -430,12 +434,14 @@
       "noAccount": "Nuk keni llogari?",
       "createAccount": "Krijo llogari",
       "eyebrow": "MIRË SE U KTHYET",
-      "heading": "Identifikohu"
+      "heading": "Identifikohu",
+      "draftHeading": "Hyni për të vazhduar me ftesën",
+      "draftSubtitle": "Ftesa që krijuat ju pret."
     },
     "register": {
       "title": "Krijoni llogarinë tuaj",
       "subtitle": "Filloni planifikimin e festimit tuaj të paharrueshëm",
-      "createAccount": "Krijo Llogari",
+      "createAccount": "Krijo llogari",
       "haveAccount": "Keni tashmë një llogari?",
       "signIn": "Hyni",
       "agree": "Jam dakord me Kushtet e Shërbimit dhe Politikën e Privatësisë",
@@ -462,7 +468,10 @@
       "resent": "Dërguam një kod të ri te {email}. Kodi i mëparshëm nuk vlen më.",
       "resendIn": "Dërgo përsëri pas {s} s",
       "resendFailed": "Kodi nuk mund të dërgohet tani. Provoni përsëri.",
-      "resendTooMany": "Shumë kërkesa. Prisni një minutë dhe provoni përsëri."
+      "resendTooMany": "Shumë kërkesa. Prisni një minutë dhe provoni përsëri.",
+      "codeLabel": "Kodi nga email-i",
+      "nextVendor": "Pastaj hapim profilin tuaj si ofrues. Mbetet privat derisa ekipi i Ivy ta miratojë.",
+      "nextAgency": "Ekipi i Ivy e kontrollon kërkesën e agjencisë, zakonisht të njëjtën ditë. Deri atëherë përdorni llogari personale."
     },
     "verifyLater": {
       "bannerTitle": "Email-i ende nuk është konfirmuar",
@@ -480,7 +489,7 @@
     "forgot": {
       "title": "Keni harruar fjalëkalimin?",
       "subtitle": "Shkruani email-in dhe do t’ju dërgojmë një kod për fjalëkalim të ri.",
-      "sentSubtitle": "Nëse ekziston një llogari me atë email, ju dërguam një kod. Kontrolloni kutinë postare dhe dosjen e spam-it.",
+      "sentSubtitle": "Nëse ekziston një llogari me {email}, ju dërguam një kod. Kontrolloni kutinë postare dhe dosjen e spam-it.",
       "sentMessage": "Nëse ekziston një llogari me atë email, ju dërguam një kod për fjalëkalim të ri. Kontrolloni kutinë postare dhe dosjen e spam-it.",
       "error": "Diçka shkoi keq. Ju lutem provoni përsëri.",
       "cta": "Dërgo kodin",
@@ -488,7 +497,9 @@
       "resend": "Dërgo një kod të ri",
       "codeTitle": "Shkruani kodin",
       "codeLabel": "Kodi nga email-i",
-      "invalidCode": "Kodi është i gabuar ose ka skaduar. Kërkoni një të ri."
+      "invalidCode": "Kodi është i gabuar ose ka skaduar. Kërkoni një të ri.",
+      "changeEmail": "Ndrysho email-in",
+      "resent": "Dërguam një kod të ri. Kodi i mëparshëm nuk vlen më."
     },
     "reset": {
       "title": "Krijoni një fjalëkalim të ri",
@@ -508,7 +519,44 @@
     },
     "draftNotice": {
       "text": "Ftesa juaj është ruajtur vetëm në këtë shfletues. Pasi të hyni, do të ruhet në llogarinë tuaj.",
-      "back": "Kthehu te ftesa"
+      "back": "Kthehu te ftesa",
+      "design": "Dizajni i zgjedhur: {name}"
+    },
+    "signup": {
+      "draftTitle": "Ruani ftesën tuaj",
+      "draftSubtitle": "Krijoni llogari për të vazhduar nga një pajisje tjetër.",
+      "businessToggle": "Regjistrim për biznes",
+      "googleAgency": "Google hap vetëm llogari personale. Për agjenci plotësoni formularin më poshtë, sepse kërkesën e kontrollon ekipi ynë.",
+      "googleVendor": "Me Google fillimisht hyni, pastaj plotësoni të dhënat e biznesit.",
+      "partBusiness": "Të dhënat e biznesit",
+      "partContact": "Personi i kontaktit",
+      "partOf": "Pjesa {n} nga 2",
+      "next": "Vazhdo",
+      "back": "Kthehu",
+      "nextSteps": "Çfarë vijon",
+      "example": "Shembull",
+      "vendor": {
+        "title": "Hapni profil për shërbimet tuaja",
+        "result": "Merrni një profil publik ku organizatorët ju dërgojnë kërkesa.",
+        "step1": "Konfirmoni email-in me një kod.",
+        "step2": "Plotësoni profilin me përshkrim, shërbime dhe foto.",
+        "step3": "Ekipi i Ivy e shqyrton, pastaj profili bëhet publik.",
+        "exampleName": "Foto studio „Drita“",
+        "exampleMeta": "Fotografi · Shkup",
+        "exampleText": "Dasma, ditëlindje dhe matura. Dorëzim për 30 ditë.",
+        "exampleCta": "Dërgo kërkesë"
+      },
+      "agency": {
+        "title": "Kërkoni qasje për të organizuar evente për klientë",
+        "result": "Merrni një hapësirë pune për eventet e të gjithë klientëve tuaj.",
+        "step1": "Dërgoni kërkesën me të dhënat e agjencisë.",
+        "step2": "Ekipi i Ivy e kontrollon, zakonisht të njëjtën ditë, dhe ju njofton me email.",
+        "step3": "Deri në miratim përdorni llogari personale.",
+        "exampleName": "Eventet e klientëve",
+        "example1": "Dasmë · Shkup",
+        "example2": "Event korporativ · Manastir",
+        "example3": "Maturë · Ohër"
+      }
     }
   },
   "onboarding": {
@@ -533,10 +581,18 @@
         "brideName": "p.sh. Sara",
         "groomName": "p.sh. Mihaeli",
         "location": "p.sh. Tiranë, Shqipëri",
-        "title": "p.sh. Ditëlindja e 30-të e Milës",
+        "title": "p.sh. Festa e Milës",
         "venue": "p.sh. Hotel Aleksandar Palace",
         "partnerOne": "p.sh. Ana",
-        "partnerTwo": "p.sh. Marku"
+        "partnerTwo": "p.sh. Marku",
+        "titleBy": {
+          "BIRTHDAY_CHILD": "p.sh. Mila mbush 8 vjeç",
+          "BIRTHDAY_ADULT": "p.sh. Ditëlindja e 30-të e Milës",
+          "BIRTHDAY": "p.sh. Ditëlindja e Milës",
+          "CORPORATE": "p.sh. Konferenca vjetore",
+          "PROM": "p.sh. Matura e Milës",
+          "GRADUATION": "p.sh. Diplomimi i Milës"
+        }
       },
       "hints": {
         "weddingDate": "Nuk keni datë ende? S’ka problem.",
@@ -569,8 +625,15 @@
         "partnerOne": "Shkruani emrin e partnerit të parë.",
         "partnerTwo": "Shkruani emrin e partnerit të dytë."
       },
-      "noteGuest": "Nuk ju duhet ende llogari. Ajo që shkruani ruhet vetëm në këtë shfletues në këtë pajisje derisa ta ruani ftesën.",
-      "noteSignedIn": "Asgjë nuk krijohet në llogarinë tuaj derisa ta ruani ftesën."
+      "noteGuest": "Drafti ruhet në këtë pajisje. Llogaria ju duhet vetëm kur ta ruani ftesën.",
+      "noteSignedIn": "Drafti ruhet në këtë pajisje. Në llogarinë tuaj hyn kur ta ruani ftesën.",
+      "chosen": "Dizajni i zgjedhur · {design}",
+      "changeDesign": "Ndrysho dizajnin",
+      "continueWith": "Vazhdo me {design}",
+      "dateShown": "Kështu do të shfaqet data · {date}",
+      "timezoneSkopje": "Ora e Shkupit",
+      "timezoneOther": "Ora në zonën {timezone}",
+      "changeTimezone": "Ndrysho"
     },
     "invitations": {
       "title": "Zgjidhni Ftesën Tuaj",
@@ -598,7 +661,6 @@
         "use": "Përdor këtë dizajn",
         "selectedStatus": "Dizajni i zgjedhur: {name}. Shtypni “Vazhdo” kur të jeni gati.",
         "traitsLabel": "Çfarë ka ky dizajn",
-        "sharedSections": "Çdo dizajn këtu ka detajet e eventit, programin, historinë tuaj dhe një formular RSVP. Kartat tregojnë si i rregullon secili.",
         "traits": {
           "layout": {
             "label": "Rregullimi",
@@ -1273,7 +1335,8 @@
           "mobile": "{name} siç e shohin të ftuarit në telefon",
           "desktop": "{name} siç e shohin të ftuarit në kompjuter"
         }
-      }
+      },
+      "unavailable": "Ky dizajn nuk është më i disponueshëm. Zgjidhni një tjetër për të njëjtin event."
     },
     "footer": {
       "help": "Qendra e Ndihmës",
@@ -1425,151 +1488,34 @@
   "home": {
     "hero": {
       "cardNames": "Ana & Marko",
-      "trustLabel": "Kushtet",
-      "trustFree": "Falas deri në publikim",
-      "carouselLabel": "Kategoritë e ftesave",
-      "openInvitation": "Hap ftesën",
-      "seeCategory": "Shiko kategorinë",
-      "seeDemo": "Shiko demon",
-      "openCategory": "Hap {name}",
-      "previous": "Kategoria e mëparshme",
-      "next": "Kategoria tjetër",
-      "trustNoApp": "Pa aplikacion",
-      "trustBilingual": "Maqedonisht dhe anglisht",
-      "slides": {
-        "wedding": {
-          "tag": "Ftesa dasme",
-          "short": "Dasmë",
-          "title": "Historia juaj fillon këtu.",
-          "lead": "Ftesë dixhitale elegante me konfirmim pjesëmarrjeje, hartë deri te vendi, menu dhe shoqërues, në maqedonisht dhe anglisht.",
-          "cardLead": "Elena",
-          "cardAccent": "&",
-          "cardTrail": "Nikolla",
-          "date": "24 · 08 · 2026",
-          "place": "Ohër · Maqedoni"
-        },
-        "birthday": {
-          "tag": "Ftesa ditëlindjeje",
-          "short": "Ditëlindje",
-          "title": "Festë me ritmin e vet.",
-          "lead": "Ftesë e gjallë për ditëlindje me konfirmim të shpejtë nga prindërit, vendin dhe të gjitha detajet e festës.",
-          "cardLead": "Mia mbush",
-          "cardAccent": "8",
-          "cardTrail": "",
-          "date": "12 · 10 · 2026",
-          "place": "Shkup · Maqedoni"
-        },
-        "corporate": {
-          "tag": "Ngjarje korporative",
-          "short": "Korporative",
-          "title": "Profesionale. Por e paharrueshme.",
-          "lead": "Ftesë e brenduar për konferenca, promovime dhe mbrëmje gala, me regjistrim, agjendë dhe check-in me kod QR.",
-          "cardLead": "Ideas in",
-          "cardAccent": "motion",
-          "cardTrail": "",
-          "date": "06 · 11 · 2026",
-          "place": "Shkup · Maqedoni"
-        },
-        "prom": {
-          "tag": "Ftesa mature",
-          "short": "Maturë",
-          "title": "Kapitulli tjetër fillon.",
-          "lead": "Dizajn bashkëkohor për festat e maturës, me programin, vendin dhe galerinë në një vend.",
-          "cardLead": "Gjenerata",
-          "cardAccent": "2026",
-          "cardTrail": "",
-          "date": "18 · 06 · 2026",
-          "place": "Shkup · Maqedoni"
-        },
-        "baby": {
-          "tag": "Ftesa për bebe",
-          "short": "Pagëzim",
-          "title": "Një çast i vogël. Një gëzim i madh.",
-          "lead": "Ftesë e butë për pagëzim ose festën e parë të anëtarit të ri, me konfirmim dhe fotografi nga mysafirët.",
-          "cardLead": "Mirë se erdhe,",
-          "cardAccent": "Luka",
-          "cardTrail": "",
-          "date": "20 · 09 · 2026",
-          "place": "Veles · Maqedoni"
-        }
-      }
+      "title": "Ftesa digjitale që të ftuarit i hapin në telefon.",
+      "lead": "Dërgojeni ftesën me një link. Të ftuarit konfirmojnë ardhjen, kurse ju e shihni menjëherë kush vjen.",
+      "occasion": "Zgjidhni rastin",
+      "choose": "Zgjidh dizajnin",
+      "openExample": "Hap një shembull",
+      "price": "Redaktoni falas. Publikimi nga {price} për një ngjarje, pa abonim.",
+      "priceUnknown": "Redaktoni falas. Paguani vetëm kur publikoni, pa abonim."
     },
     "howItWorks": {
       "title": "Nga ideja te ftesa e dërguar brenda një pasditeje",
       "subtitle": "Katër hapa të thjeshtë për ngjarjen tuaj të përsosur",
       "steps": {
-        "chooseTemplate": {
-          "title": "Zgjidh një Shabllon",
-          "description": "Shfletoni koleksionin tonë të dizajneve elegante dhe të personalizueshme"
-        },
-        "customizeEvent": {
-          "title": "Personalizo Ngjarjen",
-          "description": "Shtoni detajet, fotot dhe prekjet tuaja personale me redaktorin tonë të lehtë"
-        },
-        "sendInvitations": {
-          "title": "Dërgo Ftesat",
-          "description": "Ndani me Viber, WhatsApp, email ose rrjete sociale me një klikim"
-        },
-        "trackRsvps": {
-          "title": "Gjurmo RSVP",
-          "description": "Monitoroni përgjigjet dhe menaxhoni listën e mysafirëve në kohë reale"
-        },
         "chooseDesign": {
           "title": "Zgjidhni një dizajn",
-          "description": "Zgjidhni rastin dhe dizajnin. Çdo ndryshim e shihni menjëherë, ashtu si do ta shohin mysafirët në telefon.",
-          "time": "rreth 5 minuta"
+          "description": "Zgjidhni rastin dhe dizajnin që ju pëlqen."
         },
         "addDetails": {
           "title": "Shtoni detajet dhe mysafirët",
-          "description": "Data, vendi me hartë, programi dhe pyetjet për mysafirët: shoqërues, menu, fëmijë. Listën e mysafirëve e shkruani ose e importoni.",
-          "time": "10–15 minuta"
+          "description": "Shtoni emrat, datën, vendin dhe listën e të ftuarve."
         },
         "shareLink": {
           "title": "Ndani linkun",
-          "description": "Çdo mysafir merr një link personal përmes Viber, WhatsApp ose email. Përgjigjet ju vijnë vetvetiu, pa asnjë telefonatë.",
-          "time": "paketën e zgjidhni vetëm para publikimit"
+          "description": "Dërgojeni me Viber, WhatsApp ose e-mail dhe ndiqni përgjigjet."
         }
       },
       "eyebrow": "Si funksionon",
       "titleBefore": "Nuk është vetëm një ftesë.",
-      "titleAccent": "Është fillimi i përjetimit.",
-      "explore": "EKSPLORO"
-    },
-    "templates": {
-      "title": "Shabllone Mahnitëse për Çdo Rast",
-      "subtitle": "Të dizajnuara profesionalisht, plotësisht të personalizueshme",
-      "cta": "Shiko Shabllonet",
-      "items": {
-        "elegantWedding": {
-          "title": "Dasmë Elegante",
-          "subtitle": "Klasike dhe e Përjetshme",
-          "cardNames": "Ana & Boban",
-          "cardDate": "15 qershor · Ohër"
-        },
-        "birthday": {
-          "title": "Festim Ditëlindjeje",
-          "subtitle": "Argëtuese dhe Festive",
-          "cardNames": "Sara & Darko",
-          "cardDate": "3 gusht · Shkup"
-        },
-        "corporate": {
-          "title": "Ngjarje Korporative",
-          "subtitle": "Profesionale dhe Moderne",
-          "cardNames": "Ditëlindja e 18-të",
-          "cardDate": "12 maj · Manastir"
-        },
-        "babyShower": {
-          "title": "Baby Shower",
-          "subtitle": "E Ëmbël dhe Tërheqëse"
-        }
-      },
-      "eyebrow": "Dizajnet",
-      "titleBefore": "Shabllone të bukura për",
-      "titleAccent": "çdo rast",
-      "paperLabel": "SË BASHKU ME FAMILJET E TYRE",
-      "paperDate": "24 · 08 · 2026",
-      "cardCaption": "Ftesë interaktive dasme",
-      "empty": "Ende nuk ka dizajne të disponueshme."
+      "titleAccent": "Është fillimi i përjetimit."
     },
     "faq": {
       "title": "Pyetjet më të Shpeshta",
@@ -1611,22 +1557,6 @@
       "titleLine1": "Krijo ngjarjen tënde",
       "titleAccent": "të përsosur",
       "titleLine2": "sot"
-    },
-    "demo": {
-      "stageLabel": "Shembull interaktiv: provoni si mysafir",
-      "phoneLabel": "Pamje e ftesës dixhitale",
-      "tryIt": "Provoni si mysafir",
-      "tryItSub": "përgjigjuni ftesës dhe shikoni çfarë sheh organizatori",
-      "inviteLanguage": "Gjuha e ftesës",
-      "fewer": "Më pak",
-      "more": "Më shumë",
-      "organiser": "Organizatori",
-      "organiserView": "Çfarë sheh organizatori",
-      "confirmedOf": "konfirmuar nga {total}",
-      "waiting": "në pritje të përgjigjes",
-      "declined": "përgjigja: nuk vjen",
-      "justConfirmed": "sapo konfirmoi",
-      "justConfirmedWith": "sapo konfirmoi · +{n}"
     },
     "planner": {
       "title": "Ftesa është vetëm fillimi. Ivy është aty edhe për pjesën tjetër.",
@@ -1715,99 +1645,58 @@
       "subscribing": "Po dërgohet…",
       "subscribed": "U regjistruat"
     },
-    "demos": {
-      "title": "Si mund të duket ftesa juaj",
-      "subtitle": "Ftesa të përfunduara nga klientët tanë. E juaja bëhet në ngjyrat tuaja, me seksionet dhe funksionet që zgjidhni. Më shumë shembuj me kërkesë.",
-      "watch": "Shiko demon",
-      "rsvp": "Konfirmim pjesëmarrjeje",
-      "yes": "Po, vij",
-      "no": "Nuk mundem",
-      "modalTitle": "Demo · {name}",
-      "modalNote": "Demoja është pamje e shkurtuar; ftesa e vërtetë është interaktive.",
-      "makeOne": "Bëj një të tillë",
-      "noRecordingTitle": "Regjistrimi i demos",
-      "noRecordingBody": "Regjistrimi ende nuk është vendosur. Vendosni një .mp4 në public/demo dhe shtojeni në listën e demove.",
-      "cards": {
-        "wedding": {
-          "line": "Programi i ditës",
-          "name": "Marina & Viktor",
-          "when": "12 · 09 · 2026 · Shkup",
-          "about": "E personalizuar me inicialet në vulë, ngjyrat, lulet dhe seksionet sipas zgjedhjes suaj."
-        },
-        "birthday": {
-          "line": "Ditëlindja e parë",
-          "name": "Luka mbush 1",
-          "when": "15 · 08 · 2026 · Veles",
-          "about": "E personalizuar me muzikë, informacione dhe ngjyra sipas zgjedhjes suaj."
-        },
-        "corporate": {
-          "line": "Agjenda · 14:00–17:00",
-          "name": "Hapja solemne",
-          "when": "30 · 09 · 2026 · Kavadar",
-          "about": "E personalizuar me logon në vulë, ngjyrat dhe kornizat e markës suaj."
-        }
-      }
-    },
     "guest": {
-      "title": "Çfarë përjeton mysafiri",
-      "subtitle": "Ftesa hapet pa aplikacion, në çdo telefon. Prekni vulën për ta parë.",
-      "back": "Prapa",
-      "openInvitation": "Hap ftesën",
       "tapToOpen": "Prek për ta hapur",
-      "upload": {
-        "title": "Ngarko fotografi",
-        "subtitle": "Ndani momentet tuaja me ne",
-        "nameLabel": "Emri juaj (opsional)",
-        "namePlaceholder": "Shkruani emrin tuaj…",
-        "drop": "Zgjidhni ose tërhiqni fotografi",
-        "formats": "JPG, PNG, HEIC · deri në 10 njëherësh",
-        "cta": "Ngarko fotografi",
-        "privacy": "Fotografitë ruhen privatisht dhe janë të dukshme vetëm për mikpritësit."
-      },
       "invite": {
         "kicker": "Së bashku me familjet tona",
         "days": "ditë",
-        "hours": "orë",
-        "minutes": "min",
-        "rsvp": "Konfirmo pjesëmarrjen",
-        "close": "Mbyll",
-        "whenDate": "E shtunë, 24 gusht 2026, 18:00",
         "whenPlace": "Hotel Inex Gorica, Ohër"
       },
-      "seat": {
-        "title": "Gjeni vendin tuaj",
-        "subtitle": "Shkruani emrin tuaj për të gjetur tavolinën",
-        "table": "tavolina",
-        "where": "Tavolina 4 · pranë dritares",
-        "onMap": "Shiko në hartë",
-        "mapLabel": "Plani i sallës",
-        "stage": "Skena"
-      },
-      "couple": "Elena & Nikolla",
       "coupleLead": "Elena",
       "coupleTrail": "Nikolla",
       "seal": "E",
-      "sealTrail": "N",
-      "guestName": "Adrijana Cepevska",
-      "guestQuery": "Adrijana C",
-      "sampleDate": "24.08.2026"
+      "sealTrail": "N"
     },
-    "statement": {
-      "title": "Ftesë dixhitale me të gjitha detajet e ditës, hartë deri te vendi, planin e uljes, galerinë nga mysafirët dhe konfirmim automatik të pjesëmarrjes.",
-      "stats": {
-        "cost": {
-          "label": "kosto më e ulët",
-          "note": "pa shtypje, pa rishtypje"
-        },
-        "planning": {
-          "label": "planifikim më i lehtë",
-          "note": "përgjigjet bëhen listë vetvetiu"
-        },
-        "hours": {
-          "label": "orë të kursyera",
-          "note": "pa telefonata dhe mesazhe „a do të vini?“"
-        }
+    "examples": {
+      "lead": "Hapni një shembull të gatshëm, pikërisht siç do ta shohë i ftuari.",
+      "WEDDING": {
+        "occasion": "Dasmë"
+      },
+      "BIRTHDAY": {
+        "occasion": "Ditëlindje"
+      },
+      "PROM": {
+        "occasion": "Maturë"
+      },
+      "GRADUATION": {
+        "occasion": "Diplomim"
+      },
+      "CORPORATE": {
+        "occasion": "Ngjarje biznesi"
       }
+    },
+    "demo": {
+      "title": "Provojeni ftesën nga të dyja anët",
+      "lead": "Përgjigjuni si i ftuar dhe shihni si ndryshon lista e organizatorit. Ky është shembull, nuk dërgohet asgjë.",
+      "asGuest": "Provojeni si i ftuar",
+      "asOrganiser": "Kështu e sheh organizatori",
+      "question": "A do të vini?",
+      "answers": {
+        "yes": "Vij",
+        "withGuest": "Vij me shoqërues",
+        "no": "Nuk mundem"
+      },
+      "confirmed": "persona të konfirmuar",
+      "ana": "Ana",
+      "thatIsYou": "përgjigjja juaj do të shfaqet këtu",
+      "justNow": "sapo u përgjigj",
+      "restart": "Fillo nga e para"
+    },
+    "prices": {
+      "lead": "Ftesën e krijoni dhe e redaktoni falas. Paguani një herë, para publikimit.",
+      "from": "nga {price}",
+      "see": "Shih paketat",
+      "gallery": "Ju duhet vetëm një galeri për fotot e të ftuarve?"
     }
   },
   "guests": {
@@ -2886,32 +2775,38 @@
     "heroTitle": "Çmime të qarta, një herë, për një ngjarje",
     "heroLead": "Krijimi dhe redaktimi i ftesës është falas. Paketën e paguani vetëm para se ta publikoni dhe ta dërgoni. Pa abonim mujor.",
     "gallery": {
-      "title": "Galeria e fotove ka paketën e vet",
-      "text": "E pavarur nga ftesa. Mysafirët ngarkojnë fotografi dhe video përmes një linku privat ose një kodi QR në tavolina, dhe ju vendosni çfarë është e dukshme. Kombinohet me çdo paketë ftese.",
-      "cta": "Krijo galeri",
-      "tierBasic": "Qasje në galeri për 12 muaj.",
-      "tierPremium": "Qasje në galeri për 24 muaj.",
       "jump": "Paketat e galerisë",
-      "choose": "Zgjidh"
+      "alone": "Galeri më vete · Nuk nevojitet ftesë",
+      "rows": {
+        "storage": "Hapësirë",
+        "upload": "Ngarkim i fotove",
+        "access": "Qasje në galeri",
+        "gb3": "3 GB",
+        "days30": "30 ditë",
+        "months12": "12 muaj",
+        "months24": "24 muaj"
+      }
     },
     "compare": {
-      "title": "Cila paketë është për ju?",
       "feature": "Funksionaliteti",
       "invitation": "Ftesë dixhitale dhe përgjigje",
-      "allDesigns": "Të gjitha dizajnet",
       "seating": "Mysafirët sipas tavolinave",
       "advancedTasks": "Detyra, afate dhe kujtesa",
       "notifications": "Njoftime me email",
-      "jump": "Krahasim",
-      "lead": "Pro është zgjedhja e duhur për pothuajse çdo dasmë ose festë më të madhe. Basic mjafton për një tubim më të vogël. Premium kur doni gjithçka të planifikuar deri te detaji i fundit.",
+      "jump": "Krahaso paketat",
       "included": "e përfshirë",
       "notIncluded": "nuk përfshihet",
       "guestList": "Lista dhe pamja e mysafirëve",
-      "menu": "Zgjedhje menuje dhe personalizim",
       "printed": "Ftesa të shtypura",
-      "prioritySupport": "Mbështetje me përparësi"
+      "prioritySupport": "Mbështetje me përparësi",
+      "titleFor": "Krahaso paketat: {occasion}",
+      "titleGallery": "Krahaso dy galeritë",
+      "shared": "Në çdo paketë:",
+      "whatExtra": "Çfarë përfitoni me pagesën shtesë?",
+      "showAll": "Shfaq të gjitha funksionet",
+      "onlyDifferences": "Vetëm dallimet",
+      "premiumDesigns": "Dizajne premium"
     },
-    "noteGallery": "Galeria e fotove është paketë e veçantë, me 3 GB hapësirë.",
     "notePayment": "Pagesë me kartë (cPay) ose me faturë.",
     "terms": {
       "once": "Paguani një herë, pa abonim",
@@ -2919,7 +2814,6 @@
       "noApp": "Mysafirët nuk shkarkojnë aplikacion",
       "upgrade": "Për paketë më të madhe paguani vetëm diferencën"
     },
-    "fullComparison": "Krahasimi i plotë i paketave",
     "finalTitle": "Filloni falas, paguani kur të jeni të sigurt",
     "finalBody": "E gjithë ftesa mund të jetë gati para se të vendosni për paketën.",
     "faq": {
@@ -2933,11 +2827,29 @@
       "invoiceQ": "A marr faturë?",
       "invoiceA": "Po, automatikisht pas pagesës, në emrin tuaj ose të kompanisë."
     },
-    "startWith": "Fillo me {plan}"
+    "pickOccasion": "Zgjidhni rastin",
+    "denar": "den",
+    "loading": "Paketat po ngarkohen…",
+    "retry": "Provo përsëri",
+    "youGet": "Përfitoni:",
+    "extra": "Për {price} më shumë se “{plan}” përfitoni edhe:",
+    "choosePlan": "Zgjidh {plan}",
+    "whoFor": {
+      "INV_BASIC": "Kur ju duhet ftesë dhe listë të ftuarish.",
+      "INV_PRO": "Për festë ku të ftuarit ulen nëpër tavolina.",
+      "INV_PREMIUM": "Kur doni edhe afate, kujtesa dhe PDF të detajuar.",
+      "GALLERY_BASIC": "Për foto që do t’i shkarkoni brenda vitit.",
+      "GALLERY_PREMIUM": "Për foto që doni të mbeten online dy vjet."
+    },
+    "chosen": {
+      "line": "{occasion} · {plan} · {price} kur publikoni",
+      "notNow": "Tani nuk paguani.",
+      "change": "Ndrysho paketën"
+    }
   },
   "about": {
     "title": "Rreth Nesh",
-    "heroSubtitle": "Ivy Events ekziston që organizimi të jetë i qetë, i qartë dhe i bukur, nga ideja e parë deri në ditën e ngjarjes.",
+    "heroSubtitle": "Sa mysafirë vijnë? Nga ajo pyetje, para dasmës sonë, lindi Ivy Events.",
     "missionTitle": "Misioni Ynë",
     "missionText": "Ivy Events i bashkon në një vend ftesën, mysafirët, përgjigjet, tavolinat, detyrat, buxhetin dhe fotografitë. Produkti është ndërtuar për tregun maqedonas — për festat tona, diasporën tonë dhe mysafirët tanë — me idenë që më vonë të dalë edhe jashtë.",
     "visionTitle": "Vizioni Ynë",
@@ -2949,21 +2861,22 @@
     "valueEleganceDesc": "Dizajni i përshtatet ngjarjes, jo e kundërta. Një pagëzim nuk duhet të duket si konferencë korporative.",
     "valueInclusion": "E sigurt",
     "valueInclusionDesc": "Mysafirët dhe kujtimet tuaja mbeten nën kontrollin tuaj. Linqe private, pa lista publike, pa shitje të dhënash.",
-    "heroTitle": "Teknologji që lë hapësirë për emocionin",
+    "heroTitle": "140 rreshta, tri versione të listës dhe një pyetje.",
     "storyTitle": "Momentet më të rëndësishme nuk duhet të nisin me një tabelë Excel",
-    "storyOrigin": "Nisëm nga dasma jonë dhe një dokument Excel: 140 rreshta, 3 versione dhe asnjë numër i saktë. Mysafirët përgjigjeshin me telefon, me mesazh, përmes prindërve. Tavolinat viheshin në letër. Buxheti dihej „përafërsisht“.",
+    "storyOrigin": "Nisëm nga dasma jonë dhe një dokument Excel pa asnjë numër të saktë. Mysafirët përgjigjeshin me telefon, me mesazh, përmes prindërve. Tavolinat viheshin në letër. Buxheti dihej „përafërsisht“.",
     "statFirstInvitation": "ftesa e parë e dërguar",
     "statBilingual": "dygjuhësh që nga dita e parë",
     "statTeam": "ekip dhe mbështetje, lokale",
-    "talkTitle": "Flisni me ne",
-    "talkBody": "Jeni agjenci, restorant ose organizoni disa ngjarje në vit? Kemi kushte për ju.",
-    "talkCta": "Na kontaktoni",
+    "talkTitle": "Organizoni një ngjarje apo punoni me ngjarje?",
+    "talkBody": "Krijoni ftesë për ngjarjen tuaj, falas deri në publikim. Për agjenci, restorante dhe disa ngjarje në vit kemi kushte të veçanta.",
     "statCity": "Shkup",
-    "statLanguages": "maqedonisht, anglisht dhe shqip"
+    "statLanguages": "maqedonisht, anglisht dhe shqip",
+    "tryCta": "Provo një ftesë",
+    "partnerCta": "Bisedo për partneritet"
   },
   "terms": {
     "title": "Kushtet dhe Rregullat",
-    "lastUpdated": "Përditësimi i fundit: Shkurt 2026",
+    "lastUpdated": "Ndryshimi i fundit: Dhjetor 2026",
     "intro": "Ju lutem lexoni me kujdes këto kushte përpara se të përdorni platformën IvyEvents.",
     "sections": {
       "acceptance": {
@@ -2979,8 +2892,8 @@
         "text": "Ju jeni përgjegjës për ruajtjen e konfidencialitetit të kredencialeve tuaja. Duhet të jepni informacion të saktë gjatë regjistrimit."
       },
       "payment": {
-        "title": "4. Pagesa dhe Abonimet",
-        "text": "Planet me pagesë faturohen sipas çmimeve të shfaqura në momentin e blerjes. Të gjitha pagesat përpunohen në mënyrë të sigurt përmes partnerëve tanë."
+        "title": "4. Pagesa",
+        "text": "Paketa për ngjarje paguhet një herë, sipas çmimit të shfaqur në momentin e blerjes. Të gjitha pagesat përpunohen në mënyrë të sigurt përmes partnerëve tanë."
       },
       "content": {
         "title": "5. Përmbajtja e Përdoruesit",
@@ -3005,7 +2918,7 @@
   },
   "contact": {
     "title": "Na Kontaktoni",
-    "subtitle": "Përgjigjemi të njëjtën ditë pune. Për gjëra urgjente në ditët para ngjarjes, përdoruesit Premium kanë linjë me përparësi.",
+    "subtitle": "Do t’ju përgjigjemi të njëjtën ditë pune.",
     "name": "Emri i plotë",
     "namePh": "p.sh. Ana Krasniqi",
     "email": "Adresa Email",
@@ -3019,7 +2932,7 @@
     "send": "Dërgo Mesazhin",
     "sending": "Duke dërguar...",
     "successTitle": "Mesazhi u Dërgua!",
-    "successText": "Faleminderit që na kontaktuat. Do t'ju përgjigjemi sa më shpejt të jetë e mundur.",
+    "successText": "Faleminderit. Do t’ju përgjigjemi të njëjtën ditë pune.",
     "info": {
       "email": "Email",
       "phone": "Telefon",
@@ -3027,7 +2940,6 @@
       "city": "Shkup, Maqedoni"
     },
     "heroTitle": "Jemi këtu për çdo pyetje",
-    "leadTitle": "Na shkruani",
     "leadText": "Për mbështetje, shkruani email-in me të cilin jeni regjistruar dhe emrin e ngjarjes.",
     "hoursLabel": "Orari",
     "hoursValue": "E hënë–e premte, 9:00–17:00 (CET)",
@@ -3043,7 +2955,11 @@
       "customDesign": "Dizajn me porosi",
       "partnership": "Partneritet (agjenci, restorant)",
       "other": "Tjetër"
-    }
+    },
+    "urgent": "Për gjëra urgjente në ditët para ngjarjes, përdoruesit Premium kanë linjë me përparësi.",
+    "chosenDesign": "Dizajni i zgjedhur",
+    "removeDesign": "Hiqe",
+    "designLine": "Dizajni: {name} ({id})"
   },
   "feedback": {
     "title": "Ndani Mendimin Tuaj",
@@ -3173,16 +3089,16 @@
     "rsvpTitle": "RSVP",
     "rsvpSubtitle": "Ju lutem përgjigjuni deri më {date}",
     "rsvpKindlyRespond": "Ju lutem përgjigjuni me mirësjellje deri më {date}",
-    "willYouAttend": "A do të merrni pjesë?",
+    "willYouAttend": "A do të vini?",
     "rsvpPickAnswer": "Ju lutemi zgjidhni nëse do të vini.",
     "rsvpNameMissing": "Ju lutemi shkruani emrin tuaj.",
-    "joyfullyAccept": "Pranoj me gëzim",
+    "joyfullyAccept": "Vij",
     "joyfullyAccepts": "Pranon me gëzim",
-    "regretfullyDecline": "Refuzoj me keqardhje",
+    "regretfullyDecline": "Nuk mundem",
     "regretfullyDeclines": "Refuzon me keqardhje",
-    "yourMessage": "Mesazh për çiftin",
+    "yourMessage": "Mesazh për mikpritësit (sipas dëshirës)",
     "messagePlaceholder": "Kërkesa për këngë, kufizime dietike, ose urime...",
-    "sendRsvp": "Dërgo RSVP",
+    "sendRsvp": "Dërgo përgjigjen",
     "submitResponse": "Dërgo përgjigjen",
     "submitRsvp": "Dërgo RSVP",
     "numberOfGuests": "Numri i mysafirëve",
@@ -3219,7 +3135,7 @@
       "first": "Zbuloni datën së pari"
     },
     "tapToOpen": "Prekni për ta hapur",
-    "skipIntro": "Kalo",
+    "skipIntro": "Kalo animacionin",
     "heroQuote": "Përgjithmonë fillon tani.",
     "weddingDetails": "Detajet e dasmës",
     "celebrationOfLove": "Një festim i dashurisë në Qytetin e Dritës",
@@ -3244,7 +3160,7 @@
     "allergiesLabel": "Alergjitë",
     "allergiesPlaceholder": "p.sh. arra, guackat, gluten...",
     "sending": "Duke dërguar...",
-    "rsvpSuccess": "Faleminderit! RSVP juaj është pranuar.",
+    "rsvpSuccess": "Faleminderit. Përgjigjja u pranua.",
     "rsvpError": "Përgjigjja nuk u dërgua. Kontrolloni lidhjen dhe provoni përsëri — të dhënat mbeten në formular.",
     "youreInvited": "Jeni të ftuar",
     "youAreInvited": "Jeni të ftuar në dasmën e",
@@ -3396,14 +3312,14 @@
     "desktop": "Desktop",
     "unsavedChanges": "Keni ndryshime te paruajtura. Dëshironi të dilni pa ruajtur?",
     "gallery": "Galeria",
-    "rsvp": "RSVP",
+    "rsvp": "Konfirmimi i pjesëmarrjes",
     "buttons": "Butonat dhe fushat",
     "background": "Sfondi dhe kartelat",
     "spacing": "Hapësira",
     "uploadPhoto": "Ngarko foto",
     "deletePhoto": "Fshi",
-    "rsvpDeadline": "Afati i RSVP",
-    "maxGuests": "Mysafirë maksimum",
+    "rsvpDeadline": "Përgjigje deri më",
+    "maxGuests": "Numri më i madh i personave në një përgjigje",
     "showDietary": "Shfaq opsionet dietike",
     "buttonBg": "Ngjyra e butonit",
     "buttonText": "Ngjyra e tekstit",
@@ -3477,7 +3393,7 @@
       "label": "Statusi i ruajtjes",
       "saving": "Duke u ruajtur…",
       "localGuest": "U ruajt në këtë pajisje. Regjistrohuni që të ruhet në llogarinë tuaj.",
-      "localNotCreated": "U ruajt në këtë pajisje. Shtypni „Gati“ për ta krijuar ngjarjen në llogarinë tuaj.",
+      "localNotCreated": "U ruajt në këtë pajisje. Shtypni „Ruaj në llogari“ për ta krijuar ngjarjen në llogarinë tuaj.",
       "localPrevious": "Ndryshimet nga vizita e fundit janë ruajtur vetëm në këtë pajisje dhe ende jo në llogarinë tuaj.",
       "synced": "U ruajt në llogari",
       "syncedAt": "U ruajt në llogari në {time}",
@@ -3509,7 +3425,21 @@
     },
     "demoEdit": {
       "cta": "Redakto këtë ftesë",
-      "basicsLeft": "Emrat, data ose vendi janë ende shembull i dizajnit. Shkruani tuajat, ose shtypni përsëri «Gati» për të vazhduar."
+      "basicsLeft": "Emrat, data ose vendi janë ende shembull i dizajnit. Shkruani tuajat, ose shtypni përsëri „Ruaj në llogari“ për të vazhduar.",
+      "back": "Kthehu",
+      "backToDesigns": "Kthehu te dizajnet",
+      "example": "Shembull",
+      "ctaShort": "Redakto",
+      "draft": {
+        "title": "Keni tashmë një ftesë të filluar",
+        "design": "Dizajni: {design}",
+        "updated": "Ndryshimi i fundit: {when}",
+        "keeps": "Nëse filloni me {design}, të dhënat e futura mbeten dhe ndryshon vetëm dizajni.",
+        "replaces": "{design} është për një lloj tjetër eventi. Nëse filloni me të, drafti në këtë pajisje fshihet dhe nuk mund të kthehet.",
+        "resume": "Vazhdo me draftin",
+        "take": "Fillo me këtë dizajn",
+        "cancel": "Anulo"
+      }
     },
     "previewAsGuest": "Shiko si i ftuar",
     "authGate": {
@@ -3540,8 +3470,10 @@
       "existingStay": "Asgjë në llogarinë tuaj nuk do të ndryshohet ose bashkohet — eventet ekzistuese i gjeni te “Eventet e mia”."
     },
     "previewBar": {
-      "text": "Kështu do ta shohin mysafirët ftesën tuaj.",
-      "back": "Kthehu te redaktimi"
+      "text": "Vetëm ju e shihni këtë pamje.",
+      "back": "Kthehu te redaktimi",
+      "check": "Kontrollo detajet",
+      "packages": "Vazhdo te paketat"
     },
     "rsvpDeadlineProblem": {
       "past": "Ky afat ka kaluar tashmë në {timezone}.",
@@ -3590,6 +3522,32 @@
         "deadlineAfterEvent": "Afati për RSVP është pas fillimit të ngjarjes.",
         "rsvpNotOpen": "Të ftuarit mund të përgjigjen pasi ftesa të publikohet; deri atëherë formulari është joaktiv për ta.",
         "designHidden": "Ruhet, por nuk shfaqet në këtë dizajn: {item}"
+      },
+      "checks": {
+        "label": "Nga shembulli i dizajnit",
+        "ceremony": "Kontrolloni orën e ceremonisë. {time} është nga shembulli.",
+        "reception": "Kontrolloni orën e pritjes. {time} është nga shembulli.",
+        "details": "Detajet e eventit shfaqin oraret e shembullit.",
+        "time": {
+          "edit": "Ndrysho orën",
+          "confirm": "Ora është e saktë"
+        },
+        "basics": {
+          "edit": "Ndrysho",
+          "confirm": "Është e saktë"
+        },
+        "hide": {
+          "ceremony": "Fshih ceremoninë",
+          "reception": "Fshih pritjen",
+          "details": "Fshih detajet"
+        },
+        "basicsLeft": "Kontrolloni: {what}. Është njësoj si në shembull.",
+        "what": {
+          "brideName": "emrat",
+          "title": "titulli",
+          "date": "data",
+          "location": "vendi"
+        }
       }
     },
     "prePublish": {
@@ -3598,7 +3556,8 @@
       "groups": {
         "blockers": "Duhet rregulluar para publikimit ({count})",
         "recommendations": "Rekomandime — nuk e pengojnë publikimin ({count})",
-        "info": "Mirë ta dini ({count})"
+        "info": "Mirë ta dini ({count})",
+        "hidden": "Nuk do të shfaqet ({count})"
       },
       "serverBlocked": "Ftesa nuk mund të publikohet ende. Rregulloni sa vijon ({count}):",
       "serverHint": "Nuk është tarifuar asgjë. Pasi ta rregulloni, provoni përsëri.",
@@ -3610,7 +3569,8 @@
       },
       "alreadyPublished": "Kjo ftesë është publikuar tashmë dhe i ka këto paketa. Nuk është tarifuar asgjë.",
       "forbidden": "Nuk mund të paguani për këtë event — hyni me llogarinë që e menaxhon. Nuk është tarifuar asgjë.",
-      "retryHint": "Nuk është tarifuar asgjë dhe shporta e ftesa janë ruajtur. Mund të provoni përsëri."
+      "retryHint": "Nuk është tarifuar asgjë dhe shporta e ftesa janë ruajtur. Mund të provoni përsëri.",
+      "toCheck": "Për t'u kontrolluar: {count}"
     },
     "designSwitch": {
       "title": "Dizajni",
@@ -3667,7 +3627,7 @@
         "guests": "Mbi formularin të ftuarit e shohin mesazhin me afatin; në formular shkruajnë emrin, nëse vijnë dhe një mesazh opsional për ju.",
         "messageLabel": "Të ftuarit do të shohin:",
         "noMessage": "Shkruani datën e ngjarjes ose afatin e përgjigjes dhe mesazhi për të ftuarit do të shfaqet këtu.",
-        "deadlineDefault": "Pa afat, mesazhi tregon datën 14 ditë para ngjarjes."
+        "deadlineDefault": "Nëse nuk zgjidhni afat, do të shfaqet data 14 ditë para eventit."
       },
       "examples": {
         "badge": "Shembull",
@@ -3784,7 +3744,7 @@
       "hint": "Gjithçka është opsionale. Ajo që është bosh nuk shfaqet në ftesë."
     },
     "controls": {
-      "info": "Info",
+      "info": "Të dhënat bazë",
       "company": "Kompania dhe folësit",
       "school": "Shkolla dhe klasa",
       "entry": "Animacioni hyrës",
@@ -3794,7 +3754,7 @@
       "ourStoryList": "Historia jonë",
       "ourStoryImages": "Fotot e historisë",
       "collage": "Fotot e kolazhit",
-      "rsvp": "RSVP",
+      "rsvp": "Konfirmimi i pjesëmarrjes",
       "colors": "Ngjyrat",
       "fonts": "Fontet",
       "look": "Pamja"
@@ -3840,7 +3800,8 @@
     "phoneOption": "Telefon (Viber/WhatsApp)",
     "sectionList": {
       "label": "Pjesët e ftesës",
-      "back": "Kthehu"
+      "back": "Kthehu",
+      "content": "Përmbajtja"
     },
     "scratchDate": {
       "label": "Data të gërvishtet",
@@ -3858,7 +3819,13 @@
       "editEntry": "Ndrysho animacionin hyrës",
       "layouts": "Paraqitja e secilës pjesë"
     },
-    "noEditRights": "Nuk keni të drejtë ta ndryshoni ftesën"
+    "noEditRights": "Nuk keni të drejtë ta ndryshoni ftesën",
+    "chosenDesign": "Dizajni i zgjedhur · {design}",
+    "enterYourBasics": "Shkruani të dhënat tuaja.",
+    "maxGuestsHint": "Kaq persona mund të përfshijë një mysafir në përgjigjen e tij, bashkë me veten. Nuk është kufi për të gjithë eventin.",
+    "saveToAccount": "Ruaj në llogari",
+    "saveAndExit": "Ruaj dhe dil",
+    "rsvpDeadlineDefault": "Nëse nuk zgjidhni afat, do të shfaqet {date}."
   },
   "vendorPortal": {
     "logout": "Dil",
@@ -4112,79 +4079,114 @@
   ],
   "faqPageFaqs": [
     {
+      "id": "what-is-a-digital-invitation",
       "group": "invitations",
       "question": "Çfarë është një ftesë digjitale dhe pse ta përdor në vend të letrës?",
       "answer": "Ftesa digjitale është ftesë online që e dizajnoni, e personalizoni dhe ua dërgoni mysafirëve në mënyrë elektronike. Ndryshe nga ftesat e shtypura, ajo mbërrin menjëherë, nuk shpenzon letër dhe kushton më pak. Te Ivy Events ftesa përmban edhe konfirmim pjesëmarrjeje të integruar, dizajn të animuar dhe ndjekje të mysafirëve në kohë reale. Ju kurseni kohën e shtypjes dhe të postës, ndërsa mysafirët marrin një përvojë moderne që e hapin nga çdo pajisje."
     },
     {
+      "id": "wedding-invitation",
       "group": "invitations",
       "question": "Si krijoj një ftesë digjitale dasme në Ivy Events?",
       "answer": "Zgjidhni „Dasmë“, shkruani emrat, datën dhe vendin dhe zgjidhni një dizajn. Pastaj ndryshoni tekstin, ngjyrat dhe fotot dhe shtoni programin dhe formularin e konfirmimit. Ngjyrat dhe fonti ndryshohen nga paketa Pro. Krijimi dhe ndryshimi i ftesës është falas, ndërsa llogaria ju duhet kur ta ruani. Paketën e paguani vetëm para se ta publikoni dhe t’ua dërgoni mysafirëve."
     },
     {
+      "id": "birthday-invitations",
       "group": "invitations",
       "question": "A mund të krijoj ftesa ditëlindjeje për fëmijë dhe për të rritur?",
-      "answer": "Po. Kemi mbi 120 dizajne të animuara për ditëlindje, për fëmijë dhe për të rritur. Zgjidhni dizajnin, pastaj shënoni emrin, moshën, datën dhe vendin. Ka dy paketa: Ftesa për 990 denarë dhe Festa për 1.990 denarë, me radhitjen nëpër tavolina dhe fotot e mysafirëve."
+      "answer": "Po. Kemi mbi 120 dizajne të animuara për ditëlindje, për fëmijë dhe për të rritur. Zgjidhni dizajnin, pastaj shënoni emrin, moshën, datën dhe vendin. Ka dy paketa, dhe më e madhja përfshin radhitjen nëpër tavolina dhe fotot e mysafirëve.",
+      "prices": [
+        "BIRTHDAY"
+      ]
     },
     {
+      "id": "rsvp",
       "group": "guests",
       "question": "Si funksionon ndjekja e përgjigjeve në Ivy Events?",
       "answer": "Mysafirët përgjigjen drejtpërdrejt nga faqja e ftesës. Përgjigjet shfaqen menjëherë në panelin tuaj: kush vjen, kush ka refuzuar, sa persona vijnë dhe shënime të veçanta, për shembull për ushqimin. Atyre që nuk janë përgjigjur mund t’u dërgoni kujtesë nga Viber-i ose WhatsApp-i juaj, ndërsa mysafirëve me email të shënuar kujtesën ua dërgojmë ne."
     },
     {
+      "id": "wedding-planner",
       "group": "guests",
       "question": "A mund ta përdor Ivy Events si planifikues digjital dasme?",
       "answer": "Po. Në një vend i mbani listën e mysafirëve, përgjigjet, planin e tavolinave, programin, detyrat dhe buxhetin. Plani i tavolinave përfshihet nga paketa Pro, ndërsa buxheti dhe detyrat me afate dhe kujtesa me email janë në Premium."
     },
     {
+      "id": "share-invitation",
       "group": "invitations",
       "question": "Si ua ndaj ftesën digjitale mysafirëve?",
       "answer": "Pas publikimit merrni një lidhje dhe një kod QR. Lidhjen mund ta ndani përmes Viber, WhatsApp, email ose rrjeteve sociale. Mund të përdorni një lidhje të përbashkët për të gjithë ose lidhje personale për secilin mysafir, që ta dini saktë kush është përgjigjur. Mysafirët nuk kanë nevojë të shkarkojnë aplikacion."
     },
     {
+      "id": "how-ivy-is-different",
       "group": "guests",
       "question": "Çfarë e dallon Ivy Events nga mjetet e tjera për ftesa?",
       "answer": "Përveç ftesës, merrni edhe mjetet për vetë ngjarjen: përgjigjet dhe listën e mysafirëve, planin e tavolinave, buxhetin, programin dhe detyrat. Mysafirët mund të shtojnë foto me kod QR, dhe fotot mund të shfaqen drejtpërdrejt në ekran në sallë. Çfarë përfshihet varet nga paketa."
     },
     {
+      "id": "prom-and-graduation",
       "group": "invitations",
       "question": "A mund të krijoj ftesa dhe njoftime për maturë dhe për diplomim?",
-      "answer": "Po. Kemi dizajne të veçanta të animuara për maturë dhe për diplomim, secili në 4 ngjyra. Në ftesën e maturës mund të shënoni shkollën, klasën dhe gjeneratën. Konfirmimi i pjesëmarrjes dhe lista e mysafirëve përfshihen në çdo paketë, ndërsa çmimet fillojnë nga 1.490 denarë."
+      "answer": "Po. Kemi dizajne të veçanta të animuara për maturë dhe për diplomim, secili në 4 ngjyra. Në ftesën e maturës mund të shënoni shkollën, klasën dhe gjeneratën. Konfirmimi i pjesëmarrjes dhe lista e mysafirëve përfshihen në çdo paketë.",
+      "prices": [
+        "PROM",
+        "GRADUATION"
+      ]
     },
     {
+      "id": "guest-data",
       "group": "guests",
       "question": "A janë të dhënat e listës sime të mysafirëve private dhe të sigurta?",
       "answer": "Absolutisht. Ivy Events e merr seriozisht privatësinë. Lista e mysafirëve, përgjigjet dhe detajet personale të ngjarjes ruhen në mënyrë të sigurt dhe nuk u jepen kurrë palëve të treta. Vetëm ju dhe anëtarët e ekipit të cilëve u jepni akses shprehimisht mund t’i shihni të dhënat e ngjarjes. Përdorim enkriptim sipas standardeve të industrisë për të gjitha të dhënat në platformë."
     },
     {
+      "id": "edit-after-sending",
       "group": "invitations",
       "question": "A mund ta ndryshoj ftesën pasi e kam dërguar?",
       "answer": "Po. Kjo është një nga përparësitë më të mëdha të ftesave digjitale. Me Ivy Events e ndryshoni ftesën në çdo kohë — datën, sallën, tekstin ose dizajnin — edhe pasi ta keni ndarë lidhjen. Ndryshimet duken menjëherë, kështu që mysafirët shohin gjithmonë versionin e fundit. Nuk keni nevojë ta dërgoni lidhjen përsëri."
     },
     {
+      "id": "mobile",
       "group": "guests",
       "question": "A funksionon Ivy Events si aplikacion planifikimi në celular?",
       "answer": "Po. Ivy Events përshtatet plotësisht me ekranin dhe punon njësoj në telefon, tablet dhe kompjuter. Krijoni ftesa, menaxhoni listën e mysafirëve, kontrolloni përgjigjet dhe përditësoni detajet e ngjarjes nga çdo pajisje me shfletues. Nuk kërkohet shkarkim aplikacioni — gjithçka punon në shfletues."
     },
     {
+      "id": "payment",
       "group": "pricing",
-      "question": "Sa kushton krijimi i një ftese digjitale?",
-      "answer": "Krijimi dhe ndryshimi i ftesës është falas. Paguani një herë, për një ngjarje, vetëm para se ta publikoni. Për dasmë: Basic 2.999, Pro 4.999 dhe Premium 8.999 denarë. Për ditëlindje: Ftesa 990 dhe Festa 1.990 denarë. Për maturë, diplomim dhe ngjarje korporative: Ftesa 1.490, Festa 2.490 dhe Kujtim 3.990 denarë. Galeria e fotove shitet edhe veçmas: 2.000 denarë me qasje 12 muaj ose 3.000 denarë me qasje 24 muaj. Nuk ka abonim mujor. Çfarë përfshin secila paketë e gjeni te faqja e çmimeve."
+      "question": "Kur paguaj?",
+      "answer": "Paguani një herë, para publikimit. Ndryshimi është falas. Nuk ka abonim mujor.",
+      "prices": [
+        "WEDDING",
+        "BIRTHDAY",
+        "PROM",
+        "GRADUATION",
+        "CORPORATE"
+      ]
     },
     {
+      "id": "event-page",
       "group": "invitations",
       "question": "A mund të krijoj faqe interneti ose faqe ftese për ngjarjen time?",
       "answer": "Po. Çdo ftesë që krijoni në Ivy Events funksionon si faqe e veçantë e ngjarjes, si një mini-faqe interneti. Aty janë detajet, dizajni dhe formulari i konfirmimit — të gjitha në një faqe të vetme që ndahet lehtë. Mysafiri hap lidhjen dhe sheh gjithçka që i duhet: datën, orën, sallën, hartën, mesazhin tuaj personal dhe butonin për të konfirmuar."
     },
     {
+      "id": "event-types",
       "group": "guests",
       "question": "Çfarë lloj ngjarjesh mund të planifikoj përveç dasmave?",
       "answer": "Përveç dasmave, mund të krijoni ftesa për ditëlindje, maturë, diplomim dhe ngjarje korporative. Çdo lloj ngjarjeje ka dizajnet dhe paketat e veta."
     },
     {
+      "id": "getting-started",
       "group": "invitations",
       "question": "Si filloj me Ivy Events?",
       "answer": "Në ivyevents.mk zgjidhni llojin e ngjarjes, shkruani të dhënat kryesore dhe zgjidhni një dizajn. Mund ta ndryshoni ftesën menjëherë, ndërsa llogarinë e hapni kur ta ruani. Kur të jeni të kënaqur, zgjidhni paketën, publikoni ftesën dhe ndani lidhjen me mysafirët."
+    },
+    {
+      "id": "photos",
+      "group": "guests",
+      "question": "Si i ngarkojnë mysafirët fotografitë?",
+      "answer": "Mysafirët skanojnë kodin QR ose hapin lidhjen dhe ngarkojnë foto nga telefoni, pa aplikacion. Nëse galeria përfshihet varet nga paketa, dhe mund ta merrni edhe veçmas."
     }
   ],
   "seating": {
@@ -4381,8 +4383,6 @@
     "cancelled": "Paketa është anuluar. Ruaj përsëri për ta rikthyer."
   },
   "directory": {
-    "title": "Profesionistët",
-    "subtitle": "Gjej fotograf, restorant, bend ose dekorator.",
     "searchPlaceholder": "Kërko sipas emrit…",
     "category": "Kategoria",
     "allCategories": "Të gjitha kategoritë",
@@ -4390,14 +4390,22 @@
     "allCities": "Të gjitha qytetet",
     "search": "Kërko",
     "loading": "Duke u ngarkuar…",
-    "noResults": "Asgjë nuk përputhet me këtë kërkim.",
+    "noResults": "Nuk ka përputhje.",
     "pages": "Faqet",
     "previous": "E mëparshme",
     "next": "Tjetra",
     "pageOf": "Faqja {n} nga {total}",
     "featured": "Të veçuar",
     "featuredBadge": "I veçuar",
-    "featuredPaid": "Vend i paguar"
+    "featuredPaid": "Vend i paguar",
+    "heading": "Gjej një profesionist",
+    "lead": "Fotograf, restorant, bend ose dekorator për ngjarjen tuaj.",
+    "preparing": "Po e përgatisim listën",
+    "preparingText": "Ofroni shërbime për evente?",
+    "openProfile": "Hap profil",
+    "clearFilters": "Pastro filtrat",
+    "loadError": "Nuk arritëm ta ngarkojmë listën.",
+    "retry": "Provo përsëri"
   },
   "vendorProfile": {
     "notFound": "Ky profil nuk është i disponueshëm.",
@@ -4806,7 +4814,6 @@
     "categoryVENUE": "Ambiente",
     "categoryVENDOR": "Profesionistët",
     "categoryPLANNING": "Planifikim",
-    "empty": "Ende asgjë e publikuar në këtë gjuhë.",
     "notFound": "Ky artikull nuk gjendet në këtë gjuhë.",
     "alsoIn": "Edhe në:",
     "related": "Të lidhura",
@@ -4865,7 +4872,10 @@
       "pending": "Pret përgjigje",
       "declined": "Refuzuar",
       "foot": "Ndërfaqe ilustruese dhe emra shembull — nuk është e lidhur me të dhëna."
-    }
+    },
+    "soon": "Së shpejti publikojmë udhëzues në shqip.",
+    "soonFaq": "Shiko pyetjet e shpeshta",
+    "soonDesigns": "Shfleto ftesat"
   },
   "inspiration": {
     "subtitle": "{count} profesionistë",
@@ -5387,8 +5397,13 @@
       "other": "Të tjera"
     },
     "noAnswerTitle": "Nuk e gjetët përgjigjen?",
-    "noAnswerBody": "Përgjigjemi të njëjtën ditë pune.",
-    "noAnswerCta": "Na shkruani"
+    "noAnswerBody": "Do t’ju përgjigjemi të njëjtën ditë pune.",
+    "noAnswerCta": "Na shkruani",
+    "top": "Më të shpeshtat",
+    "pricesFor": "Shiko çmimet për ngjarjen time",
+    "from": "nga {price}",
+    "copyLink": "Kopjo lidhjen e pyetjes",
+    "copied": "Lidhja u kopjua"
   },
   "a11y": {
     "skipToContent": "Kalo te përmbajtja",
@@ -5398,23 +5413,28 @@
     "byCategory": {
       "WEDDING": {
         "title": "Ftesa për dasmë",
-        "lead": "Ftesa dasme digjitale që mysafirët i hapin në telefon: me konfirmim të pjesëmarrjes, hartë deri te salla, program dhe numërim mbrapsht. Zgjidhni dizajnin, pastaj ndryshoni emrat, datën dhe ngjyrën."
+        "lead": "Ftesa dasme digjitale që mysafirët i hapin në telefon: me konfirmim të pjesëmarrjes, hartë deri te salla, program dhe numërim mbrapsht. Zgjidhni dizajnin, pastaj ndryshoni emrat, datën dhe ngjyrën.",
+        "choose": "Zgjidh dizajn dasme"
       },
       "BIRTHDAY": {
         "title": "Ftesa për ditëlindje",
-        "lead": "Ftesa për ditëlindje fëmijësh dhe të rriturish: me konfirmim të pjesëmarrjes, hartë dhe program. Zgjidhni dizajnin, pastaj ndryshoni emrin, moshën dhe datën."
+        "lead": "Ftesa për ditëlindje fëmijësh dhe të rriturish: me konfirmim të pjesëmarrjes, hartë dhe program. Zgjidhni dizajnin, pastaj ndryshoni emrin, moshën dhe datën.",
+        "choose": "Zgjidh dizajn ditëlindjeje"
       },
       "PROM": {
         "title": "Ftesa për mbrëmjen e maturës",
-        "lead": "Ftesa për mbrëmjen e maturës me shkollën, klasën dhe gjeneratën. Mysafirët konfirmojnë me një prekje. Zgjidhni dizajnin, pastaj ndryshoni detajet."
+        "lead": "Klasa juaj, ftesa juaj e maturës: me shkollën, klasën dhe gjeneratën. Të ftuarit konfirmojnë me një prekje.",
+        "choose": "Zgjidh dizajn mature"
       },
       "GRADUATION": {
         "title": "Ftesa për diplomim",
-        "lead": "Ftesa për diplomim dhe festën e diplomës: me konfirmim të pjesëmarrjes, hartë dhe program. Zgjidhni dizajnin, pastaj ndryshoni emrin, datën dhe ngjyrën."
+        "lead": "Ftesa për diplomim dhe festën e diplomës: me konfirmim të pjesëmarrjes, hartë dhe program. Zgjidhni dizajnin, pastaj ndryshoni emrin, datën dhe ngjyrën.",
+        "choose": "Zgjidh dizajn diplomimi"
       },
       "CORPORATE": {
-        "title": "Ftesa për evente korporative",
-        "lead": "Ftesa për konferenca, festa vjetore dhe promovime: me folës, agjendë, hartë dhe konfirmim të pjesëmarrjes. Zgjidhni dizajnin, pastaj shkruani detajet."
+        "title": "Ftesa për konferenca dhe ngjarje biznesi",
+        "lead": "Ftesa për konferenca, festa vjetore dhe promovime: me folës, agjendë, hartë dhe konfirmim të pjesëmarrjes. Zgjidhni dizajnin, pastaj shkruani detajet.",
+        "choose": "Zgjidh dizajn biznesi"
       }
     },
     "title": "Një dizajn për çdo rast",
@@ -5422,16 +5442,13 @@
     "filterLabel": "Filtro sipas rastit",
     "all": "Të gjitha",
     "loading": "Po ngarkohen dizajnet…",
-    "empty": "Ende nuk ka dizajne në këtë kategori. Na shkruani çfarë ju duhet.",
     "interactiveInvitation": "Ftesë dixhitale interaktive",
     "customTitle": "Nuk e gjetët stilin tuaj?",
-    "customBody": "Në paketën Premium e dizajnojmë sipas kërkesës suaj, bashkë me ju.",
-    "customCta": "Kërko dizajn me porosi",
+    "customBody": "Na tregoni çfarë ftese keni në mendje dhe do t’ju dërgojmë një ofertë.",
+    "customCta": "Kërko ofertë",
     "styleLabel": "Filtro sipas stilit",
     "allStyles": "Të gjitha stilet",
-    "other": "Shfaq 10 të tjera",
     "shown": "Po shfaqen {shown} nga {total}",
-    "emptyStyle": "Nuk ka dizajne në këtë stil.",
     "styles": {
       "premium": "Premium",
       "kids": "Për fëmijë",
@@ -5458,7 +5475,39 @@
       "launch": "Promovime",
       "celebration": "Festa",
       "team": "Ekip dhe trajnim"
-    }
+    },
+    "agendaExample": "Shih një shembull me agjendë",
+    "groups": {
+      "for": "Për kë",
+      "purpose": "Qëllimi",
+      "package": "Paketa",
+      "style": "Stili"
+    },
+    "purposes": {
+      "business": "Konferencë",
+      "launch": "Promovim",
+      "team": "Ngjarje ekipi",
+      "celebration": "Festë"
+    },
+    "packages": {
+      "basic": "Basic",
+      "premium": "Pro dhe Premium"
+    },
+    "count": "{n} dizajn | {n} dizajne",
+    "allDesigns": "Të gjitha dizajnet",
+    "saved": "Të ruajtura",
+    "save": "Ruaj dizajnin",
+    "unsave": "Hiq nga të ruajturat",
+    "price": "Publikim nga {price} · {plan}",
+    "more": "Shfaq edhe {n}",
+    "emptyChoice": "Nuk ka dizajne për këtë zgjedhje.",
+    "emptySaved": "Nuk keni dizajne të ruajtura për këtë zgjedhje.",
+    "showAll": {
+      "kids": "Shfaq të gjitha ftesat për fëmijë",
+      "adult": "Shfaq të gjitha ftesat për të rritur",
+      "any": "Shfaq të gjitha dizajnet"
+    },
+    "other": "Shfaq 10 të tjera"
   },
   "dash": {
     "roleSwitchLabel": "Hapësira e punës",
@@ -7472,10 +7521,10 @@
   "creationSteps": {
     "label": "Hapat e krijimit të ftesës",
     "steps": {
-      "event": "Eventi",
+      "event": "Të dhënat bazë",
       "design": "Dizajni",
       "details": "Detajet",
-      "rsvp": "RSVP",
+      "rsvp": "Konfirmimi i pjesëmarrjes",
       "preview": "Pamja paraprake"
     },
     "status": {
@@ -7483,18 +7532,20 @@
       "error": "Ka gabim",
       "incomplete": "Ende i papërfunduar",
       "optional": "Opsional",
-      "skipped": "Anashkaluar"
+      "skipped": "Anashkaluar",
+      "default": "Cilësimet standarde"
     },
     "current": "hapi aktual",
     "position": "Hapi {n} nga {total}",
-    "progress": "Hapi {n} nga {total}: {step}",
+    "progress": "{step} · hapi {n} nga {total}",
     "fix": "Plotëso ose korrigjo: {fields}",
     "fields": {
       "category": "Lloji i eventit",
       "type": "Nënlloji i eventit",
       "design": "Dizajni",
-      "rsvpDeadline": "Afati për RSVP"
-    }
+      "rsvpDeadline": "Afati për konfirmim"
+    },
+    "all": "Të gjithë hapat"
   },
   "privacy": {
     "title": "Politika e privatësisë",
@@ -7863,9 +7914,7 @@
     "choose": "Zgjidhni…",
     "city": "Qyteti",
     "phone": "Telefoni (Viber / WhatsApp)",
-    "reviewNote": "Pas regjistrimit plotësoni profilin, dhe ekipi i Ivy e shikon para se të bëhet publik.",
     "become": "Bëhu ofrues",
-    "title": "Hapni profil për biznesin tuaj",
     "subtitle": "Llogaria dhe eventet tuaja mbeten të njëjta. Profili është privat derisa ta miratojmë.",
     "start": "Hap profilin",
     "retry": "Llogaria u hap, por profili nuk u krijua. Kontrolloni të dhënat dhe provoni përsëri.",
@@ -8153,6 +8202,18 @@
         "WAITING": "Jeni i {n}-ti në listë. Ju shkruajmë sapo të lirohet një vend për ju.",
         "PAID_WAITING": "Pagesa juaj arriti pas afatit dhe vendet janë të zëna. Jeni i pari në listë dhe vendi i ardhshëm i lirë është i juaji, pa pagesë të re."
       }
+    }
+  },
+  "legal": {
+    "contents": "Përmbajtja",
+    "jump": "Shko te pjesa",
+    "back": "Kthehu te përmbajtja",
+    "quick": "Më të kërkuarat",
+    "quickLinks": {
+      "guests": "Të dhënat e mysafirëve",
+      "photos": "Fotografitë",
+      "retention": "Sa gjatë i ruajmë të dhënat",
+      "rights": "Të drejtat tuaja"
     }
   }
 }

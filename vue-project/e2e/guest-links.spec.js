@@ -105,8 +105,9 @@ test('a guest answers on their own link, in their own language', async ({ page }
   await tapOpening(page)
   const form = page.locator('form.form')
   await form.scrollIntoViewIfNeeded()
-  await expect(form.getByText('Агим')).toBeVisible()
+  // Only the answer is asked at first; the person on the link is named with it.
   await form.locator('label.radio-card', { has: page.locator('input[value="accept"]') }).click()
+  await expect(form.getByText('Агим')).toBeVisible()
   await form.locator('button.submit-btn').click()
 
   await expect(page).toHaveURL(/\/sq\/rsvp-success/)

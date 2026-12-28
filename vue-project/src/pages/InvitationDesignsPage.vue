@@ -5,14 +5,18 @@
         <h1>{{ heading.title }}</h1>
         <p class="lead">{{ heading.lead }}</p>
         <div class="row">
-          <router-link class="btn btn-primary" :to="createTo">
+          <a v-if="category !== ALL" class="btn btn-primary" href="#designs" @click.prevent="toList">{{ t(`designs.byCategory.${category}.choose`) }}</a>
+          <router-link class="btn" :class="category === ALL ? 'btn-primary' : 'btn-ghost'" :to="createTo" @click="passCategory">
             {{ t('header.actions.createInvitation') }}
+          </router-link>
+          <router-link v-if="category === 'CORPORATE'" class="btn btn-ghost" :to="`/${lang}/invitations/corp-conference`">
+            {{ t('designs.agendaExample') }}
           </router-link>
         </div>
       </div>
     </section>
 
-    <section class="section" style="padding-top: 0">
+    <section id="designs" class="section list" style="padding-top: 0">
       <div class="wrap">
         <div ref="categoryBar" class="filters" role="group" :aria-label="t('designs.filterLabel')">
           <!-- Links, not buttons: each category has its own address
@@ -25,80 +29,96 @@
           >{{ option.label }}</router-link>
         </div>
 
-        <!-- How it looks, within one occasion. A choice on this page, not an
-             address of its own for a search engine: hence buttons. -->
-        <div v-if="styleOptions.length > 1" ref="styleBar" class="filters styles" role="group" :aria-label="t('designs.styleLabel')" data-testid="style-filter">
-          <button
-            v-for="option in styleOptions"
-            :key="option.value"
-            type="button"
-            :aria-pressed="style === option.value"
-            :data-style="option.value"
-            :data-track="'design-style-' + (option.value || 'all')"
-            @click="pickStyle(option.value)"
-          >{{ option.label }}</button>
+        <!-- Choices on this page, not addresses of their own for a search
+             engine: hence buttons. -->
+        <div v-for="group in groups" :key="group.key" class="choice">
+          <span :id="`filter-${group.key}`">{{ group.label }}</span>
+          <div class="filters" role="group" :aria-labelledby="`filter-${group.key}`" :data-testid="`${group.key}-filter`">
+            <button
+              v-for="option in group.options"
+              :key="option.value"
+              type="button"
+              :aria-pressed="chosen[group.key] === option.value"
+              :[`data-${group.key}`]="option.value"
+              :data-track="`design-${group.key}-${option.value || 'all'}`"
+              @click="pick(group.key, option.value)"
+            >{{ option.label }}</button>
+          </div>
         </div>
 
-        <div v-if="loading" class="empty">{{ t('designs.loading') }}</div>
+        <div v-if="loading" class="empty" role="status">{{ t('designs.loading') }}</div>
 
         <p v-else-if="error" class="empty" role="alert">{{ error }}</p>
 
-        <div v-else-if="shown.length" ref="grid" class="designs" :class="{ 'one-category': category !== ALL }">
-          <article v-for="(design, i) in ten" :key="design.id" class="design">
-            <div class="paper" :class="toneFor(design, i)">
-              <!--
-                A real thumbnail when the template has one, and the design's
-                tinted card when it does not. The mockup fills every card with
-                a fictional couple and date; inventing those against a real
-                catalogue would put nine weddings that never happened on a page
-                whose whole job is to show what is actually on offer.
-              -->
-              <!-- A thumbnail whose file is gone falls back to the tinted card
-                   instead of a broken image with its alt text showing. -->
-              <img
-                v-if="thumbOf(design) && !brokenThumbs[thumbOf(design)]"
-                :src="thumbOf(design)"
-                :alt="nameOf(design)"
-                loading="lazy"
-                @error="brokenThumbs[thumbOf(design)] = true"
-              />
-              <template v-else>
-                <small>{{ categoryLabel(design.eventCategory) }}</small>
-                <strong>{{ nameOf(design) }}</strong>
-                <span>{{ t('designs.interactiveInvitation') }}</span>
-              </template>
+        <template v-else>
+          <div class="list-head">
+            <h2>{{ listTitle }} <span role="status" data-testid="design-count">{{ t('designs.count', { n: shown.length }, shown.length) }}</span></h2>
+            <button v-if="saved.length || onlySaved" type="button" class="saved-only" :aria-pressed="onlySaved" data-testid="saved-only" @click="pick('saved', onlySaved ? '' : '1')">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="HEART" /></svg>{{ t('designs.saved') }}
+            </button>
+          </div>
 
-              <PremiumBadge v-if="isPremiumDesign(designSlug(design.path))" class="on-picture" />
-              <router-link class="btn btn-light btn-sm" :to="previewTo(design)">
-                {{ t('eventCategories.openExample') }}
-              </router-link>
-            </div>
+          <div v-if="shown.length" ref="grid" class="designs" :class="{ 'one-category': category !== ALL }">
+            <article v-for="(design, i) in listed" :key="design.id" class="design">
+              <div class="paper" :class="toneFor(design, i)">
+                <!-- A thumbnail whose file is gone falls back to the tinted card
+                     instead of a broken image with its alt text showing. -->
+                <img
+                  v-if="thumbOf(design) && !brokenThumbs[thumbOf(design)]"
+                  :src="thumbOf(design)"
+                  :alt="nameOf(design)"
+                  loading="lazy"
+                  @error="brokenThumbs[thumbOf(design)] = true"
+                />
+                <template v-else>
+                  <small>{{ categoryLabel(design.eventCategory) }}</small>
+                  <strong>{{ nameOf(design) }}</strong>
+                  <span>{{ t('designs.interactiveInvitation') }}</span>
+                </template>
 
-            <div>
-              <div class="info">
-                <h3 tabindex="-1">{{ nameOf(design) }}</h3>
-                <span class="category">{{ categoryLabel(design.eventCategory) }}</span>
+                <PremiumBadge v-if="isPremiumDesign(designSlug(design.path))" class="on-picture" />
+                <router-link class="btn btn-light btn-sm" :to="previewTo(design)">
+                  {{ t('eventCategories.openExample') }}
+                </router-link>
               </div>
-              <p v-if="descriptionOf(design)" class="description">{{ descriptionOf(design) }}</p>
-              <router-link
-                v-if="canTake && presetOf(design)"
-                class="btn btn-ghost btn-sm take"
-                :to="takeDesignRoute(presetOf(design), lang)"
-                data-testid="take-design"
-                @click="takeDesign(presetOf(design))"
-              >{{ t('editSection.demoEdit.cta') }}</router-link>
-            </div>
-          </article>
-        </div>
+              <button
+                type="button"
+                class="heart"
+                :aria-pressed="isSaved(designSlug(design.path))"
+                :aria-label="`${t(isSaved(designSlug(design.path)) ? 'designs.unsave' : 'designs.save')}: ${nameOf(design)}`"
+                data-testid="save-design"
+                @click="toggleSaved(designSlug(design.path))"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="HEART" /></svg></button>
 
-        <p v-else class="empty">{{ t('designs.empty') }}</p>
+              <div class="about">
+                <div class="info">
+                  <h3 tabindex="-1">{{ nameOf(design) }}</h3>
+                  <span class="category">{{ categoryLabel(design.eventCategory) }}</span>
+                </div>
+                <p v-if="priceOf(design)" class="price" data-testid="design-price">{{ priceOf(design) }}</p>
+                <p v-if="descriptionOf(design)" class="description">{{ descriptionOf(design) }}</p>
+                <TakeDesignLink
+                  v-if="canTake && presetOf(design)"
+                  class="btn btn-ghost btn-sm take"
+                  :design="presetOf(design)"
+                  data-testid="take-design"
+                >{{ t('editSection.demoEdit.cta') }}</TakeDesignLink>
+              </div>
+            </article>
+          </div>
 
-        <div v-if="!loading && shown.length" class="more">
-          <p role="status">{{ t('designs.shown', { shown: ten.length, total: shown.length }) }}</p>
-          <button v-if="hasOther" type="button" class="btn btn-ghost" data-testid="show-other" data-track="designs-show-other" @click="showOtherTen">
-            {{ t('designs.other') }}
-          </button>
-        </div>
+          <div v-else class="empty" data-testid="no-designs">
+            <p>{{ onlySaved ? t('designs.emptySaved') : t('designs.emptyChoice') }}</p>
+            <button type="button" class="btn btn-ghost" @click="clearChoice">{{ clearLabel }}</button>
+          </div>
+
+          <div v-if="shown.length > listed.length" class="more">
+            <p role="status">{{ t('designs.shown', { shown: listed.length, total: shown.length }) }}</p>
+            <button type="button" class="btn btn-ghost" data-testid="show-more" data-track="designs-show-more" @click="showMore">
+              {{ t('designs.more', { n: Math.min(AT_ONCE, shown.length - listed.length) }) }}
+            </button>
+          </div>
+        </template>
       </div>
     </section>
 
@@ -108,7 +128,7 @@
           <h2>{{ t('designs.customTitle') }}</h2>
           <p>{{ t('designs.customBody') }}</p>
         </div>
-        <router-link class="btn btn-gold" :to="{ name: 'contact', params: { lang } }">
+        <router-link class="btn btn-ghost" :to="{ name: 'contact', params: { lang }, query: { topic: 'custom-design' } }">
           {{ t('designs.customCta') }}
         </router-link>
       </div>
@@ -123,18 +143,23 @@ import { useI18n } from 'vue-i18n'
 import { publicImageUrl } from '@/utils/publicImage'
 import { isPremiumDesign } from '@/animated'
 import PremiumBadge from '@/components/ui/PremiumBadge.vue'
-import { useTenDesigns } from '@/composables/useTenDesigns'
+import { drawOrder, visitSeed } from '@/composables/useTenDesigns'
+import { cheapestPackage, loadPackages, packageName, priceText } from '@/composables/usePackagePrices'
+import { useSavedDesigns } from '@/composables/useSavedDesigns'
 import { defaultThumbnail, inRankOrder, templateTraits } from '@/utils/templateCatalog'
-import { stylesAmong, stylesOf } from '@/config/designStyles'
+import { AUDIENCES, looksAmong, PURPOSES, stylesOf } from '@/config/designStyles'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
-import { designSlug } from '@/utils/creationDraft'
-import { mayTakeDesign, takeDesign, takeDesignRoute } from '@/utils/takeDesign'
+import { designSlug, findResumableDraft } from '@/utils/creationDraft'
+import { draftStore } from '@/store/invitationDraft.store'
+import { onboardingStore, setSelectedCategory } from '@/store/onboarding.store'
+import { mayTakeDesign } from '@/utils/takeDesign'
+import TakeDesignLink from '@/components/invitations/shared/TakeDesignLink.vue'
 import SitePage from '@/layouts/SitePage.vue'
 import { invitationTemplateService } from '@/services/invitationTemplate.service'
 import { getErrorMessage } from '@/services/apiError'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
-import { categoryOfSlug, categorySlug, hasCategoryPage } from '@/utils/designSeo'
+import { CATEGORY_PAGES, categoryOfSlug, categorySlug, hasCategoryPage } from '@/utils/designSeo'
 
 /*
   The public catalogue — `pokani.html`.
@@ -162,13 +187,13 @@ const CATEGORY_TONES = {
 
 const TONE_CYCLE = ['tone-sage', 'tone-sun', 'tone-rose', 'tone-sky', 'tone-lav', 'tone-sand']
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const lang = computed(() => route.params.lang || 'mk')
 const createTo = useCreateInvitationLink()
 
-const designs = ref([])
+const designs = ref(kept.list)
 
 /* Arriving from a category card on the landing page opens the catalogue on
    that category, which is what the card promised. */
@@ -195,7 +220,7 @@ function categoryTo(value) {
     ? { name: 'designsCategory', params: { lang: lang.value, category: categorySlug(value) } }
     : { name: 'designs', params: { lang: lang.value }, query: { category: value } }
 }
-const loading = ref(true)
+const loading = ref(!kept.list.length)
 const error = ref('')
 // Thumbnail addresses that failed to load. Keyed by address, not template, so
 // a template that gets a new picture is tried again.
@@ -203,7 +228,9 @@ const brokenThumbs = ref({})
 
 /** Only the categories that actually have a template behind them. */
 const filters = computed(() => {
-  const present = [...new Set(designs.value.map((d) => d.eventCategory).filter(Boolean))]
+  const there = new Set(designs.value.map((d) => d.eventCategory).filter(Boolean))
+  // Our own order, the menu's; a category without a page follows.
+  const present = [...CATEGORY_PAGES.filter((c) => there.has(c)), ...[...there].filter((c) => !hasCategoryPage(c))]
   return [
     { value: ALL, label: t('designs.all'), to: categoryTo(ALL) },
     ...present.map((value) => ({ value, label: categoryLabel(value), to: categoryTo(value) })),
@@ -228,55 +255,130 @@ const inCategory = computed(() =>
     : designs.value.filter((d) => d.eventCategory === category.value),
 )
 
-/* The style is in the address (?style=flowers), so a filtered list can be
-   shared and the browser's Back returns to it. */
-const styleOptions = computed(() => {
-  if (category.value === ALL) return []
-  return [
-    { value: '', label: t('designs.allStyles') },
-    ...stylesAmong(inCategory.value.map((d) => designSlug(d.path)))
-      .map((value) => ({ value, label: t(`designs.styles.${value}`) })),
-  ]
+/*
+  What the list is narrowed by is in the address (?for=kids&style=animals), so
+  it can be shared and the browser's Back returns to it. A value the occasion
+  does not have is ignored. The older ?style= values that are not a look mean
+  the audience, the purpose or the package they are now.
+*/
+const slugsHere = computed(() => inCategory.value.map((d) => designSlug(d.path)))
+const has = (wanted, options) => (options.includes(wanted) ? wanted : '')
+const options = computed(() => {
+  if (category.value === ALL) return { for: [], purpose: [], package: [], style: [] }
+  const present = (list) => list.filter((style) => slugsHere.value.some((id) => stylesOf(id).includes(style)))
+  return {
+    for: category.value === 'BIRTHDAY' ? present(AUDIENCES) : [],
+    purpose: category.value === 'CORPORATE' ? present(PURPOSES) : [],
+    package: slugsHere.value.some(isPremiumDesign) ? ['basic', 'premium'] : [],
+    // Only the looks this audience has: children's have no "Travel".
+    style: looksAmong(slugsHere.value.filter((id) => !audience.value || stylesOf(id).includes(audience.value))),
+  }
 })
-const style = computed(() => {
-  const wanted = String(route.query.style || '')
-  return styleOptions.value.some((option) => option.value === wanted) ? wanted : ''
+const audience = computed(() =>
+  (category.value === 'BIRTHDAY' ? has(String(route.query.for || route.query.style || ''), AUDIENCES) : ''))
+const chosen = computed(() => {
+  const { style = '', purpose = style, package: pack = style } = route.query
+  return {
+    for: audience.value,
+    purpose: has(String(purpose), options.value.purpose),
+    package: has(String(pack), options.value.package),
+    style: has(String(style), options.value.style),
+  }
 })
-function pickStyle(value) {
-  const query = { ...route.query }
-  delete query.style
-  // The list changes under the filter; the page stays where it is.
-  router.replace({ params: route.params, query: value ? { ...query, style: value } : query })
+const onlySaved = computed(() => route.query.saved === '1')
+
+const LABELS = { for: 'designs.styles', purpose: 'designs.purposes', package: 'designs.packages', style: 'designs.styles' }
+const groups = computed(() => ['for', 'purpose', 'package', 'style']
+  .filter((key) => options.value[key].length > 1)
+  .map((key) => ({
+    key,
+    label: t(`designs.groups.${key}`),
+    options: [
+      { value: '', label: t(key === 'style' ? 'designs.allStyles' : 'designs.all') },
+      ...options.value[key].map((value) => ({ value, label: t(`${LABELS[key]}.${value}`) })),
+    ],
+  })))
+
+/** A new choice starts from the first designs again; the others stay. */
+function pick(key, value) {
+  const next = { ...chosen.value, saved: onlySaved.value ? '1' : '', [key]: value }
+  // A theme belongs to its audience: another audience starts with all of them.
+  if (key === 'for') next.style = ''
+  replaceQuery(next)
+}
+function replaceQuery(query) {
+  const rest = { ...route.query }
+  for (const key of ['for', 'purpose', 'package', 'style', 'saved', 'n']) delete rest[key]
+  const set = Object.fromEntries(Object.entries(query).filter(([, value]) => value))
+  return router.replace({ params: route.params, query: { ...rest, ...set } })
 }
 
-const shown = computed(() =>
-  style.value
-    ? inCategory.value.filter((d) => stylesOf(designSlug(d.path)).includes(style.value))
-    : inCategory.value,
-)
+const { saved, isSaved, toggleSaved } = useSavedDesigns()
 
-/* Ten of them, not all 296: with too many nobody chooses. */
-const { ten, hasOther, showOther } = useTenDesigns(shown, () => `${category.value}/${style.value}`)
+const shown = computed(() => {
+  const { for: who, purpose, package: pack, style } = chosen.value
+  return inCategory.value.filter((d) => {
+    const id = designSlug(d.path)
+    const styles = stylesOf(id)
+    return [who, purpose, style].every((wanted) => !wanted || styles.includes(wanted))
+      && (!pack || isPremiumDesign(id) === (pack === 'premium'))
+      && (!onlySaved.value || isSaved(id))
+  })
+})
 
-/* On a phone the filters slide sideways: the chosen one must be in sight. */
+const clearLabel = computed(() => (chosen.value.for
+  ? t(`designs.showAll.${chosen.value.for}`)
+  : t('designs.showAll.any')))
+/** Back to all of the audience, or to all of the occasion. */
+function clearChoice() {
+  const narrowed = chosen.value.style || onlySaved.value
+  replaceQuery(narrowed && chosen.value.for ? { for: chosen.value.for } : {})
+}
+
+/*
+  A part at a time, in an order drawn once per visit; how many are open is in
+  the address, so Back from an example finds the same list, as long as before.
+*/
+const AT_ONCE = 12
+const ordered = computed(() => (shown.value.length > AT_ONCE ? drawOrder(shown.value, visitSeed()) : shown.value))
+const parts = computed(() => Math.max(1, Math.floor(Number(route.query.n)) || 1))
+const listed = computed(() => ordered.value.slice(0, parts.value * AT_ONCE))
+
+const listTitle = computed(() => (category.value === ALL ? t('designs.allDesigns') : categoryLabel(category.value)))
+
 const categoryBar = ref(null)
-const styleBar = ref(null)
-function showChosen(bar) {
-  const chosen = bar?.querySelector('[aria-current="page"], [aria-pressed="true"]')
-  if (chosen) bar.scrollLeft = chosen.offsetLeft - bar.offsetLeft - (bar.clientWidth - chosen.offsetWidth) / 2
-}
-watch([filters, category, style], () => {
-  showChosen(categoryBar.value)
-  showChosen(styleBar.value)
+/* On a phone the filters slide sideways: the chosen one must be in sight. */
+watch([filters, category], () => {
+  const bar = categoryBar.value
+  const current = bar?.querySelector('[aria-current="page"]')
+  if (current) bar.scrollLeft = current.offsetLeft - bar.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2
 }, { flush: 'post' })
 
 const grid = ref(null)
-async function showOtherTen() {
-  showOther()
+async function showMore() {
+  const before = listed.value.length
+  await router.replace({ params: route.params, query: { ...route.query, n: parts.value + 1 } })
   await nextTick()
-  // They took the place of the ten above the button: up to the first of them.
-  grid.value?.scrollIntoView?.({ block: 'start' })
-  grid.value?.querySelector('h3')?.focus({ preventScroll: true })
+  // The keyboard goes on with the first new design; the page stays put.
+  grid.value?.querySelectorAll('h3')[before]?.focus({ preventScroll: true })
+}
+function toList() {
+  document.getElementById('designs')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+/* What publishing with a design costs: the cheapest package that has it. */
+watch(designs, (list) => {
+  for (const each of new Set(list.map((d) => d.eventCategory).filter(Boolean))) loadPackages(each).catch(() => {})
+}, { immediate: true })
+function priceOf(design) {
+  const pkg = cheapestPackage(design.eventCategory, { premium: isPremiumDesign(designSlug(design.path)) })
+  return pkg ? t('designs.price', { price: priceText(pkg, locale.value), plan: packageName(pkg, locale.value) }) : ''
+}
+
+/* The occasion looked at goes along into making the invitation. An unfinished
+   one keeps its own. */
+function passCategory() {
+  if (category.value !== ALL && !findResumableDraft(onboardingStore, draftStore)) setSelectedCategory(category.value)
 }
 
 /** In the page's language for a design the code knows, else as the server has it. */
@@ -328,72 +430,83 @@ onMounted(async () => {
   try {
     const response = await invitationTemplateService.listAllActive()
     designs.value = inRankOrder(response?.data ?? response ?? [])
+    kept.list = designs.value
   } catch (failure) {
-    error.value = getErrorMessage(failure)
+    if (!designs.value.length) error.value = getErrorMessage(failure)
   } finally {
     loading.value = false
   }
 })
 </script>
 
+<script>
+/** The list of the last visit to this page: Back draws it at once, at its old place. */
+const kept = { list: [] }
+/** For tests. */
+export const forgetCatalogue = () => { kept.list = [] }
+
+const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.4 4.5 6.9 4.5c2.2 0 3.9 1.2 5.1 3 1.2-1.8 2.9-3 5.1-3 3.5 0 5.5 3.4 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z'
+</script>
+
 <style scoped>
-/* The filters are links now (each category has an address); they keep the
-   look `ivy/site.css` gives the buttons. */
-.filters a {border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:500;color:var(--ink-2);text-decoration:none}
+.filters a {border:1px solid var(--line);background:var(--card);border-radius:999px;color:var(--ink-2);font-weight:500;text-decoration:none}
 .filters a:hover {border-color:var(--ivy);color:var(--ink)}
-.filters a[aria-current="page"] {background:var(--ivy);color:var(--on-ivy);border-color:var(--ivy)}
+.ivy-site .filters > * {display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-size:16px}
+.list {scroll-margin-top:72px}
+.ivy-site .list .filters {margin-bottom:18px}
 
-.take {margin-top:12px}
+.choice {display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}
+.choice > span {padding-top:10px;font-size:15px;font-weight:600;color:var(--ink-2)}
+.ivy-site .choice .filters {margin:0}
+.ivy-site .choice .filters > * {padding-inline:14px;font-size:15px}
 
-.filters:has(+ .styles) {margin-bottom:14px}
-.styles button {padding:6px 13px;font-size:14px}
+.list-head {display:flex;justify-content:space-between;align-items:center;gap:16px;margin:28px 0 20px;min-height:48px}
+.list-head h2 {font-size:clamp(24px,2.4vw,32px)}
+.list-head h2 span {margin-left:8px;font-family:var(--ui);font-size:16px;letter-spacing:0;color:var(--ink-2);white-space:nowrap}
+.saved-only {flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:15px;font-weight:500}
+.saved-only svg,
+.heart svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.saved-only[aria-pressed='true'] {border-color:var(--ivy);background:var(--mist);font-weight:600}
+.saved-only[aria-pressed='true'] svg,
+.heart[aria-pressed='true'] svg {fill:currentColor}
 
-.description {font-size:15px;line-height:1.45;color:var(--ink-2);margin-top:4px}
+.ivy-site .designs {grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}
+.about {display:flex;flex-direction:column;flex:1}
+.ivy-site .design .info h3 {font-size:18px;line-height:1.25}
+.price {margin-top:4px;font-size:15px;font-weight:600;color:var(--ink)}
+.description {font-size:15px;line-height:1.45;color:var(--ink-2);margin-top:4px;margin-bottom:12px}
+.about :deep(.take) {width:100%;margin-top:auto;padding-inline:8px;text-align:center}
 .one-category .category {display:none}
 .design h3:focus {outline:none}
 .design h3:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+.heart {position:absolute;top:8px;right:8px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#1e3d30;box-shadow:0 2px 10px rgba(20,32,25,.18)}
 
-.designs {scroll-margin-top:96px}
+.empty .btn {margin-top:16px}
 .more {display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:36px;color:var(--ink-2)}
-.more p {margin:0;font-size:15px}
+.more p {margin:0;font-size:16px}
 
-/* Ten are two full rows on a wide screen. */
-@media (min-width:1100px) {
-  .designs {grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:32px 20px}
-  .design .info h3 {font-size:17px}
-  .description {font-size:14px}
-  .take {width:100%;padding-inline:8px;font-size:13.5px;text-align:center}
+@media (max-width:1100px) {
+  .ivy-site .designs {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-
 /* Two in a row on a phone, and the filters on one line that slides. */
 @media (max-width:760px) {
-  .designs {grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:24px 14px}
-  .filters {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%)}
+  .ivy-site .designs {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+  .choice {grid-template-columns:minmax(0,1fr);gap:6px}
+  .choice > span {padding-top:0}
+  .filters {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(50% - 50vw) !important;padding-inline:calc(50vw - 50%);padding-block:3px}
   .filters::-webkit-scrollbar {display:none}
   .filters > * {flex:none}
   .design .info {display:block}
-  .design .info h3 {font-size:16px;line-height:1.25;overflow-wrap:anywhere}
-  .design .info span {font-size:13px}
-  .description {font-size:13.5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .ivy-site .design .info h3 {font-size:16px;overflow-wrap:anywhere}
+  .description {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
   .design .paper {padding:14px}
-  .design .paper .btn {bottom:10px;padding-inline:12px;font-size:13px}
-  .take {width:100%;padding-inline:8px;font-size:13px;line-height:1.25;white-space:normal;text-align:center}
+  .design .paper .btn {bottom:10px;padding-inline:12px;font-size:14px}
+  .about :deep(.take) {line-height:1.25;white-space:normal;font-size:14px}
+}
+@media (max-width:359px) {
+  .ivy-site .designs {grid-template-columns:minmax(0,1fr)}
 }
 
-/* `.page-hero`, `.filters`, `.designs`, `.design` and the seven tones are the
-   design's, in `ivy/site.css`. The thumbnail is what the mockup has no version
-   of — its cards are all drawn, ours can carry a real image. */
-.design .paper .on-picture {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 1;
-}
-.design .paper img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+.design .paper .on-picture {position:absolute;top:14px;left:10px;z-index:1}
+.design .paper img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </style>

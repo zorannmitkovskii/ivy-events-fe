@@ -35,6 +35,34 @@ export function basicsProblems(errors = {}) {
   return BASICS_ORDER.filter((f) => errors[f]).map((field) => ({ field, messageKey: errors[field] }));
 }
 
+/**
+ * What still comes from the design's example and guests would read as fact:
+ * a ceremony or reception time nobody entered or confirmed, and example names,
+ * date or place left among the person's own. Said above the preview, each with
+ * its actions; only for an invitation not published yet.
+ *
+ * @param {object} s
+ * @param {Array}    s.details     the example details on the cards: { type, time, … }
+ * @param {boolean}  s.noDetails   no details at all: the cards show the example's
+ * @param {string[]} s.basics      demoBasicsLeft(...) without what was confirmed
+ * @param {boolean}  [s.titleMode] the event has a title, not a couple
+ * @returns {Array<{ id, textKey, params, item?, fields?, actions: string[] }>}
+ */
+export function exampleChecks({ details = [], noDetails = false, basics = [], titleMode = false } = {}) {
+  const out = [];
+  if (basics.length) {
+    const fields = basics.map((field) => (field === 'brideName' && titleMode ? 'title' : field));
+    // What the invitation cannot do without has no "hide".
+    out.push({ id: 'basics', textKey: 'basicsLeft', params: {}, fields, actions: ['edit', 'confirm'] });
+  }
+  const drawn = (types) => details.find((d) => types.includes(d.type) && d.time);
+  for (const [textKey, item] of [['ceremony', drawn(['CHURCH', 'REGISTRATION'])], ['reception', drawn(['RECEPTION'])]]) {
+    if (item) out.push({ id: `details:${textKey}`, textKey, params: { time: item.time }, item, actions: ['edit', 'confirm', 'hide'] });
+  }
+  if (noDetails) out.push({ id: 'details:all', textKey: 'details', params: {}, actions: ['hide'] });
+  return out;
+}
+
 function note(kind, section, textKey, extra = {}) {
   const field = extra.field || '';
   return {
