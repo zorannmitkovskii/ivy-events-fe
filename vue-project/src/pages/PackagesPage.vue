@@ -12,6 +12,9 @@
     </section>
 
     <PackagesSection hide-heading />
+
+    <div class="wrap packages-gift"><GiftBand /></div>
+
     <PackageCompare />
 
     <section class="section" style="padding-top: 0">
@@ -50,6 +53,7 @@ import { useRoute } from 'vue-router'
 import SitePage from '@/layouts/SitePage.vue'
 import PackagesSection from '@/components/landingPage/PackagesSection.vue'
 import PackageCompare from '@/components/landingPage/PackageCompare.vue'
+import GiftBand from '@/components/gift/GiftBand.vue'
 import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 
 const route = useRoute()
@@ -70,3 +74,9 @@ const faqs = [
   { qKey: 'packages.faq.invoiceQ', aKey: 'packages.faq.invoiceA' },
 ]
 </script>
+
+<style scoped>
+.packages-gift:not(:empty) {
+  margin-bottom: clamp(48px, 6vw, 80px);
+}
+</style>

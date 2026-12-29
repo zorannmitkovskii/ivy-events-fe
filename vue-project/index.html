@@ -107,6 +107,8 @@
             var loaded = false;
             window.ivyLoadAnalytics = function() {
                 if (window.location.hostname.toLowerCase() !== 'ivyevents.mk') return;
+                // A gift's own page has its key in the address: Google is not told of it.
+                if (/\/gift\/[^/]/.test(window.location.pathname)) return;
                 window['ga-disable-' + GA_ID] = false;
                 if (loaded) return;
                 loaded = true;

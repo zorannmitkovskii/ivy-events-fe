@@ -23,6 +23,7 @@ const SECTIONS = [
   "data",
   "purpose",
   "guests",
+  "gifts",
   "sharing",
   "cookies",
   "retention",

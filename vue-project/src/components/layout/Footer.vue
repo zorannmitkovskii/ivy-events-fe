@@ -49,13 +49,18 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
+import { useGiftOffer } from '@/composables/useGiftOffer'
 
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 const year = new Date().getFullYear()
+
+// TD-21: the gift link is here only while gifts can be bought.
+const { canBuy: canGive, load: askAboutGifts } = useGiftOffer()
+onMounted(askAboutGifts)
 
 const CONTACT_EMAIL = 'kontakt@ivyevents.mk'
 
@@ -73,6 +78,7 @@ const columns = computed(() => [
       { labelKey: 'footer.links.vendors', to: `/${lang.value}/vendors` },
       { labelKey: 'footer.links.becomeVendor', to: `/${lang.value}/become-vendor` },
       { labelKey: 'footer.links.pricing', to: `/${lang.value}/packages` },
+      ...(canGive.value ? [{ labelKey: 'footer.links.gift', to: `/${lang.value}/gift` }] : []),
     ],
   },
   {

@@ -8,6 +8,10 @@ import { setEventPackages } from "@/store/eventPackages.store";
 import { coversPackage, upgradeCredit } from "@/utils/upgradeCredit";
 import { needsHigherPackage } from "@/utils/premiumDesign";
 import { presetIdOf } from "@/utils/templateCatalog";
+import GiftCodeBox from "@/components/gift/GiftCodeBox.vue";
+import { giftsService } from "@/services/gifts.service";
+import { useGiftOffer } from "@/composables/useGiftOffer";
+import { giftDay } from "@/utils/gift";
 import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
 import { cheapestPackage, loadPackages, priceText } from "@/composables/usePackagePrices";
@@ -206,6 +210,97 @@ const cartCurrency = computed(() =>
   cart.value.length ? cart.value[0].currency : "MKD"
 );
 
+/* ---- TD-21: a gift code ---- */
+// The server says what the code covers and is asked again when the cart
+// changes; the code itself stays in memory only.
+const { offer: giftOffer, load: loadGiftOffer } = useGiftOffer();
+const gift = ref(null);
+const giftCode = ref("");
+const giftChecking = ref(false);
+const giftError = ref("");
+let giftAsked = 0;
+
+function cartRequest() {
+  return {
+    packageTypes: cart.value.filter(c => !c.addOn).map(c => c.packageType),
+    addOnIds: cart.value.filter(c => c.addOn).map(c => c.id),
+  };
+}
+
+function removeGift() {
+  giftAsked += 1;
+  gift.value = null;
+  giftCode.value = "";
+  giftError.value = "";
+  giftChecking.value = false;
+}
+
+/** The sentence for a refused code, or "" when the refusal is about something else. */
+function giftProblem(failure) {
+  switch (failure?.errorCode) {
+    case "BR_GIFT_CODE_INVALID": return t("gift.redeem.invalid");
+    case "BR_GIFT_EXPIRED": return t("gift.redeem.expired", { day: giftDay(failure.validationErrors?.expiredOn) });
+    case "BR_GIFT_NOT_NEEDED": return t("gift.redeem.notNeeded");
+    case "BR_GIFT_WITH_COUPON": return t("gift.redeem.withCoupon");
+    case "CONFLICT_GIFT_USED": return t("gift.redeem.used");
+    case "CONFLICT_GIFT_HELD": return t("gift.redeem.held");
+    case "RATE_LIMITED": return t("gift.redeem.tooMany");
+    default: return "";
+  }
+}
+
+async function checkGift(code) {
+  if (!code) return;
+  gift.value = null;
+  giftError.value = "";
+  const request = cartRequest();
+  if (!request.packageTypes.length) {
+    giftError.value = t("gift.redeem.choosePackage");
+    return;
+  }
+  if (appliedDiscountCode.value) {
+    giftError.value = t("gift.redeem.withCoupon");
+    return;
+  }
+  const asked = ++giftAsked;
+  giftChecking.value = true;
+  try {
+    const answer = await giftsService.check(eventId.value || authEventId.value, { code, ...request });
+    if (asked !== giftAsked) return;
+    gift.value = answer;
+    giftCode.value = code;
+  } catch (failure) {
+    if (asked !== giftAsked) return;
+    giftCode.value = "";
+    giftError.value = giftProblem(failure) || getErrorMessage(failure);
+  } finally {
+    if (asked === giftAsked) giftChecking.value = false;
+  }
+}
+
+watch(cartLines, () => {
+  if (!giftCode.value) return;
+  if (cart.value.some(item => !item.addOn)) checkGift(giftCode.value);
+  else removeGift();
+});
+
+/** Published at once when the gift covers everything; otherwise to the bank for the difference. */
+async function redeemGift() {
+  const answer = await giftsService.redeem(eventId.value || authEventId.value, {
+    code: giftCode.value,
+    ...cartRequest(),
+    amount: gift.value.due,
+    telephone: user.value?.phone || "",
+  });
+  if (answer.reference) sessionStorage.setItem(LAST_ORDER_REF_KEY, answer.reference);
+  if (answer.paid) {
+    await router.push({ name: "PaymentResult", params: { lang: locale.value }, query: { ref: answer.reference } });
+    return;
+  }
+  trackCheckout(answer.reference, gift.value.due, gift.value.currency);
+  redirectToCpay(answer.redirect.paymentUrl, answer.redirect.fields);
+}
+
 /* ---- Checkout ---- */
 const checkoutLoading = ref(false);
 const checkoutError = ref(null);
@@ -266,8 +361,16 @@ async function showPublishBlockers(err, eid) {
   blockersRef.value?.focus?.();
 }
 
+const checkoutLabel = computed(() => {
+  if (gift.value && Number(gift.value.due) === 0) return t(checkoutLoading.value ? "common.loading" : "gift.redeem.publish");
+  if (checkoutLoading.value) return t("cpay.redirecting");
+  return gift.value
+    ? t("gift.redeem.payDifference", { amount: formatPrice(gift.value.due, gift.value.currency) })
+    : t("packages.checkout");
+});
+
 async function checkout() {
-  if (!cart.value.length || checkoutLoading.value) return;
+  if (!cart.value.length || checkoutLoading.value || giftChecking.value) return;
   checkoutLoading.value = true;
   checkoutError.value = null;
   checkoutFailure.value = null;
@@ -275,6 +378,7 @@ async function checkout() {
   publishBlockers.value = [];
 
   try {
+    if (gift.value) return await redeemGift();
     const payload = {
       amount: cartTotal.value,
       currency: cartCurrency.value,
@@ -299,6 +403,13 @@ async function checkout() {
     trackCheckout(orderRef, cartTotal.value, cartCurrency.value);
     redirectToCpay(paymentUrl, fields);
   } catch (e) {
+    const refusedGift = gift.value ? giftProblem(e) : "";
+    if (refusedGift) {
+      removeGift();
+      checkoutError.value = refusedGift;
+      checkoutLoading.value = false;
+      return;
+    }
     const kind = publishFailureKind(e);
     if (kind === "notReady") {
       await showPublishBlockers(e, eventId.value || authEventId.value);
@@ -530,6 +641,7 @@ watch(hasTopInvitation, (top) => {
   if (top) activeTab.value = "gallery";
 });
 onMounted(async () => {
+  loadGiftOffer();
   lookForPendingPayment();
   // Both before the list: what the event has decides which packages it is shown.
   await Promise.all([fetchAddOns(), loadEventCategory()]);
@@ -590,13 +702,21 @@ onMounted(async () => {
         </div>
 
         <div class="cart-footer">
-          <div class="cart-total">
+          <dl v-if="gift" class="cart-gift" data-testid="gift-sum">
+            <div><dt>{{ t("gift.redeem.price") }}</dt><dd>{{ formatPrice(gift.price, gift.currency) }}</dd></div>
+            <div><dt>{{ t("gift.redeem.covered") }}</dt><dd>−{{ formatPrice(gift.covered, gift.currency) }}</dd></div>
+            <div class="cart-gift__due"><dt>{{ t("gift.redeem.due") }}</dt><dd data-testid="gift-due">{{ formatPrice(gift.due, gift.currency) }}</dd></div>
+          </dl>
+          <div v-else class="cart-total">
             <span>{{ t("packages.cartTotal") }}</span>
             <span class="cart-total-amount">{{ formatPrice(cartTotal, cartCurrency) }}</span>
           </div>
+          <p v-if="gift && Number(gift.lost) > 0" class="cart-gift-lost" data-testid="gift-lost">
+            {{ t("gift.redeem.lost", { amount: formatPrice(gift.lost, gift.currency) }) }}
+          </p>
           <button
             class="cart-checkout-btn"
-            :disabled="checkoutLoading"
+            :disabled="checkoutLoading || giftChecking"
             @click="checkout"
           >
             <span v-if="checkoutLoading" class="cart-spinner"></span>
@@ -605,7 +725,7 @@ onMounted(async () => {
               <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
               <line x1="1" y1="10" x2="23" y2="10"/>
             </svg>
-            {{ checkoutLoading ? t("cpay.redirecting") : t("packages.checkout") }}
+            {{ checkoutLabel }}
           </button>
           <p v-if="checkoutError" class="cart-error" role="alert">{{ checkoutError }}</p>
           <p v-if="checkoutFailure === 'failed'" class="cart-error-hint" data-testid="checkout-retry-hint">
@@ -687,8 +807,8 @@ onMounted(async () => {
     </div>
 
     <template v-else>
-      <!-- Discount Code -->
-      <div class="discount-section">
+      <!-- Discount Code; not together with a gift -->
+      <div v-if="!gift" class="discount-section">
         <div class="discount-input-row">
           <input
             v-model="discountCode"
@@ -712,6 +832,16 @@ onMounted(async () => {
         </div>
         <div v-if="discountError" class="discount-error">{{ discountError }}</div>
       </div>
+
+      <GiftCodeBox
+        v-if="giftOffer?.enabled !== false"
+        class="gift-code"
+        :applied="gift"
+        :checking="giftChecking"
+        :error="giftError"
+        @check="checkGift"
+        @remove="removeGift"
+      />
 
       <!-- Package Cards -->
       <div ref="packagesRef" class="packages-grid">
@@ -957,6 +1087,47 @@ onMounted(async () => {
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.cart-gift {
+  flex: 1 1 260px;
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--dash-ink);
+}
+
+.cart-gift div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cart-gift dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cart-gift__due {
+  padding-top: 8px;
+  border-top: 1px solid var(--dash-cream-border);
+  font-size: 18px;
+}
+
+.cart-gift-lost {
+  order: 1;
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dash-ink);
+}
+
+.gift-code {
+  margin-bottom: 24px;
 }
 
 .cart-total {
@@ -1477,6 +1648,16 @@ onMounted(async () => {
   .cart-footer {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .cart-gift,
+  .cart-gift-lost {
+    flex: none;
+    max-width: none;
+  }
+
+  .cart-gift-lost {
+    order: 0;
   }
 
   .cart-checkout-btn {

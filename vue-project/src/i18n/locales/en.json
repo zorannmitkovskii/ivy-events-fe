@@ -137,6 +137,10 @@
     },
     "notFound": {
       "title": "Page not found"
+    },
+    "gift": {
+      "title": "Give a wedding invitation",
+      "description": "Give a couple a digital wedding invitation: choose a package, write a message, and they get a card with a code."
     }
   },
   "homepageFaqs": [
@@ -407,6 +411,7 @@
       "feedback": "Feedback",
       "vendors": "Professionals",
       "becomeVendor": "Become a vendor",
+      "gift": "Give an invitation",
       "partnership": "Partnership"
     },
     "copyright": "All rights reserved.",
@@ -3057,20 +3062,24 @@
         "title": "4. Payment",
         "text": "An event plan is paid for once, at the price displayed at the time of purchase. All payments are processed securely through our payment partners."
       },
+      "gifts": {
+        "title": "5. Gift invitation",
+        "text": "A gift invitation is a paid digital invitation package that somebody else can use with a code. The code is valid for 18 months from the day of payment and can be used only once. It pays for the chosen or a lower wedding package; for another kind of event it is worth what was paid. For a higher package the difference is paid. The amount paid is not refunded. If less than the value of the gift is used, the rest is not kept and not paid back."
+      },
       "content": {
-        "title": "5. User Content",
+        "title": "6. User Content",
         "text": "You retain ownership of content you upload. By uploading content, you grant IvyEvents a license to display and process it within the platform. You must not upload illegal or harmful content."
       },
       "liability": {
-        "title": "6. Limitation of Liability",
+        "title": "7. Limitation of Liability",
         "text": "IvyEvents is provided \"as is\" without warranties of any kind. We are not liable for any indirect, incidental, or consequential damages arising from use of the platform."
       },
       "changes": {
-        "title": "7. Changes to Terms",
+        "title": "8. Changes to Terms",
         "text": "We may update these terms from time to time. Continued use of IvyEvents after changes constitutes acceptance of the new terms."
       },
       "contact": {
-        "title": "8. Contact",
+        "title": "9. Contact",
         "text": "For questions about these terms, please contact us at hello{'@'}ivyevents.mk."
       }
     },
@@ -4519,6 +4528,7 @@
       "POST_EVENT": "Post-event mail",
       "INQUIRY_REMINDER": "Inquiry reminder",
       "NOTIFICATION": "Notification",
+      "GIFT": "Gift",
       "VIDEO_READY": "Invitation video is ready",
       "VIDEO_FAILED": "Invitation video failed"
     },
@@ -5762,7 +5772,8 @@
         "INVALID_SIGNATURE": "The bank's answer had an invalid signature",
         "EXPIRED": "Expired — replaced by a newer payment, no answer from the bank",
         "CPAY_REF_REUSED": "The CPay reference was already used for another payment ({detail}) — not marked paid",
-        "PENDING_TOO_LONG": "Waiting longer than expected, no answer from the bank"
+        "PENDING_TOO_LONG": "Waiting longer than expected, no answer from the bank",
+        "GIFT_USED_ELSEWHERE": "The difference to a gift was paid late and the gift is already used for another event ({detail}). Marking it paid gives the package"
       },
       "dialog": {
         "paidTitle": "Mark as paid and activate",
@@ -7543,7 +7554,9 @@
       "BR_DISCOUNT_CODE_INVALID": "The discount code is not valid.",
       "BR_UNIQUE_CONSTRAINT_VIOLATED": "This already exists.",
       "EMAIL_NOT_VERIFIED": "Confirm your email with the code we sent you, then try again.",
-      "FEATURED_FULL": "All featured places for your trade and city are taken. Nothing was charged."
+      "FEATURED_FULL": "All featured places for your trade and city are taken. Nothing was charged.",
+      "BR_GIFTS_UNAVAILABLE": "Gifts are not available right now.",
+      "BR_GIFT_SALES_CLOSED": "Gifts are not on sale yet."
     }
   },
   "uploadErrors": {
@@ -7601,32 +7614,36 @@
         "title": "4. Your guests' data",
         "text": "When you add guests, you collect their data and we process it on your behalf, only for your event. Guests give their replies (attendance, menu, allergies, message) voluntarily. We do not use guest data for marketing and we do not sell it."
       },
+      "gifts": {
+        "title": "5. When you give an invitation",
+        "text": "When somebody buys an invitation as a gift, we keep the buyer's name and email, the couple's names, the message and their email, if one was entered. We use them only for the card, for sending the gift and for the invoice. They are deleted 12 months after the code is used or expires. The payment data stays for as long as the law requires."
+      },
       "sharing": {
-        "title": "5. Who we share it with",
+        "title": "6. Who we share it with",
         "text": "Only with providers the platform needs to work: server hosting, sending email, card payment processing (cPay), Google sign-in if you choose it and Google Analytics if you accept statistics. They process data only for that purpose. We do not sell personal data."
       },
       "cookies": {
-        "title": "6. Cookies",
+        "title": "7. Cookies",
         "text": "We use cookies that sign-in and the site need to work. Statistics cookies (ours and Google Analytics) are used only if you accept them in the banner; they contain no name or email. Google processes the Google Analytics visit data. You can change your choice by clearing cookies in your browser."
       },
       "retention": {
-        "title": "7. How long we keep it",
+        "title": "8. How long we keep it",
         "text": "We keep account and event data while your account is active. When you ask for deletion we delete it within 30 days, except data the law requires us to keep longer, such as invoices."
       },
       "rights": {
-        "title": "8. Your rights",
+        "title": "9. Your rights",
         "text": "You have the right to access, correct, delete, restrict and port your data, to object, and to withdraw consent at any time. If you believe your data is not processed lawfully, you can file a complaint with the Personal Data Protection Agency."
       },
       "security": {
-        "title": "9. Security",
+        "title": "10. Security",
         "text": "Data travels over an encrypted connection (HTTPS), passwords are stored encrypted, and access to data is limited to the people who need it for their work."
       },
       "changes": {
-        "title": "10. Changes",
+        "title": "11. Changes",
         "text": "We may update this policy. We will tell you about significant changes by email or on the site."
       },
       "contact": {
-        "title": "11. Contact",
+        "title": "12. Contact",
         "text": "For questions and requests about your personal data, write to us at:"
       }
     }
@@ -8235,6 +8252,199 @@
         "WAITING": "You are number {n} on the list. We will write to you as soon as a place is free for you.",
         "PAID_WAITING": "Your payment came after the deadline and the places are taken. You are first on the list and the next free place is yours, with nothing more to pay."
       }
+    }
+  },
+  "gift": {
+    "link": "Give an invitation",
+    "title": "Give a wedding invitation",
+    "lead": "Choose a package, write a message and pay. The couple get a card with a code and make the invitation themselves.",
+    "adminOnly": "You are viewing this as an administrator. Visitors still see “Coming soon” here.",
+    "soon": {
+      "title": "Coming soon",
+      "text": "Soon you will be able to give the invitation for somebody's wedding. Until then, have a look at the designs.",
+      "designs": "See the designs"
+    },
+    "band": {
+      "title": "A gift for the couple",
+      "text": "Give them the digital invitation for their wedding. They get a card with a code and choose the design themselves."
+    },
+    "steps": {
+      "package": "Which package are you giving?",
+      "couple": "Who is the gift for?",
+      "delivery": "How will they get it?",
+      "you": "Who is it from?"
+    },
+    "packs": {
+      "INV_BASIC": "Digital invitation and guest list",
+      "INV_PRO": "All designs, seating plan and menu",
+      "INV_PREMIUM": "Everything in the previous package, advanced tasks and priority support"
+    },
+    "higherHint": "If they want a higher package, they pay only the difference.",
+    "fields": {
+      "names": "The couple's names",
+      "namesPh": "Anna and Mark",
+      "message": "Your message",
+      "messagePh": "Wishing you a happy start! With love...",
+      "messageHint": "Optional. {n} characters left.",
+      "lang": "Language of the card",
+      "coupleEmail": "The couple's email",
+      "coupleEmailHint": "There is no price in the message to them.",
+      "sendOn": "Day",
+      "sendOnHint": "We send it at 9 in the morning.",
+      "yourName": "Your name",
+      "yourNameHint": "This is how it will be written on the card.",
+      "yourEmail": "Your email",
+      "yourEmailHint": "We send the card and the invoice here."
+    },
+    "delivery": {
+      "self": "I will give them the card myself",
+      "now": "Email it to them right away",
+      "day": "Email it to them on a chosen day"
+    },
+    "rules": {
+      "title": "Before you pay",
+      "term": "The code is valid for {n} months from the day of payment and can be used once.",
+      "higher": "For a higher package the couple pay only the difference.",
+      "lost": "If they use less than the gift is worth, the rest is not kept and not paid back.",
+      "noRefund": "The amount paid is not refunded.",
+      "terms": "Terms & Conditions"
+    },
+    "toPay": "To pay",
+    "pay": "Pay by card",
+    "preview": "This is how it will look",
+    "previewHint": "The code is made after you pay.",
+    "priceChanged": "The price has changed. It is now {amount}. Nothing was charged; check it and pay again.",
+    "tooMany": "Too many attempts from this connection. Try again in an hour.",
+    "errors": {
+      "required": "Fill in this field.",
+      "invalid": "Check this field.",
+      "tooLong": "The text is too long.",
+      "recipientEmail": {
+        "invalid": "The email address is not correct."
+      },
+      "buyerEmail": {
+        "invalid": "The email address is not correct."
+      },
+      "sendOn": {
+        "required": "Choose a day.",
+        "past": "Choose today or a later day.",
+        "tooLate": "Choose a day while the code is still valid."
+      }
+    },
+    "manage": {
+      "title": {
+        "loading": "Just a moment",
+        "WAITING_PAYMENT": "Waiting for the bank's answer",
+        "slow": "The bank has not confirmed yet",
+        "ACTIVE": "Your gift is ready",
+        "HELD": "The gift is being used right now",
+        "USED": "The gift has been used",
+        "EXPIRED": "The code has expired",
+        "CANCELLED": "The payment did not go through",
+        "missing": "There is no gift at this address",
+        "error": "No connection to the server"
+      },
+      "text": {
+        "WAITING_PAYMENT": "It usually takes a few seconds. Do not pay again.",
+        "slow": "If the payment went through, you will get an email with the card. Do not pay again.",
+        "ACTIVE": "The card for {names} is here. The code is valid until {day}.",
+        "HELD": "The couple are paying the difference for a higher package.",
+        "USED": "The couple have already used the code.",
+        "EXPIRED": "The code was valid until {day}.",
+        "CANCELLED": "No code was made. If you were charged anyway, write to us.",
+        "missing": "Check the link in the email we sent you.",
+        "error": "Check your internet connection and try again."
+      },
+      "tryAgain": "Try again",
+      "checkAgain": "Check again",
+      "give": "Give it",
+      "pdf": "Download a PDF to print",
+      "pdfFailed": "The PDF was not downloaded. Try again.",
+      "copy": "Copy the code",
+      "copied": "The code is copied.",
+      "keep": "Keep the link to this page. It is also in the email we sent you.",
+      "editTitle": "Sending it to the couple",
+      "sent": "The card was sent on {day}.",
+      "sending": "The card is being sent.",
+      "willSend": "We will send it on {day}.",
+      "notSending": "We are not emailing it. Give it to them yourself, or enter their address.",
+      "save": "Save",
+      "saved": "Saved.",
+      "sendNow": "Send now",
+      "sendAgain": "Send again",
+      "savedSent": "Saved. The card leaves in a few minutes.",
+      "left": "You can send it {n} more times.",
+      "goodToKnow": "Good to know"
+    },
+    "redeem": {
+      "label": "I have a gift code",
+      "placeholder": "IVY-XXXX-XXXX-XXXX",
+      "check": "Check",
+      "checking": "Checking...",
+      "remove": "Remove the gift",
+      "choosePackage": "Add a package to the cart first, then check the code.",
+      "withCoupon": "A gift code and a discount code cannot be combined. Remove the discount code.",
+      "applied": "The gift is added (ends in {code}).",
+      "price": "Price",
+      "covered": "Gift",
+      "due": "To pay",
+      "lost": "{amount} of the gift is left over. The rest is not kept and not paid back.",
+      "publish": "Use the gift",
+      "payDifference": "Pay the difference, {amount}",
+      "invalid": "The code is not correct. Check it and try again.",
+      "expired": "The code was valid until {day}.",
+      "used": "This code has already been used.",
+      "held": "This code is being used in a payment for another event right now.",
+      "notNeeded": "The event already has this package. The code was not spent: keep it for a higher package or for another event.",
+      "tooMany": "Too many wrong codes. Try again in an hour."
+    },
+    "admin": {
+      "title": "Gifts",
+      "subtitle": "The gift codes bought: sent, used and expired.",
+      "closed": "Sales are closed. Only an administrator can buy.",
+      "off": "Gifts are off on the server (no key).",
+      "open": "Sales are open.",
+      "buy": "Open the page to buy one",
+      "show": {
+        "ALL": "All",
+        "ACTIVE": "Valid",
+        "SENT": "Sent",
+        "USED": "Used",
+        "EXPIRED": "Expired",
+        "UNPAID": "Unpaid"
+      },
+      "status": {
+        "WAITING_PAYMENT": "Waiting for payment",
+        "ACTIVE": "Valid",
+        "HELD": "Being paid",
+        "USED": "Used",
+        "EXPIRED": "Expired",
+        "CANCELLED": "Not paid"
+      },
+      "search": "Buyer's email",
+      "th": {
+        "buyer": "Buyer",
+        "couple": "For",
+        "package": "Package",
+        "code": "Code",
+        "status": "Status",
+        "bought": "Bought",
+        "sent": "Sent",
+        "until": "Valid until",
+        "actions": "Actions"
+      },
+      "sendBuyer": "Send again to the buyer",
+      "sendCouple": "Send again to the couple",
+      "sentAgain": "The message is in the queue.",
+      "extend": "Extend",
+      "extendTitle": "Extend the term",
+      "extendUntil": "New last day",
+      "extended": "The code is now valid until {day}.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "badDay": "Choose a day later than the current one.",
+      "empty": "No gifts.",
+      "planned": "Planned: {day}"
     }
   },
   "legal": {

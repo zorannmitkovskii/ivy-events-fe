@@ -10,6 +10,7 @@ const SECTIONS = [
   "services",
   "accounts",
   "payment",
+  "gifts",
   "content",
   "liability",
   "changes",

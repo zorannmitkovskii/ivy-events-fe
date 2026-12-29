@@ -67,6 +67,8 @@ const CODES = [
   "BR_DISCOUNT_CODE_INVALID",
   "BR_UNIQUE_CONSTRAINT_VIOLATED",
   "EMAIL_NOT_VERIFIED",
+  "BR_GIFTS_UNAVAILABLE",
+  "BR_GIFT_SALES_CLOSED",
 ];
 
 /** Errors the server wrote for the person reading them, not for a developer. */

@@ -15,6 +15,7 @@ import { paymentReturnRef } from "@/utils/publishOutcome";
 import { linkedEventId, selectEventFromLink, refuseEventLink, settleEventLinkNotice } from "@/services/eventSelection.service";
 
 // Marketing (keep eager for above-the-fold)
+import { giftOrder } from "@/utils/gift";
 import { isKnownDesign, startsNewBuilder } from "@/router/knownDesigns";
 import { loadAllLooks, loadLook } from "@/animated/designs.js";
 import { loadInvitationEditor } from "@/components/invitations/editor/loadEditor";
@@ -113,6 +114,12 @@ const routes = [
       { path: "features/:rest(.*)*", redirect: (to) => `/${to.params.lang || 'mk'}` },
       { path: "pricing", name: "pricing", component: PricingPage, meta: { keepScroll: true } },
       { path: "packages", name: "packages", component: () => import("@/pages/PackagesPage.vue"), meta: { keepScroll: true } },
+      // TD-21: an invitation given as a gift, and its buyer's own page (the
+      // token is the key to it, so it is never indexed).
+      { path: "gift", name: "gift", component: () => import("@/pages/gift/GiftPage.vue") },
+      { path: "gift/:token", name: "giftManage", component: () => import("@/pages/gift/GiftManagePage.vue"), meta: { seo: "private" },
+        // Before the address changes, so Google Analytics never sees the token.
+        beforeEnter: () => { window.ivyDisableAnalytics?.(); } },
       { path: "about", name: "about", component: () => import("@/pages/AboutUsPage.vue") },
       { path: "terms", name: "terms", component: () => import("@/pages/TermsAndConditionsPage.vue") },
       { path: "privacy", name: "privacy", component: () => import("@/pages/PrivacyPolicyPage.vue") },
@@ -166,7 +173,17 @@ const routes = [
       { path: "rsvp-success", name: "RsvpSuccessSubmitPage", component: RsvpSuccessSubmitPage, meta: { seo: "private" } },
 
       // PAYMENT
-      { path: "payment/result", name: "PaymentResult", component: () => import("@/pages/PaymentResultPage.vue"), meta: { seo: "private" } },
+      {
+        path: "payment/result",
+        name: "PaymentResult",
+        component: () => import("@/pages/PaymentResultPage.vue"),
+        meta: { seo: "private" },
+        // TD-21: a gift's buyer has no account; their own page tells them how it went.
+        beforeEnter: (to) => {
+          const gift = giftOrder(to.query.ref);
+          return gift ? { name: "giftManage", params: { lang: gift.lang || to.params.lang, token: gift.token }, replace: true } : true;
+        },
+      },
 
       // PUBLIC GALLERY UPLOAD (link sent to guests)
       { path: "gallery", name: "GalleryUpload", component: () => import("@/pages/GalleryUpload.vue"), meta: { seo: "private" } },
@@ -469,6 +486,8 @@ const routes = [
           // — cPay writes a status per attempt — with no screen over it, so the
           // only way to answer "did that order go through" was the database.
           { path: "payments", name: "admin.payments", component: () => import("@/pages/adminDashboard/AdminPaymentsPage.vue") },
+          // TD-21: gift codes. Reached from the payments, whose tab is full.
+          { path: "gifts", name: "admin.gifts", component: () => import("@/pages/adminDashboard/AdminGiftsPage.vue") },
           { path: "users", name: "admin.users", component: AdminUsersPage },
           // The organizer directory (IVY-1102). Separate from users: that one
           // is every account on the platform, this one is the people running

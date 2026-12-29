@@ -164,7 +164,8 @@ describe('the packages page', () => {
   it('offers nothing when this tab started no payment', async () => {
     const w = await mountPage()
 
-    expect(publicGet).not.toHaveBeenCalled()
+    // The gift offer is asked for on every visit; a payment is not.
+    expect(publicGet.mock.calls.filter(([path]) => path !== '/public/gifts/offer')).toEqual([])
     expect(at(w, 'pending-payment').exists()).toBe(false)
   })
 

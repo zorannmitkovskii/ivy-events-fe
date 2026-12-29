@@ -137,6 +137,10 @@
     },
     "notFound": {
       "title": "Faqja nuk u gjet"
+    },
+    "gift": {
+      "title": "Dhuroni ftesën e dasmës",
+      "description": "Dhurojini çiftit një ftesë digjitale për dasmë: zgjidhni paketën, shkruani një mesazh dhe ata marrin një kartelë me kod."
     }
   },
   "comingSoon": {
@@ -273,6 +277,7 @@
       "feedback": "Reagime",
       "vendors": "Profesionistët",
       "becomeVendor": "Bëhu ofrues",
+      "gift": "Dhuro një ftesë",
       "partnership": "Bashkëpunim"
     },
     "copyright": "Të gjitha të drejtat e rezervuara.",
@@ -2923,20 +2928,24 @@
         "title": "4. Pagesa",
         "text": "Paketa për ngjarje paguhet një herë, sipas çmimit të shfaqur në momentin e blerjes. Të gjitha pagesat përpunohen në mënyrë të sigurt përmes partnerëve tanë."
       },
+      "gifts": {
+        "title": "5. Ftesa dhuratë",
+        "text": "Ftesa dhuratë është një paketë e paguar për ftesë digjitale që dikush tjetër mund ta përdorë me një kod. Kodi vlen 18 muaj nga dita e pagesës dhe mund të përdoret vetëm një herë. Me të paguhet paketa e zgjedhur ose një më e vogël për dasmë, kurse për një lloj tjetër ngjarjeje vlen sa është paguar. Për një paketë më të madhe paguhet diferenca. Shuma e paguar nuk kthehet. Nëse përdoret më pak se vlera e dhuratës, pjesa e mbetur nuk ruhet dhe nuk kthehet."
+      },
       "content": {
-        "title": "5. Përmbajtja e Përdoruesit",
+        "title": "6. Përmbajtja e Përdoruesit",
         "text": "Ju ruani pronësinë mbi përmbajtjen që ngarkoni. Duke ngarkuar përmbajtje, ju i jepni IvyEvents licencë për ta shfaqur dhe përpunuar brenda platformës."
       },
       "liability": {
-        "title": "6. Kufizimi i Përgjegjësisë",
+        "title": "7. Kufizimi i Përgjegjësisë",
         "text": "IvyEvents ofrohet \"siç është\" pa garanci të asnjë lloji. Ne nuk jemi përgjegjës për dëme të tërthorta, të rastësishme ose pasojore."
       },
       "changes": {
-        "title": "7. Ndryshimet e Kushteve",
+        "title": "8. Ndryshimet e Kushteve",
         "text": "Mund t'i përditësojmë këto kushte herë pas here. Përdorimi i vazhdueshëm i IvyEvents pas ndryshimeve përbën pranim të kushteve të reja."
       },
       "contact": {
-        "title": "8. Kontakti",
+        "title": "9. Kontakti",
         "text": "Për pyetje rreth këtyre kushteve, na kontaktoni në hello{'@'}ivyevents.mk."
       }
     },
@@ -4519,6 +4528,7 @@
       "POST_EVENT": "Mesazh pas ngjarjes",
       "INQUIRY_REMINDER": "Kujtesë për kërkesë",
       "NOTIFICATION": "Lajmërim",
+      "GIFT": "Dhuratë",
       "VIDEO_READY": "Videoja e ftesës është gati",
       "VIDEO_FAILED": "Videoja e ftesës dështoi"
     },
@@ -5762,7 +5772,8 @@
         "INVALID_SIGNATURE": "Përgjigjja e bankës kishte nënshkrim të pavlefshëm",
         "EXPIRED": "Skaduar — zëvendësuar nga një pagesë më e re, pa përgjigje nga banka",
         "CPAY_REF_REUSED": "Referenca CPay është përdorur tashmë për një pagesë tjetër ({detail}) — nuk u shënua si e paguar",
-        "PENDING_TOO_LONG": "Pret më gjatë se zakonisht, pa përgjigje nga banka"
+        "PENDING_TOO_LONG": "Pret më gjatë se zakonisht, pa përgjigje nga banka",
+        "GIFT_USED_ELSEWHERE": "Diferenca për një dhuratë erdhi me vonesë dhe dhurata është përdorur tashmë për një ngjarje tjetër ({detail}). „E paguar“ e jep paketën"
       },
       "dialog": {
         "paidTitle": "Shëno si të paguar dhe aktivizo",
@@ -7543,7 +7554,9 @@
       "BR_DISCOUNT_CODE_INVALID": "Kodi i zbritjes nuk është i vlefshëm.",
       "BR_UNIQUE_CONSTRAINT_VIOLATED": "Kjo ekziston tashmë.",
       "EMAIL_NOT_VERIFIED": "Konfirmoni email-in me kodin që ju dërguam dhe provoni përsëri.",
-      "FEATURED_FULL": "Të gjitha vendet e veçuara për veprimtarinë dhe qytetin tuaj janë të zëna. Asgjë nuk u pagua."
+      "FEATURED_FULL": "Të gjitha vendet e veçuara për veprimtarinë dhe qytetin tuaj janë të zëna. Asgjë nuk u pagua.",
+      "BR_GIFTS_UNAVAILABLE": "Dhuratat nuk janë të disponueshme tani.",
+      "BR_GIFT_SALES_CLOSED": "Dhuratat nuk janë ende në shitje."
     }
   },
   "uploadErrors": {
@@ -7601,32 +7614,36 @@
         "title": "4. Të dhënat e të ftuarve tuaj",
         "text": "Kur shtoni të ftuar, ju i mblidhni të dhënat e tyre dhe ne i përpunojmë në emrin tuaj, vetëm për eventin tuaj. Të ftuarit i japin përgjigjet (pjesëmarrja, menyja, alergjitë, mesazhi) vullnetarisht. Nuk i përdorim të dhënat e të ftuarve për marketing dhe nuk i shesim."
       },
+      "gifts": {
+        "title": "5. Kur dhuroni një ftesë",
+        "text": "Kur dikush blen një ftesë si dhuratë, ruajmë emrin dhe emailin e blerësit, emrat e çiftit, mesazhin dhe emailin e tyre, nëse është shkruar. I përdorim vetëm për kartelën, për dërgimin e dhuratës dhe për faturën. Fshihen 12 muaj pasi kodi të përdoret ose të skadojë. Të dhënat e pagesës mbeten aq sa kërkon ligji."
+      },
       "sharing": {
-        "title": "5. Me kë i ndajmë",
+        "title": "6. Me kë i ndajmë",
         "text": "Vetëm me ofruesit që i nevojiten platformës: hostimi i serverëve, dërgimi i emaileve, përpunimi i pagesave me kartë (cPay), hyrja me Google nëse e zgjidhni dhe Google Analytics nëse pranoni statistikat. Ata i përpunojnë të dhënat vetëm për atë qëllim. Nuk shesim të dhëna personale."
       },
       "cookies": {
-        "title": "6. Cookies",
+        "title": "7. Cookies",
         "text": "Përdorim cookies të nevojshme për hyrjen dhe funksionimin e faqes. Cookies statistikore (tonat dhe Google Analytics) përdoren vetëm nëse i pranoni në banner; ato nuk përmbajnë emër ose email. Të dhënat e vizitave të Google Analytics i përpunon Google. Zgjedhjen mund ta ndryshoni duke fshirë cookies në shfletues."
       },
       "retention": {
-        "title": "7. Sa kohë i ruajmë",
+        "title": "8. Sa kohë i ruajmë",
         "text": "Të dhënat e llogarisë dhe të eventit i ruajmë sa kohë që llogaria është aktive. Kur kërkoni fshirje, i fshijmë brenda 30 ditëve, përveç të dhënave që ligji kërkon t'i ruajmë më gjatë, si faturat."
       },
       "rights": {
-        "title": "8. Të drejtat tuaja",
+        "title": "9. Të drejtat tuaja",
         "text": "Keni të drejtë për qasje, korrigjim, fshirje, kufizim dhe bartje të të dhënave, të drejtë kundërshtimi dhe të drejtë të tërhiqni pëlqimin në çdo kohë. Nëse mendoni se të dhënat nuk përpunohen ligjërisht, mund të paraqisni ankesë në Agjencinë për mbrojtjen e të dhënave personale."
       },
       "security": {
-        "title": "9. Siguria",
+        "title": "10. Siguria",
         "text": "Të dhënat transmetohen përmes lidhjes së enkriptuar (HTTPS), fjalëkalimet ruhen të enkriptuara dhe qasja në të dhëna kufizohet vetëm te personat që u nevojitet për punë."
       },
       "changes": {
-        "title": "10. Ndryshime",
+        "title": "11. Ndryshime",
         "text": "Mund ta përditësojmë këtë politikë. Për ndryshime të rëndësishme do t'ju njoftojmë me email ose në faqe."
       },
       "contact": {
-        "title": "11. Kontakt",
+        "title": "12. Kontakt",
         "text": "Për pyetje dhe kërkesa rreth të dhënave tuaja personale, na shkruani në:"
       }
     }
@@ -8235,6 +8252,199 @@
         "WAITING": "Jeni i {n}-ti në listë. Ju shkruajmë sapo të lirohet një vend për ju.",
         "PAID_WAITING": "Pagesa juaj arriti pas afatit dhe vendet janë të zëna. Jeni i pari në listë dhe vendi i ardhshëm i lirë është i juaji, pa pagesë të re."
       }
+    }
+  },
+  "gift": {
+    "link": "Dhuro një ftesë",
+    "title": "Dhuroni ftesën e dasmës",
+    "lead": "Zgjidhni paketën, shkruani një mesazh dhe paguani. Çifti merr një kartelë me kod dhe e krijon vetë ftesën.",
+    "adminOnly": "Po shikoni si administrator. Vizitorët këtu ende shohin „Së shpejti“.",
+    "soon": {
+      "title": "Së shpejti",
+      "text": "Së shpejti do të mund ta dhuroni ftesën për dasmën e dikujt. Deri atëherë, shikoni dizajnet.",
+      "designs": "Te dizajnet"
+    },
+    "band": {
+      "title": "Dhuratë për çiftin",
+      "text": "Dhurojuni ftesën digjitale të dasmës. Marrin një kartelë me kod dhe e zgjedhin vetë dizajnin."
+    },
+    "steps": {
+      "package": "Cilën paketë po dhuroni?",
+      "couple": "Për kë është dhurata?",
+      "delivery": "Si do ta marrin?",
+      "you": "Nga kush është?"
+    },
+    "packs": {
+      "INV_BASIC": "Ftesë digjitale dhe lista e të ftuarve",
+      "INV_PRO": "Të gjitha dizajnet, vendosja në tavolina dhe menyja",
+      "INV_PREMIUM": "Gjithçka nga paketa e mëparshme, detyra të avancuara dhe mbështetje me përparësi"
+    },
+    "higherHint": "Nëse duan një paketë më të madhe, paguajnë vetëm diferencën.",
+    "fields": {
+      "names": "Emrat e çiftit",
+      "namesPh": "Arta dhe Dritan",
+      "message": "Mesazhi juaj",
+      "messagePh": "Fillim të mbarë! Me dashuri...",
+      "messageHint": "Sipas dëshirës. Edhe {n} shenja.",
+      "lang": "Gjuha e kartelës",
+      "coupleEmail": "Emaili i çiftit",
+      "coupleEmailHint": "Në mesazhin për ta nuk ka çmim.",
+      "sendOn": "Dita",
+      "sendOnHint": "E dërgojmë në orën 9 të mëngjesit.",
+      "yourName": "Emri juaj",
+      "yourNameHint": "Kështu do të shkruajë në kartelë.",
+      "yourEmail": "Emaili juaj",
+      "yourEmailHint": "Këtu ju dërgojmë kartelën dhe faturën."
+    },
+    "delivery": {
+      "self": "Do t'ua jap unë kartelën",
+      "now": "Dërgojuani me email menjëherë",
+      "day": "Dërgojuani me email në një ditë të zgjedhur"
+    },
+    "rules": {
+      "title": "Para se të paguani",
+      "term": "Kodi vlen {n} muaj nga dita e pagesës dhe mund të përdoret një herë.",
+      "higher": "Për një paketë më të madhe çifti paguan vetëm diferencën.",
+      "lost": "Nëse përdorin më pak se vlera e dhuratës, pjesa e mbetur nuk ruhet dhe nuk kthehet.",
+      "noRefund": "Shuma e paguar nuk kthehet.",
+      "terms": "Kushtet dhe rregullat"
+    },
+    "toPay": "Për të paguar",
+    "pay": "Paguaj me kartelë",
+    "preview": "Kështu do të duket",
+    "previewHint": "Kodi krijohet pasi të paguani.",
+    "priceChanged": "Çmimi ka ndryshuar. Tani është {amount}. Nuk u pagua asgjë, kontrolloni dhe paguani përsëri.",
+    "tooMany": "Shumë përpjekje nga kjo lidhje. Provoni përsëri pas një ore.",
+    "errors": {
+      "required": "Plotësoni këtë fushë.",
+      "invalid": "Kontrolloni këtë fushë.",
+      "tooLong": "Teksti është shumë i gjatë.",
+      "recipientEmail": {
+        "invalid": "Adresa e emailit nuk është e saktë."
+      },
+      "buyerEmail": {
+        "invalid": "Adresa e emailit nuk është e saktë."
+      },
+      "sendOn": {
+        "required": "Zgjidhni një ditë.",
+        "past": "Zgjidhni një ditë nga sot e tutje.",
+        "tooLate": "Zgjidhni një ditë sa kodi vlen ende."
+      }
+    },
+    "manage": {
+      "title": {
+        "loading": "Vetëm një moment",
+        "WAITING_PAYMENT": "Presim përgjigjen e bankës",
+        "slow": "Banka ende nuk ka konfirmuar",
+        "ACTIVE": "Dhurata juaj është gati",
+        "HELD": "Dhurata po përdoret tani",
+        "USED": "Dhurata është përdorur",
+        "EXPIRED": "Kodi ka skaduar",
+        "CANCELLED": "Pagesa nuk kaloi",
+        "missing": "Nuk ka dhuratë në këtë adresë",
+        "error": "Nuk ka lidhje me serverin"
+      },
+      "text": {
+        "WAITING_PAYMENT": "Zakonisht zgjat disa sekonda. Mos paguani përsëri.",
+        "slow": "Nëse pagesa ka kaluar, do t'ju vijë një mesazh me kartelën. Mos paguani përsëri.",
+        "ACTIVE": "Kartela për {names} është këtu. Kodi vlen deri më {day}.",
+        "HELD": "Çifti po paguan diferencën për një paketë më të madhe.",
+        "USED": "Çifti e ka përdorur tashmë kodin.",
+        "EXPIRED": "Kodi vlente deri më {day}.",
+        "CANCELLED": "Nuk u krijua kod. Nëse megjithatë ju është marrë shuma, na shkruani.",
+        "missing": "Kontrolloni linkun nga mesazhi që ju dërguam.",
+        "error": "Kontrolloni lidhjen me internetin dhe provoni përsëri."
+      },
+      "tryAgain": "Provo përsëri",
+      "checkAgain": "Kontrollo përsëri",
+      "give": "Dhurojeni",
+      "pdf": "Shkarko PDF për shtyp",
+      "pdfFailed": "PDF-ja nuk u shkarkua. Provoni përsëri.",
+      "copy": "Kopjo kodin",
+      "copied": "Kodi u kopjua.",
+      "keep": "Ruajeni linkun e kësaj faqeje. E keni edhe në mesazhin që ju dërguam.",
+      "editTitle": "Dërgimi te çifti",
+      "sent": "Kartela u dërgua më {day}.",
+      "sending": "Kartela po dërgohet.",
+      "willSend": "Do ta dërgojmë më {day}.",
+      "notSending": "Nuk e dërgojmë me email. Jepuani ju, ose shkruani adresën e tyre.",
+      "save": "Ruaj",
+      "saved": "U ruajt.",
+      "sendNow": "Dërgo tani",
+      "sendAgain": "Dërgo përsëri",
+      "savedSent": "U ruajt. Kartela niset për disa minuta.",
+      "left": "Mund ta dërgoni edhe {n} herë.",
+      "goodToKnow": "Mirë është ta dini"
+    },
+    "redeem": {
+      "label": "Kam kod dhurate",
+      "placeholder": "IVY-XXXX-XXXX-XXXX",
+      "check": "Kontrollo",
+      "checking": "Po kontrollohet...",
+      "remove": "Hiqe dhuratën",
+      "choosePackage": "Së pari shtoni një paketë në shportë, pastaj kontrolloni kodin.",
+      "withCoupon": "Kodi i dhuratës dhe kodi i zbritjes nuk shkojnë bashkë. Hiqni kodin e zbritjes.",
+      "applied": "Dhurata u shtua (mbaron me {code}).",
+      "price": "Çmimi",
+      "covered": "Dhurata",
+      "due": "Për të paguar",
+      "lost": "Nga dhurata mbeten {amount}. Pjesa e mbetur nuk ruhet dhe nuk kthehet.",
+      "publish": "Përdore dhuratën",
+      "payDifference": "Paguaj diferencën {amount}",
+      "invalid": "Kodi nuk është i saktë. Kontrollojeni dhe provoni përsëri.",
+      "expired": "Kodi vlente deri më {day}.",
+      "used": "Ky kod është përdorur tashmë.",
+      "held": "Me këtë kod po paguhet tani për një ngjarje tjetër.",
+      "notNeeded": "Ngjarja e ka tashmë këtë paketë. Kodi nuk u shpenzua: ruajeni për një paketë më të madhe ose për një ngjarje tjetër.",
+      "tooMany": "Shumë kode të gabuara. Provoni përsëri pas një ore."
+    },
+    "admin": {
+      "title": "Dhuratat",
+      "subtitle": "Kodet e blera: të dërguara, të përdorura dhe të skaduara.",
+      "closed": "Shitja është e mbyllur. Vetëm administratori mund të blejë.",
+      "off": "Dhuratat janë të çaktivizuara në server (mungon çelësi).",
+      "open": "Shitja është e hapur.",
+      "buy": "Hape faqen e blerjes",
+      "show": {
+        "ALL": "Të gjitha",
+        "ACTIVE": "Të vlefshme",
+        "SENT": "Të dërguara",
+        "USED": "Të përdorura",
+        "EXPIRED": "Të skaduara",
+        "UNPAID": "Të papaguara"
+      },
+      "status": {
+        "WAITING_PAYMENT": "Pret pagesën",
+        "ACTIVE": "E vlefshme",
+        "HELD": "Në pagesë",
+        "USED": "E përdorur",
+        "EXPIRED": "E skaduar",
+        "CANCELLED": "E papaguar"
+      },
+      "search": "Emaili i blerësit",
+      "th": {
+        "buyer": "Blerësi",
+        "couple": "Për",
+        "package": "Paketa",
+        "code": "Kodi",
+        "status": "Statusi",
+        "bought": "Blerë",
+        "sent": "Dërguar",
+        "until": "Vlen deri",
+        "actions": "Veprimet"
+      },
+      "sendBuyer": "Dërgoja përsëri blerësit",
+      "sendCouple": "Dërgoja përsëri çiftit",
+      "sentAgain": "Mesazhi është në radhë për dërgim.",
+      "extend": "Zgjat afatin",
+      "extendTitle": "Zgjat afatin",
+      "extendUntil": "Dita e re e fundit",
+      "extended": "Afati u zgjat deri më {day}.",
+      "save": "Ruaj",
+      "cancel": "Anulo",
+      "badDay": "Zgjidhni një ditë më të vonë se afati i tanishëm.",
+      "empty": "Nuk ka dhurata.",
+      "planned": "Planifikuar: {day}"
     }
   },
   "legal": {

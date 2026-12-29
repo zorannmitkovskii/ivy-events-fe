@@ -8,10 +8,15 @@
     </section>
 
     <PackagesSection />
+
+    <section class="section" style="padding-top: 0">
+      <div class="wrap"><GiftBand /></div>
+    </section>
   </SitePage>
 </template>
 
 <script setup>
 import SitePage from '@/layouts/SitePage.vue'
 import PackagesSection from '@/components/landingPage/PackagesSection.vue'
+import GiftBand from '@/components/gift/GiftBand.vue'
 </script>

@@ -114,9 +114,14 @@ function sessionId() {
   }
 }
 
+/** A gift's own page has its key in the address (TD-21): counted, but without the key. */
+export function withoutGiftKey(address) {
+  return address == null ? address : String(address).replace(/(\/gift\/)[^/?#]+/g, '$1{id}')
+}
+
 function currentPath() {
   try {
-    return window.location.pathname
+    return withoutGiftKey(window.location.pathname)
   } catch {
     return null
   }
@@ -377,7 +382,7 @@ function referrerOnce() {
   if (referrerUsed) return null
   referrerUsed = true
   try {
-    return document.referrer || null
+    return withoutGiftKey(document.referrer) || null
   } catch {
     return null
   }
@@ -466,7 +471,7 @@ export function installSiteAnalytics(router) {
 
   if (router && typeof router.afterEach === 'function') {
     router.afterEach((to) => {
-      const path = to.fullPath ? to.fullPath.split('?')[0] : to.path
+      const path = withoutGiftKey(to.fullPath ? to.fullPath.split('?')[0] : to.path)
       trackPageView(path)
       openPage(to)
     })
