@@ -15,7 +15,7 @@
       <HomeExamples />
       <GuestDemo />
       <HowItWorks />
-      <div class="section" style="padding-top: 0"><div class="wrap"><SaveTheDateBand /></div></div>
+      <div class="section"><div class="wrap"><SaveTheDateBand /></div></div>
       <HomePrices />
       <HomepageFaq />
       <FinalCtaSection />
