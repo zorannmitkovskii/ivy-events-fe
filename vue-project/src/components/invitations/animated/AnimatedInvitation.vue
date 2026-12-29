@@ -33,7 +33,7 @@ import SectionEditButton from '@/components/invitations/shared/SectionEditButton
 import { loadDesignPage, loadIntroPage } from '@/animated/pages.js';
 import { introColours } from '@/animated';
 import { withoutDate } from '@/animated/content.js';
-import { footStrip } from '@/animated/foot.js';
+import { coverStrip, footStrip } from '@/animated/foot.js';
 import { trackById } from '@/config/musicTracks.js';
 import { IVY_SITE } from '@/config/ivySite.js';
 import { onFrameTap, passKeysOn } from '@/utils/frameTap';
@@ -68,6 +68,8 @@ const props = defineProps({
   music: { type: String, default: '' },
   /** Filmed (TD-20): closed until begin(), however long the drawing takes. */
   video: { type: Boolean, default: false },
+  /** A "Save the Date" (TD-19): `{ text, button, press }` under the cover; no button when it is ''. */
+  note: { type: Object, default: null },
 });
 const emit = defineEmits(['tap', 'enter', 'edit', 'date-seen', 'drawn']);
 const { t } = useI18n();
@@ -202,8 +204,26 @@ function signFoot(frame) {
   }
 }
 
+function addNote(frame) {
+  const doc = frame?.contentDocument;
+  const box = props.note && coverStrip(doc, props.design);
+  if (!box) return;
+  const words = doc.createElement('p');
+  words.textContent = props.note.text;
+  words.style.cssText = 'margin:0 auto;max-width:32ch;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;overflow-wrap:anywhere';
+  box.append(words);
+  if (!props.note.button) return;
+  const button = doc.createElement('button');
+  button.type = 'button';
+  button.textContent = props.note.button;
+  button.style.cssText = 'min-height:48px;margin:26px auto 0;padding:0 26px;border:1px solid currentColor;border-radius:999px;background:transparent;font:inherit;font-size:16px;color:inherit;cursor:pointer';
+  button.addEventListener('click', () => props.note.press());
+  box.append(button);
+}
+
 function showNextPage() {
   signFoot(nextPage);
+  addNote(nextPage);
   passKeysOn(nextPage, ['Escape']);
   const scroll = page?.contentWindow?.scrollY || 0;
   if (scroll) nextPage.contentWindow.scrollTo({ top: scroll, behavior: 'instant' });
@@ -357,6 +377,7 @@ function redraw() {
 }
 
 watch(() => props.music, () => signFoot(page));
+watch(() => props.note && `${props.note.button}|${props.note.text}`, () => addNote(page));
 // Every "preview as guest" starts with the date covered.
 watch(() => props.isEditMode, () => { dateOpen = false; }, { flush: 'sync' });
 

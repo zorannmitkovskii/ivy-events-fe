@@ -113,6 +113,7 @@
             </div>
           </div>
 
+          <SaveTheDateBand v-if="post.category === 'WEDDING'" class="bl-gift" />
           <GiftBand v-if="post.category === 'WEDDING'" class="bl-gift" />
         </div>
       </div>
@@ -178,6 +179,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import SitePage from '@/layouts/SitePage.vue'
 import PostGlyph from '@/components/landingPage/PostGlyph.vue'
+import SaveTheDateBand from '@/components/save-the-date/SaveTheDateBand.vue'
 import GiftBand from '@/components/gift/GiftBand.vue'
 import ProductMock from '@/components/blog/ProductMock.vue'
 import { blogCategoryLabel, blogTint, layoutOf, slugSeed } from '@/components/blog/blogLabels'

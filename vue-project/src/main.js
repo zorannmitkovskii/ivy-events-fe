@@ -79,7 +79,8 @@ async function bootstrap() {
   const guest = viewed && !isAuthenticated();
   const ahead = (part) => part.catch(() => {}); // asked again, and reported, where it is used
   if (viewed) {
-    ahead(import('@/pages/invitations/wedding/UnifiedWeddingInvitation.vue'));
+    ahead(opened.name === 'stdGuest' ? import('@/pages/save-the-date/GuestSaveTheDatePage.vue')
+      : import('@/pages/invitations/wedding/UnifiedWeddingInvitation.vue'));
     ahead(loadLook(opened.params.design));
   } else {
     ahead(loadAllLooks());

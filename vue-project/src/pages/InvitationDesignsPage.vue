@@ -122,6 +122,10 @@
       </div>
     </section>
 
+    <section v-if="category === ALL || category === 'WEDDING'" class="section" style="padding-top: 0">
+      <div class="wrap"><SaveTheDateBand /></div>
+    </section>
+
     <section class="section final">
       <div class="wrap">
         <div>
@@ -137,6 +141,7 @@
 </template>
 
 <script setup>
+import SaveTheDateBand from '@/components/save-the-date/SaveTheDateBand.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'

@@ -141,6 +141,10 @@
     "gift": {
       "title": "Dhuroni ftesën e dasmës",
       "description": "Dhurojini çiftit një ftesë digjitale për dasmë: zgjidhni paketën, shkruani një mesazh dhe ata marrin një kartelë me kod."
+    },
+    "saveTheDate": {
+      "title": "Save the Date falas për dasmë",
+      "description": "Krijoni një Save the Date digjital me emrat tuaj, datën dhe qytetin dhe dërgojeni te mysafirët me Viber ose WhatsApp. Falas."
     }
   },
   "comingSoon": {
@@ -278,7 +282,8 @@
       "vendors": "Profesionistët",
       "becomeVendor": "Bëhu ofrues",
       "gift": "Dhuro një ftesë",
-      "partnership": "Bashkëpunim"
+      "partnership": "Bashkëpunim",
+      "saveTheDate": "Save the Date"
     },
     "copyright": "Të gjitha të drejtat e rezervuara.",
     "contact": {
@@ -7557,7 +7562,9 @@
       "FEATURED_FULL": "Të gjitha vendet e veçuara për veprimtarinë dhe qytetin tuaj janë të zëna. Asgjë nuk u pagua.",
       "BR_GIFTS_UNAVAILABLE": "Dhuratat nuk janë të disponueshme tani.",
       "BR_GIFT_SALES_CLOSED": "Dhuratat nuk janë ende në shitje."
-    }
+    },
+    "BR_SAVE_THE_DATE_LIMIT": "Tashmë keni 3 faqe aktive. Për një të re, fshini njërën prej tyre.",
+    "SAVE_THE_DATE_GONE": "Kjo faqe nuk është më në dispozicion."
   },
   "uploadErrors": {
     "tooLarge": "Fotoja është shumë e madhe për t'u ngarkuar. Zgjidhni një foto më të vogël.",
@@ -8064,7 +8071,8 @@
         "AGENCY_HAS_MEMBERS": "Së pari hiqni anëtarët e agjencisë. Për ta kaluar te një anëtar tjetër, na shkruani.",
         "VENDOR_HAS_BOOKINGS": "Së pari përfundoni ose anuloni rezervimet.",
         "PLATFORM_ADMIN": "Llogaria e administratorit nuk mund të fshihet nga kjo faqe."
-      }
+      },
+      "saveTheDates": "Faqet Save the Date ({n}) dhe linqet e tyre"
     },
     "deleted": {
       "title": "Llogaria u fshi",
@@ -8458,5 +8466,115 @@
       "retention": "Sa gjatë i ruajmë të dhënat",
       "rights": "Të drejtat tuaja"
     }
+  },
+  "std": {
+    "title": "{one} dhe {other} martohen",
+    "sentence": "Ruajeni datën. Ftesa vjen së shpejti.",
+    "calendar": "Shto në kalendar",
+    "goneTitle": "Kjo faqe nuk është më në dispozicion",
+    "goneText": "Pyeteni çiftin për linkun e ri.",
+    "failedTitle": "Faqja nuk u hap",
+    "failedText": "Kontrolloni lidhjen me internetin dhe provoni përsëri.",
+    "again": "Provo përsëri"
+  },
+  "saveTheDate": {
+    "title": "Save the Date për dasmën tuaj",
+    "lead": "E keni zgjedhur ditën, por ftesën ende jo? Dërgojuni mysafirëve një link me emrat tuaj, datën dhe qytetin. Është falas.",
+    "free": "Falas, deri në 3 faqe. Linku punon deri 30 ditë pas dasmës, dhe kur ta publikoni ftesën, i njëjti link e hap atë.",
+    "mine": "Save the Date juaj",
+    "link": "Linku për mysafirët",
+    "send": "Shpërnda",
+    "copy": "Kopjo linkun",
+    "copied": "Linku u kopjua.",
+    "edit": "Ndrysho",
+    "editTitle": "Ndryshime",
+    "save": "Ruaj",
+    "saved": "U ruajt. Linku mbeti i njëjtë.",
+    "share": "Merr linkun për shpërndarje",
+    "ready": "Gati! Shpërndajeni linkun me mysafirët.",
+    "another": "Krijo edhe një",
+    "full": "Tashmë keni 3 faqe aktive. Për një të re, fshini njërën prej tyre.",
+    "blocked": "Faqja është çaktivizuar nga IvyEvents. Na shkruani nëse mendoni se është gabim.",
+    "over": "Linku nuk hapet më: kaluan 30 ditë nga dasma.",
+    "toInvitationNow": "Ftesa është publikuar, prandaj linku tani e hap atë.",
+    "makeInvitation": "Krijo ftesën",
+    "openInvitation": "Hap ftesën",
+    "join": "Keni tashmë një ftesë?",
+    "joinChoose": "Zgjidhni ftesën",
+    "joinButton": "Lidh",
+    "joinedNow": "U lidh. Kur ta publikoni ftesën, linku do ta hapë atë.",
+    "delete": "Fshi",
+    "deleteTitle": "Ta fshijmë faqen?",
+    "deleteText": "Linku që e shpërndatë nuk do të hapet më dhe nuk mund të kthehet.",
+    "deleted": "Faqja u fshi.",
+    "preview": "Kështu do ta shohin mysafirët",
+    "replay": "Shiko hapjen përsëri",
+    "dateMoved": "Kush e ka ruajtur tashmë datën në kalendar, atje do të ketë të vjetrën. Njoftoni mysafirët.",
+    "opens": {
+      "scratch": "Data gërvishtet",
+      "envelope": "Hapet zarfi",
+      "curtain": "Hapet perdja"
+    },
+    "fields": {
+      "design": "Zgjidhni dizajnin",
+      "about": "Dasma juaj",
+      "firstName": "Emri i nuses",
+      "secondName": "Emri i dhëndrit",
+      "date": "Data e dasmës",
+      "city": "Qyteti",
+      "message": "Mesazh i shkurtër (jo i detyrueshëm)",
+      "reminders": "Na kujtoni me e-mail 5 dhe 3 muaj para dasmës se është koha për ftesën"
+    },
+    "placeholders": {
+      "firstName": "Arta",
+      "secondName": "Dritan",
+      "city": "Tetovë"
+    },
+    "errors": {
+      "required": "Plotësojeni këtë fushë.",
+      "tooLong": "Është shumë e gjatë.",
+      "link": "Këtu nuk lejohet link.",
+      "past": "Data ka kaluar.",
+      "tooFar": "Zgjidhni një datë brenda 5 viteve të ardhshme."
+    },
+    "account": {
+      "title": "Edhe një llogari dhe linku është i juaji",
+      "text": "Llogaria është falas dhe ju duhet për ta ndryshuar ose fshirë linkun. Ajo që keni shkruar mbetet e ruajtur.",
+      "signup": "Krijo llogari",
+      "login": "Kam llogari"
+    },
+    "band": {
+      "title": "Ftesa mund të presë, data jo",
+      "text": "Dërgojuni mysafirëve një Save the Date falas që sot.",
+      "button": "Krijo Save the Date"
+    },
+    "mailOff": {
+      "title": "Të mos ju kujtojmë më për ftesën?",
+      "body": "Save the Date juaj mbetet dhe linku punon si më parë.",
+      "done": "Nuk do të merrni më kujtesa për ftesën.",
+      "broken": "Hapeni përsëri nga mesazhi."
+    },
+    "admin": {
+      "title": "Save the Date",
+      "subtitle": "Faqet falas që i kanë krijuar çiftet",
+      "numbers": "Të krijuara: {made}. U bënë ftesë: {to}. Me paketë të paguar: {paid}.",
+      "search": "Emër, qytet ose mesazh",
+      "empty": "Nuk ka faqe.",
+      "th": {
+        "couple": "Çifti",
+        "date": "Data dhe qyteti",
+        "message": "Mesazhi",
+        "status": "Gjendja"
+      },
+      "status": {
+        "ACTIVE": "Aktive",
+        "DELETED": "E fshirë nga çifti",
+        "BLOCKED": "E çaktivizuar"
+      },
+      "block": "Çaktivizo",
+      "unblock": "Aktivizo"
+    },
+    "haveOne": "Keni tashmë një Save the Date?",
+    "signIn": "Hyni"
   }
 }

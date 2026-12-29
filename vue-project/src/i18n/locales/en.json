@@ -141,6 +141,10 @@
     "gift": {
       "title": "Give a wedding invitation",
       "description": "Give a couple a digital wedding invitation: choose a package, write a message, and they get a card with a code."
+    },
+    "saveTheDate": {
+      "title": "Free wedding Save the Date",
+      "description": "Make a digital Save the Date with your names, the date and the city, and send it to your guests on Viber or WhatsApp. Free."
     }
   },
   "homepageFaqs": [
@@ -412,7 +416,8 @@
       "vendors": "Professionals",
       "becomeVendor": "Become a vendor",
       "gift": "Give an invitation",
-      "partnership": "Partnership"
+      "partnership": "Partnership",
+      "saveTheDate": "Save the Date"
     },
     "copyright": "All rights reserved.",
     "contact": {
@@ -7557,7 +7562,9 @@
       "FEATURED_FULL": "All featured places for your trade and city are taken. Nothing was charged.",
       "BR_GIFTS_UNAVAILABLE": "Gifts are not available right now.",
       "BR_GIFT_SALES_CLOSED": "Gifts are not on sale yet."
-    }
+    },
+    "BR_SAVE_THE_DATE_LIMIT": "You already have 3 active pages. Delete one of them to make a new one.",
+    "SAVE_THE_DATE_GONE": "This page is no longer available."
   },
   "uploadErrors": {
     "tooLarge": "The image is too large to upload. Please choose a smaller image.",
@@ -8064,7 +8071,8 @@
         "AGENCY_HAS_MEMBERS": "First remove the agency’s members. To hand it over to another member, write to us.",
         "VENDOR_HAS_BOOKINGS": "First complete or cancel your bookings.",
         "PLATFORM_ADMIN": "An administrator’s account cannot be deleted from this page."
-      }
+      },
+      "saveTheDates": "Your Save the Date pages ({n}) and their links"
     },
     "deleted": {
       "title": "The account has been deleted",
@@ -8458,5 +8466,115 @@
       "retention": "How long we keep data",
       "rights": "Your rights"
     }
+  },
+  "std": {
+    "title": "{one} and {other} are getting married",
+    "sentence": "Save the date. The invitation will follow soon.",
+    "calendar": "Add to calendar",
+    "goneTitle": "This page is no longer available",
+    "goneText": "Ask the couple for the new link.",
+    "failedTitle": "The page did not open",
+    "failedText": "Check your internet connection and try again.",
+    "again": "Try again"
+  },
+  "saveTheDate": {
+    "title": "Save the Date for your wedding",
+    "lead": "The day is set but the invitation is not? Send your guests a link with your names, the date and the city. It is free.",
+    "free": "Free, up to 3 pages. The link works until 30 days after the wedding, and once you publish the invitation the same link opens it.",
+    "mine": "Your Save the Date",
+    "link": "Link for the guests",
+    "send": "Share",
+    "copy": "Copy link",
+    "copied": "The link is copied.",
+    "edit": "Edit",
+    "editTitle": "Edit",
+    "save": "Save",
+    "saved": "Saved. The link is the same.",
+    "share": "Get the link to share",
+    "ready": "Done! Share the link with your guests.",
+    "another": "Make another one",
+    "full": "You already have 3 active pages. Delete one of them to make a new one.",
+    "blocked": "IvyEvents turned this page off. Write to us if you think it is a mistake.",
+    "over": "The link no longer opens: 30 days have passed since the wedding.",
+    "toInvitationNow": "The invitation is published, so the link now opens it.",
+    "makeInvitation": "Make the invitation",
+    "openInvitation": "Open the invitation",
+    "join": "Already have an invitation?",
+    "joinChoose": "Choose an invitation",
+    "joinButton": "Connect",
+    "joinedNow": "Connected. Once you publish the invitation, the link will open it.",
+    "delete": "Delete",
+    "deleteTitle": "Delete this page?",
+    "deleteText": "The link you shared will stop opening and cannot be brought back.",
+    "deleted": "The page is deleted.",
+    "preview": "What your guests will see",
+    "replay": "Watch the opening again",
+    "dateMoved": "Guests who already added it to their calendar keep the old date there. Let them know.",
+    "opens": {
+      "scratch": "Scratch off the date",
+      "envelope": "An envelope opens",
+      "curtain": "A curtain opens"
+    },
+    "fields": {
+      "design": "Choose a design",
+      "about": "Your wedding",
+      "firstName": "Bride’s name",
+      "secondName": "Groom’s name",
+      "date": "Wedding date",
+      "city": "City",
+      "message": "Short message (optional)",
+      "reminders": "Remind us by e-mail 5 and 3 months before the wedding that it is time for the invitation"
+    },
+    "placeholders": {
+      "firstName": "Ana",
+      "secondName": "Marko",
+      "city": "Skopje"
+    },
+    "errors": {
+      "required": "Fill in this field.",
+      "tooLong": "This is too long.",
+      "link": "Links are not allowed here.",
+      "past": "This date has already passed.",
+      "tooFar": "Choose a date within the next 5 years."
+    },
+    "account": {
+      "title": "One account and the link is yours",
+      "text": "The account is free, and you need it to change or delete the link. What you entered stays saved.",
+      "signup": "Create an account",
+      "login": "I have an account"
+    },
+    "band": {
+      "title": "The invitation can wait, the date cannot",
+      "text": "Send your guests a free Save the Date today.",
+      "button": "Make a Save the Date"
+    },
+    "mailOff": {
+      "title": "Stop reminding you about the invitation?",
+      "body": "Your Save the Date stays and its link keeps working.",
+      "done": "You will get no more reminders about the invitation.",
+      "broken": "Open it again from the message."
+    },
+    "admin": {
+      "title": "Save the Date",
+      "subtitle": "The free pages couples made",
+      "numbers": "Made: {made}. Became an invitation: {to}. With a paid package: {paid}.",
+      "search": "Name, city or message",
+      "empty": "No pages.",
+      "th": {
+        "couple": "Couple",
+        "date": "Date and city",
+        "message": "Message",
+        "status": "Status"
+      },
+      "status": {
+        "ACTIVE": "Active",
+        "DELETED": "Deleted by the couple",
+        "BLOCKED": "Turned off"
+      },
+      "block": "Turn off",
+      "unblock": "Turn on"
+    },
+    "haveOne": "Already have a Save the Date?",
+    "signIn": "Sign in"
   }
 }

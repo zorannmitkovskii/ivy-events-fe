@@ -5,6 +5,7 @@
         <router-link class="btn btn-primary" :to="{ name: 'EventCategoryPage', params: { lang: locale } }">{{ t('setup.noEventAction') }}</router-link>
       </template>
     </EmptyState>
+    <SaveTheDateCard />
   </div>
   <div v-else class="page">
     <!-- The next step while the invitation is still a draft -->
@@ -17,6 +18,8 @@
       :published="event.status === 'ACTIVE'"
       :answers="(overview.rsvp?.confirmed || 0) + (overview.rsvp?.declined || 0)"
     />
+
+    <SaveTheDateCard />
 
     <!-- Hero Banner with countdown -->
     <OverviewHeader :event="event" :progress="overview.progress" />
@@ -90,6 +93,7 @@ import { useI18n } from "vue-i18n";
 import { useOverview } from "@/composables/useOverview";
 import { formatMoney, DEFAULT_CURRENCY } from "@/utils/agencyFormat";
 
+import SaveTheDateCard from "@/components/save-the-date/SaveTheDateCard.vue";
 import OverviewHeader from "@/components/dashboard/overview/OverviewHeader.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import SetupChecklist from "@/components/dashboard/overview/SetupChecklist.vue";

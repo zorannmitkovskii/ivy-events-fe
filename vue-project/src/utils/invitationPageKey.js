@@ -25,11 +25,11 @@ export function isInvitationView(route) {
 }
 
 /**
- * A page a guest passes through or stays on: an invitation being looked at, or
- * the front door of an event's own address (eva-i-pavle.ivyevents.mk).
+ * A page a guest passes through or stays on: an invitation being looked at, a
+ * "Save the Date", or the front door of an event's own address (eva-i-pavle.ivyevents.mk).
  */
 export function isGuestPage(route, { onOwnAddress = false } = {}) {
-  return isInvitationView(route) || route?.name === "event.site" || (onOwnAddress && route?.name === "home");
+  return isInvitationView(route) || route?.name === "event.site" || route?.name === "stdGuest" || (onOwnAddress && route?.name === "home");
 }
 
 export function invitationPageKey(route) {

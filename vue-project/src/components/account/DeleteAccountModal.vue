@@ -11,6 +11,7 @@
           <li v-if="preview.events">
             {{ t('account.delete.events', { events: preview.events, guests: preview.guests }) }}
           </li>
+          <li v-if="preview.saveTheDates">{{ t('account.delete.saveTheDates', { n: preview.saveTheDates }) }}</li>
           <li v-if="preview.agencyName">{{ t('account.delete.agency', { name: preview.agencyName }) }}</li>
           <li v-if="preview.vendorName">{{ t('account.delete.vendor', { name: preview.vendorName }) }}</li>
         </ul>

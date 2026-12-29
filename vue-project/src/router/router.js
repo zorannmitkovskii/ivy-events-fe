@@ -120,6 +120,10 @@ const routes = [
       { path: "gift/:token", name: "giftManage", component: () => import("@/pages/gift/GiftManagePage.vue"), meta: { seo: "private" },
         // Before the address changes, so Google Analytics never sees the token.
         beforeEnter: () => { window.ivyDisableAnalytics?.(); } },
+      // TD-19: a free "Save the Date", and what its guests open.
+      { path: "save-the-date", name: "saveTheDate", component: () => import("@/pages/save-the-date/SaveTheDatePage.vue") },
+      { path: "std/:code", name: "stdGuest", component: () => import("@/pages/save-the-date/GuestSaveTheDatePage.vue"), meta: { seo: "private" } },
+      { path: "std-mail/off", name: "SaveTheDateMailOff", component: () => import("@/pages/save-the-date/SaveTheDateMailOffPage.vue"), meta: { seo: "private" } },
       { path: "about", name: "about", component: () => import("@/pages/AboutUsPage.vue") },
       { path: "terms", name: "terms", component: () => import("@/pages/TermsAndConditionsPage.vue") },
       { path: "privacy", name: "privacy", component: () => import("@/pages/PrivacyPolicyPage.vue") },
@@ -488,6 +492,8 @@ const routes = [
           { path: "payments", name: "admin.payments", component: () => import("@/pages/adminDashboard/AdminPaymentsPage.vue") },
           // TD-21: gift codes. Reached from the payments, whose tab is full.
           { path: "gifts", name: "admin.gifts", component: () => import("@/pages/adminDashboard/AdminGiftsPage.vue") },
+          // TD-19: the "Save the Date" pages couples shared. From the payments too.
+          { path: "save-the-dates", name: "admin.saveTheDates", component: () => import("@/pages/adminDashboard/AdminSaveTheDatesPage.vue") },
           { path: "users", name: "admin.users", component: AdminUsersPage },
           // The organizer directory (IVY-1102). Separate from users: that one
           // is every account on the platform, this one is the people running

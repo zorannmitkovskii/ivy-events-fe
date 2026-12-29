@@ -1,7 +1,7 @@
 <template>
   <div>
     <PageHead :title="t('adminPayments.title')" :subtitle="t('adminPayments.subtitle')" />
-    <p class="intro"><router-link :to="{ name: 'admin.gifts' }" data-testid="gifts-link">{{ t('gift.admin.title') }} →</router-link></p>
+    <p class="intro"><router-link :to="{ name: 'admin.gifts' }" data-testid="gifts-link">{{ t('gift.admin.title') }} →</router-link> · <router-link :to="{ name: 'admin.saveTheDates' }" data-testid="std-link">{{ t('saveTheDate.admin.title') }} →</router-link></p>
 
     <div class="toolbar">
       <div class="filters-row" role="group" :aria-label="t('adminPayments.filterLabel')">

@@ -15,6 +15,7 @@
       <HomeExamples />
       <GuestDemo />
       <HowItWorks />
+      <div class="section" style="padding-top: 0"><div class="wrap"><SaveTheDateBand /></div></div>
       <HomePrices />
       <HomepageFaq />
       <FinalCtaSection />
@@ -25,6 +26,7 @@
 </template>
 
 <script setup>
+import SaveTheDateBand from '@/components/save-the-date/SaveTheDateBand.vue'
 import Header from '@/components/header/Header.vue'
 import Footer from '@/components/layout/Footer.vue'
 import HomeHero from '@/components/landingPage/HomeHero.vue'

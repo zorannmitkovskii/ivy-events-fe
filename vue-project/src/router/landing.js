@@ -1,6 +1,7 @@
 import { pendingInvitePath } from "@/services/agencyInvite.service";
 import { hasRole } from "@/services/auth.service";
 import { resolveCurrentEvent } from "@/services/eventSelection.service";
+import { pendingStdPath } from "@/utils/saveTheDate";
 import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 
 /**
@@ -50,6 +51,9 @@ export async function landingAfterAuth(langParam, redirect) {
 
   if (hasRole("ADMIN")) return `/${lang}/admin/dashboard`;
   if ((hasRole("VENDOR") || hasRole("VENDOR_MEMBER"))) return `/${lang}/vendor/home`;
+  // Made an account to share a "Save the Date" (TD-19): back to it, whoever they are.
+  const saveTheDate = pendingStdPath(lang) || (redirect === `/${lang}/save-the-date` && redirect);
+  if (saveTheDate) return saveTheDate;
   // Asked before the event lookup, and before honouring `redirect`. Somebody
   // in an agency belongs on its overview even with one event or none: a
   // brand-new agency has zero, and sending them to an event-scoped page means

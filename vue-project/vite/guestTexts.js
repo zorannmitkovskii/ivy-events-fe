@@ -6,7 +6,7 @@
  * to what the page asks for.
  */
 export const GUEST_TEXTS = [
-  'agenda.types', 'animated', 'detailTypes', 'storyTypes', 'common', 'cookieConsent', 'errors', 'eventSite', 'invitation', 'music', 'ourStory.form',
+  'agenda.types', 'animated', 'detailTypes', 'storyTypes', 'common', 'cookieConsent', 'errors', 'eventSite', 'invitation', 'std', 'music', 'ourStory.form',
   'auth.fields', 'auth.tooManyAttempts', 'auth.verifyLater',
   'editSection.layoutCards', 'editSection.layoutCentered', 'editSection.layoutCompact', 'editSection.layoutGrid',
   'editSection.layoutLeftAligned', 'editSection.layoutList', 'editSection.layoutSplit', 'editSection.layoutTimeline',

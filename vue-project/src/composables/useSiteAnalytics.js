@@ -114,9 +114,9 @@ function sessionId() {
   }
 }
 
-/** A gift's own page has its key in the address (TD-21): counted, but without the key. */
+/** A gift's own page (TD-21) and a "Save the Date" (TD-19) have their key in the address: counted, but without it. */
 export function withoutGiftKey(address) {
-  return address == null ? address : String(address).replace(/(\/gift\/)[^/?#]+/g, '$1{id}')
+  return address == null ? address : String(address).replace(/(\/(?:gift|std)\/)[^/?#]+/g, '$1{id}')
 }
 
 function currentPath() {
@@ -213,6 +213,9 @@ const GOOGLE_NAMES = {
   editor_opened: 'editor_opened',
   signed_up: 'sign_up',
   checkout_started: 'begin_checkout',
+  std_started: 'std_started',
+  std_shared: 'std_shared',
+  std_to_invitation: 'std_to_invitation',
 }
 
 const PLATFORM_CURRENCY = 'MKD'
