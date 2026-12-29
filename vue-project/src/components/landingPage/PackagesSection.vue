@@ -1,7 +1,6 @@
 <template>
   <section
     class="section packages"
-    id="plans"
     :aria-labelledby="props.hideHeading ? null : 'price-title'"
     :aria-label="props.hideHeading ? $t('packages.title') : null"
   >
@@ -12,7 +11,7 @@
       </div>
 
       <!-- Every event category has its own packages; the gallery is sold on its own. -->
-      <div class="pkg-tabs" role="group" :aria-label="$t('packages.pickOccasion')">
+      <div id="plans" class="pkg-tabs" role="group" :aria-label="$t('packages.pickOccasion')">
         <button
           v-for="tab in tabs"
           :key="tab.key"
@@ -48,6 +47,11 @@
             <small>{{ (pkg.currency || 'MKD') === 'MKD' ? $t('packages.denar') : pkg.currency }}</small>
           </div>
 
+          <p v-if="pkg.packageType === 'INV_PREMIUM' && parts" class="together" data-testid="plan-parts">
+            <b>{{ $t('packages.together', { plan: packageName(parts.plan, locale), gallery: packageName(parts.gallery, locale) }) }}</b>
+            {{ $t('packages.apart', { sum: `${number(amountOf(parts.plan))} + ${number(amountOf(parts.gallery))}`, apart: formatMoney(parts.apart, pkg.currency, locale) }) }}
+          </p>
+
           <p class="desc">{{ whoFor(pkg) }}</p>
 
           <router-link class="btn" :class="isPopular(pkg) ? 'btn-primary' : 'btn-ghost'" :to="startTo" @click="remember(pkg)">
@@ -58,11 +62,12 @@
           <ul>
             <PricingFeature v-for="text in isGallery ? galleryFeatures(pkg, locale) : addedFeatures(pkg, packages[i - 1], locale)" :key="text">{{ text }}</PricingFeature>
           </ul>
+          <p v-if="pkg.gallery" class="gallery-terms" data-testid="gallery-terms">{{ $t('packages.gallery.termsNote') }}</p>
           <p v-if="isGallery && i > 0 && allFrom(i)" class="all-from" data-testid="gallery-all-from">{{ allFrom(i) }}</p>
         </article>
       </div>
 
-      <!-- A wedding's gallery is not in its packages; it is bought on top. -->
+      <!-- On a wedding's smaller packages the gallery is bought on top. -->
       <p v-if="galleryFrom" class="gallery-extra" data-testid="gallery-extra">
         {{ $t('packages.gallery.addToWedding', { price: galleryFrom }) }}
         <button type="button" @click="choose('GALLERY')">{{ $t('packages.gallery.see') }}</button>
@@ -85,7 +90,7 @@ import { usePackageCategory } from '@/composables/usePackageCategory'
 import { amountOf, cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
 import { addedFeatures, galleryFeatures } from '@/utils/packageFeatures'
 import { formatMoney } from '@/utils/agencyFormat'
-import { galleryLimits, PARTY_CATEGORIES, savingOf, whoForKeys } from '@/utils/packagePrice'
+import { galleryLimits, partsOf, PARTY_CATEGORIES, whoForKeys } from '@/utils/packagePrice'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import PricingFeature from '@/components/cards/PricingFeature.vue'
 import { isAuthenticated } from '@/services/auth.service'
@@ -117,7 +122,8 @@ function whoFor({ packageType }) {
 
 const isParty = computed(() => PARTY_CATEGORIES.includes(category.value))
 /** What the package with a gallery costs less than buying the two apart. */
-const saving = computed(() => savingOf(packages.value, packagesOf('GALLERY')))
+const parts = computed(() => partsOf(packages.value, packagesOf('GALLERY')))
+const saving = computed(() => parts.value?.saving ?? 0)
 
 const POPULAR_TYPES = ['INV_PRO', 'GALLERY_PREMIUM']
 const isPopular = (pkg) => POPULAR_TYPES.includes(pkg.packageType)
@@ -184,10 +190,10 @@ onMounted(() => {
 <style scoped>
 /* `.plans`, `.plan` and everything inside a card are the design's, in
    `ivy/site.css`. */
-.packages {scroll-margin-top:72px}
 .ivy-site .packages {padding-top:0}
 
-.pkg-tabs {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+/* The sticky header (72px) and 12px of air. */
+.pkg-tabs {scroll-margin-top:84px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
 .pkg-tabs button {min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:16px;font-weight:500;color:var(--ink-2)}
 .pkg-tabs button:hover {border-color:var(--ivy);color:var(--ink)}
 .pkg-tabs button[aria-pressed='true'] {border-color:var(--ivy);background:var(--mist);color:var(--ink);font-weight:600}
@@ -197,12 +203,15 @@ onMounted(() => {
 .gallery-extra {margin-top:24px;font-size:17px}
 .gallery-extra button {min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-weight:600;color:var(--ivy);text-decoration:underline;cursor:pointer}
 
-.plans.of-2 {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;width:min(100%,920px);margin-inline:auto}
+.plans.of-2 {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;width:min(100%,920px);margin-inline:auto}
 .all-from {margin-bottom:16px;font-size:16px;font-weight:600}
 .plan.popular {border-color:var(--ivy)}
 .plan h3 {display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:0}
 .ivy-site .plan .pop {background:var(--mist);color:var(--ivy);font-family:var(--ui);font-size:13px;letter-spacing:0}
 .ivy-site .plan .desc {min-height:0;font-size:16px}
+.together {margin:4px 0 8px;font-size:15px;color:var(--ink-2)}
+.together b {display:block;color:var(--ink);font-weight:600}
+.gallery-terms {margin-bottom:16px;font-size:15px;color:var(--ink-2)}
 .adds {margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:16px;font-weight:600}
 .ivy-site .plan ul {margin-top:14px}
 .ivy-site .plan .btn {margin-top:18px}
@@ -211,7 +220,8 @@ onMounted(() => {
 .plan-terms {display:flex;flex-wrap:wrap;gap:8px 28px;margin:28px 0 0;padding:0;list-style:none;font-size:16px;color:var(--ink-2)}
 .plan-terms li::before {content:'✓';margin-right:8px;color:var(--ivy);font-weight:600}
 
-.packages-loading {display:flex;justify-content:center;padding:48px 16px}
+/* As tall as the screen, so what is under the cards does not jump when they come. */
+.packages-loading {display:flex;justify-content:center;min-height:80vh;padding:48px 16px}
 .spinner {width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--ivy);border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin {to {transform:rotate(360deg)}}
 .packages-note {padding:24px 0;font-size:16px;color:var(--ink-2)}
@@ -220,6 +230,20 @@ onMounted(() => {
 .price-old {margin-right:10px;color:var(--ink-3);font-size:24px;text-decoration-thickness:1px}
 .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
+/* Side by side, the parts of the cards share their rows: the buttons stay level whatever the language. */
+@media (min-width:1021px) {
+  .ivy-site .plan {display:grid;grid-row:span 9;grid-template-rows:subgrid;row-gap:0}
+  .plans {row-gap:0}
+  .plan h3 {grid-row:1;align-self:start}
+  .plan .price {grid-row:2}
+  .plan .together {grid-row:3}
+  .plan .desc {grid-row:4}
+  .plan .btn {grid-row:5;align-self:start}
+  .plan .adds {grid-row:6}
+  .plan ul {grid-row:7}
+  .plan .gallery-terms {grid-row:8}
+  .plan .all-from {grid-row:9}
+}
 @media (max-width:767px) {
   .plans.of-2 {grid-template-columns:1fr}
 }

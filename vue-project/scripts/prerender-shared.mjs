@@ -60,6 +60,16 @@ export async function getJson(url) {
 }
 
 /**
+ * The marks useDocumentSeo.js puts on what it writes. With them the running
+ * app replaces these tags; without them it added its own beside them, and a
+ * page named its languages and its breadcrumbs twice.
+ */
+const OWNED = 'data-ivy-seo=""'
+const grouped = (group) => `${OWNED} data-ivy-seo-group="${group}"`
+/** The running app writes no questions of its own, so a page's list of them stays. */
+const isReplaced = (structuredData) => structuredData['@type'] !== 'FAQPage'
+
+/**
  * Puts one page's metadata into the shipped shell.
  *
  * @param seo the SEO the API computed for the page — the same object the
@@ -73,7 +83,7 @@ export function renderHtml(template, seo, { ogType }) {
     seo.noindex ? '<meta name="robots" content="noindex, follow">' : '',
     `<link rel="canonical" href="${escape(seo.canonicalUrl)}">`,
     ...(seo.alternates || []).map((alternate) =>
-      `<link rel="alternate" hreflang="${escape(alternate.locale)}" href="${escape(alternate.url)}">`),
+      `<link rel="alternate" hreflang="${escape(alternate.locale)}" href="${escape(alternate.url)}" ${grouped('hreflang')}>`),
     `<meta property="og:type" content="${ogType}">`,
     `<meta property="og:title" content="${escape(seo.title)}">`,
     `<meta property="og:description" content="${escape(seo.description)}">`,
@@ -82,9 +92,9 @@ export function renderHtml(template, seo, { ogType }) {
     seo.imageUrl ? `<meta property="og:image" content="${escape(seo.imageUrl)}">` : '',
     seo.publishedAt ? `<meta property="article:published_time" content="${escape(seo.publishedAt)}">` : '',
     seo.modifiedAt ? `<meta property="article:modified_time" content="${escape(seo.modifiedAt)}">` : '',
-    ...(seo.tags || []).map((tag) => `<meta property="article:tag" content="${escape(tag)}">`),
+    ...(seo.tags || []).map((tag) => `<meta property="article:tag" content="${escape(tag)}" ${grouped('article-tag')}>`),
     `<meta name="twitter:card" content="${seo.imageUrl ? 'summary_large_image' : 'summary'}">`,
-    seo.structuredData ? `<script type="application/ld+json">${jsonForScript(seo.structuredData)}</script>` : '',
+    seo.structuredData ? `<script type="application/ld+json"${isReplaced(seo.structuredData) ? ` ${OWNED}` : ''}>${jsonForScript(seo.structuredData)}</script>` : '',
   ].filter(Boolean).join('\n    ')
 
   const shell = SHELL_METADATA.reduce((html, pattern) => html.replace(pattern, ''), template)

@@ -25,8 +25,9 @@ export const contributionsService = {
     return api.put(`/events/${encodeURIComponent(eventId)}/contributions/settings`, settings);
   },
 
-  musicExportUrl(eventId, format = 'xlsx') {
-    return `/events/${encodeURIComponent(eventId)}/contributions/music/export?format=${format}`;
+  /** A file through the client: a plain link would carry no sign-in and be refused. */
+  exportMusic(eventId) {
+    return api.get(`/events/${encodeURIComponent(eventId)}/contributions/music/export`, { responseType: 'blob' });
   },
 
   // ── the wall ───────────────────────────────────────────────────────

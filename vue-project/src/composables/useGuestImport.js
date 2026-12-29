@@ -9,7 +9,7 @@ const FILE_CODES = new Set([
   "NO_HEADER", "NO_NAME_COLUMN", "TOO_MANY_ROWS", "NO_ROWS",
 ]);
 
-function saveBlob(blob, filename) {
+export function saveBlob(blob, filename) {
   const href = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = href;

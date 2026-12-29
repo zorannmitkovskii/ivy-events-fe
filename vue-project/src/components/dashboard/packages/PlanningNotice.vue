@@ -1,6 +1,6 @@
 <template>
-  <!-- The invitation alone: what is here can be read, a change needs the next package. -->
-  <div v-if="planningLocked()" class="planning-notice" role="status" data-testid="planning-notice">
+  <!-- A smaller package: what is here can be read, a change needs the next package. -->
+  <div v-if="locked" class="planning-notice" role="status" data-testid="planning-notice">
     <p><b>{{ t('packages.planning.title') }}</b> {{ t('packages.planning.body') }}</p>
     <router-link class="btn btn-primary btn-sm" :to="{ name: 'dashboard.packages', params: { lang: locale } }">{{ t('packages.planning.action') }}</router-link>
   </div>
@@ -8,7 +8,14 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n'
-import { planningLocked } from '@/store/eventPackages.store'
+import { computed } from 'vue'
+import { managementLocked, planningLocked } from '@/store/eventPackages.store'
+
+const props = defineProps({
+  /** Budget and tasks come with a higher package than tables. */
+  management: { type: Boolean, default: false },
+})
+const locked = computed(() => (props.management ? managementLocked() : planningLocked()))
 
 const { t, locale } = useI18n()
 </script>

@@ -87,6 +87,7 @@
 
     <div class="s-card">
       <TaskMailSetting @go-packages="$emit('go-packages')" />
+      <TaskMailSetting :service="rsvpMailService" texts="settings.rsvpMail" test-id="rsvp-mail-switch" @go-packages="$emit('go-packages')" />
     </div>
 
     <!-- The invitation: its editor, or the choice of design while there is none -->
@@ -105,6 +106,7 @@ import { useI18n } from "vue-i18n";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import DateInput from "@/components/generic/DateInput.vue";
 import TaskMailSetting from "@/components/dashboard/settings/TaskMailSetting.vue";
+import { rsvpMailService } from "@/services/rsvpMail.service";
 import AuthLocationInput from "@/components/auth/AuthLocationInput.vue";
 
 const { t, te, locale } = useI18n();

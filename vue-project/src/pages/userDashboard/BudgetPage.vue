@@ -1,7 +1,7 @@
 <template>
   <div class="dash-page">
     <PageHeader :title="t('budget.title')" :subtitle="subtitle" />
-    <PlanningNotice />
+    <PlanningNotice management />
 
     <!-- No toolbar before there is a budget: it had no buttons then and showed
          as an empty white bar above the empty state. -->

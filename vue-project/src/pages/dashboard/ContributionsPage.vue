@@ -5,9 +5,9 @@
         <div>
         <p class="sub">{{ t('contributions.subtitle') }}</p>
         </div>
-        <a v-if="hasMusic" class="link-btn" :href="musicHref" download>
+        <button v-if="hasMusic || playlistSongs" class="link-btn" type="button" data-testid="music-export" @click="exportMusic">
         {{ t('contributions.exportMusic') }}
-        </a>
+        </button>
       </template>
     </PageHeader>
 
@@ -60,6 +60,8 @@
         {{ t('contributions.wall.open') }}
       </a>
     </section>
+
+    <PlaylistPanel :event-id="eventId || ''" @songs="playlistSongs = $event" />
 
     <nav class="tabs" role="tablist" :aria-label="t('contributions.title')">
       <button
@@ -120,12 +122,13 @@
 import { getErrorMessage } from '@/services/apiError'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
+import PlaylistPanel from '@/components/dashboard/planning/PlaylistPanel.vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { contributionsService } from '@/services/contributions.service'
 import { galleryLinkService } from '@/services/galleryLink.service'
 import { useAuthUser } from '@/composables/useAuthUser'
-import { baseUrl } from '@/services/baseUrl'
+import { saveBlob } from '@/composables/useGuestImport'
 import { publicImageUrl } from '@/utils/publicImage'
 
 const TYPES = ['MUSIC_REQUEST', 'MESSAGE', 'PHOTO', 'VIDEO']
@@ -224,8 +227,17 @@ async function decide(item, decision) {
 
 const hasMusic = computed(() => enabledTypes.value.includes('MUSIC_REQUEST'))
 
-const musicHref = computed(() =>
-  `${baseUrl}/v1/api` + contributionsService.musicExportUrl(eventId))
+/** The couple's own playlist goes into the DJ's list as well. */
+const playlistSongs = ref(0)
+
+async function exportMusic() {
+  error.value = ''
+  try {
+    saveBlob(unwrap(await contributionsService.exportMusic(eventId)), 'music-requests.xlsx')
+  } catch (e) {
+    error.value = getErrorMessage(e)
+  }
+}
 
 function isImage(item) {
   return item.mediaContentType?.startsWith('image/')

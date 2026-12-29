@@ -61,6 +61,9 @@ const props = defineProps({
   title: { type: String, default: '' },
   invitedPeople: { type: Array, default: () => [] },
   maxGuests: { type: Number, default: 5 },
+  /** The couple's own questions (utils/guestQuestions), and what this guest answered before. */
+  questions: { type: Array, default: () => [] },
+  previousAnswers: { type: Array, default: () => [] },
   rsvpClosed: { type: Boolean, default: false },
   /** Sends a reply; resolves once it is stored (as RsvpForm's). */
   send: { type: Function, required: true },
@@ -161,6 +164,7 @@ async function drawPage() {
       } : null,
       rsvp: {
         people: plain(props.invitedPeople), max: props.maxGuests, closed: props.rsvpClosed, send: sendReply,
+        questions: plain(props.questions), answers: plain(props.previousAnswers),
       },
     }), props.title);
     nextPage.classList.add('animated__frame--next');
@@ -398,7 +402,7 @@ onBeforeUnmount(() => {
 watch(
   () => JSON.stringify([
     props.design, props.variant, props.sign, props.scratch, props.lang, props.content, props.dear, props.hide, props.photo, props.photos,
-    props.isEditMode, props.invitedPeople, props.maxGuests, props.rsvpClosed,
+    props.isEditMode, props.invitedPeople, props.maxGuests, props.rsvpClosed, props.questions, props.previousAnswers,
   ]),
   redraw,
 );

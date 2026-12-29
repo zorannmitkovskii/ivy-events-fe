@@ -65,21 +65,25 @@ export function galleryLimits(pkg) {
 
 /** How a package comes by the guests' photo gallery: a key of priceOverview.gallery.*. */
 export function galleryStatus(pkg) {
-  // A wedding's gallery is bought on top of any package.
-  if (pkg.packageCategory === 'WEDDING') return 'extra'
-  return galleryLimits(pkg) ? 'has' : 'none'
+  if (galleryLimits(pkg)) return 'has'
+  // On a wedding's smaller packages it is bought on top.
+  return pkg.packageCategory === 'WEDDING' ? 'extra' : 'none'
 }
 
 /**
  * What the package with everything costs less than its parts: the one below it
  * and the same gallery bought on its own. 0 when it is not known or not less.
  */
-export function savingOf(packages, galleryPackages) {
+export const savingOf = (packages, galleryPackages) => partsOf(packages, galleryPackages)?.saving ?? 0
+
+/** The two things that package holds and what they cost apart; null when there is no saving to show. */
+export function partsOf(packages, galleryPackages) {
   const of = (list, type) => (list || []).find((pkg) => pkg.packageType === type)
   const [all, plan, gallery] = [of(packages, 'INV_PREMIUM'), of(packages, 'INV_PRO'), of(galleryPackages, 'GALLERY_PREMIUM')]
-  if (!all || !plan || !gallery || all.packageCategory === 'WEDDING' || !galleryLimits(all)) return 0
-  if (galleryLimits(all).storage !== galleryLimits(gallery)?.storage) return 0
-  return Math.max(0, amountOf(plan) + amountOf(gallery) - amountOf(all))
+  if (!all || !plan || !gallery || !galleryLimits(all)) return null
+  if (galleryLimits(all).storage !== galleryLimits(gallery)?.storage) return null
+  const apart = amountOf(plan) + amountOf(gallery)
+  return apart > amountOf(all) ? { plan, gallery, apart, saving: apart - amountOf(all) } : null
 }
 
 /** What the larger gallery gives for its extra price; null while the two are not known. */
@@ -94,6 +98,31 @@ export function galleryDifference(galleryPackages, locale) {
   }
 }
 
+/** What the guests' photos and videos take, in MB; a field left empty or wrong counts as nothing. */
+export function photoMegabytes({ guests, photos, mb, video }) {
+  const [people, each, size, videos] = [guests, photos, mb, video].map((value) => Math.max(0, Number(value) || 0))
+  return people * each * size + videos
+}
+
+/** The smallest gallery with room for that much; null when none has it. */
+export const galleryFor = (galleries, megabytes) => (galleries || [])
+  .filter((pkg) => pkg.gallery?.storageBytes >= megabytes * 1024 ** 2)
+  .sort((a, b) => a.gallery.storageBytes - b.gallery.storageBytes)[0] || null
+
+/** Until when, as days (yyyy-mm-dd), if the gallery is paid for on `today`; uploading is known only with the event's day. */
+export function galleryDates(gallery, eventDate, today) {
+  const day = (date) => date.toISOString().slice(0, 10)
+  const access = new Date(`${today}T00:00:00Z`)
+  const dayOfMonth = access.getUTCDate()
+  access.setUTCMonth(access.getUTCMonth() + gallery.accessMonths)
+  // 29 February a year on is 28 February, as on the server.
+  if (access.getUTCDate() !== dayOfMonth) access.setUTCDate(0)
+  const upload = new Date(`${String(eventDate ?? '').slice(0, 10)}T00:00:00Z`)
+  if (Number.isNaN(upload.getTime())) return null
+  upload.setUTCDate(upload.getUTCDate() + gallery.uploadDays)
+  return { upload: day(upload), access: day(access), endsEarly: day(access) < day(upload) }
+}
+
 /** The sums of the general questions: homepageFaqs and faqPagePrices. `{party}` is every occasion but a wedding, `{company}` a company's event. */
 export function generalValues(packagesOf, locale) {
   const named = (prefix, category, type) => {
@@ -102,6 +131,9 @@ export function generalValues(packagesOf, locale) {
   }
   const wedding = cheapestOf(packagesOf('WEDDING'), 'WEDDING')
   const gallery = cheapestOf(packagesOf('GALLERY'), 'GALLERY')
+  const parts = partsOf(packagesOf('BIRTHDAY'), packagesOf('GALLERY'))
+  const [plan, topPlan] = ['INV_PRO', 'INV_PREMIUM'].map((type) => forSale(packagesOf('BIRTHDAY'), 'BIRTHDAY').find((pkg) => pkg.packageType === type))
+  const money = (amount) => formatMoney(amount, DEFAULT_CURRENCY, locale)
   const starts = PARTY_CATEGORIES.map((category) => cheapestOf(packagesOf(category), category))
   // One sum is named for all of them, so it has to be the sum of all of them.
   const same = starts.every((pkg) => pkg && amountOf(pkg) === amountOf(starts[0]))
@@ -109,7 +141,10 @@ export function generalValues(packagesOf, locale) {
     ...(wedding && { weddingPrice: priceText(wedding, locale) }),
     ...(gallery && { galleryPrice: priceText(gallery, locale) }),
     ...(same && { price: priceText(starts[0], locale) }),
+    ...(parts && { apart: money(parts.apart), saving: money(parts.saving), topGallery: packageName(parts.gallery, locale), topGalleryPrice: priceText(parts.gallery, locale) }),
+    ...(plan && topPlan && { upgrade: money(amountOf(topPlan) - amountOf(plan)) }),
     ...named('weddingPlan', 'WEDDING', 'INV_PRO'),
+    ...named('weddingTopPlan', 'WEDDING', 'INV_PREMIUM'),
     ...named('plan', 'BIRTHDAY', 'INV_PRO'),
     ...named('companyPlan', 'CORPORATE', 'INV_PRO'),
     ...named('topPlan', 'BIRTHDAY', 'INV_PREMIUM'),
@@ -137,13 +172,13 @@ export const whoForKeys = (pkg) => [
 export function withGalleryQuestion(item, weddingPackages, galleryPackages, locale) {
   const invitation = cheapestOf(weddingPackages, 'WEDDING')
   const gallery = cheapestOf(galleryPackages, 'GALLERY')
-  const pro = forSale(weddingPackages, 'WEDDING').find((pkg) => pkg.packageType === 'INV_PRO')
-  if (!item || !invitation || !gallery || !pro) return null
+  const top = forSale(weddingPackages, 'WEDDING').find((pkg) => pkg.packageType === 'INV_PREMIUM' && galleryLimits(pkg))
+  if (!item || !invitation || !gallery || !top) return null
   const total = formatMoney(amountOf(invitation) + amountOf(gallery), invitation.currency || DEFAULT_CURRENCY, locale)
   return answeredQuestions([item], {
     total,
     plan: packageName(invitation, locale), price: priceText(invitation, locale),
     galleryPlan: packageName(gallery, locale), galleryPrice: priceText(gallery, locale),
-    pro: packageName(pro, locale), proPrice: priceText(pro, locale),
+    top: packageName(top, locale), topPrice: priceText(top, locale),
   })[0] || null
 }

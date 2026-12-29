@@ -48,7 +48,7 @@ function photosOf(pkg) {
   const status = galleryStatus(pkg)
   if (status === 'has') {
     const { storage, access } = galleryLimits(pkg)
-    return t('priceOverview.gallery.has', { storage: t(`packages.gallery.rows.${storage}`), access: t(`packages.gallery.rows.${access}`) })
+    return t('priceOverview.gallery.has', { storage: t(`packages.gallery.rows.${storage}`), access: t('packages.gallery.fromPayment', { access: t(`packages.gallery.rows.${access}`) }) })
   }
   const price = priceText(cheapestPackage('GALLERY'), locale.value)
   return status === 'extra' && !price ? t('priceOverview.gallery.extraNoPrice') : t(`priceOverview.gallery.${status}`, { price })

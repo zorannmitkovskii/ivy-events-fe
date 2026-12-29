@@ -1,9 +1,9 @@
 <template>
   <div v-if="setting" class="task-mail">
     <div class="text">
-      <label class="name" :for="id">{{ t("settings.taskMail.label") }}</label>
+      <label class="name" :for="id">{{ t(`${texts}.label`) }}</label>
       <p>
-        {{ setting.available ? t("settings.taskMail.hint") : t("settings.taskMail.premiumOnly") }}
+        {{ setting.available ? t(`${texts}.hint`) : t(`${texts}.premiumOnly`) }}
         <button v-if="!setting.available" type="button" class="packages" @click="$emit('go-packages')">
           {{ t("settings.taskMail.packages") }}
         </button>
@@ -16,7 +16,7 @@
         type="checkbox"
         :checked="setting.enabled && setting.available"
         :disabled="!setting.available || saving"
-        data-testid="task-mail-switch"
+        :data-testid="testId"
         @change="change($event.target)"
       />
       <span class="slider"></span>
@@ -31,10 +31,17 @@ import { getErrorMessage } from "@/services/apiError";
 import { taskMailService } from "@/services/taskMail.service";
 import { onboardingStore } from "@/store/onboarding.store";
 
-/** Saved the moment it is switched: it is not a part of the event's own form. */
+/** A mail that can be turned off, saved the moment it is switched: not a part of the event's own form. */
 const { t } = useI18n();
 const id = useId();
 defineEmits(["go-packages"]);
+const props = defineProps({
+  /** `get(eventId)` and `set(eventId, enabled)`, both answering `{ enabled, available }`. */
+  service: { type: Object, default: () => taskMailService },
+  /** Where its label, hint and premiumOnly are. */
+  texts: { type: String, default: "settings.taskMail" },
+  testId: { type: String, default: "task-mail-switch" },
+});
 
 const setting = ref(null);
 const saving = ref(false);
@@ -46,7 +53,7 @@ watch(eventId, async (asked) => {
   setting.value = null;
   if (!asked) return;
   try {
-    const loaded = await taskMailService.get(asked);
+    const loaded = await props.service.get(asked);
     if (asked === eventId.value) setting.value = loaded;
   } catch {
     // Without an answer the switch would show a guess, so it stays away.
@@ -57,7 +64,7 @@ async function change(input) {
   saving.value = true;
   error.value = "";
   try {
-    setting.value = await taskMailService.set(eventId.value, input.checked);
+    setting.value = await props.service.set(eventId.value, input.checked);
   } catch (failure) {
     input.checked = setting.value.enabled;
     error.value = getErrorMessage(failure);

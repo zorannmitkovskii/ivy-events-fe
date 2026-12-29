@@ -7,6 +7,9 @@
         <span v-if="isPrimary" class="child-badge" data-testid="primary-badge">{{ t("households.primary") }}</span>
       </div>
       <div class="guest-email">{{ guest.email }}</div>
+      <ul v-if="guest.answers?.length" class="guest-answers" data-testid="guest-answers">
+        <li v-for="given in guest.answers" :key="given.id">{{ given.question }} <b>{{ given.answer }}</b></li>
+      </ul>
       <div v-if="lastSent" class="guest-sent" data-testid="guest-sent">{{ lastSent }}</div>
     </td>
 
@@ -268,4 +271,5 @@ function onChangeStatus(value) {
   cursor: pointer;
 }
 .guest-sent { font-size: 12px; color: var(--ink-2); }
+.guest-answers { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-2); }
 </style>

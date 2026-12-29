@@ -155,11 +155,20 @@ describe('the common price list', () => {
     expect(badges[1]).toEqual(['Recommended'])
     expect(badges[2]).toHaveLength(1)
     expect(badges[2][0]).toMatch(/Save .*1,000/)
+    expect(w.get('[data-testid=plan-parts]').text()).toMatch(/Celebration.*Separately: 1,490 \+ 3,000 = .*4,490/)
+  })
+
+  it('works the sum out from the prices', async () => {
+    const w = await show(3200)
+    expect(w.get('[data-testid=plan-parts]').text()).toMatch(/1,490 \+ 3,200 = .*4,690/)
+    expect(w.get('[data-testid=plan-saving]').text()).toContain('1,200')
+    expect(w.findAll('[data-testid=plan]')[2].get('.price').text()).toContain('3,490')
   })
 
   it('claims no saving when the parts cost no more', async () => {
     const w = await show(2000)
     expect(w.find('[data-testid=plan-saving]').exists()).toBe(false)
+    expect(w.find('[data-testid=plan-parts]').exists()).toBe(false)
   })
 })
 

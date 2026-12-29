@@ -200,6 +200,8 @@
             :contact-method="rsvpConfig.contactMethod"
             :event-inactive="eventNotActive"
             :invited-people="invitedPeople"
+            :custom-questions="rsvpConfig.customQuestions"
+            :previous-answers="previousAnswers"
             :send="isEmbedPreview || isGuestPreview ? sendSampleRsvp : onRsvpSubmit"
           />
         </div>
@@ -285,7 +287,7 @@ const {
   isEditMode, activeRootSection, isDraftPreview,
   isSectionVisible, sectionHasContent, isPrivate, isDesignDemo, detailCards, shownDetails, backendData,
   rootStyle, shadows, contrastCardBg,
-  onRsvpSubmit, invitedPeople, t,
+  onRsvpSubmit, invitedPeople, previousAnswers, t,
 } = inv;
 
 // The wedding day in the language the invitation is open in, with the

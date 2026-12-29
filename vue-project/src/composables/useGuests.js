@@ -31,6 +31,7 @@ function mapGuest(dto) {
     dietary: formatDietary(dto.dietaryPreferences),
     phone: dto.phoneNumber ?? null,
     note: dto.note ?? "",
+    answers: dto.answers ?? [],
     isChild: dto.isChild ?? false,
     isVip: dto.isVip ?? false,
     notificationType: dto.notificationType ?? null,

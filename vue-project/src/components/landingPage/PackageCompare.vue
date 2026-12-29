@@ -40,6 +40,7 @@
           </tbody>
         </table>
       </template>
+      <p v-if="packages.some(galleryLimits)" class="gallery-terms">{{ $t('packages.gallery.termsNote') }}</p>
     </div>
   </section>
 </template>
@@ -62,24 +63,7 @@ const title = computed(() => (category.value === 'GALLERY'
   ? t('packages.compare.titleGallery')
   : t('packages.compare.titleFor', { occasion: t(categoryLabelKey(category.value)).toLocaleLowerCase(locale.value) })))
 
-/*
-  A wedding's packages say "everything from the previous one", so their texts
-  cannot be laid side by side; what they have is written out here.
-*/
-const WEDDING_ROWS = [
-  ['invitation', true, true, true],
-  ['guestList', true, true, true],
-  ['premiumDesigns', false, true, true],
-  ['seating', false, true, true],
-  ['printed', false, true, true],
-  ['notifications', false, true, true],
-  ['advancedTasks', false, false, true],
-  ['prioritySupport', false, false, true],
-]
 const rows = computed(() => {
-  if (category.value === 'WEDDING') {
-    return WEDDING_ROWS.map(([key, ...cells]) => ({ key, label: t(`packages.compare.${key}`), cells: cells.slice(0, packages.value.length) }))
-  }
   if (category.value === 'GALLERY') {
     const limits = packages.value.map(galleryLimits)
     if (limits.includes(null)) return []
@@ -94,6 +78,7 @@ const different = computed(() => rows.value.filter((row) => !isShared(row)))
 </script>
 
 <style scoped>
+.gallery-terms {margin-top:16px;font-size:16px;color:var(--ink-2)}
 .compare-section {scroll-margin-top:72px}
 .ivy-site .compare-section {padding-top:0}
 .shared-title {margin-top:24px;font-size:17px;font-weight:600}

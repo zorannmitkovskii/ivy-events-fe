@@ -215,6 +215,7 @@ describe('answering on a personal link', () => {
     expect(links.reply).toHaveBeenCalledWith(CODE, {
       people: [{ guestId: 'g-1', attending: true, dietary: null, allergies: null }],
       companions: [{ name: 'Luan', isChild: true, dietary: 'vegan', allergies: null }],
+      answers: [],
       note: null,
       language: 'sq',
     })

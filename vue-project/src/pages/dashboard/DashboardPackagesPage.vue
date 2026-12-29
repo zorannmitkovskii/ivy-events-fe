@@ -16,7 +16,7 @@ import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
 import { cheapestPackage, loadPackages, packagesOf, priceText } from "@/composables/usePackagePrices";
 import { categoryLabelKey } from "@/helper/CategoryMapping.helper.js";
-import { PARTY_CATEGORIES, savingOf } from "@/utils/packagePrice";
+import { galleryDates, PARTY_CATEGORIES, savingOf } from "@/utils/packagePrice";
 import { onboardingStore } from "@/store/onboarding.store";
 import { useAuthUser } from "@/composables/useAuthUser";
 import { refreshAccessToken } from "@/services/auth.service";
@@ -46,6 +46,7 @@ const error = ref(null);
 // The event's own category, once it is read; until then the one chosen last.
 const eventCategory = ref("");
 const eventDesign = ref("");
+const eventDate = ref("");
 // A premium design is not published with the basic package.
 const designNeedsMore = computed(() => needsHigherPackage(eventDesign.value, addOns.value.packages));
 const isGalleryEvent = computed(() => (eventCategory.value || onboardingStore.selectedCategory) === "GALLERY");
@@ -76,7 +77,7 @@ const tabList = computed(() => {
   ];
 });
 
-// A wedding's gallery is bought on top of its package, so the packages say where it is.
+// On a wedding's smaller packages the gallery is bought on top, so the packages say where it is.
 const galleryFrom = computed(() => (activeTab.value === "invitation" && (eventCategory.value || "WEDDING") === "WEDDING"
   && !addOns.value.hasGallery ? priceText(cheapestPackage("GALLERY"), locale.value) : ""));
 
@@ -95,6 +96,7 @@ async function loadEventCategory() {
   } catch {
     // The category chosen at the start stands in; a wrong price is refused at checkout.
   }
+  eventDate.value = event?.date || "";
   eventDesign.value = presetIdOf(event?.invitation?.invitationName);
   eventCategory.value = event?.categoryType || onboardingStore.selectedCategory || "";
 }
@@ -122,27 +124,23 @@ function chooseOtherDesign() {
 // payment the same way and refuses (409) an amount it would not charge.
 const cart = ref([]);
 
-/* ---- V172: birthdays, proms, graduations and corporate events ---- */
-// Their highest package brings a gallery, so it is never bought beside another
-// one, and one event takes one invitation package. Weddings buy the two apart.
-const isParty = computed(() => PARTY_CATEGORIES.includes(eventCategory.value));
+/* ---- One invitation package and one gallery for an event ---- */
+// The highest package brings a gallery, so it is never bought beside another one.
 const familyOf = type => (type.startsWith("GALLERY_") ? "gallery" : type.startsWith("INV_") ? "invitation" : type);
 
 /** The items of the cart that `type` takes the place of. */
 function replacedBy(type) {
-  if (!isParty.value) return [];
   return cart.value.filter(item => !item.addOn
     && (familyOf(item.packageType) === familyOf(type) || (type === "INV_PREMIUM" && familyOf(item.packageType) === "gallery")));
 }
 
 const isNotSold = pkg => addOns.value.notSold.includes(pkg.packageType);
 /** A gallery card while the package in the cart already brings one. */
-const galleryInPackage = pkg => isParty.value && pkg.packageType.startsWith("GALLERY_")
+const galleryInPackage = pkg => pkg.packageType.startsWith("GALLERY_")
   && cart.value.some(item => item.packageType === "INV_PREMIUM");
 
 /** The highest package, when it gives everything in the cart for the same money or less. */
 const betterOffer = computed(() => {
-  if (!isParty.value) return null;
   const inCart = cartLines.value.filter(item => !item.addOn);
   if (!inCart.some(item => familyOf(item.packageType) === "gallery")) return null;
   const hasInvitation = inCart.some(item => familyOf(item.packageType) === "invitation")
@@ -155,10 +153,18 @@ const betterOffer = computed(() => {
 });
 
 /** Said once, on the package itself: bought new, not as an upgrade or with a coupon. */
-const saving = computed(() => (isParty.value && !discountResult.value?.valid
+const saving = computed(() => (!discountResult.value?.valid
   && !addOns.value.packages.some(type => type.startsWith("INV_"))
   ? savingOf(soldInvitations.value, packagesOf("GALLERY")) : 0));
 const savingInCart = computed(() => (cart.value.some(item => item.packageType === "INV_PREMIUM") ? saving.value : 0));
+
+/** Until when the gallery in the cart works, said before it is paid for; needs the event's day. */
+const cartGallery = computed(() => {
+  const gallery = cart.value.find(item => item.gallery)?.gallery;
+  const dates = gallery ? galleryDates(gallery, eventDate.value, new Date().toLocaleDateString("sv-SE")) : null;
+  const shown = day => day.split("-").reverse().join(".");
+  return dates && { ...dates, upload: shown(dates.upload), access: shown(dates.access) };
+});
 
 /** Under its own name ("Спомени") the occasion; the wedding packages and the galleries by what they are. */
 const cartItemKind = item => (PARTY_CATEGORIES.includes(item.category)
@@ -177,6 +183,7 @@ function addToCart(pkg, category = tabCategory.value) {
     name: localized(pkg.nameI18n, pkg.name),
     basePrice: pkg.currentPrice ?? pkg.price,
     currency: pkg.currency || "MKD",
+    gallery: pkg.gallery || null,
   });
 }
 
@@ -199,7 +206,7 @@ const addOns = ref(NO_ADD_ONS);
 const offered = computed(() => {
   const inCart = cart.value.filter(item => !item.addOn).map(item => item.packageType);
   return offeredAddOns(addOns.value.onSale, [...addOns.value.packages, ...inCart], addOns.value.owned,
-    addOns.value.hasGallery || bringsGallery(inCart, eventCategory.value || "WEDDING"));
+    addOns.value.hasGallery || bringsGallery(inCart));
 });
 
 function toggleAddOn(addOn) {
@@ -754,6 +761,11 @@ onMounted(async () => {
           {{ t("packages.savingInCart", { apart: formatPrice(savingInCart + Number(cartLines.find(item => item.packageType === "INV_PREMIUM").basePrice), cartCurrency), saving: formatPrice(savingInCart, cartCurrency) }) }}
         </p>
 
+        <div v-if="cartGallery" class="cart-gallery" data-testid="cart-gallery">
+          <p>{{ t("packages.gallery.dates", { upload: cartGallery.upload, access: cartGallery.access }) }}</p>
+          <p v-if="cartGallery.endsEarly" class="cart-gallery__early" role="status">{{ t("packages.gallery.endsEarly") }}</p>
+        </div>
+
         <div v-if="betterOffer" class="better-offer" role="status" data-testid="better-offer">
           <p>{{ t(betterOffer.price < betterOffer.cost ? "packages.better.cheaper" : "packages.better.same", {
             plan: localized(betterOffer.pkg.nameI18n, betterOffer.pkg.name),
@@ -909,8 +921,8 @@ onMounted(async () => {
 
       <!-- Package Cards -->
       <p v-if="!visiblePackages.length" class="empty-card" data-testid="nothing-more">
-        {{ t(isParty ? "packages.nothingMore" : "packages.empty") }}
-        <router-link v-if="isParty" :to="{ name: 'contact', params: { lang: locale } }">{{ t("packages.writeToUs") }}</router-link>
+        {{ t(!isGalleryEvent ? "packages.nothingMore" : "packages.empty") }}
+        <router-link v-if="!isGalleryEvent" :to="{ name: 'contact', params: { lang: locale } }">{{ t("packages.writeToUs") }}</router-link>
       </p>
       <div ref="packagesRef" class="packages-grid">
         <div
@@ -926,7 +938,7 @@ onMounted(async () => {
             v-if="pkg.packageType === 'INV_PRO' || pkg.packageType === 'GALLERY_PREMIUM'"
             class="badge-popular"
           >
-            {{ t(isParty && activeTab === "invitation" ? "packages.recommended" : "packages.popular") }}
+            {{ t(PARTY_CATEGORIES.includes(eventCategory) && activeTab === "invitation" ? "packages.recommended" : "packages.popular") }}
           </span>
           <span v-else-if="pkg.packageType === 'INV_PREMIUM' && saving" class="badge-popular" data-testid="card-saving">
             {{ t("packages.save", { price: formatPrice(saving, pkg.currency) }) }}
@@ -1742,6 +1754,9 @@ onMounted(async () => {
     justify-content: center;
   }
 }
+.cart-gallery {padding:10px 0;font-size:16px}
+.cart-gallery p {margin:0}
+.cart-gallery__early {margin-top:6px !important;font-weight:600}
 .cart-saving {margin:0;padding:10px 0;font-size:16px;font-weight:600;color:var(--ivy)}
 .better-offer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:12px 0;padding:14px 16px;border:1px solid var(--ivy);border-radius:12px;background:var(--mist)}
 .better-offer p {flex:1 1 260px;margin:0;font-size:16px}

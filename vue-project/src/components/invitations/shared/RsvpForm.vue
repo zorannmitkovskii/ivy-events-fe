@@ -138,6 +138,16 @@
         <input v-model="contactPhone" type="tel" class="field-input" :placeholder="phonePlaceholder" />
       </div>
 
+      <!-- The couple's own questions, once per reply -->
+      <div v-for="question in (accepting ? questions : [])" :key="question.id" class="field-group" data-testid="rsvp-own-question">
+        <label class="field-label" :for="`${uid}-${question.id}`">{{ question.text }}</label>
+        <select v-if="question.options.length" :id="`${uid}-${question.id}`" v-model="answers[question.id]" class="field-input field-select">
+          <option value="">{{ t('invitation.chooseAnswer') }}</option>
+          <option v-for="option in question.options" :key="option" :value="option">{{ option }}</option>
+        </select>
+        <input v-else :id="`${uid}-${question.id}`" v-model="answers[question.id]" type="text" class="field-input" :maxlength="MAX_ANSWER_LENGTH" />
+      </div>
+
       <!-- Message -->
       <div v-if="attendance" class="field-group">
         <label class="field-label">{{ messageLabel }}</label>
@@ -172,8 +182,9 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { answersOf, askedQuestions, MAX_ANSWER_LENGTH } from '@/utils/guestQuestions';
 
 const { t } = useI18n();
 
@@ -220,6 +231,10 @@ const props = defineProps({
   contactMethod: { type: String, default: '' },
   /** The people on the guest's own link: `{ guestId, name, status, dietary, allergies }`. */
   invitedPeople: { type: Array, default: () => [] },
+  /** The couple's own questions: `{ id, text, options }`. */
+  customQuestions: { type: Array, default: () => [] },
+  /** What the guest on this link answered to them before: `{ id, answer }`. */
+  previousAnswers: { type: Array, default: () => [] },
   /**
    * Sends the reply; resolves once it is stored. Awaited, so the guest sees
    * "received" only when it was — an emitted event cannot be awaited, and the
@@ -234,6 +249,14 @@ const contactEmail = ref('');
 const contactPhone = ref('');
 const attendance = ref('');
 const message = ref('');
+const uid = useId();
+const questions = computed(() => askedQuestions(props.customQuestions));
+/** Question id → answer; '' is the select's "choose". */
+const answers = ref({});
+watch([questions, () => props.previousAnswers], () => {
+  answers.value = Object.fromEntries(questions.value.map(({ id }) =>
+    [id, answers.value[id] || props.previousAnswers.find((each) => each.id === id)?.answer || '']));
+}, { immediate: true });
 const isSubmitting = ref(false);
 const submitMessage = ref('');
 const isSuccess = ref(false);
@@ -314,7 +337,7 @@ watch(attendance, (answer) => {
   guests.value.forEach(g => { if (g.guestId) g.attending = true; });
 });
 
-watch([guests, attendance, notificationType, contactEmail, contactPhone, message], () => { isSent.value = false; }, { deep: true });
+watch([guests, attendance, notificationType, contactEmail, contactPhone, message, answers], () => { isSent.value = false; }, { deep: true });
 
 function addGuest() {
   if (canAddGuest.value) {
@@ -357,6 +380,7 @@ async function onSubmit() {
     phone: accepting.value && sentPhone.value ? contactPhone.value.trim() : '',
     attendance: attendance.value,
     message: message.value.trim(),
+    answers: accepting.value ? answersOf(questions.value, answers.value) : [],
   };
 
   try {

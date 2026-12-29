@@ -37,7 +37,12 @@
       </div>
     </section>
 
-    <GalleryGuestDemo :pick-to="pickTo" />
+    <GalleryGuestDemo :pick-to="pickTo">
+      <p class="who-sees" data-testid="who-sees">
+        {{ $t('qrGallery.whoSees') }}
+        <router-link :to="{ name: 'faq', params: { lang }, hash: '#gallery-access' }">{{ $t('qrGallery.whoSeesLink') }}</router-link>
+      </p>
+    </GalleryGuestDemo>
 
     <section class="section" style="padding-top: 0" aria-labelledby="qr-compare">
       <div class="wrap">
@@ -49,7 +54,7 @@
             <dl>
               <div><dt>{{ $t('qrGallery.storage') }}</dt><dd>{{ limit(pkg, 'storage') }}</dd></div>
               <div><dt>{{ $t('qrGallery.upload') }}</dt><dd>{{ $t('qrGallery.uploadValue') }}</dd></div>
-              <div><dt>{{ $t('qrGallery.access') }}</dt><dd>{{ limit(pkg, 'access') }}</dd></div>
+              <div><dt>{{ $t('qrGallery.access') }}</dt><dd>{{ $t('packages.gallery.fromPayment', { access: limit(pkg, 'access') }) }}</dd></div>
             </dl>
           </article>
         </div>
@@ -57,6 +62,8 @@
         <router-link class="btn btn-ghost" :to="`/${lang}/packages`">{{ $t('qrGallery.seePackages') }}</router-link>
       </div>
     </section>
+
+    <GallerySizeEstimate :galleries="packages" />
 
     <section id="questions" class="section questions" style="padding-top: 0">
       <div class="wrap split">
@@ -88,6 +95,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
 import GalleryGuestDemo from '@/components/landingPage/GalleryGuestDemo.vue'
+import GallerySizeEstimate from '@/components/landingPage/GallerySizeEstimate.vue'
 import { loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
 import { forSale, galleryDifference, galleryLimits, withGalleryQuestion } from '@/utils/packagePrice'
 
@@ -133,6 +141,8 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.who-sees {margin-top:10px;font-size:16px}
+.who-sees a {font-weight:600;color:var(--ivy);text-decoration:underline;text-underline-offset:3px}
 .hero {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(32px,6vw,88px);align-items:center}
 .sample {margin:0;justify-self:center;max-width:290px}
 .table-card {display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 24px;border-radius:14px;background:#fff;color:#1e3d30;text-align:center;box-shadow:0 14px 40px rgba(20,32,25,.16)}

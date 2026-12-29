@@ -1,7 +1,7 @@
 <template>
   <div class="dash-page">
     <PageHeader :title="t('tables.tasks.title')" />
-    <PlanningNotice />
+    <PlanningNotice management />
 
     <DashboardToolbar>
       <template #actions>

@@ -141,7 +141,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
         packageName(pkg, lang),
         priceText(pkg, lang),
         whoForKeys(pkg).map((key) => t(key)).find(Boolean) ?? '',
-        t(`priceOverview.gallery.${status === 'extra' && !galleryFrom ? 'extraNoPrice' : status}`, { price: galleryFrom, storage: limitOf(pkg, 'storage'), access: limitOf(pkg, 'access') }),
+        t(`priceOverview.gallery.${status === 'extra' && !galleryFrom ? 'extraNoPrice' : status}`, { price: galleryFrom, storage: limitOf(pkg, 'storage'), access: t('packages.gallery.fromPayment', { access: limitOf(pkg, 'access') }) }),
       ]
     }))
     if (!rows.length) return ''
@@ -154,13 +154,14 @@ export function pagesFor(lang, messages, data, baseUrl) {
   function qrGalleryHtml() {
     const q = messages[lang].qrGallery ?? messages.en.qrGallery
     const rows = forSale(packages.GALLERY, 'GALLERY').map((pkg) => [
-      packageName(pkg, lang), priceText(pkg, lang), limitOf(pkg, 'storage'), q.uploadValue, limitOf(pkg, 'access'),
+      packageName(pkg, lang), priceText(pkg, lang), limitOf(pkg, 'storage'), q.uploadValue, t('packages.gallery.fromPayment', { access: limitOf(pkg, 'access') }),
     ])
     return [
       heading2(q.stepsTitle),
       `<ol>\n${q.steps.map((step) => `<li>${escapeHtml(`${step.title}: ${step.text}`)}</li>`).join('\n')}\n</ol>`,
       ...(rows.length ? [heading2(q.compareTitle), tableHtml([q.plan, q.price, q.storage, q.upload, q.access], rows)] : []),
       paragraph(filled(q.difference, galleryDifference(packages.GALLERY, lang) ?? {})),
+      paragraph(q.whoSees),
       heading2(q.questionsTitle), faqHtml([...q.questions, ...withGallery]),
       list([link(url('packages'), q.seePackages), link(url('designs'), t('designs.title'))]),
     ].join('\n')
@@ -200,6 +201,8 @@ export function pagesFor(lang, messages, data, baseUrl) {
       lead = t('packages.heroLead')
       const asked = ['upgrade', 'twoEvents', 'printed', 'invoice']
         .map((key) => ({ question: t(`packages.faq.${key}Q`), answer: t(`packages.faq.${key}A`) }))
+        .concat(answeredQuestions((messages[lang].faqPagePrices ?? messages.en.faqPagePrices)
+          .filter(({ id }) => ['gallery-savings', 'package-upgrade'].includes(id)), general))
       extra = [pricesHtml(), list([...categoryLinks, link(url('qr-galerija'), t('qrGallery.title'))]), heading2(t('packages.faq.title')), faqHtml(asked)].filter(Boolean).join('\n')
     } else if (page.seoKey === 'qrGallery') {
       heading = t('qrGallery.title')

@@ -18,7 +18,7 @@ async function panel(page, has, path) {
     if (p.endsWith('/category/BIRTHDAY')) body = BIRTHDAY
     else if (p.endsWith('/category/GALLERY')) body = GALLERY
     else if (p.endsWith('/add-ons')) body = { data: { packages: [], hasGallery: false, hasPlanning: true, onSale: [], owned: [], upgradeCredits: {}, notSold: [], ...has } }
-    else if (/\/events?\/(full\/)?[0-9a-f-]{36}(\/full)?$/.test(p)) body = { data: { id: EVENT_ID, categoryType: 'BIRTHDAY', eventCategory: 'BIRTHDAY' } }
+    else if (/\/events?\/(full\/)?[0-9a-f-]{36}(\/full)?$/.test(p)) body = { data: { id: EVENT_ID, categoryType: 'BIRTHDAY', eventCategory: 'BIRTHDAY', date: has.date } }
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
   })
   await signIn(page, { userId: USER_ID, eventId: EVENT_ID, roles: ['USER'], packages: has.packages })
@@ -47,4 +47,19 @@ test('one gallery: the third package takes the gallery out of the cart', async (
 test('with the invitation alone the tables say which package opens them', async ({ page }) => {
   await panel(page, { packages: ['INV_BASIC'], hasPlanning: false }, 'tables')
   await expect(page.getByTestId('planning-notice')).toBeVisible()
+})
+
+test('the cart says until when the gallery works, and when its access is too short', async ({ page }) => {
+  const day = new Date()
+  day.setUTCDate(day.getUTCDate() + 350)
+  await panel(page, { packages: [], date: day.toISOString().slice(0, 10) }, 'packages')
+  await expect(page.locator('.package-card')).toHaveCount(3)
+  await page.getByRole('button', { name: 'Галерија', exact: true }).click()
+  await page.locator('.package-card').filter({ hasText: 'Basic' }).locator('.add-cart-btn').click()
+  day.setUTCDate(day.getUTCDate() + 30)
+  await expect(page.getByTestId('cart-gallery')).toContainText(day.toISOString().slice(0, 10).split('-').reverse().join('.'))
+  await expect(page.getByTestId('cart-gallery').getByRole('status')).toBeVisible()
+  await page.locator('.package-card').filter({ hasText: 'Premium' }).locator('.add-cart-btn').click()
+  await expect(page.getByTestId('cart-gallery')).toBeVisible()
+  await expect(page.getByTestId('cart-gallery').getByRole('status')).toHaveCount(0)
 })

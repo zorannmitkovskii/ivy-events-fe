@@ -4,6 +4,7 @@ import { ANIMATED_DESIGNS, ANIMATED_GALLERY_MAX, introFor, isAnimatedDesign, tak
 import { buildContent, greetingFor, hiddenParts, onlyEntered } from '@/animated/content.js';
 import { withoutUnsavedExamples } from '@/utils/creationSteps';
 import { dateSeen } from '@/utils/dateSeen';
+import { askedQuestions } from '@/utils/guestQuestions';
 import { demoAgeOf } from '@/animated/demoAges.js';
 import { COMPANY_DEMOS, SCHOOL_DEMOS, isAdultBirthday } from '@/animated/presets.js';
 
@@ -34,7 +35,7 @@ export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotA
   const {
     config, rootBg, palette, rsvpConfig, showEntry, entryType, entryDesign, signLook, scratchDate,
     showAgenda, showOurStory, isEditMode, isPrivate, isDesignDemo, isSectionVisible, sectionHasContent,
-    eventDetails, photos, backendData, invitedPeople, t, eventId, isGuestVisit,
+    eventDetails, photos, backendData, invitedPeople, previousAnswers, t, eventId, isGuestVisit,
   } = inv;
 
   // Asked once: a date scratched off now stays as it is, it is not drawn again.
@@ -118,6 +119,8 @@ export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotA
     title: [config.brideName, config.groomName].filter(Boolean).join(' & '),
     invitedPeople: invitedPeople.value,
     maxGuests: Number(rsvpConfig.maxGuests) || 5,
+    questions: askedQuestions(rsvpConfig.customQuestions),
+    previousAnswers: previousAnswers?.value || [],
     // Nothing is sent from a preview, so its form stays open to be tried.
     rsvpClosed: !!eventNotActive.value && !isGuestPreview.value,
     send,

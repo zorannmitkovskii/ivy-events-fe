@@ -20,7 +20,8 @@ vi.mock('@/layouts/SitePage.vue', () => ({ default: { template: '<main><slot /><
 vi.mock('@/services/package.service', () => ({
   packageService: {
     listByCategory: (category) => Promise.resolve(category === 'GALLERY' ? [{ packageType: 'GALLERY_BASIC', name: 'BASIC', price: 2000 }] : category === 'WEDDING'
-      ? [{ packageType: 'INV_BASIC', name: 'BASIC', price: 2999 }, { packageType: 'INV_PRO', name: 'PRO', price: 4999 }]
+      ? [{ packageType: 'INV_BASIC', name: 'BASIC', price: 2999 }, { packageType: 'INV_PRO', name: 'PRO', price: 4999 },
+        { packageType: 'INV_PREMIUM', name: 'PREMIUM', price: 8999, gallery: { storageBytes: 5 * 1024 ** 3, uploadDays: 30, accessMonths: 24 } }]
       : [{ packageType: 'INV_BASIC', name: 'Покана', price: 990 }]),
   },
 }))
@@ -99,6 +100,7 @@ describe('the catalogue', () => {
     expect(questions.text()).not.toMatch(/[{}]/)
     // The invitation and the gallery together, added up from the two prices.
     expect(questions.text()).toMatch(/Basic галерија плаќате 4\.999/)
+    expect(questions.text()).toMatch(/Premium за 8\.999/)
     const all = templates.filter((tpl) => tpl.eventCategory === 'WEDDING')
     expect(wrapper.findAll('[data-testid="designs-by-name"] a').map((a) => a.attributes('href')).sort())
       .toEqual(all.map((tpl) => `/mk/${tpl.path}`).sort())

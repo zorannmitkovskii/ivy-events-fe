@@ -357,6 +357,15 @@
         add.after(how, via);
         how.querySelector('select').addEventListener('change', e => { const v = e.target.value; via.style.display = v ? '' : 'none'; setCap(via, v === 'phone' ? 'Телефон' : 'Е-пошта'); via.querySelector('input').type = v === 'phone' ? 'tel' : 'email'; });
       }
+      // прашањата на домаќините: еднаш за целиот одговор, пред пораката
+      (R.questions || []).forEach((q, i) => {
+        const was = ((R.answers || []).find(a => a.id === q.id) || {}).answer || '';
+        const l = q.options.length ? options(clone(selL, q.text, 'qa' + i), [['', 'Изберете'], ...q.options.map(o => [o, o])], q.options.includes(was) ? was : '') : clone(nameL, q.text, 'qa' + i);
+        if (!q.options.length) { const f = l.querySelector('input'); f.type = 'text'; f.maxLength = 500; f.value = was; }
+        l.hidden = false; l.style.display = ''; l.dataset.question = q.id;
+        const all = form.querySelectorAll('[data-question]'), last = all[all.length - 1];
+        (last || form.elements['via']?.closest('label') || add).after(l);
+      });
       if (R.closed) { showErr('Одговорите сè уште не се отворени.'); form.querySelector('[type=submit]').disabled = true; }
     }
 
@@ -387,7 +396,7 @@
         const how = yesA && !people.length ? val('how') : '';
         busy = true; const b = form.querySelector('[type=submit]'); b.disabled = true;
         try {
-          await R.send({ guests, notificationType: how, email: how === 'email' ? val('via') : '', phone: how === 'phone' ? val('via') : '', attendance: yesA ? 'accept' : 'decline', message: msg ? msg.value.trim() : '' });
+          await R.send({ guests, notificationType: how, email: how === 'email' ? val('via') : '', phone: how === 'phone' ? val('via') : '', attendance: yesA ? 'accept' : 'decline', message: msg ? msg.value.trim() : '', answers: yesA ? (R.questions || []).map((q, i) => ({ id: q.id, answer: val('qa' + i) })).filter(a => a.answer) : [] });
         } catch (x) { showErr((x && x.pkText) || 'Одговорот не е испратен. Обидете се повторно.'); return; } finally { busy = false; b.disabled = false; }
       }
       const first = n.split(' ')[0];

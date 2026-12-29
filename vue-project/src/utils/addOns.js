@@ -4,9 +4,9 @@ export const CARRIERS = Object.freeze(['INV_BASIC', 'INV_PRO', 'INV_PREMIUM', 'G
 /** Those of them that take photos from guests, so extra space has something to extend. */
 const WITH_GALLERY = CARRIERS.filter((type) => type !== 'INV_BASIC')
 
-/** Whether these packages, bought now, bring a gallery: the highest one does, except a wedding's. */
-export function bringsGallery(packages, category) {
-  return packages.some((type) => type.startsWith('GALLERY_') || (category !== 'WEDDING' && type === 'INV_PREMIUM'))
+/** Whether these packages, bought now, bring a gallery: the highest invitation package does. */
+export function bringsGallery(packages) {
+  return packages.some((type) => type.startsWith('GALLERY_') || type === 'INV_PREMIUM')
 }
 
 /** The packages a service of this kind can be offered with. */

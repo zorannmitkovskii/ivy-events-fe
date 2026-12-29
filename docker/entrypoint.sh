@@ -155,7 +155,7 @@ write_csp() {
   POLICY="$POLICY; img-src 'self' data: blob: $BACKENDS $IMAGES $GA"
   POLICY="$POLICY; media-src 'self' blob: $BACKENDS https://*.amazonaws.com"
   POLICY="$POLICY; connect-src 'self' $BACKENDS https://maps.googleapis.com https://places.googleapis.com https://*.amazonaws.com $GA"
-  POLICY="$POLICY; frame-src 'self' $KEYCLOAK"
+  POLICY="$POLICY; frame-src 'self' https://open.spotify.com $KEYCLOAK"
   POLICY="$POLICY; form-action 'self' https://*.cpay.com.mk $KEYCLOAK"
   POLICY="$POLICY; worker-src 'self'"
   POLICY="$POLICY; manifest-src 'self'"

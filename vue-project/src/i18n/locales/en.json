@@ -296,7 +296,17 @@
       "id": "photos",
       "group": "guests",
       "question": "How do guests upload photos?",
-      "answer": "Guests scan the QR code or open the link and upload photos from their phone, with no app. For a wedding the gallery is added separately, to any plan. For other occasions it is included in the largest plan. You can also get it on its own, without an invitation.",
+      "answer": "Guests scan the QR code or open the link and upload photos from their phone, with no app. The gallery is included in the largest plan for every occasion. For a wedding it can also be added to the smaller plans. You can also get it on its own, without an invitation.",
+      "link": {
+        "path": "qr-galerija",
+        "text": "More about the QR gallery"
+      }
+    },
+    {
+      "id": "gallery-access",
+      "group": "guests",
+      "question": "Who can see the photos in the gallery?",
+      "answer": "Anyone who has the gallery’s link or QR code. Share it only with your guests. If the link reaches the wrong person, renew it in your dashboard: the old link and the codes already printed stop working, so print them again.",
       "link": {
         "path": "qr-galerija",
         "text": "More about the QR gallery"
@@ -1914,7 +1924,6 @@
     "isChild": "Child",
     "adults": "Adults",
     "children": "Children",
-    "note": "Note",
     "notePh": "Optional note...",
     "totalGuests": "Total Guests",
     "rsvpEmpty": {
@@ -2199,7 +2208,9 @@
     "upgradeBody": "Tasks with deadlines, email notifications and a bespoke design.",
     "upgradeCta": "See what you get",
     "upgradeTo": "Upgrade to “{plan}”",
-    "upgradeToBody": "With a Premium QR gallery for your guests’ photos. You pay only the difference."
+    "upgradeToBody": "With a Premium QR gallery for your guests’ photos. You pay only the difference.",
+    "calendar": "Calendar",
+    "moodboard": "Moodboard"
   },
   "admin": {
     "sidebar": {
@@ -2711,7 +2722,12 @@
     "archiveDesc": "Archiving this event will hide it from your dashboard. This action can be reversed later.",
     "archiveEvent": "Archive Event",
     "locationPh": "Search for a venue or address...",
-    "inInvitationHint": "The names, date, place and language are part of the invitation and are edited there."
+    "inInvitationHint": "The names, date, place and language are part of the invitation and are edited there.",
+    "rsvpMail": {
+      "label": "Email about every reply",
+      "hint": "A message as soon as a guest answers the invitation, with the names and whether they are coming.",
+      "premiumOnly": "The email about replies is part of a larger package. The bell always works."
+    }
   },
   "invitationLinks": {
     "editInvitation": "Edit invitation",
@@ -2969,12 +2985,12 @@
       "inProgressSoon": "A payment is in progress — if you closed the bank page, try again in a few minutes.",
       "discountInvalid": "The discount code is no longer valid and was removed. Nothing was charged — check the price and continue again."
     },
-    "heroTitle": "Clear prices, paid once, for one event",
-    "heroLead": "Building and editing the invitation is free. You pay for a plan only before you publish and send it. No monthly subscription.",
+    "heroTitle": "Choose a plan for your event",
+    "heroLead": "Edit for free. Pay once, before you publish.",
     "gallery": {
       "jump": "Photo gallery plans",
       "alone": "A gallery on its own · No invitation needed",
-      "addToWedding": "The gallery for guests’ photos is added separately, to any package, from {price}",
+      "addToWedding": "Premium includes the gallery for guests’ photos. On Basic and Pro you can add it, from {price}",
       "pick": "Choose a gallery",
       "finalTitle": "Collect your guests’ photos in one place",
       "finalBody": "Choose the storage and the length: 3 or 5 GB, 12 or 24 months.",
@@ -2990,27 +3006,23 @@
         "gb5": "5 GB"
       },
       "over": "{price} more than “{plan}”",
-      "allFrom": "Everything in {plan}, with {storage} instead of {storageBefore} and {now} of access instead of {before}"
+      "allFrom": "Everything in {plan}, with {storage} instead of {storageBefore} and {now} of access instead of {before}",
+      "fromPayment": "{access} from payment",
+      "termsNote": "Uploading until 30 days after the event. Access is counted from the payment.",
+      "dates": "Photo uploading closes on {upload}. If you pay today, access lasts until {access}.",
+      "endsEarly": "Access would end before uploading closes. Choose longer access, or buy the gallery closer to the event."
     },
     "compare": {
       "feature": "Feature",
-      "invitation": "Digital invitation and replies",
-      "seating": "Guests seated by table",
-      "advancedTasks": "Tasks, deadlines and reminders",
-      "notifications": "Email notifications",
       "jump": "Compare packages",
       "included": "included",
       "notIncluded": "not included",
-      "guestList": "Guest list and overview",
-      "printed": "Printed invitations",
-      "prioritySupport": "Priority support",
       "titleFor": "Compare packages: {occasion}",
       "titleGallery": "Compare the two galleries",
       "shared": "In every package:",
       "whatExtra": "What do you get for the extra cost?",
       "showAll": "Show all features",
-      "onlyDifferences": "Only differences",
-      "premiumDesigns": "Premium designs"
+      "onlyDifferences": "Only differences"
     },
     "notePayment": "Pay by card (cPay) or against an invoice.",
     "terms": {
@@ -3028,7 +3040,7 @@
       "twoEventsQ": "What if I have two events?",
       "twoEventsA": "Each event is its own plan. For several events a year — agencies, restaurants — write to us about organiser pricing.",
       "printedQ": "Are printed invitations included in the price?",
-      "printedA": "Yes, for weddings: 10 printed invitations each on Pro and Premium. The design is the same as the digital invitation, with a QR code to it.",
+      "printedA": "No. The invitations are digital. You can put the link and the QR code on a printed invitation yourself.",
       "invoiceQ": "Do I get an invoice?",
       "invoiceA": "Yes, automatically after payment, in your name or your company’s."
     },
@@ -3037,19 +3049,19 @@
     "loading": "Loading the packages…",
     "retry": "Try again",
     "youGet": "You get:",
-    "extra": "For {price} more than “{plan}” you also get:",
+    "extra": "Everything in “{plan}”, and for {price} more:",
     "choosePlan": "Choose {plan}",
     "whoFor": {
       "INV_BASIC": "When you need an invitation and a guest list.",
-      "INV_PRO": "For a celebration with guests seated at tables.",
-      "INV_PREMIUM": "When you also want deadlines, reminders and a detailed PDF.",
+      "INV_PRO": "When guests sit at tables and are checked in at the door.",
+      "INV_PREMIUM": "When you also want a budget, tasks and a gallery for guests’ photos.",
       "GALLERY_BASIC": "For photos you will download within the year.",
       "GALLERY_PREMIUM": "For photos you want to keep online for two years."
     },
     "whoForCorporate": {
-      "INV_BASIC": "For an event with an invitation and a list of attendees.",
-      "INV_PRO": "For a conference or dinner with a seating plan, a budget and tasks.",
-      "INV_PREMIUM": "For an event with photos from the attendees, kept for two years."
+      "INV_BASIC": "Send an invitation and follow the replies.",
+      "INV_PRO": "Seat the attendees and keep track of the costs.",
+      "INV_PREMIUM": "Organise the event and collect the photos in one place."
     },
     "chosen": {
       "line": "{occasion} · {plan} · {price} when you publish",
@@ -3071,14 +3083,16 @@
     "nothingMore": "This event already has everything on this list.",
     "planning": {
       "title": "This is part of a larger plan.",
-      "body": "On the “Invitation” plan you can view what was entered. For the seating plan, guest import, budget and tasks you pay only the difference.",
+      "body": "You can view what was entered. To change it, move to a larger plan and pay only the difference.",
       "action": "See packages"
     },
     "whoForParty": {
-      "INV_BASIC": "When you need an invitation and a guest list.",
-      "INV_PRO": "For a celebration with tables, a budget and tasks in one place.",
-      "INV_PREMIUM": "When you also want your guests’ photos, kept for two years."
-    }
+      "INV_BASIC": "Send a link and see who is coming.",
+      "INV_PRO": "Seat your guests at tables and keep track of the costs.",
+      "INV_PREMIUM": "Organise the celebration and collect the photos in one place."
+    },
+    "together": "{plan} + {gallery} QR gallery",
+    "apart": "Separately: {sum} = {apart}"
   },
   "about": {
     "title": "About Us",
@@ -3423,7 +3437,8 @@
     "languageSwitch": "Invitation language",
     "personComes": "Is coming",
     "alreadyAnswered": "You have already answered. You can change your answer.",
-    "linkRefused": "This link no longer works. Ask the hosts for a new one."
+    "linkRefused": "This link no longer works. Ask the hosts for a new one.",
+    "chooseAnswer": "Choose"
   },
   "editCollage": {
     "title": "Collage Photos",
@@ -4068,7 +4083,17 @@
     "maxGuestsHint": "How many people one guest can include in a reply, themselves included. It is not a limit for the whole event.",
     "saveToAccount": "Save to account",
     "saveAndExit": "Save and exit",
-    "rsvpDeadlineDefault": "If you choose no date, {date} is shown."
+    "rsvpDeadlineDefault": "If you choose no date, {date} is shown.",
+    "questions": {
+      "title": "Your own questions for guests",
+      "hint": "Guests who are coming see them and answer once for everyone in their reply. Up to {max} questions.",
+      "text": "Question {n}",
+      "textPh": "For example: Do you need transport?",
+      "options": "Answers to choose from, one per line",
+      "optionsPh": "Leave empty if guests answer in their own words",
+      "add": "Add a question",
+      "removeN": "Remove question {n}"
+    }
   },
   "organizerOverview": {
     "title": "Organizer Overview",
@@ -4599,7 +4624,8 @@
       "NOTIFICATION": "Notification",
       "GIFT": "Gift",
       "VIDEO_READY": "Invitation video is ready",
-      "VIDEO_FAILED": "Invitation video failed"
+      "VIDEO_FAILED": "Invitation video failed",
+      "RSVP_RECEIVED": "New reply from a guest"
     },
     "th": {
       "kind": "Kind",
@@ -5515,7 +5541,8 @@
     "pricesFor": "See prices for my event",
     "from": "from {price}",
     "copyLink": "Copy a link to this question",
-    "copied": "Link copied"
+    "copied": "Link copied",
+    "copyByHand": "Copy the address by hand:"
   },
   "a11y": {
     "skipToContent": "Skip to content",
@@ -8745,7 +8772,7 @@
     },
     "withGallery": {
       "question": "How much is a wedding invitation with a QR gallery?",
-      "answer": "With the {plan} invitation and the {galleryPlan} gallery you pay {total} for one event: {price} for the invitation and {galleryPrice} for the gallery. You get 3 GB, uploads until 30 days after the event and access for 12 months. The {pro} plan is {proPrice} without a gallery, which is added separately there too."
+      "answer": "With the {plan} invitation and the {galleryPlan} gallery you pay {total} for one event: {price} for the invitation and {galleryPrice} for the gallery. You get 3 GB, uploads until 30 days after the event and access for 12 months. The {top} plan for {topPrice} includes a gallery with 5 GB and 24 months of access."
     }
   },
   "qrGallery": {
@@ -8788,7 +8815,7 @@
       },
       {
         "question": "Is the gallery included in the invitation plans?",
-        "answer": "The “Memories” and “Complete” plans for birthdays, proms, graduations and business events include the Premium QR gallery with 5 GB and 24 months of access. For a wedding the gallery is bought separately, with any plan."
+        "answer": "The “Memories” and “Complete” plans for birthdays, proms, graduations and business events include the Premium QR gallery with 5 GB and 24 months of access. For a wedding the same gallery is in the Premium plan, and can be added to Basic and Pro."
       },
       {
         "question": "Until when can guests upload photos?",
@@ -8823,7 +8850,25 @@
       "done": "The photos are in the gallery",
       "note": "This is an example. The photos are not saved.",
       "again": "Try again",
-      "pick": "Choose a gallery"
+      "pick": "Choose a gallery",
+      "hostView": "What the host sees",
+      "hostEmpty": "The photos will appear here once the guest uploads them.",
+      "count": "No photos | {n} photo | {n} photos",
+      "added": "{n} example photo added. Nothing was saved. | {n} example photos added. Nothing was saved."
+    },
+    "whoSees": "Anyone who has the link or QR code can see the photos. Share it only with your guests.",
+    "whoSeesLink": "Who has access",
+    "size": {
+      "title": "How much storage do you need?",
+      "lead": "Enter approximate numbers. The result is an estimate.",
+      "guests": "Guests",
+      "photos": "Photos per guest",
+      "mb": "Average photo size (MB)",
+      "video": "Videos in total (MB)",
+      "result": "You need about {total} GB.",
+      "formula": "Guests × photos × size + videos. 1 GB is 1,024 MB. Every file counts at its full size.",
+      "fits": "The “{plan}” gallery with {storage} is enough.",
+      "tooMuch": "This is more than {storage}, so neither gallery is enough. Lower the number of photos or videos, or write to us."
     }
   },
   "faqPagePrices": [
@@ -8840,12 +8885,79 @@
     {
       "id": "gallery-included",
       "question": "Is the gallery included with the invitation?",
-      "answer": "The {topPlan} and {companyTopPlan} plans, from {topPlanPrice}, include the Premium QR gallery with 5 GB and 24 months of access. For a wedding the gallery is bought separately with any plan. You can also get only the gallery, from {galleryPrice}."
+      "answer": "The {topPlan} and {companyTopPlan} plans, from {topPlanPrice}, include the Premium QR gallery with 5 GB and 24 months of access. For a wedding it is included in {weddingTopPlan} for {weddingTopPlanPrice}, and can be added to the smaller plans. You can also get only the gallery, from {galleryPrice}."
     },
     {
       "id": "upload-period",
       "question": "How long can photos be uploaded?",
       "answer": "Guests can upload photos and videos until 30 days after the event. Access to the gallery lasts 12 months with Basic and 24 months with Premium."
+    },
+    {
+      "id": "gallery-savings",
+      "question": "Why do I save {saving} with “{topPlan}”?",
+      "answer": "“{plan}” costs {planPrice} and the {topGallery} gallery on its own {topGalleryPrice}. Separately you would pay {apart}. With “{topPlan}” you get both for {topPlanPrice}. For a business event the same goes for “{companyPlan}” and “{companyTopPlan}”. The comparison is for a new purchase."
+    },
+    {
+      "id": "package-upgrade",
+      "question": "How much more do I pay if I already have “{plan}”?",
+      "answer": "If you have paid {planPrice} for “{plan}”, moving to “{topPlan}” for the same event costs {upgrade} more. In total you pay {topPlanPrice}."
     }
-  ]
+  ],
+  "eventCalendar": {
+    "title": "Calendar",
+    "subtitle": "Meetings and payments, with the deadlines from your tasks and budget.",
+    "add": "Add to calendar",
+    "addOn": "Add on {day}",
+    "edit": "Edit",
+    "kind": "Kind",
+    "kinds": {
+      "MEETING": "Meeting",
+      "PAYMENT": "Payment",
+      "TASK": "Task deadline",
+      "EXPENSE": "Budget due date"
+    },
+    "name": "Title",
+    "namePh": {
+      "MEETING": "e.g. Tasting at the restaurant",
+      "PAYMENT": "e.g. Deposit for the photographer"
+    },
+    "day": "Day",
+    "time": "Time",
+    "place": "Place",
+    "amount": "Amount ({currency})",
+    "note": "Note",
+    "missing": "Enter a title and a day.",
+    "inMonth": "This month",
+    "empty": "Nothing is planned for this month.",
+    "paid": "Paid",
+    "held": "Held",
+    "confirmDelete": "Delete “{title}” from the calendar?"
+  },
+  "moodboard": {
+    "title": "Moodboard",
+    "subtitle": "Pictures, colours, links and notes in one place. Guests do not see it.",
+    "addPictures": "Add pictures",
+    "uploading": "Uploading…",
+    "colour": "Colour",
+    "addColour": "Add colour",
+    "wordsPh": "A note or a link, e.g. https://…",
+    "addWords": "Add",
+    "notePh": "Note",
+    "empty": "The board is empty",
+    "emptyBody": "Add a picture, a colour or a link you like.",
+    "tooLarge": "“{name}” is larger than 15 MB.",
+    "confirmDelete": "Delete it from the board?"
+  },
+  "playlist": {
+    "title": "Your playlist",
+    "link": "Link to a Spotify playlist",
+    "player": "Spotify playlist",
+    "songs": "Songs for the DJ",
+    "how": "Spotify does not let the songs be read directly. Export the playlist to a CSV file and import it here, e.g. with",
+    "import": "Import songs from a file",
+    "imported": "Songs added: {n}.",
+    "remove": "Remove “{song}”",
+    "badLink": "Enter a link to a Spotify playlist.",
+    "badFile": "No songs in this file. A CSV or TXT file up to 5 MB is needed."
+  }
 }

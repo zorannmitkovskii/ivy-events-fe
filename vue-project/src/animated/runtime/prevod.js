@@ -236,6 +236,10 @@ window.PREVOD={
   "Përgjigjet ende nuk janë të hapura.",
   "Replies are not open yet."
  ],
+ "Изберете": [
+  "Zgjidhni",
+  "Choose"
+ ],
  "Изберете дали ќе дојдете.": [
   "Zgjidhni nëse do të vini.",
   "Choose whether you will attend."

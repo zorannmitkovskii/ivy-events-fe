@@ -1762,7 +1762,6 @@
     "isChild": "Fëmijë",
     "adults": "Të rritur",
     "children": "Fëmijë",
-    "note": "Shënim",
     "notePh": "Shënim opsional...",
     "totalGuests": "Totali i Mysafirëve",
     "rsvpEmpty": {
@@ -2047,7 +2046,9 @@
     "upgradeBody": "Detyra me afate, njoftime me email dhe dizajn me porosi.",
     "upgradeCta": "Shiko çfarë përfshin",
     "upgradeTo": "Kaloni në „{plan}“",
-    "upgradeToBody": "Me galeri QR Premium për fotot e mysafirëve. Paguani vetëm diferencën."
+    "upgradeToBody": "Me galeri QR Premium për fotot e mysafirëve. Paguani vetëm diferencën.",
+    "calendar": "Kalendari",
+    "moodboard": "Frymëzime"
   },
   "admin": {
     "sidebar": {
@@ -2559,7 +2560,12 @@
     "archiveDesc": "Arkivimi i kësaj ngjarjeje do ta fshehë nga paneli juaj. Ky veprim mund të kthehet më vonë.",
     "archiveEvent": "Arkivo Ngjarjen",
     "locationPh": "Kërko një sallë ose adresë…",
-    "inInvitationHint": "Emrat, data, vendi dhe gjuha janë pjesë e ftesës dhe ndryshohen aty."
+    "inInvitationHint": "Emrat, data, vendi dhe gjuha janë pjesë e ftesës dhe ndryshohen aty.",
+    "rsvpMail": {
+      "label": "E-mail për çdo përgjigje",
+      "hint": "Një mesazh sapo mysafiri t’i përgjigjet ftesës, me emrat dhe nëse vijnë.",
+      "premiumOnly": "E-maili për përgjigjet është pjesë e një pakete më të madhe. Zilja punon gjithmonë."
+    }
   },
   "invitationLinks": {
     "editInvitation": "Ndrysho ftesën",
@@ -2817,12 +2823,12 @@
       "inProgressSoon": "Pagesa është në vazhdim — nëse e mbyllët faqen e bankës, provoni përsëri pas disa minutash.",
       "discountInvalid": "Kodi i zbritjes nuk është më i vlefshëm dhe u hoq. Nuk u tarifua asgjë — kontrolloni çmimin dhe vazhdoni përsëri."
     },
-    "heroTitle": "Çmime të qarta, një herë, për një ngjarje",
-    "heroLead": "Krijimi dhe redaktimi i ftesës është falas. Paketën e paguani vetëm para se ta publikoni dhe ta dërgoni. Pa abonim mujor.",
+    "heroTitle": "Zgjidhni një paketë për ngjarjen tuaj",
+    "heroLead": "Redaktoni falas. Paguani një herë, para publikimit.",
     "gallery": {
       "jump": "Paketat e galerisë",
       "alone": "Galeri më vete · Nuk nevojitet ftesë",
-      "addToWedding": "Galeria për fotot e mysafirëve shtohet veçmas, në çdo paketë, nga {price}",
+      "addToWedding": "Në Premium galeria për fotot e mysafirëve është e përfshirë. Në Basic dhe Pro shtohet, nga {price}",
       "pick": "Zgjidh galerinë",
       "finalTitle": "Mblidhni fotot e të ftuarve në një vend",
       "finalBody": "Zgjidhni hapësirën dhe kohëzgjatjen: 3 ose 5 GB, 12 ose 24 muaj.",
@@ -2838,27 +2844,23 @@
         "gb5": "5 GB"
       },
       "over": "Edhe {price} mbi „{plan}“",
-      "allFrom": "Gjithçka nga {plan}, me {storage} në vend të {storageBefore} dhe {now} qasje në vend të {before}"
+      "allFrom": "Gjithçka nga {plan}, me {storage} në vend të {storageBefore} dhe {now} qasje në vend të {before}",
+      "fromPayment": "{access} nga pagesa",
+      "termsNote": "Ngarkimi deri në 30 ditë pas ngjarjes. Qasja llogaritet nga pagesa.",
+      "dates": "Ngarkimi i fotove mbyllet më {upload}. Nëse paguani sot, qasja zgjat deri më {access}.",
+      "endsEarly": "Qasja do të përfundonte para se të mbyllet ngarkimi. Zgjidhni qasje më të gjatë ose blini galerinë më afër ngjarjes."
     },
     "compare": {
       "feature": "Funksionaliteti",
-      "invitation": "Ftesë dixhitale dhe përgjigje",
-      "seating": "Mysafirët sipas tavolinave",
-      "advancedTasks": "Detyra, afate dhe kujtesa",
-      "notifications": "Njoftime me email",
       "jump": "Krahaso paketat",
       "included": "e përfshirë",
       "notIncluded": "nuk përfshihet",
-      "guestList": "Lista dhe pamja e mysafirëve",
-      "printed": "Ftesa të shtypura",
-      "prioritySupport": "Mbështetje me përparësi",
       "titleFor": "Krahaso paketat: {occasion}",
       "titleGallery": "Krahaso dy galeritë",
       "shared": "Në çdo paketë:",
       "whatExtra": "Çfarë përfitoni me pagesën shtesë?",
       "showAll": "Shfaq të gjitha funksionet",
-      "onlyDifferences": "Vetëm dallimet",
-      "premiumDesigns": "Dizajne premium"
+      "onlyDifferences": "Vetëm dallimet"
     },
     "notePayment": "Pagesë me kartë (cPay) ose me faturë.",
     "terms": {
@@ -2876,7 +2878,7 @@
       "twoEventsQ": "Po nëse kam dy ngjarje?",
       "twoEventsA": "Çdo ngjarje është paketë më vete. Për disa ngjarje në vit — agjenci, restorante — na shkruani për çmim organizatori.",
       "printedQ": "A përfshihen ftesat e shtypura në çmim?",
-      "printedA": "Po, për dasmë: nga 10 ftesa të shtypura në Pro dhe Premium. Dizajni është i njëjtë si ftesa dixhitale, me një kod QR drejt saj.",
+      "printedA": "Jo. Ftesat janë digjitale. Lidhjen dhe kodin QR mund t’i vendosni vetë në një ftesë të shtypur.",
       "invoiceQ": "A marr faturë?",
       "invoiceA": "Po, automatikisht pas pagesës, në emrin tuaj ose të kompanisë."
     },
@@ -2885,19 +2887,19 @@
     "loading": "Paketat po ngarkohen…",
     "retry": "Provo përsëri",
     "youGet": "Përfitoni:",
-    "extra": "Për {price} më shumë se “{plan}” përfitoni edhe:",
+    "extra": "Gjithçka nga „{plan}“, dhe për {price} më shumë:",
     "choosePlan": "Zgjidh {plan}",
     "whoFor": {
-      "INV_BASIC": "Kur ju duhet ftesë dhe listë të ftuarish.",
-      "INV_PRO": "Për festë ku të ftuarit ulen nëpër tavolina.",
-      "INV_PREMIUM": "Kur doni edhe afate, kujtesa dhe PDF të detajuar.",
+      "INV_BASIC": "Kur ju duhet ftesë dhe listë mysafirësh.",
+      "INV_PRO": "Kur mysafirët ulen nëpër tavolina dhe regjistrohen në hyrje.",
+      "INV_PREMIUM": "Kur doni edhe buxhet, detyra dhe galeri për fotot e mysafirëve.",
       "GALLERY_BASIC": "Për foto që do t’i shkarkoni brenda vitit.",
       "GALLERY_PREMIUM": "Për foto që doni të mbeten online dy vjet."
     },
     "whoForCorporate": {
-      "INV_BASIC": "Për ngjarje me ftesë dhe listë pjesëmarrësish.",
-      "INV_PRO": "Për konferencë ose darkë me radhitje nëpër tavolina, buxhet dhe detyra.",
-      "INV_PREMIUM": "Për ngjarje me foto nga pjesëmarrësit, të ruajtura dy vjet."
+      "INV_BASIC": "Dërgoni ftesën dhe ndiqni përgjigjet.",
+      "INV_PRO": "Vendosni pjesëmarrësit nëpër tavolina dhe ndiqni shpenzimet.",
+      "INV_PREMIUM": "Organizoni ngjarjen dhe mblidhni fotot në një vend."
     },
     "chosen": {
       "line": "{occasion} · {plan} · {price} kur publikoni",
@@ -2919,14 +2921,16 @@
     "nothingMore": "Kjo ngjarje i ka tashmë të gjitha nga kjo listë.",
     "planning": {
       "title": "Kjo është pjesë e një pakete më të madhe.",
-      "body": "Me paketën „Ftesa“ mund ta shihni atë që është shënuar. Për radhitjen nëpër tavolina, importimin e mysafirëve, buxhetin dhe detyrat paguani vetëm diferencën.",
+      "body": "Mund ta shihni atë që është shënuar. Për ta ndryshuar, kaloni në një paketë më të madhe dhe paguani vetëm diferencën.",
       "action": "Shiko paketat"
     },
     "whoForParty": {
-      "INV_BASIC": "Kur ju duhet ftesë dhe listë mysafirësh.",
-      "INV_PRO": "Për festë me tavolina, buxhet dhe detyra në një vend.",
-      "INV_PREMIUM": "Kur doni edhe fotot e mysafirëve, të ruajtura dy vjet."
-    }
+      "INV_BASIC": "Dërgoni lidhjen dhe shihni kush vjen.",
+      "INV_PRO": "Vendosni mysafirët nëpër tavolina dhe ndiqni shpenzimet.",
+      "INV_PREMIUM": "Organizoni festën dhe mblidhni fotot në një vend."
+    },
+    "together": "{plan} + galeria QR {gallery}",
+    "apart": "Veçmas: {sum} = {apart}"
   },
   "about": {
     "title": "Rreth Nesh",
@@ -3271,7 +3275,8 @@
     "languageSwitch": "Gjuha e ftesës",
     "personComes": "Vjen",
     "alreadyAnswered": "Tashmë jeni përgjigjur. Mund ta ndryshoni përgjigjen.",
-    "linkRefused": "Kjo lidhje nuk vlen më. Kërkoni një të re nga nikoqirët."
+    "linkRefused": "Kjo lidhje nuk vlen më. Kërkoni një të re nga nikoqirët.",
+    "chooseAnswer": "Zgjidhni"
   },
   "editCollage": {
     "title": "Fotot e kolazhit",
@@ -3916,7 +3921,17 @@
     "maxGuestsHint": "Kaq persona mund të përfshijë një mysafir në përgjigjen e tij, bashkë me veten. Nuk është kufi për të gjithë eventin.",
     "saveToAccount": "Ruaj në llogari",
     "saveAndExit": "Ruaj dhe dil",
-    "rsvpDeadlineDefault": "Nëse nuk zgjidhni afat, do të shfaqet {date}."
+    "rsvpDeadlineDefault": "Nëse nuk zgjidhni afat, do të shfaqet {date}.",
+    "questions": {
+      "title": "Pyetjet tuaja për mysafirët",
+      "hint": "I sheh mysafiri që vjen dhe përgjigjet një herë për të gjithë në përgjigjen e tij. Deri në {max} pyetje.",
+      "text": "Pyetja {n}",
+      "textPh": "Për shembull: A ju duhet transport?",
+      "options": "Përgjigjet e ofruara, secila në rresht të ri",
+      "optionsPh": "Lëreni bosh nëse mysafiri përgjigjet me fjalët e veta",
+      "add": "Shto pyetje",
+      "removeN": "Hiq pyetjen {n}"
+    }
   },
   "vendorPortal": {
     "logout": "Dil",
@@ -4291,7 +4306,17 @@
       "id": "photos",
       "group": "guests",
       "question": "Si i ngarkojnë mysafirët fotografitë?",
-      "answer": "Mysafirët skanojnë kodin QR ose hapin lidhjen dhe ngarkojnë foto nga telefoni, pa aplikacion. Për dasmë galeria shtohet veçmas, në çdo paketë. Për rastet e tjera përfshihet në paketën më të madhe. Mund ta merrni edhe më vete, pa ftesë.",
+      "answer": "Mysafirët skanojnë kodin QR ose hapin lidhjen dhe ngarkojnë foto nga telefoni, pa aplikacion. Galeria përfshihet në paketën më të madhe për çdo rast. Për dasmë mund të shtohet edhe në paketat më të vogla. Mund ta merrni edhe më vete, pa ftesë.",
+      "link": {
+        "path": "qr-galerija",
+        "text": "Më shumë për galerinë me kod QR"
+      }
+    },
+    {
+      "id": "gallery-access",
+      "group": "guests",
+      "question": "Kush mund t’i shohë fotot në galeri?",
+      "answer": "Kushdo që e ka lidhjen ose kodin QR të galerisë. Ndajeni vetëm me mysafirët. Nëse lidhja arrin te personi i gabuar, e rinovoni në panel: lidhja e vjetër dhe kodet e shtypura nuk funksionojnë më, prandaj shtypini përsëri.",
       "link": {
         "path": "qr-galerija",
         "text": "Më shumë për galerinë me kod QR"
@@ -4599,7 +4624,8 @@
       "NOTIFICATION": "Lajmërim",
       "GIFT": "Dhuratë",
       "VIDEO_READY": "Videoja e ftesës është gati",
-      "VIDEO_FAILED": "Videoja e ftesës dështoi"
+      "VIDEO_FAILED": "Videoja e ftesës dështoi",
+      "RSVP_RECEIVED": "Konfirmim i ri nga mysafiri"
     },
     "th": {
       "kind": "Lloji",
@@ -5515,7 +5541,8 @@
     "pricesFor": "Shiko çmimet për ngjarjen time",
     "from": "nga {price}",
     "copyLink": "Kopjo lidhjen e pyetjes",
-    "copied": "Lidhja u kopjua"
+    "copied": "Lidhja u kopjua",
+    "copyByHand": "Kopjojeni adresën me dorë:"
   },
   "a11y": {
     "skipToContent": "Kalo te përmbajtja",
@@ -8745,7 +8772,7 @@
     },
     "withGallery": {
       "question": "Sa kushton një ftesë dasme me galeri QR?",
-      "answer": "Me ftesën {plan} dhe galerinë {galleryPlan} paguani {total} për një ngjarje: {price} për ftesën dhe {galleryPrice} për galerinë. Merrni 3 GB, ngarkim deri 30 ditë pas ngjarjes dhe qasje 12 muaj. Paketa {pro} kushton {proPrice} pa galeri, e cila edhe aty shtohet veçmas."
+      "answer": "Me ftesën {plan} dhe galerinë {galleryPlan} paguani {total} për një ngjarje: {price} për ftesën dhe {galleryPrice} për galerinë. Merrni 3 GB, ngarkim deri 30 ditë pas ngjarjes dhe qasje 12 muaj. Paketa {top} për {topPrice} përfshin galeri me 5 GB dhe qasje 24 muaj."
     }
   },
   "qrGallery": {
@@ -8788,7 +8815,7 @@
       },
       {
         "question": "A përfshihet galeria në paketën me ftesë?",
-        "answer": "Paketat „Kujtime“ dhe „Komplet“ për ditëlindje, maturë, diplomim dhe ngjarje biznesi përfshijnë galerinë QR Premium me 5 GB dhe qasje 24 muaj. Për dasmë galeria blihet veçmas, me çdo paketë."
+        "answer": "Paketat „Kujtime“ dhe „Komplet“ për ditëlindje, maturë, diplomim dhe ngjarje biznesi përfshijnë galerinë QR Premium me 5 GB dhe qasje 24 muaj. Për dasmë e njëjta galeri është në paketën Premium, ndërsa në Basic dhe Pro shtohet."
       },
       {
         "question": "Deri kur mund të ngarkojnë foto mysafirët?",
@@ -8823,7 +8850,25 @@
       "done": "Fotot janë në galeri",
       "note": "Ky është një shembull. Fotot nuk ruhen.",
       "again": "Provo përsëri",
-      "pick": "Zgjidh galerinë"
+      "pick": "Zgjidh galerinë",
+      "hostView": "Kështu i sheh organizatori",
+      "hostEmpty": "Fotot do të shfaqen këtu pasi mysafiri t’i ngarkojë.",
+      "count": "Asnjë foto | {n} foto | {n} foto",
+      "added": "U shtua {n} foto shembull. Asgjë nuk u ruajt. | U shtuan {n} foto shembull. Asgjë nuk u ruajt."
+    },
+    "whoSees": "Fotot mund t’i shohë kushdo që e ka lidhjen ose kodin QR. Ndajeni vetëm me mysafirët.",
+    "whoSeesLink": "Kush ka qasje",
+    "size": {
+      "title": "Sa hapësirë ju duhet?",
+      "lead": "Shkruani numra të përafërt. Llogaritja është orientuese.",
+      "guests": "Mysafirë",
+      "photos": "Foto për mysafir",
+      "mb": "Madhësia mesatare e një fotoje (MB)",
+      "video": "Video gjithsej (MB)",
+      "result": "Ju duhen rreth {total} GB.",
+      "formula": "Mysafirë × foto × madhësi + video. 1 GB është 1.024 MB. Çdo skedar llogaritet me madhësinë e plotë.",
+      "fits": "Mjafton galeria „{plan}“ me {storage}.",
+      "tooMuch": "Kjo është më shumë se {storage}, prandaj asnjëra galeri nuk mjafton. Zvogëloni numrin e fotove ose videove, ose na shkruani."
     }
   },
   "faqPagePrices": [
@@ -8840,12 +8885,79 @@
     {
       "id": "gallery-included",
       "question": "A përfshihet galeria në ftesë?",
-      "answer": "Paketat {topPlan} dhe {companyTopPlan}, nga {topPlanPrice}, përfshijnë galerinë QR Premium me 5 GB dhe qasje 24 muaj. Për dasmë galeria blihet veçmas me çdo paketë. Mund të merrni edhe vetëm galerinë, nga {galleryPrice}."
+      "answer": "Paketat {topPlan} dhe {companyTopPlan}, nga {topPlanPrice}, përfshijnë galerinë QR Premium me 5 GB dhe qasje 24 muaj. Për dasmë përfshihet në {weddingTopPlan} për {weddingTopPlanPrice}, ndërsa në paketat më të vogla shtohet. Mund të merrni edhe vetëm galerinë, nga {galleryPrice}."
     },
     {
       "id": "upload-period",
       "question": "Sa gjatë mund të ngarkohen fotografi?",
       "answer": "Mysafirët mund të ngarkojnë foto dhe video deri 30 ditë pas ngjarjes. Qasja në galeri zgjat 12 muaj për Basic dhe 24 muaj për Premium."
+    },
+    {
+      "id": "gallery-savings",
+      "question": "Pse kursej {saving} me „{topPlan}“?",
+      "answer": "„{plan}“ kushton {planPrice}, ndërsa galeria {topGallery} më vete {topGalleryPrice}. Veçmas do të paguanit {apart}. Me „{topPlan}“ i merrni bashkë për {topPlanPrice}. Për ngjarje biznesi e njëjta vlen për „{companyPlan}“ dhe „{companyTopPlan}“. Krahasimi është për blerje të re."
+    },
+    {
+      "id": "package-upgrade",
+      "question": "Sa paguaj shtesë nëse e kam tashmë „{plan}“?",
+      "answer": "Nëse keni paguar {planPrice} për „{plan}“, kalimi në „{topPlan}“ për të njëjtën ngjarje kushton edhe {upgrade}. Gjithsej paguani {topPlanPrice}."
     }
-  ]
+  ],
+  "eventCalendar": {
+    "title": "Kalendari",
+    "subtitle": "Takime dhe pagesa, së bashku me afatet nga detyrat dhe buxheti.",
+    "add": "Shto në kalendar",
+    "addOn": "Shto më {day}",
+    "edit": "Ndrysho",
+    "kind": "Lloji",
+    "kinds": {
+      "MEETING": "Takim",
+      "PAYMENT": "Pagesë",
+      "TASK": "Afat nga detyrat",
+      "EXPENSE": "Afat nga buxheti"
+    },
+    "name": "Titulli",
+    "namePh": {
+      "MEETING": "p.sh. Degustim në restorant",
+      "PAYMENT": "p.sh. Kapar për fotografin"
+    },
+    "day": "Dita",
+    "time": "Ora",
+    "place": "Vendi",
+    "amount": "Shuma ({currency})",
+    "note": "Shënim",
+    "missing": "Shkruani titullin dhe ditën.",
+    "inMonth": "Në këtë muaj",
+    "empty": "Nuk ka asgjë të planifikuar për këtë muaj.",
+    "paid": "E paguar",
+    "held": "U mbajt",
+    "confirmDelete": "Të fshihet „{title}“ nga kalendari?"
+  },
+  "moodboard": {
+    "title": "Tabela e frymëzimit",
+    "subtitle": "Foto, ngjyra, lidhje dhe shënime në një vend. Mysafirët nuk e shohin.",
+    "addPictures": "Shto foto",
+    "uploading": "Po ngarkohet…",
+    "colour": "Ngjyra",
+    "addColour": "Shto ngjyrë",
+    "wordsPh": "Shënim ose lidhje, p.sh. https://…",
+    "addWords": "Shto",
+    "notePh": "Shënim",
+    "empty": "Tabela është bosh",
+    "emptyBody": "Shtoni një foto, ngjyrë ose lidhje që ju pëlqen.",
+    "tooLarge": "„{name}“ është më e madhe se 15 MB.",
+    "confirmDelete": "Të fshihet nga tabela?"
+  },
+  "playlist": {
+    "title": "Lista juaj muzikore",
+    "link": "Lidhja e listës në Spotify",
+    "player": "Lista në Spotify",
+    "songs": "Këngët për DJ-në",
+    "how": "Spotify nuk lejon leximin e drejtpërdrejtë të këngëve. Eksportoni listën në një skedar CSV dhe importojeni këtu, p.sh. me",
+    "import": "Importo këngë nga skedari",
+    "imported": "Këngë të shtuara: {n}.",
+    "remove": "Hiqe „{song}“",
+    "badLink": "Shkruani lidhjen e një liste në Spotify.",
+    "badFile": "Nuk ka këngë në skedar. Nevojitet një skedar CSV ose TXT deri në 5 MB."
+  }
 }

@@ -7,6 +7,7 @@ import { DEFAULT_ENTRY } from "@/config/entryCatalog.js";
 import { getUsername } from "@/services/auth.service";
 import { enteredCompanyInfo, hasCompanyInfo } from "@/utils/companyInfo";
 import { ageOf } from "@/utils/celebratedAge";
+import { askedQuestions } from "@/utils/guestQuestions";
 import { enteredSchoolInfo, hasSchoolInfo } from "@/utils/schoolInfo";
 
 /**
@@ -169,6 +170,7 @@ export function buildEventFullPayload({
       deadline: rsvpConfig?.deadline || "",
       maxGuests: rsvpConfig?.maxGuests || 5,
       contactMethod: rsvpConfig?.contactMethod || "email",
+      customQuestions: askedQuestions(rsvpConfig?.customQuestions),
       borderRadius: rsvpConfig?.borderRadius || "8px",
     },
 

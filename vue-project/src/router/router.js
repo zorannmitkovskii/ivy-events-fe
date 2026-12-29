@@ -357,6 +357,8 @@ const routes = [
           { path: "events/overview", name: "dashboard.overview", component: OverviewPage },
           { path: "events/guests", name: "dashboard.guests", component: GuestsPage },
           { path: "events/tasks", name: "dashboard.tasks", component: TasksPage },
+          { path: "events/calendar", name: "dashboard.calendar", component: () => import("@/pages/dashboard/EventCalendarPage.vue") },
+          { path: "events/moodboard", name: "dashboard.moodboard", component: () => import("@/pages/dashboard/MoodboardPage.vue") },
           { path: "events/tables", name: "dashboard.tables", component: TablesSeatingPage },
           { path: "events/catering", name: "dashboard.catering", component: () => import("@/pages/dashboard/CateringPage.vue") },
           { path: "events/check-in", name: "dashboard.check-in", component: () => import("@/pages/dashboard/CheckInPage.vue") },

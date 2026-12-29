@@ -53,7 +53,7 @@ export function createInvitationState({ preset, t, isEditMode, formatDateFull, r
   const cardStyle = reactive({ ...preset.cardStyle });
   const spacingPreset = ref('balanced');
   const rsvpConfig = reactive({
-    deadline: '', maxGuests: 5, showDietary: true, borderRadius: '8px',
+    deadline: '', maxGuests: 5, showDietary: true, borderRadius: '8px', customQuestions: [],
   });
 
   /* ---- Config reactive ------------------------------------------- */

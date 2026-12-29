@@ -165,7 +165,9 @@ const planLabel = computed(() => {
 const allNavItems = [
   { key: 'overview', group: 'main', path: 'overview', labelKey: 'sidebar.overview', icon: DashIcons.overview },
   { key: 'tasks', group: 'plan', path: 'tasks', labelKey: 'sidebar.tasks', icon: DashIcons.tasks },
+  { key: 'calendar', group: 'plan', path: 'calendar', labelKey: 'sidebar.calendar', icon: DashIcons.calendar },
   { key: 'budget', group: 'plan', path: 'budget', labelKey: 'sidebar.budget', icon: DashIcons.budget },
+  { key: 'moodboard', group: 'plan', path: 'moodboard', labelKey: 'sidebar.moodboard', icon: DashIcons.gallery },
   { key: 'quotes', group: 'plan', path: 'quotes', labelKey: 'sidebar.vendors', icon: DashIcons.vendors },
   { key: 'catering', group: 'plan', path: 'catering', labelKey: 'sidebar.catering', icon: DashIcons.catering },
   { key: 'team', group: 'plan', path: 'team', labelKey: 'sidebar.partner', icon: DashIcons.team },

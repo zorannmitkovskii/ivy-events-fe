@@ -32,6 +32,7 @@ export const rsvpService = {
       rsvpDate: null,
       isVip: false,
       checkInStatus: false,
+      answers: formData.answers || [],
     };
 
     const response = await publicApi.post('/public/guests', payload);

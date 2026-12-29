@@ -27,7 +27,8 @@
         </svg>
       </button>
     </div>
-    <p class="faq-copied" role="status">{{ copied ? $t('faq.copied') : '' }}</p>
+    <p class="faq-copied" role="status">{{ copied ? $t('faq.copied') : byHand ? $t('faq.copyByHand') : '' }}</p>
+    <input v-if="byHand" ref="address" class="faq-address" type="text" readonly :value="byHand" :aria-label="$t('faq.copyByHand')" data-testid="faq-address" @focus="$event.target.select()" />
 
     <div v-show="open" :id="`${itemId}-answer`" class="faq-answer">
       <p>{{ answer }}</p>
@@ -37,7 +38,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref } from 'vue'
+import { nextTick, onBeforeUnmount, ref } from 'vue'
 
 /** One question. Its `itemId` is its address: /mk/faq#payment opens exactly this one. */
 const props = defineProps({
@@ -50,6 +51,9 @@ defineEmits(['toggle'])
 
 const COPIED_MS = 2500
 const copied = ref(false)
+/** The address to copy by hand, where the clipboard is not allowed. */
+const byHand = ref('')
+const address = ref(null)
 let timer = null
 onBeforeUnmount(() => clearTimeout(timer))
 
@@ -57,12 +61,14 @@ async function copyLink() {
   const link = `${window.location.origin}${window.location.pathname}#${props.itemId}`
   try {
     await navigator.clipboard.writeText(link)
+    byHand.value = ''
     copied.value = true
     clearTimeout(timer)
     timer = setTimeout(() => { copied.value = false }, COPIED_MS)
   } catch {
-    // No clipboard here: the address bar then carries the link instead.
-    window.history.replaceState(window.history.state, '', link)
+    byHand.value = link
+    await nextTick()
+    address.value?.focus()
   }
 }
 </script>
@@ -159,6 +165,19 @@ async function copyLink() {
   font-size: 14px;
   color: var(--moss);
   text-align: right;
+}
+
+.faq-address {
+  width: 100%;
+  min-height: 48px;
+  margin: 6px 0 16px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
 }
 
 .faq-answer {

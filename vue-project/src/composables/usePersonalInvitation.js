@@ -10,10 +10,13 @@ import { guestLinksService } from '@/services/guestLinks.service'
  */
 export function usePersonalInvitation(code) {
   const invitedPeople = ref([])
+  /** To the couple's own questions, from an earlier reply. */
+  const previousAnswers = ref([])
 
   async function load() {
     if (!code) return
     const opened = await guestLinksService.open(code).catch(() => null)
+    previousAnswers.value = opened?.answers || []
     invitedPeople.value = opened?.people || []
   }
 
@@ -35,8 +38,9 @@ export function usePersonalInvitation(code) {
       })),
       note: form.message || null,
       language,
+      answers: form.answers || [],
     })
   }
 
-  return { invitedPeople, load, reply }
+  return { invitedPeople, previousAnswers, load, reply }
 }

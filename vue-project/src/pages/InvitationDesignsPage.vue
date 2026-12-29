@@ -54,7 +54,7 @@
         </div>
         </div>
 
-        <div v-if="loading" class="empty" role="status">{{ t('designs.loading') }}</div>
+        <div v-if="loading" class="empty loading" role="status">{{ t('designs.loading') }}</div>
 
         <p v-else-if="error" class="empty" role="alert">{{ error }}</p>
 
@@ -256,7 +256,7 @@ const offer = computed(() => (hasCategoryPage(category.value) ? filled(tm('desig
 const questions = computed(() => {
   if (!occasion.value) return []
   const own = answeredQuestions(tm(`designs.byCategory.${category.value}.questions`), sums.value)
-  // A wedding's gallery is not in its packages: what the two cost together.
+  // On a wedding's smaller packages the gallery is added: what the two cost together.
   const both = category.value === 'WEDDING'
     && withGalleryQuestion(tm('priceOverview.withGallery'), packagesOf('WEDDING'), packagesOf('GALLERY'), locale.value)
   return both ? [...own, both] : own
@@ -543,6 +543,8 @@ const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.4 4.5 6.9 4.5c2.2 0 3.9 1.2 5
 .heart {position:absolute;top:8px;right:8px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#1e3d30;box-shadow:0 2px 10px rgba(20,32,25,.18)}
 
 .empty .btn {margin-top:16px}
+/* What follows the list stays below the screen until the designs are here. */
+.loading {min-height:100vh}
 .more {display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:36px;color:var(--ink-2)}
 .more p {margin:0;font-size:16px}
 
@@ -551,6 +553,7 @@ const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.4 4.5 6.9 4.5c2.2 0 3.9 1.2 5
 }
 /* Two in a row on a phone, and the filters on one line that slides. */
 @media (max-width:760px) {
+  .offer {min-height:4.5em}
   .ivy-site .designs {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
   .choice {grid-template-columns:minmax(0,1fr);gap:6px}
   .choice > span {padding-top:0}

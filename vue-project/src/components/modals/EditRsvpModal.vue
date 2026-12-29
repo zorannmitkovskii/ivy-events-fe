@@ -61,6 +61,8 @@
           ><span v-if="localContactMethod === m.key" aria-hidden="true">✓ </span>{{ t('editSection.' + m.key + 'Option') }}</button>
         </div>
       </div>
+
+      <RsvpQuestionsField :model-value="localQuestions" @update:model-value="localQuestions = $event; emitChange()" />
     </div>
 
   </BaseModal>
@@ -72,6 +74,7 @@ import { useI18n } from 'vue-i18n';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import DateInput from '@/components/generic/DateInput.vue';
 import FieldGuide from '@/components/invitations/shared/FieldGuide.vue';
+import RsvpQuestionsField from '@/components/modals/RsvpQuestionsField.vue';
 import SectionStateNotice from '@/components/invitations/shared/SectionStateNotice.vue';
 import { DEFAULT_TIMEZONE, rsvpDeadlineProblem, rsvpReplyByDate } from '@/utils/eventBasics';
 import { formatCalendarDate } from '@/utils/creationDraft';
@@ -87,6 +90,8 @@ const props = defineProps({
   rsvpDeadline: { type: String, default: '' },
   maxGuests: { type: Number, default: 5 },
   contactMethod: { type: String, default: 'email' },
+  /** The couple's own questions (utils/guestQuestions). */
+  customQuestions: { type: Array, default: () => [] },
   // INV-104: the deadline is the end of that day where the event is, checked
   // in the event's zone — not the browser's.
   eventDateTime: { type: String, default: '' },
@@ -112,12 +117,14 @@ const emit = defineEmits(['close', 'change', 'show']);
 const localDeadline = ref(props.rsvpDeadline);
 const localMaxGuests = ref(props.maxGuests);
 const localContactMethod = ref(props.contactMethod);
+const localQuestions = ref(props.customQuestions);
 
 watch(() => props.open, (v) => {
   if (v) {
     localDeadline.value = props.rsvpDeadline;
     localMaxGuests.value = props.maxGuests;
     localContactMethod.value = props.contactMethod;
+    localQuestions.value = props.customQuestions;
   }
 }, { immediate: true });
 
@@ -126,6 +133,7 @@ watch(() => props.open, (v) => {
 watch(() => props.rsvpDeadline, (v) => { localDeadline.value = v; });
 watch(() => props.maxGuests, (v) => { localMaxGuests.value = v; });
 watch(() => props.contactMethod, (v) => { localContactMethod.value = v; });
+watch(() => props.customQuestions, (v) => { localQuestions.value = v; });
 
 // Left empty, the invitation still names a day: 14 days before the event.
 const deadlineHint = computed(() => {
@@ -156,6 +164,7 @@ function getPayload() {
     deadline: localDeadline.value,
     maxGuests: localMaxGuests.value,
     contactMethod: localContactMethod.value,
+    customQuestions: localQuestions.value,
   };
 }
 

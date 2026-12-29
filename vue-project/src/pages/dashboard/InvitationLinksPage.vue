@@ -60,7 +60,7 @@
         <!-- Gallery Upload -->
         <LinkCard
           :title="t('invitationLinks.gallery')"
-          :description="t('invitationLinks.galleryDesc')"
+          :description="`${t('invitationLinks.galleryDesc')} ${t('qrGallery.whoSees')}`"
           :url="galleryUrl"
           qr-file-name="gallery-qr-code.png"
         >

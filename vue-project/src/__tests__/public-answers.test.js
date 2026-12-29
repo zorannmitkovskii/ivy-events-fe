@@ -9,7 +9,7 @@ import { withGalleryQuestion } from '@/utils/packagePrice'
 /** What the public pages answer: the FAQ's address, the gallery example, a design's description. */
 
 const lists = {
-  WEDDING: [{ packageType: 'INV_BASIC', name: 'BASIC', price: 2999 }, { packageType: 'INV_PRO', name: 'PRO', price: 4999 }],
+  WEDDING: [{ packageType: 'INV_BASIC', name: 'BASIC', price: 2999 }, { packageType: 'INV_PREMIUM', name: 'PREMIUM', price: 8999, gallery: { storageBytes: 5 * 1024 ** 3, uploadDays: 30, accessMonths: 24 } }],
   GALLERY: [{ packageType: 'GALLERY_BASIC', name: 'BASIC', price: 2000 }],
 }
 vi.mock('@/services/package.service', () => ({ packageService: { listByCategory: async (category) => lists[category] || [] } }))
@@ -53,9 +53,9 @@ describe('a count in Macedonian', () => {
 describe('the price of an invitation with a gallery', () => {
   const total = (gallery) => withGalleryQuestion(mk.priceOverview.withGallery, lists.WEDDING, gallery, 'mk')?.answer
 
-  it('follows the gallery and leaves Pro as it is', () => {
-    expect(total(lists.GALLERY)).toMatch(/4\.999.*2\.999.*2\.000.*Pro чини 4\.999/)
-    expect(total([{ packageType: 'GALLERY_BASIC', name: 'BASIC', price: 2500 }])).toMatch(/5\.499.*2\.999.*2\.500.*Pro чини 4\.999/)
+  it('follows the gallery and names the package that includes one', () => {
+    expect(total(lists.GALLERY)).toMatch(/4\.999.*2\.999.*2\.000.*Premium за 8\.999/)
+    expect(total([{ packageType: 'GALLERY_BASIC', name: 'BASIC', price: 2500 }])).toMatch(/5\.499.*2\.999.*2\.500.*Premium за 8\.999/)
   })
 
   it('is not said while a price is not known', () => {
@@ -97,10 +97,13 @@ describe('the gallery tried as a guest', () => {
     await at('gallery-demo-preview').trigger('click')
     expect(wrapper.findAll('.photos img')).toHaveLength(2)
     await at('gallery-demo-send').trigger('click')
-    expect(wrapper.text()).toContain('Ова е пример. Фотографиите не се зачувуваат.')
+    expect(at('gallery-demo-host').findAll('img')).toHaveLength(2)
+    expect(at('gallery-demo-count').text()).toBe('2 фотографии')
+    expect(at('gallery-demo-host').text()).toContain('Додадени се 2 примерни фотографии. Ништо не е зачувано.')
     expect(wrapper.get('a').attributes('href')).toContain('category=gallery')
     await at('gallery-demo-again').trigger('click')
     expect(wrapper.findAll('[aria-pressed="true"]')).toHaveLength(0)
+    expect(at('gallery-demo-host').findAll('img')).toHaveLength(0)
   })
 })
 

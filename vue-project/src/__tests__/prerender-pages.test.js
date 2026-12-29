@@ -111,7 +111,7 @@ describe('the prices in the pages', () => {
   const priced = {
     ...data,
     packages: {
-      WEDDING: [pkg('WEDDING', 'INV_PRO', 'PRO', 4999), pkg('WEDDING', 'INV_BASIC', 'BASIC', 2999), pkg('WEDDING', 'INV_PREMIUM', 'PREMIUM', 0)],
+      WEDDING: [pkg('WEDDING', 'INV_PRO', 'PRO', 4999), pkg('WEDDING', 'INV_BASIC', 'BASIC', 2999), pkg('WEDDING', 'INV_PREMIUM', 'PREMIUM', 8999, 5, 24), pkg('WEDDING', 'INV_PRO', 'NO PRICE', 0)],
       BIRTHDAY: party('BIRTHDAY', PARTY), PROM: party('PROM', PARTY), GRADUATION: party('GRADUATION', PARTY),
       CORPORATE: party('CORPORATE', ['Покана', 'Настан', 'Комплет']),
       GALLERY: [pkg('GALLERY', 'GALLERY_BASIC', 'BASIC', 2000, 3, 12), pkg('GALLERY', 'GALLERY_PREMIUM', 'PREMIUM', 3000, 5, 24)],
@@ -123,16 +123,17 @@ describe('the prices in the pages', () => {
 
   it('lists every package with its sum and its gallery, and never a price of 0', () => {
     const all = rows(body('mk/packages')).map(([occasion, plan, , , photos]) => [occasion, plan, photos])
-    // Two weddings, as the third here has no price; with it the page has 17.
-    expect(all).toHaveLength(2 + 4 * 3 + 2)
+    // The fourth wedding package here has no price.
+    expect(all).toHaveLength(3 + 4 * 3 + 2)
     expect(all.filter(([occasion]) => ['Свадби', 'Матура', 'Самостојна галерија'].includes(occasion))).toEqual([
       ['Свадби', 'Basic', expect.stringContaining('се додава, од 2')],
       ['Свадби', 'Pro', expect.stringContaining('се додава, од 2')],
+      ['Свадби', 'Premium', 'да, 5 GB, 24 месеци од уплатата'],
       ['Матура', 'Покана', 'не'],
       ['Матура', 'Прослава', 'не'],
-      ['Матура', 'Спомени', 'да, 5 GB, 24 месеци'],
-      ['Самостојна галерија', 'Basic', 'да, 3 GB, 12 месеци'],
-      ['Самостојна галерија', 'Premium', 'да, 5 GB, 24 месеци'],
+      ['Матура', 'Спомени', 'да, 5 GB, 24 месеци од уплатата'],
+      ['Самостојна галерија', 'Basic', 'да, 3 GB, 12 месеци од уплатата'],
+      ['Самостојна галерија', 'Premium', 'да, 5 GB, 24 месеци од уплатата'],
     ])
     expect(rows(body('mk/packages')).every(([, , price]) => /[1-9]/.test(price))).toBe(true)
     expect(rows(body('mk/qr-galerija')).map((row) => row[2])).toEqual(['3 GB', '5 GB'])
@@ -146,7 +147,14 @@ describe('the prices in the pages', () => {
     const answers = Object.fromEntries(find('mk/faq').map((item) => [item.name, item.acceptedAnswer.text]))
     expect(answers['Колку чини дигитална покана?']).toMatch(/почнува од 790.*За свадба почнува од 2\.999/)
     expect(answers['Кој пакет вклучува распоред на маси?']).toMatch(/Прослава за 1\.490.*Настан за 1\.490.*Pro за 4\.999/)
-    expect(answers['Дали галеријата е вклучена во поканата?']).toMatch(/Спомени и Комплет од 3\.490.*од 2\.000/)
+    expect(answers['Дали галеријата е вклучена во поканата?']).toMatch(/Спомени и Комплет од 3\.490.*Premium за 8\.999.*од 2\.000/)
+  })
+
+  it('says what the largest package saves and what the way up to it costs, apart', () => {
+    for (const path of ['mk/faq', 'mk/packages']) {
+      expect(body(path), path).toMatch(/Зошто заштедувам 1\.000[^<]*„Спомени“\?<\/h3>\n<p>[^<]*1\.490[^<]*3\.000[^<]*4\.490[^<]*3\.490/)
+      expect(body(path), path).toMatch(/Колку доплаќам ако веќе имам „Прослава“\?<\/h3>\n<p>[^<]*1\.490[^<]*уште 2\.000[^<]*3\.490/)
+    }
   })
 
   it('answers what an occasion costs', () => {
@@ -154,9 +162,9 @@ describe('the prices in the pages', () => {
     expect(body('mk/designs/wedding')).not.toMatch(/\{\w+\}/)
   })
 
-  it('adds a wedding invitation and a gallery up in three places, apart from Pro', () => {
+  it('adds a wedding invitation and a gallery up in three places, and names the package with one', () => {
     for (const path of ['mk/faq', 'mk/designs/wedding', 'mk/qr-galerija']) {
-      expect(body(path), path).toMatch(/Колку чини свадбена покана со QR галерија\?<\/h3>\n<p>[^<]*4\.999[^<]*2\.999[^<]*2\.000[^<]*Pro чини 4\.999/)
+      expect(body(path), path).toMatch(/Колку чини свадбена покана со QR галерија\?<\/h3>\n<p>[^<]*4\.999[^<]*2\.999[^<]*2\.000[^<]*Premium за 8\.999/)
     }
     expect(body('mk/designs/prom')).not.toContain('QR галерија?')
     expect(body('mk/designs/wedding')).toContain('/mk/packages?category=wedding">Спореди свадбени пакети</a>')

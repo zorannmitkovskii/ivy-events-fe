@@ -69,6 +69,33 @@ test.describe('a guest on a phone', () => {
     expect(sent[1].inviteStatus).toBe('CONFIRMED')
   })
 
+  test('answers the couple\'s own questions', async ({ page }) => {
+    await stub(page)
+    let sent = null
+    await page.route('**/public/invitation-page/**', (route) => route.fulfill(json({
+      ...PAGE,
+      rsvpConfig: { customQuestions: [
+        { id: 'bus', text: 'Ви треба превоз?', options: ['Да', 'Не'] },
+        { id: 'song', text: 'Која песна ве крева?', options: [] },
+      ] },
+    })))
+    await page.route('**/public/guests', (route) => {
+      sent = route.request().postDataJSON()
+      return route.fulfill(json({ id: 'g-1' }))
+    })
+    await page.goto(`/mk/invitations/ohrid?eventId=${EVENT}`)
+    await openWithOneTap(page)
+
+    const inv = pageOf(page)
+    await inv.locator('[data-a="yes"]').click()
+    await inv.locator('input[name="name"]').fill('Ана Петрова')
+    await inv.getByLabel('Ви треба превоз?').selectOption('Да')
+    await inv.getByLabel('Која песна ве крева?').fill('Јовано')
+    await inv.locator('form [type=submit]').click()
+    await expect(inv.locator('form.sent')).toHaveCount(1)
+    expect(JSON.stringify(sent)).toContain('{"id":"bus","answer":"Да"},{"id":"song","answer":"Јовано"}')
+  })
+
   test('is in the language of its address', async ({ page }) => {
     await stub(page)
     await page.goto(`/en/invitations/ohrid?eventId=${EVENT}`)
