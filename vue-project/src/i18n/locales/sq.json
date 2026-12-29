@@ -431,7 +431,6 @@
       "terms": "Kushtet e Shërbimit",
       "privacy": "Politika e Privatësisë",
       "visualLabel": "JU JENI TË FTUAR",
-      "visualDate": "15 · 06 · 2026",
       "visualQuote": "“Planifikimi fillon me një hap të vogël e të bukur.”"
     },
     "placeholders": {
@@ -534,6 +533,7 @@
     },
     "draftNotice": {
       "text": "Ftesa juaj është ruajtur vetëm në këtë shfletues. Pasi të hyni, do të ruhet në llogarinë tuaj.",
+      "kept": "Ftesa që keni filluar mbetet e ruajtur. Pasi të hyni, do të jetë edhe në llogarinë tuaj.",
       "back": "Kthehu te ftesa",
       "design": "Dizajni i zgjedhur: {name}"
     },
@@ -2819,6 +2819,9 @@
       "jump": "Paketat e galerisë",
       "alone": "Galeri më vete · Nuk nevojitet ftesë",
       "addToWedding": "Galeria për fotot e mysafirëve shtohet veçmas, në çdo paketë, nga {price}",
+      "pick": "Zgjidh galerinë",
+      "finalTitle": "Mblidhni fotot e të ftuarve në një vend",
+      "finalBody": "Zgjidhni sa gjatë të mbeten online: 12 ose 24 muaj.",
       "see": "Shiko galeritë",
       "rows": {
         "storage": "Hapësirë",
@@ -2884,8 +2887,14 @@
       "GALLERY_BASIC": "Për foto që do t’i shkarkoni brenda vitit.",
       "GALLERY_PREMIUM": "Për foto që doni të mbeten online dy vjet."
     },
+    "whoForCorporate": {
+      "INV_BASIC": "Për ngjarje me ftesë dhe listë pjesëmarrësish.",
+      "INV_PRO": "Për konferencë ose darkë me radhitje nëpër tavolina dhe foto nga pjesëmarrësit.",
+      "INV_PREMIUM": "Për ngjarje me afate për ekipin, PDF të detajuar dhe foto që ruhen dy vjet."
+    },
     "chosen": {
       "line": "{occasion} · {plan} · {price} kur publikoni",
+      "galleryLine": "Galeri më vete · {plan} · {price}",
       "notNow": "Tani nuk paguani.",
       "change": "Ndrysho paketën"
     }
@@ -3561,7 +3570,7 @@
         "hidden": "„{section}“ është e fshehur — të ftuarit nuk do ta shohin. Ajo që keni futur ruhet.",
         "hiddenEntry": "Animacioni hyrës është i fikur — të ftuarit e shohin ftesën menjëherë.",
         "heroPhoto": "Fotografia kryesore është fotografi shembull e dizajnit.",
-        "detailsDefault": "„{section}“ shfaq oraret shembull të dizajnit derisa të shtoni tuajat.",
+        "noTimes": "„{section}“: nuk është shënuar ceremonia ose pritja, prandaj mysafirët nuk shohin orare.",
         "empty": "„{section}“ është bosh, prandaj nuk shfaqet në ftesë.",
         "exampleItems": "„{section}“ ka ende zëra shembull të dizajnit ({count}).",
         "privateOnly": "Programin e shohin vetëm të ftuarit me lidhjen private.",
@@ -3681,7 +3690,8 @@
       },
       "examples": {
         "badge": "Shembull",
-        "note": "Pikat e shënuara me “Shembull” janë vetëm për shfaqje dhe nuk ruhen. Shtoni pikat tuaja që të shfaqen në ftesë."
+        "note": "Pikat e shënuara me “Shembull” janë vetëm për shfaqje dhe nuk ruhen. Shtoni pikat tuaja që të shfaqen në ftesë.",
+        "noteTimes": "Oraret e shënuara me “Shembull” janë nga dizajni dhe nuk ruhen. Ndryshoni orën ose konfirmoni që është e saktë."
       }
     },
     "sectionStates": {
@@ -5481,6 +5491,7 @@
     "breadcrumb": "Shtegu"
   },
   "designs": {
+    "fromPro": "Nga Pro",
     "byCategory": {
       "WEDDING": {
         "title": "Ftesa për dasmë",

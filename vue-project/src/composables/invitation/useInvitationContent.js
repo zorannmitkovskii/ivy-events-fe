@@ -12,7 +12,8 @@ import {
   normalizeBasics, epochToZonedWallClock, isValidTimeZone,
 } from '@/utils/eventBasics';
 import { EventDetailTypeSortOrder } from '@/enums/EventDetailType';
-import { withoutUnsavedExamples } from '@/utils/creationSteps';
+import { isUnsavedExample, withoutUnsavedExamples } from '@/utils/creationSteps';
+import { exampleText } from '@/config/designPresets/exampleTexts.js';
 import { companyInfoOf } from '@/utils/companyInfo';
 import { ageOf } from '@/utils/celebratedAge';
 import { schoolInfoOf } from '@/utils/schoolInfo';
@@ -256,25 +257,71 @@ export function createInvitationContent(ctx) {
   /*  Backend data application                                        */
   /* ================================================================ */
 
+  const ceremonyOf = (list) => list.find((d) => d.type === 'CHURCH' || d.type === 'REGISTRATION');
+  const receptionOf = (list) => list.find((d) => d.type === 'RECEPTION');
+
   /**
    * The event's own details on the ceremony and reception cards. One it does
    * not have is left out: the design's example time ("16:00") next to a real
    * reception would be read as the event's.
    */
+  const detailFields = (key, item) => ({
+    [`${key}Date`]:   item?.eventDate || '',
+    [`${key}Time`]:   item?.time || '',
+    [`${key}Venue`]:  item ? t('detailTypes.' + item.type) : '',
+    [`${key}MapUrl`]: item ? buildMapUrl(item.location) : '',
+  });
+  const cardFields = (list) => ({
+    ...detailFields('ceremony', ceremonyOf(list)),
+    ...detailFields('reception', receptionOf(list)),
+  });
   function drawDetails(sorted) {
-    const draw = (key, item) => {
-      config[`${key}Date`]   = item?.eventDate || '';
-      config[`${key}Time`]   = item?.time || '';
-      config[`${key}Venue`]  = item ? t('detailTypes.' + item.type) : '';
-      config[`${key}MapUrl`] = item ? buildMapUrl(item.location) : '';
-    };
-    const ceremony = sorted.find((d) => d.type === 'CHURCH' || d.type === 'REGISTRATION');
-    const reception = sorted.find((d) => d.type === 'RECEPTION');
     // Only a place or a countdown entered: the cards stay as they were.
-    if (!ceremony && !reception) return;
-    draw('ceremony', ceremony);
-    draw('reception', reception);
+    if (!ceremonyOf(sorted) && !receptionOf(sorted)) return;
+    Object.assign(config, cardFields(sorted));
   }
+
+  // INV-602: the guest preview draws what guests get — an example that is
+  // only on the editor's screen (an existing event's empty section, INV-401)
+  // is never saved, so it is not drawn there.
+  const forGuests = (items, section) =>
+    (isEditMode.value || isDesignDemo.value ? items : withoutUnsavedExamples(items, section));
+
+  // The event's details as guests get them, in the order of their types.
+  const guestDetails = computed(() => {
+    const listed = eventDetails.items.value;
+    const items = listed.length ? forGuests(listed, 'eventDetails') : backendData.value?.weddingDetails || [];
+    return [...items].sort(
+      (a, b) => (EventDetailTypeSortOrder[a.type] || 99) - (EventDetailTypeSortOrder[b.type] || 99)
+    );
+  });
+
+  /**
+   * The ceremony and the reception as a list, for a design that draws a card
+   * for each entry (Elegant Chateau). Guests get only what was entered; the
+   * design's example times are for its demo and the editor.
+   */
+  const detailCards = computed(() => {
+    const items = guestDetails.value;
+    return [[ceremonyOf(items), 'heart'], [receptionOf(items), 'drinks']]
+      .filter(([item]) => item)
+      .map(([item, icon]) => ({
+        icon,
+        title: t('detailTypes.' + item.type),
+        eventDate: item.eventDate || '',
+        time: item.time || '',
+        mapUrl: buildMapUrl(item.location),
+      }));
+  });
+
+  // The organiser's preview of an event not published yet still shows the
+  // example times: it asks above the invitation to change, confirm or hide them.
+  const asksAboutExamples = computed(() =>
+    route.query.preview === '1' && ['DRAFT', 'PENDING'].includes(backendData.value?.event?.status || 'DRAFT'));
+
+  /** The ceremony and reception cards of the other designs: never an example time for guests. */
+  const shownDetails = computed(() =>
+    (isEditMode.value || isDesignDemo.value || asksAboutExamples.value ? config : cardFields(guestDetails.value)));
 
   function applyBackendData(data) {
     const ev = data.event;
@@ -647,13 +694,12 @@ export function createInvitationContent(ctx) {
       drawDetails(sorted);
     }, { deep: true });
 
-    // INV-602: the guest preview draws what guests get — an example that is
-    // only on the editor's screen (an existing event's empty section, INV-401)
-    // is never saved, so it is not drawn there.
-    const forGuests = (items, section) =>
-      (isEditMode.value || isDesignDemo.value ? items : withoutUnsavedExamples(items, section));
+    // The design's example is written in Macedonian; shown in the page's
+    // language, never changed in the list. What a person wrote stays as it is.
+    const descriptionOf = (item, section) =>
+      (isUnsavedExample(item, section) ? exampleText(item.description, locale.value) : item.description) || '';
 
-    watch(() => [agenda.items.value, isEditMode.value, isDesignDemo.value], ([all]) => {
+    watch(() => [agenda.items.value, isEditMode.value, isDesignDemo.value, locale.value], ([all]) => {
       const items = forGuests(all, 'agenda');
       // INV-402: an emptied programme is empty in the preview too — not the
       // design's demo schedule.
@@ -681,7 +727,7 @@ export function createInvitationContent(ctx) {
           timePeriod,
           type:        typeKey,
           title:       typeKey ? t('agenda.types.' + typeKey) : '',
-          description: a.description || '',
+          description: descriptionOf(a, 'agenda'),
         };
       });
     }, { deep: true });
@@ -694,11 +740,11 @@ export function createInvitationContent(ctx) {
     // Default placeholder images for stories (saved on init before watchers run)
     const _defaultStoryImages = config.stories.map(s => s.imageUrl);
 
-    watch(() => [ourStory.items.value, isEditMode.value, isDesignDemo.value], ([all]) => {
+    watch(() => [ourStory.items.value, isEditMode.value, isDesignDemo.value, locale.value], ([all]) => {
       const items = forGuests(all, 'ourStory');
       if (!items.length) { config.stories = []; config.storyParagraphs = []; return; }
       config.stories = items.map((s, i) => {
-        const desc = s.description || '';
+        const desc = descriptionOf(s, 'ourStory');
         const sType = s.storyType || s.type || '';
         const hideTitle = s.showTitle === false;
         const title = hideTitle ? '' : (sType ? t('storyTypes.' + sType) : (s.title || ''));
@@ -718,7 +764,7 @@ export function createInvitationContent(ctx) {
   }
 
   return {
-    isPrivate, isDesignDemo, serverRsvpDeadline, refreshRsvpMessage, heroEventData,
+    isPrivate, isDesignDemo, detailCards, shownDetails, serverRsvpDeadline, refreshRsvpMessage, heroEventData,
     photos, heroFile, ourStoryFiles, collageFiles, showHeroPreview,
     pickPhoto, removePhoto, restorePhoto, brokenPhoto,
     parseTimeToMinutes,

@@ -583,7 +583,6 @@
       "terms": "Terms of Service",
       "privacy": "Privacy Policy",
       "visualLabel": "YOU ARE INVITED",
-      "visualDate": "15 · 06 · 2026",
       "visualQuote": "“Planning begins with one small, beautiful step.”"
     },
     "placeholders": {
@@ -686,6 +685,7 @@
     },
     "draftNotice": {
       "text": "Your invitation is saved only in this browser. Once you are signed in it will be saved to your account.",
+      "kept": "The invitation you started is kept. Once you are signed in it will be in your account too.",
       "back": "Back to your invitation",
       "design": "Chosen design: {name}"
     },
@@ -2971,6 +2971,9 @@
       "jump": "Photo gallery plans",
       "alone": "A gallery on its own · No invitation needed",
       "addToWedding": "The gallery for guests’ photos is added separately, to any package, from {price}",
+      "pick": "Choose a gallery",
+      "finalTitle": "Collect your guests’ photos in one place",
+      "finalBody": "Choose how long they stay online: 12 or 24 months.",
       "see": "See the galleries",
       "rows": {
         "storage": "Storage",
@@ -3036,8 +3039,14 @@
       "GALLERY_BASIC": "For photos you will download within the year.",
       "GALLERY_PREMIUM": "For photos you want to keep online for two years."
     },
+    "whoForCorporate": {
+      "INV_BASIC": "For an event with an invitation and a list of attendees.",
+      "INV_PRO": "For a conference or dinner with a seating plan and photos from the attendees.",
+      "INV_PREMIUM": "For an event with team deadlines, a detailed PDF and photos kept for two years."
+    },
     "chosen": {
       "line": "{occasion} · {plan} · {price} when you publish",
+      "galleryLine": "Gallery on its own · {plan} · {price}",
       "notNow": "You do not pay now.",
       "change": "Change package"
     }
@@ -3713,7 +3722,7 @@
         "hidden": "“{section}” is hidden — guests won't see it. What you entered is kept.",
         "hiddenEntry": "The opening animation is off — guests see the invitation straight away.",
         "heroPhoto": "The cover photo is the design's example photo.",
-        "detailsDefault": "“{section}” shows the design's example times until you add your own.",
+        "noTimes": "“{section}”: no ceremony or reception is entered, so guests see no times.",
         "empty": "“{section}” is empty, so it is left out of the invitation.",
         "exampleItems": "“{section}” still has the design's example entries ({count}).",
         "privateOnly": "The programme is shown only to guests with the private link.",
@@ -3833,7 +3842,8 @@
       },
       "examples": {
         "badge": "Example",
-        "note": "Entries marked “Example” are only for display and are not saved. Add your own entries for them to appear on the invitation."
+        "note": "Entries marked “Example” are only for display and are not saved. Add your own entries for them to appear on the invitation.",
+        "noteTimes": "Times marked “Example” come from the design and are not saved. Change the time or confirm that it is right."
       }
     },
     "sectionStates": {
@@ -5481,6 +5491,7 @@
     "breadcrumb": "Breadcrumb"
   },
   "designs": {
+    "fromPro": "From Pro",
     "byCategory": {
       "WEDDING": {
         "title": "Wedding invitations",

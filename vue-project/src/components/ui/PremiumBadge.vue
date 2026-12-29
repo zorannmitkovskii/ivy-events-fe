@@ -1,11 +1,11 @@
 <template>
-  <span class="premium-badge" data-testid="premium-badge">{{ t('designs.styles.premium') }}</span>
+  <span class="premium-badge" data-testid="premium-badge">{{ t('designs.fromPro') }}</span>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n';
 
-/** On a design sold with the two higher packages. */
+/** On a design sold with the two higher packages: Pro is enough for it. */
 const { t } = useI18n();
 </script>
 

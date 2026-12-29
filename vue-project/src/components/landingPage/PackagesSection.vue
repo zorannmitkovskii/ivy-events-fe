@@ -47,7 +47,7 @@
             <small>{{ (pkg.currency || 'MKD') === 'MKD' ? $t('packages.denar') : pkg.currency }}</small>
           </div>
 
-          <p class="desc">{{ $te(`packages.whoFor.${pkg.packageType}`) ? $t(`packages.whoFor.${pkg.packageType}`) : '' }}</p>
+          <p class="desc">{{ whoFor(pkg) }}</p>
 
           <p class="adds">{{ i === 0 ? $t('packages.youGet') : $t('packages.extra', { price: extraOver(i), plan: packageName(packages[i - 1], locale) }) }}</p>
           <ul>
@@ -94,7 +94,7 @@ const props = defineProps({
   hideHeading: { type: Boolean, default: false },
 })
 
-const { t, locale } = useI18n()
+const { t, te, locale } = useI18n()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 
@@ -105,6 +105,13 @@ const galleryFrom = computed(() =>
   (category.value === 'WEDDING' && packages.value.length ? priceText(cheapestPackage('GALLERY'), locale.value) : ''))
 const loading = ref(true)
 const failed = ref(false)
+
+/** Who a package is for; a company's event in its own words. */
+function whoFor({ packageType }) {
+  const key = [category.value === 'CORPORATE' && `packages.whoForCorporate.${packageType}`, `packages.whoFor.${packageType}`]
+    .find((each) => each && te(each))
+  return key ? t(key) : ''
+}
 
 const POPULAR_TYPES = ['INV_PRO', 'GALLERY_PREMIUM']
 const isPopular = (pkg) => POPULAR_TYPES.includes(pkg.packageType)

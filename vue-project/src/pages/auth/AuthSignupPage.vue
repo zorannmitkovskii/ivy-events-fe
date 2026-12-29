@@ -4,8 +4,12 @@
     <h1 class="title">{{ heading.title }}</h1>
     <p v-if="heading.subtitle" class="subtitle">{{ heading.subtitle }}</p>
 
-    <DraftAuthNotice />
-    <ChosenPlan v-if="!business" />
+    <!-- A business account is not where a private invitation is saved. -->
+    <template v-if="!business">
+      <ChosenPlan v-if="!draftFirst" />
+      <DraftAuthNotice />
+      <ChosenPlan v-if="draftFirst" />
+    </template>
 
     <!--
       Asked before Google and before the form, because it changes what both of
@@ -17,7 +21,7 @@
       it waits behind one line instead of standing in the way.
     -->
     <button
-      v-if="draftWaiting && !rolesShown"
+      v-if="draftFirst && !rolesShown"
       type="button"
       class="business-toggle"
       data-testid="signup-business-toggle"
@@ -358,12 +362,12 @@ const accountType = ref(TYPE_FROM_LINK[route.query.type]
 /** What the business components call it; empty for a personal account. */
 const business = computed(() => ({ [VENDOR]: "vendor", [AGENCY]: "agency" }[accountType.value] ?? ""));
 
-const { draftWaiting, designLine } = useDraftHeading();
+const { draftFirst, designLine } = useDraftHeading();
 const rolesShown = ref(accountType.value !== "PERSONAL");
 
 const heading = computed(() => {
   if (business.value) return { title: tApp(`auth.signup.${business.value}.title`), subtitle: "" };
-  if (draftWaiting) return { title: tApp("auth.signup.draftTitle"), subtitle: tApp("auth.signup.draftSubtitle") };
+  if (draftFirst.value) return { title: tApp("auth.signup.draftTitle"), subtitle: tApp("auth.signup.draftSubtitle") };
   return { title: t("register.title"), subtitle: t("register.subtitle") };
 });
 

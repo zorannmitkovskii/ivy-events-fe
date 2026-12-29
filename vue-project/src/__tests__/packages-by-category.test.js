@@ -22,7 +22,7 @@ vi.mock('vue-router', async () => ({
 
 const { __resetPublicCatalog } = await import('@/composables/usePublicCatalog')
 const { forgetPackages } = await import('@/composables/usePackagePrices')
-const { onboardingStore } = await import('@/store/onboarding.store')
+const { onboardingStore, setSelectedCategory } = await import('@/store/onboarding.store')
 const ChosenPlan = (await import('@/components/landingPage/ChosenPlan.vue')).default
 const PackageCompare = (await import('@/components/landingPage/PackageCompare.vue')).default
 const { usePublishPrice } = await import('@/composables/usePublishPrice')
@@ -99,15 +99,31 @@ describe('the price cards', () => {
     const chosen = mount(ChosenPlan, { global: { plugins: [i18n], stubs: { RouterLink: { props: ['to'], template: '<a><slot /></a>' } } } })
     await flushPromises()
     expect(chosen.get('[data-testid=chosen-plan]').text()).toMatch(/Celebration.*2,490/)
-    onboardingStore.selectedCategory = 'BIRTHDAY'
+    // An occasion chosen after the package has other prices.
+    setSelectedCategory('BIRTHDAY')
     await flushPromises()
     expect(chosen.find('[data-testid=chosen-plan]').exists()).toBe(false)
-    onboardingStore.selectedCategory = ''
+    // The package picked after it is what they came for.
+    await cards[1].get('a').trigger('click')
+    await flushPromises()
+    expect(chosen.get('[data-testid=chosen-plan]').text()).toMatch(/Celebration.*2,490/)
+    setSelectedCategory('')
 
     const compare = mount(PackageCompare, { global: { plugins: [i18n] } })
     expect(compare.findAll('tbody tr').map((tr) => tr.get('th').text())).toEqual(['Tables'])
     await compare.get('[data-testid=compare-all]').trigger('click')
     expect(compare.findAll('tbody tr')).toHaveLength(2)
+  })
+})
+
+describe('a company\'s event', () => {
+  it('has its packages described in its own words', async () => {
+    h.route.query = { category: 'corporate' }
+    h.list.mockResolvedValue([{ id: '1', packageType: 'INV_PRO', name: 'Event', price: 2490, currency: 'MKD', features: [] }])
+    h.cards = [{ category: 'CORPORATE', available: true }]
+    const w = mount(PackagesSection, { global: { plugins: [i18n], stubs: { RouterLink: { template: '<a><slot /></a>' } } } })
+    await flushPromises()
+    expect(w.get('.desc').text()).toBe(en.packages.whoForCorporate.INV_PRO)
   })
 })
 

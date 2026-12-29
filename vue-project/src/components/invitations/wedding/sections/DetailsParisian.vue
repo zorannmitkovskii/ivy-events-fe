@@ -1,6 +1,7 @@
 <template>
   <div class="details-section">
-    <div class="section-header">
+    <!-- Neither card: the countdown stands by itself, without a title over nothing. -->
+    <div v-if="ceremonyVenue || ceremonyDate || ceremonyTime || receptionVenue || receptionDate || receptionTime" class="section-header">
       <h2 class="section-title">{{ title }}</h2>
       <p class="section-subtitle">{{ subtitleText }}</p>
     </div>

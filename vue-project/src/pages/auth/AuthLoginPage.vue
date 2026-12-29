@@ -3,12 +3,13 @@
     <AuthCard>
       <AuthCardTitle
         :eyebrow="designLine || $t('auth.login.eyebrow')"
-        :title="$t(draftWaiting ? 'auth.login.draftHeading' : 'auth.login.heading')"
-        :subtitle="$t(draftWaiting ? 'auth.login.draftSubtitle' : 'auth.login.subtitle')"
+        :title="$t(draftFirst ? 'auth.login.draftHeading' : 'auth.login.heading')"
+        :subtitle="$t(draftFirst ? 'auth.login.draftSubtitle' : 'auth.login.subtitle')"
       />
 
+      <ChosenPlan v-if="!draftFirst" />
       <DraftAuthNotice />
-      <ChosenPlan />
+      <ChosenPlan v-if="draftFirst" />
 
       <AuthLoginForm />
 
@@ -36,7 +37,7 @@ import AuthLoginForm from '@/components/auth/AuthLoginForm.vue';
 const route = useRoute();
 const lang = computed(() => route.params.lang || 'mk');
 /** They built an invitation as a guest and came here to keep it. */
-const { draftWaiting, designLine } = useDraftHeading();
+const { draftFirst, designLine } = useDraftHeading();
 </script>
 
 <style>

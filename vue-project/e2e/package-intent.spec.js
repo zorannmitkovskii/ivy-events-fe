@@ -1,0 +1,80 @@
+import { test, expect } from '@playwright/test'
+
+/**
+ * The review of 29.12.2026, tasks 22, 23, 27, 35, 41 and 46: with a wedding
+ * invitation started in this browser, a package picked on the price list for
+ * something else is what sign-up is about; and the example story in Albanian.
+ */
+const json = (body) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+const PACKAGES = {
+  GALLERY: [
+    { id: 'g1', packageType: 'GALLERY_BASIC', name: 'BASIC', price: 2000, currentPrice: 2000, currency: 'MKD', features: [] },
+    { id: 'g2', packageType: 'GALLERY_PREMIUM', name: 'PREMIUM', price: 3000, currentPrice: 3000, currency: 'MKD', features: [] },
+  ],
+  PROM: [
+    { id: 'p1', packageType: 'INV_BASIC', name: 'Покана', price: 1490, currentPrice: 1490, currency: 'MKD', features: [] },
+    { id: 'p2', packageType: 'INV_PRO', name: 'Прослава', price: 2490, currentPrice: 2490, currency: 'MKD', features: [] },
+  ],
+}
+
+async function visitor(page, { draft = true } = {}) {
+  await page.addInitScript((withDraft) => {
+    localStorage.setItem('cookie_consent', 'rejected')
+    if (!withDraft || localStorage.getItem('onboarding_state_v1')) return
+    const at = Date.now()
+    localStorage.setItem('onboarding_state_v1', JSON.stringify({ selectedCategory: 'WEDDING', invitationPath: 'invitations/elegant-chateau' }))
+    localStorage.setItem('invitation_draft_v1', JSON.stringify({
+      version: 1, createdAt: at, updatedAt: at, eventDetails: [], agenda: [], ourStory: [],
+      fullPayload: { invitationName: 'invitations/elegant-chateau', eventCategory: 'WEDDING' },
+    }))
+  }, draft)
+  await page.route(/\/v1\/api\//, (r) => r.fulfill(json({ success: true, data: [] })))
+  await page.route('**/public/packages/category/*', (r) => r.fulfill(json(PACKAGES[r.request().url().split('/').pop()] || [])))
+}
+
+const CASES = [
+  ['gallery', 1, 'Самостојна галерија · Premium · 3.000'],
+  ['prom', 1, 'Прослава · 2.490'],
+]
+for (const [draft, width] of [[true, 1366], [true, 390], [false, 1366]]) {
+  for (const [category, card, line] of CASES) {
+    test(`${category} ${draft ? 'with' : 'without'} an older wedding draft stays in sight at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 })
+      await visitor(page, { draft })
+      await page.goto(`/mk/packages?category=${category}`)
+      await page.getByTestId('plan').nth(card).locator('a').click()
+      await expect(page).toHaveURL(/signup/)
+      const chosen = page.getByTestId('chosen-plan')
+      await expect(chosen).toContainText(line)
+      await expect(page.locator('h1')).not.toContainText('покана')
+      if (draft) await expect(page.getByTestId('draft-auth-notice')).toContainText('останува зачувана')
+
+      await page.reload()
+      await expect(chosen).toContainText(line)
+      await page.getByRole('link', { name: 'Најави се' }).click()
+      await expect(page).toHaveURL(/login/)
+      await expect(chosen).toContainText(line)
+      await expect(page.locator('h1')).not.toContainText('покана')
+      await chosen.getByRole('link').click()
+      await expect(page).toHaveURL(new RegExp(`category=${category}`))
+    })
+  }
+}
+
+test('the gallery prices end with choosing a gallery, the others with an invitation', async ({ page }) => {
+  await visitor(page, { draft: false })
+  await page.goto('/mk/packages?category=gallery')
+  await page.getByTestId('pick-gallery').click()
+  await expect(page.locator('#plans')).toBeInViewport()
+  await expect(page).toHaveURL(/category=gallery/)
+  await page.goto('/mk/packages?category=prom')
+  await expect(page.getByTestId('plan')).toHaveCount(2)
+  await expect(page.getByTestId('pick-gallery')).toHaveCount(0)
+})
+
+test('Elegant Chateau tells its example story in Albanian', async ({ page }) => {
+  await visitor(page, { draft: false })
+  await page.goto('/sq/invitations/elegant-chateau?preview=1&embed=1')
+  await expect(page.locator('body')).toContainText('Vjelja e rrushit në Tikvesh', { timeout: 20000 })
+  await expect(page.locator('body')).not.toContainText('Гроздобер')
+})

@@ -86,19 +86,20 @@
       <div class="section-inner">
         <component
           :is="detailsComponent"
+          v-bind="detailsFamily === 'chateau' ? { weddingDetails: detailCards } : {}"
           :title="t('invitation.eventDetails')"
           :ceremony-label="t('invitation.ceremony')"
           :reception-label="t('invitation.reception')"
           :location-label="t('invitation.location')"
           :map-label="t('invitation.viewMap')"
-          :ceremony-venue="config.ceremonyVenue"
-          :ceremony-date="config.ceremonyDate"
-          :ceremony-time="config.ceremonyTime"
-          :ceremony-map-url="config.ceremonyMapUrl"
-          :reception-venue="config.receptionVenue"
-          :reception-date="config.receptionDate"
-          :reception-time="config.receptionTime"
-          :reception-map-url="config.receptionMapUrl"
+          :ceremony-venue="shownDetails.ceremonyVenue"
+          :ceremony-date="shownDetails.ceremonyDate"
+          :ceremony-time="shownDetails.ceremonyTime"
+          :ceremony-map-url="shownDetails.ceremonyMapUrl"
+          :reception-venue="shownDetails.receptionVenue"
+          :reception-date="shownDetails.receptionDate"
+          :reception-time="shownDetails.receptionTime"
+          :reception-map-url="shownDetails.receptionMapUrl"
           :venue="config.venue"
           :location-map-url="config.locationMapUrl"
           :countdown-date="config.weddingDateTime"
@@ -282,7 +283,7 @@ const {
   eventId, eventLoad, isGuestVisit, showEntry, entryActive, showAgenda, showOurStory, entryType, musicTrack, rootBg,
   heroFamily, detailsFamily, scheduleFamily, storyFamily,
   isEditMode, activeRootSection, isDraftPreview,
-  isSectionVisible, sectionHasContent, isPrivate, isDesignDemo, backendData,
+  isSectionVisible, sectionHasContent, isPrivate, isDesignDemo, detailCards, shownDetails, backendData,
   rootStyle, shadows, contrastCardBg,
   onRsvpSubmit, invitedPeople, t,
 } = inv;

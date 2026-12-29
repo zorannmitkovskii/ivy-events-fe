@@ -1,6 +1,6 @@
 <template>
   <aside v-if="pkg" class="chosen-plan" data-testid="chosen-plan">
-    <p><b>{{ $t('packages.chosen.line', { occasion, plan: packageName(pkg, locale), price: priceText(pkg, locale) }) }}</b></p>
+    <p><b>{{ $t(category === 'GALLERY' ? 'packages.chosen.galleryLine' : 'packages.chosen.line', { occasion, plan: packageName(pkg, locale), price: priceText(pkg, locale) }) }}</b></p>
     <p>
       {{ $t('packages.chosen.notNow') }}
       <router-link :to="{ name: 'packages', params: { lang }, query: { category: categorySlug(category) }, hash: '#plans' }">{{ $t('packages.chosen.change') }}</router-link>
@@ -12,7 +12,7 @@
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { onboardingStore } from '@/store/onboarding.store'
+import { onboardingStore, packageIsForAnother } from '@/store/onboarding.store'
 import { loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { categorySlug } from '@/utils/designSeo'
@@ -22,10 +22,11 @@ const route = useRoute()
 const { t, locale } = useI18n()
 const lang = computed(() => route.params.lang || 'mk')
 
-// Another occasion has other packages: a wedding's price beside a birthday would be wrong.
+// Another occasion has other packages: a wedding's price beside a birthday would
+// be wrong. Unless the package was picked last: then it is what they came for.
 const category = computed(() => {
   const { selectedPackageType, selectedPackageCategory, selectedCategory } = onboardingStore
-  if (!selectedPackageType || (selectedCategory && selectedCategory !== selectedPackageCategory)) return ''
+  if (!selectedPackageType || (selectedCategory && selectedCategory !== selectedPackageCategory && !packageIsForAnother())) return ''
   return selectedPackageCategory
 })
 watch(category, (value) => { if (value) loadPackages(value).catch(() => {}) }, { immediate: true })

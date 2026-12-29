@@ -18,7 +18,7 @@
         <div v-else class="authinvite">
           <small>{{ $t('auth.common.visualLabel') }}</small>
           <strong>{{ cardFirstName }} <i>&</i> {{ cardSecondName }}</strong>
-          <span>{{ $t('auth.common.visualDate') }}</span>
+          <span>{{ visualDate }}</span>
         </div>
         <blockquote v-if="!business">{{ $t('auth.common.visualQuote') }}</blockquote>
       </section>
@@ -34,6 +34,7 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { getFutureWeddingDate } from "@/utils/date";
 import BusinessExample from "@/components/auth/BusinessExample.vue";
 
 defineProps({
@@ -44,6 +45,11 @@ defineProps({
 const route = useRoute();
 const { t } = useI18n();
 const lang = computed(() => route.params.lang || "mk");
+
+// The example's day is always ahead: a fixed one becomes a day gone by.
+const two = (n) => String(n).padStart(2, "0");
+const day = getFutureWeddingDate();
+const visualDate = `${two(day.getDate())} · ${two(day.getMonth() + 1)} · ${day.getFullYear()}`;
 
 // Same split as the hero card: the couple is one translated phrase, and the
 // design sets the two halves around a gold ampersand.

@@ -6,7 +6,7 @@
         <p class="lead">{{ $t('packages.heroLead') }}</p>
         <div class="row">
           <router-link class="btn btn-ghost" :to="galleryTo">{{ $t('packages.gallery.jump') }}</router-link>
-          <a class="btn btn-ghost" href="#compare" @click.prevent="toCompare">{{ $t('packages.compare.jump') }}</a>
+          <a class="btn btn-ghost" href="#compare" @click.prevent="toSection('compare')">{{ $t('packages.compare.jump') }}</a>
         </div>
       </div>
     </section>
@@ -38,10 +38,13 @@
     <section class="section final">
       <div class="wrap">
         <div>
-          <h2>{{ $t('packages.finalTitle') }}</h2>
-          <p>{{ $t('packages.finalBody') }}</p>
+          <h2>{{ $t(isGallery ? 'packages.gallery.finalTitle' : 'packages.finalTitle') }}</h2>
+          <p>{{ $t(isGallery ? 'packages.gallery.finalBody' : 'packages.finalBody') }}</p>
         </div>
-        <router-link class="btn btn-primary" :to="createTo">
+        <button v-if="isGallery" type="button" class="btn btn-primary" data-testid="pick-gallery" @click="toSection('plans')">
+          {{ $t('packages.gallery.pick') }}
+        </button>
+        <router-link v-else class="btn btn-primary" :to="createTo">
           {{ $t('header.actions.createInvitation') }}
         </router-link>
       </div>
@@ -58,16 +61,19 @@ import PackageCompare from '@/components/landingPage/PackageCompare.vue'
 import PriceOverview from '@/components/landingPage/PriceOverview.vue'
 import GiftBand from '@/components/gift/GiftBand.vue'
 import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
+import { usePackageCategory } from '@/composables/usePackageCategory'
 
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 const createTo = useCreateInvitationLink()
+const { category } = usePackageCategory()
+const isGallery = computed(() => category.value === 'GALLERY')
 
 const galleryTo = computed(() => ({
   name: 'packages', params: { lang: lang.value }, query: { category: 'gallery' }, hash: '#plans',
 }))
-function toCompare() {
-  document.getElementById('compare')?.scrollIntoView({ behavior: 'smooth' })
+function toSection(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }
 
 const faqs = [

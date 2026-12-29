@@ -84,7 +84,7 @@ function note(kind, section, textKey, extra = {}) {
  * @param {object}  [s.visible]      { entry, details, agendaList, ourStoryList, rsvp } — false = hidden
  * @param {object}  [s.hasContent]   { agendaList, ourStoryList } — anything for the guests
  * @param {object}  [s.examples]     { agenda, ourStory } — how many entries are a design's example
- * @param {number}  [s.ownDetails]   the person's own event-detail entries
+ * @param {boolean} [s.noTimes]      no ceremony or reception entered, so guests see none
  * @param {object}  [s.photos]       { heroOwn, storyDrawn, storyOwn, collageDrawn, collageOwn }
  * @param {Array}   [s.designHidden] hiddenContentFor(...) — kept, but this design does not draw it
  * @param {boolean} [s.showAgenda]   the event shows its programme at all
@@ -114,9 +114,7 @@ export function guestPreviewNotes(s = {}) {
 
   if (photos.heroOwn === false) out.push(note(NOTE_KINDS.EXAMPLE, 'hero', 'heroPhoto'));
 
-  if (visible.details !== false && (s.ownDetails ?? 1) === 0) {
-    out.push(note(NOTE_KINDS.EXAMPLE, 'details', 'detailsDefault'));
-  }
+  if (visible.details !== false && s.noTimes) out.push(note(NOTE_KINDS.EMPTY, 'details', 'noTimes'));
 
   for (const [key, list] of [['agendaList', 'agenda'], ['ourStoryList', 'ourStory']]) {
     if (visible[key] === false) continue;

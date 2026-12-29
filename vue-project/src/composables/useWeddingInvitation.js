@@ -114,7 +114,7 @@ export function useWeddingInvitation(preset) {
     extractFontName, loadGoogleFont,
     onEntryChange, onMusicChange, onSignChange, onScratchDateChange, onColorsChange, onFontsChange,
     saveThemeToDraft, loadThemeFromDraft, resetToPreset,
-    isPrivate, isDesignDemo, heroEventData, photos, heroFile, ourStoryFiles, collageFiles,
+    isPrivate, isDesignDemo, detailCards, shownDetails, heroEventData, photos, heroFile, ourStoryFiles, collageFiles,
     pickPhoto, removePhoto, restorePhoto, brokenPhoto,
     onHeroChange, basicsKnown, onInfoChange, onCompanyChange, onSchoolChange, onRsvpChange,
     onDetailsAdd, onDetailsEdit, onDetailsDelete,
@@ -277,7 +277,7 @@ export function useWeddingInvitation(preset) {
     SIDEBAR_SECTIONS, SECTION_LAYOUTS, sectionStatuses, editorSections,
 
     // Data
-    eventId, locale, isPrivate, isDesignDemo, backendData,
+    eventId, locale, isPrivate, isDesignDemo, detailCards, shownDetails, backendData,
     agenda, eventDetails, ourStory,
     heroEventData, heroFile, ourStoryFiles, collageFiles,
 

@@ -10,7 +10,7 @@ import {
 import { createAutosave, SAVE_STATUS } from '@/composables/useAutosave';
 import { isAuthenticated } from '@/services/auth.service';
 import { currentAccount, isClaimedKeyError, RESUME_CONFLICT } from '@/composables/useDraftSync';
-import { onboardingStore } from '@/store/onboarding.store';
+import { onboardingStore, putInvitationFirst } from '@/store/onboarding.store';
 import { landingAfterAuth } from '@/router/landing';
 import { buildEventFullPayload } from '@/utils/buildEventFullPayload';
 import { agendaApi } from '@/services/agenda.service.js';
@@ -510,6 +510,7 @@ export function createInvitationSave(ctx) {
     authGateOpen.value = false;
     // The draft is on this device; leaving is not losing it.
     clearDirty();
+    putInvitationFirst();
     router.push({ name: kind === 'login' ? 'login' : 'signup', params: { lang: locale.value } });
   }
 

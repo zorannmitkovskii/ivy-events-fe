@@ -18,11 +18,19 @@ vi.mock('@/router/landing', () => ({ landingAfterAuth: vi.fn() }))
 vi.mock('@/composables/useDraftSync', () => ({
   hasPendingDraft: () => draft.waiting, pendingDraftDesign: () => 'elegant-chateau', resumeDraftAfterAuth: vi.fn(async () => null),
 }))
+vi.mock('@/services/package.service', () => ({
+  packageService: {
+    listByCategory: async (category) => (category === 'GALLERY'
+      ? [{ id: 'g', packageType: 'GALLERY_PREMIUM', name: 'PREMIUM', price: 3000, currency: 'MKD' }]
+      : [{ id: 'p', packageType: 'INV_PRO', name: 'Прослава', price: 2490, currency: 'MKD' }]),
+  },
+}))
 vi.mock('@/composables/usePublicCatalog', async () => {
   const { ref } = await import('vue')
   return { useVendorTypes: () => ({ codes: ref(['PHOTOGRAPHY']), load: vi.fn() }) }
 })
 
+const { setChosenPackage, setSelectedCategory, putInvitationFirst, initOnboarding, onboardingStore } = await import('@/store/onboarding.store')
 const Signup = (await import('@/pages/auth/AuthSignupPage.vue')).default
 const Login = (await import('@/pages/auth/AuthLoginPage.vue')).default
 const Forgot = (await import('@/pages/auth/AuthForgotPasswordPage.vue')).default
@@ -31,7 +39,7 @@ async function show(component, path) {
   const Empty = { template: '<i />' }
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['login', 'signup', 'forgot-password', 'terms', 'privacy', 'faq', 'contact']
+    routes: ['login', 'signup', 'forgot-password', 'terms', 'privacy', 'faq', 'contact', 'packages']
       .map((name) => ({ path: `/:lang/${name}`, name, component: Empty }))
       .concat({ path: '/:lang/invitations/:design', component: Empty }),
   })
@@ -50,6 +58,8 @@ beforeEach(() => {
   sessionStorage.clear()
   localStorage.clear()
   draft.waiting = false
+  setChosenPackage('', '')
+  setSelectedCategory('')
 })
 
 describe('the role on sign-up', () => {
@@ -134,6 +144,50 @@ describe('with an invitation waiting', () => {
     const { wrapper } = await show(Login, '/mk/login')
     expect(wrapper.get('h1').text()).toBe('Најавете се за да продолжите со поканата')
     expect(wrapper.get('.tag').text()).toMatch(/^Избран дизајн: /)
+  })
+})
+
+describe('a package picked after an invitation of another occasion', () => {
+  beforeEach(() => {
+    draft.waiting = true
+    setSelectedCategory('WEDDING')
+  })
+
+  it.each([
+    ['PROM', 'INV_PRO', /Матур.*Прослава.*2\.490/],
+    ['GALLERY', 'GALLERY_PREMIUM', /Самостојна галерија · Premium · 3\.000/],
+  ])('%s: sign-up and sign-in are about the package, and the invitation is kept', async (category, type, line) => {
+    setChosenPackage(type, category)
+    for (const page of [Signup, Login]) {
+      const { wrapper } = await show(page, '/mk/signup')
+      expect(testid(wrapper, 'chosen-plan').text()).toMatch(line)
+      expect(wrapper.get('h1').text()).not.toMatch(/покана/)
+      expect(wrapper.text()).not.toContain('Избран дизајн')
+      expect(testid(wrapper, 'draft-auth-notice').text()).toBe(mk.auth.draftNotice.kept)
+      wrapper.unmount()
+    }
+  })
+
+  it('is still the package after a reload', async () => {
+    setChosenPackage('INV_PRO', 'PROM')
+    onboardingStore.packagePickedLast = false
+    initOnboarding()
+    const { wrapper } = await show(Signup, '/mk/signup')
+    expect(testid(wrapper, 'chosen-plan').exists()).toBe(true)
+  })
+
+  it('is about the invitation again when it is saved from its editor', async () => {
+    setChosenPackage('INV_PRO', 'PROM')
+    putInvitationFirst()
+    const { wrapper } = await show(Signup, '/mk/signup')
+    expect(wrapper.get('h1').text()).toBe(mk.auth.signup.draftTitle)
+    expect(testid(wrapper, 'chosen-plan').exists()).toBe(false)
+  })
+
+  it('a business is told nothing about a private invitation', async () => {
+    const { wrapper } = await show(Signup, '/mk/signup?type=agency')
+    expect(testid(wrapper, 'draft-auth-notice').exists()).toBe(false)
+    expect(testid(wrapper, 'chosen-plan').exists()).toBe(false)
   })
 })
 

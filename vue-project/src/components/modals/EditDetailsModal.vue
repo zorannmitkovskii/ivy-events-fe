@@ -11,7 +11,7 @@
     <template v-else>
     <SectionStateNotice v-if="hidden" ref="hiddenNotice" kind="details" state="hidden" @show="onShow" />
     <SectionStateNotice v-if="!hasOwnItems" ref="emptyNotice" kind="details" state="empty" :can-skip="!hidden" @add="emit('add')" @skip="onSkip" />
-    <p v-if="hasExamples" class="examples-note" data-testid="examples-note">{{ t('editSection.guide.examples.note') }}</p>
+    <p v-if="hasExamples" class="examples-note" data-testid="examples-note">{{ t('editSection.guide.examples.noteTimes') }}</p>
     <div class="items-list" v-if="items.length">
       <div
         v-for="(item, idx) in items"
@@ -86,6 +86,14 @@
               </div>
             </div>
           </div>
+          <!-- The example's time may be the right one: theirs without changing it. -->
+          <ButtonMain
+            v-if="isUnsavedExample(item, 'eventDetails')"
+            variant="outline"
+            type="button"
+            data-testid="example-time-confirm"
+            @click="emitUpdate(item, item)"
+          >{{ t('editSection.guestPreview.checks.time.confirm') }}</ButtonMain>
           <AuthLocationInput
             :modelValue="getLocationModel(item)"
             @update:modelValue="onLocationChange(item, $event)"

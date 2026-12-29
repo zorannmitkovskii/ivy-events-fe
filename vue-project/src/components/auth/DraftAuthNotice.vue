@@ -1,7 +1,7 @@
 <template>
   <div v-if="draftWaiting" class="draft-auth-notice" role="note" data-testid="draft-auth-notice">
-    <p class="draft-auth-notice__text">{{ $t('auth.draftNotice.text') }}</p>
-    <RouterLink class="draft-auth-notice__link" :to="backTo">
+    <p class="draft-auth-notice__text">{{ $t(draftFirst ? 'auth.draftNotice.text' : 'auth.draftNotice.kept') }}</p>
+    <RouterLink v-if="draftFirst" class="draft-auth-notice__link" :to="backTo">
       {{ $t('auth.draftNotice.back') }}
     </RouterLink>
   </div>
@@ -10,17 +10,19 @@
 <script setup>
 import { computed } from "vue";
 import { RouterLink, useRoute } from "vue-router";
-import { hasPendingDraft, pendingDraftDesign } from "@/composables/useDraftSync";
+import { pendingDraftDesign } from "@/composables/useDraftSync";
+import { useDraftHeading } from "@/composables/useDraftHeading";
 
 /**
  * On sign-up and sign-in, when the person arrived with an invitation built as
  * a guest (INV-104): says plainly that it is only in this browser until the
  * account exists, and offers the way back to it — leaving here keeps it.
+ * When they came for a package of something else, only that it is kept.
  */
 const route = useRoute();
 const lang = computed(() => route.params.lang || "mk");
 
-const draftWaiting = hasPendingDraft();
+const { draftWaiting, draftFirst } = useDraftHeading();
 const backTo = computed(() => ({
   path: `/${lang.value}/invitations/${pendingDraftDesign()}`,
   query: { edit: "true", new: "1" },

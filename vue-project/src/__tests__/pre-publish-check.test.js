@@ -77,7 +77,6 @@ const notesFor = ({ category = 'WEDDING', b = basics(), deadline = '', ...over }
     visible: { entry: true, details: true, agendaList: true, ourStoryList: true, rsvp: true },
     hasContent: { agendaList: true, ourStoryList: true },
     examples: { agenda: 0, ourStory: 0 },
-    ownDetails: 2,
     photos: { heroOwn: true, storyDrawn: 0, storyOwn: 0, collageDrawn: false, collageOwn: 0 },
     showAgenda: false,
     privateLink: true,
@@ -131,7 +130,7 @@ describe('prePublishCheck: blockers and recommendations', () => {
     const notes = notesFor({
       visible: { entry: true, details: false, agendaList: true, ourStoryList: false, rsvp: true },
       hasContent: { agendaList: false, ourStoryList: true },
-      ownDetails: 0,
+      noTimes: true,
       photos: { heroOwn: false, storyDrawn: 0, storyOwn: 0, collageDrawn: false, collageOwn: 0 },
       designHidden: [{ kind: 'storyPhotos', count: 2, shown: 0 }],
     })

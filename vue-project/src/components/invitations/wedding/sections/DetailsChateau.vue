@@ -1,6 +1,7 @@
 <template>
   <div class="details-section">
-    <div class="section-header-center">
+    <!-- No entries: the countdown stands by itself, without a title over nothing. -->
+    <div v-if="weddingDetails.length" class="section-header-center">
       <h2 class="section-title">{{ title }}</h2>
       <p v-if="subtitleText" class="section-subtitle">{{ subtitleText }}</p>
     </div>
@@ -18,7 +19,7 @@
     </div>
 
     <!-- Dynamic icon cards -->
-    <div class="details-grid">
+    <div v-if="weddingDetails.length" class="details-grid">
       <div
         v-for="(detail, i) in weddingDetails"
         :key="i"

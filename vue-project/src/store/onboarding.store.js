@@ -34,7 +34,10 @@ const defaultState = () => ({
   selectedPackageType: '',
   // The occasion the package was chosen for on the price list: every occasion
   // has packages of the same types at its own prices.
-  selectedPackageCategory: ''
+  selectedPackageCategory: '',
+  // The package was picked after the invitation being made: signing up is
+  // about the package then, also when it is for another occasion.
+  packagePickedLast: false
 });
 
 export const onboardingStore = reactive(defaultState());
@@ -143,6 +146,7 @@ export function initOnboarding() {
       saved.eventDetails && typeof saved.eventDetails === 'object' ? saved.eventDetails : defaultState().eventDetails;
     onboardingStore.selectedPackageType = str(saved.selectedPackageType);
     onboardingStore.selectedPackageCategory = str(saved.selectedPackageCategory);
+    onboardingStore.packagePickedLast = !!saved.packagePickedLast;
   } catch (e) {
     console.warn('[onboarding] failed to parse saved state; it was removed', e);
     loadIssue = 'unreadable';
@@ -186,6 +190,7 @@ export function clearForNewEvent() {
   onboardingStore.invitationPath = '';
   onboardingStore.selectedPackageType = '';
   onboardingStore.selectedPackageCategory = '';
+  onboardingStore.packagePickedLast = false;
   try { persist(); } catch { /* storage refused: memory is cleared */ }
 }
 
@@ -201,6 +206,7 @@ function persist() {
     eventDetails: onboardingStore.eventDetails,
     selectedPackageType: onboardingStore.selectedPackageType,
     selectedPackageCategory: onboardingStore.selectedPackageCategory,
+    packagePickedLast: onboardingStore.packagePickedLast,
   }));
 }
 
@@ -241,6 +247,7 @@ export function setEmailVerified(flag) {
 
 export function setSelectedCategory(enumValue) {
   onboardingStore.selectedCategory = enumValue || '';
+  onboardingStore.packagePickedLast = false;
   persist();
 }
 
@@ -276,7 +283,20 @@ export function setSelectedPackageType(type) {
 /** A package picked on the price list, before there is an invitation. */
 export function setChosenPackage(type, category) {
   onboardingStore.selectedPackageCategory = category || '';
+  onboardingStore.packagePickedLast = !!type;
   setSelectedPackageType(type);
+}
+
+/** Back to the invitation being made ("Save" in its editor): it comes before the package again. */
+export function putInvitationFirst() {
+  onboardingStore.packagePickedLast = false;
+  persist();
+}
+
+/** The package picked last is not for the invitation being made. */
+export function packageIsForAnother() {
+  const { packagePickedLast, selectedPackageType, selectedPackageCategory, selectedCategory } = onboardingStore;
+  return packagePickedLast && !!selectedPackageType && selectedPackageCategory !== selectedCategory;
 }
 
 export function setEventDetails(details) {

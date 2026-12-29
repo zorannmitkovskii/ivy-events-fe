@@ -76,7 +76,6 @@ const all = () => ({
   visible: { entry: true, details: true, agendaList: true, ourStoryList: true, rsvp: true },
   hasContent: { agendaList: true, ourStoryList: true },
   examples: { agenda: 0, ourStory: 0 },
-  ownDetails: 2,
   photos: { heroOwn: true, storyDrawn: 4, storyOwn: 2, collageDrawn: false, collageOwn: 0 },
   showAgenda: true,
   privateLink: true,
@@ -115,20 +114,26 @@ describe('guestPreviewNotes', () => {
     s.examples.agenda = 2
     s.photos.heroOwn = false
     s.photos.storyOwn = 0
-    s.ownDetails = 0
     s.demoBasics = true
     s.nameField = 'title'
     const notes = guestPreviewNotes(s)
     expect(notes.map((n) => [n.section, n.textKey])).toEqual([
       ['info', 'demoBasics'],
       ['hero', 'heroPhoto'],
-      ['details', 'detailsDefault'],
       ['agendaList', 'exampleItems'],
       ['ourStoryImages', 'storyPhotos'],
     ])
     expect(notes[0].field).toBe('title')
-    expect(notes[3].params.count).toBe(2)
+    expect(notes[2].params.count).toBe(2)
     expect(notes.every((n) => n.kind === NOTE_KINDS.EXAMPLE)).toBe(true)
+  })
+
+  it('no ceremony or reception: said as empty, not when the part is hidden', () => {
+    expect(guestPreviewNotes({ ...all(), noTimes: true })).toEqual([
+      expect.objectContaining({ kind: NOTE_KINDS.EMPTY, section: 'details', textKey: 'noTimes' })])
+    const hidden = { ...all(), noTimes: true }
+    hidden.visible.details = false
+    expect(guestPreviewNotes(hidden).map((n) => n.textKey)).toEqual(['hidden'])
   })
 
   it('story photos are not asked for where the design draws none, or the story is not shown', () => {
@@ -509,7 +514,7 @@ describe('the preview draws what guests get', () => {
   })
 
   /** The editor's own state over a real invitation, in the guest preview. */
-  async function previewOf(url) {
+  async function previewOf(url, design = 'coastal-breeze') {
     clearDraft()
     const { useInvitationEditor } = await import('@/composables/invitation/useInvitationEditor')
     const router = createRouter({
@@ -520,10 +525,10 @@ describe('the preview draws what guests get', () => {
     let inv, editor
     const Harness = defineComponent({
       setup() {
-        const preset = DESIGN_PRESETS['coastal-breeze']
+        const preset = DESIGN_PRESETS[design]
         inv = useWeddingInvitation(preset)
         editor = useInvitationEditor({
-          inv, preset: ref(preset), designId: ref('coastal-breeze'), isBuilder: ref(false),
+          inv, preset: ref(preset), designId: ref(design), isBuilder: ref(false),
           isEmbedPreview: ref(false), isGuestPreview: inv.isDraftPreview, eventNotActive: ref(false),
         })
         return () => h('div')
@@ -544,7 +549,7 @@ describe('the preview draws what guests get', () => {
     expect(left(editor).map((c) => c.textKey)).toEqual(['ceremony', 'reception'])
     expect(editor.previewNext.value).toBe('check')
     // Read here, not among the folded notes.
-    expect(editor.previewNotes.value.some((n) => n.textKey === 'detailsDefault')).toBe(false)
+    expect(editor.previewNotes.value.some((n) => n.textKey === 'noTimes')).toBe(false)
 
     const [ceremony, reception] = left(editor)
     await editor.onPreviewCheck(ceremony, 'confirm')
@@ -597,8 +602,66 @@ describe('the preview draws what guests get', () => {
     await flushPromises()
     expect(editor.previewChecks.value).toEqual([])
     expect(editor.previewNext.value).toBe('')
-    expect(editor.previewNotes.value.some((n) => n.textKey === 'detailsDefault')).toBe(true)
+    expect(editor.previewNotes.value.some((n) => n.textKey === 'noTimes')).toBe(true)
+    expect([inv.shownDetails.value.ceremonyTime, inv.shownDetails.value.receptionTime]).toEqual(['', ''])
     wrapper.unmount()
+  })
+
+  it('Elegant Chateau draws guests no example time, so it asks about none and says the part is empty', async () => {
+    authed = false
+    const { inv, editor, wrapper } = await previewOf('/en/invitations/elegant-chateau?edit=true&new=1', 'elegant-chateau')
+    inv.onInfoChange({ brideName: 'Ема', groomName: 'Филип' })
+    expect(inv.detailCards.value.map((c) => c.time)).toEqual(['16:00', '19:00'])
+    await inv.openGuestPreview()
+    await flushPromises()
+    const emptyNote = () => editor.previewNotes.value.some((n) => n.textKey === 'noTimes')
+    expect(inv.detailCards.value).toEqual([])
+    expect(left(editor)).toEqual([])
+    expect(emptyNote()).toBe(true)
+
+    // 16:00 entered by the couple is theirs, though the example says the same.
+    const { _example, ...own } = inv.eventDetails.items.value[0]
+    await inv.handleEventDetailUpdate(own, inv.eventDetails.items.value[0])
+    await flushPromises()
+    expect(inv.detailCards.value.map((c) => c.time)).toEqual(['16:00'])
+    expect(emptyNote()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it.each([[[], []], [[{ id: 'd1', type: 'CHURCH', time: '16:00' }], ['16:00']]])(
+    'Elegant Chateau: a guest gets only the times of the event (%j)', async (weddingDetails, times) => {
+      pageData.mockResolvedValue({
+        event: { coupleNames: { bride: 'Ана', groom: 'Марко' }, eventCategory: 'WEDDING', timezone: 'Europe/Skopje', status: 'ACTIVE' },
+        agenda: [], ourStory: [], weddingDetails, ourStoryImages: [], collageImages: [],
+      })
+      const { inv, wrapper } = await previewOf('/en/invitations/elegant-chateau?eventId=ev-605', 'elegant-chateau')
+      expect(inv.detailCards.value.map((c) => c.time)).toEqual(times)
+      wrapper.unmount()
+    })
+
+  it('the other designs: example times in the demo and in the preview that asks about them, never for guests', async () => {
+    authed = false
+    const times = (inv) => [inv.shownDetails.value.ceremonyTime, inv.shownDetails.value.receptionTime]
+    const demo = await previewOf('/en/invitations/coastal-breeze')
+    expect(times(demo.inv)).toEqual(['16:00', '19:00'])
+    demo.wrapper.unmount()
+
+    const draft = await previewOf('/en/invitations/coastal-breeze?edit=true&new=1')
+    expect(times(draft.inv)).toEqual(['16:00', '19:00'])
+    await draft.inv.openGuestPreview()
+    await flushPromises()
+    expect(times(draft.inv)).toEqual(['16:00', '19:00'])
+    draft.wrapper.unmount()
+
+    for (const [weddingDetails, shown] of [[[], ['', '']], [[{ id: 'd1', type: 'RECEPTION', time: '20:15' }], ['', '20:15']]]) {
+      pageData.mockResolvedValue({
+        event: { coupleNames: { bride: 'Ана', groom: 'Марко' }, eventCategory: 'WEDDING', timezone: 'Europe/Skopje', status: 'ACTIVE' },
+        agenda: [], ourStory: [], weddingDetails, ourStoryImages: [], collageImages: [],
+      })
+      const guest = await previewOf('/en/invitations/coastal-breeze?eventId=ev-606')
+      expect(times(guest.inv)).toEqual(shown)
+      guest.wrapper.unmount()
+    }
   })
 
   it('back to editing keeps what was typed and the draft; the private-link view is dropped', async () => {
@@ -647,7 +710,7 @@ describe('i18n', () => {
   })
 
   it('every note text the notes can produce exists', () => {
-    const textKeys = ['demoBasics', 'hidden', 'hiddenEntry', 'heroPhoto', 'detailsDefault', 'empty', 'exampleItems',
+    const textKeys = ['demoBasics', 'hidden', 'hiddenEntry', 'heroPhoto', 'noTimes', 'empty', 'exampleItems',
       'privateOnly', 'storyPhotos', 'collagePhotos', 'rsvpHidden', 'deadlinePast', 'deadlineAfterEvent', 'rsvpNotOpen', 'designHidden']
     for (const l of [en, mk, sq]) {
       for (const k of textKeys) expect(l.editSection.guestPreview.notes[k], k).toBeTruthy()

@@ -71,13 +71,13 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
   const toast = useToast();
   const {
     config, palette, fonts, buttonStyle, cardStyle, rsvpConfig, rootBg,
-    showEntry, showAgenda, entryType, heroFamily, scheduleFamily, storyFamily,
+    showEntry, showAgenda, entryType, heroFamily, detailsFamily, scheduleFamily, storyFamily,
     isEditMode, activeRootSection, selectSection, dirty, markDirty, clearDirty,
     authGateOpen, resumeMode, leavePrompt,
     openGuestPreview, backToEditor, isDraftPreview, isNewUnsaved, flushBeforeLeaving, basicsKnown,
     undoEdit, redoEdit, onHistoryRestored,
     isSectionVisible, sectionHasContent,
-    eventId, isPrivate, backendData, agenda, eventDetails, ourStory, photos, loading,
+    eventId, isPrivate, detailCards, backendData, agenda, eventDetails, ourStory, photos, loading,
     contrastCardBg, t, OUR_STORY_FIELD_CONFIG, entryDesign, onEntryChange, setSectionShown,
   } = inv;
 
@@ -122,6 +122,9 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
     backendData.value?.event?.eventCategory || onboardingStore.selectedCategory || 'WEDDING'
   );
 
+  // Elegant Chateau draws only the entered times in every preview, never the example's.
+  const drawsOnlyOwnDetails = computed(() => !isAnimated.value && detailsFamily.value === 'chateau');
+
   const previewNotes = computed(() => {
     if (!isGuestPreview.value) return [];
     // The names, date and place: checked once they are the person's own (or
@@ -146,9 +149,8 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
         ourStory: examples(ourStory.items.value, 'ourStory'),
       },
       // Not published: said above the preview, with what to do (previewChecks).
-      // An animated design draws no example details for guests.
-      ownDetails: notPublishedYet.value || isAnimated.value ? undefined
-        : eventDetails.items.value.filter((i) => !isUnsavedExample(i, 'eventDetails')).length,
+      // Elsewhere guests get no example times, so what is missing is said.
+      noTimes: !isAnimated.value && (drawsOnlyOwnDetails.value || !notPublishedYet.value) && !detailCards.value.length,
       photos: {
         heroOwn: photos.slot('hero', 0).own,
         storyDrawn: isAnimated.value ? 0 : storyImageMax.value,
@@ -177,7 +179,7 @@ export function useInvitationEditor({ inv, preset, designId, isBuilder, isEmbedP
 
   const previewChecks = computed(() => {
     if (!isGuestPreview.value || !notPublishedYet.value || loading.value) return [];
-    const drawsExamples = !isAnimated.value && isSectionVisible('details');
+    const drawsExamples = !isAnimated.value && !drawsOnlyOwnDetails.value && isSectionVisible('details');
     const items = eventDetails.items.value;
     return exampleChecks({
       details: drawsExamples ? items.filter((i) => isUnsavedExample(i, 'eventDetails')) : [],

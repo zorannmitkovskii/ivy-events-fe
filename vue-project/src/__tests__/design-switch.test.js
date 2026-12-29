@@ -180,7 +180,7 @@ describe('DesignSwitcher', () => {
 
   it('a premium design says so, and what it takes to publish it', async () => {
     const w = mountSwitcher({ currentId: 'satin-bow', premiumNote: true })
-    expect(w.get('[data-testid="design-switch-current"]').text()).toContain('Premium')
+    expect(w.get('[data-testid="design-switch-current"]').text()).toContain('From Pro')
     expect(w.get('[data-testid="design-switch-premium-note"]').text()).toBe('Published with the Pro or Premium package.')
     await w.setProps({ premiumNote: false })
     expect(w.find('[data-testid="design-switch-premium-note"]').exists()).toBe(false)
