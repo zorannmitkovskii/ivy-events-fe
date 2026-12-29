@@ -109,6 +109,8 @@ jobs:
                 --memory 1g \
                 --memory-swap 1g \
                 --cpus 0.7 \
+                --cpu-shares 64 \
+                --cpuset-cpus 1 \
                 --shm-size 256m \
                 --pids-limit 512 \
                 --security-opt no-new-privileges \
