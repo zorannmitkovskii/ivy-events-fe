@@ -14,9 +14,10 @@
  */
 
 import { breadcrumbList } from '../src/utils/breadcrumbs.js'
+import { DEFAULT_CURRENCY, formatMoney } from '../src/utils/agencyFormat.js'
 import { similarDesigns } from '../src/utils/similarDesigns.js'
 import {
-  answeredQuestions, cheapestOf, filled, forSale, galleryDifference, galleryLimits, galleryStatus, generalValues, offerValues, packageName, priceText, whoForKeys, withGalleryQuestion,
+  amountOf, answeredQuestions, cheapestOf, combinationName, filled, forSale, galleryDifference, galleryLimits, galleryStatus, generalValues, offerValues, packageName, priceText, upsellValues, weddingCombinations, whoForKeys, withGalleryQuestion,
 } from '../src/utils/packagePrice.js'
 
 export const SITE_NAME = 'Ivy Events'
@@ -151,6 +152,31 @@ export function pagesFor(lang, messages, data, baseUrl) {
     ].join('\n')
   }
 
+  /** What a wedding costs with a gallery: the same rows as WeddingCombinations.vue. */
+  function combinationsHtml() {
+    const combinations = weddingCombinations(packages.WEDDING, packages.GALLERY)
+    if (!combinations) return ''
+    return [
+      heading2(t('packages.combinations.title')),
+      tableHtml([t('packages.combinations.what'), t('packages.combinations.total')],
+        combinations.rows.map((row) => [combinationName(row, t, lang), formatMoney(row.total, DEFAULT_CURRENCY, lang)])),
+      combinations.upsell ? paragraph(t('packages.combinations.upsell', upsellValues(combinations, lang))) : '',
+    ].filter(Boolean).join('\n')
+  }
+
+  /** Every offer with its price and what it is for, as search engines read them; from the same packages as the table. */
+  function offersSchema() {
+    const offers = [...data.categoryPages, 'GALLERY'].flatMap((category) => forSale(packages[category], category).map((pkg) => ({
+      '@type': 'Offer',
+      name: `${category === 'GALLERY' ? t('priceOverview.galleryAlone') : t(data.categoryLabelKey(category))}: ${packageName(pkg, lang)}`,
+      price: String(amountOf(pkg)),
+      priceCurrency: pkg.currency || DEFAULT_CURRENCY,
+      description: whoForKeys(pkg).map((key) => t(key)).find(Boolean) ?? '',
+      url: url(comparePath(category)),
+    })))
+    return offers.length ? { '@context': 'https://schema.org', '@type': 'OfferCatalog', name: t('priceOverview.title'), itemListElement: offers } : null
+  }
+
   function qrGalleryHtml() {
     const q = messages[lang].qrGallery ?? messages.en.qrGallery
     const rows = forSale(packages.GALLERY, 'GALLERY').map((pkg) => [
@@ -191,6 +217,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
       extra = list(categoryLinks)
     } else if (page.seoKey === 'faq') {
       const faqs = [...validFaqs(messages[lang].faqPageFaqs ?? messages.en.faqPageFaqs),
+        ...answeredQuestions(messages[lang].faqPageFeatures ?? messages.en.faqPageFeatures, general),
         ...answeredQuestions(messages[lang].faqPagePrices ?? messages.en.faqPagePrices, general), ...withGallery, ...validFaqs(data.extraFaqs?.[lang])]
       heading = t('faq.heroTitle') ?? title
       lead = t('faq.heroLead') ?? description
@@ -203,7 +230,9 @@ export function pagesFor(lang, messages, data, baseUrl) {
         .map((key) => ({ question: t(`packages.faq.${key}Q`), answer: t(`packages.faq.${key}A`) }))
         .concat(answeredQuestions((messages[lang].faqPagePrices ?? messages.en.faqPagePrices)
           .filter(({ id }) => ['gallery-savings', 'package-upgrade'].includes(id)), general))
-      extra = [pricesHtml(), list([...categoryLinks, link(url('qr-galerija'), t('qrGallery.title'))]), heading2(t('packages.faq.title')), faqHtml(asked)].filter(Boolean).join('\n')
+        .concat(messages[lang].packages.galleryFaq ?? messages.en.packages.galleryFaq)
+      schema = offersSchema()
+      extra = [pricesHtml(), combinationsHtml(), list([...categoryLinks, link(url('qr-galerija'), t('qrGallery.title'))]), heading2(t('packages.faq.title')), faqHtml(asked)].filter(Boolean).join('\n')
     } else if (page.seoKey === 'qrGallery') {
       heading = t('qrGallery.title')
       lead = t('qrGallery.lead')

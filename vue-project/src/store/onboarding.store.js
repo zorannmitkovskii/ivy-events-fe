@@ -299,6 +299,18 @@ export function packageIsForAnother() {
   return packagePickedLast && !!selectedPackageType && selectedPackageCategory !== selectedCategory;
 }
 
+/**
+ * The occasion of the package picked on the price list, "" when there is none
+ * to show: another occasion has other packages, so a wedding's price beside a
+ * birthday would be wrong. Unless the package was picked last: then it is what
+ * they came for.
+ */
+export function chosenPackageCategory() {
+  const { selectedPackageType, selectedPackageCategory, selectedCategory } = onboardingStore;
+  if (!selectedPackageType || (selectedCategory && selectedCategory !== selectedPackageCategory && !packageIsForAnother())) return '';
+  return selectedPackageCategory;
+}
+
 export function setEventDetails(details) {
   onboardingStore.eventDetails = details || defaultState().eventDetails;
   persist();

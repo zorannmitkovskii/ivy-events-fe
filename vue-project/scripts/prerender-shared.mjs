@@ -66,8 +66,8 @@ export async function getJson(url) {
  */
 const OWNED = 'data-ivy-seo=""'
 const grouped = (group) => `${OWNED} data-ivy-seo-group="${group}"`
-/** The running app writes no questions of its own, so a page's list of them stays. */
-const isReplaced = (structuredData) => structuredData['@type'] !== 'FAQPage'
+/** The running app writes no questions and no offers of its own, so a page's list of them stays. */
+const isReplaced = (structuredData) => !['FAQPage', 'OfferCatalog'].includes(structuredData['@type'])
 
 /**
  * Puts one page's metadata into the shipped shell.

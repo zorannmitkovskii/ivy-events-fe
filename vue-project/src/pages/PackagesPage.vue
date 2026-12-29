@@ -12,6 +12,8 @@
 
     <PackagesSection hide-heading />
 
+    <WeddingCombinations />
+
     <div class="wrap packages-gift"><GiftBand /></div>
 
     <PackageCompare />
@@ -25,9 +27,9 @@
             <h2>{{ $t('packages.faq.title') }}</h2>
           </div>
           <div>
-            <details v-for="(item, idx) in faqs" :key="item.qKey" :open="idx === 0">
-              <summary>{{ $t(item.qKey) }}</summary>
-              <p>{{ $t(item.aKey) }}</p>
+            <details v-for="(item, idx) in faqs" :key="item.question" :open="idx === 0">
+              <summary>{{ item.question }}</summary>
+              <p>{{ item.answer }}</p>
             </details>
             <details v-for="item in priceFaqs" :key="item.id">
               <summary>{{ item.question }}</summary>
@@ -61,6 +63,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import SitePage from '@/layouts/SitePage.vue'
 import PackagesSection from '@/components/landingPage/PackagesSection.vue'
+import WeddingCombinations from '@/components/landingPage/WeddingCombinations.vue'
 import PackageCompare from '@/components/landingPage/PackageCompare.vue'
 import PriceOverview from '@/components/landingPage/PriceOverview.vue'
 import GiftBand from '@/components/gift/GiftBand.vue'
@@ -79,17 +82,18 @@ function toSection(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }
 
-const faqs = [
-  { qKey: 'packages.faq.upgradeQ', aKey: 'packages.faq.upgradeA' },
-  { qKey: 'packages.faq.twoEventsQ', aKey: 'packages.faq.twoEventsA' },
-  { qKey: 'packages.faq.printedQ', aKey: 'packages.faq.printedA' },
-  { qKey: 'packages.faq.invoiceQ', aKey: 'packages.faq.invoiceA' },
-]
+const { t, tm, locale } = useI18n()
+
+/** What is asked about the prices being looked at: a gallery on its own has questions of its own. */
+const faqs = computed(() => (isGallery.value
+  ? tm('packages.galleryFaq')
+  : ['upgrade', 'twoEvents', 'printed', 'invoice'].map((key) => ({ question: t(`packages.faq.${key}Q`), answer: t(`packages.faq.${key}A`) }))))
 
 /** The two sums of the largest package, from the same prices as the cards; each opens on the FAQ page too. */
 const PRICE_FAQS = ['gallery-savings', 'package-upgrade']
-const { tm, locale } = useI18n()
 const priceFaqs = computed(() => {
+  // They are about the packages of a birthday and its like, not of a wedding.
+  if (!PARTY_CATEGORIES.includes(category.value)) return []
   const values = generalValues(packagesOf, locale.value)
   return (tm('faqPagePrices') || []).filter(({ id }) => PRICE_FAQS.includes(id))
     .flatMap((item) => answeredQuestions([item], values).map((answered) => ({ ...answered, id: item.id })))

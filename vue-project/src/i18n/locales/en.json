@@ -697,7 +697,9 @@
       "text": "Your invitation is saved only in this browser. Once you are signed in it will be saved to your account.",
       "kept": "The invitation you started is kept. Once you are signed in it will be in your account too.",
       "back": "Back to your invitation",
-      "design": "Chosen design: {name}"
+      "design": "Chosen design: {name}",
+      "gallery": "After signing up you will be able to set up your gallery.",
+      "package": "The plan you chose will be waiting for you after you sign up."
     },
     "signup": {
       "draftTitle": "Save your invitation",
@@ -3010,7 +3012,16 @@
       "fromPayment": "{access} from payment",
       "termsNote": "Uploading until 30 days after the event. Access is counted from the payment.",
       "dates": "Photo uploading closes on {upload}. If you pay today, access lasts until {access}.",
-      "endsEarly": "Access would end before uploading closes. Choose longer access, or buy the gallery closer to the event."
+      "endsEarly": "Access would end before uploading closes. Choose longer access, or buy the gallery closer to the event.",
+      "compareRows": {
+        "storage": "Storage",
+        "media": "Photos and videos",
+        "qr": "Personalised QR code",
+        "noApp": "Uploading without an app",
+        "uploadAfter": "Uploading after the event",
+        "accessFromPayment": "Access from payment",
+        "zip": "Download as a ZIP"
+      }
     },
     "compare": {
       "feature": "Feature",
@@ -3022,7 +3033,19 @@
       "shared": "In every package:",
       "whatExtra": "What do you get for the extra cost?",
       "showAll": "Show all features",
-      "onlyDifferences": "Only differences"
+      "onlyDifferences": "Only differences",
+      "tableFinderNote": "The guest scans the code, enters their name and sees which table they are at.",
+      "sections": {
+        "design": "Design",
+        "invitation": "Invitation and sharing",
+        "guests": "Guests",
+        "hall": "Organising the hall",
+        "planning": "Planning",
+        "music": "Music",
+        "gallery": "Gallery",
+        "support": "Support",
+        "other": "Other"
+      }
     },
     "notePayment": "Pay by card (cPay) or against an invoice.",
     "terms": {
@@ -3092,7 +3115,42 @@
       "INV_PREMIUM": "Organise the celebration and collect the photos in one place."
     },
     "together": "{plan} + {gallery} QR gallery",
-    "apart": "Separately: {sum} = {apart}"
+    "apart": "Separately: {sum} = {apart}",
+    "seeAll": "See all features",
+    "combinations": {
+      "title": "What will the invitation with a gallery cost?",
+      "what": "Combination",
+      "total": "Total",
+      "row": "{plan} + {storage}",
+      "included": "{plan} with {storage} included",
+      "upsell": "For {price} more than {plan} with a {storage} gallery, {top} also gives you a budget, tasks, a calendar and more planning tools."
+    },
+    "galleryFaq": [
+      {
+        "question": "Can I buy only the gallery?",
+        "answer": "Yes. You do not need an invitation from Ivy. Guests scan the QR code or open the link."
+      },
+      {
+        "question": "How many photos fit in 3 GB and 5 GB?",
+        "answer": "At an average of 5 MB per photo, about 600 fit in 3 GB and about 1,000 in 5 GB. Videos take more room."
+      },
+      {
+        "question": "When does the access start?",
+        "answer": "On the day the gallery is paid for. Basic lasts 12 months and Premium 24 months. Guests can upload until 30 days after the event."
+      },
+      {
+        "question": "Who can see the photos?",
+        "answer": "You, and anyone who has the link or the QR code. If the link reaches the wrong person, renew it in your dashboard and the old one stops working."
+      },
+      {
+        "question": "What happens when the storage is full?",
+        "answer": "New photos and videos are not accepted. Those already uploaded stay. You get room by deleting some of them or by moving to the larger gallery."
+      },
+      {
+        "question": "Can I upgrade the gallery?",
+        "answer": "Yes. You move from Basic to Premium and pay only the difference, while your access lasts. The photos stay."
+      }
+    ]
   },
   "about": {
     "title": "About Us",
@@ -4469,6 +4527,10 @@
       "galleryPhotos": "Show photos from the gallery",
       "galleryHint": "Every photo guests upload with the QR code appears on the wall after the delay above, without approval. Delete it from the gallery and it leaves the wall too.",
       "open": "Open the wall"
+    },
+    "songLink": {
+      "title": "Link for song requests",
+      "how": "Send it to your guests or print the QR code. A guest enters the song and the artist, without an account, and you approve them below."
     }
   },
   "contribute": {
@@ -4482,7 +4544,8 @@
     "closed": "The organizer is not accepting contributions right now.",
     "thanksTitle": "It arrived",
     "thanksBody": "The organizer will take a look.",
-    "sendAnother": "Send something else"
+    "sendAnother": "Send something else",
+    "songTitle": "Which song would you like to hear?"
   },
   "wall": {
     "waiting": "Nothing yet.",
@@ -8868,7 +8931,15 @@
       "result": "You need about {total} GB.",
       "formula": "Guests × photos × size + videos. 1 GB is 1,024 MB. Every file counts at its full size.",
       "fits": "The “{plan}” gallery with {storage} is enough.",
-      "tooMuch": "This is more than {storage}, so neither gallery is enough. Lower the number of photos or videos, or write to us."
+      "tooMuch": "This is more than {storage}, so neither gallery is enough. Lower the number of photos or videos, or write to us.",
+      "resultMb": "You need {total} MB.",
+      "over": "That is {mb} MB more than {plan} holds.",
+      "full": "{plan} is enough, but no extra room will be left.",
+      "left": "{mb} MB will be left in {plan}.",
+      "errors": {
+        "negative": "Enter a value of 0 or more.",
+        "whole": "Enter a whole number."
+      }
     }
   },
   "faqPagePrices": [
@@ -8959,5 +9030,97 @@
     "remove": "Remove “{song}”",
     "badLink": "Enter a link to a Spotify playlist.",
     "badFile": "No songs in this file. A CSV or TXT file up to 5 MB is needed."
-  }
+  },
+  "faqPageFeatures": [
+    {
+      "id": "table-finder",
+      "question": "How do guests find their table with a QR code?",
+      "answer": "You put the QR code at the entrance. A guest scans it, enters their name and sees the table, without an app. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Compare the wedding packages"
+      }
+    },
+    {
+      "id": "qr-check-in",
+      "question": "How does QR check-in work?",
+      "answer": "Every guest gets their own entry code. At the door you scan it with a phone and see how many people are expected and at which table they sit. Without internet you mark them by name. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Compare the wedding packages"
+      }
+    },
+    {
+      "id": "guest-import",
+      "question": "Can I import guests from Excel?",
+      "answer": "Yes, from an .xlsx or .csv file, up to 5,000 guests. Before importing you see who is new and who is already there. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}, and for birthdays, proms and graduations from {plan} for {planPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Compare the wedding packages"
+      }
+    },
+    {
+      "id": "meals-and-allergies",
+      "question": "Can guests choose a meal and list allergies?",
+      "answer": "Yes. When they reply that they are coming they choose a meal and write down allergies, and you see both in the guest list. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Compare the wedding packages"
+      }
+    },
+    {
+      "id": "song-requests",
+      "question": "How do guests send song requests?",
+      "answer": "On a page of your event they enter the song and the artist, without an app or an account. The requests reach you and you approve them. The export for the DJ is available for a wedding from {weddingPlan} for {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Compare the wedding packages"
+      }
+    },
+    {
+      "id": "dj-export",
+      "question": "How are the song requests exported for the DJ?",
+      "answer": "With the button that exports the list for the DJ you download the approved requests together with the songs of your own playlist. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Compare the wedding packages"
+      }
+    },
+    {
+      "id": "spotify",
+      "question": "How does the Spotify integration work?",
+      "answer": "You add the link to your Spotify playlist and listen to it in the dashboard. Spotify does not allow the songs to be read directly, so for the DJ list you import them from a CSV or TXT file. For a wedding it is part of {weddingTopPlan} for {weddingTopPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Compare the wedding packages"
+      }
+    },
+    {
+      "id": "live-photos",
+      "question": "How are photos shown live?",
+      "answer": "You open a page on a laptop connected to a projector or a TV. The photos guests upload with the QR code appear on the screen and change by themselves. For a wedding it is part of {weddingTopPlan} for {weddingTopPlanPrice}.",
+      "link": {
+        "path": "qr-galerija",
+        "text": "See the QR gallery"
+      }
+    },
+    {
+      "id": "prepared-tasks",
+      "question": "What do the 50 prepared tasks contain?",
+      "answer": "A ready list for a wedding with more than 50 tasks: hall, music, photographer, registrar, clothes, invitations and seating. The deadlines are counted from the wedding date, and you can change or delete any task. They are part of {weddingTopPlan} for {weddingTopPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Compare the wedding packages"
+      }
+    },
+    {
+      "id": "floor-plan",
+      "question": "How does the interactive floor plan work?",
+      "answer": "You place the tables as they stand in the hall and seat the guests at them. You see at once who has no table and which table is full. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Compare the wedding packages"
+      }
+    }
+  ]
 }

@@ -10,7 +10,9 @@ const NUMBER = /\d+\s*(?:GB|MB|години|година|месеци|дена|y
 /** The same thing in two packages, whatever the number in it ("1 year" / "2 years"). */
 const keyOf = (feature) => (feature.name || textOf(feature, 'mk')).trim().toLowerCase().replace(NUMBER, '#')
 
-const refersToPrevious = (feature) => /претходниот пакет/i.test(feature.name || feature.nameI18n?.mk || '')
+const mkOf = (feature) => feature.name || feature.nameI18n?.mk || ''
+
+const refersToPrevious = (feature) => /претходниот пакет/i.test(mkOf(feature))
 
 const isIncluded = (feature) => feature.included !== false
 
@@ -21,11 +23,57 @@ const own = (pkg) => (pkg?.features || []).filter((feature) => isIncluded(featur
  *   does not; everything it includes when there is none before it
  */
 export function addedFeatures(pkg, below, locale) {
-  const had = new Map(own(below).map((feature) => [keyOf(feature), (feature.name || '').trim()]))
-  return own(pkg)
-    .filter((feature) => had.get(keyOf(feature)) !== (feature.name || '').trim())
-    .map((feature) => textOf(feature, locale))
+  return addedOf(pkg, below).map((feature) => textOf(feature, locale))
 }
+
+function addedOf(pkg, below) {
+  const had = new Map(own(below).map((feature) => [keyOf(feature), (feature.name || '').trim()]))
+  return own(pkg).filter((feature) => had.get(keyOf(feature)) !== (feature.name || '').trim())
+}
+
+/** How many lines a price card shows; the comparison has them all. */
+const CARD_LINES = { WEDDING: 6, GALLERY: 4 }
+const PARTY_CARD_LINES = 5
+
+/** What a wedding's card says first, by the Macedonian text; a line renamed in the admin gives its place to the next. */
+const WEDDING_HIGHLIGHTS = {
+  INV_BASIC: [/^дигитална покана/i, /rsvp/i, /^неограничен број/i, /^save the date/i, /^линк и qr/i, /јазик$/i],
+  INV_PRO: [/^сите дизајни/i, /^избор на бои/i, /^распоред на гости по маси/i, /маса со qr/i, /^qr евиденција/i, /^увоз од excel/i],
+  INV_PREMIUM: [/^вклучена qr галерија/i, /^буџет/i, /^задачи/i, /^календар/i, /фотографии во живо/i, /^детален pdf/i],
+}
+
+/** The few lines on a package's card: what it adds to `below`, the most telling first. */
+export function highlightedFeatures(pkg, below, category, locale) {
+  const lines = CARD_LINES[category] ?? PARTY_CARD_LINES
+  if (category === 'GALLERY') return galleryFeatures(pkg, locale).slice(0, lines)
+  const added = addedOf(pkg, below)
+  const first = (category === 'WEDDING' && WEDDING_HIGHLIGHTS[pkg.packageType] || [])
+    .map((pattern) => added.find((feature) => pattern.test(mkOf(feature)))).filter(Boolean)
+  return [...new Set([...first, ...added])].slice(0, lines).map((feature) => textOf(feature, locale))
+}
+
+/** The parts of the wedding comparison, in order; a row goes to the first whose pattern its text matches. */
+const SECTIONS = [
+  ['hall', /маса|маси|мапа на салата|qr евиденција/i],
+  ['gallery', /галериј|прикачување|фотографии во живо/i],
+  ['music', /музички|музичка листа/i],
+  ['planning', /буџет|задач|состаноци|moodboard/i],
+  ['guests', /rsvp|гости|гостин|придружба|рок за потврда|нова потврда|јадење|excel/i],
+  ['invitation', /јазик|мапа и навигација|calendar|измени|линк|save the date|веб-адреса/i],
+  ['design', /покана|отворање|одбројување|програма|дизајни|бои|музика/i],
+  ['support', /поддршка/i],
+]
+const SECTION_ORDER = ['design', 'invitation', 'guests', 'hall', 'planning', 'music', 'gallery', 'support', 'other']
+
+/** The rows of a comparison in their parts, empty parts left out; what fits none is in `other`. */
+export function sectionsOf(rows) {
+  const sectionOf = (row) => SECTIONS.find(([, pattern]) => pattern.test(row.key))?.[0] ?? 'other'
+  return SECTION_ORDER.map((key) => ({ key, rows: rows.filter((row) => sectionOf(row) === key) }))
+    .filter((section) => section.rows.length)
+}
+
+/** The line about finding one's table: the comparison explains it. */
+export const isTableFinder = (row) => /маса со qr/i.test(row.key)
 
 /**
  * The comparison of a category's packages: a row for each feature with one
@@ -64,7 +112,7 @@ const GALLERY_ORDER = [/GB/i, /прикачување/i, /пристап/i]
 
 export function galleryFeatures(pkg, locale) {
   const place = (feature) => {
-    const at = GALLERY_ORDER.findIndex((pattern) => pattern.test(feature.name || feature.nameI18n?.mk || ''))
+    const at = GALLERY_ORDER.findIndex((pattern) => pattern.test(mkOf(feature)))
     return at === -1 ? GALLERY_ORDER.length : at
   }
   return own(pkg).sort((a, b) => place(a) - place(b)).map((feature) => textOf(feature, locale))

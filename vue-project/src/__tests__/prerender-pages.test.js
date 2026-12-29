@@ -119,7 +119,7 @@ describe('the prices in the pages', () => {
   }
   const pages = pagesFor('mk', messages, priced, BASE)
   const body = (path) => pages.find((p) => p.segments.join('/') === path).body
-  const rows = (html) => [...html.matchAll(/<tr>(.*?)<\/tr>/g)].map(([, row]) => [...row.matchAll(/<td>(.*?)<\/td>/g)].map(([, cell]) => cell)).filter((row) => row.length)
+  const rows = (html) => [...html.split('</table>')[0].matchAll(/<tr>(.*?)<\/tr>/g)].map(([, row]) => [...row.matchAll(/<td>(.*?)<\/td>/g)].map(([, cell]) => cell)).filter((row) => row.length)
 
   it('lists every package with its sum and its gallery, and never a price of 0', () => {
     const all = rows(body('mk/packages')).map(([occasion, plan, , , photos]) => [occasion, plan, photos])
@@ -143,11 +143,36 @@ describe('the prices in the pages', () => {
   it('answers what an invitation costs with the sums of the packages', () => {
     const find = (path) => pages.find((p) => p.segments.join('/') === path).seo.structuredData.mainEntity
     expect(find('mk')).toHaveLength(mk.homepageFaqs.length)
-    expect(find('mk/faq')).toHaveLength(mk.faqPageFaqs.length + mk.faqPagePrices.length + 1)
+    expect(find('mk/faq')).toHaveLength(mk.faqPageFaqs.length + mk.faqPageFeatures.length + mk.faqPagePrices.length + 1)
     const answers = Object.fromEntries(find('mk/faq').map((item) => [item.name, item.acceptedAnswer.text]))
     expect(answers['Колку чини дигитална покана?']).toMatch(/почнува од 790.*За свадба почнува од 2\.999/)
     expect(answers['Кој пакет вклучува распоред на маси?']).toMatch(/Прослава за 1\.490.*Настан за 1\.490.*Pro за 4\.999/)
     expect(answers['Дали галеријата е вклучена во поканата?']).toMatch(/Спомени и Комплет од 3\.490.*Premium за 8\.999.*од 2\.000/)
+  })
+
+  it('says what each function of the packages does, with the package and its price', () => {
+    for (const { question } of mk.faqPageFeatures) expect(body('mk/faq')).toContain(`<h3>${question}</h3>`)
+    expect(body('mk/faq')).toMatch(/Може ли да увезам гости од Excel\?<\/h3>\n<p>[^<]*Pro за 4\.999[^<]*Прослава за 1\.490/)
+    expect(body('mk/faq')).toMatch(/Spotify интеграцијата\?<\/h3>\n<p>[^<]*Premium за 8\.999/)
+  })
+
+  it('offers the same packages for the same sums to people and to search engines, in each language', () => {
+    for (const lang of ['mk', 'en', 'sq']) {
+      const { seo, body: html } = pagesFor(lang, messages, priced, BASE).find((p) => p.segments.join('/') === `${lang}/packages`)
+      const offers = seo.structuredData.itemListElement
+      const digits = (text) => text.replace(/\D/g, '')
+      expect(offers.map(({ price }) => price)).toEqual(rows(html).map(([, , price]) => digits(price)))
+      expect(offers).toHaveLength(17)
+      expect(renderHtml('<html><head></head></html>', seo, { ogType: 'website' })).toContain('"OfferCatalog"')
+    }
+  })
+
+  it('adds up what a wedding with a gallery costs', () => {
+    const table = body('mk/packages').split('Колку ќе ве чини поканата со галерија?')[1]
+    expect(rows(table).map(([what, sum]) => [what, sum.replace(/\D/g, '')])).toEqual([
+      ['Basic + 3 GB', '4999'], ['Basic + 5 GB', '5999'], ['Pro + 3 GB', '6999'], ['Pro + 5 GB', '7999'], ['Premium со вклучени 5 GB', '8999'],
+    ])
+    expect(table).toMatch(/За уште 1\.000[^<]*над Pro со галерија од 5 GB, со Premium/)
   })
 
   it('says what the largest package saves and what the way up to it costs, apart', () => {

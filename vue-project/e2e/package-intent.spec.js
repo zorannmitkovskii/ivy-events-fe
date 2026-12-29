@@ -42,12 +42,14 @@ for (const [draft, width] of [[true, 1366], [true, 390], [false, 1366]]) {
       await page.setViewportSize({ width, height: 844 })
       await visitor(page, { draft })
       await page.goto(`/mk/packages?category=${category}`)
-      await page.getByTestId('plan').nth(card).locator('a').click()
+      await page.getByTestId('plan').nth(card).locator('a.btn').click()
       await expect(page).toHaveURL(/signup/)
       const chosen = page.getByTestId('chosen-plan')
       await expect(chosen).toContainText(line)
       await expect(page.locator('h1')).not.toContainText('покана')
-      if (draft) await expect(page.getByTestId('draft-auth-notice')).toContainText('останува зачувана')
+      // A gallery on its own is told about the gallery, whatever was started before.
+      const said = category === 'gallery' ? 'поставите вашата галерија' : draft ? 'останува зачувана' : 'ќе ве чека по регистрацијата'
+      await expect(page.getByTestId('draft-auth-notice')).toContainText(said)
 
       await page.reload()
       await expect(chosen).toContainText(line)

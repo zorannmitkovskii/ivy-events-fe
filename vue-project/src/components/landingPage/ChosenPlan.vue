@@ -12,7 +12,7 @@
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { onboardingStore, packageIsForAnother } from '@/store/onboarding.store'
+import { chosenPackageCategory, onboardingStore } from '@/store/onboarding.store'
 import { loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { categorySlug } from '@/utils/designSeo'
@@ -22,13 +22,7 @@ const route = useRoute()
 const { t, locale } = useI18n()
 const lang = computed(() => route.params.lang || 'mk')
 
-// Another occasion has other packages: a wedding's price beside a birthday would
-// be wrong. Unless the package was picked last: then it is what they came for.
-const category = computed(() => {
-  const { selectedPackageType, selectedPackageCategory, selectedCategory } = onboardingStore
-  if (!selectedPackageType || (selectedCategory && selectedCategory !== selectedPackageCategory && !packageIsForAnother())) return ''
-  return selectedPackageCategory
-})
+const category = computed(chosenPackageCategory)
 watch(category, (value) => { if (value) loadPackages(value).catch(() => {}) }, { immediate: true })
 
 const pkg = computed(() => packagesOf(category.value).find((each) => each.packageType === onboardingStore.selectedPackageType))

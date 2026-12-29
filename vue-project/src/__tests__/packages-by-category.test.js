@@ -17,7 +17,7 @@ vi.mock('@/services/auth.service', () => ({ isAuthenticated: () => false, hasRol
 vi.mock('vue-router', async () => ({
   ...(await vi.importActual('vue-router')),
   useRoute: () => h.route,
-  useRouter: () => ({ push: vi.fn(), replace: async ({ query }) => { h.route.query = query } }),
+  useRouter: () => ({ push: vi.fn(), replace: async ({ query, hash = '' }) => { Object.assign(h.route, { query, hash }) } }),
 }))
 
 const { __resetPublicCatalog } = await import('@/composables/usePublicCatalog')
@@ -64,6 +64,8 @@ describe('the public price list', () => {
     await flushPromises()
     await w.get('[data-testid=gallery-extra] button').trigger('click')
     expect(h.route.query).toEqual({ category: 'gallery' })
+    // To the cards of the galleries, not to wherever the page happened to be.
+    expect(h.route.hash).toBe('#plans')
   })
 
   it('has a tab for each open category, with its own packages', async () => {
@@ -103,6 +105,10 @@ describe('the price cards', () => {
     const compare = mount(PackageCompare, { global: { plugins: [i18n] } })
     const cells = () => compare.findAll('tbody tr').map((tr) => tr.findAll('td b').map((b) => b.text()))
     expect(cells()).toEqual([['3 GB', '5 GB'], ['12 months', '24 months']])
+    await compare.get('[data-testid=compare-all]').trigger('click')
+    expect(compare.findAll('tbody tr').map((tr) => tr.get('th').text())).toEqual(Object.values(en.packages.gallery.compareRows))
+    // What both have is in the table now, not in a list above it too.
+    expect(compare.find('.shared').exists()).toBe(false)
   })
 
   it('say what the extra money brings and remember the plan with its occasion', async () => {

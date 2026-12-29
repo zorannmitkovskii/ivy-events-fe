@@ -60,17 +60,18 @@
 
           <p class="adds">{{ i === 0 ? $t('packages.youGet') : $t(isGallery ? 'packages.gallery.over' : 'packages.extra', { price: extraOver(i), plan: packageName(packages[i - 1], locale) }) }}</p>
           <ul>
-            <PricingFeature v-for="text in isGallery ? galleryFeatures(pkg, locale) : addedFeatures(pkg, packages[i - 1], locale)" :key="text">{{ text }}</PricingFeature>
+            <PricingFeature v-for="text in highlightedFeatures(pkg, packages[i - 1], category, locale)" :key="text">{{ text }}</PricingFeature>
           </ul>
           <p v-if="pkg.gallery" class="gallery-terms" data-testid="gallery-terms">{{ $t('packages.gallery.termsNote') }}</p>
           <p v-if="isGallery && i > 0 && allFrom(i)" class="all-from" data-testid="gallery-all-from">{{ allFrom(i) }}</p>
+          <router-link class="see-all" :to="compareTo" data-testid="see-all" @click="seeAll">{{ $t('packages.seeAll') }}</router-link>
         </article>
       </div>
 
       <!-- On a wedding's smaller packages the gallery is bought on top. -->
       <p v-if="galleryFrom" class="gallery-extra" data-testid="gallery-extra">
         {{ $t('packages.gallery.addToWedding', { price: galleryFrom }) }}
-        <button type="button" @click="choose('GALLERY')">{{ $t('packages.gallery.see') }}</button>
+        <button type="button" @click="choose('GALLERY', '#plans')">{{ $t('packages.gallery.see') }}</button>
       </p>
 
       <!-- What people ask before they pay, right under the prices. -->
@@ -86,12 +87,13 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { usePackageCategory } from '@/composables/usePackageCategory'
+import { allFeatures, usePackageCategory } from '@/composables/usePackageCategory'
 import { amountOf, cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
-import { addedFeatures, galleryFeatures } from '@/utils/packageFeatures'
+import { highlightedFeatures } from '@/utils/packageFeatures'
 import { formatMoney } from '@/utils/agencyFormat'
 import { galleryLimits, partsOf, PARTY_CATEGORIES, whoForKeys } from '@/utils/packagePrice'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
+import { categorySlug } from '@/utils/designSeo'
 import PricingFeature from '@/components/cards/PricingFeature.vue'
 import { isAuthenticated } from '@/services/auth.service'
 import { setChosenPackage } from '@/store/onboarding.store'
@@ -139,6 +141,15 @@ const startTo = computed(() =>
     ? { name: 'dashboard.packages', params: { lang: lang.value } }
     : { name: 'signup', params: { lang: lang.value } },
 )
+/** The whole list is in the comparison: further down on the packages page, a page away from elsewhere. */
+const compareTo = computed(() => ({
+  name: 'packages', params: { lang: lang.value }, query: { category: categorySlug(category.value) }, hash: '#compare',
+}))
+function seeAll() {
+  allFeatures.value = true
+  // The address may already end in #compare, and then the router stays where it is.
+  document.getElementById('compare')?.scrollIntoView?.({ behavior: 'smooth' })
+}
 function remember(pkg) {
   setChosenPackage(pkg.packageType, category.value)
 }
@@ -213,7 +224,8 @@ onMounted(() => {
 .together b {display:block;color:var(--ink);font-weight:600}
 .gallery-terms {margin-bottom:16px;font-size:15px;color:var(--ink-2)}
 .adds {margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:16px;font-weight:600}
-.ivy-site .plan ul {margin-top:14px}
+.ivy-site .plan ul {margin-top:14px;flex:none}
+.see-all {display:inline-flex;align-items:center;min-height:44px;margin-top:auto;font-size:16px;font-weight:600;color:var(--ivy);text-decoration:underline;text-underline-offset:3px}
 .ivy-site .plan .btn {margin-top:18px}
 .ivy-site .plan .save {background:var(--gold-tint,var(--mist))}
 
@@ -232,7 +244,7 @@ onMounted(() => {
 
 /* Side by side, the parts of the cards share their rows: the buttons stay level whatever the language. */
 @media (min-width:1021px) {
-  .ivy-site .plan {display:grid;grid-row:span 9;grid-template-rows:subgrid;row-gap:0}
+  .ivy-site .plan {display:grid;grid-row:span 10;grid-template-rows:subgrid;row-gap:0}
   .plans {row-gap:0}
   .plan h3 {grid-row:1;align-self:start}
   .plan .price {grid-row:2}
@@ -243,6 +255,7 @@ onMounted(() => {
   .plan ul {grid-row:7}
   .plan .gallery-terms {grid-row:8}
   .plan .all-from {grid-row:9}
+  .plan .see-all {grid-row:10;justify-self:start}
 }
 @media (max-width:767px) {
   .plans.of-2 {grid-template-columns:1fr}

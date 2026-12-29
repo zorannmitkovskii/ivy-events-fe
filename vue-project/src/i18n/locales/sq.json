@@ -535,7 +535,9 @@
       "text": "Ftesa juaj është ruajtur vetëm në këtë shfletues. Pasi të hyni, do të ruhet në llogarinë tuaj.",
       "kept": "Ftesa që keni filluar mbetet e ruajtur. Pasi të hyni, do të jetë edhe në llogarinë tuaj.",
       "back": "Kthehu te ftesa",
-      "design": "Dizajni i zgjedhur: {name}"
+      "design": "Dizajni i zgjedhur: {name}",
+      "gallery": "Pas regjistrimit do të mund ta vendosni galerinë tuaj.",
+      "package": "Paketa e zgjedhur do t’ju presë pas regjistrimit."
     },
     "signup": {
       "draftTitle": "Ruani ftesën tuaj",
@@ -2848,7 +2850,16 @@
       "fromPayment": "{access} nga pagesa",
       "termsNote": "Ngarkimi deri në 30 ditë pas ngjarjes. Qasja llogaritet nga pagesa.",
       "dates": "Ngarkimi i fotove mbyllet më {upload}. Nëse paguani sot, qasja zgjat deri më {access}.",
-      "endsEarly": "Qasja do të përfundonte para se të mbyllet ngarkimi. Zgjidhni qasje më të gjatë ose blini galerinë më afër ngjarjes."
+      "endsEarly": "Qasja do të përfundonte para se të mbyllet ngarkimi. Zgjidhni qasje më të gjatë ose blini galerinë më afër ngjarjes.",
+      "compareRows": {
+        "storage": "Hapësira",
+        "media": "Foto dhe video",
+        "qr": "Kod QR i personalizuar",
+        "noApp": "Ngarkim pa aplikacion",
+        "uploadAfter": "Ngarkim pas ngjarjes",
+        "accessFromPayment": "Qasja nga pagesa",
+        "zip": "Shkarkim në ZIP"
+      }
     },
     "compare": {
       "feature": "Funksionaliteti",
@@ -2860,7 +2871,19 @@
       "shared": "Në çdo paketë:",
       "whatExtra": "Çfarë përfitoni me pagesën shtesë?",
       "showAll": "Shfaq të gjitha funksionet",
-      "onlyDifferences": "Vetëm dallimet"
+      "onlyDifferences": "Vetëm dallimet",
+      "tableFinderNote": "Mysafiri skanon kodin, shkruan emrin dhe sheh në cilën tavolinë ulet.",
+      "sections": {
+        "design": "Dizajni",
+        "invitation": "Ftesa dhe shpërndarja",
+        "guests": "Mysafirët",
+        "hall": "Organizimi i sallës",
+        "planning": "Planifikimi",
+        "music": "Muzika",
+        "gallery": "Galeria",
+        "support": "Mbështetja",
+        "other": "Të tjera"
+      }
     },
     "notePayment": "Pagesë me kartë (cPay) ose me faturë.",
     "terms": {
@@ -2930,7 +2953,42 @@
       "INV_PREMIUM": "Organizoni festën dhe mblidhni fotot në një vend."
     },
     "together": "{plan} + galeria QR {gallery}",
-    "apart": "Veçmas: {sum} = {apart}"
+    "apart": "Veçmas: {sum} = {apart}",
+    "seeAll": "Shiko të gjitha funksionet",
+    "combinations": {
+      "title": "Sa do t’ju kushtojë ftesa me galeri?",
+      "what": "Kombinimi",
+      "total": "Gjithsej",
+      "row": "{plan} + {storage}",
+      "included": "{plan} me {storage} të përfshira",
+      "upsell": "Për {price} më shumë se {plan} me galeri prej {storage}, me {top} merrni edhe buxhet, detyra, kalendar dhe mjete të tjera planifikimi."
+    },
+    "galleryFaq": [
+      {
+        "question": "A mund të blej vetëm galerinë?",
+        "answer": "Po. Nuk ju duhet ftesë nga Ivy. Mysafirët skanojnë kodin QR ose hapin lidhjen."
+      },
+      {
+        "question": "Sa foto zënë vend në 3 GB dhe 5 GB?",
+        "answer": "Me mesatarisht 5 MB për foto, në 3 GB zënë vend rreth 600, ndërsa në 5 GB rreth 1.000. Videot zënë më shumë hapësirë."
+      },
+      {
+        "question": "Kur fillon qasja?",
+        "answer": "Nga dita kur paguhet galeria. Basic zgjat 12 muaj, ndërsa Premium 24 muaj. Mysafirët ngarkojnë deri 30 ditë pas ngjarjes."
+      },
+      {
+        "question": "Kush mund t’i shohë fotot?",
+        "answer": "Ju dhe kushdo që e ka lidhjen ose kodin QR. Nëse lidhja arrin te personi i gabuar, e rinovoni në panel dhe e vjetra nuk funksionon më."
+      },
+      {
+        "question": "Çfarë ndodh kur mbushet hapësira?",
+        "answer": "Fotot dhe videot e reja nuk pranohen. Ato të ngarkuarat mbeten. Hapësirë fitoni nëse fshini disa prej tyre ose nëse kaloni në galerinë më të madhe."
+      },
+      {
+        "question": "A mund ta kaloj galerinë në një më të madhe?",
+        "answer": "Po. Nga Basic kaloni në Premium dhe paguani vetëm diferencën, për sa kohë zgjat qasja. Fotot mbeten."
+      }
+    ]
   },
   "about": {
     "title": "Rreth Nesh",
@@ -4469,6 +4527,10 @@
       "galleryPhotos": "Shfaq fotot nga galeria",
       "galleryHint": "Çdo foto që mysafirët ngarkojnë me kodin QR shfaqet në mur pas vonesës së mësipërme, pa miratim. Kur fshihet nga galeria, zhduket edhe nga muri.",
       "open": "Hap murin"
+    },
+    "songLink": {
+      "title": "Lidhja për kërkesa muzikore",
+      "how": "Dërgojani mysafirëve ose printoni kodin QR. Mysafiri shkruan këngën dhe interpretuesin, pa llogari, ndërsa ju i miratoni më poshtë."
     }
   },
   "contribute": {
@@ -4482,7 +4544,8 @@
     "closed": "Organizatori nuk pranon kontribute për momentin.",
     "thanksTitle": "Arriti",
     "thanksBody": "Organizatori do ta shikojë.",
-    "sendAnother": "Dërgo diçka tjetër"
+    "sendAnother": "Dërgo diçka tjetër",
+    "songTitle": "Cilën këngë dëshironi ta dëgjoni?"
   },
   "wall": {
     "waiting": "Ende asgjë.",
@@ -8868,7 +8931,15 @@
       "result": "Ju duhen rreth {total} GB.",
       "formula": "Mysafirë × foto × madhësi + video. 1 GB është 1.024 MB. Çdo skedar llogaritet me madhësinë e plotë.",
       "fits": "Mjafton galeria „{plan}“ me {storage}.",
-      "tooMuch": "Kjo është më shumë se {storage}, prandaj asnjëra galeri nuk mjafton. Zvogëloni numrin e fotove ose videove, ose na shkruani."
+      "tooMuch": "Kjo është më shumë se {storage}, prandaj asnjëra galeri nuk mjafton. Zvogëloni numrin e fotove ose videove, ose na shkruani.",
+      "resultMb": "Ju duhen {total} MB.",
+      "over": "E tejkaloni kapacitetin e {plan} për {mb} MB.",
+      "full": "{plan} mjafton, por nuk do të mbetet hapësirë shtesë.",
+      "left": "Në {plan} mbeten edhe {mb} MB.",
+      "errors": {
+        "negative": "Shkruani një vlerë 0 ose më të madhe.",
+        "whole": "Shkruani një numër të plotë."
+      }
     }
   },
   "faqPagePrices": [
@@ -8959,5 +9030,97 @@
     "remove": "Hiqe „{song}“",
     "badLink": "Shkruani lidhjen e një liste në Spotify.",
     "badFile": "Nuk ka këngë në skedar. Nevojitet një skedar CSV ose TXT deri në 5 MB."
-  }
+  },
+  "faqPageFeatures": [
+    {
+      "id": "table-finder",
+      "question": "Si e gjejnë mysafirët tavolinën me kod QR?",
+      "answer": "Kodin QR e vendosni në hyrje. Mysafiri e skanon, shkruan emrin dhe sheh tavolinën, pa aplikacion. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Krahaso paketat e dasmës"
+      }
+    },
+    {
+      "id": "qr-check-in",
+      "question": "Si funksionon regjistrimi në hyrje me QR?",
+      "answer": "Çdo mysafir merr kodin e vet për hyrje. Në hyrje e skanoni me telefon dhe shihni sa persona priten dhe në cilën tavolinë ulen. Pa internet i shënoni sipas emrit. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Krahaso paketat e dasmës"
+      }
+    },
+    {
+      "id": "guest-import",
+      "question": "A mund të importoj mysafirë nga Excel?",
+      "answer": "Po, nga një skedar .xlsx ose .csv, deri në 5.000 mysafirë. Para importimit shihni kush është i ri dhe kush ekziston tashmë. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}, ndërsa për ditëlindje, maturë dhe diplomim nga {plan} për {planPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Krahaso paketat e dasmës"
+      }
+    },
+    {
+      "id": "meals-and-allergies",
+      "question": "A mund të zgjedhin mysafirët ushqimin dhe të shënojnë alergjitë?",
+      "answer": "Po. Kur konfirmojnë ardhjen, zgjedhin ushqimin dhe shënojnë alergjitë, ndërsa ju i shihni në listën e mysafirëve. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Krahaso paketat e dasmës"
+      }
+    },
+    {
+      "id": "song-requests",
+      "question": "Si i dërgojnë mysafirët kërkesat muzikore?",
+      "answer": "Në një faqe të ngjarjes suaj shkruajnë këngën dhe këngëtarin, pa aplikacion dhe pa llogari. Kërkesat arrijnë te ju dhe ju i miratoni. Eksporti për DJ-në për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Krahaso paketat e dasmës"
+      }
+    },
+    {
+      "id": "dj-export",
+      "question": "Si eksportohen kërkesat muzikore për DJ-në?",
+      "answer": "Me butonin për eksportin e listës për DJ-në shkarkoni kërkesat e miratuara bashkë me këngët e listës suaj muzikore. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Krahaso paketat e dasmës"
+      }
+    },
+    {
+      "id": "spotify",
+      "question": "Si funksionon integrimi me Spotify?",
+      "answer": "Shtoni lidhjen e listës suaj në Spotify dhe e dëgjoni në panel. Spotify nuk lejon leximin e drejtpërdrejtë të këngëve, prandaj për listën e DJ-së i importoni nga një skedar CSV ose TXT. Për dasmë është pjesë e {weddingTopPlan} për {weddingTopPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Krahaso paketat e dasmës"
+      }
+    },
+    {
+      "id": "live-photos",
+      "question": "Si shfaqen fotot drejtpërdrejt?",
+      "answer": "Hapni një faqe në laptopin e lidhur me projektor ose televizor. Fotot që mysafirët i ngarkojnë me kodin QR shfaqen në ekran dhe ndërrohen vetë. Për dasmë është pjesë e {weddingTopPlan} për {weddingTopPlanPrice}.",
+      "link": {
+        "path": "qr-galerija",
+        "text": "Shiko galerinë QR"
+      }
+    },
+    {
+      "id": "prepared-tasks",
+      "question": "Çfarë përmbajnë 50 detyrat e përgatitura?",
+      "answer": "Një listë e gatshme për dasmë me më shumë se 50 detyra: salla, muzika, fotografi, ofiçari i gjendjes civile, veshjet, ftesat dhe radhitja e mysafirëve. Afatet llogariten nga data e dasmës, ndërsa detyrat mund t’i ndryshoni dhe t’i fshini. Janë pjesë e {weddingTopPlan} për {weddingTopPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Krahaso paketat e dasmës"
+      }
+    },
+    {
+      "id": "floor-plan",
+      "question": "Si funksionon plani interaktiv i sallës?",
+      "answer": "I vendosni tavolinat ashtu si qëndrojnë në sallë dhe i radhitni mysafirët. Shihni menjëherë kush nuk ka tavolinë dhe cila tavolinë është plot. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
+      "link": {
+        "path": "packages?category=wedding#compare",
+        "text": "Krahaso paketat e dasmës"
+      }
+    }
+  ]
 }

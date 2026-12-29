@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { addedFeatures, comparisonRows, isShared } from '@/utils/packageFeatures'
+import { addedFeatures, comparisonRows, highlightedFeatures, isShared, sectionsOf } from '@/utils/packageFeatures'
 
 const f = (mk, included = true) => ({ name: mk, nameI18n: { mk }, included })
 const basic = { features: [f('Мапа'), f('Распоред на гости по маси', false)] }
@@ -26,5 +26,34 @@ describe('what a package adds', () => {
       ['Детален PDF', [false, false, true]],
     ])
     expect(rows.filter(isShared).map((row) => row.label)).toEqual(['Мапа'])
+  })
+})
+
+describe('a price card', () => {
+  const many = (n) => Array.from({ length: n }, (_, i) => f(`Ставка ${'абвгдѓежзѕ'[i]}`))
+
+  it('names six things for a wedding, five for another occasion and four for a gallery', () => {
+    const pkg = (packageType) => ({ packageType, features: many(10) })
+    expect(highlightedFeatures(pkg('INV_BASIC'), undefined, 'WEDDING', 'mk')).toHaveLength(6)
+    expect(highlightedFeatures(pkg('INV_BASIC'), undefined, 'PROM', 'mk')).toHaveLength(5)
+    expect(highlightedFeatures(pkg('GALLERY_BASIC'), undefined, 'GALLERY', 'mk')).toHaveLength(4)
+  })
+
+  it('puts the most telling first, and fills the place of one that was renamed', () => {
+    const premium = { packageType: 'INV_PREMIUM', features: [...many(5), f('Буџет и следење трошоци'), f('Вклучена QR галерија до 5 GB · 24 месеци')] }
+    expect(highlightedFeatures(premium, undefined, 'WEDDING', 'mk')).toEqual([
+      'Вклучена QR галерија до 5 GB · 24 месеци', 'Буџет и следење трошоци', 'Ставка а', 'Ставка б', 'Ставка в', 'Ставка г',
+    ])
+  })
+})
+
+describe('the parts of a wedding comparison', () => {
+  it('hold every row once, whatever it is called', () => {
+    const names = ['Анимирано отворање', 'Save the Date со ист линк', 'Листа на гости во PDF', 'Распоред на гости по маси', 'Увоз на музичка листа од Spotify', 'Музика во позадина', 'Нешто сосема ново']
+    const sections = sectionsOf(comparisonRows([{ features: names.map((name) => f(name)) }], 'mk'))
+    expect(sections.map(({ key, rows }) => [key, rows.map((row) => row.label)])).toEqual([
+      ['design', ['Анимирано отворање', 'Музика во позадина']], ['invitation', ['Save the Date со ист линк']], ['guests', ['Листа на гости во PDF']],
+      ['hall', ['Распоред на гости по маси']], ['music', ['Увоз на музичка листа од Spotify']], ['other', ['Нешто сосема ново']],
+    ])
   })
 })

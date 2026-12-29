@@ -101,6 +101,13 @@ const priceQuestions = computed(() => {
     .map((answered) => ({ ...answered, id: item.id, group: 'pricing', link: { path: 'packages', text: t('priceOverview.title') } })))
 })
 
+/** What the packages' functions do and which package has them, with the prices of the packages. */
+const featureQuestions = computed(() => {
+  const values = generalValues(packagesOf, lang.value)
+  return (tm('faqPageFeatures') || []).flatMap((item) => answeredQuestions([item], values)
+    .map((answered) => ({ ...answered, id: item.id, group: 'guests', link: item.link })))
+})
+
 /** Where an answer's link leads: a page (`qr-galerija`) or a place on the home page (`#demo`). */
 const answerTo = ({ path }) => (path.startsWith('#') ? { path: `/${lang.value}`, hash: path } : `/${lang.value}/${path}`)
 
@@ -133,7 +140,7 @@ function groupTitle(key) {
 }
 
 const groups = computed(() => {
-  const all = [...builtIn.value, ...priceQuestions.value, ...withGallery.value, ...adminItems.value]
+  const all = [...builtIn.value, ...featureQuestions.value, ...priceQuestions.value, ...withGallery.value, ...adminItems.value]
   const top = TOP.map((id) => all.find((item) => item.id === id)).filter(Boolean)
   const byKey = new Map()
 

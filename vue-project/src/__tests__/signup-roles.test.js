@@ -163,10 +163,22 @@ describe('a package picked after an invitation of another occasion', () => {
       expect(testid(wrapper, 'chosen-plan').text()).toMatch(line)
       expect(wrapper.get('h1').text()).not.toMatch(/покана/)
       expect(wrapper.text()).not.toContain('Избран дизајн')
-      expect(testid(wrapper, 'draft-auth-notice').text()).toBe(mk.auth.draftNotice.kept)
+      // A gallery on its own has no invitation to speak of to somebody signing up for it.
+      const said = category === 'GALLERY' && page === Signup ? 'gallery' : 'kept'
+      expect(testid(wrapper, 'draft-auth-notice').text()).toBe(mk.auth.draftNotice[said])
       wrapper.unmount()
     }
   })
+
+  it.each([['PROM', 'INV_PRO', 'package'], ['GALLERY', 'GALLERY_PREMIUM', 'gallery'], ['', '', null]])(
+    'without an invitation, %s: only what was picked is spoken of', async (category, type, said) => {
+      draft.waiting = false
+      setSelectedCategory('')
+      setChosenPackage(type, category)
+      const { wrapper } = await show(Signup, '/mk/signup')
+      const notice = testid(wrapper, 'draft-auth-notice')
+      expect(notice.exists() ? notice.text() : null).toBe(said && mk.auth.draftNotice[said])
+    })
 
   it('is still the package after a reload', async () => {
     setChosenPackage('INV_PRO', 'PROM')

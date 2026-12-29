@@ -101,7 +101,48 @@ export function galleryDifference(galleryPackages, locale) {
 /** What the guests' photos and videos take, in MB; a field left empty or wrong counts as nothing. */
 export function photoMegabytes({ guests, photos, mb, video }) {
   const [people, each, size, videos] = [guests, photos, mb, video].map((value) => Math.max(0, Number(value) || 0))
-  return people * each * size + videos
+  // To a hundredth: 3 x 1.1 is 3.3000000000000003, and that would not fit in 3.3.
+  return Math.round((people * each * size + videos) * 100) / 100
+}
+
+/** What is wrong with a number of the estimate: a key of qrGallery.size.errors.*, or ''. Guests and photos are counted whole. */
+export function sizeError(field, value) {
+  if (value === '' || value == null) return ''
+  if (!(Number(value) >= 0)) return 'negative'
+  return ['guests', 'photos'].includes(field) && !Number.isInteger(Number(value)) ? 'whole' : ''
+}
+
+/** Half of the last digit in "3,1 GB": nearer than this to a gallery's size, the rounded sum hides on which side it is. */
+const NEAR_MB = 0.05 * 1024
+
+/** The gallery whose size `megabytes` is next to, and by how many MB it is over it (less than 0: under); null when none is near. */
+export function nearestLimit(galleries, megabytes) {
+  const near = (galleries || []).map((pkg) => ({ pkg, over: Math.round((megabytes - (pkg.gallery?.storageBytes ?? 0) / 1024 ** 2) * 100) / 100 }))
+    .filter(({ pkg, over }) => pkg.gallery && Math.abs(over) <= NEAR_MB)
+  return near.sort((a, b) => Math.abs(a.over) - Math.abs(b.over))[0] || null
+}
+
+/**
+ * What a wedding costs with a gallery: each invitation without one plus each
+ * gallery, and the invitation that includes one.
+ *
+ * @returns `{ rows: [{ plan, gallery, included, total }], upsell }`, amounts as
+ *   numbers; `upsell` is what the top package costs over the one below it with
+ *   the same gallery, 0 when that is not more. Null while a price is missing.
+ */
+export function weddingCombinations(weddingPackages, galleryPackages) {
+  const weddings = forSale(weddingPackages, 'WEDDING')
+  const galleries = forSale(galleryPackages, 'GALLERY').filter(galleryLimits)
+  const top = weddings.find((pkg) => pkg.packageType === 'INV_PREMIUM' && galleryLimits(pkg))
+  const plans = weddings.filter((pkg) => !galleryLimits(pkg))
+  if (!top || !plans.length || !galleries.length) return null
+  const rows = plans.flatMap((plan) => galleries.map((gallery) => ({ plan, gallery, included: false, total: amountOf(plan) + amountOf(gallery) })))
+  const same = rows.filter(({ plan, gallery }) => plan === plans[plans.length - 1] && galleryLimits(gallery).storage === galleryLimits(top).storage)[0]
+  return {
+    rows: [...rows, { plan: top, gallery: top, included: true, total: amountOf(top) }],
+    below: same ?? null,
+    upsell: same ? Math.max(0, amountOf(top) - same.total) : 0,
+  }
 }
 
 /** The smallest gallery with room for that much; null when none has it. */
@@ -151,6 +192,20 @@ export function generalValues(packagesOf, locale) {
     ...named('companyTopPlan', 'CORPORATE', 'INV_PREMIUM'),
   }
 }
+
+/** "Basic + 3 GB", "Premium with 5 GB included". */
+export function combinationName({ plan, gallery, included }, t, locale) {
+  return t(`packages.combinations.${included ? 'included' : 'row'}`, {
+    plan: packageName(plan, locale), storage: t(`packages.gallery.rows.${galleryLimits(gallery).storage}`),
+  })
+}
+
+export const upsellValues = ({ rows, below, upsell }, locale) => ({
+  price: formatMoney(upsell, DEFAULT_CURRENCY, locale),
+  plan: packageName(below.plan, locale),
+  storage: `${Math.round(below.gallery.gallery.storageBytes / GB)} GB`,
+  top: packageName(rows[rows.length - 1].plan, locale),
+})
 
 /** The occasions with one price list. */
 export const PARTY_CATEGORIES = Object.freeze(['BIRTHDAY', 'PROM', 'GRADUATION', 'CORPORATE'])

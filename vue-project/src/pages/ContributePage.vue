@@ -9,12 +9,12 @@
     </div>
 
     <form v-else class="form" @submit.prevent="submit">
-      <h1>{{ t('contribute.title') }}</h1>
+      <h1>{{ t(songsOnly ? 'contribute.songTitle' : 'contribute.title') }}</h1>
 
       <p v-if="!available.length" class="closed">{{ t('contribute.closed') }}</p>
 
       <template v-else>
-        <div class="types">
+        <div v-if="!songsOnly" class="types">
           <button
             v-for="option in available"
             :key="option"
@@ -66,6 +66,9 @@ const route = useRoute()
 const token = route.query.t || ''
 const eventId = route.query.event || ''
 
+/** The couple's link for everybody; the server takes only songs over it. */
+const songsOnly = route.query.for === 'songs'
+
 const available = ref([])
 const type = ref('')
 const authorName = ref('')
@@ -80,7 +83,7 @@ onMounted(async () => {
   try {
     const response = await contributionsService.publicSettings(eventId)
     const settings = response?.data ?? response
-    available.value = settings?.enabledTypes || []
+    available.value = (settings?.enabledTypes || []).filter((option) => !songsOnly || option === 'MUSIC_REQUEST')
     type.value = available.value[0] || ''
   } catch {
     // An event that will not say what it accepts is treated as accepting

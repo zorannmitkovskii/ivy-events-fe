@@ -61,6 +61,17 @@
       </a>
     </section>
 
+    <!-- The one link for everybody; it takes songs only, so it goes when music is switched off. -->
+    <LinkCard
+      v-if="hasMusic && songUrl"
+      data-testid="song-link"
+      :title="t('contributions.songLink.title')"
+      :description="t('contributions.songLink.how')"
+      :url="songUrl"
+      share
+      qr-file-name="songs-qr-code.png"
+    />
+
     <PlaylistPanel :event-id="eventId || ''" @songs="playlistSongs = $event" />
 
     <nav class="tabs" role="tablist" :aria-label="t('contributions.title')">
@@ -120,6 +131,7 @@
 
 <script setup>
 import { getErrorMessage } from '@/services/apiError'
+import LinkCard from '@/components/dashboard/settings/LinkCard.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import PlaylistPanel from '@/components/dashboard/planning/PlaylistPanel.vue'
@@ -150,6 +162,7 @@ const settings = reactive({
   maxPerGuest: 10,
   maxMediaBytes: 26214400,
   showGalleryPhotos: false,
+  songLinkToken: '',
 })
 
 const enabledTypes = ref([])
@@ -160,6 +173,10 @@ const wallHref = computed(() => {
   const base = `/${locale.value}/wall?event=${encodeURIComponent(eventId || '')}`
   return galleryToken.value ? `${base}&t=${encodeURIComponent(galleryToken.value)}` : base
 })
+
+const songUrl = computed(() => settings.songLinkToken
+  ? `${window.location.origin}/${locale.value}/contribute?event=${encodeURIComponent(eventId || '')}&t=${encodeURIComponent(settings.songLinkToken)}&for=songs`
+  : '')
 
 function unwrap(response) {
   return response?.data ?? response ?? null

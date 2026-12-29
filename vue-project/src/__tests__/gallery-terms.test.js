@@ -4,7 +4,7 @@ import { createI18n } from 'vue-i18n'
 import mk from '@/i18n/locales/mk.json'
 import FaqItem from '@/components/cards/FaqItem.vue'
 import GallerySizeEstimate from '@/components/landingPage/GallerySizeEstimate.vue'
-import { galleryDates, galleryFor, photoMegabytes } from '@/utils/packagePrice'
+import { galleryDates, galleryFor, photoMegabytes, sizeError } from '@/utils/packagePrice'
 
 const GB = 1024 ** 3
 const gallery = (id, name, gb, accessMonths) => ({ id, name, packageType: `GALLERY_${id}`, gallery: { storageBytes: gb * GB, uploadDays: 30, accessMonths } })
@@ -51,6 +51,41 @@ describe('how much room the photos take', () => {
     await w.get('[data-testid=size-photos]').setValue(0)
     await w.get('[data-testid=size-video]').setValue(0)
     expect(answer()).toBe('Потребни се околу 0 GB.')
+  })
+})
+
+describe('the estimate at the edge of a gallery, and with a wrong number', () => {
+  const show = () => {
+    const w = mount(GallerySizeEstimate, { props: { galleries: [basic, premium] }, global: { plugins: [i18n] } })
+    const set = (field, value) => w.get(`[data-testid=size-${field}]`).setValue(value)
+    return { w, set, answer: () => w.get('[data-testid=size-answer]').text() }
+  }
+
+  it.each([
+    [3071, /3\.071 MB.*Basic“? остануваат уште 1 MB.*„Basic“/],
+    [3072, /3\.072 MB.*Basic е доволен, но нема да остане.*„Basic“/],
+    [3073, /3\.073 MB.*капацитетот на Basic за 1 MB.*„Premium“/],
+    [5120, /5\.120 MB.*Premium е доволен, но нема да остане.*„Premium“/],
+    [5121, /5\.121 MB.*капацитетот на Premium за 1 MB.*ниту една/],
+  ])('%s MB is said exactly, and why', async (megabytes, said) => {
+    const { set, answer } = show()
+    await set('guests', 0)
+    await set('video', megabytes)
+    expect(answer()).toMatch(said)
+  })
+
+  it('recommends nothing while a number is wrong, and says which', async () => {
+    const { w, set } = show()
+    for (const [field, value, error] of [['guests', -10, 'negative'], ['video', -150, 'negative'], ['photos', 2.5, 'whole']]) {
+      await set(field, value)
+      expect(w.find('[data-testid=size-answer]').exists()).toBe(false)
+      expect(w.get(`#size-${field}-error`).text()).toBe(mk.qrGallery.size.errors[error])
+      expect(w.get(`[data-testid=size-${field}]`).attributes('aria-describedby')).toBe(`size-${field}-error`)
+      await set(field, 1)
+      expect(w.find('[data-testid=size-answer]').exists()).toBe(true)
+    }
+    expect(sizeError('mb', 2.5)).toBe('')
+    expect(sizeError('guests', '')).toBe('')
   })
 })
 

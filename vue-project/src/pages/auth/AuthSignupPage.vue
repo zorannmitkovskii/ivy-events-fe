@@ -7,7 +7,7 @@
     <!-- A business account is not where a private invitation is saved. -->
     <template v-if="!business">
       <ChosenPlan v-if="!draftFirst" />
-      <DraftAuthNotice />
+      <DraftAuthNotice new-account />
       <ChosenPlan v-if="draftFirst" />
     </template>
 
