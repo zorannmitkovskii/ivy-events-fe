@@ -120,6 +120,7 @@ export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotA
     invitedPeople: invitedPeople.value,
     maxGuests: Number(rsvpConfig.maxGuests) || 5,
     questions: askedQuestions(rsvpConfig.customQuestions),
+    asksMeals: rsvpConfig.asksMeals !== false,
     previousAnswers: previousAnswers?.value || [],
     // Nothing is sent from a preview, so its form stays open to be tried.
     rsvpClosed: !!eventNotActive.value && !isGuestPreview.value,

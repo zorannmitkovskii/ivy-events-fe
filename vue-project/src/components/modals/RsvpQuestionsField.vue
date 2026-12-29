@@ -3,10 +3,7 @@
     <legend>{{ t('editSection.questions.title') }}</legend>
     <p class="hint">{{ t('editSection.questions.hint', { max: MAX_QUESTIONS }) }}</p>
 
-    <p v-if="locked" class="hint" role="status" data-testid="rsvp-questions-locked">
-      <b>{{ t('packages.planning.title') }}</b>
-      <router-link :to="{ name: 'dashboard.packages', params: { lang: locale } }" target="_blank">{{ t('packages.planning.action') }}</router-link>
-    </p>
+    <PackageLock v-if="locked" data-testid="rsvp-questions-locked" />
 
     <template v-else>
       <div v-for="(question, i) in questions" :key="question.id" class="question" data-testid="rsvp-question">
@@ -48,13 +45,14 @@
 import { computed, reactive, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import PackageLock from '@/components/ui/PackageLock.vue'
 import { loadEventPackages, planningLocked } from '@/store/eventPackages.store'
 import { MAX_QUESTIONS, MAX_QUESTION_LENGTH, newQuestion, optionsFrom } from '@/utils/guestQuestions'
 
 const props = defineProps({ modelValue: { type: Array, default: () => [] } })
 const emit = defineEmits(['update:modelValue'])
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const uid = useId()
 // The editor has no menu, which is what reads the event's packages elsewhere.
 const eventId = useRoute()?.query?.eventId

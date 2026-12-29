@@ -18,6 +18,7 @@
           autocomplete="off"
           spellcheck="false"
           maxlength="63"
+          :readonly="locked"
           :aria-describedby="problem ? 'addr-status' : undefined"
           @input="scheduleCheck"
         />
@@ -36,13 +37,15 @@
         <template v-else-if="normalised">{{ t('eventAddress.available', { label: normalised }) }}</template>
       </p>
 
+      <PackageLock v-if="locked" class="addr-lock" data-testid="address-locked" />
+
       <label class="addr-switch">
         <input v-model="enabled" type="checkbox" />
         <span>{{ t('eventAddress.enable') }}</span>
       </label>
 
       <div class="addr-actions">
-        <button type="button" class="addr-save" :disabled="saving || checking || !!problem || !draft" @click="save">
+        <button type="button" class="addr-save" :disabled="saving || checking || !!problem || !draft || (locked && !saved)" @click="save">
           {{ saving ? t('eventAddress.saving') : t('eventAddress.save') }}
         </button>
         <button v-if="liveUrl" type="button" class="addr-copy" @click="copy">
@@ -61,7 +64,7 @@
 /**
  * An event's own invitation address (`ana-marko.ivyevents.mk`).
  *
- * <p>Free for every event. The server has the last word on what is free —
+ * <p>Every event is given one; choosing another comes with the package. The server has the last word on what is free —
  * labels are shared with vendors and agencies — so every change is checked
  * there, a moment after typing stops. The invitation stays reachable at its
  * ordinary address either way; this is a second, easier door.
@@ -69,6 +72,8 @@
 import { getErrorMessage } from '@/services/apiError'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PackageLock from '@/components/ui/PackageLock.vue'
+import { invitationExtrasLocked } from '@/store/eventPackages.store'
 import { eventAddressService } from '@/services/eventAddress.service'
 import { platformDomain } from '@/services/vendorHost'
 
@@ -94,6 +99,7 @@ const copied = ref(false)
 let timer = null
 let lastCheck = 0
 
+const locked = computed(invitationExtrasLocked)
 const isSaved = computed(() => saved.value?.label && saved.value.label === normalised.value)
 const liveUrl = computed(() => (saved.value?.enabled ? saved.value.url : ''))
 const statusTone = computed(() => (problem.value ? 'bad' : normalised.value && !checking.value ? 'good' : ''))
@@ -208,6 +214,7 @@ async function copy() {
 .addr-status.good { color: var(--ivy, #1f4a37); }
 .addr-status.bad { color: var(--danger, #b3261e); }
 .addr-link { border: 0; background: none; padding: 0; margin-left: 6px; color: var(--ivy, #1f4a37); font-weight: 600; text-decoration: underline; cursor: pointer; }
+.addr-lock { margin-bottom: 12px; }
 .addr-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
 .addr-switch input { width: 18px; height: 18px; accent-color: var(--ivy, #1f4a37); }
 .addr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }

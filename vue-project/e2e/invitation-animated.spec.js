@@ -96,6 +96,19 @@ test.describe('a guest on a phone', () => {
     expect(JSON.stringify(sent)).toContain('{"id":"bus","answer":"Да"},{"id":"song","answer":"Јовано"}')
   })
 
+  test('asks for meals only where the package has them', async ({ page }) => {
+    await stub(page)
+    let asksMeals = true
+    await page.route('**/public/invitation-page/**', (route) => route.fulfill(json({ ...PAGE, rsvpConfig: asksMeals ? {} : { asksMeals } })))
+    for (const asked of [true, false]) {
+      asksMeals = asked
+      await page.goto('about:blank')
+      await page.goto(`/mk/invitations/ohrid?eventId=${EVENT}`)
+      await expect(pageOf(page).locator('form [type=submit]')).toBeAttached()
+      await expect(pageOf(page).locator('select[name="dg0"], input[name="alg0"]')).toHaveCount(asked ? 2 : 0)
+    }
+  })
+
   test('is in the language of its address', async ({ page }) => {
     await stub(page)
     await page.goto(`/en/invitations/ohrid?eventId=${EVENT}`)
@@ -110,6 +123,18 @@ test.describe('a guest on a phone', () => {
 
 test.describe('the editor', () => {
   test.use({ viewport: { width: 1400, height: 900 } })
+
+  test('shows what comes with a larger package instead of colours and music', async ({ page }) => {
+    await stub(page)
+    await page.route(`**/v1/api/events/${EVENT}/add-ons`, (route) => route.fulfill(json({ data: { packages: ['INV_BASIC'], hasInvitationExtras: false } })))
+    await signIn(page, { userId: '66666666-6666-6666-6666-666666666666', eventId: EVENT, lang: 'mk', roles: ['USER'] })
+    await page.goto(`/mk/invitations/ohrid?edit=true&eventId=${EVENT}`)
+    await openSection(page.locator('aside.edit-sidebar'), 'look')
+    await expect(page.getByTestId('colors-locked')).toBeVisible()
+    await expect(page.getByTestId('music-locked')).toBeVisible()
+    await expect(page.getByTestId('music-picker')).toHaveCount(0)
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT })
+  })
 
   test('has four colourings and the design\'s openings in place of the free colours and fonts', async ({ page }) => {
     await stub(page)

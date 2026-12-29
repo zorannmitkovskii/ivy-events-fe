@@ -10,19 +10,20 @@ import { addOnsService } from '@/services/addOns.service'
  * event and not to another (weddings bought it on top for years).
  *
  * <p>`hasPlanning` is false when the event's package has no tables and guest import,
- * `hasManagement` when it has no budget and tasks to change; `galleryUsage` is
+ * `hasManagement` when it has no budget and tasks to change, `hasInvitationExtras` when
+ * colours, fonts, song, address and meals are not part of it; `galleryUsage` is
  * `{ usedBytes, limitBytes }`, or null without a gallery or a limit.
  *
  * <p>`notSold` are the packages whose price for this event is agreed with us.
  *
  * <p>`packages` is undefined until it is read and null when it could not be.
  */
-export const eventPackages = reactive({ eventId: '', packages: undefined, hasGallery: undefined, hasPlanning: undefined, hasManagement: undefined, galleryUsage: null, notSold: [] })
+export const eventPackages = reactive({ eventId: '', packages: undefined, hasGallery: undefined, hasPlanning: undefined, hasManagement: undefined, hasInvitationExtras: undefined, galleryUsage: null, notSold: [] })
 
-/** @param has the rest of the server's answer: hasGallery, hasPlanning, hasManagement, galleryUsage, notSold */
+/** @param has the rest of the server's answer: hasGallery, hasPlanning, hasManagement, hasInvitationExtras, galleryUsage, notSold */
 export function setEventPackages(eventId, packages, has = {}) {
   Object.assign(eventPackages, {
-    eventId: eventId || '', packages, hasGallery: has.hasGallery, hasPlanning: has.hasPlanning, hasManagement: has.hasManagement, galleryUsage: has.galleryUsage ?? null, notSold: has.notSold ?? [],
+    eventId: eventId || '', packages, hasGallery: has.hasGallery, hasPlanning: has.hasPlanning, hasManagement: has.hasManagement, hasInvitationExtras: has.hasInvitationExtras, galleryUsage: has.galleryUsage ?? null, notSold: has.notSold ?? [],
   })
 }
 
@@ -48,6 +49,7 @@ export async function loadEventPackages(eventId) {
 /** Only a known "no": the server decides, the page explains. */
 export const planningLocked = () => eventPackages.hasPlanning === false
 export const managementLocked = () => eventPackages.hasManagement === false
+export const invitationExtrasLocked = () => eventPackages.hasInvitationExtras === false
 
 const isGalleryPackage = (type) => type.startsWith('GALLERY_')
 

@@ -201,6 +201,7 @@
             :event-inactive="eventNotActive"
             :invited-people="invitedPeople"
             :custom-questions="rsvpConfig.customQuestions"
+            :asks-meals="rsvpConfig.asksMeals !== false"
             :previous-answers="previousAnswers"
             :send="isEmbedPreview || isGuestPreview ? sendSampleRsvp : onRsvpSubmit"
           />

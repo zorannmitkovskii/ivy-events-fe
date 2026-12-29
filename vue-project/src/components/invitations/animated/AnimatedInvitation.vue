@@ -63,6 +63,8 @@ const props = defineProps({
   maxGuests: { type: Number, default: 5 },
   /** The couple's own questions (utils/guestQuestions), and what this guest answered before. */
   questions: { type: Array, default: () => [] },
+  /** Whether the form asks for meals and allergies: the event's package decides. */
+  asksMeals: { type: Boolean, default: true },
   previousAnswers: { type: Array, default: () => [] },
   rsvpClosed: { type: Boolean, default: false },
   /** Sends a reply; resolves once it is stored (as RsvpForm's). */
@@ -164,7 +166,7 @@ async function drawPage() {
       } : null,
       rsvp: {
         people: plain(props.invitedPeople), max: props.maxGuests, closed: props.rsvpClosed, send: sendReply,
-        questions: plain(props.questions), answers: plain(props.previousAnswers),
+        meals: props.asksMeals, questions: plain(props.questions), answers: plain(props.previousAnswers),
       },
     }), props.title);
     nextPage.classList.add('animated__frame--next');
@@ -402,7 +404,7 @@ onBeforeUnmount(() => {
 watch(
   () => JSON.stringify([
     props.design, props.variant, props.sign, props.scratch, props.lang, props.content, props.dear, props.hide, props.photo, props.photos,
-    props.isEditMode, props.invitedPeople, props.maxGuests, props.rsvpClosed, props.questions, props.previousAnswers,
+    props.isEditMode, props.invitedPeople, props.maxGuests, props.rsvpClosed, props.asksMeals, props.questions, props.previousAnswers,
   ]),
   redraw,
 );

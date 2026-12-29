@@ -7669,7 +7669,7 @@
   },
   "eventAddress": {
     "title": "Invitation address",
-    "lede": "A short address for your invitation, free for every event: for example ana-marko.{domain}.",
+    "lede": "A short address for your invitation: for example ana-marko.{domain}.",
     "loading": "Loading…",
     "label": "Address",
     "checking": "Checking…",

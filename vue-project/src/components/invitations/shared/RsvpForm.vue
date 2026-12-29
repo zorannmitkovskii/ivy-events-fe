@@ -78,7 +78,7 @@
               <span class="toggle-label">{{ childLabel }}</span>
             </label>
 
-            <div v-if="accepting" class="field-row">
+            <div v-if="accepting && asksMeals" class="field-row">
               <label class="field-sublabel">{{ t('invitation.dietaryPreference') }}</label>
               <select v-model="guest.dietary" class="field-input field-select">
                 <option v-for="opt in resolvedDietaryOptions" :key="opt.value" :value="opt.value" :disabled="!opt.value">
@@ -87,7 +87,7 @@
               </select>
             </div>
 
-            <div v-if="accepting" class="field-row">
+            <div v-if="accepting && asksMeals" class="field-row">
               <label class="field-sublabel">{{ t('invitation.allergiesLabel') }}</label>
               <input
                 v-model="guest.allergies"
@@ -220,6 +220,8 @@ const props = defineProps({
   emailPlaceholder: { type: String, default: '' },
   phoneLabel: { type: String, default: '' },
   phonePlaceholder: { type: String, default: '+389 7X XXX XXX' },
+  /** Whether the form asks for meals and allergies: the event's package decides. */
+  asksMeals: { type: Boolean, default: true },
   dietaryLabel: { type: String, default: '' },
   dietaryOptions: { type: Array, default: null },
   eventInactive: { type: Boolean, default: false },

@@ -424,7 +424,8 @@
         />
 
         <h3 class="look-panel__heading">{{ t('editSection.controls.colors') }}</h3>
-        <VariantPicker v-if="isAnimated" :variants="animatedVariants" :current="animatedVariant" @select="applyVariant" />
+        <PackageLock v-if="extrasLocked" data-testid="colors-locked" />
+        <VariantPicker v-else-if="isAnimated" :variants="animatedVariants" :current="animatedVariant" @select="applyVariant" />
         <div v-else class="theme-palette-picker">
           <!-- Preset palettes -->
           <p :id="paletteHeadingId" class="palette-picker-label">{{ t('editSection.chooseTheme') }}</p>
@@ -497,8 +498,9 @@
         </div>
 
         <h3 v-if="!isAnimated" class="look-panel__heading">{{ t('editSection.controls.fonts') }}</h3>
+        <PackageLock v-if="!isAnimated && extrasLocked" data-testid="fonts-locked" />
         <EditFontsModal
-          v-if="!isAnimated"
+          v-else-if="!isAnimated"
           :open="true"
           :live-edit="true"
           :current-heading="extractFontName(fonts.heading)"
@@ -518,7 +520,8 @@
         </template>
 
         <h3 class="look-panel__heading">{{ t('music.title') }}</h3>
-        <MusicPicker :current="musicTrack" @select="onMusicChange" />
+        <PackageLock v-if="extrasLocked" data-testid="music-locked" />
+        <MusicPicker v-else :current="musicTrack" @select="onMusicChange" />
 
         <!-- Only the forms built from components have them (an animated design draws its own). -->
         <template v-if="!isAnimated">
@@ -562,6 +565,8 @@ import InvitationEditLayout from '@/components/invitations/shared/InvitationEdit
 
 // Edit modal imports
 import IntroPicker from '@/components/invitations/animated/IntroPicker.vue';
+import PackageLock from '@/components/ui/PackageLock.vue';
+import { invitationExtrasLocked, loadEventPackages } from '@/store/eventPackages.store';
 import MusicPicker from '@/components/invitations/shared/MusicPicker.vue';
 import RadiusPicker from '@/components/invitations/shared/RadiusPicker.vue';
 import SignPicker from '@/components/invitations/shared/SignPicker.vue';
@@ -659,6 +664,10 @@ const {
   storyFieldConfig, storyMaxItems,
   isAnimated, animatedVariants, animatedVariant, applyVariant, entryOptions, currentEntry, pickEntry,
 } = props.editor;
+
+// The editor has no menu, which is what reads the event's packages elsewhere.
+if (isEditMode.value && route.query.eventId) loadEventPackages(String(route.query.eventId));
+const extrasLocked = computed(invitationExtrasLocked);
 
 /* ---- Opening and closing sections (TD-06 §3) ---------------------- */
 // The open section's entry (the second level): an item of a list.
