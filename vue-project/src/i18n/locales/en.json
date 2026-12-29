@@ -2734,7 +2734,7 @@
     "line": "Text under the code",
     "download": "Download PDF",
     "tip": "Print at 100%, without “fit to page”. Before you print them all, scan one with a phone.",
-    "needsGallery": "The card comes with a package that has a gallery for guests’ photos.",
+    "needsGallery": "The card is for an event with a gallery for guests’ photos. You can add the gallery in Packages.",
     "seePackages": "See the packages",
     "errors": {
       "refused": "The card is for a published event with a package that has a gallery.",
@@ -2911,6 +2911,8 @@
     "gallery": {
       "jump": "Photo gallery plans",
       "alone": "A gallery on its own · No invitation needed",
+      "addToWedding": "The gallery for guests’ photos is added separately, to any package, from {price}",
+      "see": "See the galleries",
       "rows": {
         "storage": "Storage",
         "upload": "Uploading photos",

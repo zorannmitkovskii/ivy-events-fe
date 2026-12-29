@@ -2600,7 +2600,7 @@
     "line": "Teksti nën kod",
     "download": "Shkarko PDF",
     "tip": "Printoni në 100%, pa „përshtat me faqen“. Para se t’i printoni të gjitha, skanoni një me telefon.",
-    "needsGallery": "Kartela vjen me një paketë që ka galeri për fotot e mysafirëve.",
+    "needsGallery": "Kartela është për ngjarje me galeri për fotot e mysafirëve. Galerinë mund ta shtosh te “Paketat”.",
     "seePackages": "Shiko paketat",
     "errors": {
       "refused": "Kartela është për një event të publikuar me paketë që ka galeri.",
@@ -2777,6 +2777,8 @@
     "gallery": {
       "jump": "Paketat e galerisë",
       "alone": "Galeri më vete · Nuk nevojitet ftesë",
+      "addToWedding": "Galeria për fotot e mysafirëve shtohet veçmas, në çdo paketë, nga {price}",
+      "see": "Shiko galeritë",
       "rows": {
         "storage": "Hapësirë",
         "upload": "Ngarkim i fotove",

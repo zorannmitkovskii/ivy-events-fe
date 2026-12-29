@@ -48,7 +48,22 @@ describe('the public price list', () => {
   it('stays as it was while only weddings are open', async () => {
     const w = await tabsWith('WEDDING')
     expect(w.findAll('[data-category]').map((b) => b.text())).toEqual([en.packages.tabs.invitation, en.packages.tabs.gallery])
-    expect(h.list).toHaveBeenLastCalledWith('WEDDING')
+    expect(h.list).toHaveBeenCalledWith('WEDDING')
+  })
+
+  it('says a wedding adds its gallery separately, with the price, and leads to it', async () => {
+    h.list.mockImplementation(async (c) => (c === 'GALLERY'
+      ? [{ id: 'g', packageType: 'GALLERY_BASIC', price: 2000, currentPrice: 2000, currency: 'MKD' }]
+      : [{ id: 'w', packageType: 'INV_PRO', name: 'Pro', price: 4999, currentPrice: 4999, currency: 'MKD' }]))
+    const w = await tabsWith('WEDDING', 'GRADUATION')
+    expect(w.get('[data-testid=gallery-extra]').text()).toContain('2,000')
+    await w.get('[data-category=GRADUATION]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid=gallery-extra]').exists()).toBe(false)
+    await w.get('[data-category=WEDDING]').trigger('click')
+    await flushPromises()
+    await w.get('[data-testid=gallery-extra] button').trigger('click')
+    expect(h.route.query).toEqual({ category: 'gallery' })
   })
 
   it('has a tab for each open category, with its own packages', async () => {

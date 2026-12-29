@@ -34,6 +34,13 @@ it('is locked by what this event has, not by what the user bought for another', 
   expect(await locked()).toBe(false)
 })
 
+it('follows the server: the same package has a gallery at one event and not at another', async () => {
+  forEvent.mockResolvedValue({ data: { packages: ['INV_PRO'], hasGallery: true } })
+  expect(await locked()).toBe(false)
+  forEvent.mockResolvedValue({ data: { packages: ['INV_PRO'], hasGallery: false } })
+  expect(await locked()).toBe(true)
+})
+
 it('is not locked for a gallery event, nor when the packages cannot be read', async () => {
   forEvent.mockRejectedValue(new Error('offline'))
   expect(await locked()).toBe(false)

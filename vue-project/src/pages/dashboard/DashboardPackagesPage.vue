@@ -3,13 +3,14 @@ import { ref, computed, onMounted, watch, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { addOnsService } from "@/services/addOns.service";
-import { offeredAddOns } from "@/utils/addOns";
+import { bringsGallery, offeredAddOns } from "@/utils/addOns";
 import { setEventPackages } from "@/store/eventPackages.store";
 import { coversPackage, upgradeCredit } from "@/utils/upgradeCredit";
 import { needsHigherPackage } from "@/utils/premiumDesign";
 import { presetIdOf } from "@/utils/templateCatalog";
 import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
+import { cheapestPackage, loadPackages, priceText } from "@/composables/usePackagePrices";
 import { onboardingStore } from "@/store/onboarding.store";
 import { useAuthUser } from "@/composables/useAuthUser";
 import { refreshAccessToken } from "@/services/auth.service";
@@ -68,6 +69,10 @@ const tabList = computed(() => {
     { key: "gallery", label: t("packages.tabs.gallery") },
   ];
 });
+
+// A wedding's gallery is bought on top of its package, so the packages say where it is.
+const galleryFrom = computed(() => (activeTab.value === "invitation" && (eventCategory.value || "WEDDING") === "WEDDING"
+  && !addOns.value.hasGallery ? priceText(cheapestPackage("GALLERY"), locale.value) : ""));
 
 const eventId = computed(() => onboardingStore.eventId);
 
@@ -137,12 +142,13 @@ const cartLines = computed(() => {
 
 /* ---- Extra services ---- */
 // Also the packages the event has, and what they take off each higher one (upgradeCredits).
-const NO_ADD_ONS = { packages: [], onSale: [], owned: [], upgradeCredits: {} };
+const NO_ADD_ONS = { packages: [], hasGallery: false, onSale: [], owned: [], upgradeCredits: {} };
 const addOns = ref(NO_ADD_ONS);
 
 const offered = computed(() => {
   const inCart = cart.value.filter(item => !item.addOn).map(item => item.packageType);
-  return offeredAddOns(addOns.value.onSale, [...addOns.value.packages, ...inCart], addOns.value.owned);
+  return offeredAddOns(addOns.value.onSale, [...addOns.value.packages, ...inCart], addOns.value.owned,
+    addOns.value.hasGallery || bringsGallery(inCart, eventCategory.value || "WEDDING"));
 });
 
 function toggleAddOn(addOn) {
@@ -163,7 +169,7 @@ async function fetchAddOns() {
     const res = await addOnsService.forEvent(id);
     addOns.value = { ...NO_ADD_ONS, ...(res?.data ?? res) };
     // The menu follows a package paid for just now.
-    setEventPackages(id, addOns.value.packages);
+    setEventPackages(id, addOns.value.packages, (res?.data ?? res)?.hasGallery);
   } catch {
     // The packages are what this page is for; it stands without the extras.
   }
@@ -527,6 +533,7 @@ onMounted(async () => {
   lookForPendingPayment();
   // Both before the list: what the event has decides which packages it is shown.
   await Promise.all([fetchAddOns(), loadEventCategory()]);
+  if ((eventCategory.value || "WEDDING") === "WEDDING") loadPackages("GALLERY").catch(() => {});
   if (isGalleryEvent.value) activeTab.value = "gallery";
   else if (hasTopInvitation.value) activeTab.value = "gallery";
   fetchPackages();
@@ -661,6 +668,11 @@ onMounted(async () => {
       </button>
     </div>
 
+    <p v-if="galleryFrom" class="gallery-extra" data-testid="gallery-extra">
+      {{ t("packages.gallery.addToWedding", { price: galleryFrom }) }}
+      <button type="button" @click="activeTab = 'gallery'">{{ t("packages.gallery.see") }}</button>
+    </p>
+
     <!-- Loading -->
     <div v-if="loading" class="packages-loading">
       <span class="spinner"></span>
@@ -794,6 +806,8 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.gallery-extra { margin: 0 0 18px; font-size: 15px; color: var(--dash-charcoal); }
+.gallery-extra button { min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; cursor: pointer; }
 .dash-page-header {
   display: flex;
   justify-content: space-between;

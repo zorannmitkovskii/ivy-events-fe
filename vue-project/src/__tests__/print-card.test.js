@@ -142,7 +142,7 @@ describe('the links page', () => {
   async function page(packages) {
     api.get.mockImplementation(async () => {
       if (packages instanceof Error) throw packages
-      return { data: { packages } }
+      return { data: { packages, hasGallery: packages.includes('INV_PRO') } }
     })
     const router = createRouter({ history: createMemoryHistory(), routes: [
       { path: '/:lang/links', component: InvitationLinksPage },

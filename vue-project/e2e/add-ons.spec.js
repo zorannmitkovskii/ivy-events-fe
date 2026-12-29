@@ -78,6 +78,7 @@ test('a customer adds services to the cart, with or without a package', async ({
     'GET /packages/category/WEDDING': [PRO],
     [`GET /events/${EVENT_ID}/add-ons`]: { data: {
       packages: ['GALLERY_BASIC'],
+      hasGallery: true,
       onSale: [SPACE, { ...PRINT, packages: ['INV_PRO'] }],
       owned: [{ id: 'o1', addOnId: 'x', nameI18n: { mk: 'Посебен дизајн' }, status: 'TO_DO' }],
     } },
@@ -144,4 +145,32 @@ test('the administrator puts a service on sale and finishes a paid one', async (
   await page.getByTestId('order-confirm').click()
   await expect(page.getByText('Нема услуги што чекаат')).toBeVisible()
   expect(calls.find((c) => c.path.endsWith('/done')).body).toEqual({ done: true, note: 'Испратени по пошта' })
+})
+
+test('a wedding buys its gallery on top: the packages say so and lead to it, on the site and in the panel', async ({ page }) => {
+  const GALLERY = { ...PRO, id: 'g1', name: 'BASIC', packageType: 'GALLERY_BASIC', price: 2000, currentPrice: 2000 }
+  await stub(page, {
+    'GET /packages/category/WEDDING': [PRO],
+    'GET /packages/category/GALLERY': [GALLERY],
+    [`GET /events/${EVENT_ID}/add-ons`]: { data: { packages: [], hasGallery: false, onSale: [SPACE], owned: [], upgradeCredits: {} } },
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/mk/packages')
+  const extra = page.getByTestId('gallery-extra')
+  await expect(extra).toContainText('2.000')
+  await extra.scrollIntoViewIfNeeded()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/site.png` })
+  await extra.getByRole('button').click()
+  await expect(page).toHaveURL(/category=gallery/)
+
+  await signIn(page, { userId: USER_ID, eventId: EVENT_ID, roles: ['USER'], packages: [] })
+  await page.goto('/mk/dashboard/events/packages')
+  await page.locator('.package-card .add-cart-btn').click()
+  // No gallery yet: nothing for extra space to extend.
+  await expect(page.getByTestId('add-on-s1')).toHaveCount(0)
+  await expect(extra).toContainText('2.000')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/panel.png`, fullPage: true })
+  await extra.getByRole('button').click()
+  await page.locator('.package-card .add-cart-btn').click()
+  await expect(page.getByTestId('add-on-s1')).toBeVisible()
 })

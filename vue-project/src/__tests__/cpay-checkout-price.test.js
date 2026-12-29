@@ -120,7 +120,8 @@ describe('every event category has its own packages', () => {
     getEvent.mockRejectedValue(new Error('offline'))
     const w = await mountPage()
 
-    expect(listByCategory.mock.calls).toEqual([['WEDDING']])
+    // The gallery's price is read too: a wedding buys it on top.
+    expect(listByCategory.mock.calls).toEqual([['GALLERY'], ['WEDDING']])
     w.unmount()
   })
 })

@@ -176,7 +176,7 @@ const isGalleryEvent = computed(() => onboardingStore.selectedCategory === Event
 const hasGalleryAccess = computed(() => {
   // Gallery events always have access (that's their purpose)
   if (isGalleryEvent.value) return true;
-  // Other events need a GALLERY_ package of their own; no lock before that is known
+  // Other events need a gallery, in their package or bought on top; no lock before that is known
   return eventPackages.packages === undefined || eventHasGallery();
 });
 

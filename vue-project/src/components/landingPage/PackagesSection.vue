@@ -60,6 +60,12 @@
         </article>
       </div>
 
+      <!-- A wedding's gallery is not in its packages; it is bought on top. -->
+      <p v-if="galleryFrom" class="gallery-extra" data-testid="gallery-extra">
+        {{ $t('packages.gallery.addToWedding', { price: galleryFrom }) }}
+        <button type="button" @click="choose('GALLERY')">{{ $t('packages.gallery.see') }}</button>
+      </p>
+
       <!-- What people ask before they pay, right under the prices. -->
       <ul class="plan-terms" data-testid="plan-terms">
         <li v-for="term in isGallery ? ['once'] : ['once', 'freeToMake', 'noApp', 'upgrade']" :key="term">{{ $t(`packages.terms.${term}`) }}</li>
@@ -74,7 +80,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { usePackageCategory } from '@/composables/usePackageCategory'
-import { amountOf, loadPackages, packageName, packagesOf } from '@/composables/usePackagePrices'
+import { amountOf, cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
 import { addedFeatures } from '@/utils/packageFeatures'
 import { formatMoney } from '@/utils/agencyFormat'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
@@ -95,6 +101,8 @@ const lang = computed(() => route.params.lang || 'mk')
 const { open, category, choose, load } = usePackageCategory()
 const isGallery = computed(() => category.value === 'GALLERY')
 const packages = computed(() => packagesOf(category.value))
+const galleryFrom = computed(() =>
+  (category.value === 'WEDDING' && packages.value.length ? priceText(cheapestPackage('GALLERY'), locale.value) : ''))
 const loading = ref(true)
 const failed = ref(false)
 
@@ -143,6 +151,7 @@ async function fetchPackages() {
 watch(category, fetchPackages)
 onMounted(() => {
   load()
+  loadPackages('GALLERY').catch(() => {})
   fetchPackages()
 })
 </script>
@@ -159,6 +168,9 @@ onMounted(() => {
 .pkg-tabs button[aria-pressed='true'] {border-color:var(--ivy);background:var(--mist);color:var(--ink);font-weight:600}
 .pkg-tabs button[aria-pressed='true']::before {content:'✓';margin-right:7px}
 .gallery-note {margin-bottom:20px;font-size:17px;font-weight:600}
+
+.gallery-extra {margin-top:24px;font-size:17px}
+.gallery-extra button {min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-weight:600;color:var(--ivy);text-decoration:underline;cursor:pointer}
 
 .plans.of-2 {grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px}
 .plan.popular {border-color:var(--ivy)}

@@ -125,7 +125,6 @@ import { getErrorMessage } from "@/services/apiError";
 import { galleryLinkService } from "@/services/galleryLink.service";
 import { confirmDialog } from "@/composables/useConfirm";
 import { addOnsService } from "@/services/addOns.service";
-import { hasPhotoGallery } from "@/utils/addOns";
 import PrintCardDialog from "@/components/dashboard/settings/PrintCardDialog.vue";
 
 const { t, locale } = useI18n();
@@ -189,7 +188,7 @@ async function openCard(kind) {
   if (!eventId.value) return;
   try {
     const res = await addOnsService.forEvent(eventId.value);
-    if (!hasPhotoGallery((res?.data ?? res)?.packages)) {
+    if ((res?.data ?? res)?.hasGallery === false) {
       const go = await confirmDialog(t("printCard.needsGallery"), { confirmLabel: t("printCard.seePackages") });
       if (go) router.push({ name: "dashboard.packages", params: { lang: locale.value } });
       return;

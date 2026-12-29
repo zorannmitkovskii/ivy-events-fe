@@ -4,7 +4,7 @@ import { createI18n } from 'vue-i18n'
 import AddOnsPanel from '@/components/admin/AddOnsPanel.vue'
 import AddOnOrdersPanel from '@/components/admin/AddOnOrdersPanel.vue'
 import { addOnsService } from '@/services/addOns.service'
-import { carriersFor, offeredAddOns } from '@/utils/addOns'
+import { bringsGallery, carriersFor, offeredAddOns } from '@/utils/addOns'
 import en from '@/i18n/locales/en.json'
 import mk from '@/i18n/locales/mk.json'
 import sq from '@/i18n/locales/sq.json'
@@ -13,7 +13,7 @@ vi.mock('@/services/addOns.service', () => ({
   addOnsService: { list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), orders: vi.fn(), markDone: vi.fn() },
 }))
 
-const SPACE = { id: 's', packages: ['INV_PRO', 'GALLERY_BASIC'], repeatable: true, feature: null }
+const SPACE = { id: 's', kind: 'STORAGE', packages: ['INV_PRO', 'GALLERY_BASIC'], repeatable: true, feature: null }
 const SCAN = { id: 'q', packages: ['INV_BASIC', 'INV_PRO'], repeatable: false, feature: 'ADVANCED_CHECKIN' }
 const PRINT = { id: 'p', packages: ['INV_PRO'], repeatable: false, feature: null }
 const ids = (list) => list.map((addOn) => addOn.id)
@@ -23,6 +23,10 @@ describe('what an event is offered', () => {
     expect(offeredAddOns([SPACE, SCAN, PRINT], [], [])).toEqual([])
     expect(ids(offeredAddOns([SPACE, SCAN, PRINT], ['INV_BASIC'], []))).toEqual(['q'])
     expect(ids(offeredAddOns([SPACE, SCAN, PRINT], ['INV_PRO'], []))).toEqual(['s', 'q', 'p'])
+    expect(ids(offeredAddOns([SPACE, SCAN, PRINT], ['INV_PRO'], [], false))).toEqual(['q', 'p'])
+    expect(bringsGallery(['INV_PRO'], 'WEDDING')).toBe(false)
+    expect(bringsGallery(['INV_PRO', 'GALLERY_BASIC'], 'WEDDING')).toBe(true)
+    expect(bringsGallery(['INV_PRO'], 'BIRTHDAY')).toBe(true)
   })
 
   it('sells a one-time service once and a repeatable one again', () => {
