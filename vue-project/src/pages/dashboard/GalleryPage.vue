@@ -10,7 +10,12 @@
       <ButtonMain variant="main" @click="goToPackages">{{ t('gallery.lockedAction') }}</ButtonMain>
     </div>
 
-    <DashboardToolbar v-else-if="images.length > 0">
+    <div v-if="usage" class="usage" :class="{ 'usage--full': usage.full }" data-testid="gallery-usage">
+      <span>{{ t('gallery.usage', { used: usage.used, limit: usage.limit }) }}</span>
+      <progress :value="usage.share" max="1" :aria-label="t('gallery.usage', { used: usage.used, limit: usage.limit })"></progress>
+    </div>
+
+    <DashboardToolbar v-if="hasGalleryAccess && images.length > 0">
       <template #actions>
         <ButtonMain
           v-if="!selectMode"
@@ -178,6 +183,14 @@ const hasGalleryAccess = computed(() => {
   if (isGalleryEvent.value) return true;
   // Other events need a gallery, in their package or bought on top; no lock before that is known
   return eventPackages.packages === undefined || eventHasGallery();
+});
+
+/** "2,4 of 5 GB", as the server counts it. */
+const usage = computed(() => {
+  const read = eventPackages.galleryUsage;
+  if (!hasGalleryAccess.value || !read?.limitBytes) return null;
+  const inGb = (bytes) => new Intl.NumberFormat(lang.value === "en" ? "en-US" : "de-DE", { maximumFractionDigits: 1 }).format(bytes / 1024 ** 3);
+  return { used: inGb(read.usedBytes), limit: inGb(read.limitBytes), share: Math.min(1, read.usedBytes / read.limitBytes), full: read.usedBytes >= read.limitBytes };
 });
 
 function goToPackages() {
@@ -370,6 +383,7 @@ async function deleteSelected() {
     const idSet = new Set(ids);
     images.value = images.value.filter(i => !idSet.has(i.id));
     cancelSelection();
+    loadEventPackages(getEventId());
   } catch (e) {
     error.value = getErrorMessage(e);
   } finally {
@@ -687,4 +701,7 @@ onBeforeUnmount(() => {
     gap: 8px;
   }
 }
+.usage {display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px;font-size:16px}
+.usage progress {flex:1 1 160px;max-width:320px;height:8px;accent-color:var(--ivy)}
+.usage--full {color:var(--error);font-weight:600}
 </style>

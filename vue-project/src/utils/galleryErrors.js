@@ -2,10 +2,11 @@ import i18n from "@/i18n";
 import { getErrorMessage } from "@/services/apiError";
 
 /**
- * IVA-4.4 — the four answers the gallery gives besides "here are the photos"
+ * IVA-4.4 — the answers the gallery gives besides "here are the photos"
  * (TD-10 §7), in the reader's language, with the general wording for the rest.
  */
-export const GALLERY_ERROR_CODES = ["GALLERY_LINK_INVALID", "RATE_LIMITED", "GALLERY_ZIP_BUSY", "BR_GALLERY_ZIP_TOO_LARGE"];
+export const GALLERY_ERROR_CODES = ["GALLERY_LINK_INVALID", "RATE_LIMITED", "GALLERY_ZIP_BUSY", "BR_GALLERY_ZIP_TOO_LARGE",
+  "BR_GALLERY_FULL", "BR_GALLERY_UPLOAD_CLOSED"];
 
 export function galleryErrorCode(error) {
   const code = error?.errorCode || error?.response?.data?.data?.errorCode || error?.response?.data?.errorCode || "";
@@ -29,6 +30,10 @@ export function galleryErrorMessage(error, { host = false } = {}) {
       return t("galleryAccess.rateLimited");
     case "GALLERY_ZIP_BUSY":
       return t("galleryAccess.zipBusy");
+    case "BR_GALLERY_FULL":
+      return t("galleryAccess.full");
+    case "BR_GALLERY_UPLOAD_CLOSED":
+      return t("galleryAccess.uploadClosed");
     case "BR_GALLERY_ZIP_TOO_LARGE": {
       const details = error?.validationErrors || error?.response?.data?.data?.validationErrors || {};
       const max = megabytes(details.maxBytes);

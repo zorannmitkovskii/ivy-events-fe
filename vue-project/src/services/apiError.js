@@ -69,6 +69,9 @@ const CODES = [
   "EMAIL_NOT_VERIFIED",
   "BR_GIFTS_UNAVAILABLE",
   "BR_GIFT_SALES_CLOSED",
+  "BR_GALLERY_TWICE",
+  "BR_PACKAGE_BY_AGREEMENT",
+  "BR_NEEDS_PLANNING_PACKAGE",
 ];
 
 /** Errors the server wrote for the person reading them, not for a developer. */

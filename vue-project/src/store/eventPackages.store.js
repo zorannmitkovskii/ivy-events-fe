@@ -9,14 +9,21 @@ import { addOnsService } from '@/services/addOns.service'
  * <p>`hasGallery` is the server's answer: the same package brings a gallery to one
  * event and not to another (a wedding buys its gallery on top).
  *
+ * <p>`hasPlanning` is false when the event's package is the invitation alone, so the
+ * tables, guest import, budget and tasks cannot be changed; `galleryUsage` is
+ * `{ usedBytes, limitBytes }`, or null without a gallery or a limit.
+ *
+ * <p>`notSold` are the packages whose price for this event is agreed with us.
+ *
  * <p>`packages` is undefined until it is read and null when it could not be.
  */
-export const eventPackages = reactive({ eventId: '', packages: undefined, hasGallery: undefined })
+export const eventPackages = reactive({ eventId: '', packages: undefined, hasGallery: undefined, hasPlanning: undefined, galleryUsage: null, notSold: [] })
 
-export function setEventPackages(eventId, packages, hasGallery) {
-  eventPackages.eventId = eventId || ''
-  eventPackages.packages = packages
-  eventPackages.hasGallery = hasGallery
+/** @param has the rest of the server's answer: hasGallery, hasPlanning, galleryUsage, notSold */
+export function setEventPackages(eventId, packages, has = {}) {
+  Object.assign(eventPackages, {
+    eventId: eventId || '', packages, hasGallery: has.hasGallery, hasPlanning: has.hasPlanning, galleryUsage: has.galleryUsage ?? null, notSold: has.notSold ?? [],
+  })
 }
 
 export async function loadEventPackages(eventId) {
@@ -24,21 +31,22 @@ export async function loadEventPackages(eventId) {
   if (!eventId || eventId === 'demo') return setEventPackages(eventId, [])
   if (eventPackages.eventId !== eventId) setEventPackages(eventId, undefined)
   let packages = null
-  let hasGallery
+  let has
   try {
     const res = await addOnsService.forEvent(eventId)
-    const has = res?.data ?? res
+    has = res?.data ?? res
     packages = has?.packages ?? null
-    hasGallery = has?.hasGallery
   } catch {
     // Unknown; what was read before stays.
   }
   // Another event may have been selected in the meantime.
   if (eventPackages.eventId === eventId && (packages || !eventPackages.packages)) {
-    eventPackages.packages = packages
-    eventPackages.hasGallery = hasGallery
+    setEventPackages(eventId, packages, has)
   }
 }
+
+/** Only a known "no": the server decides, the page explains. */
+export const planningLocked = () => eventPackages.hasPlanning === false
 
 const isGalleryPackage = (type) => type.startsWith('GALLERY_')
 

@@ -1,6 +1,7 @@
 <template>
   <div class="dash-page">
     <PageHeader :title="t('tables.tasks.title')" />
+    <PlanningNotice />
 
     <DashboardToolbar>
       <template #actions>
@@ -63,6 +64,7 @@
 
 <script setup>
 import PageHeader from '@/components/ui/PageHeader.vue'
+import PlanningNotice from '@/components/dashboard/packages/PlanningNotice.vue'
 import { computed, ref, watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';

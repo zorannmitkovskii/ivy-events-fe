@@ -148,7 +148,7 @@
     },
     "qrGallery": {
       "title": "QR photo gallery for weddings and birthdays",
-      "description": "Collect your guests’ photos with one QR code and no app. Compare galleries with 3 GB of storage and access for 12 or 24 months."
+      "description": "Collect your guests’ photos with one QR code and no app. Compare galleries with 3 or 5 GB of storage and access for 12 or 24 months."
     }
   },
   "homepageFaqs": [
@@ -166,7 +166,7 @@
     },
     {
       "question": "Is Ivy Events free to use?",
-      "answer": "Making and editing the invitation is free. You pay once, per event, just before you publish and send it. Wedding plans start at 2,999 MKD, birthday plans at 990 MKD, and plans for proms, graduations and corporate events start at 1,490 MKD. There is no monthly subscription."
+      "answer": "Making and editing the invitation is free. You pay once, per event, just before you publish and send it. Wedding plans start at {weddingPrice}, and plans for birthdays, proms, graduations and business events start at {price}. There is no monthly subscription."
     },
     {
       "question": "How do I send invitations to my guests?",
@@ -190,7 +190,7 @@
       "id": "birthday-invitations",
       "group": "invitations",
       "question": "Can I create birthday invitations for both kids and adults?",
-      "answer": "Yes. We have more than 120 animated birthday designs, for kids and for adults. Pick a design, then add the name, age, date and place. There are two plans, and the larger one includes table seating and photos from the guests.",
+      "answer": "Yes. We have more than 120 animated birthday designs, for kids and for adults. Pick a design, then add the name, age, date and place. There are three plans: “Invitation”, “Celebration” with a seating plan, and “Memories” with a gallery for your guests’ photos.",
       "prices": [
         "BIRTHDAY"
       ]
@@ -296,7 +296,7 @@
       "id": "photos",
       "group": "guests",
       "question": "How do guests upload photos?",
-      "answer": "Guests scan the QR code or open the link and upload photos from their phone, with no app. For a wedding the gallery is added separately, to any plan. For other occasions it is included in the larger plans. You can also get it on its own, without an invitation.",
+      "answer": "Guests scan the QR code or open the link and upload photos from their phone, with no app. For a wedding the gallery is added separately, to any plan. For other occasions it is included in the largest plan. You can also get it on its own, without an invitation.",
       "link": {
         "path": "qr-galerija",
         "text": "More about the QR gallery"
@@ -1861,9 +1861,10 @@
     },
     "prices": {
       "lead": "You make and edit the invitation for free. You pay once, before publishing.",
-      "from": "from {price}",
+      "from": "From {price}",
       "see": "See packages",
-      "gallery": "Only need a gallery for your guests’ photos?"
+      "gallery": "Only need a gallery for your guests’ photos?",
+      "publish": "Publishing from {price} per event"
     }
   },
   "guests": {
@@ -2196,7 +2197,9 @@
     "accountMenu": "My account",
     "upgradeTitle": "Upgrade to Premium",
     "upgradeBody": "Tasks with deadlines, email notifications and a bespoke design.",
-    "upgradeCta": "See what you get"
+    "upgradeCta": "See what you get",
+    "upgradeTo": "Upgrade to “{plan}”",
+    "upgradeToBody": "With a Premium QR gallery for your guests’ photos. You pay only the difference."
   },
   "admin": {
     "sidebar": {
@@ -2662,7 +2665,8 @@
     "deleteError": "Delete failed",
     "lockedTitle": "Gallery not available",
     "lockedBody": "This needs a package that includes the gallery. Upgrade your plan to upload and share photos.",
-    "lockedAction": "See the packages"
+    "lockedAction": "See the packages",
+    "usage": "{used} of {limit} GB used"
   },
   "settings": {
     "title": "Event Settings",
@@ -2683,7 +2687,7 @@
     "taskMail": {
       "label": "Email about tasks",
       "hint": "At most one message a day, in the morning, with the tasks whose deadline is near. The bell always works.",
-      "premiumOnly": "The email is part of the Premium package. The bell always works.",
+      "premiumOnly": "The email is part of a larger package. The bell always works.",
       "packages": "See packages"
     },
     "linksAndSharing": "Links & Sharing",
@@ -2973,7 +2977,7 @@
       "addToWedding": "The gallery for guests’ photos is added separately, to any package, from {price}",
       "pick": "Choose a gallery",
       "finalTitle": "Collect your guests’ photos in one place",
-      "finalBody": "Choose how long they stay online: 12 or 24 months.",
+      "finalBody": "Choose the storage and the length: 3 or 5 GB, 12 or 24 months.",
       "see": "See the galleries",
       "rows": {
         "storage": "Storage",
@@ -2982,10 +2986,11 @@
         "gb3": "3 GB",
         "days30": "30 days",
         "months12": "12 months",
-        "months24": "24 months"
+        "months24": "24 months",
+        "gb5": "5 GB"
       },
       "over": "{price} more than “{plan}”",
-      "allFrom": "Everything in {plan}, with {now} of access instead of {before}"
+      "allFrom": "Everything in {plan}, with {storage} instead of {storageBefore} and {now} of access instead of {before}"
     },
     "compare": {
       "feature": "Feature",
@@ -3043,14 +3048,36 @@
     },
     "whoForCorporate": {
       "INV_BASIC": "For an event with an invitation and a list of attendees.",
-      "INV_PRO": "For a conference or dinner with a seating plan and photos from the attendees.",
-      "INV_PREMIUM": "For an event with team deadlines, a detailed PDF and photos kept for two years."
+      "INV_PRO": "For a conference or dinner with a seating plan, a budget and tasks.",
+      "INV_PREMIUM": "For an event with photos from the attendees, kept for two years."
     },
     "chosen": {
       "line": "{occasion} · {plan} · {price} when you publish",
       "galleryLine": "Gallery on its own · {plan} · {price}",
       "notNow": "You do not pay now.",
       "change": "Change package"
+    },
+    "recommended": "Recommended",
+    "save": "Save {price}",
+    "savingInCart": "Bought separately this would be {apart}. You save {saving}.",
+    "better": {
+      "cheaper": "The “{plan}” plan has all of this for {price} instead of {cost}.",
+      "same": "For the same price, {price}, the “{plan}” plan has all of this and more.",
+      "take": "Take “{plan}”"
+    },
+    "byAgreement": "We agree the price of this change with you, so you do not pay twice for something you already have.",
+    "writeToUs": "Write to us",
+    "galleryInPackage": "The gallery is already included in the package you chose.",
+    "nothingMore": "This event already has everything on this list.",
+    "planning": {
+      "title": "This is part of a larger plan.",
+      "body": "On the “Invitation” plan you can view what was entered. For the seating plan, guest import, budget and tasks you pay only the difference.",
+      "action": "See packages"
+    },
+    "whoForParty": {
+      "INV_BASIC": "When you need an invitation and a guest list.",
+      "INV_PRO": "For a celebration with tables, a budget and tasks in one place.",
+      "INV_PREMIUM": "When you also want your guests’ photos, kept for two years."
     }
   },
   "about": {
@@ -3250,7 +3277,9 @@
     "renewed": "The link is renewed. Share the new link and the new QR code.",
     "renewFailed": "The link could not be renewed. Try again.",
     "renewHint": "If the link reached somebody who should not see the gallery, renew it. Old links and QR codes will stop working.",
-    "legacyNote": "This is an older link: it works without a secret code. For a safer gallery, renew it and share the new one."
+    "legacyNote": "This is an older link: it works without a secret code. For a safer gallery, renew it and share the new one.",
+    "full": "The gallery does not have enough free space for these files. Try fewer or smaller ones, or let the hosts know.",
+    "uploadClosed": "The time for uploading photos is over. The photos already uploaded stay in the gallery."
   },
   "galleryUpload": {
     "title": "Share Your Moments",
@@ -5520,7 +5549,7 @@
         "questions": [
           {
             "question": "How much does a digital birthday invitation cost?",
-            "answer": "A birthday invitation on Ivy Events starts at {price} per event. {plan}, for {planPrice}, adds a seating plan and photos from your guests."
+            "answer": "A birthday invitation on Ivy Events starts at {price} per event. “{plan}”, for {planPrice}, adds a seating plan, a budget and tasks, and “{galleryPlan}”, for {galleryPlanPrice}, a gallery for your guests’ photos too."
           },
           {
             "question": "Is there a children’s invitation with animals?",
@@ -5539,7 +5568,7 @@
         "questions": [
           {
             "question": "How much does a prom invitation cost?",
-            "answer": "A prom invitation on Ivy Events starts at {price} per event. {plan}, for {planPrice}, adds a seating plan and photos from your guests."
+            "answer": "A prom invitation on Ivy Events starts at {price} per event. “{plan}”, for {planPrice}, adds a seating plan, a budget and tasks, and “{galleryPlan}”, for {galleryPlanPrice}, a gallery for your guests’ photos too."
           },
           {
             "question": "What can a prom invitation say?",
@@ -5547,7 +5576,7 @@
           },
           {
             "question": "Can guests upload photos from the prom?",
-            "answer": "Yes, on the {plan} plan or higher. Guests scan a QR code and upload photos from their phone for up to 30 days after the event."
+            "answer": "Yes, on the “{galleryPlan}” plan or with a gallery bought separately. Guests scan a QR code and upload photos from their phone for up to 30 days after the event."
           }
         ],
         "compare": "Compare prom plans"
@@ -5558,7 +5587,7 @@
         "questions": [
           {
             "question": "How much does a graduation invitation cost?",
-            "answer": "A graduation invitation on Ivy Events starts at {price} per event. {plan}, for {planPrice}, adds a seating plan and photos from your guests."
+            "answer": "A graduation invitation on Ivy Events starts at {price} per event. “{plan}”, for {planPrice}, adds a seating plan, a budget and tasks, and “{galleryPlan}”, for {galleryPlanPrice}, a gallery for your guests’ photos too."
           },
           {
             "question": "How do I invite guests to a graduation party?",
@@ -5566,7 +5595,7 @@
           },
           {
             "question": "Can guests upload photos from the party?",
-            "answer": "Yes, on the {plan} plan or higher. Guests scan a QR code and upload photos from their phone for up to 30 days after the event."
+            "answer": "Yes, on the “{galleryPlan}” plan or with a gallery bought separately. Guests scan a QR code and upload photos from their phone for up to 30 days after the event."
           }
         ],
         "compare": "Compare graduation plans"
@@ -5577,7 +5606,7 @@
         "questions": [
           {
             "question": "How much does an invitation for a business event cost?",
-            "answer": "An invitation for a business event on Ivy Events starts at {price} per event. {plan}, for {planPrice}, adds a seating plan and photos from the attendees."
+            "answer": "An invitation for a business event on Ivy Events starts at {price} per event. “{plan}”, for {planPrice}, adds a seating plan, a budget and tasks, and “{galleryPlan}”, for {galleryPlanPrice}, a gallery for the attendees’ photos too."
           },
           {
             "question": "Can the invitation include an agenda and speakers?",
@@ -7679,7 +7708,10 @@
       "EMAIL_NOT_VERIFIED": "Confirm your email with the code we sent you, then try again.",
       "FEATURED_FULL": "All featured places for your trade and city are taken. Nothing was charged.",
       "BR_GIFTS_UNAVAILABLE": "Gifts are not available right now.",
-      "BR_GIFT_SALES_CLOSED": "Gifts are not on sale yet."
+      "BR_GIFT_SALES_CLOSED": "Gifts are not on sale yet.",
+      "BR_GALLERY_TWICE": "Only one gallery can be bought for an event. Nothing was charged.",
+      "BR_PACKAGE_BY_AGREEMENT": "We agree the price of this change with you. Write to us. Nothing was charged.",
+      "BR_NEEDS_PLANNING_PACKAGE": "This is part of a larger plan. You pay only the difference."
     },
     "BR_SAVE_THE_DATE_LIMIT": "You already have 3 active pages. Delete one of them to make a new one.",
     "SAVE_THE_DATE_GONE": "This page is no longer available."
@@ -8709,8 +8741,7 @@
       "none": "no",
       "extra": "added on top, from {price}",
       "extraNoPrice": "added separately",
-      "months12": "yes, 12 months",
-      "months24": "yes, 24 months"
+      "has": "yes, {storage}, {access}"
     },
     "withGallery": {
       "question": "How much is a wedding invitation with a QR gallery?",
@@ -8741,14 +8772,14 @@
         "text": "The photos are in your gallery straight away."
       }
     ],
-    "compareTitle": "Two galleries, the same features, different length",
+    "compareTitle": "Two galleries: different storage and length",
     "plan": "Plan",
     "price": "Price per event",
     "storage": "Storage",
     "upload": "Uploading",
     "access": "Access",
     "uploadValue": "up to 30 days after the event",
-    "difference": "The extra price buys 12 more months of access. Storage and the time for uploading are the same.",
+    "difference": "For {price} more you get another {storage} for photos and videos and {months} more months of access. With both, guests can upload until {days} days after the event.",
     "questionsTitle": "Questions about the gallery",
     "questions": [
       {
@@ -8757,7 +8788,7 @@
       },
       {
         "question": "Is the gallery included in the invitation plans?",
-        "answer": "For a wedding the gallery is added separately, to any plan. For birthdays, proms, graduations and business events it is included in the larger plans, but not in the smallest one."
+        "answer": "The “Memories” and “Complete” plans for birthdays, proms, graduations and business events include the Premium QR gallery with 5 GB and 24 months of access. For a wedding the gallery is bought separately, with any plan."
       },
       {
         "question": "Until when can guests upload photos?",
@@ -8794,5 +8825,27 @@
       "again": "Try again",
       "pick": "Choose a gallery"
     }
-  }
+  },
+  "faqPagePrices": [
+    {
+      "id": "invitation-price",
+      "question": "How much does a digital invitation cost?",
+      "answer": "For a birthday, prom, graduation or business event, publishing starts at {price}. For a wedding it starts at {weddingPrice}. You pay once per event."
+    },
+    {
+      "id": "seating-plan",
+      "question": "Which plan includes the seating plan?",
+      "answer": "For birthdays, proms and graduations the seating plan is available from the {plan} plan for {planPrice}, and for business events from the {companyPlan} plan for {companyPlanPrice}. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}."
+    },
+    {
+      "id": "gallery-included",
+      "question": "Is the gallery included with the invitation?",
+      "answer": "The {topPlan} and {companyTopPlan} plans, from {topPlanPrice}, include the Premium QR gallery with 5 GB and 24 months of access. For a wedding the gallery is bought separately with any plan. You can also get only the gallery, from {galleryPrice}."
+    },
+    {
+      "id": "upload-period",
+      "question": "How long can photos be uploaded?",
+      "answer": "Guests can upload photos and videos until 30 days after the event. Access to the gallery lasts 12 months with Basic and 24 months with Premium."
+    }
+  ]
 }

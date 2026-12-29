@@ -86,17 +86,23 @@ describe('the price cards', () => {
 
   it('two galleries show the same limits in the same places, and what the dearer one adds', async () => {
     h.route.query = { category: 'gallery' }
-    const gallery = (id, type, name, price, features) => ({ ...pkg(id, type, name, price, features), packageCategory: 'GALLERY' })
+    const gallery = (id, type, name, price, features, gb, accessMonths) => ({
+      ...pkg(id, type, name, price, features), packageCategory: 'GALLERY', gallery: { storageBytes: gb * 1024 ** 3, uploadDays: 30, accessMonths },
+    })
     h.list.mockResolvedValue([
-      gallery('g1', 'GALLERY_BASIC', 'Basic', 2000, ['До 3 GB слики', 'Прикачување 30 дена', 'QR-код', 'Пристап до галеријата 12 месеци']),
-      gallery('g2', 'GALLERY_PREMIUM', 'Premium', 3000, ['До 3 GB слики', 'ZIP', 'Прикачување 30 дена', 'Пристап до галеријата 24 месеци']),
+      gallery('g1', 'GALLERY_BASIC', 'Basic', 2000, ['До 3 GB слики', 'Прикачување 30 дена', 'QR-код', 'Пристап до галеријата 12 месеци'], 3, 12),
+      gallery('g2', 'GALLERY_PREMIUM', 'Premium', 3000, ['До 5 GB слики', 'ZIP', 'Прикачување 30 дена', 'Пристап до галеријата 24 месеци'], 5, 24),
     ])
     const w = await tabsWith('WEDDING')
     const lists = w.findAll('[data-testid=plan]').map((card) => card.findAll('li').map((li) => li.text()))
     expect(lists[0]).toEqual(['До 3 GB слики', 'Прикачување 30 дена', 'Пристап до галеријата 12 месеци', 'QR-код'])
-    expect(lists[1]).toEqual(['До 3 GB слики', 'Прикачување 30 дена', 'Пристап до галеријата 24 месеци', 'ZIP'])
-    expect(w.findAll('[data-testid=gallery-all-from]').map((p) => p.text())).toEqual(['Everything in Basic, with 24 months of access instead of 12'])
+    expect(lists[1]).toEqual(['До 5 GB слики', 'Прикачување 30 дена', 'Пристап до галеријата 24 месеци', 'ZIP'])
+    expect(w.findAll('[data-testid=gallery-all-from]').map((p) => p.text())).toEqual(['Everything in Basic, with 5 GB instead of 3 GB and 24 months of access instead of 12'])
     expect(w.findAll('[data-testid=plan]')[1].text()).toContain('1,000')
+
+    const compare = mount(PackageCompare, { global: { plugins: [i18n] } })
+    const cells = () => compare.findAll('tbody tr').map((tr) => tr.findAll('td b').map((b) => b.text()))
+    expect(cells()).toEqual([['3 GB', '5 GB'], ['12 months', '24 months']])
   })
 
   it('say what the extra money brings and remember the plan with its occasion', async () => {
@@ -128,6 +134,32 @@ describe('the price cards', () => {
     expect(compare.findAll('tbody tr').map((tr) => tr.get('th').text())).toEqual(['Tables'])
     await compare.get('[data-testid=compare-all]').trigger('click')
     expect(compare.findAll('tbody tr')).toHaveLength(2)
+  })
+})
+
+describe('the common price list', () => {
+  const plan = (packageType, name, price, gallery) => ({ id: packageType, packageCategory: 'PROM', packageType, name, price, currency: 'MKD', features: [], gallery })
+  const five = { storageBytes: 5 * 1024 ** 3, uploadDays: 30, accessMonths: 24 }
+  const three = [plan('INV_BASIC', 'Invitation', 790), plan('INV_PRO', 'Celebration', 1490), plan('INV_PREMIUM', 'Memories', 3490, five)]
+  const show = async (premium) => {
+    h.route.query = { category: 'prom' }
+    h.list.mockImplementation(async (c) => (c === 'GALLERY'
+      ? [{ packageCategory: 'GALLERY', packageType: 'GALLERY_PREMIUM', price: premium, currency: 'MKD', gallery: five }] : three))
+    return tabsWith('WEDDING', 'PROM')
+  }
+
+  it('recommends the second package and says once what the third saves', async () => {
+    const w = await show(3000)
+    const badges = w.findAll('[data-testid=plan]').map((card) => card.findAll('.pop').map((b) => b.text()))
+    expect(badges[0]).toEqual([])
+    expect(badges[1]).toEqual(['Recommended'])
+    expect(badges[2]).toHaveLength(1)
+    expect(badges[2][0]).toMatch(/Save .*1,000/)
+  })
+
+  it('claims no saving when the parts cost no more', async () => {
+    const w = await show(2000)
+    expect(w.find('[data-testid=plan-saving]').exists()).toBe(false)
   })
 })
 

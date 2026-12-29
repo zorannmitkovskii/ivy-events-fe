@@ -16,7 +16,7 @@
 import { breadcrumbList } from '../src/utils/breadcrumbs.js'
 import { similarDesigns } from '../src/utils/similarDesigns.js'
 import {
-  answeredQuestions, cheapestOf, filled, forSale, galleryStatus, offerValues, packageName, priceText, whoForKeys, withGalleryQuestion,
+  answeredQuestions, cheapestOf, filled, forSale, galleryDifference, galleryLimits, galleryStatus, generalValues, offerValues, packageName, priceText, whoForKeys, withGalleryQuestion,
 } from '../src/utils/packagePrice.js'
 
 export const SITE_NAME = 'Ivy Events'
@@ -126,6 +126,9 @@ export function pagesFor(lang, messages, data, baseUrl) {
 
   // What a wedding's invitation and gallery cost together; no price, no question.
   const withGallery = [withGalleryQuestion(messages[lang].priceOverview.withGallery, packages.WEDDING, packages.GALLERY, lang)].filter(Boolean)
+  // The general questions that name sums, the same as on the pages.
+  const general = generalValues((category) => packages[category], lang)
+  const limitOf = (pkg, key) => (galleryLimits(pkg) ? t(`packages.gallery.rows.${galleryLimits(pkg)[key]}`) : '')
   const comparePath = (category) => `packages?category=${data.categorySlug(category)}`
 
   /** Every package of every occasion: the same rows as PriceOverview.vue. */
@@ -138,7 +141,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
         packageName(pkg, lang),
         priceText(pkg, lang),
         whoForKeys(pkg).map((key) => t(key)).find(Boolean) ?? '',
-        t(`priceOverview.gallery.${status === 'extra' && !galleryFrom ? 'extraNoPrice' : status}`, { price: galleryFrom }),
+        t(`priceOverview.gallery.${status === 'extra' && !galleryFrom ? 'extraNoPrice' : status}`, { price: galleryFrom, storage: limitOf(pkg, 'storage'), access: limitOf(pkg, 'access') }),
       ]
     }))
     if (!rows.length) return ''
@@ -151,13 +154,13 @@ export function pagesFor(lang, messages, data, baseUrl) {
   function qrGalleryHtml() {
     const q = messages[lang].qrGallery ?? messages.en.qrGallery
     const rows = forSale(packages.GALLERY, 'GALLERY').map((pkg) => [
-      packageName(pkg, lang), priceText(pkg, lang), t('packages.gallery.rows.gb3'), q.uploadValue, t(`packages.gallery.rows.${galleryStatus(pkg)}`),
+      packageName(pkg, lang), priceText(pkg, lang), limitOf(pkg, 'storage'), q.uploadValue, limitOf(pkg, 'access'),
     ])
     return [
       heading2(q.stepsTitle),
       `<ol>\n${q.steps.map((step) => `<li>${escapeHtml(`${step.title}: ${step.text}`)}</li>`).join('\n')}\n</ol>`,
       ...(rows.length ? [heading2(q.compareTitle), tableHtml([q.plan, q.price, q.storage, q.upload, q.access], rows)] : []),
-      paragraph(q.difference),
+      paragraph(filled(q.difference, galleryDifference(packages.GALLERY, lang) ?? {})),
       heading2(q.questionsTitle), faqHtml([...q.questions, ...withGallery]),
       list([link(url('packages'), q.seePackages), link(url('designs'), t('designs.title'))]),
     ].join('\n')
@@ -177,7 +180,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
     let schema = null
 
     if (page.seoKey === 'home') {
-      const faqs = validFaqs(messages[lang].homepageFaqs ?? messages.en.homepageFaqs)
+      const faqs = answeredQuestions(messages[lang].homepageFaqs ?? messages.en.homepageFaqs, general)
       extra = `${list([...categoryLinks, link(url('packages'), t('seo.packages.title')), link(url('faq'), t('seo.faq.title'))])}\n${faqHtml(faqs)}`
       schema = faqSchema(faqs)
     } else if (page.seoKey === 'designs') {
@@ -186,7 +189,8 @@ export function pagesFor(lang, messages, data, baseUrl) {
       lead = t('designs.lead')
       extra = list(categoryLinks)
     } else if (page.seoKey === 'faq') {
-      const faqs = [...validFaqs(messages[lang].faqPageFaqs ?? messages.en.faqPageFaqs), ...withGallery, ...validFaqs(data.extraFaqs?.[lang])]
+      const faqs = [...validFaqs(messages[lang].faqPageFaqs ?? messages.en.faqPageFaqs),
+        ...answeredQuestions(messages[lang].faqPagePrices ?? messages.en.faqPagePrices, general), ...withGallery, ...validFaqs(data.extraFaqs?.[lang])]
       heading = t('faq.heroTitle') ?? title
       lead = t('faq.heroLead') ?? description
       extra = faqHtml(faqs)
@@ -294,4 +298,13 @@ export function withBody(html, lang, body) {
   return html
     .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
     .replace(marker, `${marker}\n<noscript>\n<main>\n${body}\n</main>\n</noscript>`)
+}
+
+/** The price range search engines read, from the packages on sale; as typed in index.html when they were not read. */
+export function withPriceRange(html, packages = {}) {
+  const prices = Object.values(packages).flat().map((pkg) => Number(pkg.currentPrice ?? pkg.price)).filter((price) => price > 0)
+  if (!prices.length) return html
+  return html
+    .replace(/("lowPrice": ")[^"]*"/, `$1${Math.min(...prices)}"`)
+    .replace(/("highPrice": ")[^"]*"/, `$1${Math.max(...prices)}"`)
 }

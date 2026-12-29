@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 test.beforeEach(async ({ page }) => {
   await page.route('**/public/packages/category/*', (route) => route.fulfill({
     status: 200, contentType: 'application/json',
-    body: JSON.stringify([{ id: '1', packageType: 'INV_BASIC', name: 'BASIC', price: route.request().url().endsWith('PROM') ? 1490 : 2999, currency: 'MKD', features: [] }]),
+    body: JSON.stringify([{ id: '1', packageType: 'INV_BASIC', name: 'BASIC', price: route.request().url().endsWith('PROM') ? 790 : 2999, currency: 'MKD', features: [] }]),
   }))
 })
 
@@ -12,7 +12,7 @@ test('the occasion chosen in the hero leads to its designs, example and price', 
   await page.goto('/mk')
   await expect(page.getByTestId('hero-price')).toContainText('2.999')
   await page.locator('[data-track=home-occasion-prom]').click()
-  await expect(page.getByTestId('hero-price')).toContainText('1.490')
+  await expect(page.getByTestId('hero-price')).toContainText('790')
   await expect(page.getByTestId('hero-choose')).toHaveAttribute('href', '/mk/designs/prom')
   await expect(page.getByTestId('hero-example')).toHaveAttribute('href', '/mk/invitations/prom-red-carpet')
 })

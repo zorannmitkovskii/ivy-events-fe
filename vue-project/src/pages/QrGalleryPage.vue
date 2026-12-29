@@ -47,13 +47,13 @@
             <h3>{{ packageName(pkg, locale) }}</h3>
             <p class="sum">{{ priceText(pkg, locale) }}</p>
             <dl>
-              <div><dt>{{ $t('qrGallery.storage') }}</dt><dd>{{ $t('packages.gallery.rows.gb3') }}</dd></div>
+              <div><dt>{{ $t('qrGallery.storage') }}</dt><dd>{{ limit(pkg, 'storage') }}</dd></div>
               <div><dt>{{ $t('qrGallery.upload') }}</dt><dd>{{ $t('qrGallery.uploadValue') }}</dd></div>
-              <div><dt>{{ $t('qrGallery.access') }}</dt><dd>{{ $t(`packages.gallery.rows.${galleryStatus(pkg)}`) }}</dd></div>
+              <div><dt>{{ $t('qrGallery.access') }}</dt><dd>{{ limit(pkg, 'access') }}</dd></div>
             </dl>
           </article>
         </div>
-        <p class="difference">{{ $t('qrGallery.difference') }}</p>
+        <p v-if="difference" class="difference" data-testid="gallery-difference">{{ $t('qrGallery.difference', difference) }}</p>
         <router-link class="btn btn-ghost" :to="`/${lang}/packages`">{{ $t('qrGallery.seePackages') }}</router-link>
       </div>
     </section>
@@ -89,17 +89,22 @@ import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
 import GalleryGuestDemo from '@/components/landingPage/GalleryGuestDemo.vue'
 import { loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
-import { forSale, galleryStatus, withGalleryQuestion } from '@/utils/packagePrice'
+import { forSale, galleryDifference, galleryLimits, withGalleryQuestion } from '@/utils/packagePrice'
 
 /**
  * The guests' photo gallery on a page of its own, for somebody who searches for
  * it. The packages page keeps its gallery tab: there it is chosen and paid.
  */
-const { tm, locale } = useI18n()
+const { t, tm, locale } = useI18n()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 
 const packages = computed(() => forSale(packagesOf('GALLERY'), 'GALLERY'))
+const difference = computed(() => galleryDifference(packagesOf('GALLERY'), locale.value))
+function limit(pkg, key) {
+  const limits = galleryLimits(pkg)
+  return limits ? t(`packages.gallery.rows.${limits[key]}`) : ''
+}
 const questions = computed(() => [
   ...(tm('qrGallery.questions') || []),
   withGalleryQuestion(tm('priceOverview.withGallery'), packagesOf('WEDDING'), packagesOf('GALLERY'), locale.value),

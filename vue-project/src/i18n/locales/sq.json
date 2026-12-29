@@ -148,7 +148,7 @@
     },
     "qrGallery": {
       "title": "Galeri me kod QR për dasmë dhe ditëlindje",
-      "description": "Mblidhni fotografitë e mysafirëve me një kod QR, pa aplikacion. Krahasoni galeritë me 3 GB hapësirë dhe qasje për 12 ose 24 muaj."
+      "description": "Mblidhni fotografitë e mysafirëve me një kod QR, pa aplikacion. Krahasoni galeritë me 3 ose 5 GB hapësirë dhe qasje për 12 ose 24 muaj."
     }
   },
   "comingSoon": {
@@ -1709,9 +1709,10 @@
     },
     "prices": {
       "lead": "Ftesën e krijoni dhe e redaktoni falas. Paguani një herë, para publikimit.",
-      "from": "nga {price}",
+      "from": "Nga {price}",
       "see": "Shih paketat",
-      "gallery": "Ju duhet vetëm një galeri për fotot e të ftuarve?"
+      "gallery": "Ju duhet vetëm një galeri për fotot e të ftuarve?",
+      "publish": "Publikimi nga {price} për një ngjarje"
     }
   },
   "guests": {
@@ -2044,7 +2045,9 @@
     "accountMenu": "Llogaria ime",
     "upgradeTitle": "Kalo në Premium",
     "upgradeBody": "Detyra me afate, njoftime me email dhe dizajn me porosi.",
-    "upgradeCta": "Shiko çfarë përfshin"
+    "upgradeCta": "Shiko çfarë përfshin",
+    "upgradeTo": "Kaloni në „{plan}“",
+    "upgradeToBody": "Me galeri QR Premium për fotot e mysafirëve. Paguani vetëm diferencën."
   },
   "admin": {
     "sidebar": {
@@ -2510,7 +2513,8 @@
     "deleteError": "Fshirja dështoi",
     "lockedTitle": "Galeria nuk është e disponueshme",
     "lockedBody": "Kjo kërkon një paketë që përfshin galerinë. Përmirëso planin për të ngarkuar dhe ndarë foto.",
-    "lockedAction": "Shiko paketat"
+    "lockedAction": "Shiko paketat",
+    "usage": "Të përdorura {used} nga {limit} GB"
   },
   "settings": {
     "title": "Cilësimet e Ngjarjes",
@@ -2531,7 +2535,7 @@
     "taskMail": {
       "label": "E-mail për detyrat",
       "hint": "Më së shumti një mesazh në ditë, në mëngjes, me detyrat që u vjen afati. Zilja punon gjithmonë.",
-      "premiumOnly": "E-maili është pjesë e paketës Premium. Zilja punon gjithmonë.",
+      "premiumOnly": "E-maili është pjesë e një pakete më të madhe. Zilja punon gjithmonë.",
       "packages": "Shiko paketat"
     },
     "linksAndSharing": "Linqe dhe Ndarja",
@@ -2821,7 +2825,7 @@
       "addToWedding": "Galeria për fotot e mysafirëve shtohet veçmas, në çdo paketë, nga {price}",
       "pick": "Zgjidh galerinë",
       "finalTitle": "Mblidhni fotot e të ftuarve në një vend",
-      "finalBody": "Zgjidhni sa gjatë të mbeten online: 12 ose 24 muaj.",
+      "finalBody": "Zgjidhni hapësirën dhe kohëzgjatjen: 3 ose 5 GB, 12 ose 24 muaj.",
       "see": "Shiko galeritë",
       "rows": {
         "storage": "Hapësirë",
@@ -2830,10 +2834,11 @@
         "gb3": "3 GB",
         "days30": "30 ditë",
         "months12": "12 muaj",
-        "months24": "24 muaj"
+        "months24": "24 muaj",
+        "gb5": "5 GB"
       },
       "over": "Edhe {price} mbi „{plan}“",
-      "allFrom": "Gjithçka nga {plan}, me {now} qasje në vend të {before}"
+      "allFrom": "Gjithçka nga {plan}, me {storage} në vend të {storageBefore} dhe {now} qasje në vend të {before}"
     },
     "compare": {
       "feature": "Funksionaliteti",
@@ -2891,14 +2896,36 @@
     },
     "whoForCorporate": {
       "INV_BASIC": "Për ngjarje me ftesë dhe listë pjesëmarrësish.",
-      "INV_PRO": "Për konferencë ose darkë me radhitje nëpër tavolina dhe foto nga pjesëmarrësit.",
-      "INV_PREMIUM": "Për ngjarje me afate për ekipin, PDF të detajuar dhe foto që ruhen dy vjet."
+      "INV_PRO": "Për konferencë ose darkë me radhitje nëpër tavolina, buxhet dhe detyra.",
+      "INV_PREMIUM": "Për ngjarje me foto nga pjesëmarrësit, të ruajtura dy vjet."
     },
     "chosen": {
       "line": "{occasion} · {plan} · {price} kur publikoni",
       "galleryLine": "Galeri më vete · {plan} · {price}",
       "notNow": "Tani nuk paguani.",
       "change": "Ndrysho paketën"
+    },
+    "recommended": "E rekomanduar",
+    "save": "Kurseni {price}",
+    "savingInCart": "Veçmas do të kushtonte {apart}. Kurseni {saving}.",
+    "better": {
+      "cheaper": "Paketa „{plan}“ i ka të gjitha këto për {price}, në vend të {cost}.",
+      "same": "Për të njëjtin çmim, {price}, paketa „{plan}“ i ka të gjitha këto dhe më shumë.",
+      "take": "Merr „{plan}“"
+    },
+    "byAgreement": "Çmimin për këtë ndryshim e caktojmë bashkë me ju, që të mos paguani dy herë për diçka që e keni.",
+    "writeToUs": "Na shkruani",
+    "galleryInPackage": "Galeria është e përfshirë në paketën që keni zgjedhur.",
+    "nothingMore": "Kjo ngjarje i ka tashmë të gjitha nga kjo listë.",
+    "planning": {
+      "title": "Kjo është pjesë e një pakete më të madhe.",
+      "body": "Me paketën „Ftesa“ mund ta shihni atë që është shënuar. Për radhitjen nëpër tavolina, importimin e mysafirëve, buxhetin dhe detyrat paguani vetëm diferencën.",
+      "action": "Shiko paketat"
+    },
+    "whoForParty": {
+      "INV_BASIC": "Kur ju duhet ftesë dhe listë mysafirësh.",
+      "INV_PRO": "Për festë me tavolina, buxhet dhe detyra në një vend.",
+      "INV_PREMIUM": "Kur doni edhe fotot e mysafirëve, të ruajtura dy vjet."
     }
   },
   "about": {
@@ -3098,7 +3125,9 @@
     "renewed": "Linku u përtëri. Ndani linkun e ri dhe kodin e ri QR.",
     "renewFailed": "Linku nuk mund të përtërihej. Provoni përsëri.",
     "renewHint": "Nëse linku ka arritur te dikush që nuk duhet ta shohë galerinë, përtërijeni. Linqet e vjetra dhe kodet QR nuk do të funksionojnë më.",
-    "legacyNote": "Ky është një link i llojit të vjetër: funksionon pa kod sekret. Për një galeri më të sigurt, përtërijeni dhe ndani të riun."
+    "legacyNote": "Ky është një link i llojit të vjetër: funksionon pa kod sekret. Për një galeri më të sigurt, përtërijeni dhe ndani të riun.",
+    "full": "Galeria nuk ka hapësirë të mjaftueshme për këto skedarë. Provoni me më pak ose më të vegjël, ose njoftoni mikpritësit.",
+    "uploadClosed": "Afati për ngarkimin e fotove ka kaluar. Fotot e ngarkuara mbeten në galeri."
   },
   "galleryUpload": {
     "title": "Ndani Momentet Tuaja",
@@ -4132,7 +4161,7 @@
     },
     {
       "question": "A është Ivy Events falas?",
-      "answer": "Krijimi dhe ndryshimi i ftesës është falas. Paguani një herë, për një ngjarje, vetëm para se ta publikoni dhe ta dërgoni. Paketat për dasmë fillojnë nga 2.999 denarë, për ditëlindje nga 990 denarë, ndërsa për maturë, diplomim dhe ngjarje korporative nga 1.490 denarë. Nuk ka abonim mujor."
+      "answer": "Krijimi dhe ndryshimi i ftesës është falas. Paguani një herë, për një ngjarje, vetëm para se ta publikoni dhe ta dërgoni. Paketat për dasmë fillojnë nga {weddingPrice}, ndërsa për ditëlindje, maturë, diplomim dhe ngjarje biznesi nga {price}. Nuk ka abonim mujor."
     },
     {
       "question": "Si ua dërgoj ftesat mysafirëve?",
@@ -4156,7 +4185,7 @@
       "id": "birthday-invitations",
       "group": "invitations",
       "question": "A mund të krijoj ftesa ditëlindjeje për fëmijë dhe për të rritur?",
-      "answer": "Po. Kemi mbi 120 dizajne të animuara për ditëlindje, për fëmijë dhe për të rritur. Zgjidhni dizajnin, pastaj shënoni emrin, moshën, datën dhe vendin. Ka dy paketa, dhe më e madhja përfshin radhitjen nëpër tavolina dhe fotot e mysafirëve.",
+      "answer": "Po. Kemi mbi 120 dizajne të animuara për ditëlindje, për fëmijë dhe për të rritur. Zgjidhni dizajnin, pastaj shënoni emrin, moshën, datën dhe vendin. Ka tri paketa: „Ftesa“, „Festa“ me radhitje nëpër tavolina dhe „Kujtime“ me galeri për fotot e mysafirëve.",
       "prices": [
         "BIRTHDAY"
       ]
@@ -4262,7 +4291,7 @@
       "id": "photos",
       "group": "guests",
       "question": "Si i ngarkojnë mysafirët fotografitë?",
-      "answer": "Mysafirët skanojnë kodin QR ose hapin lidhjen dhe ngarkojnë foto nga telefoni, pa aplikacion. Për dasmë galeria shtohet veçmas, në çdo paketë. Për rastet e tjera përfshihet në paketat më të mëdha. Mund ta merrni edhe më vete, pa ftesë.",
+      "answer": "Mysafirët skanojnë kodin QR ose hapin lidhjen dhe ngarkojnë foto nga telefoni, pa aplikacion. Për dasmë galeria shtohet veçmas, në çdo paketë. Për rastet e tjera përfshihet në paketën më të madhe. Mund ta merrni edhe më vete, pa ftesë.",
       "link": {
         "path": "qr-galerija",
         "text": "Më shumë për galerinë me kod QR"
@@ -5520,7 +5549,7 @@
         "questions": [
           {
             "question": "Sa kushton një ftesë digjitale për ditëlindje?",
-            "answer": "Ftesa për ditëlindje te Ivy Events fillon nga {price} për ngjarje. Me {plan} për {planPrice} merrni edhe radhitjen nëpër tavolina dhe fotot e mysafirëve."
+            "answer": "Ftesa për ditëlindje te Ivy Events fillon nga {price} për ngjarje. Me „{plan}“ për {planPrice} merrni edhe radhitjen nëpër tavolina, buxhetin dhe detyrat, ndërsa me „{galleryPlan}“ për {galleryPlanPrice} edhe galerinë për fotot e mysafirëve."
           },
           {
             "question": "A ka ftesa për fëmijë me kafshë?",
@@ -5539,7 +5568,7 @@
         "questions": [
           {
             "question": "Sa kushton një ftesë për maturë?",
-            "answer": "Ftesa për maturë te Ivy Events fillon nga {price} për ngjarje. Me {plan} për {planPrice} merrni edhe radhitjen nëpër tavolina dhe fotot e mysafirëve."
+            "answer": "Ftesa për maturë te Ivy Events fillon nga {price} për ngjarje. Me „{plan}“ për {planPrice} merrni edhe radhitjen nëpër tavolina, buxhetin dhe detyrat, ndërsa me „{galleryPlan}“ për {galleryPlanPrice} edhe galerinë për fotot e mysafirëve."
           },
           {
             "question": "Çfarë mund të shkruajë në ftesën e maturës?",
@@ -5547,7 +5576,7 @@
           },
           {
             "question": "A mund të ngarkojnë mysafirët foto nga mbrëmja e maturës?",
-            "answer": "Po, me paketën {plan} ose më të madhe. Mysafirët skanojnë kodin QR dhe ngarkojnë foto nga telefoni deri në 30 ditë pas ngjarjes."
+            "answer": "Po, me paketën „{galleryPlan}“ ose me galeri të blerë veçmas. Mysafirët skanojnë kodin QR dhe ngarkojnë foto nga telefoni deri në 30 ditë pas ngjarjes."
           }
         ],
         "compare": "Krahaso paketat për maturë"
@@ -5558,7 +5587,7 @@
         "questions": [
           {
             "question": "Sa kushton një ftesë për diplomim?",
-            "answer": "Ftesa për diplomim te Ivy Events fillon nga {price} për ngjarje. Me {plan} për {planPrice} merrni edhe radhitjen nëpër tavolina dhe fotot e mysafirëve."
+            "answer": "Ftesa për diplomim te Ivy Events fillon nga {price} për ngjarje. Me „{plan}“ për {planPrice} merrni edhe radhitjen nëpër tavolina, buxhetin dhe detyrat, ndërsa me „{galleryPlan}“ për {galleryPlanPrice} edhe galerinë për fotot e mysafirëve."
           },
           {
             "question": "Si t’i ftoj mysafirët në festën e diplomimit?",
@@ -5566,7 +5595,7 @@
           },
           {
             "question": "A mund të ngarkojnë mysafirët foto nga festa?",
-            "answer": "Po, me paketën {plan} ose më të madhe. Mysafirët skanojnë kodin QR dhe ngarkojnë foto nga telefoni deri në 30 ditë pas ngjarjes."
+            "answer": "Po, me paketën „{galleryPlan}“ ose me galeri të blerë veçmas. Mysafirët skanojnë kodin QR dhe ngarkojnë foto nga telefoni deri në 30 ditë pas ngjarjes."
           }
         ],
         "compare": "Krahaso paketat për diplomim"
@@ -5577,7 +5606,7 @@
         "questions": [
           {
             "question": "Sa kushton një ftesë për ngjarje biznesi?",
-            "answer": "Ftesa për ngjarje biznesi te Ivy Events fillon nga {price} për ngjarje. Me {plan} për {planPrice} merrni edhe radhitjen nëpër tavolina dhe fotot e pjesëmarrësve."
+            "answer": "Ftesa për ngjarje biznesi te Ivy Events fillon nga {price} për ngjarje. Me „{plan}“ për {planPrice} merrni edhe radhitjen nëpër tavolina, buxhetin dhe detyrat, ndërsa me „{galleryPlan}“ për {galleryPlanPrice} edhe galerinë për fotot e pjesëmarrësve."
           },
           {
             "question": "A mund të ketë ftesa agjendë dhe folës?",
@@ -7679,7 +7708,10 @@
       "EMAIL_NOT_VERIFIED": "Konfirmoni email-in me kodin që ju dërguam dhe provoni përsëri.",
       "FEATURED_FULL": "Të gjitha vendet e veçuara për veprimtarinë dhe qytetin tuaj janë të zëna. Asgjë nuk u pagua.",
       "BR_GIFTS_UNAVAILABLE": "Dhuratat nuk janë të disponueshme tani.",
-      "BR_GIFT_SALES_CLOSED": "Dhuratat nuk janë ende në shitje."
+      "BR_GIFT_SALES_CLOSED": "Dhuratat nuk janë ende në shitje.",
+      "BR_GALLERY_TWICE": "Për një ngjarje blihet vetëm një galeri. Asgjë nuk u pagua.",
+      "BR_PACKAGE_BY_AGREEMENT": "Çmimin për këtë ndryshim e caktojmë bashkë me ju. Na shkruani. Asgjë nuk u pagua.",
+      "BR_NEEDS_PLANNING_PACKAGE": "Kjo është pjesë e një pakete më të madhe. Paguani vetëm diferencën."
     },
     "BR_SAVE_THE_DATE_LIMIT": "Tashmë keni 3 faqe aktive. Për një të re, fshini njërën prej tyre.",
     "SAVE_THE_DATE_GONE": "Kjo faqe nuk është më në dispozicion."
@@ -8709,8 +8741,7 @@
       "none": "jo",
       "extra": "shtohet, nga {price}",
       "extraNoPrice": "shtohet veçmas",
-      "months12": "po, 12 muaj",
-      "months24": "po, 24 muaj"
+      "has": "po, {storage}, {access}"
     },
     "withGallery": {
       "question": "Sa kushton një ftesë dasme me galeri QR?",
@@ -8741,14 +8772,14 @@
         "text": "Fotot janë menjëherë në galerinë tuaj."
       }
     ],
-    "compareTitle": "Dy galeri, të njëjtat mundësi, kohëzgjatje e ndryshme",
+    "compareTitle": "Dy galeri: hapësirë dhe kohëzgjatje e ndryshme",
     "plan": "Paketa",
     "price": "Çmimi për ngjarje",
     "storage": "Hapësira",
     "upload": "Ngarkimi",
     "access": "Qasja",
     "uploadValue": "deri në 30 ditë pas ngjarjes",
-    "difference": "Me pagesën shtesë merrni edhe 12 muaj qasje. Hapësira dhe afati i ngarkimit janë të njëjta.",
+    "difference": "Për {price} më shumë merrni edhe {storage} për foto dhe video dhe edhe {months} muaj qasje. Në të dyja paketat mysafirët mund të ngarkojnë deri {days} ditë pas ngjarjes.",
     "questionsTitle": "Pyetje për galerinë",
     "questions": [
       {
@@ -8757,7 +8788,7 @@
       },
       {
         "question": "A përfshihet galeria në paketën me ftesë?",
-        "answer": "Për dasmë galeria shtohet veçmas, në çdo paketë. Për ditëlindje, maturë, diplomim dhe ngjarje biznesi përfshihet në paketat më të mëdha, por jo në më të voglën."
+        "answer": "Paketat „Kujtime“ dhe „Komplet“ për ditëlindje, maturë, diplomim dhe ngjarje biznesi përfshijnë galerinë QR Premium me 5 GB dhe qasje 24 muaj. Për dasmë galeria blihet veçmas, me çdo paketë."
       },
       {
         "question": "Deri kur mund të ngarkojnë foto mysafirët?",
@@ -8794,5 +8825,27 @@
       "again": "Provo përsëri",
       "pick": "Zgjidh galerinë"
     }
-  }
+  },
+  "faqPagePrices": [
+    {
+      "id": "invitation-price",
+      "question": "Sa kushton një ftesë digjitale?",
+      "answer": "Për ditëlindje, maturë, diplomim ose ngjarje biznesi, publikimi fillon nga {price}. Për dasmë fillon nga {weddingPrice}. Paguani një herë për një ngjarje."
+    },
+    {
+      "id": "seating-plan",
+      "question": "Cila paketë përfshin radhitjen nëpër tavolina?",
+      "answer": "Për ditëlindje, maturë dhe diplomim radhitja ofrohet nga paketa {plan} për {planPrice}, ndërsa për ngjarje biznesi nga paketa {companyPlan} për {companyPlanPrice}. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}."
+    },
+    {
+      "id": "gallery-included",
+      "question": "A përfshihet galeria në ftesë?",
+      "answer": "Paketat {topPlan} dhe {companyTopPlan}, nga {topPlanPrice}, përfshijnë galerinë QR Premium me 5 GB dhe qasje 24 muaj. Për dasmë galeria blihet veçmas me çdo paketë. Mund të merrni edhe vetëm galerinë, nga {galleryPrice}."
+    },
+    {
+      "id": "upload-period",
+      "question": "Sa gjatë mund të ngarkohen fotografi?",
+      "answer": "Mysafirët mund të ngarkojnë foto dhe video deri 30 ditë pas ngjarjes. Qasja në galeri zgjat 12 muaj për Basic dhe 24 muaj për Premium."
+    }
+  ]
 }

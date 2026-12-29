@@ -12,8 +12,8 @@ const PACKAGES = {
     { id: 'g2', packageType: 'GALLERY_PREMIUM', name: 'PREMIUM', price: 3000, currentPrice: 3000, currency: 'MKD', features: [] },
   ],
   PROM: [
-    { id: 'p1', packageType: 'INV_BASIC', name: 'Покана', price: 1490, currentPrice: 1490, currency: 'MKD', features: [] },
-    { id: 'p2', packageType: 'INV_PRO', name: 'Прослава', price: 2490, currentPrice: 2490, currency: 'MKD', features: [] },
+    { id: 'p1', packageType: 'INV_BASIC', name: 'Покана', price: 790, currentPrice: 790, currency: 'MKD', features: [] },
+    { id: 'p2', packageType: 'INV_PRO', name: 'Прослава', price: 1490, currentPrice: 1490, currency: 'MKD', features: [] },
   ],
 }
 
@@ -34,7 +34,7 @@ async function visitor(page, { draft = true } = {}) {
 
 const CASES = [
   ['gallery', 1, 'Самостојна галерија · Premium · 3.000'],
-  ['prom', 1, 'Прослава · 2.490'],
+  ['prom', 1, 'Прослава · 1.490'],
 ]
 for (const [draft, width] of [[true, 1366], [true, 390], [false, 1366]]) {
   for (const [category, card, line] of CASES) {
@@ -77,4 +77,18 @@ test('Elegant Chateau tells its example story in Albanian', async ({ page }) => 
   await page.goto('/sq/invitations/elegant-chateau?preview=1&embed=1')
   await expect(page.locator('body')).toContainText('Vjelja e rrushit në Tikvesh', { timeout: 20000 })
   await expect(page.locator('body')).not.toContainText('Гроздобер')
+})
+
+test('another language keeps the chosen occasion and the card in view', async ({ page }) => {
+  await visitor(page, { draft: false })
+  await page.goto('/mk/packages?category=prom')
+  const card = page.getByTestId('plan').nth(1)
+  await card.scrollIntoViewIfNeeded()
+  await expect(card).toContainText('1.490')
+  const before = await page.evaluate(() => window.scrollY)
+  await page.locator('#menu-language, .lang-button').first().click()
+  await page.getByRole('button', { name: 'English' }).first().click()
+  await expect(page).toHaveURL(/\/en\/packages\?category=prom/)
+  await expect(card).toBeInViewport()
+  expect(Math.abs(await page.evaluate(() => window.scrollY) - before)).toBeLessThan(200)
 })

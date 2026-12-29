@@ -35,7 +35,7 @@ import { useRoute } from 'vue-router'
 import { cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { CATEGORY_PAGES } from '@/utils/designSeo'
-import { forSale, galleryStatus, whoForKeys } from '@/utils/packagePrice'
+import { forSale, galleryLimits, galleryStatus, whoForKeys } from '@/utils/packagePrice'
 
 const COLUMNS = ['occasion', 'plan', 'price', 'forWhom', 'photos']
 const CATEGORIES = [...CATEGORY_PAGES, 'GALLERY']
@@ -46,6 +46,10 @@ const lang = computed(() => route.params.lang || 'mk')
 
 function photosOf(pkg) {
   const status = galleryStatus(pkg)
+  if (status === 'has') {
+    const { storage, access } = galleryLimits(pkg)
+    return t('priceOverview.gallery.has', { storage: t(`packages.gallery.rows.${storage}`), access: t(`packages.gallery.rows.${access}`) })
+  }
   const price = priceText(cheapestPackage('GALLERY'), locale.value)
   return status === 'extra' && !price ? t('priceOverview.gallery.extraNoPrice') : t(`priceOverview.gallery.${status}`, { price })
 }

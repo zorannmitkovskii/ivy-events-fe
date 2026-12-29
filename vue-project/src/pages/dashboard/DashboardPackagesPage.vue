@@ -14,7 +14,9 @@ import { useGiftOffer } from "@/composables/useGiftOffer";
 import { giftDay } from "@/utils/gift";
 import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
-import { cheapestPackage, loadPackages, priceText } from "@/composables/usePackagePrices";
+import { cheapestPackage, loadPackages, packagesOf, priceText } from "@/composables/usePackagePrices";
+import { categoryLabelKey } from "@/helper/CategoryMapping.helper.js";
+import { PARTY_CATEGORIES, savingOf } from "@/utils/packagePrice";
 import { onboardingStore } from "@/store/onboarding.store";
 import { useAuthUser } from "@/composables/useAuthUser";
 import { refreshAccessToken } from "@/services/auth.service";
@@ -55,7 +57,7 @@ const eventHas = type => addOns.value.packages.some(held => coversPackage(held, 
 // has a Premium one (birthdays have two), so the highest is read, not assumed.
 const soldInvitations = ref([]);
 const hasTopInvitation = computed(() => eventHas("INV_PREMIUM")
-  || (soldInvitations.value.length > 0 && soldInvitations.value.every(eventHas)));
+  || (soldInvitations.value.length > 0 && soldInvitations.value.every(pkg => eventHas(pkg.packageType))));
 
 const activeTab = ref("invitation");
 
@@ -120,13 +122,58 @@ function chooseOtherDesign() {
 // payment the same way and refuses (409) an amount it would not charge.
 const cart = ref([]);
 
-function addToCart(pkg) {
-  if (tooLowForDesign(pkg)) return;
+/* ---- V172: birthdays, proms, graduations and corporate events ---- */
+// Their highest package brings a gallery, so it is never bought beside another
+// one, and one event takes one invitation package. Weddings buy the two apart.
+const isParty = computed(() => PARTY_CATEGORIES.includes(eventCategory.value));
+const familyOf = type => (type.startsWith("GALLERY_") ? "gallery" : type.startsWith("INV_") ? "invitation" : type);
+
+/** The items of the cart that `type` takes the place of. */
+function replacedBy(type) {
+  if (!isParty.value) return [];
+  return cart.value.filter(item => !item.addOn
+    && (familyOf(item.packageType) === familyOf(type) || (type === "INV_PREMIUM" && familyOf(item.packageType) === "gallery")));
+}
+
+const isNotSold = pkg => addOns.value.notSold.includes(pkg.packageType);
+/** A gallery card while the package in the cart already brings one. */
+const galleryInPackage = pkg => isParty.value && pkg.packageType.startsWith("GALLERY_")
+  && cart.value.some(item => item.packageType === "INV_PREMIUM");
+
+/** The highest package, when it gives everything in the cart for the same money or less. */
+const betterOffer = computed(() => {
+  if (!isParty.value) return null;
+  const inCart = cartLines.value.filter(item => !item.addOn);
+  if (!inCart.some(item => familyOf(item.packageType) === "gallery")) return null;
+  const hasInvitation = inCart.some(item => familyOf(item.packageType) === "invitation")
+    || addOns.value.packages.some(type => type.startsWith("INV_"));
+  const top = soldInvitations.value.find(pkg => pkg.packageType === "INV_PREMIUM");
+  if (!hasInvitation || !top || isNotSold(top)) return null;
+  const cost = inCart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+  const price = getDisplayPrice(top);
+  return price <= cost ? { pkg: top, price, cost } : null;
+});
+
+/** Said once, on the package itself: bought new, not as an upgrade or with a coupon. */
+const saving = computed(() => (isParty.value && !discountResult.value?.valid
+  && !addOns.value.packages.some(type => type.startsWith("INV_"))
+  ? savingOf(soldInvitations.value, packagesOf("GALLERY")) : 0));
+const savingInCart = computed(() => (cart.value.some(item => item.packageType === "INV_PREMIUM") ? saving.value : 0));
+
+/** Under its own name ("Спомени") the occasion; the wedding packages and the galleries by what they are. */
+const cartItemKind = item => (PARTY_CATEGORIES.includes(item.category)
+  ? t(categoryLabelKey(item.category))
+  : t(`adminRevenue.packages.${item.packageType}`));
+
+function addToCart(pkg, category = tabCategory.value) {
+  if (tooLowForDesign(pkg) || isNotSold(pkg) || galleryInPackage(pkg)) return;
   if (cart.value.some(c => c.id === pkg.id)) return;
+  const replaced = replacedBy(pkg.packageType);
+  cart.value = cart.value.filter(item => !replaced.includes(item));
   cart.value.push({
     id: pkg.id,
     packageType: pkg.packageType,
-    category: tabCategory.value,
+    category,
     name: localized(pkg.nameI18n, pkg.name),
     basePrice: pkg.currentPrice ?? pkg.price,
     currency: pkg.currency || "MKD",
@@ -146,7 +193,7 @@ const cartLines = computed(() => {
 
 /* ---- Extra services ---- */
 // Also the packages the event has, and what they take off each higher one (upgradeCredits).
-const NO_ADD_ONS = { packages: [], hasGallery: false, onSale: [], owned: [], upgradeCredits: {} };
+const NO_ADD_ONS = { packages: [], hasGallery: false, onSale: [], owned: [], upgradeCredits: {}, notSold: [] };
 const addOns = ref(NO_ADD_ONS);
 
 const offered = computed(() => {
@@ -173,7 +220,7 @@ async function fetchAddOns() {
     const res = await addOnsService.forEvent(id);
     addOns.value = { ...NO_ADD_ONS, ...(res?.data ?? res) };
     // The menu follows a package paid for just now.
-    setEventPackages(id, addOns.value.packages, (res?.data ?? res)?.hasGallery);
+    setEventPackages(id, addOns.value.packages, res?.data ?? res);
   } catch {
     // The packages are what this page is for; it stands without the extras.
   }
@@ -624,7 +671,7 @@ async function fetchPackages() {
   try {
     const res = await packageService.listByCategory(tabCategory.value);
     packages.value = Array.isArray(res) ? res : (res.data ?? []);
-    if (activeTab.value === "invitation") soldInvitations.value = packages.value.map(pkg => pkg.packageType);
+    if (activeTab.value === "invitation") soldInvitations.value = packages.value;
   } catch {
     error.value = t("packages.loadError");
     packages.value = [];
@@ -634,7 +681,9 @@ async function fetchPackages() {
 }
 
 // Without what the event has, and what a higher package of its own includes.
-const visiblePackages = computed(() => packages.value.filter(pkg => !eventHas(pkg.packageType)));
+// A second gallery is not offered at all; a package we agree on by hand is shown with the way to ask.
+const visiblePackages = computed(() => packages.value.filter(pkg => !eventHas(pkg.packageType)
+  && !(pkg.packageType.startsWith("GALLERY_") && isNotSold(pkg))));
 
 watch(activeTab, () => fetchPackages());
 watch(hasTopInvitation, (top) => {
@@ -645,7 +694,7 @@ onMounted(async () => {
   lookForPendingPayment();
   // Both before the list: what the event has decides which packages it is shown.
   await Promise.all([fetchAddOns(), loadEventCategory()]);
-  if ((eventCategory.value || "WEDDING") === "WEDDING") loadPackages("GALLERY").catch(() => {});
+  if (!isGalleryEvent.value) loadPackages("GALLERY").catch(() => {});
   if (isGalleryEvent.value) activeTab.value = "gallery";
   else if (hasTopInvitation.value) activeTab.value = "gallery";
   fetchPackages();
@@ -689,7 +738,7 @@ onMounted(async () => {
           <div v-for="item in cartLines" :key="item.id" class="cart-item">
             <div class="cart-item-info">
               <span class="cart-item-name">{{ item.name }}</span>
-              <span class="cart-item-type">{{ item.addOn ? t("packages.addOns.label") : t(`adminRevenue.packages.${item.packageType}`) }}</span>
+              <span class="cart-item-type">{{ item.addOn ? t("packages.addOns.label") : cartItemKind(item) }}</span>
             </div>
             <span class="cart-item-price">{{ formatPrice(item.price, item.currency) }}</span>
             <button class="cart-item-remove" @click="removeFromCart(item.id)" :title="t('packages.removeFromCart')">
@@ -699,6 +748,21 @@ onMounted(async () => {
               </svg>
             </button>
           </div>
+        </div>
+
+        <p v-if="savingInCart" class="cart-saving" data-testid="cart-saving">
+          {{ t("packages.savingInCart", { apart: formatPrice(savingInCart + Number(cartLines.find(item => item.packageType === "INV_PREMIUM").basePrice), cartCurrency), saving: formatPrice(savingInCart, cartCurrency) }) }}
+        </p>
+
+        <div v-if="betterOffer" class="better-offer" role="status" data-testid="better-offer">
+          <p>{{ t(betterOffer.price < betterOffer.cost ? "packages.better.cheaper" : "packages.better.same", {
+            plan: localized(betterOffer.pkg.nameI18n, betterOffer.pkg.name),
+            price: formatPrice(betterOffer.price, betterOffer.pkg.currency),
+            cost: formatPrice(betterOffer.cost, betterOffer.pkg.currency),
+          }) }}</p>
+          <button type="button" class="premium-design__btn premium-design__btn--main" data-testid="take-better-offer" @click="addToCart(betterOffer.pkg, eventCategory)">
+            {{ t("packages.better.take", { plan: localized(betterOffer.pkg.nameI18n, betterOffer.pkg.name) }) }}
+          </button>
         </div>
 
         <div class="cart-footer">
@@ -844,6 +908,10 @@ onMounted(async () => {
       />
 
       <!-- Package Cards -->
+      <p v-if="!visiblePackages.length" class="empty-card" data-testid="nothing-more">
+        {{ t(isParty ? "packages.nothingMore" : "packages.empty") }}
+        <router-link v-if="isParty" :to="{ name: 'contact', params: { lang: locale } }">{{ t("packages.writeToUs") }}</router-link>
+      </p>
       <div ref="packagesRef" class="packages-grid">
         <div
           v-for="pkg in visiblePackages"
@@ -858,7 +926,10 @@ onMounted(async () => {
             v-if="pkg.packageType === 'INV_PRO' || pkg.packageType === 'GALLERY_PREMIUM'"
             class="badge-popular"
           >
-            {{ t("packages.popular") }}
+            {{ t(isParty && activeTab === "invitation" ? "packages.recommended" : "packages.popular") }}
+          </span>
+          <span v-else-if="pkg.packageType === 'INV_PREMIUM' && saving" class="badge-popular" data-testid="card-saving">
+            {{ t("packages.save", { price: formatPrice(saving, pkg.currency) }) }}
           </span>
 
           <h4 class="package-name">{{ localized(pkg.nameI18n, pkg.name) }}</h4>
@@ -902,6 +973,13 @@ onMounted(async () => {
 
           <p v-if="tooLowForDesign(pkg)" class="premium-design__in-card" data-testid="package-too-low">
             {{ t("packages.premiumDesign.included") }}
+          </p>
+          <p v-else-if="isNotSold(pkg)" class="premium-design__in-card" data-testid="package-by-agreement">
+            {{ t("packages.byAgreement") }}
+            <router-link :to="{ name: 'contact', params: { lang: locale } }">{{ t("packages.writeToUs") }}</router-link>
+          </p>
+          <p v-else-if="galleryInPackage(pkg)" class="premium-design__in-card" data-testid="gallery-in-package">
+            {{ t("packages.galleryInPackage") }}
           </p>
           <button
             v-else
@@ -1664,4 +1742,7 @@ onMounted(async () => {
     justify-content: center;
   }
 }
+.cart-saving {margin:0;padding:10px 0;font-size:16px;font-weight:600;color:var(--ivy)}
+.better-offer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:12px 0;padding:14px 16px;border:1px solid var(--ivy);border-radius:12px;background:var(--mist)}
+.better-offer p {flex:1 1 260px;margin:0;font-size:16px}
 </style>

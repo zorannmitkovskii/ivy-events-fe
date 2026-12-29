@@ -38,7 +38,8 @@
         <article v-for="(pkg, i) in packages" :key="pkg.id" class="plan" :class="{ popular: isPopular(pkg) }" data-testid="plan">
           <h3>
             {{ packageName(pkg, locale) }}
-            <span v-if="isPopular(pkg)" class="pop">{{ $t('packages.popular') }}</span>
+            <span v-if="isPopular(pkg)" class="pop">{{ $t(isParty ? 'packages.recommended' : 'packages.popular') }}</span>
+            <span v-if="pkg.packageType === 'INV_PREMIUM' && saving" class="pop save" data-testid="plan-saving">{{ $t('packages.save', { price: formatMoney(saving, pkg.currency, locale) }) }}</span>
           </h3>
 
           <div class="price">
@@ -49,15 +50,15 @@
 
           <p class="desc">{{ whoFor(pkg) }}</p>
 
+          <router-link class="btn" :class="isPopular(pkg) ? 'btn-primary' : 'btn-ghost'" :to="startTo" @click="remember(pkg)">
+            {{ $t('packages.choosePlan', { plan: packageName(pkg, locale) }) }}
+          </router-link>
+
           <p class="adds">{{ i === 0 ? $t('packages.youGet') : $t(isGallery ? 'packages.gallery.over' : 'packages.extra', { price: extraOver(i), plan: packageName(packages[i - 1], locale) }) }}</p>
           <ul>
             <PricingFeature v-for="text in isGallery ? galleryFeatures(pkg, locale) : addedFeatures(pkg, packages[i - 1], locale)" :key="text">{{ text }}</PricingFeature>
           </ul>
-          <p v-if="isGallery && i > 0" class="all-from" data-testid="gallery-all-from">{{ allFrom(i) }}</p>
-
-          <router-link class="btn" :class="isPopular(pkg) ? 'btn-primary' : 'btn-ghost'" :to="startTo" @click="remember(pkg)">
-            {{ $t('packages.choosePlan', { plan: packageName(pkg, locale) }) }}
-          </router-link>
+          <p v-if="isGallery && i > 0 && allFrom(i)" class="all-from" data-testid="gallery-all-from">{{ allFrom(i) }}</p>
         </article>
       </div>
 
@@ -84,7 +85,7 @@ import { usePackageCategory } from '@/composables/usePackageCategory'
 import { amountOf, cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
 import { addedFeatures, galleryFeatures } from '@/utils/packageFeatures'
 import { formatMoney } from '@/utils/agencyFormat'
-import { galleryStatus } from '@/utils/packagePrice'
+import { galleryLimits, PARTY_CATEGORIES, savingOf, whoForKeys } from '@/utils/packagePrice'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import PricingFeature from '@/components/cards/PricingFeature.vue'
 import { isAuthenticated } from '@/services/auth.service'
@@ -110,10 +111,13 @@ const failed = ref(false)
 
 /** Who a package is for; a company's event in its own words. */
 function whoFor({ packageType }) {
-  const key = [category.value === 'CORPORATE' && `packages.whoForCorporate.${packageType}`, `packages.whoFor.${packageType}`]
-    .find((each) => each && te(each))
+  const key = whoForKeys({ packageType, packageCategory: category.value }).find((each) => te(each))
   return key ? t(key) : ''
 }
+
+const isParty = computed(() => PARTY_CATEGORIES.includes(category.value))
+/** What the package with a gallery costs less than buying the two apart. */
+const saving = computed(() => savingOf(packages.value, packagesOf('GALLERY')))
 
 const POPULAR_TYPES = ['INV_PRO', 'GALLERY_PREMIUM']
 const isPopular = (pkg) => POPULAR_TYPES.includes(pkg.packageType)
@@ -145,10 +149,16 @@ const number = (amount) => new Intl.NumberFormat(locale.value === 'en' ? 'en-US'
 const extraOver = (i) =>
   formatMoney(amountOf(packages.value[i]) - amountOf(packages.value[i - 1]), packages.value[i].currency, locale.value)
 
-/** "Everything in Basic, with 24 months of access instead of 12". */
+/** "Everything in Basic, with 5 GB instead of 3 GB and 24 months of access instead of 12". */
 function allFrom(i) {
-  const [before, now] = [packages.value[i - 1], packages.value[i]].map((pkg) => t(`packages.gallery.rows.${galleryStatus(pkg)}`))
-  return t('packages.gallery.allFrom', { plan: packageName(packages.value[i - 1], locale.value), now, before: before.match(/\d+/)?.[0] ?? before })
+  const [before, now] = [packages.value[i - 1], packages.value[i]].map(galleryLimits)
+  if (!before || !now) return ''
+  const row = (key) => t(`packages.gallery.rows.${key}`)
+  return t('packages.gallery.allFrom', {
+    plan: packageName(packages.value[i - 1], locale.value),
+    storage: row(now.storage), storageBefore: row(before.storage),
+    now: row(now.access), before: row(before.access).match(/\d+/)?.[0] ?? row(before.access),
+  })
 }
 
 async function fetchPackages() {
@@ -190,12 +200,13 @@ onMounted(() => {
 .plans.of-2 {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;width:min(100%,920px);margin-inline:auto}
 .all-from {margin-bottom:16px;font-size:16px;font-weight:600}
 .plan.popular {border-color:var(--ivy)}
-.plan h3 {display:flex;align-items:center;gap:12px;margin-top:0}
+.plan h3 {display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:0}
 .ivy-site .plan .pop {background:var(--mist);color:var(--ivy);font-family:var(--ui);font-size:13px;letter-spacing:0}
 .ivy-site .plan .desc {min-height:0;font-size:16px}
 .adds {margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:16px;font-weight:600}
 .ivy-site .plan ul {margin-top:14px}
-.ivy-site .plan .btn {margin-top:auto}
+.ivy-site .plan .btn {margin-top:18px}
+.ivy-site .plan .save {background:var(--gold-tint,var(--mist))}
 
 .plan-terms {display:flex;flex-wrap:wrap;gap:8px 28px;margin:28px 0 0;padding:0;list-style:none;font-size:16px;color:var(--ink-2)}
 .plan-terms li::before {content:'✓';margin-right:8px;color:var(--ivy);font-weight:600}

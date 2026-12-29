@@ -26,7 +26,10 @@ describe('what an event is offered', () => {
     expect(ids(offeredAddOns([SPACE, SCAN, PRINT], ['INV_PRO'], [], false))).toEqual(['q', 'p'])
     expect(bringsGallery(['INV_PRO'], 'WEDDING')).toBe(false)
     expect(bringsGallery(['INV_PRO', 'GALLERY_BASIC'], 'WEDDING')).toBe(true)
-    expect(bringsGallery(['INV_PRO'], 'BIRTHDAY')).toBe(true)
+    // V172: outside weddings only the highest package brings one.
+    expect(bringsGallery(['INV_PRO'], 'BIRTHDAY')).toBe(false)
+    expect(bringsGallery(['INV_PREMIUM'], 'BIRTHDAY')).toBe(true)
+    expect(bringsGallery(['INV_PREMIUM'], 'WEDDING')).toBe(false)
   })
 
   it('sells a one-time service once and a repeatable one again', () => {

@@ -1,6 +1,7 @@
 <template>
   <BaseModal :open="open" :title="t('guestImport.title')" @close="close">
-    <div class="guest-import" data-testid="guest-import">
+    <PlanningNotice v-if="planningLocked()" />
+    <div v-else class="guest-import" data-testid="guest-import">
       <ol class="steps">
         <li v-for="(name, index) in STEPS" :key="name" :aria-current="name === currentStep ? 'step' : undefined">
           {{ index + 1 }}. {{ t(`guestImport.steps.${name}`) }}
@@ -78,6 +79,8 @@
 </template>
 
 <script setup>
+import PlanningNotice from "@/components/dashboard/packages/PlanningNotice.vue";
+import { planningLocked } from "@/store/eventPackages.store";
 import { computed, ref, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";

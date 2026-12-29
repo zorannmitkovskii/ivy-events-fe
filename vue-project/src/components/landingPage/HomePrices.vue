@@ -10,7 +10,7 @@
         <li v-for="row in rows" :key="row.category">
           <router-link class="card-link" :to="packagesTo(row.category)">
             <span>{{ $t(categoryLabelKey(row.category)) }}</span>
-            <b>{{ row.price ? $t('home.prices.from', { price: row.price }) : $t('home.prices.see') }}</b>
+            <b>{{ row.price ? $t(row.category === 'WEDDING' ? 'home.prices.from' : 'home.prices.publish', { price: row.price }) : $t('home.prices.see') }}</b>
           </router-link>
         </li>
       </ul>

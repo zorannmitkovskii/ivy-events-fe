@@ -51,6 +51,7 @@ import { usePackageCategory } from '@/composables/usePackageCategory'
 import { packageName, packagesOf } from '@/composables/usePackagePrices'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { comparisonRows, isShared } from '@/utils/packageFeatures'
+import { galleryLimits } from '@/utils/packagePrice'
 
 const { t, locale } = useI18n()
 const { category } = usePackageCategory()
@@ -75,19 +76,15 @@ const WEDDING_ROWS = [
   ['advancedTasks', false, false, true],
   ['prioritySupport', false, false, true],
 ]
-/* The galleries' limits as the server keeps them (PackageType). */
-const GALLERY_ROWS = [
-  ['storage', 'gb3', 'gb3'],
-  ['upload', 'days30', 'days30'],
-  ['access', 'months12', 'months24'],
-]
 const rows = computed(() => {
   if (category.value === 'WEDDING') {
     return WEDDING_ROWS.map(([key, ...cells]) => ({ key, label: t(`packages.compare.${key}`), cells: cells.slice(0, packages.value.length) }))
   }
   if (category.value === 'GALLERY') {
-    return GALLERY_ROWS.map(([key, ...cells]) => ({
-      key, label: t(`packages.gallery.rows.${key}`), cells: cells.map((cell) => t(`packages.gallery.rows.${cell}`)),
+    const limits = packages.value.map(galleryLimits)
+    if (limits.includes(null)) return []
+    return ['storage', 'upload', 'access'].map((key) => ({
+      key, label: t(`packages.gallery.rows.${key}`), cells: limits.map((limit) => t(`packages.gallery.rows.${limit[key]}`)),
     }))
   }
   return comparisonRows(packages.value, locale.value)

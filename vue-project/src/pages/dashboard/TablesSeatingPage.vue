@@ -1,6 +1,7 @@
 <template>
   <div class="dash-page">
     <PageHeader :title="t('tables.title')" :subtitle="t('tables.subtitle')" />
+    <PlanningNotice />
 
     <div class="view-switch" role="tablist" :aria-label="t('tables.title')">
       <button
@@ -81,6 +82,7 @@
 <script setup>
 import { confirmDialog } from '@/composables/useConfirm'
 import PageHeader from '@/components/ui/PageHeader.vue'
+import PlanningNotice from '@/components/dashboard/packages/PlanningNotice.vue'
 import { computed, onMounted, ref } from "vue";
 import { getErrorMessage } from "@/services/apiError";
 import { useI18n } from "vue-i18n";

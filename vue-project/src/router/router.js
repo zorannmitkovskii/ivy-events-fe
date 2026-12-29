@@ -565,6 +565,8 @@ const router = createRouter({
     // A section that sets scroll-margin-top (room for the sticky header) keeps it.
     // The FAQ writes the opened answer into the address; the reader is already at it.
     if (to.path === from.path && window.history.state?.keepPlace) return false;
+    // Another language of the same list: the chosen card stays where it is.
+    if (to.meta.keepScroll && to.name === from.name && to.params.lang !== from.params.lang) return false;
     if (to.hash) {
       const section = document.getElementById(decodeURIComponent(to.hash.slice(1)));
       const room = section ? parseFloat(getComputedStyle(section).scrollMarginTop) : 0;

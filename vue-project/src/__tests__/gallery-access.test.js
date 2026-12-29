@@ -15,8 +15,9 @@ const { setEventPackages } = await import('@/store/eventPackages.store')
 const GalleryPage = (await import('@/pages/dashboard/GalleryPage.vue')).default
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:rest(.*)*', component: { template: '<i/>' } }] })
 
+let wrapper
 async function locked() {
-  const wrapper = mount(GalleryPage, { global: { plugins: [i18n, router], stubs: { teleport: true } } })
+  wrapper = mount(GalleryPage, { global: { plugins: [i18n, router], stubs: { teleport: true } } })
   await flushPromises()
   return wrapper.find('.no-access-card').exists()
 }
@@ -47,4 +48,14 @@ it('is not locked for a gallery event, nor when the packages cannot be read', as
   forEvent.mockResolvedValue({ data: { packages: [] } })
   onboardingStore.selectedCategory = 'GALLERY'
   expect(await locked()).toBe(false)
+})
+
+it('says how much of the space is used, by the server\'s count', async () => {
+  const GB = 1024 ** 3
+  forEvent.mockResolvedValue({ data: { packages: ['INV_PREMIUM'], hasGallery: true, galleryUsage: { usedBytes: 2.4 * GB, limitBytes: 5 * GB } } })
+  await locked()
+  expect(wrapper.get('[data-testid=gallery-usage]').text()).toMatch(/2[.,]4.*5 GB/)
+  forEvent.mockResolvedValue({ data: { packages: ['INV_PRO'], hasGallery: false, galleryUsage: null } })
+  await locked()
+  expect(wrapper.find('[data-testid=gallery-usage]').exists()).toBe(false)
 })

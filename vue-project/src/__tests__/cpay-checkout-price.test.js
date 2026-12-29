@@ -24,8 +24,9 @@ vi.mock('@/services/events.service', () => ({ eventsService: { getById: (...a) =
 let packages = []
 const listByCategory = vi.fn(async () => packages.map((p) => ({ ...p })))
 let held = []
+let rest = {}
 vi.mock('@/services/addOns.service', () => ({
-  addOnsService: { forEvent: vi.fn(async () => ({ packages: held, onSale: [], owned: [] })) },
+  addOnsService: { forEvent: vi.fn(async () => ({ packages: held, onSale: [], owned: [], ...rest })) },
 }))
 vi.mock('@/services/package.service', () => ({
   packageService: { listByCategory: (...a) => listByCategory(...a) },
@@ -52,6 +53,7 @@ const {
   PRICE_CHANGED_ERROR_CODE, PAYMENT_IN_PROGRESS_ERROR_CODE, DISCOUNT_INVALID_ERROR_CODE,
 } = await import('@/utils/prePublishCheck')
 const { ApiError } = await import('@/services/apiError')
+const { forgetPackages } = await import('@/composables/usePackagePrices')
 const DashboardPackagesPage = (await import('@/pages/dashboard/DashboardPackagesPage.vue')).default
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, mk, sq } })
@@ -60,7 +62,10 @@ async function mountPage(locale = 'en') {
   i18n.global.locale.value = locale
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:lang/dashboard/events/packages', component: DashboardPackagesPage }],
+    routes: [
+      { path: '/:lang/dashboard/events/packages', component: DashboardPackagesPage },
+      { path: '/:lang/contact', name: 'contact', component: { template: '<i />' } },
+    ],
   })
   await router.push(`/${locale}/dashboard/events/packages`)
   await router.isReady()
@@ -83,6 +88,9 @@ async function checkout(w) {
 
 beforeEach(() => {
   held = []
+  rest = {}
+  forgetPackages()
+  listByCategory.mockReset().mockImplementation(async () => packages.map((p) => ({ ...p })))
   packages = [{ id: 'p1', packageType: 'INV_PREMIUM', name: 'Premium', price: 8999, currentPrice: 8999, currency: 'MKD', features: [] }]
   initPayment.mockReset()
   initPayment.mockResolvedValue({ data: { paymentUrl: 'https://cpay.example', fields: { Details2: 'abc' } } })
@@ -97,7 +105,8 @@ describe('every event category has its own packages', () => {
     getEvent.mockResolvedValue({ data: { categoryType: 'GRADUATION' } })
     const w = await mountPage()
 
-    expect(listByCategory.mock.calls).toEqual([['GRADUATION']])
+    // And the galleries, for what the highest package saves.
+    expect(listByCategory.mock.calls).toEqual([['GALLERY'], ['GRADUATION']])
     w.unmount()
   })
 
@@ -107,7 +116,7 @@ describe('every event category has its own packages', () => {
     held = ['INV_BASIC']
     let w = await mountPage()
     expect(w.findAll('.package-card')).toHaveLength(1)
-    expect(listByCategory).not.toHaveBeenCalledWith('GALLERY')
+    expect(listByCategory).toHaveBeenLastCalledWith('BIRTHDAY')
     w.unmount()
 
     held = ['INV_PRO']
@@ -122,6 +131,96 @@ describe('every event category has its own packages', () => {
 
     // The gallery's price is read too: a wedding buys it on top.
     expect(listByCategory.mock.calls).toEqual([['GALLERY'], ['WEDDING']])
+    w.unmount()
+  })
+})
+
+describe('the common price list of birthdays, proms, graduations and corporate events', () => {
+  const GB5 = { storageBytes: 5 * 1024 ** 3, uploadDays: 30, accessMonths: 24 }
+  const pkg = (packageCategory, packageType, price, gallery = null) => ({ id: packageType, packageCategory, packageType, name: packageType, price, currentPrice: price, currency: 'MKD', features: [], gallery })
+  const lists = {
+    PROM: [pkg('PROM', 'INV_BASIC', 790), pkg('PROM', 'INV_PRO', 1490), pkg('PROM', 'INV_PREMIUM', 3490, GB5)],
+    WEDDING: [pkg('WEDDING', 'INV_BASIC', 2999), pkg('WEDDING', 'INV_PRO', 4999), pkg('WEDDING', 'INV_PREMIUM', 8999)],
+    GALLERY: [pkg('GALLERY', 'GALLERY_BASIC', 2000, { ...GB5, storageBytes: 3 * 1024 ** 3, accessMonths: 12 }), pkg('GALLERY', 'GALLERY_PREMIUM', 3000, GB5)],
+  }
+  const open = async (categoryType) => {
+    getEvent.mockResolvedValue({ data: { categoryType } })
+    listByCategory.mockImplementation(async (category) => lists[category])
+    return mountPage()
+  }
+  const card = (w, name) => w.findAll('.package-card').find((c) => c.get('.package-name').text() === name)
+  const add = (w, name) => card(w, name).get('.add-cart-btn').trigger('click')
+  const tab = async (w, at) => { await w.findAll('.tab-btn')[at].trigger('click'); await flushPromises() }
+  const total = (w) => w.get('.cart-total-amount').text()
+
+  it('says the saving once, and counts it once', async () => {
+    const w = await open('PROM')
+    expect(w.get('[data-testid=card-saving]').text()).toBe('Save 1000 MKD')
+    await add(w, 'INV_PREMIUM')
+    expect(total(w)).toBe('3490 MKD')
+    expect(w.get('[data-testid=cart-saving]').text()).toBe('Bought separately this would be 4490 MKD. You save 1000 MKD.')
+    await tab(w, 1)
+    expect(w.findAll('[data-testid=gallery-in-package]')).toHaveLength(2)
+    expect(w.find('.add-cart-btn').exists()).toBe(false)
+    w.unmount()
+  })
+
+  it.each([
+    ['INV_BASIC', 'GALLERY_BASIC', '2790 MKD', null],
+    ['INV_BASIC', 'GALLERY_PREMIUM', '3790 MKD', /3490 MKD instead of 3790 MKD/],
+    ['INV_PRO', 'GALLERY_BASIC', '3490 MKD', /For the same price, 3490 MKD/],
+    ['INV_PRO', 'GALLERY_PREMIUM', '4490 MKD', /3490 MKD instead of 4490 MKD/],
+  ])('%s with %s is %s, and the highest package is offered when it is no dearer', async (invitation, gallery, sum, offer) => {
+    const w = await open('PROM')
+    await add(w, invitation)
+    await tab(w, 1)
+    await add(w, gallery)
+    expect(total(w)).toBe(sum)
+    expect(w.find('[data-testid=better-offer]').exists()).toBe(!!offer)
+    if (offer) {
+      expect(w.get('[data-testid=better-offer]').text()).toMatch(offer)
+      await w.get('[data-testid=take-better-offer]').trigger('click')
+      expect(w.findAll('.cart-item')).toHaveLength(1)
+      expect(total(w)).toBe('3490 MKD')
+    }
+    w.unmount()
+  })
+
+  it('takes one invitation package at a time, and an upgrade costs the difference', async () => {
+    held = ['INV_BASIC']
+    rest = { upgradeCredits: { INV_PRO: 790, INV_PREMIUM: 790 } }
+    const w = await open('PROM')
+    expect(w.find('[data-testid=card-saving]').exists()).toBe(false)
+    await add(w, 'INV_PRO')
+    expect(total(w)).toBe('700 MKD')
+    await add(w, 'INV_PREMIUM')
+    expect(w.findAll('.cart-item')).toHaveLength(1)
+    expect(total(w)).toBe('2700 MKD')
+    w.unmount()
+  })
+
+  it('what is agreed by hand has no button and says where to write; a second gallery is not shown', async () => {
+    held = ['INV_BASIC', 'GALLERY_PREMIUM']
+    rest = { hasGallery: true, notSold: ['INV_PREMIUM', 'GALLERY_BASIC'] }
+    const w = await open('PROM')
+    expect(card(w, 'INV_PREMIUM').find('.add-cart-btn').exists()).toBe(false)
+    expect(card(w, 'INV_PREMIUM').get('[data-testid=package-by-agreement] a').attributes('href')).toBe('/en/contact')
+    expect(card(w, 'INV_PRO').find('.add-cart-btn').exists()).toBe(true)
+    await tab(w, 1)
+    expect(w.findAll('.package-card')).toHaveLength(0)
+    expect(w.find('[data-testid=nothing-more]').exists()).toBe(true)
+    w.unmount()
+  })
+
+  it.each([['GALLERY_BASIC', '4999 MKD'], ['GALLERY_PREMIUM', '5999 MKD']])('a wedding buys its gallery apart: Basic with %s is %s in two lines', async (gallery, sum) => {
+    const w = await open('WEDDING')
+    await add(w, 'INV_BASIC')
+    await tab(w, 1)
+    await add(w, gallery)
+    expect(w.findAll('.cart-item')).toHaveLength(2)
+    expect(total(w)).toBe(sum)
+    expect(w.find('[data-testid=better-offer]').exists()).toBe(false)
+    expect(w.find('[data-testid=cart-saving]').exists()).toBe(false)
     w.unmount()
   })
 })

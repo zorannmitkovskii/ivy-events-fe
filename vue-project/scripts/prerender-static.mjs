@@ -19,7 +19,7 @@ import { readFile, mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { LANGUAGES, getJson, readTemplate, renderHtml, settings, writePage } from './prerender-shared.mjs'
-import { pagesFor, withBody } from './prerender-pages.mjs'
+import { pagesFor, withBody, withPriceRange } from './prerender-pages.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const BASE_URL = (process.env.VITE_PUBLIC_BASE_URL || 'https://ivyevents.mk').replace(/\/$/, '')
@@ -110,9 +110,10 @@ async function adminFaqs() {
 }
 
 async function main() {
-  const template = await readTemplate(outDir)
+  const shell = await readTemplate(outDir)
   const data = { ...(await appData()), extraFaqs: await adminFaqs(), packages: await packagesByCategory() }
   const all = await messages()
+  const template = withPriceRange(shell, data.packages)
 
   let written = 0
   for (const lang of LANGUAGES) {

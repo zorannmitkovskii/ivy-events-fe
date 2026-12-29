@@ -1,6 +1,7 @@
 <template>
   <div class="dash-page">
     <PageHeader :title="t('budget.title')" :subtitle="subtitle" />
+    <PlanningNotice />
 
     <!-- No toolbar before there is a budget: it had no buttons then and showed
          as an empty white bar above the empty state. -->
@@ -67,6 +68,7 @@
 <script setup>
 import { confirmDialog } from '@/composables/useConfirm'
 import PageHeader from '@/components/ui/PageHeader.vue'
+import PlanningNotice from '@/components/dashboard/packages/PlanningNotice.vue'
 import { computed, ref, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 

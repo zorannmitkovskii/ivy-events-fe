@@ -55,7 +55,7 @@ test('a copied link opens the exact question, clear of the sticky header', async
   await page.route('**/public/packages/category/**', (route) => {
     const birthday = route.request().url().endsWith('BIRTHDAY')
     return json(route, [
-      { packageType: 'INV_BASIC', price: birthday ? 990 : 2999, currentPrice: birthday ? 990 : 2999 },
+      { packageType: 'INV_BASIC', price: birthday ? 790 : 2999, currentPrice: birthday ? 790 : 2999 },
       { packageType: 'GALLERY_BASIC', price: 500, currentPrice: 500 },
     ])
   })
@@ -71,7 +71,7 @@ test('a copied link opens the exact question, clear of the sticky header', async
 
   await page.locator('#payment .faq-question').click()
   const birthday = page.getByTestId('faq-prices').first().getByRole('link', { name: /Родендени/ })
-  await expect(birthday).toContainText('од 990 ден.')
+  await expect(birthday).toContainText('од 790 ден.')
   await expect(birthday).toHaveAttribute('href', '/mk/packages?category=birthday')
 })
 

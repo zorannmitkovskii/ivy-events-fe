@@ -72,7 +72,7 @@ import Breadcrumb from '@/components/ui/Breadcrumb.vue'
 import FaqItem from '@/components/cards/FaqItem.vue'
 import { faqService } from '@/services/faq.service'
 import { cheapestPackage, loadPackages, packagesOf, priceText } from '@/composables/usePackagePrices'
-import { withGalleryQuestion } from '@/utils/packagePrice'
+import { answeredQuestions, generalValues, PARTY_CATEGORIES, withGalleryQuestion } from '@/utils/packagePrice'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { categorySlug } from '@/utils/designSeo.js'
 
@@ -92,6 +92,13 @@ const builtIn = computed(() => tm('faqPageFaqs') || [])
 const withGallery = computed(() => {
   const item = withGalleryQuestion(tm('priceOverview.withGallery'), packagesOf('WEDDING'), packagesOf('GALLERY'), lang.value)
   return item ? [{ ...item, id: 'wedding-with-gallery', group: 'pricing', link: { path: 'packages', text: t('priceOverview.title') } }] : []
+})
+
+/** What it costs and what is in which package; each is here once its sums are read. */
+const priceQuestions = computed(() => {
+  const values = generalValues(packagesOf, lang.value)
+  return (tm('faqPagePrices') || []).flatMap((item) => answeredQuestions([item], values)
+    .map((answered) => ({ ...answered, id: item.id, group: 'pricing', link: { path: 'packages', text: t('priceOverview.title') } })))
 })
 
 /** Where an answer's link leads: a page (`qr-galerija`) or a place on the home page (`#demo`). */
@@ -126,7 +133,7 @@ function groupTitle(key) {
 }
 
 const groups = computed(() => {
-  const all = [...builtIn.value, ...withGallery.value, ...adminItems.value]
+  const all = [...builtIn.value, ...priceQuestions.value, ...withGallery.value, ...adminItems.value]
   const top = TOP.map((id) => all.find((item) => item.id === id)).filter(Boolean)
   const byKey = new Map()
 
@@ -182,7 +189,7 @@ onMounted(() => {
   mounted = true
   loadAdminItems()
   // Without a price the link still leads to the packages.
-  new Set(['WEDDING', 'GALLERY', ...builtIn.value.flatMap((item) => item.prices || [])]).forEach((category) => loadPackages(category).catch(() => {}))
+  new Set(['WEDDING', 'GALLERY', ...PARTY_CATEGORIES, ...builtIn.value.flatMap((item) => item.prices || [])]).forEach((category) => loadPackages(category).catch(() => {}))
 })
 </script>
 

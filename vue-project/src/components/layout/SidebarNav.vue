@@ -69,8 +69,8 @@
 
     <template #promo>
       <div v-if="showUpgrade" class="upgrade">
-        <b>{{ t('sidebar.upgradeTitle') }}</b>
-        <span>{{ t('sidebar.upgradeBody') }}</span>
+        <b>{{ upgradeName ? t('sidebar.upgradeTo', { plan: upgradeName }) : t('sidebar.upgradeTitle') }}</b>
+        <span>{{ t(upgradeName ? 'sidebar.upgradeToBody' : 'sidebar.upgradeBody') }}</span>
         <router-link class="btn btn-gold" :to="{ name: 'dashboard.packages', params: { lang } }">
           {{ t('sidebar.upgradeCta') }}
         </router-link>
@@ -103,6 +103,7 @@ import { unsentCheckInCount } from '@/services/session'
 import { onboardingStore, clearOnboarding } from '@/store/onboarding.store'
 import { eventHasGallery, eventPackages, loadEventPackages } from '@/store/eventPackages.store'
 import { EventCategoryEnum } from '@/enums/EventCategory.js'
+import { packageName, PARTY_CATEGORIES } from '@/utils/packagePrice'
 import { eventsService } from '@/services/events.service'
 import { packageService } from '@/services/package.service'
 import { guestsService } from '@/services/guests.service'
@@ -135,12 +136,19 @@ const hasInvPremium = computed(() => hasPackage('INV_PREMIUM'))
 // Premium upsell on every event screen was an offer they cannot act on.
 const isAgencyStaff = computed(() => hasRole('AGENCY') || hasRole('AGENCY_MEMBER'))
 // Offered once it is known that the event does not have it.
-// Not every category sells a Premium package: birthdays do not.
-const premiumSold = ref(false)
+const sold = ref([])
+const premiumSold = computed(() => sold.value.some((pkg) => pkg.packageType === 'INV_PREMIUM')
+  && !eventPackages.notSold?.includes('INV_PREMIUM'))
+/** Outside weddings the packages have names of their own. */
+const ownName = (type) => {
+  const pkg = sold.value.find((each) => each.packageType === type)
+  return pkg && PARTY_CATEGORIES.includes(pkg.packageCategory) ? packageName(pkg, lang.value) : ''
+}
+const upgradeName = computed(() => ownName('INV_PREMIUM'))
 async function loadPremiumSold(category, current) {
   try {
     const list = await packageService.listByCategory(category)
-    if (current()) premiumSold.value = list.some((pkg) => pkg.packageType === 'INV_PREMIUM')
+    if (current()) sold.value = list
   } catch {
     // Not known: nothing is offered.
   }
@@ -149,8 +157,8 @@ const showUpgrade = computed(() => premiumSold.value && !!eventPackages.packages
 
 /** The plan on the context card — the highest one bought, or nothing. */
 const planLabel = computed(() => {
-  if (hasInvPremium.value) return 'Premium'
-  if (hasPackage('INV_PRO')) return 'Pro'
+  if (hasInvPremium.value) return ownName('INV_PREMIUM') || 'Premium'
+  if (hasPackage('INV_PRO')) return ownName('INV_PRO') || 'Pro'
   return ''
 })
 
@@ -239,7 +247,7 @@ async function loadEvent(id) {
   eventDate.value = ''
   counts.value = {}
   hasAgency.value = false
-  premiumSold.value = false
+  sold.value = []
   loadEventPackages(id)
   if (!id || id === 'demo') return
   /** An answer about an event that is no longer the selected one is dropped. */

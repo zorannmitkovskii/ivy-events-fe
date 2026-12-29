@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STATIC_PAGES, pagesFor, translator, withBody } from '../../scripts/prerender-pages.mjs'
+import { STATIC_PAGES, pagesFor, translator, withBody, withPriceRange } from '../../scripts/prerender-pages.mjs'
 import { renderHtml } from '../../scripts/prerender-shared.mjs'
 import { CATEGORY_PAGES, categorySlug, designSeoKind } from '@/utils/designSeo'
 import { similarDesigns } from '@/utils/similarDesigns'
@@ -87,9 +87,10 @@ describe('the pages written at build time', () => {
   it('carries the questions and answers as text and as FAQ data', () => {
     const faq = page('mk', 'faq')
     expect(faq.seo.structuredData['@type']).toBe('FAQPage')
-    expect(faq.seo.structuredData.mainEntity).toHaveLength(mk.faqPageFaqs.length)
+    // Without prices only the one that names no sum joins the built-in questions.
+    expect(faq.seo.structuredData.mainEntity).toHaveLength(mk.faqPageFaqs.length + 1)
     expect(faq.body).toContain(`<h3>${mk.faqPageFaqs[0].question}</h3>`)
-    expect(page('mk').seo.structuredData.mainEntity).toHaveLength(mk.homepageFaqs.length)
+    expect(page('mk').seo.structuredData.mainEntity).toHaveLength(mk.homepageFaqs.length - 1)
   })
 
   it('adds the questions an admin wrote when the API gave them', () => {
@@ -101,14 +102,19 @@ describe('the pages written at build time', () => {
 })
 
 describe('the prices in the pages', () => {
-  const pkg = (packageCategory, packageType, name, price, features = []) => ({ packageCategory, packageType, name, price, currency: 'MKD', features })
+  const pkg = (packageCategory, packageType, name, price, gb, accessMonths) => ({
+    packageCategory, packageType, name, price, currency: 'MKD', features: [], gallery: gb ? { storageBytes: gb * 1024 ** 3, uploadDays: 30, accessMonths } : null,
+  })
+  const party = (category, names) => [790, 1490, 3490].map((price, i) =>
+    pkg(category, ['INV_BASIC', 'INV_PRO', 'INV_PREMIUM'][i], names[i], price, ...(i === 2 ? [5, 24] : [])))
+  const PARTY = ['Покана', 'Прослава', 'Спомени']
   const priced = {
     ...data,
     packages: {
       WEDDING: [pkg('WEDDING', 'INV_PRO', 'PRO', 4999), pkg('WEDDING', 'INV_BASIC', 'BASIC', 2999), pkg('WEDDING', 'INV_PREMIUM', 'PREMIUM', 0)],
-      PROM: [pkg('PROM', 'INV_BASIC', 'Покана', 1490, [{ name: 'Слики преку QR-код', included: false }]),
-        pkg('PROM', 'INV_PRO', 'Прослава', 2490, [{ name: 'Слики преку QR-код', included: true }])],
-      GALLERY: [pkg('GALLERY', 'GALLERY_BASIC', 'BASIC', 2000), pkg('GALLERY', 'GALLERY_PREMIUM', 'PREMIUM', 3000)],
+      BIRTHDAY: party('BIRTHDAY', PARTY), PROM: party('PROM', PARTY), GRADUATION: party('GRADUATION', PARTY),
+      CORPORATE: party('CORPORATE', ['Покана', 'Настан', 'Комплет']),
+      GALLERY: [pkg('GALLERY', 'GALLERY_BASIC', 'BASIC', 2000, 3, 12), pkg('GALLERY', 'GALLERY_PREMIUM', 'PREMIUM', 3000, 5, 24)],
     },
   }
   const pages = pagesFor('mk', messages, priced, BASE)
@@ -116,16 +122,31 @@ describe('the prices in the pages', () => {
   const rows = (html) => [...html.matchAll(/<tr>(.*?)<\/tr>/g)].map(([, row]) => [...row.matchAll(/<td>(.*?)<\/td>/g)].map(([, cell]) => cell)).filter((row) => row.length)
 
   it('lists every package with its sum and its gallery, and never a price of 0', () => {
-    expect(rows(body('mk/packages')).map(([occasion, plan, , , photos]) => [occasion, plan, photos])).toEqual([
+    const all = rows(body('mk/packages')).map(([occasion, plan, , , photos]) => [occasion, plan, photos])
+    // Two weddings, as the third here has no price; with it the page has 17.
+    expect(all).toHaveLength(2 + 4 * 3 + 2)
+    expect(all.filter(([occasion]) => ['Свадби', 'Матура', 'Самостојна галерија'].includes(occasion))).toEqual([
       ['Свадби', 'Basic', expect.stringContaining('се додава, од 2')],
       ['Свадби', 'Pro', expect.stringContaining('се додава, од 2')],
       ['Матура', 'Покана', 'не'],
-      ['Матура', 'Прослава', 'да, 12 месеци'],
-      ['Самостојна галерија', 'Basic', 'да, 12 месеци'],
-      ['Самостојна галерија', 'Premium', 'да, 24 месеци'],
+      ['Матура', 'Прослава', 'не'],
+      ['Матура', 'Спомени', 'да, 5 GB, 24 месеци'],
+      ['Самостојна галерија', 'Basic', 'да, 3 GB, 12 месеци'],
+      ['Самостојна галерија', 'Premium', 'да, 5 GB, 24 месеци'],
     ])
     expect(rows(body('mk/packages')).every(([, , price]) => /[1-9]/.test(price))).toBe(true)
-    expect(rows(body('mk/qr-galerija'))).toHaveLength(2)
+    expect(rows(body('mk/qr-galerija')).map((row) => row[2])).toEqual(['3 GB', '5 GB'])
+    expect(body('mk/qr-galerija')).toMatch(/За дополнителни 1\.000[^<]* добивате уште 2 GB за слики и видеа и уште 12 месеци пристап/)
+  })
+
+  it('answers what an invitation costs with the sums of the packages', () => {
+    const find = (path) => pages.find((p) => p.segments.join('/') === path).seo.structuredData.mainEntity
+    expect(find('mk')).toHaveLength(mk.homepageFaqs.length)
+    expect(find('mk/faq')).toHaveLength(mk.faqPageFaqs.length + mk.faqPagePrices.length + 1)
+    const answers = Object.fromEntries(find('mk/faq').map((item) => [item.name, item.acceptedAnswer.text]))
+    expect(answers['Колку чини дигитална покана?']).toMatch(/почнува од 790.*За свадба почнува од 2\.999/)
+    expect(answers['Кој пакет вклучува распоред на маси?']).toMatch(/Прослава за 1\.490.*Настан за 1\.490.*Pro за 4\.999/)
+    expect(answers['Дали галеријата е вклучена во поканата?']).toMatch(/Спомени и Комплет од 3\.490.*од 2\.000/)
   })
 
   it('answers what an occasion costs', () => {
@@ -210,5 +231,14 @@ describe('the file itself', () => {
     const t = translator({ mk: {}, en: { a: { b: 'Hello {name}' } } }, 'mk')
     expect(t('a.b', { name: 'Ana' })).toBe('Hello Ana')
     expect(t('a.missing')).toBeNull()
+  })
+})
+
+describe('the price range in the structured data', () => {
+  const shell = '{ "lowPrice": "1", "highPrice": "2" }'
+  it('comes from the packages on sale, and stays as typed when they were not read', () => {
+    const packages = { PROM: [{ price: 990, currentPrice: 790 }, { price: 3490 }], WEDDING: [{ currentPrice: 8999 }] }
+    expect(withPriceRange(shell, packages)).toBe('{ "lowPrice": "790", "highPrice": "8999" }')
+    expect(withPriceRange(shell, {})).toBe(shell)
   })
 })
