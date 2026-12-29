@@ -4,6 +4,7 @@ import router from './router/router.js'
 import i18n, { initialLocale, loadGuestMessages, loadLocaleMessages, setLocale } from '@/i18n'
 import { loadAllLooks, loadLook } from '@/animated/designs.js'
 import { isGuestPage } from '@/utils/invitationPageKey'
+import { isVideoVisit } from '@/utils/videoVisit'
 import { resolveVendorHost } from '@/services/vendorHost'
 import { installChunkReload } from '@/utils/chunkReload'
 import './services/auth.service'
@@ -109,7 +110,7 @@ async function bootstrap() {
   // Site traffic (IVY-906). After mount so a counter never delays first paint,
   // and with the router so a view is one route rather than one full page load.
   // Records nothing until the visitor accepts in the consent banner.
-  installSiteAnalytics(router);
+  if (!isVideoVisit(opened)) installSiteAnalytics(router);
 
   // Offline check-in (IVY-602). After mount, not before: a service worker is
   // not worth delaying first paint for, and a registration that fails must not

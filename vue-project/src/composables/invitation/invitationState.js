@@ -6,6 +6,7 @@ import { DEFAULT_ENTRY } from '@/config/entryCatalog.js';
 import { entrySeen } from '@/utils/entrySeen';
 import { companyInfoOf } from '@/utils/companyInfo';
 import { schoolInfoOf } from '@/utils/schoolInfo';
+import { isVideoVisit } from '@/utils/videoVisit';
 
 /**
  * The shared state of one open invitation (TD-06 §9): created once by
@@ -24,7 +25,7 @@ export function createInvitationState({ preset, t, isEditMode, formatDateFull, r
     typeof window !== 'undefined' && !!window.matchMedia && !window.matchMedia(EDITOR_DESKTOP_QUERY).matches;
   // A guest's own visit (not the editor nor a preview): one who already opened
   // this invitation goes straight in (TD-07 §7.2).
-  const isGuestVisit = () => !!eventId && !isEditMode.value && route?.query?.preview !== '1';
+  const isGuestVisit = () => !!eventId && !isEditMode.value && route?.query?.preview !== '1' && !isVideoVisit(route);
   const showEntry = ref(!(isEditMode.value && editsOnPhone()) && !(isGuestVisit() && entrySeen(eventId)));
   const showAgenda = ref(true);
   const showOurStory = ref(true);

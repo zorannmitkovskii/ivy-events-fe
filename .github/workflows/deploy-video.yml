@@ -1,0 +1,156 @@
+name: Build, Push & Deploy Video Renderer to DigitalOcean
+
+# TD-20: the service that makes the invitations' videos (video/). It runs beside
+# the site and is deployed only when it changes itself.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'video/**'
+      - '.github/workflows/deploy-video.yml'
+  workflow_dispatch:
+
+# Two at once would fight over the same container.
+concurrency:
+  group: deploy-video
+
+permissions:
+  contents: read
+
+env:
+  TAG: latest
+  IMAGE_NAME: ivy-video
+  DOCKER_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+  DOCKER_PASSWORD: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+jobs:
+  tests:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: video
+    steps:
+      - name: Checkout frontend repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+  build-and-push:
+    needs: tests
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout frontend repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          username: ${{ env.DOCKER_USERNAME }}
+          password: ${{ env.DOCKER_PASSWORD }}
+
+      - name: Build and push renderer image
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5.4.0
+        with:
+          context: video
+          push: true
+          tags: |
+            ${{ env.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}:${{ env.TAG }}
+            ${{ env.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+  deploy:
+    runs-on: ubuntu-22.04
+    needs: build-and-push
+    # The same approval gate as the site's (IVA-7.3).
+    environment: production
+    steps:
+      - name: Deploy the renderer to DigitalOcean
+        uses: appleboy/ssh-action@5f64c95280a8e7632da28096e00ccaecb296d200 # v0.1.9
+        with:
+          host: ${{ secrets.DROPLET_IP_PROD }}
+          username: root
+          key: ${{ secrets.DROPLET_SSH_KEY }}
+          command_timeout: 20m
+          script: |
+            set -e
+
+            NEW_IMAGE=${{ env.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ENV_FILE=/opt/ivy-events/env/video.env
+
+            # Before anything is touched. The values are never printed.
+            if [ ! -f "$ENV_FILE" ]; then
+              echo "STOPPED: $ENV_FILE is not on the server. It needs IVY_API, IVY_SITE and IVY_VIDEO_INTERNAL_KEY. Nothing was changed."
+              exit 1
+            fi
+            for NAME in IVY_API IVY_SITE IVY_VIDEO_INTERNAL_KEY; do
+              if ! grep -Eq "^$NAME=.+" "$ENV_FILE"; then
+                echo "STOPPED: $NAME is not set in $ENV_FILE. Nothing was changed."
+                exit 1
+              fi
+            done
+
+            # Never more than its share: guests and the backend come first.
+            # No published port: it only asks, nobody calls it.
+            start() {
+              docker run -d \
+                --name ivy-video \
+                --network ivy-net \
+                --restart unless-stopped \
+                --memory 1g \
+                --memory-swap 1g \
+                --cpus 0.7 \
+                --shm-size 256m \
+                --pids-limit 512 \
+                --security-opt no-new-privileges \
+                --log-opt max-size=20m \
+                --log-opt max-file=5 \
+                --env-file "$ENV_FILE" \
+                "$1"
+            }
+
+            # Up, and still the same process half a minute later.
+            healthy() {
+              for i in $(seq 1 6); do
+                sleep 5
+                [ "$(docker inspect -f '{{.State.Running}} {{.RestartCount}}' ivy-video 2>/dev/null)" = "true 0" ] || return 1
+              done
+              docker exec ivy-video test -f /tmp/ivy-video-alive
+            }
+
+            docker network inspect ivy-net >/dev/null 2>&1 || docker network create ivy-net
+            docker pull "$NEW_IMAGE"
+
+            # The running image by id: a moved tag cannot change what we go back to.
+            PREVIOUS=$(docker inspect -f '{{.Image}}' ivy-video 2>/dev/null || true)
+            # A video being made is given back to the queue on the way out.
+            docker stop -t 30 ivy-video || true
+            docker rm ivy-video || true
+
+            if start "$NEW_IMAGE" && healthy; then
+              echo "ivy-video is up on $NEW_IMAGE"
+              docker logs --tail 5 ivy-video
+              exit 0
+            fi
+
+            echo "The new version does not stay up. Its log stays in the stopped container ivy-video-failed."
+            docker rm ivy-video-failed >/dev/null 2>&1 || true
+            docker update --restart=no ivy-video || true
+            docker stop ivy-video || true
+            docker rename ivy-video ivy-video-failed || true
+
+            if [ -n "$PREVIOUS" ]; then
+              echo "Going back to the previous version"
+              start "$PREVIOUS"
+              healthy && echo "The previous version is running again" || echo "THE PREVIOUS VERSION DOES NOT STAY UP EITHER"
+            fi
+            exit 1

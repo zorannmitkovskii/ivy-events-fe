@@ -66,12 +66,16 @@ const props = defineProps({
   send: { type: Function, required: true },
   /** The song's id (config/musicTracks.js): its author is named at the bottom. */
   music: { type: String, default: '' },
+  /** Filmed (TD-20): closed until begin(), however long the drawing takes. */
+  video: { type: Boolean, default: false },
 });
-const emit = defineEmits(['tap', 'enter', 'edit', 'date-seen']);
+const emit = defineEmits(['tap', 'enter', 'edit', 'date-seen', 'drawn']);
 const { t } = useI18n();
 
 // An intro that does not come up in this time never blocks the invitation.
 const INTRO_READY_MS = 8000;
+// The renderer's computer is slow and nobody waits in front of it.
+const VIDEO_INTRO_READY_MS = 60000;
 const REDRAW_MS = 350;
 
 const pageHost = ref(null);
@@ -89,6 +93,9 @@ let introRun = 0;
 // The invitation is asked for once its closed intro is on screen: on a slow
 // connection the two together kept the guest waiting for both.
 let pageWaits = false;
+// Filmed: whether the video began, and when the invitation started to show.
+let begun = false;
+let openedAt = 0;
 
 // The guest scratched the date off: later drawings (another language) show it.
 let dateOpen = false;
@@ -141,7 +148,7 @@ async function drawPage() {
     const html = await loadDesignPage(props.design, props.lang, !!props.sign, covered());
     if (run !== pageRun || !pageHost.value) return;
     nextPage?.remove();
-    const waits = !props.isEditMode && introShown.value;
+    const waits = props.video || (!props.isEditMode && introShown.value);
     nextPage = createFrame(pageHost.value, html, context({
       wait: waits,
       // In the editor nothing moves: a redraw would replay the animations.
@@ -207,9 +214,15 @@ function showNextPage() {
   old?.remove();
   // The intro was over (or skipped) before this page was ready.
   if (!introShown.value) letPageStart();
+  if (props.video) {
+    hideButtons(page);
+    emit('drawn');
+  }
 }
 
 function letPageStart() {
+  if (props.video && !begun) return;
+  openedAt ||= performance.now();
   page?.contentWindow?.postMessage({ pk: 'go' }, '*');
 }
 
@@ -226,7 +239,7 @@ async function drawIntro() {
   introFrame = null;
   introShown.value = !!props.intro && props.introVisible;
   if (!introShown.value) return;
-  introTimer = setTimeout(finishIntro, INTRO_READY_MS);
+  introTimer = setTimeout(finishIntro, props.video ? VIDEO_INTRO_READY_MS : INTRO_READY_MS);
   try {
     const asked = pageParts();
     const html = await loadIntroPage(props.intro, props.lang, !!props.sign);
@@ -283,6 +296,7 @@ function onMessage(e) {
     if (type === 'ready') {
       clearTimeout(introTimer);
       drawWaitingPage();
+      if (props.video) hideButtons(introFrame);
       onFrameTap(introFrame, () => emit('tap'));
       passKeysOn(introFrame);
     }
@@ -304,11 +318,36 @@ function onMessage(e) {
   }
 }
 
+// "Skip" of the opening, the programme's map and calendar, and the way to see the date without scratching.
+const BUTTONS = '#skip,[data-sec="program"] a,[data-sec="program"] button,.ivg-kopce.ivg-kopce.ivg-kopce';
+
+/** In a video nobody can press them. */
+function hideButtons(frame) {
+  const style = frame.contentDocument.createElement('style');
+  style.textContent = `${BUTTONS}{display:none!important}`;
+  frame.contentDocument.head.append(style);
+}
+
 /** The editor's section behind a part of the page. */
 function sectionOf({ sec, item }) {
   if (sec === 'program') return item === 'agenda' ? 'agendaList' : item === 'info' ? 'info' : 'details';
   return { hero: 'hero', story: 'ourStoryList', gallery: 'collage', rsvp: 'rsvp', speakers: 'company' }[sec] || 'info';
 }
+
+/** The tap that opens a filmed invitation; without an opening it just starts. */
+function begin() {
+  begun = true;
+  const doc = introShown.value ? introFrame?.contentDocument : null;
+  if (!doc) { letPageStart(); return; }
+  const { innerWidth: w, innerHeight: h } = introFrame.contentWindow;
+  const point = { bubbles: true, cancelable: true, composed: true, view: introFrame.contentWindow, clientX: w / 2, clientY: h / 2 };
+  const on = doc.elementFromPoint(w / 2, h / 2) || doc.body;
+  on.dispatchEvent(new PointerEvent('pointerdown', point));
+  on.dispatchEvent(new PointerEvent('pointerup', point));
+  on.dispatchEvent(new MouseEvent('click', point));
+}
+
+defineExpose({ begin, page: () => page, opened: () => openedAt });
 
 function redraw() {
   // Not asked for yet: it will be drawn from what is known by then.

@@ -1,0 +1,16 @@
+{
+  "name": "ivy-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Makes the short video of a published invitation (TD-20)",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright-core": "1.63.0"
+  }
+}

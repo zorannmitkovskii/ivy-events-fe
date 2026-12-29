@@ -9,6 +9,7 @@ import { useInvitationEditMode } from '@/composables/useInvitationEditMode';
 import { useToast } from '@/composables/useToast';
 import { getUnsyncedSnapshot } from '@/store/invitationDraft.store';
 import { isAuthenticated } from '@/services/auth.service';
+import { isVideoVisit } from '@/utils/videoVisit';
 import { OUR_STORY_FIELD_CONFIG } from '@/config/ourStoryFieldConfig.js';
 import { createInvitationState } from '@/composables/invitation/invitationState';
 import { createInvitationSections } from '@/composables/invitation/useInvitationSections';
@@ -136,7 +137,8 @@ export function useWeddingInvitation(preset) {
   /*  RSVP submit                                                     */
   /* ================================================================ */
 
-  const personal = usePersonalInvitation(typeof route.query.g === 'string' ? route.query.g : '');
+  // The video goes to everybody: never one guest's invitation (TD-20).
+  const personal = usePersonalInvitation(typeof route.query.g === 'string' && !isVideoVisit(route) ? route.query.g : '');
   if (!isEditMode.value) personal.load();
 
   /**

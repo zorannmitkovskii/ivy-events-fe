@@ -17,7 +17,7 @@ vi.mock('@/services/mailOutbox.service', () => ({
   mailOutboxService: { overview: overviewMock, retry: retryMock },
 }))
 
-const KINDS = ['RSVP_REMINDER', 'ANNOUNCEMENT', 'POST_EVENT', 'INQUIRY_REMINDER', 'NOTIFICATION']
+const KINDS = ['RSVP_REMINDER', 'ANNOUNCEMENT', 'POST_EVENT', 'INQUIRY_REMINDER', 'NOTIFICATION', 'VIDEO_READY', 'VIDEO_FAILED']
 const STATUSES = ['PENDING', 'SENT', 'FAILED', 'SKIPPED']
 
 const FAILED = {

@@ -40,6 +40,13 @@
           qr-file-name="invitation-qr-code.png"
         />
 
+        <!-- TD-20: a short video of it; the card shows itself only where videos are made. -->
+        <InvitationVideoCard
+          v-if="!isGallery && eventId && event.id !== 'demo'"
+          :event-id="String(eventId)"
+          :song="trackOfTheme(event.invitation?.theme)"
+        />
+
         <!-- Close Friends (hidden for Gallery) -->
         <LinkCard
           v-if="!isGallery"
@@ -119,6 +126,8 @@ import { eventsService } from "@/services/events.service";
 import { onboardingStore, setSelectedCategory } from "@/store/onboarding.store";
 import { EventCategoryEnum } from "@/enums/EventCategory";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
+import InvitationVideoCard from "@/components/dashboard/settings/InvitationVideoCard.vue";
+import { trackOfTheme } from "@/config/musicTracks.js";
 import LinkCard from "@/components/dashboard/settings/LinkCard.vue";
 import { eventAddressService, invitationLinkFor } from "@/services/eventAddress.service";
 import { getErrorMessage } from "@/services/apiError";

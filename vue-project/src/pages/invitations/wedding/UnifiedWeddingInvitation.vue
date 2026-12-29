@@ -8,7 +8,7 @@
          invitation: there the couple's names are the heading. -->
     <h1 v-if="demoHeading" class="sr-only" data-testid="design-demo-heading">{{ demoHeading }}</h1>
     <!-- INV-202: inside the catalogue's preview — says what is only an example -->
-    <InvitationLanguageSwitch v-if="!isEditMode && !isEmbedPreview && !isGuestPreview" />
+    <InvitationLanguageSwitch v-if="!isEditMode && !isEmbedPreview && !isGuestPreview && !isVideo" />
     <p v-if="isEmbedPreview" class="sample-preview-badge" data-testid="sample-preview-badge">
       {{ t('editSection.samplePreview.badge') }}
     </p>
@@ -21,12 +21,23 @@
     <!-- A whole-page design (src/animated): it draws everything itself. -->
     <AnimatedInvitation
       v-if="isAnimated && !loading"
+      ref="animatedRef"
       v-bind="animated"
       :music="plays ? song : ''"
       @tap="startMusic"
       @enter="onEntered"
       @date-seen="onDateSeen"
       @edit="({ key }) => editLayoutRef?.requestSection(key, { height: 'half' })"
+      @drawn="invitationDrawn = true"
+    />
+    <InvitationVideoEnd
+      v-if="video && isAnimated && !loading"
+      v-show="video.ended.value"
+      :design="designId"
+      :variant="animated.variant"
+      :names="[animated.content.bride, animated.content.groom].filter(Boolean)"
+      :address="video.address"
+      @ready="endDrawn = true"
     />
 
     <div v-else-if="!isAnimated" v-show="!loading">
@@ -220,6 +231,8 @@ import InvitationViewLayout from '@/components/invitations/shared/InvitationView
 import InvitationEntry from '@/components/invitations/entries/InvitationEntry.vue';
 import RsvpForm from '@/components/invitations/shared/RsvpForm.vue';
 import InvitationMusic from '@/components/invitations/shared/InvitationMusic.vue';
+import { useInvitationVideo } from '@/composables/invitation/useInvitationVideo';
+import { isVideoVisit } from '@/utils/videoVisit';
 import { ANIMATED_DESIGNS } from '@/animated';
 import { preloadIntroPage } from '@/animated/pages.js';
 import { demoTrack } from '@/config/musicTracks.js';
@@ -244,6 +257,7 @@ const route = useRoute();
 const InvitationShell = isInvitationEditor(route)
   ? loadedInvitationEditor() || defineAsyncComponent(loadInvitationEditor)
   : InvitationViewLayout;
+const InvitationVideoEnd = defineAsyncComponent(() => import('@/components/invitations/video/InvitationVideoEnd.vue'));
 const designId = computed(() => route.params.design || route.query.design || 'coastal-breeze');
 const isBuilder = computed(() => designId.value === 'my-wedding');
 const preset = computed(() => {
@@ -264,7 +278,7 @@ const inv = useWeddingInvitation(preset.value);
 // Re-export for template usage
 const {
   rootRef, entryRef, loading, config, palette, fonts, buttonStyle, cardStyle, rsvpConfig,
-  eventId, isGuestVisit, showEntry, entryActive, showAgenda, showOurStory, entryType, musicTrack, rootBg,
+  eventId, eventLoad, isGuestVisit, showEntry, entryActive, showAgenda, showOurStory, entryType, musicTrack, rootBg,
   heroFamily, detailsFamily, scheduleFamily, storyFamily,
   isEditMode, activeRootSection, isDraftPreview,
   isSectionVisible, sectionHasContent, isPrivate, isDesignDemo, backendData,
@@ -332,10 +346,23 @@ const editor = useInvitationEditor({
 const { editLayoutRef } = editor;
 
 // The animated designs (src/animated): what their page is drawn from.
+const isVideo = isVideoVisit(route);
 const { isAnimated, animated } = useAnimatedInvitation({
-  inv, designId, isGuestPreview, eventNotActive,
+  inv, designId, isGuestPreview, eventNotActive, isVideo,
   send: (payload) => (isEmbedPreview.value || isGuestPreview.value ? sendSampleRsvp() : onRsvpSubmit(payload, { stay: true })),
 });
+
+// Being filmed (TD-20): plays by itself and ends with a card of its own.
+const animatedRef = ref(null);
+const video = isVideo ? useInvitationVideo({
+  stage: () => animatedRef.value,
+  staysUp: () => !!animated.value.scratch,
+}) : null;
+const invitationDrawn = ref(false);
+const endDrawn = ref(false);
+// Never with the design's example names: those are on screen when the event could not be read.
+watch(() => invitationDrawn.value && endDrawn.value && eventLoad.value === 'loaded' && !!backendData.value?.event,
+  (ready) => { if (ready) video?.onReady(); });
 
 // The opening of the designs built from components (config/entryCatalog.js).
 const entryContent = computed(() => buildContent({
@@ -356,7 +383,8 @@ function onUncovering() {
 
 // The song plays for guests and in "preview as guest", never while editing or
 // in the catalogue's small preview.
-const plays = computed(() => !isEditMode.value && !isEmbedPreview.value);
+// The video gets its song from the renderer.
+const plays = computed(() => !isEditMode.value && !isEmbedPreview.value && !isVideo);
 // A design's demo has a song of its own. Never put in musicTrack: that one is
 // the couple's choice and is saved with their invitation.
 const song = computed(() => {

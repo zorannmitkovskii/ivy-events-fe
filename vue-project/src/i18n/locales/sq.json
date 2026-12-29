@@ -2561,6 +2561,32 @@
     "noLink": "Asnjë link i disponueshëm ende.",
     "activateToShare": "Aktivizo ngjarjen për të ndarë lidhjet me mysafirët."
   },
+  "invitationVideo": {
+    "title": "Video e ftesës",
+    "desc": "Një video e shkurtër për Instagram, Facebook dhe Viber: ftesa hapet, shihen emrat, data dhe vendi, dhe në fund është linku juaj.",
+    "unsupported": "Për këtë dizajn nuk mund të bëjmë video.",
+    "music": "Muzika",
+    "make": "Krijo videon",
+    "makeNew": "Krijo video të re",
+    "replaces": "Kur të jetë gati, videoja e re do ta zëvendësojë të vjetrën.",
+    "making": "Po krijohet, rreth 4 minuta. Mund ta mbyllni faqen. Do t’ju shkruajmë me e-mail kur të jetë gati.",
+    "queued": "Në radhë. Video para jush: {n}. Mund ta mbyllni faqen. Do t’ju shkruajmë me e-mail kur të jetë gati.",
+    "night": "Natën nuk krijojmë video. Videoja juaj do të jetë gati në mëngjes, pas orës 7. Do t’ju shkruajmë me e-mail.",
+    "failed": "Videoja nuk u krijua. Nuk ju llogaritet, ndaj mund ta provoni përsëri.",
+    "stale": "Ftesa është ndryshuar. Krijoni një video të re.",
+    "watch": "Shiko",
+    "download": "Shkarko",
+    "until": "Mund ta shkarkoni deri më {date}.",
+    "remaining": "Video të mbetura: {n}",
+    "noneLeft": "I keni përdorur të gjitha videot për këtë ftesë.",
+    "fileFailed": "Videoja nuk u ngarkua. Provoni përsëri.",
+    "errors": {
+      "BR_VIDEO_NOT_PUBLISHED": "Së pari publikoni ftesën.",
+      "BR_VIDEO_LIMIT_REACHED": "I keni përdorur të gjitha videot për këtë ftesë.",
+      "BR_VIDEO_DESIGN_NOT_SUPPORTED": "Për këtë dizajn nuk mund të bëjmë video.",
+      "RATE_LIMITED": "Shumë përpjekje. Provoni përsëri pas një ore."
+    }
+  },
   "printCard": {
     "close": "Mbyll",
     "previewAlt": "Pamja paraprake e kartelës",
@@ -3131,6 +3157,9 @@
     "theGroom": "Dhëndri",
     "and": "&",
     "tapToEnter": "Prekni një foto për të hyrë",
+    "video": {
+      "open": "Hape ftesën"
+    },
     "scratch": {
       "hint": "Gërvishtni datën",
       "show": "Shfaq datën",
@@ -4489,7 +4518,9 @@
       "ANNOUNCEMENT": "Njoftim",
       "POST_EVENT": "Mesazh pas ngjarjes",
       "INQUIRY_REMINDER": "Kujtesë për kërkesë",
-      "NOTIFICATION": "Lajmërim"
+      "NOTIFICATION": "Lajmërim",
+      "VIDEO_READY": "Videoja e ftesës është gati",
+      "VIDEO_FAILED": "Videoja e ftesës dështoi"
     },
     "th": {
       "kind": "Lloji",

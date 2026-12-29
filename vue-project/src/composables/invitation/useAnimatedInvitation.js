@@ -8,6 +8,12 @@ import { demoAgeOf } from '@/animated/demoAges.js';
 import { COMPANY_DEMOS, SCHOOL_DEMOS, isAdultBirthday } from '@/animated/presets.js';
 
 /**
+ * A video has a few seconds after the opening: the names, the day, the place
+ * and the programme. The countdown would be wrong the next day (TD-20).
+ */
+const NOT_IN_VIDEO = ['count', 'story', 'speakers', 'gallery', 'info', 'rsvp'];
+
+/**
  * What an animated design's page is drawn from: the open invitation's state as
  * the props of AnimatedInvitation.vue.
  *
@@ -20,9 +26,10 @@ import { COMPANY_DEMOS, SCHOOL_DEMOS, isAdultBirthday } from '@/animated/presets
  * @param {import('vue').Ref} p.designId        the route's design
  * @param {import('vue').Ref} p.isGuestPreview  the editor's "preview as guest"
  * @param {import('vue').Ref} p.eventNotActive  the event takes no replies
+ * @param {boolean} [p.isVideo]     being filmed: nobody can reply in a video
  * @param {Function} p.send         sends a reply; resolves once it is stored
  */
-export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotActive, send }) {
+export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotActive, isVideo = false, send }) {
   const route = useRoute();
   const {
     config, rootBg, palette, rsvpConfig, showEntry, entryType, entryDesign, signLook, scratchDate,
@@ -103,7 +110,8 @@ export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotA
       formal: ANIMATED_DESIGNS[designId.value].category === 'CORPORATE',
       friends: ANIMATED_DESIGNS[designId.value].category === 'BIRTHDAY' && (isAdultBirthday(designId.value) ? 'adults' : true),
     }),
-    hide: hiddenParts(content.value, { photos: gallery.value, rsvp: isSectionVisible('rsvp') }),
+    hide: isVideo ? NOT_IN_VIDEO : hiddenParts(content.value, { photos: gallery.value, rsvp: isSectionVisible('rsvp') }),
+    video: isVideo,
     photo: heroPhoto.value,
     photos: gallery.value,
     isEditMode: isEditMode.value,

@@ -2695,6 +2695,32 @@
     "noLink": "No link available yet.",
     "activateToShare": "Activate your event to share links with guests."
   },
+  "invitationVideo": {
+    "title": "Video of the invitation",
+    "desc": "A short video for Instagram, Facebook and Viber: the invitation opens, shows the names, the date and the place, and ends with your link.",
+    "unsupported": "We cannot make a video of this design.",
+    "music": "Music",
+    "make": "Make a video",
+    "makeNew": "Make a new video",
+    "replaces": "Once it is ready, the new one replaces the old one.",
+    "making": "It is being made, about 4 minutes. You can close this page. We will e-mail you when it is ready.",
+    "queued": "In the queue. Videos before yours: {n}. You can close this page. We will e-mail you when it is ready.",
+    "night": "We do not make videos at night. Yours will be ready in the morning, after 7. We will e-mail you.",
+    "failed": "The video could not be made. It does not count, so you can try again.",
+    "stale": "The invitation has changed. Make a new video.",
+    "watch": "Watch",
+    "download": "Download",
+    "until": "You can download it until {date}.",
+    "remaining": "Videos left: {n}",
+    "noneLeft": "You have used all the videos of this invitation.",
+    "fileFailed": "The video could not be loaded. Please try again.",
+    "errors": {
+      "BR_VIDEO_NOT_PUBLISHED": "Publish the invitation first.",
+      "BR_VIDEO_LIMIT_REACHED": "You have used all the videos of this invitation.",
+      "BR_VIDEO_DESIGN_NOT_SUPPORTED": "We cannot make a video of this design.",
+      "RATE_LIMITED": "Too many tries. Try again in an hour."
+    }
+  },
   "printCard": {
     "close": "Close",
     "previewAlt": "Preview of the card",
@@ -3265,6 +3291,9 @@
     "theGroom": "The Groom",
     "and": "&",
     "tapToEnter": "Tap any photo to enter",
+    "video": {
+      "open": "Open the invitation"
+    },
     "scratch": {
       "hint": "Scratch to see the date",
       "show": "Show the date",
@@ -4489,7 +4518,9 @@
       "ANNOUNCEMENT": "Announcement",
       "POST_EVENT": "Post-event mail",
       "INQUIRY_REMINDER": "Inquiry reminder",
-      "NOTIFICATION": "Notification"
+      "NOTIFICATION": "Notification",
+      "VIDEO_READY": "Invitation video is ready",
+      "VIDEO_FAILED": "Invitation video failed"
     },
     "th": {
       "kind": "Kind",
