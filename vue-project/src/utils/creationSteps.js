@@ -26,6 +26,8 @@ export const STEP_STATUS = Object.freeze({
   SKIPPED: "skipped",
   // An optional step nobody touched whose part is on the invitation anyway.
   DEFAULT: "default",
+  // The look before publishing: nothing to fill in, and not something to leave out.
+  REVIEW: "review",
 });
 
 /** Basics field → the label the stepper names it by (the form's own label). */
@@ -129,7 +131,7 @@ export function computeCreationSteps(ctx = {}) {
         : !passed ? STEP_STATUS.OPTIONAL
         : ctx.rsvpShown ? STEP_STATUS.DEFAULT : STEP_STATUS.SKIPPED;
     } else {
-      status = STEP_STATUS.OPTIONAL;
+      status = STEP_STATUS.REVIEW;
     }
     const showProblems = problems.length > 0 && (status === STEP_STATUS.ERROR || (current && !!ctx.attempted));
     const blocks = step.required && problems.length > 0 && !(step.key === "event" && ctx.basicsState === "untouched");

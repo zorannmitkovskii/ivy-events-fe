@@ -53,15 +53,28 @@ describe('the blog listing', () => {
     service.published.mockResolvedValue({ data: [summary('a'), summary('b', { featured: true }), summary('c')] })
     const wrapper = await mountPage(BlogPage)
 
-    expect(wrapper.find('.bl-featured h1').text()).toBe('Title b')
+    expect(wrapper.find('.bl-featured h2').text()).toBe('Title b')
     expect(wrapper.findAll('.bl-card h3').map((title) => title.text())).toEqual(['Title a', 'Title c'])
+  })
+
+  it('has one heading in every state and promises nothing while it is loading', async () => {
+    let answer
+    service.published.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+    const wrapper = await mountPage(BlogPage)
+    expect(wrapper.findAll('h1').map((h) => h.text())).toEqual([en.blog.title])
+    expect(wrapper.text()).not.toContain(en.blog.subtitle)
+
+    answer({ data: [summary('a')] })
+    await flushPromises()
+    expect(wrapper.findAll('h1').map((h) => h.text())).toEqual([en.blog.title])
+    expect(wrapper.text()).toContain(en.blog.subtitle)
   })
 
   it('leads with the newest post when none is featured', async () => {
     service.published.mockResolvedValue({ data: [summary('newest'), summary('older')] })
     const wrapper = await mountPage(BlogPage)
 
-    expect(wrapper.find('.bl-featured h1').text()).toBe('Title newest')
+    expect(wrapper.find('.bl-featured h2').text()).toBe('Title newest')
   })
 
   it('offers only the categories that have posts, and asks the server when one is picked', async () => {

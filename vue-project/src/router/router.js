@@ -563,6 +563,8 @@ const router = createRouter({
     // An in-page link (the admin dashboard's "Извештаи" tile → #charts) goes to
     // its section. Always returning the top made those links do nothing.
     // A section that sets scroll-margin-top (room for the sticky header) keeps it.
+    // The FAQ writes the opened answer into the address; the reader is already at it.
+    if (to.path === from.path && window.history.state?.keepPlace) return false;
     if (to.hash) {
       const section = document.getElementById(decodeURIComponent(to.hash.slice(1)));
       const room = section ? parseFloat(getComputedStyle(section).scrollMarginTop) : 0;

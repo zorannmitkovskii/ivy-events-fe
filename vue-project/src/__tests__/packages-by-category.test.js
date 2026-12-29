@@ -84,6 +84,21 @@ describe('the price cards', () => {
   })
   const two = [pkg('1', 'INV_BASIC', 'Invitation', 1490, ['Map']), pkg('2', 'INV_PRO', 'Celebration', 2490, ['Map', 'Tables'])]
 
+  it('two galleries show the same limits in the same places, and what the dearer one adds', async () => {
+    h.route.query = { category: 'gallery' }
+    const gallery = (id, type, name, price, features) => ({ ...pkg(id, type, name, price, features), packageCategory: 'GALLERY' })
+    h.list.mockResolvedValue([
+      gallery('g1', 'GALLERY_BASIC', 'Basic', 2000, ['До 3 GB слики', 'Прикачување 30 дена', 'QR-код', 'Пристап до галеријата 12 месеци']),
+      gallery('g2', 'GALLERY_PREMIUM', 'Premium', 3000, ['До 3 GB слики', 'ZIP', 'Прикачување 30 дена', 'Пристап до галеријата 24 месеци']),
+    ])
+    const w = await tabsWith('WEDDING')
+    const lists = w.findAll('[data-testid=plan]').map((card) => card.findAll('li').map((li) => li.text()))
+    expect(lists[0]).toEqual(['До 3 GB слики', 'Прикачување 30 дена', 'Пристап до галеријата 12 месеци', 'QR-код'])
+    expect(lists[1]).toEqual(['До 3 GB слики', 'Прикачување 30 дена', 'Пристап до галеријата 24 месеци', 'ZIP'])
+    expect(w.findAll('[data-testid=gallery-all-from]').map((p) => p.text())).toEqual(['Everything in Basic, with 24 months of access instead of 12'])
+    expect(w.findAll('[data-testid=plan]')[1].text()).toContain('1,000')
+  })
+
   it('say what the extra money brings and remember the plan with its occasion', async () => {
     h.route.query = { category: 'graduation' }
     h.list.mockResolvedValue(two)

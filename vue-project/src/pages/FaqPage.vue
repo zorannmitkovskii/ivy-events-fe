@@ -65,13 +65,14 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
 import Breadcrumb from '@/components/ui/Breadcrumb.vue'
 import FaqItem from '@/components/cards/FaqItem.vue'
 import { faqService } from '@/services/faq.service'
-import { cheapestPackage, loadPackages, priceText } from '@/composables/usePackagePrices'
+import { cheapestPackage, loadPackages, packagesOf, priceText } from '@/composables/usePackagePrices'
+import { withGalleryQuestion } from '@/utils/packagePrice'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { categorySlug } from '@/utils/designSeo.js'
 
@@ -82,9 +83,16 @@ const GROUP_ORDER = ['invitations', 'pricing', 'guests']
 
 const { tm, t, te } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const lang = computed(() => route.params.lang || 'mk')
 
 const builtIn = computed(() => tm('faqPageFaqs') || [])
+
+/** Two packages bought together: the sum is worked out, so it is here once both prices are read. */
+const withGallery = computed(() => {
+  const item = withGalleryQuestion(tm('priceOverview.withGallery'), packagesOf('WEDDING'), packagesOf('GALLERY'), lang.value)
+  return item ? [{ ...item, id: 'wedding-with-gallery', group: 'pricing', link: { path: 'packages', text: t('priceOverview.title') } }] : []
+})
 
 /** Where an answer's link leads: a page (`qr-galerija`) or a place on the home page (`#demo`). */
 const answerTo = ({ path }) => (path.startsWith('#') ? { path: `/${lang.value}`, hash: path } : `/${lang.value}/${path}`)
@@ -118,7 +126,7 @@ function groupTitle(key) {
 }
 
 const groups = computed(() => {
-  const all = [...builtIn.value, ...adminItems.value]
+  const all = [...builtIn.value, ...withGallery.value, ...adminItems.value]
   const top = TOP.map((id) => all.find((item) => item.id === id)).filter(Boolean)
   const byKey = new Map()
 
@@ -149,12 +157,18 @@ const opened = ref(new Set([linked.value || TOP[0]]))
 
 function toggle(id) {
   const next = new Set(opened.value)
-  if (!next.delete(id)) next.add(id)
+  const closed = next.delete(id)
+  if (!closed) next.add(id)
   opened.value = next
+  // The address follows what is read, so a reload opens the same answer. The
+  // page stays where it is (`keepPlace`, router scrollBehavior).
+  if (closed && linked.value !== id) return
+  router.replace({ query: route.query, hash: closed ? '' : `#${id}`, state: { keepPlace: true } })
 }
 
+let mounted = false
 async function showLinked() {
-  if (!linked.value) return
+  if (!linked.value || (mounted && opened.value.has(linked.value))) return
   opened.value = new Set([...opened.value, linked.value])
   await nextTick()
   // Honours the question's scroll-margin-top, so the sticky header is clear of it.
@@ -165,9 +179,10 @@ watch(linked, showLinked)
 watch(lang, loadAdminItems)
 onMounted(() => {
   showLinked()
+  mounted = true
   loadAdminItems()
   // Without a price the link still leads to the packages.
-  new Set(builtIn.value.flatMap((item) => item.prices || [])).forEach((category) => loadPackages(category).catch(() => {}))
+  new Set(['WEDDING', 'GALLERY', ...builtIn.value.flatMap((item) => item.prices || [])]).forEach((category) => loadPackages(category).catch(() => {}))
 })
 </script>
 

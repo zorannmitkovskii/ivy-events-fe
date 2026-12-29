@@ -23,7 +23,7 @@
 .ivy-site .bl-featured {padding:clamp(28px,5vw,64px) 0 clamp(24px,4vw,54px)}
 .ivy-site .bl-featured-grid {display:grid;grid-template-columns:47% 53%;min-height:440px;background:var(--mist-2);border-radius:var(--radius);overflow:hidden}
 .ivy-site .bl-featured-copy {padding:clamp(36px,5vw,62px) clamp(22px,5vw,64px);display:flex;flex-direction:column;justify-content:center}
-.ivy-site .bl-featured-copy h1 {font-family:var(--display);font-weight:400;font-size:clamp(36px,4.5vw,64px);line-height:1.1;letter-spacing:-.03em;margin:14px 0}
+.ivy-site .bl-featured-copy h2 {font-family:var(--display);font-weight:400;font-size:clamp(36px,4.5vw,64px);line-height:1.1;letter-spacing:-.03em;margin:14px 0}
 .ivy-site .bl-featured-copy p {max-width:450px;color:var(--ink-2);font-size:17px;line-height:1.7;margin:0 0 20px}
 .ivy-site .bl-featured-photo {min-height:440px}
 

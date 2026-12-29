@@ -74,6 +74,8 @@ describe('step statuses', () => {
     expect(s.design.status).toBe('incomplete')
     expect(s.details.status).toBe('optional')
     expect(s.rsvp.status).toBe('optional')
+    // The look before publishing is not something to leave out.
+    expect(s.preview.status).toBe('review')
   })
 
   it('asks for the category first, and a title rather than names where the event has one', () => {
@@ -224,7 +226,7 @@ describe('the stepper', () => {
       'creationSteps.label', 'creationSteps.current', 'creationSteps.position', 'creationSteps.progress', 'creationSteps.fix',
       ...['event', 'design', 'details', 'rsvp', 'preview'].map((k) => `creationSteps.steps.${k}`),
       'creationSteps.all',
-      ...['complete', 'error', 'incomplete', 'optional', 'skipped', 'default'].map((k) => `creationSteps.status.${k}`),
+      ...['complete', 'error', 'incomplete', 'optional', 'skipped', 'default', 'review'].map((k) => `creationSteps.status.${k}`),
       ...['category', 'type', 'design', 'rsvpDeadline'].map((k) => `creationSteps.fields.${k}`),
     ]
     for (const locale of [mk, en, sq]) {

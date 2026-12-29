@@ -7,12 +7,12 @@
           <p class="lead">{{ $t('qrGallery.lead') }}</p>
           <div class="row">
             <router-link class="btn btn-primary" :to="pickTo" data-track="qr-gallery-pick">{{ $t('qrGallery.pick') }}</router-link>
-            <a class="btn btn-ghost" href="#questions" @click.prevent="toQuestions">{{ $t('qrGallery.see') }}</a>
+            <router-link class="btn btn-ghost" :to="tryTo" data-testid="gallery-demo-open">{{ $t('qrGallery.demo.open') }}</router-link>
           </div>
         </div>
 
         <!-- The card the couple prints for the tables, with a code that works:
-             it opens this page. -->
+             it opens the example below, as the button does. -->
         <figure class="sample">
           <div class="table-card">
             <strong>{{ $t('qrGallery.cardTitle') }}</strong>
@@ -37,7 +37,9 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="qr-compare">
+    <GalleryGuestDemo :pick-to="pickTo" />
+
+    <section class="section" style="padding-top: 0" aria-labelledby="qr-compare">
       <div class="wrap">
         <h2 id="qr-compare">{{ $t('qrGallery.compareTitle') }}</h2>
         <div v-if="packages.length" class="galleries" data-testid="gallery-plans">
@@ -85,8 +87,9 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
+import GalleryGuestDemo from '@/components/landingPage/GalleryGuestDemo.vue'
 import { loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
-import { forSale, galleryStatus } from '@/utils/packagePrice'
+import { forSale, galleryStatus, withGalleryQuestion } from '@/utils/packagePrice'
 
 /**
  * The guests' photo gallery on a page of its own, for somebody who searches for
@@ -97,19 +100,21 @@ const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 
 const packages = computed(() => forSale(packagesOf('GALLERY'), 'GALLERY'))
-const questions = computed(() => tm('qrGallery.questions') || [])
+const questions = computed(() => [
+  ...(tm('qrGallery.questions') || []),
+  withGalleryQuestion(tm('priceOverview.withGallery'), packagesOf('WEDDING'), packagesOf('GALLERY'), locale.value),
+].filter(Boolean))
 const pickTo = computed(() => ({
   name: 'packages', params: { lang: lang.value }, query: { category: 'gallery' }, hash: '#plans',
 }))
-function toQuestions() {
-  document.getElementById('questions')?.scrollIntoView({ behavior: 'smooth' })
-}
+const TRY = '#try'
+const tryTo = computed(() => ({ name: 'qrGallery', params: { lang: lang.value }, hash: TRY }))
 
 const qr = ref('')
 async function drawCode() {
   try {
     const { default: QRCode } = await import('qrcode')
-    qr.value = await QRCode.toDataURL(`https://ivyevents.mk/${lang.value}/qr-galerija`, { width: 360, margin: 1, color: { dark: '#1e3d30' } })
+    qr.value = await QRCode.toDataURL(`https://ivyevents.mk/${lang.value}/qr-galerija${TRY}`, { width: 360, margin: 1, color: { dark: '#1e3d30' } })
   } catch {
     qr.value = ''
   }
@@ -118,6 +123,7 @@ watch(lang, drawCode)
 onMounted(() => {
   drawCode()
   loadPackages('GALLERY').catch(() => {})
+  loadPackages('WEDDING').catch(() => {})
 })
 </script>
 

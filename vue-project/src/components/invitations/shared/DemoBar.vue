@@ -1,7 +1,7 @@
 <template>
   <!-- Above the invitation, never over it: the opening, its hint and the
        language switch stay in the design's own frame (InvitationViewLayout). -->
-  <header class="demo-bar" data-testid="demo-bar">
+  <header class="demo-bar" data-testid="demo-bar" @keydown.esc="aboutOpen && closeAbout()">
     <router-link v-slot="{ href, navigate }" custom :to="designs">
       <a class="demo-bar__back" :href="href" data-testid="demo-back" @click="goBack($event, navigate)">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -11,32 +11,66 @@
         <span class="demo-bar__long">{{ t('editSection.demoEdit.backToDesigns') }}</span>
       </a>
     </router-link>
-    <p class="demo-bar__example"><span>{{ t('editSection.demoEdit.example') }}</span> {{ name }}</p>
+    <!-- The words about the design come with the site's full texts, a little
+         after the example itself; until then the name is only a name. -->
+    <button
+      v-if="described"
+      ref="aboutButton"
+      type="button"
+      class="demo-bar__example demo-bar__about"
+      :aria-expanded="aboutOpen ? 'true' : 'false'"
+      aria-controls="design-about"
+      :aria-label="`${t('designs.about.button')}: ${name}`"
+      data-testid="demo-about"
+      @click="aboutOpen = !aboutOpen"
+    ><span>{{ t('editSection.demoEdit.example') }}</span> {{ name }}
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <p v-else class="demo-bar__example"><span>{{ t('editSection.demoEdit.example') }}</span> {{ name }}</p>
     <TakeDesignLink class="demo-bar__edit" :design="design" data-testid="demo-edit-cta">
       <span class="demo-bar__short">{{ t('editSection.demoEdit.ctaShort') }}</span>
       <span class="demo-bar__long">{{ t('editSection.demoEdit.cta') }}</span>
     </TakeDesignLink>
+    <section v-if="described" v-show="aboutOpen" id="design-about" class="demo-bar__panel" :aria-label="t('designs.about.button')" data-testid="design-about">
+      <button type="button" class="demo-bar__close" :aria-label="t('designs.about.close')" @click="closeAbout">×</button>
+      <DesignAbout :design="design" />
+    </section>
   </header>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import TakeDesignLink from '@/components/invitations/shared/TakeDesignLink.vue'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
-import { categorySlug, hasCategoryPage } from '@/utils/designSeo'
+import { categorySlug, designAboutKey, designNameKey, hasCategoryPage } from '@/utils/designSeo'
+
+// Not part of what a guest downloads with an invitation.
+const DesignAbout = defineAsyncComponent(() => import('@/components/invitations/shared/DesignAbout.vue'))
 
 /**
  * The bar on a design's own demo page: back to the designs, that this is an
  * example, and "Edit this invitation" (FD-06a §3). A guest never gets it.
  */
-const { t } = useI18n()
+const { t, te } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
 const design = computed(() => route.params.design)
-const name = computed(() => DESIGN_PRESETS[design.value]?.name || '')
+// The same name as the page's heading (designSeoText), in the page's language.
+const name = computed(() => (te(designNameKey(design.value)) ? t(designNameKey(design.value)) : DESIGN_PRESETS[design.value]?.name || ''))
+
+const described = computed(() => te(designAboutKey(design.value)) && te('designs.about.button'))
+const aboutOpen = ref(false)
+const aboutButton = ref(null)
+watch(design, () => { aboutOpen.value = false })
+function closeAbout() {
+  aboutOpen.value = false
+  aboutButton.value?.focus()
+}
 
 const designs = computed(() => {
   const category = DESIGN_PRESETS[design.value]?.category || 'WEDDING'
@@ -60,6 +94,8 @@ function goBack(event, navigate) {
 
 <style scoped>
 .demo-bar {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -99,6 +135,47 @@ function goBack(event, navigate) {
   font-size: 12px;
   font-weight: 600;
 }
+.demo-bar__about {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.demo-bar__about svg { flex: none; margin-left: 4px; }
+.demo-bar__about[aria-expanded='true'] svg { transform: rotate(180deg); }
+.demo-bar__panel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  box-sizing: border-box;
+  width: min(480px, 100vw);
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid #e4dccd;
+  border-radius: 0 0 16px 16px;
+  background: #fffdf8;
+  box-shadow: 0 14px 30px rgb(20 32 25 / 0.18);
+  transform: translateX(-50%);
+}
+.demo-bar__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
 .demo-bar :deep(.demo-bar__edit) {
   justify-self: end;
   padding: 0 20px;
@@ -108,7 +185,7 @@ function goBack(event, navigate) {
   font-weight: 600;
 }
 .demo-bar :deep(.demo-bar__edit:hover) { background: #1f1c18; color: #fff; }
-.demo-bar :is(a:focus-visible, :deep(a:focus-visible)) { outline: 3px solid #c4956a; outline-offset: 2px; border-radius: 999px; }
+.demo-bar :is(a:focus-visible, button:focus-visible, :deep(.demo-bar__edit:focus-visible)) { outline: 3px solid #c4956a; outline-offset: 2px; border-radius: 999px; }
 .demo-bar__long { display: none; }
 @media (min-width: 768px) {
   .demo-bar__short { display: none; }

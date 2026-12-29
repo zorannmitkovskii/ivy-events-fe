@@ -257,7 +257,7 @@
   },
   "footer": {
     "brand": {
-      "logo": "IvyEvents",
+      "logo": "Ivy Events",
       "tagline": "Ftesa dixhitale dhe planifikim ngjarjesh, të bëra në Shkup për mysafirë kudo."
     },
     "columns": {
@@ -297,7 +297,7 @@
     }
   },
   "header": {
-    "logo": "IvyEvents",
+    "logo": "Ivy Events",
     "actions": {
       "signIn": "Hyr",
       "getStartedFree": "Fillo falas",
@@ -713,10 +713,10 @@
           }
         },
         "designs": {
-          "coastal-breeze": "Blu e butë deti dhe koral, tituj klasikë serif, hapet nga një zarf me vulë të artë.",
+          "coastal-breeze": "Një zarf me vulë dylli hapet dhe prej tij del një kartë. Blu deti, koral dhe shkronja klasike.",
           "parisian-wedding": "Tone ari dhe rozë të çelur me shkronja elegante serif, hapet përmes dyerve franceze.",
           "persian-wedding": "Rozë dhe livando me tekst rozë të errët, zbulohet pas një perdeje të kuqe.",
-          "elegant-chateau": "Tone të ngrohta gri-kafe dhe rëre, hapet përmes dyerve baroke.",
+          "elegant-chateau": "Dy dyer druri nën një hark hapen drejt një ftese në gri-kafe të ngrohtë dhe ngjyrë rëre.",
           "modern-collage": "E kuqe-rozë e fortë mbi gur të butë, hapet nga një zarf me vulë blu dhe të kuqe.",
           "editorial": "Gri plumbi dhe gri me qoshe të mprehta, si faqe reviste, hapet përmes dyerve të bardha.",
           "ohrid": "Letër e bardhë, blu liqeni dhe perla, me valë mes pjesëve.",
@@ -803,10 +803,10 @@
           "pearl-shell": "Rërë e artë, shkumë deti, sedef dhe perla.",
           "porcelain-relief": "Porcelan i bardhë me trëndafila dhe bozhure të gdhendura, e bardhë mbi të bardhë.",
           "velvet-album": "Kopertinë kadifeje, kornizë e vjetër e artë me dafina dhe një faqe e trashë krem.",
-          "garden-gate": "Hekur i farkëtuar, trëndafila të bardhë dhe një kopsht në muzg me drita.",
+          "garden-gate": "Një portë prej hekuri të farkëtuar me trëndafila të bardhë hapet drejt një kopshti në muzg me drita.",
           "grad-academic": "Blu e errët dhe ar, stemë me dafinë dhe shkronja solemne.",
           "grad-diploma": "Letër me kornizë të gdhendur si diplomë e vërtetë, me vulë.",
-          "grad-minimal": "Shumë hapësirë e bardhë, emër i madh dhe një ngjyrë.",
+          "grad-minimal": "Një letër paloset në aeroplan letre dhe fluturon. Pastaj një faqe e bardhë me kapelë blu diplomimi dhe emër të madh.",
           "grad-chalkboard": "Dërrasë shkolle, shkrim me shkumës dhe skica.",
           "grad-gala": "Ftesë mbrëmjeje me fletë ari dhe konfeti.",
           "grad-yearbook": "Si faqe e një vjetari, me kolona dhe fotografi të madhe.",
@@ -827,7 +827,7 @@
           "corp-classic": "Blu e errët dhe ar, shkronja serif dhe korniza të holla për një darkë solemne pune.",
           "corp-swiss": "Rrjetë e rreptë, numra të mëdhenj dhe një ngjyrë, pa zbukurime.",
           "corp-glass": "Xham i matuar, reflektime dhe një kullë në tone të ftohta blu.",
-          "corp-conference": "Agjendë me orare të mëdha dhe një sallë me vendin tuaj të shënuar.",
+          "corp-conference": "Një kartë identifikimi me shirit kthehet dhe zbulon agjendën, me orare të mëdha dhe sallë me vendin tuaj të shënuar.",
           "corp-tech": "Sfond i errët, rrjetë e ndriçuar dhe një theks neoni.",
           "corp-hackathon": "Terminal me kursor që pulson dhe korniza prej shenjash.",
           "corp-launch": "Skenë e errët, një rreze drite dhe një siluetë nën pëlhurë.",
@@ -837,7 +837,7 @@
           "corp-new-year": "Blu mesnate, fishekzjarrë dhe silueta e një qyteti.",
           "corp-winter": "Degë pishe, ngricë dhe argjend, elegancë e qetë.",
           "corp-terrace": "Perëndim dielli, palma në hije dhe vargje dritash.",
-          "corp-mountain": "Hartë topografike me shteg deri në majë.",
+          "corp-mountain": "Një busull tregon shtegun në një hartë topografike, deri te flamuri në majë.",
           "corp-lake": "Varkë me vozitës mbi ujin blu, e parë nga lart.",
           "corp-workshop": "Tabelë me letra ngjitëse, markera dhe shigjeta.",
           "corp-training": "Fletore, laps dhe shënime të nënvizuara.",
@@ -874,7 +874,7 @@
           "corp-gradient": "Ngjyra të buta dhe karta xhami për një kompani softuerësh.",
           "corp-folk": "Gjeometri qëndisme në një stil modern biznesi.",
           "corp-photo": "Fotografi e madhe në gjithë ekranin dhe tekst i hollë i bardhë.",
-          "prom-red-carpet": "E zezë, kadife e kuqe dhe ar, si në një premierë.",
+          "prom-red-carpet": "Një tapet i kuq mes shtyllave të arta çon te një derë e ndriçuar, me blice si në premierë.",
           "prom-disco": "Natë vjollcë e errët, pllaka pasqyre dhe reflektime.",
           "prom-neon": "Mur me tulla dhe tuba neoni në rozë dhe bruz.",
           "prom-chalkboard": "Dërrasë e gjelbër, shkumës, shkrim dore dhe kornizë druri.",
@@ -890,7 +890,7 @@
           "prom-skyline": "Silueta e qytetit natën dhe drita bokeh.",
           "prom-peonies": "Bozhure, rozë e butë dhe ar rozë.",
           "prom-velvet": "Kadife smeraldi, qëndisje ari, elegancë klasike.",
-          "prom-tuxedo": "Jakë sateni, papion dhe këmishë e bardhë.",
+          "prom-tuxedo": "Një yll i artë me emrin e maturantit, pastaj një smoking i zi me papion dhe këmishë të bardhë.",
           "prom-pop-art": "Komik, pika rasteri, flluska dhe ngjyra të forta.",
           "prom-certificate": "Kornizë guijosh, vulë, fjongo dhe shkrim solemn.",
           "prom-playlist": "Luajtës muzike: programi është listë këngësh, me pllakë në kopertinë.",
@@ -922,7 +922,7 @@
           "kids-penguins": "Akuj, pinguinë me shalle dhe iglu.",
           "kids-bees": "Hoje, bletë, mollëkuqe dhe margarita.",
           "kids-flower-garden": "Vazo, tulipanë, ujitëse dhe flutura.",
-          "kids-kittens": "Kotele, lëmshe leshi dhe putra.",
+          "kids-kittens": "Një kotele portokalli rrokullis një lëmsh leshi, pastaj mban kartën me emrin dhe moshën e fëmijës.",
           "kids-puppies": "Këlyshë, kocka, shtëpizë dhe topa.",
           "kids-dragon-knight": "Kullë guri, dragua i gjelbër, mburojë dhe shpatë.",
           "kids-ninjas": "Bambu, dyer letre dhe hënë.",
@@ -1018,7 +1018,7 @@
           "bday-surprise": "Festë e fshehtë me vrimë çelësi, gisht te buzët dhe llambë.",
           "bday-pocket-watch": "Orë e vjetër xhepi, ingranazhe, zinxhir dhe numra romakë.",
           "bday-calendar": "Kalendar muri me fletë që grisen, datë e madhe dhe ditë e rrethuar.",
-          "bday-cake-and-sparklers": "Tortë me kate me qirinj-shifra, fishekzjarrë dore dhe shkëlqim të ngrohtë."
+          "bday-cake-and-sparklers": "Tortë me kate dhe qirinj në formën e moshës. Ndizen qirinjtë, pastaj fishekzjarret e dorës."
         },
         "names": {
           "coastal-breeze": "Fllad deti",
@@ -1534,7 +1534,7 @@
     },
     "faq": {
       "title": "Pyetjet më të Shpeshta",
-      "subtitle": "Gjithçka që duhet të dini për IvyEvents",
+      "subtitle": "Gjithçka që duhet të dini për Ivy Events",
       "items": {
         "q1": {
           "question": "Si të krijoj një ftesë?",
@@ -1549,7 +1549,7 @@
           "answer": "Mysafirët përgjigjen me një klikim. Do t’i shihni përgjigjet në kohë reale dhe mund të dërgoni kujtesa për ata që nuk kanë përgjigjer."
         },
         "q5": {
-          "question": "A mund ta përdor IvyEvents për planifikim profesional?",
+          "question": "A mund ta përdor Ivy Events për planifikim profesional?",
           "answer": "Pa dyshim. Mund të menaxhoni ngjarje të shumta, të përdorni shabllone premium dhe të mbani gjithçka të organizuar për klientët."
         },
         "q6": {
@@ -2831,7 +2831,9 @@
         "days30": "30 ditë",
         "months12": "12 muaj",
         "months24": "24 muaj"
-      }
+      },
+      "over": "Edhe {price} mbi „{plan}“",
+      "allFrom": "Gjithçka nga {plan}, me {now} qasje në vend të {before}"
     },
     "compare": {
       "feature": "Funksionaliteti",
@@ -2929,15 +2931,15 @@
   "terms": {
     "title": "Kushtet dhe Rregullat",
     "lastUpdated": "Ndryshimi i fundit: Dhjetor 2026",
-    "intro": "Ju lutem lexoni me kujdes këto kushte përpara se të përdorni platformën IvyEvents.",
+    "intro": "Ju lutem lexoni me kujdes këto kushte përpara se të përdorni platformën Ivy Events.",
     "sections": {
       "acceptance": {
         "title": "1. Pranimi i Kushteve",
-        "text": "Duke aksesuar ose përdorur IvyEvents, ju pranoni këto Kushte dhe Rregulla. Nëse nuk jeni dakord, ju lutem mos i përdorni shërbimet tona."
+        "text": "Duke aksesuar ose përdorur Ivy Events, ju pranoni këto Kushte dhe Rregulla. Nëse nuk jeni dakord, ju lutem mos i përdorni shërbimet tona."
       },
       "services": {
         "title": "2. Përshkrimi i Shërbimeve",
-        "text": "IvyEvents ofron një platformë dixhitale për krijimin e ftesave, menaxhimin e listave të mysafirëve, gjurmimin e RSVP dhe organizimin e detajeve të ngjarjeve."
+        "text": "Ivy Events ofron një platformë dixhitale për krijimin e ftesave, menaxhimin e listave të mysafirëve, gjurmimin e RSVP dhe organizimin e detajeve të ngjarjeve."
       },
       "accounts": {
         "title": "3. Llogaritë e Përdoruesve",
@@ -2953,15 +2955,15 @@
       },
       "content": {
         "title": "6. Përmbajtja e Përdoruesit",
-        "text": "Ju ruani pronësinë mbi përmbajtjen që ngarkoni. Duke ngarkuar përmbajtje, ju i jepni IvyEvents licencë për ta shfaqur dhe përpunuar brenda platformës."
+        "text": "Ju ruani pronësinë mbi përmbajtjen që ngarkoni. Duke ngarkuar përmbajtje, ju i jepni Ivy Events licencë për ta shfaqur dhe përpunuar brenda platformës."
       },
       "liability": {
         "title": "7. Kufizimi i Përgjegjësisë",
-        "text": "IvyEvents ofrohet \"siç është\" pa garanci të asnjë lloji. Ne nuk jemi përgjegjës për dëme të tërthorta, të rastësishme ose pasojore."
+        "text": "Ivy Events ofrohet \"siç është\" pa garanci të asnjë lloji. Ne nuk jemi përgjegjës për dëme të tërthorta, të rastësishme ose pasojore."
       },
       "changes": {
         "title": "8. Ndryshimet e Kushteve",
-        "text": "Mund t'i përditësojmë këto kushte herë pas here. Përdorimi i vazhdueshëm i IvyEvents pas ndryshimeve përbën pranim të kushteve të reja."
+        "text": "Mund t'i përditësojmë këto kushte herë pas here. Përdorimi i vazhdueshëm i Ivy Events pas ndryshimeve përbën pranim të kushteve të reja."
       },
       "contact": {
         "title": "9. Kontakti",
@@ -5496,7 +5498,6 @@
       "WEDDING": {
         "title": "Ftesa për dasmë",
         "lead": "Ftesa dasme digjitale që mysafirët i hapin në telefon: me konfirmim të pjesëmarrjes, hartë deri te salla, program dhe numërim mbrapsht. Zgjidhni dizajnin, pastaj ndryshoni emrat, datën dhe ngjyrën.",
-        "choose": "Zgjidh dizajn dasme",
         "questions": [
           {
             "question": "Sa kushton një ftesë digjitale për dasmë?",
@@ -5510,12 +5511,12 @@
             "question": "Si ua dërgoj ftesën mysafirëve?",
             "answer": "Pas publikimit merrni një lidhje dhe një kod QR. Lidhjen e dërgoni përmes Viber, WhatsApp ose email. Mysafirët e hapin ftesën dhe përgjigjen aty, pa aplikacion."
           }
-        ]
+        ],
+        "compare": "Krahaso paketat për dasmë"
       },
       "BIRTHDAY": {
         "title": "Ftesa për ditëlindje",
         "lead": "Ftesa për ditëlindje fëmijësh dhe të rriturish: me konfirmim të pjesëmarrjes, hartë dhe program. Zgjidhni dizajnin, pastaj ndryshoni emrin, moshën dhe datën.",
-        "choose": "Zgjidh dizajn ditëlindjeje",
         "questions": [
           {
             "question": "Sa kushton një ftesë digjitale për ditëlindje?",
@@ -5529,12 +5530,12 @@
             "question": "A ka ftesa për 18, 30, 40 ose 50 vjet?",
             "answer": "Po. Te “Për të rritur” ka dizajne të veçanta, ndërsa moshën në ftesë e shkruani ju."
           }
-        ]
+        ],
+        "compare": "Krahaso paketat për ditëlindje"
       },
       "PROM": {
         "title": "Ftesa për mbrëmjen e maturës",
         "lead": "Klasa juaj, ftesa juaj e maturës: me shkollën, klasën dhe gjeneratën. Të ftuarit konfirmojnë me një prekje.",
-        "choose": "Zgjidh dizajn mature",
         "questions": [
           {
             "question": "Sa kushton një ftesë për maturë?",
@@ -5548,12 +5549,12 @@
             "question": "A mund të ngarkojnë mysafirët foto nga mbrëmja e maturës?",
             "answer": "Po, me paketën {plan} ose më të madhe. Mysafirët skanojnë kodin QR dhe ngarkojnë foto nga telefoni deri në 30 ditë pas ngjarjes."
           }
-        ]
+        ],
+        "compare": "Krahaso paketat për maturë"
       },
       "GRADUATION": {
         "title": "Ftesa për diplomim",
         "lead": "Ftesa për diplomim dhe festën e diplomës: me konfirmim të pjesëmarrjes, hartë dhe program. Zgjidhni dizajnin, pastaj ndryshoni emrin, datën dhe ngjyrën.",
-        "choose": "Zgjidh dizajn diplomimi",
         "questions": [
           {
             "question": "Sa kushton një ftesë për diplomim?",
@@ -5567,12 +5568,12 @@
             "question": "A mund të ngarkojnë mysafirët foto nga festa?",
             "answer": "Po, me paketën {plan} ose më të madhe. Mysafirët skanojnë kodin QR dhe ngarkojnë foto nga telefoni deri në 30 ditë pas ngjarjes."
           }
-        ]
+        ],
+        "compare": "Krahaso paketat për diplomim"
       },
       "CORPORATE": {
         "title": "Ftesa për konferenca dhe ngjarje biznesi",
         "lead": "Ftesa për konferenca, festa vjetore dhe promovime: me folës, agjendë, hartë dhe konfirmim të pjesëmarrjes. Zgjidhni dizajnin, pastaj shkruani detajet.",
-        "choose": "Zgjidh dizajn biznesi",
         "questions": [
           {
             "question": "Sa kushton një ftesë për ngjarje biznesi?",
@@ -5586,7 +5587,8 @@
             "question": "Si e di kush do të vijë?",
             "answer": "Pjesëmarrësit konfirmojnë në vetë ftesën. Ju në listë shihni kush ka konfirmuar, kush ka refuzuar dhe kush ende nuk është përgjigjur."
           }
-        ]
+        ],
+        "compare": "Krahaso paketat për biznes"
       }
     },
     "title": "Një dizajn për çdo rast",
@@ -5660,13 +5662,18 @@
       "any": "Shfaq të gjitha dizajnet"
     },
     "other": "Shfaq 10 të tjera",
-    "offer": "Publikimi nga {price} për një ngjarje, me konfirmim të pjesëmarrjes dhe listë mysafirësh. Ftesën e krijoni falas, paguani një herë para publikimit.",
+    "offer": "Publikimi nga {price} për ngjarje: konfirmim i pjesëmarrjes dhe listë mysafirësh. Redaktimi është falas.",
     "comparePlans": "Krahaso paketat",
     "questionsTitle": "Pyetje dhe përgjigje",
     "byName": "Të gjitha dizajnet sipas emrit",
     "similar": "Dizajne të ngjashme",
     "styleLine": "Stili: {styles}.",
-    "designPrice": "Publikimi nga {price} me paketën {plan}. Ndryshimi është falas."
+    "designPrice": "Publikimi nga {price} me paketën {plan}. Ndryshimi është falas.",
+    "about": {
+      "button": "Rreth dizajnit",
+      "occasion": "Rasti: {occasion}.",
+      "close": "Mbyll"
+    }
   },
   "dash": {
     "roleSwitchLabel": "Hapësira e punës",
@@ -7689,7 +7696,7 @@
       "design": "Dizajni",
       "details": "Detajet",
       "rsvp": "Konfirmimi i pjesëmarrjes",
-      "preview": "Pamja paraprake"
+      "preview": "Pamja para publikimit"
     },
     "status": {
       "complete": "Përfunduar",
@@ -7697,7 +7704,8 @@
       "incomplete": "Ende i papërfunduar",
       "optional": "Opsional",
       "skipped": "Anashkaluar",
-      "default": "Cilësimet standarde"
+      "default": "Cilësimet standarde",
+      "review": "Kontrolli i fundit"
     },
     "current": "hapi aktual",
     "position": "Hapi {n} nga {total}",
@@ -8206,7 +8214,7 @@
   },
   "vendorPlan": {
     "title": "Plani dhe pagesa",
-    "subtitle": "Plani juaj për t’u shfaqur në IvyEvents, pagesat dhe faturat.",
+    "subtitle": "Plani juaj për t’u shfaqur në Ivy Events, pagesat dhe faturat.",
     "nav": "Plani dhe pagesa",
     "loading": "Duke u ngarkuar…",
     "none": "Profili ende nuk ka plan. Fillon kur të miratohet.",
@@ -8246,7 +8254,7 @@
     "source": {
       "CARD": "Kartë",
       "BANK": "Fletëpagesë",
-      "ADMIN": "Nga IvyEvents"
+      "ADMIN": "Nga Ivy Events"
     },
     "method": {
       "CPAY": "Kartë",
@@ -8605,7 +8613,7 @@
     "ready": "Gati! Shpërndajeni linkun me mysafirët.",
     "another": "Krijo edhe një",
     "full": "Tashmë keni 3 faqe aktive. Për një të re, fshini njërën prej tyre.",
-    "blocked": "Faqja është çaktivizuar nga IvyEvents. Na shkruani nëse mendoni se është gabim.",
+    "blocked": "Faqja është çaktivizuar nga Ivy Events. Na shkruani nëse mendoni se është gabim.",
     "over": "Linku nuk hapet më: kaluan 30 ditë nga dasma.",
     "toInvitationNow": "Ftesa është publikuar, prandaj linku tani e hap atë.",
     "makeInvitation": "Krijo ftesën",
@@ -8703,18 +8711,21 @@
       "extraNoPrice": "shtohet veçmas",
       "months12": "po, 12 muaj",
       "months24": "po, 24 muaj"
+    },
+    "withGallery": {
+      "question": "Sa kushton një ftesë dasme me galeri QR?",
+      "answer": "Me ftesën {plan} dhe galerinë {galleryPlan} paguani {total} për një ngjarje: {price} për ftesën dhe {galleryPrice} për galerinë. Merrni 3 GB, ngarkim deri 30 ditë pas ngjarjes dhe qasje 12 muaj. Paketa {pro} kushton {proPrice} pa galeri, e cila edhe aty shtohet veçmas."
     }
   },
   "qrGallery": {
     "title": "Galeri me kod QR për fotot e mysafirëve",
     "lead": "Mysafirët skanojnë kodin në tavolinë dhe ngarkojnë fotot nga telefoni. Pa aplikacion dhe pa llogari. Ju i merrni të gjitha në një vend.",
     "pick": "Zgjidh galerinë",
-    "see": "Shiko pyetjet",
     "sample": "Shembull i kartelës për tavolinë",
-    "sampleNote": "Ky kod e hap këtë faqe, që të provoni si skanohet.",
+    "sampleNote": "Skanojeni me një telefon tjetër: hapet i njëjti shembull si me butonin.",
     "cardTitle": "Skano dhe ngarko një foto",
     "cardLine": "Pa aplikacion. Hap kamerën dhe skano.",
-    "qrAlt": "Kod QR që e hap këtë faqe",
+    "qrAlt": "Kod QR që hap shembullin për mysafirët",
     "stepsTitle": "Si funksionon për mysafirët",
     "steps": [
       {
@@ -8764,6 +8775,24 @@
     "finalTitle": "Mblidhni fotot sa janë ende të freskëta",
     "finalText": "Zgjidhni galerinë, shtypni kartelën dhe vendoseni në tavolina.",
     "faqLink": "Më shumë për galerinë me kod QR",
-    "seePackages": "Shiko të gjitha çmimet"
+    "seePackages": "Shiko të gjitha çmimet",
+    "demo": {
+      "open": "Provoje si mysafir",
+      "title": "Provoje si mysafir",
+      "lead": "Këtë e shohin mysafirët pasi ta skanojnë kodin. Zgjidhni nga tri fotot e përgatitura.",
+      "photos": [
+        "Çifti",
+        "Unazat",
+        "Karriget e zbukuruara"
+      ],
+      "preview": "Shiko",
+      "previewTitle": "Zgjedhja juaj",
+      "send": "Ngarko",
+      "back": "Ndrysho zgjedhjen",
+      "done": "Fotot janë në galeri",
+      "note": "Ky është një shembull. Fotot nuk ruhen.",
+      "again": "Provo përsëri",
+      "pick": "Zgjidh galerinë"
+    }
   }
 }

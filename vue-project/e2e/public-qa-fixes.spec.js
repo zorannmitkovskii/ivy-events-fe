@@ -95,7 +95,7 @@ test('the privacy policy exists in every language and the footer links it', asyn
 test('the home page opens a real design for every occasion, never a demo that is not there', async ({ page }) => {
   await page.goto('/mk')
   await expect(page.getByTestId('hero-example')).toHaveAttribute('href', '/mk/invitations/elegant-chateau')
-  const hrefs = await page.locator('#demo a[href*="/invitations/"], .examples a[href*="/invitations/"]')
+  const hrefs = await page.locator('#examples a[href*="/invitations/"]')
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
   expect(hrefs).toHaveLength(5)
   expect(hrefs.filter((h) => h.includes('/invitations/demo-'))).toEqual([])
@@ -136,4 +136,31 @@ test('the packages page says its headline once', async ({ page }) => {
   const headline = words(await page.locator('h1').innerText())
   const subheads = (await page.locator('h2').allInnerTexts()).map(words)
   expect(subheads).not.toContain(headline)
+})
+
+test('the examples and the guest demo on the home page have an address each', async ({ page }) => {
+  for (const [id, heading] of [['examples', 'examples-title'], ['demo', 'guest-demo-title']]) {
+    await page.goto(`/mk#${id}`)
+    await page.reload()
+    await expect(page.locator(`[id="${id}"]`)).toHaveCount(1)
+    await expect(page.locator(`#${id} #${heading}`)).toBeInViewport()
+  }
+})
+
+test('the button on the gallery page leads to the example a guest can try, on a phone too', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/mk/qr-galerija')
+  await page.getByTestId('gallery-demo-open').click()
+  await expect(page).toHaveURL(/#try$/)
+  await expect(page.getByTestId('gallery-demo-photo').first()).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0)
+})
+
+test('an answer opened in the FAQ is open again after a reload', async ({ page }) => {
+  await page.goto('/mk/faq?utm_source=viber')
+  await page.locator('#photos .faq-question').click()
+  await expect(page).toHaveURL(/\/mk\/faq\?utm_source=viber#photos$/)
+  await page.reload()
+  await expect(page.locator('#photos .faq-question')).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#photos .faq-question')).toBeInViewport()
 })

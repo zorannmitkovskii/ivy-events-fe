@@ -54,7 +54,7 @@ describe('a design demo names itself', () => {
     const t = (key, values = {}) => at(key).replace(/\{(\w+)\}/g, (_, name) => values[name])
     const copy = designSeoCopy(demo('garden-gate'))
     expect(designSeoText(copy, 'title', { t, te: (key) => !!at(key) })).toBe('Градинска порта: дигитална покана за свадба')
-    expect(designSeoText(copy, 'description', { t, te: (key) => !!at(key) })).toMatch(/^Ковано железо, .*„Градинска порта“/)
+    expect(designSeoText(copy, 'description', { t, te: (key) => !!at(key) })).toMatch(/^Порта од ковано железо .*бели рози.*„Градинска порта“/)
     expect(designSeoText(copy, 'title', { t, te: () => false })).toBe('Garden Gate: дигитална покана за свадба')
   })
 

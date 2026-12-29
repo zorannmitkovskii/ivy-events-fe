@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { STATIC_PAGES, pagesFor, similarDesigns, translator, withBody } from '../../scripts/prerender-pages.mjs'
+import { STATIC_PAGES, pagesFor, translator, withBody } from '../../scripts/prerender-pages.mjs'
 import { renderHtml } from '../../scripts/prerender-shared.mjs'
 import { CATEGORY_PAGES, categorySlug, designSeoKind } from '@/utils/designSeo'
+import { similarDesigns } from '@/utils/similarDesigns'
 import { stylesOf } from '@/config/designStyles'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
@@ -130,6 +131,14 @@ describe('the prices in the pages', () => {
   it('answers what an occasion costs', () => {
     expect(body('mk/designs/wedding')).toContain('<h3>Колку чини дигитална покана за свадба?</h3>')
     expect(body('mk/designs/wedding')).not.toMatch(/\{\w+\}/)
+  })
+
+  it('adds a wedding invitation and a gallery up in three places, apart from Pro', () => {
+    for (const path of ['mk/faq', 'mk/designs/wedding', 'mk/qr-galerija']) {
+      expect(body(path), path).toMatch(/Колку чини свадбена покана со QR галерија\?<\/h3>\n<p>[^<]*4\.999[^<]*2\.999[^<]*2\.000[^<]*Pro чини 4\.999/)
+    }
+    expect(body('mk/designs/prom')).not.toContain('QR галерија?')
+    expect(body('mk/designs/wedding')).toContain('/mk/packages?category=wedding">Спореди свадбени пакети</a>')
   })
 
   it('writes the pages without prices when the API gave none', () => {

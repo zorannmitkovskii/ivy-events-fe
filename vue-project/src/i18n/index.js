@@ -36,6 +36,13 @@ export function initialLocale() {
   return detectLocale();
 }
 
+const MK_PLURAL = new Intl.PluralRules("mk");
+
+/** "21 дизајн" but "11 дизајни" and "111 дизајни": the last digits decide, not only 1. */
+export function macedonianPlural(count, forms) {
+  return forms === 2 ? Number(MK_PLURAL.select(count) !== "one") : Math.min(count, forms - 1);
+}
+
 const i18n = createI18n({
   legacy: false, // ✅ REQUIRED for useI18n()
   locale: detectLocale(),
@@ -45,6 +52,7 @@ const i18n = createI18n({
   // Macedonian happens to be loaded already.
   fallbackLocale: FALLBACK_LOCALE,
   messages: preloaded || {},
+  pluralRules: { mk: macedonianPlural },
 });
 
 const loaded = new Set(preloaded ? Object.keys(preloaded) : []);

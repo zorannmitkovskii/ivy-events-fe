@@ -1,6 +1,5 @@
 <template>
-  <!-- #demo: links to the old recordings section land on the live examples. -->
-  <section class="section examples" id="demo" aria-labelledby="examples-title">
+  <section class="section examples" id="examples" aria-labelledby="examples-title">
     <div class="wrap">
       <div class="head">
         <div>
@@ -36,6 +35,7 @@ const lang = computed(() => route.params.lang || 'mk')
 </script>
 
 <style scoped>
+.examples {scroll-margin-top:72px}
 .head {display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:28px}
 .head p {margin-top:12px;font-size:18px;color:var(--ink-2);max-width:52ch}
 .head .btn {flex:none}

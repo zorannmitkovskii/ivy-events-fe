@@ -1,16 +1,18 @@
 <template>
   <SitePage>
-    <section class="page-hero">
+    <!-- An occasion's page is a list: its price in one line, then the designs. -->
+    <section class="page-hero" :class="{ 'of-occasion': occasion }">
       <div class="wrap">
-        <h1>{{ heading.title }}</h1>
-        <p class="lead">{{ heading.lead }}</p>
-        <p v-if="offer" class="offer" data-testid="category-offer">
-          {{ offer }}
-          <router-link :to="{ name: 'packages', params: { lang }, query: { category: categorySlug(category) } }">{{ t('designs.comparePlans') }}</router-link>
-        </p>
+        <div>
+          <h1>{{ heading.title }}</h1>
+          <p v-if="!occasion" class="lead">{{ heading.lead }}</p>
+          <p v-else class="offer" data-testid="category-offer">
+            {{ offer }}
+            <router-link :to="{ name: 'packages', params: { lang }, query: { category: categorySlug(category) } }">{{ t(`designs.byCategory.${category}.compare`) }}</router-link>
+          </p>
+        </div>
         <div class="row">
-          <a v-if="category !== ALL" class="btn btn-primary" href="#designs" @click.prevent="toList">{{ t(`designs.byCategory.${category}.choose`) }}</a>
-          <router-link class="btn" :class="category === ALL ? 'btn-primary' : 'btn-ghost'" :to="createTo" @click="passCategory">
+          <router-link class="btn" :class="occasion ? 'btn-ghost' : 'btn-primary'" :to="createTo" @click="passCategory">
             {{ t('header.actions.createInvitation') }}
           </router-link>
           <router-link v-if="category === 'CORPORATE'" class="btn btn-ghost" :to="`/${lang}/invitations/corp-conference`">
@@ -35,6 +37,7 @@
 
         <!-- Choices on this page, not addresses of their own for a search
              engine: hence buttons. -->
+        <div v-if="groups.length" class="choices">
         <div v-for="group in groups" :key="group.key" class="choice">
           <span :id="`filter-${group.key}`">{{ group.label }}</span>
           <div class="filters" role="group" :aria-labelledby="`filter-${group.key}`" :data-testid="`${group.key}-filter`">
@@ -48,6 +51,7 @@
               @click="pick(group.key, option.value)"
             >{{ option.label }}</button>
           </div>
+        </div>
         </div>
 
         <div v-if="loading" class="empty" role="status">{{ t('designs.loading') }}</div>
@@ -137,7 +141,7 @@
 
     <section v-if="questions.length" class="section" style="padding-top: 0" data-testid="category-questions">
       <div class="wrap split">
-        <div class="section-head" style="margin: 0"><h2>{{ t('designs.questionsTitle') }}</h2></div>
+        <div class="section-head" style="margin: 0"><h2>{{ t('designs.questionsTitle') }}</h2><p>{{ heading.lead }}</p></div>
         <div>
           <details v-for="(item, i) in questions" :key="item.question" :open="i === 0">
             <summary>{{ item.question }}</summary>
@@ -175,7 +179,7 @@ import { isPremiumDesign } from '@/animated'
 import PremiumBadge from '@/components/ui/PremiumBadge.vue'
 import { drawOrder, visitSeed } from '@/composables/useTenDesigns'
 import { cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
-import { answeredQuestions, filled, offerValues } from '@/utils/packagePrice'
+import { answeredQuestions, filled, offerValues, withGalleryQuestion } from '@/utils/packagePrice'
 import { useSavedDesigns } from '@/composables/useSavedDesigns'
 import { defaultThumbnail, inRankOrder, templateTraits } from '@/utils/templateCatalog'
 import { AUDIENCES, looksAmong, PURPOSES, stylesOf } from '@/config/designStyles'
@@ -240,18 +244,27 @@ watch(() => [route.params.category, route.query.category], () => { category.valu
 
 /* A category with its own page says so in the heading — "Wedding invitations",
    not "A design for every occasion" over a list of wedding designs. */
+const occasion = computed(() => hasCategoryPage(category.value))
 const heading = computed(() =>
-  hasCategoryPage(category.value)
+  occasion.value
     ? { title: t(`designs.byCategory.${category.value}.title`), lead: t(`designs.byCategory.${category.value}.lead`) }
     : { title: t('designs.title'), lead: t('designs.lead') })
 
 /* What the occasion costs and its questions, as soon as the prices are read. */
 const sums = computed(() => offerValues(packagesOf(category.value), category.value, locale.value))
 const offer = computed(() => (hasCategoryPage(category.value) ? filled(tm('designs.offer'), sums.value) : null))
-const questions = computed(() => (hasCategoryPage(category.value)
-  ? answeredQuestions(tm(`designs.byCategory.${category.value}.questions`), sums.value)
-  : []))
-watch(category, (value) => { if (hasCategoryPage(value)) loadPackages(value).catch(() => {}) }, { immediate: true })
+const questions = computed(() => {
+  if (!occasion.value) return []
+  const own = answeredQuestions(tm(`designs.byCategory.${category.value}.questions`), sums.value)
+  // A wedding's gallery is not in its packages: what the two cost together.
+  const both = category.value === 'WEDDING'
+    && withGalleryQuestion(tm('priceOverview.withGallery'), packagesOf('WEDDING'), packagesOf('GALLERY'), locale.value)
+  return both ? [...own, both] : own
+})
+watch(category, (value) => {
+  if (hasCategoryPage(value)) loadPackages(value).catch(() => {})
+  if (value === 'WEDDING') loadPackages('GALLERY').catch(() => {})
+}, { immediate: true })
 
 function categoryTo(value) {
   if (value === ALL) return { name: 'designs', params: { lang: lang.value } }
@@ -403,9 +416,6 @@ async function showMore() {
   // The keyboard goes on with the first new design; the page stays put.
   grid.value?.querySelectorAll('h3')[before]?.focus({ preventScroll: true })
 }
-function toList() {
-  document.getElementById('designs')?.scrollIntoView({ behavior: 'smooth' })
-}
 
 /* What publishing with a design costs: the cheapest package that has it. */
 watch(designs, (list) => {
@@ -490,7 +500,12 @@ const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.4 4.5 6.9 4.5c2.2 0 3.9 1.2 5
 </script>
 
 <style scoped>
-.offer {margin-top:14px;max-width:60ch;font-size:16px;color:var(--ink-2)}
+/* Room for the line before the price is read, so the list does not jump. */
+.offer {margin-top:10px;min-height:1.5em;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.ivy-site .page-hero.of-occasion {padding:clamp(24px,3vw,36px) 0 20px}
+.of-occasion .wrap {display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+.ivy-site .page-hero.of-occasion h1 {max-width:none;font-size:clamp(34px,3.6vw,48px)}
+.ivy-site .page-hero.of-occasion .row {margin-top:0}
 .offer a {font-weight:600;color:var(--ivy);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .by-name {margin-top:36px}
 .by-name ul {columns:4 200px;column-gap:24px;margin:0;padding:0 0 22px;list-style:none;font-size:16px}

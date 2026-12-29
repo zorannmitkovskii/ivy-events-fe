@@ -14,8 +14,9 @@
  */
 
 import { breadcrumbList } from '../src/utils/breadcrumbs.js'
+import { similarDesigns } from '../src/utils/similarDesigns.js'
 import {
-  answeredQuestions, cheapestOf, filled, forSale, galleryStatus, offerValues, packageName, priceText, whoForKeys,
+  answeredQuestions, cheapestOf, filled, forSale, galleryStatus, offerValues, packageName, priceText, whoForKeys, withGalleryQuestion,
 } from '../src/utils/packagePrice.js'
 
 export const SITE_NAME = 'Ivy Events'
@@ -72,16 +73,6 @@ function tableHtml(head, rows) {
   return `<table>\n<thead>${row(head, 'th')}</thead>\n<tbody>\n${rows.map((cells) => row(cells, 'td')).join('\n')}\n</tbody>\n</table>`
 }
 
-/** Designs of the same occasion that share the most styles with this one. */
-export function similarDesigns(design, designs, most = 6) {
-  const styles = design.styles || []
-  const shared = (other) => (other.styles || []).filter((style) => styles.includes(style)).length
-  return designs
-    .filter((other) => other.id !== design.id && other.category === design.category && shared(other))
-    .sort((a, b) => shared(b) - shared(a))
-    .slice(0, most)
-}
-
 function faqHtml(faqs) {
   return faqs.map((faq) => `<h3>${escapeHtml(faq.question)}</h3>\n<p>${escapeHtml(faq.answer)}</p>`).join('\n')
 }
@@ -133,6 +124,10 @@ export function pagesFor(lang, messages, data, baseUrl) {
   ])
   const nameOf = (design) => t(`onboarding.invitations.card.names.${design.id}`) ?? design.name
 
+  // What a wedding's invitation and gallery cost together; no price, no question.
+  const withGallery = [withGalleryQuestion(messages[lang].priceOverview.withGallery, packages.WEDDING, packages.GALLERY, lang)].filter(Boolean)
+  const comparePath = (category) => `packages?category=${data.categorySlug(category)}`
+
   /** Every package of every occasion: the same rows as PriceOverview.vue. */
   function pricesHtml() {
     const galleryFrom = priceText(cheapestOf(packages.GALLERY, 'GALLERY'), lang)
@@ -163,7 +158,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
       `<ol>\n${q.steps.map((step) => `<li>${escapeHtml(`${step.title}: ${step.text}`)}</li>`).join('\n')}\n</ol>`,
       ...(rows.length ? [heading2(q.compareTitle), tableHtml([q.plan, q.price, q.storage, q.upload, q.access], rows)] : []),
       paragraph(q.difference),
-      heading2(q.questionsTitle), faqHtml(q.questions),
+      heading2(q.questionsTitle), faqHtml([...q.questions, ...withGallery]),
       list([link(url('packages'), q.seePackages), link(url('designs'), t('designs.title'))]),
     ].join('\n')
   }
@@ -191,7 +186,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
       lead = t('designs.lead')
       extra = list(categoryLinks)
     } else if (page.seoKey === 'faq') {
-      const faqs = [...validFaqs(messages[lang].faqPageFaqs ?? messages.en.faqPageFaqs), ...validFaqs(data.extraFaqs?.[lang])]
+      const faqs = [...validFaqs(messages[lang].faqPageFaqs ?? messages.en.faqPageFaqs), ...withGallery, ...validFaqs(data.extraFaqs?.[lang])]
       heading = t('faq.heroTitle') ?? title
       lead = t('faq.heroLead') ?? description
       extra = faqHtml(faqs)
@@ -229,7 +224,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
     const designs = data.designs.filter((design) => design.category === category)
     const values = offerValues(packages[category], category, lang)
     const copy = messages[lang].designs.byCategory[category]
-    const questions = answeredQuestions(copy.questions, values)
+    const questions = [...answeredQuestions(copy.questions, values), ...(category === 'WEDDING' ? withGallery : [])]
     const offer = filled(messages[lang].designs.offer, values)
     pages.push({
       segments: [lang, 'designs', data.categorySlug(category)],
@@ -240,7 +235,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
         t(`designs.byCategory.${category}.lead`),
         [
           paragraph(offer),
-          anchor(url('packages'), t('designs.comparePlans')),
+          anchor(url(comparePath(category)), copy.compare),
           list([...designs.map((design) => link(url(`invitations/${design.id}`), nameOf(design))), create]),
           ...(questions.length ? [heading2(t('designs.questionsTitle')), faqHtml(questions)] : []),
         ].filter(Boolean).join('\n'),
@@ -274,7 +269,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
         ...(hasPage ? [[t(`seo.designsCategory.${design.category}.title`), `designs/${data.categorySlug(design.category)}`]] : []),
         [title, path],
       )),
-      body: bodyOf(title, description, `${facts}\n${list([back, link(url('packages'), t('designs.comparePlans')), create])}`),
+      body: bodyOf(title, description, `${facts}\n${list([back, hasPage ? link(url(comparePath(design.category)), t(`designs.byCategory.${design.category}.compare`)) : link(url('packages'), t('designs.comparePlans')), create])}`),
     })
   }
 

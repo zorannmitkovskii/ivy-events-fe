@@ -66,3 +66,24 @@ export const whoForKeys = (pkg) => [
   ...(pkg.packageCategory === 'CORPORATE' ? [`packages.whoForCorporate.${pkg.packageType}`] : []),
   `packages.whoFor.${pkg.packageType}`,
 ]
+
+/**
+ * "How much is a wedding invitation with a gallery": two things bought
+ * together, so the sum is worked out here and never typed. Null while either
+ * price is not known.
+ *
+ * @param item the question and answer with `{values}` (priceOverview.withGallery)
+ */
+export function withGalleryQuestion(item, weddingPackages, galleryPackages, locale) {
+  const invitation = cheapestOf(weddingPackages, 'WEDDING')
+  const gallery = cheapestOf(galleryPackages, 'GALLERY')
+  const pro = forSale(weddingPackages, 'WEDDING').find((pkg) => pkg.packageType === 'INV_PRO')
+  if (!item || !invitation || !gallery || !pro) return null
+  const total = formatMoney(amountOf(invitation) + amountOf(gallery), invitation.currency || DEFAULT_CURRENCY, locale)
+  return answeredQuestions([item], {
+    total,
+    plan: packageName(invitation, locale), price: priceText(invitation, locale),
+    galleryPlan: packageName(gallery, locale), galleryPrice: priceText(gallery, locale),
+    pro: packageName(pro, locale), proPrice: priceText(pro, locale),
+  })[0] || null
+}

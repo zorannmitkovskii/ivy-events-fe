@@ -19,12 +19,13 @@ vi.mock('@/layouts/SitePage.vue', () => ({ default: { template: '<main><slot /><
 
 vi.mock('@/services/package.service', () => ({
   packageService: {
-    listByCategory: (category) => Promise.resolve(category === 'WEDDING'
+    listByCategory: (category) => Promise.resolve(category === 'GALLERY' ? [{ packageType: 'GALLERY_BASIC', name: 'BASIC', price: 2000 }] : category === 'WEDDING'
       ? [{ packageType: 'INV_BASIC', name: 'BASIC', price: 2999 }, { packageType: 'INV_PRO', name: 'PRO', price: 4999 }]
       : [{ packageType: 'INV_BASIC', name: 'Покана', price: 990 }]),
   },
 }))
 
+const { forgetPackages } = await import('@/composables/usePackagePrices')
 const { default: Page, forgetCatalogue } = await import('@/pages/InvitationDesignsPage.vue')
 
 const empty = { template: '<div />' }
@@ -52,6 +53,7 @@ const cards = (wrapper) => wrapper.findAll('.design')
 beforeEach(() => {
   forgetDesigns()
   forgetCatalogue()
+  forgetPackages()
   localStorage.clear()
 })
 const names = (wrapper) => cards(wrapper).map((card) => card.find('h3').text())
@@ -92,9 +94,11 @@ describe('the catalogue', () => {
     const { wrapper } = await open('/mk/designs/wedding')
     expect(wrapper.get('[data-testid="category-offer"]').text()).toContain('2.999')
     const questions = wrapper.get('[data-testid="category-questions"]')
-    expect(questions.findAll('details')).toHaveLength(3)
+    expect(questions.findAll('details')).toHaveLength(4)
     expect(questions.text()).toContain('го добивате пакетот Pro.')
     expect(questions.text()).not.toMatch(/[{}]/)
+    // The invitation and the gallery together, added up from the two prices.
+    expect(questions.text()).toMatch(/Basic галерија плаќате 4\.999/)
     const all = templates.filter((tpl) => tpl.eventCategory === 'WEDDING')
     expect(wrapper.findAll('[data-testid="designs-by-name"] a').map((a) => a.attributes('href')).sort())
       .toEqual(all.map((tpl) => `/mk/${tpl.path}`).sort())

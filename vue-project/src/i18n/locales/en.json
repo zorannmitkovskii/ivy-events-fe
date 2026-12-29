@@ -409,7 +409,7 @@
   },
   "footer": {
     "brand": {
-      "logo": "IvyEvents",
+      "logo": "Ivy Events",
       "tagline": "Digital invitations and event planning, made in Skopje for guests everywhere."
     },
     "columns": {
@@ -449,7 +449,7 @@
     }
   },
   "header": {
-    "logo": "IvyEvents",
+    "logo": "Ivy Events",
     "actions": {
       "signIn": "Sign In",
       "getStartedFree": "Get Started Free",
@@ -938,10 +938,10 @@
           }
         },
         "designs": {
-          "coastal-breeze": "Soft sea blue and coral, classic serif headings, opened from an envelope with a gold seal.",
+          "coastal-breeze": "An envelope with a wax seal opens and a card slides out. Sea blue, coral and classic lettering.",
           "parisian-wedding": "Gold and blush tones with elegant serif type, opened through French doors.",
           "persian-wedding": "Pink and lavender with deep rose text, revealed behind a red curtain.",
-          "elegant-chateau": "Warm taupe and sand tones, opened through baroque doors.",
+          "elegant-chateau": "Two wooden doors under an arch open onto an invitation in warm taupe and sand.",
           "modern-collage": "Bold rose red on soft stone, opened from an envelope with a blue and red seal.",
           "editorial": "Slate and grey with sharp corners, like a magazine page, opened through white doors.",
           "ohrid": "White paper, lake blue and pearl, with waves between the parts.",
@@ -1028,10 +1028,10 @@
           "pearl-shell": "Golden sand, sea foam, mother-of-pearl and pearls.",
           "porcelain-relief": "White porcelain with sculpted roses and peonies, white on white.",
           "velvet-album": "A velvet cover, an old gold laurel frame and a thick cream page.",
-          "garden-gate": "Wrought iron, white roses and a garden at dusk with string lights.",
+          "garden-gate": "A wrought-iron gate covered in white roses opens onto a garden at dusk with string lights.",
           "grad-academic": "Navy and gold, a laurel crest and a formal serif.",
           "grad-diploma": "Paper with an engraved frame like a real diploma, with a seal.",
-          "grad-minimal": "Plenty of white space, a large name and one colour.",
+          "grad-minimal": "A letter folds into a paper plane and takes off. Then a white page with a blue graduation cap and a large name.",
           "grad-chalkboard": "A school blackboard, chalk handwriting and sketches.",
           "grad-gala": "An evening invitation with gold foil and confetti.",
           "grad-yearbook": "Like a yearbook page, with columns and a large photo.",
@@ -1052,7 +1052,7 @@
           "corp-classic": "Navy and gold, a serif and thin frames for a formal business dinner.",
           "corp-swiss": "A strict grid, large numerals and one colour, no ornament.",
           "corp-glass": "Frosted glass, reflections and a tower in cool blues.",
-          "corp-conference": "An agenda with large times and a hall with your seat marked.",
+          "corp-conference": "A badge on a lanyard turns and reveals the agenda, with large times and a hall with your seat marked.",
           "corp-tech": "A dark background, a glowing mesh and a neon accent.",
           "corp-hackathon": "A terminal with a blinking cursor and frames made of characters.",
           "corp-launch": "A dark stage, one beam of light and a shape under a cloth.",
@@ -1062,7 +1062,7 @@
           "corp-new-year": "Midnight blue, fireworks and a city skyline.",
           "corp-winter": "Pine sprigs, frost and silver, quiet elegance.",
           "corp-terrace": "A sunset, palms in silhouette and string lights.",
-          "corp-mountain": "A topographic map with a trail to the summit.",
+          "corp-mountain": "A compass shows the trail on a topographic map, all the way to the flag on the summit.",
           "corp-lake": "A rowing boat on blue water, seen from above.",
           "corp-workshop": "A board with sticky notes, markers and arrows.",
           "corp-training": "A notebook, a pencil and underlined notes.",
@@ -1099,7 +1099,7 @@
           "corp-gradient": "Soft colours and glass cards for a software company.",
           "corp-folk": "Embroidery geometry in a modern business style.",
           "corp-photo": "A full-screen photo with thin white text.",
-          "prom-red-carpet": "Black, red velvet and gold, like a premiere.",
+          "prom-red-carpet": "A red carpet between gold posts leads to a lit doorway, with camera flashes as at a premiere.",
           "prom-disco": "A deep violet night, mirror tiles and reflections.",
           "prom-neon": "A brick wall and neon tubes in pink and turquoise.",
           "prom-chalkboard": "A green board, chalk handwriting and a wooden frame.",
@@ -1115,7 +1115,7 @@
           "prom-skyline": "The city skyline at night and bokeh lights.",
           "prom-peonies": "Peonies, blush and rose gold.",
           "prom-velvet": "Emerald velvet, gold embroidery, classic elegance.",
-          "prom-tuxedo": "A satin lapel, a bow tie and a white shirt.",
+          "prom-tuxedo": "A gold star with the graduate’s name, then a black tuxedo with a bow tie and a white shirt.",
           "prom-pop-art": "Comics, halftone dots, speech bubbles and bold colours.",
           "prom-certificate": "A guilloche frame, a seal, a ribbon and formal script.",
           "prom-playlist": "A music player: the programme is a track list, with a record on the cover.",
@@ -1147,7 +1147,7 @@
           "kids-penguins": "Ice floes, penguins in scarves and an igloo.",
           "kids-bees": "Honeycomb, bees, ladybirds and daisies.",
           "kids-flower-garden": "Flower pots, tulips, a watering can and butterflies.",
-          "kids-kittens": "Kittens, balls of yarn and paws.",
+          "kids-kittens": "An orange kitten rolls a ball of yarn, then holds up the card with the child’s name and age.",
           "kids-puppies": "Puppies, bones, a kennel and balls.",
           "kids-dragon-knight": "A stone tower, a green dragon, a shield and a sword.",
           "kids-ninjas": "Bamboo, paper doors and a moon.",
@@ -1243,7 +1243,7 @@
           "bday-surprise": "A secret party with a keyhole, a finger on the lips and a light bulb.",
           "bday-pocket-watch": "An old pocket watch, cogs, a chain and Roman numerals.",
           "bday-calendar": "A tear-off wall calendar with a big date and a circled day.",
-          "bday-cake-and-sparklers": "A tiered cake with number candles, sparklers and a warm glow."
+          "bday-cake-and-sparklers": "A tiered cake with candles shaped like the age. The candles light up, then the sparklers."
         },
         "names": {
           "coastal-breeze": "Coastal Breeze",
@@ -1686,7 +1686,7 @@
     },
     "faq": {
       "title": "Frequently Asked Questions",
-      "subtitle": "Everything you need to know about IvyEvents",
+      "subtitle": "Everything you need to know about Ivy Events",
       "items": {
         "q1": {
           "question": "How do I create an invitation?",
@@ -1701,7 +1701,7 @@
           "answer": "Guests RSVP with one click. You'll see responses in real-time and can send reminders to guests who haven't replied."
         },
         "q5": {
-          "question": "Can I use IvyEvents for professional event planning?",
+          "question": "Can I use Ivy Events for professional event planning?",
           "answer": "Definitely. You can manage multiple events, use premium templates, and keep everything organized for clients."
         },
         "q6": {
@@ -2983,7 +2983,9 @@
         "days30": "30 days",
         "months12": "12 months",
         "months24": "24 months"
-      }
+      },
+      "over": "{price} more than “{plan}”",
+      "allFrom": "Everything in {plan}, with {now} of access instead of {before}"
     },
     "compare": {
       "feature": "Feature",
@@ -3081,15 +3083,15 @@
   "terms": {
     "title": "Terms & Conditions",
     "lastUpdated": "Last updated: December 2026",
-    "intro": "Please read these terms and conditions carefully before using the IvyEvents platform.",
+    "intro": "Please read these terms and conditions carefully before using the Ivy Events platform.",
     "sections": {
       "acceptance": {
         "title": "1. Acceptance of Terms",
-        "text": "By accessing or using IvyEvents, you agree to be bound by these Terms & Conditions. If you do not agree, please do not use our services."
+        "text": "By accessing or using Ivy Events, you agree to be bound by these Terms & Conditions. If you do not agree, please do not use our services."
       },
       "services": {
         "title": "2. Description of Services",
-        "text": "IvyEvents provides a digital platform for creating event invitations, managing guest lists, tracking RSVPs, and organizing event details. Services are available through web browsers and mobile devices."
+        "text": "Ivy Events provides a digital platform for creating event invitations, managing guest lists, tracking RSVPs, and organizing event details. Services are available through web browsers and mobile devices."
       },
       "accounts": {
         "title": "3. User Accounts",
@@ -3105,15 +3107,15 @@
       },
       "content": {
         "title": "6. User Content",
-        "text": "You retain ownership of content you upload. By uploading content, you grant IvyEvents a license to display and process it within the platform. You must not upload illegal or harmful content."
+        "text": "You retain ownership of content you upload. By uploading content, you grant Ivy Events a license to display and process it within the platform. You must not upload illegal or harmful content."
       },
       "liability": {
         "title": "7. Limitation of Liability",
-        "text": "IvyEvents is provided \"as is\" without warranties of any kind. We are not liable for any indirect, incidental, or consequential damages arising from use of the platform."
+        "text": "Ivy Events is provided \"as is\" without warranties of any kind. We are not liable for any indirect, incidental, or consequential damages arising from use of the platform."
       },
       "changes": {
         "title": "8. Changes to Terms",
-        "text": "We may update these terms from time to time. Continued use of IvyEvents after changes constitutes acceptance of the new terms."
+        "text": "We may update these terms from time to time. Continued use of Ivy Events after changes constitutes acceptance of the new terms."
       },
       "contact": {
         "title": "9. Contact",
@@ -5496,7 +5498,6 @@
       "WEDDING": {
         "title": "Wedding invitations",
         "lead": "Digital wedding invitations your guests open on their phone: with RSVP, a map to the venue, the running order and a countdown. Pick a design, then change the names, the date and the colour.",
-        "choose": "Choose a wedding design",
         "questions": [
           {
             "question": "How much does a digital wedding invitation cost?",
@@ -5510,12 +5511,12 @@
             "question": "How do I send the invitation to my guests?",
             "answer": "After publishing you get a link and a QR code. Send the link on Viber, WhatsApp or by email. Guests open the invitation and reply on it, with no app."
           }
-        ]
+        ],
+        "compare": "Compare wedding plans"
       },
       "BIRTHDAY": {
         "title": "Birthday invitations",
         "lead": "Invitations for children’s and adults’ birthdays, with RSVP, a map and the running order. Pick a design, then change the name, the age and the date.",
-        "choose": "Choose a birthday design",
         "questions": [
           {
             "question": "How much does a digital birthday invitation cost?",
@@ -5529,12 +5530,12 @@
             "question": "Are there invitations for an 18th, 30th, 40th or 50th birthday?",
             "answer": "Yes. “For adults” has its own designs, and you enter the age shown on the invitation."
           }
-        ]
+        ],
+        "compare": "Compare birthday plans"
       },
       "PROM": {
         "title": "Prom invitations",
         "lead": "Your class, your prom invitation: with the school, the class and the year. Guests reply with one tap.",
-        "choose": "Choose a prom design",
         "questions": [
           {
             "question": "How much does a prom invitation cost?",
@@ -5548,12 +5549,12 @@
             "question": "Can guests upload photos from the prom?",
             "answer": "Yes, on the {plan} plan or higher. Guests scan a QR code and upload photos from their phone for up to 30 days after the event."
           }
-        ]
+        ],
+        "compare": "Compare prom plans"
       },
       "GRADUATION": {
         "title": "Graduation invitations",
         "lead": "Invitations for a graduation and its party, with RSVP, a map and the running order. Pick a design, then change the name, the date and the colour.",
-        "choose": "Choose a graduation design",
         "questions": [
           {
             "question": "How much does a graduation invitation cost?",
@@ -5567,12 +5568,12 @@
             "question": "Can guests upload photos from the party?",
             "answer": "Yes, on the {plan} plan or higher. Guests scan a QR code and upload photos from their phone for up to 30 days after the event."
           }
-        ]
+        ],
+        "compare": "Compare graduation plans"
       },
       "CORPORATE": {
         "title": "Invitations for conferences and business events",
         "lead": "Invitations for conferences, annual celebrations and launches, with speakers, an agenda, a map and RSVP. Pick a design, then enter the details.",
-        "choose": "Choose a business design",
         "questions": [
           {
             "question": "How much does an invitation for a business event cost?",
@@ -5586,7 +5587,8 @@
             "question": "How do I know who is coming?",
             "answer": "Attendees confirm on the invitation itself. Your list shows who confirmed, who declined and who has not replied yet."
           }
-        ]
+        ],
+        "compare": "Compare business plans"
       }
     },
     "title": "A design for every occasion",
@@ -5660,13 +5662,18 @@
       "any": "Show all designs"
     },
     "other": "Show another 10",
-    "offer": "Publishing from {price} per event, with RSVP and a guest list. Making the invitation is free; you pay once, before publishing.",
+    "offer": "Publishing from {price} per event: RSVP and a guest list. Editing is free.",
     "comparePlans": "Compare plans",
     "questionsTitle": "Questions and answers",
     "byName": "All designs by name",
     "similar": "Similar designs",
     "styleLine": "Style: {styles}.",
-    "designPrice": "Publishing from {price} on the {plan} plan. Editing is free."
+    "designPrice": "Publishing from {price} on the {plan} plan. Editing is free.",
+    "about": {
+      "button": "About this design",
+      "occasion": "Occasion: {occasion}.",
+      "close": "Close"
+    }
   },
   "dash": {
     "roleSwitchLabel": "Workspace",
@@ -7689,7 +7696,7 @@
       "design": "Design",
       "details": "Details",
       "rsvp": "RSVP",
-      "preview": "Preview"
+      "preview": "Preview before publishing"
     },
     "status": {
       "complete": "Done",
@@ -7697,7 +7704,8 @@
       "incomplete": "Not done yet",
       "optional": "Optional",
       "skipped": "Skipped",
-      "default": "Standard settings"
+      "default": "Standard settings",
+      "review": "Last check"
     },
     "current": "current step",
     "position": "Step {n} of {total}",
@@ -8206,7 +8214,7 @@
   },
   "vendorPlan": {
     "title": "Plan and billing",
-    "subtitle": "Your plan for being listed on IvyEvents, payments and invoices.",
+    "subtitle": "Your plan for being listed on Ivy Events, payments and invoices.",
     "nav": "Plan and billing",
     "loading": "Loading…",
     "none": "This profile has no plan yet. It starts when the profile is approved.",
@@ -8246,7 +8254,7 @@
     "source": {
       "CARD": "Card",
       "BANK": "Bank transfer",
-      "ADMIN": "From IvyEvents"
+      "ADMIN": "From Ivy Events"
     },
     "method": {
       "CPAY": "Card",
@@ -8605,7 +8613,7 @@
     "ready": "Done! Share the link with your guests.",
     "another": "Make another one",
     "full": "You already have 3 active pages. Delete one of them to make a new one.",
-    "blocked": "IvyEvents turned this page off. Write to us if you think it is a mistake.",
+    "blocked": "Ivy Events turned this page off. Write to us if you think it is a mistake.",
     "over": "The link no longer opens: 30 days have passed since the wedding.",
     "toInvitationNow": "The invitation is published, so the link now opens it.",
     "makeInvitation": "Make the invitation",
@@ -8703,18 +8711,21 @@
       "extraNoPrice": "added separately",
       "months12": "yes, 12 months",
       "months24": "yes, 24 months"
+    },
+    "withGallery": {
+      "question": "How much is a wedding invitation with a QR gallery?",
+      "answer": "With the {plan} invitation and the {galleryPlan} gallery you pay {total} for one event: {price} for the invitation and {galleryPrice} for the gallery. You get 3 GB, uploads until 30 days after the event and access for 12 months. The {pro} plan is {proPrice} without a gallery, which is added separately there too."
     }
   },
   "qrGallery": {
     "title": "A QR gallery for your guests’ photos",
     "lead": "Guests scan the code on the table and upload photos from their phone. No app and no account. You get them all in one place.",
     "pick": "Choose a gallery",
-    "see": "See the questions",
     "sample": "An example table card",
-    "sampleNote": "This code opens this page, so you can try scanning it.",
+    "sampleNote": "Scan it with another phone: it opens the same example as the button.",
     "cardTitle": "Scan and add a photo",
     "cardLine": "No app. Open the camera and scan.",
-    "qrAlt": "A QR code that opens this page",
+    "qrAlt": "QR code that opens the example for guests",
     "stepsTitle": "How it works for guests",
     "steps": [
       {
@@ -8764,6 +8775,24 @@
     "finalTitle": "Collect the photos while the day is still fresh",
     "finalText": "Choose a gallery, print the card and put it on the tables.",
     "faqLink": "More about the QR gallery",
-    "seePackages": "See all prices"
+    "seePackages": "See all prices",
+    "demo": {
+      "open": "Try it as a guest",
+      "title": "Try it as a guest",
+      "lead": "This is what guests see after they scan the code. Choose from the three prepared photos.",
+      "photos": [
+        "The couple",
+        "The rings",
+        "Decorated chairs"
+      ],
+      "preview": "Preview",
+      "previewTitle": "Your choice",
+      "send": "Upload",
+      "back": "Change the choice",
+      "done": "The photos are in the gallery",
+      "note": "This is an example. The photos are not saved.",
+      "again": "Try again",
+      "pick": "Choose a gallery"
+    }
   }
 }

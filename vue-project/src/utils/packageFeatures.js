@@ -58,3 +58,14 @@ export function comparisonRows(packages, locale) {
 
 /** A row that says the same for every package. */
 export const isShared = (row) => row.cells.every((cell) => cell === row.cells[0]) && row.cells[0] !== false
+
+/** A gallery's limits first and in the same order on both cards, then the rest. */
+const GALLERY_ORDER = [/GB/i, /прикачување/i, /пристап/i]
+
+export function galleryFeatures(pkg, locale) {
+  const place = (feature) => {
+    const at = GALLERY_ORDER.findIndex((pattern) => pattern.test(feature.name || feature.nameI18n?.mk || ''))
+    return at === -1 ? GALLERY_ORDER.length : at
+  }
+  return own(pkg).sort((a, b) => place(a) - place(b)).map((feature) => textOf(feature, locale))
+}

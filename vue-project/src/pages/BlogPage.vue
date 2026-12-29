@@ -1,5 +1,25 @@
 <template>
   <SitePage>
+    <!-- One heading in every state. What the texts are is said only once there
+         are some: nothing is promised while they are being read. -->
+    <section class="page-hero" :data-testid="nothingYet ? 'blog-empty' : 'blog-hero'">
+      <div class="wrap">
+        <h1>{{ t('blog.title') }}</h1>
+        <p v-if="all.length" class="lead">{{ t('blog.subtitle') }}</p>
+        <p v-else-if="loading" class="lead" role="status">{{ t('blog.loading') }}</p>
+        <!-- Nothing published in this language is a normal state for a young
+             blog: no search and no lone "All" filter over an empty shelf. -->
+        <template v-else-if="nothingYet">
+          <p class="lead">{{ t('blog.soon') }}</p>
+          <div class="row">
+            <router-link class="btn btn-primary" :to="{ name: 'designs', params: { lang } }">{{ t('blog.soonDesigns') }}</router-link>
+            <router-link class="btn btn-ghost" :to="{ name: 'faq', params: { lang } }">{{ t('blog.soonFaq') }}</router-link>
+          </div>
+        </template>
+        <p v-else class="empty" role="alert">{{ error }}</p>
+      </div>
+    </section>
+
     <!-- The lead story. Shown while the reader is browsing, not while they
          are searching or filtering: then the page is their results. -->
     <section v-if="lead" class="bl-featured">
@@ -7,7 +27,7 @@
         <div class="bl-featured-grid">
           <div class="bl-featured-copy">
             <span class="bl-eyebrow">{{ t('blog.featured') }}</span>
-            <h1>{{ lead.title }}</h1>
+            <h2>{{ lead.title }}</h2>
             <p v-if="lead.excerpt">{{ lead.excerpt }}</p>
             <router-link class="bl-read" :to="postLink(lead)" data-track="blog-featured">
               {{ t('blog.readFeatured') }} ↗
@@ -21,30 +41,16 @@
       </div>
     </section>
 
-    <!-- Nothing published in this language is a normal state for a young blog:
-         no search and no lone "All" filter over an empty shelf. -->
-    <section v-if="nothingYet" class="page-hero" data-testid="blog-empty">
-      <div class="wrap">
-        <h1>{{ t('blog.title') }}</h1>
-        <p class="lead">{{ t('blog.soon') }}</p>
-        <div class="row">
-          <router-link class="btn btn-primary" :to="{ name: 'designs', params: { lang } }">{{ t('blog.soonDesigns') }}</router-link>
-          <router-link class="btn btn-ghost" :to="{ name: 'faq', params: { lang } }">{{ t('blog.soonFaq') }}</router-link>
-        </div>
-      </div>
-    </section>
-
-    <section v-else id="blog-posts" class="bl-posts">
+    <section v-if="all.length" id="blog-posts" class="bl-posts">
       <div class="wrap">
         <div class="bl-posts-head">
           <div>
             <span class="bl-eyebrow">{{ t('blog.eyebrow') }}</span>
-            <component :is="lead ? 'h2' : 'h1'">{{ t('blog.heading') }}</component>
+            <h2>{{ t('blog.heading') }}</h2>
           </div>
-          <p>{{ t('blog.subtitle') }}</p>
         </div>
 
-        <div v-if="all.length" class="bl-controls">
+        <div class="bl-controls">
           <!-- Only categories that have something in them: a chip that
                always leads to an empty page teaches readers to ignore chips. -->
           <div class="filters" role="group" :aria-label="t('blog.filterLabel')">

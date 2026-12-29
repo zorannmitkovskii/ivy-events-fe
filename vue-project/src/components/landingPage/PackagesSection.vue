@@ -49,10 +49,11 @@
 
           <p class="desc">{{ whoFor(pkg) }}</p>
 
-          <p class="adds">{{ i === 0 ? $t('packages.youGet') : $t('packages.extra', { price: extraOver(i), plan: packageName(packages[i - 1], locale) }) }}</p>
+          <p class="adds">{{ i === 0 ? $t('packages.youGet') : $t(isGallery ? 'packages.gallery.over' : 'packages.extra', { price: extraOver(i), plan: packageName(packages[i - 1], locale) }) }}</p>
           <ul>
-            <PricingFeature v-for="text in addedFeatures(pkg, packages[i - 1], locale)" :key="text">{{ text }}</PricingFeature>
+            <PricingFeature v-for="text in isGallery ? galleryFeatures(pkg, locale) : addedFeatures(pkg, packages[i - 1], locale)" :key="text">{{ text }}</PricingFeature>
           </ul>
+          <p v-if="isGallery && i > 0" class="all-from" data-testid="gallery-all-from">{{ allFrom(i) }}</p>
 
           <router-link class="btn" :class="isPopular(pkg) ? 'btn-primary' : 'btn-ghost'" :to="startTo" @click="remember(pkg)">
             {{ $t('packages.choosePlan', { plan: packageName(pkg, locale) }) }}
@@ -81,8 +82,9 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { usePackageCategory } from '@/composables/usePackageCategory'
 import { amountOf, cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
-import { addedFeatures } from '@/utils/packageFeatures'
+import { addedFeatures, galleryFeatures } from '@/utils/packageFeatures'
 import { formatMoney } from '@/utils/agencyFormat'
+import { galleryStatus } from '@/utils/packagePrice'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import PricingFeature from '@/components/cards/PricingFeature.vue'
 import { isAuthenticated } from '@/services/auth.service'
@@ -143,6 +145,12 @@ const number = (amount) => new Intl.NumberFormat(locale.value === 'en' ? 'en-US'
 const extraOver = (i) =>
   formatMoney(amountOf(packages.value[i]) - amountOf(packages.value[i - 1]), packages.value[i].currency, locale.value)
 
+/** "Everything in Basic, with 24 months of access instead of 12". */
+function allFrom(i) {
+  const [before, now] = [packages.value[i - 1], packages.value[i]].map((pkg) => t(`packages.gallery.rows.${galleryStatus(pkg)}`))
+  return t('packages.gallery.allFrom', { plan: packageName(packages.value[i - 1], locale.value), now, before: before.match(/\d+/)?.[0] ?? before })
+}
+
 async function fetchPackages() {
   const asked = category.value
   loading.value = !packagesOf(asked).length
@@ -179,7 +187,8 @@ onMounted(() => {
 .gallery-extra {margin-top:24px;font-size:17px}
 .gallery-extra button {min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-weight:600;color:var(--ivy);text-decoration:underline;cursor:pointer}
 
-.plans.of-2 {grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px}
+.plans.of-2 {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;width:min(100%,920px);margin-inline:auto}
+.all-from {margin-bottom:16px;font-size:16px;font-weight:600}
 .plan.popular {border-color:var(--ivy)}
 .plan h3 {display:flex;align-items:center;gap:12px;margin-top:0}
 .ivy-site .plan .pop {background:var(--mist);color:var(--ivy);font-family:var(--ui);font-size:13px;letter-spacing:0}
@@ -200,8 +209,8 @@ onMounted(() => {
 .price-old {margin-right:10px;color:var(--ink-3);font-size:24px;text-decoration-thickness:1px}
 .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-@media (max-width:1020px) {
-  .plans.of-2 {grid-template-columns:1fr;max-width:none}
+@media (max-width:767px) {
+  .plans.of-2 {grid-template-columns:1fr}
 }
 @media (max-width:760px) {
   .pkg-tabs {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(50% - 50vw);padding:3px calc(50vw - 50%)}
