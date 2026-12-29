@@ -145,6 +145,10 @@
     "saveTheDate": {
       "title": "Free wedding Save the Date",
       "description": "Make a digital Save the Date with your names, the date and the city, and send it to your guests on Viber or WhatsApp. Free."
+    },
+    "qrGallery": {
+      "title": "QR photo gallery for weddings and birthdays",
+      "description": "Collect your guests’ photos with one QR code and no app. Compare galleries with 3 GB of storage and access for 12 or 24 months."
     }
   },
   "homepageFaqs": [
@@ -198,6 +202,16 @@
       "answer": "Guests reply directly on the invitation page. Their replies appear on your dashboard right away: who is coming, who declined, how many people are coming, and notes such as dietary requirements. You can remind guests who have not replied from your own Viber or WhatsApp, and we send the reminder to guests whose email you have entered."
     },
     {
+      "id": "plus-one",
+      "group": "guests",
+      "question": "Do two guests count as one invitation?",
+      "answer": "One invitation can have a reply for two people. In the example on the home page, if Ana chooses to bring someone, the confirmed people go from 12 to 14. If she then answers that she cannot come, the number goes back to 12.",
+      "link": {
+        "path": "#demo",
+        "text": "Try it as a guest"
+      }
+    },
+    {
       "id": "wedding-planner",
       "group": "guests",
       "question": "Can I use Ivy Events as a digital wedding planner?",
@@ -229,7 +243,11 @@
       "id": "guest-data",
       "group": "guests",
       "question": "Is my guest list data private and secure?",
-      "answer": "Absolutely. Ivy Events takes data privacy seriously. Your guest list, RSVP responses, and personal event details are stored securely and are never shared with third parties. Only you and any team members you explicitly grant access to can view your event data. We use industry-standard encryption to protect all information on the platform."
+      "answer": "The guest list and the replies are seen by you and by the team members you give access to. What you put on the invitation itself is seen by anyone who has its link. We do not sell the data or use it for marketing. Who processes it and why is in the Privacy Policy.",
+      "link": {
+        "path": "privacy",
+        "text": "Privacy Policy"
+      }
     },
     {
       "id": "edit-after-sending",
@@ -278,7 +296,11 @@
       "id": "photos",
       "group": "guests",
       "question": "How do guests upload photos?",
-      "answer": "Guests scan the QR code or open the link and upload photos from their phone, with no app. Whether the gallery is included depends on the plan, and you can also get it separately."
+      "answer": "Guests scan the QR code or open the link and upload photos from their phone, with no app. For a wedding the gallery is added separately, to any plan. For other occasions it is included in the larger plans. You can also get it on its own, without an invitation.",
+      "link": {
+        "path": "qr-galerija",
+        "text": "More about the QR gallery"
+      }
     }
   ],
   "comingSoon": {
@@ -417,7 +439,8 @@
       "becomeVendor": "Become a vendor",
       "gift": "Give an invitation",
       "partnership": "Partnership",
-      "saveTheDate": "Save the Date"
+      "saveTheDate": "Save the Date",
+      "qrGallery": "QR gallery"
     },
     "copyright": "All rights reserved.",
     "contact": {
@@ -5462,27 +5485,97 @@
       "WEDDING": {
         "title": "Wedding invitations",
         "lead": "Digital wedding invitations your guests open on their phone: with RSVP, a map to the venue, the running order and a countdown. Pick a design, then change the names, the date and the colour.",
-        "choose": "Choose a wedding design"
+        "choose": "Choose a wedding design",
+        "questions": [
+          {
+            "question": "How much does a digital wedding invitation cost?",
+            "answer": "A wedding invitation on Ivy Events starts at {price} per event. If you need a seating plan or access to every design, choose {plan} for {planPrice}. You pay once, before publishing."
+          },
+          {
+            "question": "Can a guest reply for a plus-one too?",
+            "answer": "Yes. In the same reply the guest says they are bringing someone, and your list counts the people coming, not the invitations."
+          },
+          {
+            "question": "How do I send the invitation to my guests?",
+            "answer": "After publishing you get a link and a QR code. Send the link on Viber, WhatsApp or by email. Guests open the invitation and reply on it, with no app."
+          }
+        ]
       },
       "BIRTHDAY": {
         "title": "Birthday invitations",
         "lead": "Invitations for children’s and adults’ birthdays, with RSVP, a map and the running order. Pick a design, then change the name, the age and the date.",
-        "choose": "Choose a birthday design"
+        "choose": "Choose a birthday design",
+        "questions": [
+          {
+            "question": "How much does a digital birthday invitation cost?",
+            "answer": "A birthday invitation on Ivy Events starts at {price} per event. {plan}, for {planPrice}, adds a seating plan and photos from your guests."
+          },
+          {
+            "question": "Is there a children’s invitation with animals?",
+            "answer": "Yes. Among the birthday designs choose “For children”, then “Animals”. Open an example, then enter the name, the age and the date."
+          },
+          {
+            "question": "Are there invitations for an 18th, 30th, 40th or 50th birthday?",
+            "answer": "Yes. “For adults” has its own designs, and you enter the age shown on the invitation."
+          }
+        ]
       },
       "PROM": {
         "title": "Prom invitations",
         "lead": "Your class, your prom invitation: with the school, the class and the year. Guests reply with one tap.",
-        "choose": "Choose a prom design"
+        "choose": "Choose a prom design",
+        "questions": [
+          {
+            "question": "How much does a prom invitation cost?",
+            "answer": "A prom invitation on Ivy Events starts at {price} per event. {plan}, for {planPrice}, adds a seating plan and photos from your guests."
+          },
+          {
+            "question": "What can a prom invitation say?",
+            "answer": "You enter the school, the class and the year, the date and the venue. Guests confirm through the link."
+          },
+          {
+            "question": "Can guests upload photos from the prom?",
+            "answer": "Yes, on the {plan} plan or higher. Guests scan a QR code and upload photos from their phone for up to 30 days after the event."
+          }
+        ]
       },
       "GRADUATION": {
         "title": "Graduation invitations",
         "lead": "Invitations for a graduation and its party, with RSVP, a map and the running order. Pick a design, then change the name, the date and the colour.",
-        "choose": "Choose a graduation design"
+        "choose": "Choose a graduation design",
+        "questions": [
+          {
+            "question": "How much does a graduation invitation cost?",
+            "answer": "A graduation invitation on Ivy Events starts at {price} per event. {plan}, for {planPrice}, adds a seating plan and photos from your guests."
+          },
+          {
+            "question": "How do I invite guests to a graduation party?",
+            "answer": "Choose a design, enter the name, date and place, and publish the invitation. Then send the link. Guests see the place on a map and confirm."
+          },
+          {
+            "question": "Can guests upload photos from the party?",
+            "answer": "Yes, on the {plan} plan or higher. Guests scan a QR code and upload photos from their phone for up to 30 days after the event."
+          }
+        ]
       },
       "CORPORATE": {
         "title": "Invitations for conferences and business events",
         "lead": "Invitations for conferences, annual celebrations and launches, with speakers, an agenda, a map and RSVP. Pick a design, then enter the details.",
-        "choose": "Choose a business design"
+        "choose": "Choose a business design",
+        "questions": [
+          {
+            "question": "How much does an invitation for a business event cost?",
+            "answer": "An invitation for a business event on Ivy Events starts at {price} per event. {plan}, for {planPrice}, adds a seating plan and photos from the attendees."
+          },
+          {
+            "question": "Can the invitation include an agenda and speakers?",
+            "answer": "Yes. The conference design presents the speakers, the agenda and the location."
+          },
+          {
+            "question": "How do I know who is coming?",
+            "answer": "Attendees confirm on the invitation itself. Your list shows who confirmed, who declined and who has not replied yet."
+          }
+        ]
       }
     },
     "title": "A design for every occasion",
@@ -5555,7 +5648,14 @@
       "adult": "Show all adults’ invitations",
       "any": "Show all designs"
     },
-    "other": "Show another 10"
+    "other": "Show another 10",
+    "offer": "Publishing from {price} per event, with RSVP and a guest list. Making the invitation is free; you pay once, before publishing.",
+    "comparePlans": "Compare plans",
+    "questionsTitle": "Questions and answers",
+    "byName": "All designs by name",
+    "similar": "Similar designs",
+    "styleLine": "Style: {styles}.",
+    "designPrice": "Publishing from {price} on the {plan} plan. Editing is free."
   },
   "dash": {
     "roleSwitchLabel": "Workspace",
@@ -8576,5 +8676,83 @@
     },
     "haveOne": "Already have a Save the Date?",
     "signIn": "Sign in"
+  },
+  "priceOverview": {
+    "title": "All prices in one place",
+    "lead": "Prices are per event and paid once, before publishing.",
+    "occasion": "Occasion",
+    "plan": "Plan",
+    "price": "Price",
+    "forWhom": "Best for",
+    "photos": "Gallery for guests’ photos",
+    "galleryAlone": "Gallery on its own",
+    "gallery": {
+      "none": "no",
+      "extra": "added on top, from {price}",
+      "extraNoPrice": "added separately",
+      "months12": "yes, 12 months",
+      "months24": "yes, 24 months"
+    }
+  },
+  "qrGallery": {
+    "title": "A QR gallery for your guests’ photos",
+    "lead": "Guests scan the code on the table and upload photos from their phone. No app and no account. You get them all in one place.",
+    "pick": "Choose a gallery",
+    "see": "See the questions",
+    "sample": "An example table card",
+    "sampleNote": "This code opens this page, so you can try scanning it.",
+    "cardTitle": "Scan and add a photo",
+    "cardLine": "No app. Open the camera and scan.",
+    "qrAlt": "A QR code that opens this page",
+    "stepsTitle": "How it works for guests",
+    "steps": [
+      {
+        "title": "They scan",
+        "text": "They scan the QR code on the card or open the link."
+      },
+      {
+        "title": "They choose photos",
+        "text": "They pick photos and videos from their phone."
+      },
+      {
+        "title": "They upload",
+        "text": "The photos are in your gallery straight away."
+      }
+    ],
+    "compareTitle": "Two galleries, the same features, different length",
+    "plan": "Plan",
+    "price": "Price per event",
+    "storage": "Storage",
+    "upload": "Uploading",
+    "access": "Access",
+    "uploadValue": "up to 30 days after the event",
+    "difference": "The extra price buys 12 more months of access. Storage and the time for uploading are the same.",
+    "questionsTitle": "Questions about the gallery",
+    "questions": [
+      {
+        "question": "Can I buy only the gallery, without a digital invitation?",
+        "answer": "Yes. You can use the QR gallery on its own, with printed invitations too. Guests scan the code or open a link."
+      },
+      {
+        "question": "Is the gallery included in the invitation plans?",
+        "answer": "For a wedding the gallery is added separately, to any plan. For birthdays, proms, graduations and business events it is included in the larger plans, but not in the smallest one."
+      },
+      {
+        "question": "Until when can guests upload photos?",
+        "answer": "Up to 30 days after the date of the event. If you move the date, the deadline moves with it."
+      },
+      {
+        "question": "When do the 12 or 24 months of access start?",
+        "answer": "On the day the gallery is paid for. During that time you can view and download the photos, also all at once as a ZIP."
+      },
+      {
+        "question": "Who can see the photos?",
+        "answer": "You, and anyone who has the gallery’s link or QR code. If the link reaches the wrong person, renew it in your dashboard and the old one stops working."
+      }
+    ],
+    "finalTitle": "Collect the photos while the day is still fresh",
+    "finalText": "Choose a gallery, print the card and put it on the tables.",
+    "faqLink": "More about the QR gallery",
+    "seePackages": "See all prices"
   }
 }

@@ -2,7 +2,9 @@ import { watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { applySeo } from '@/composables/useDocumentSeo';
-import { designSeoCopy } from '@/utils/designSeo';
+import { breadcrumbList } from '@/utils/breadcrumbs';
+import { categorySlug, designNameKey, designSeoCopy, designSeoText, hasCategoryPage, isPersonalInvitation } from '@/utils/designSeo';
+import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
 
 export const SITE_NAME = 'Ivy Events';
 const BASE_URL = (import.meta.env.VITE_PUBLIC_BASE_URL || 'https://ivyevents.mk').replace(/\/$/, '');
@@ -26,6 +28,8 @@ const LANG_PREFIX = /^\/(mk|en|sq)(?=\/|$)/;
 export function seoModeFor(route) {
   const metas = (route.matched || []).map((record) => record.meta || {});
   if (metas.some((meta) => meta.seo === 'server')) return 'server';
+  // Somebody's invitation is found by its link, not by a search.
+  if (isPersonalInvitation(route)) return 'private';
   if (metas.some((meta) => meta.seo === 'private' || meta.requiresAuth || meta.guestOnly)) return 'private';
   return 'public';
 }
@@ -53,7 +57,7 @@ export function useSeo() {
     // A design's demo and a catalogue category name themselves (designSeo.js);
     // every other page is described by its route name.
     const own = designSeoCopy(route);
-    if (own && hasKey(`${own.base}.${field}`)) return t(`${own.base}.${field}`, own.values);
+    if (own && hasKey(`${own.base}.${field}`)) return designSeoText(own, field, { t, te });
     const key = `seo.${String(route.name)}.${field}`;
     return route.name && hasKey(key) ? t(key) : null;
   };
@@ -73,20 +77,41 @@ export function useSeo() {
     const title = ownTitle ? `${ownTitle} | ${SITE_NAME}` : SITE_NAME;
     const isPublic = mode === 'public';
 
+    // Two addresses with the same content name one of them (`meta.canonical`).
+    const canonical = (route.matched || []).map((record) => record.meta?.canonical).find(Boolean);
+    const path = canonical ? `/${locale.value}/${canonical}` : route.path;
+
     applySeo({
       title,
       description: copy('description') ?? t('seo.default.description'),
-      canonicalUrl: `${BASE_URL}${route.path}`,
+      canonicalUrl: `${BASE_URL}${path}`,
       imageUrl: DEFAULT_IMAGE,
       type: 'website',
       locale: locale.value,
       noindex: mode === 'private',
-      alternates: isPublic ? alternatesFor(route.path) : [],
-      structuredData: isPublic ? breadcrumbFor(route.path, title, locale.value) : null,
+      alternates: isPublic ? alternatesFor(path) : [],
+      structuredData: isPublic ? breadcrumbFor(ownTitle || SITE_NAME) : null,
     });
   }
 
-  watch([() => route.fullPath, locale], update, { immediate: true });
+  /** Home, the occasion's catalogue for one of its pages or designs, and the page. */
+  function breadcrumbFor(name) {
+    const root = `${BASE_URL}/${locale.value}`;
+    const steps = [{ name: hasKey('header.menu.home') ? t('header.menu.home') : SITE_NAME, url: root }];
+    const design = designSeoCopy(route)?.designId;
+    if (design || route.name === 'designsCategory') {
+      const category = DESIGN_PRESETS[design]?.category || 'WEDDING';
+      if (!design) steps.push({ name: hasKey('designs.title') ? t('designs.title') : name, url: `${root}/designs` });
+      else if (hasCategoryPage(category) && hasKey(`seo.designsCategory.${category}.title`)) steps.push({ name: t(`seo.designsCategory.${category}.title`), url: `${root}/designs/${categorySlug(category)}` });
+    }
+    if (route.name !== 'home') steps.push({ name, url: `${BASE_URL}${route.path}` });
+    return breadcrumbList(steps);
+  }
+
+  // The site's texts follow a guest page's own a little later: then a design
+  // gets its name in the page's language.
+  const nameKnown = () => te(designNameKey(route.params?.design));
+  watch([() => route.fullPath, locale, nameKnown], update, { immediate: true });
 }
 
 /** One address per language, plus the Macedonian one as x-default. */
@@ -96,23 +121,4 @@ function alternatesFor(path) {
     ...LANGS.map((lang) => ({ locale: lang, url: `${BASE_URL}/${lang}${rest}` })),
     { locale: 'x-default', url: `${BASE_URL}/${DEFAULT_LANG}${rest}` },
   ];
-}
-
-function breadcrumbFor(path, title, lang) {
-  const segments = path.split('/').filter(Boolean);
-  const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/${lang}` }];
-
-  let accumulated = `/${segments[0] || lang}`;
-  for (let i = 1; i < segments.length; i++) {
-    accumulated += `/${segments[i]}`;
-    const isLast = i === segments.length - 1;
-    items.push({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: isLast ? title : segments[i].replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-      item: `${BASE_URL}${accumulated}`,
-    });
-  }
-
-  return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items };
 }

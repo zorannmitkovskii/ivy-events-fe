@@ -76,6 +76,22 @@ describe('a public page', () => {
   })
 })
 
+describe('an address that is not a search result of its own', () => {
+  it('noindexes somebody\'s invitation, not the design\'s own page', () => {
+    const invitation = (query) => seoModeFor({ name: 'weddingInvitation', query, matched: [{ meta: {} }] })
+    expect(invitation({})).toBe('public')
+    expect(invitation({ eventId: '7' })).toBe('private')
+    expect(invitation({ edit: 'true' })).toBe('private')
+  })
+
+  it('names the page it repeats (meta.canonical), in every language', () => {
+    goTo('pricing', '/mk/pricing', { canonical: 'packages' })
+    render()
+    expect(document.head.querySelector('link[rel="canonical"]').href).toBe('https://ivyevents.mk/mk/packages')
+    expect(document.head.querySelector('link[hreflang="en"]').getAttribute('href')).toBe('https://ivyevents.mk/en/packages')
+  })
+})
+
 describe('a private page', () => {
   it('is noindex, with no hreflang and no breadcrumb', () => {
     goTo('agency.dashboard', '/mk/agency/dashboard', { requiresAuth: true })

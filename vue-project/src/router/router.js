@@ -112,8 +112,10 @@ const routes = [
       { path: "", name: "home", component: HomePage },
       // Never written: the home page tells what Ivy does.
       { path: "features/:rest(.*)*", redirect: (to) => `/${to.params.lang || 'mk'}` },
-      { path: "pricing", name: "pricing", component: PricingPage, meta: { keepScroll: true } },
+      { path: "pricing", name: "pricing", component: PricingPage, meta: { keepScroll: true, canonical: "packages" } },
       { path: "packages", name: "packages", component: () => import("@/pages/PackagesPage.vue"), meta: { keepScroll: true } },
+      // The guests' photo gallery, sold on its own or with an invitation.
+      { path: "qr-galerija", name: "qrGallery", component: () => import("@/pages/QrGalleryPage.vue") },
       // TD-21: an invitation given as a gift, and its buyer's own page (the
       // token is the key to it, so it is never indexed).
       { path: "gift", name: "gift", component: () => import("@/pages/gift/GiftPage.vue") },
@@ -138,8 +140,8 @@ const routes = [
       // INV-104: the event comes first and needs no account — category, then
       // the basics, then the design. Sign-up/sign-in is asked for only when
       // the invitation is saved.
-      { path: "event-category", name: "EventCategoryPage", component: EventCategoryPage },
-      { path: "event-basics", name: "EventBasicsPage", component: EventBasicsPage },
+      { path: "event-category", name: "EventCategoryPage", component: EventCategoryPage, meta: { seo: "private" } },
+      { path: "event-basics", name: "EventBasicsPage", component: EventBasicsPage, meta: { seo: "private" } },
 
       // Accepting a collaborator invitation (IVY-103). Deliberately NOT under
       // the "auth" block: that one is guestOnly, and claiming a code needs a
@@ -170,7 +172,7 @@ const routes = [
         children: [{ path: "", name: "account", component: () => import("@/pages/account/AccountPage.vue") }],
       },
       { path: "account-deleted", name: "accountDeleted", component: () => import("@/pages/account/AccountDeletedPage.vue"), meta: { seo: "private" } },
-      { path: "event-invitations", name: "EventInvitationsPage", component: EventInvitationsPage },
+      { path: "event-invitations", name: "EventInvitationsPage", component: EventInvitationsPage, meta: { seo: "private" } },
       { path: "invitation-builder", name: "InvitationBuilderPage", redirect: to => ({ name: "EventInvitationsPage", params: { lang: to.params.lang } }) },
 
       // RSVP

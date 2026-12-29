@@ -145,6 +145,10 @@
     "saveTheDate": {
       "title": "Save the Date falas për dasmë",
       "description": "Krijoni një Save the Date digjital me emrat tuaj, datën dhe qytetin dhe dërgojeni te mysafirët me Viber ose WhatsApp. Falas."
+    },
+    "qrGallery": {
+      "title": "Galeri me kod QR për dasmë dhe ditëlindje",
+      "description": "Mblidhni fotografitë e mysafirëve me një kod QR, pa aplikacion. Krahasoni galeritë me 3 GB hapësirë dhe qasje për 12 ose 24 muaj."
     }
   },
   "comingSoon": {
@@ -283,7 +287,8 @@
       "becomeVendor": "Bëhu ofrues",
       "gift": "Dhuro një ftesë",
       "partnership": "Bashkëpunim",
-      "saveTheDate": "Save the Date"
+      "saveTheDate": "Save the Date",
+      "qrGallery": "Galeri QR"
     },
     "copyright": "Të gjitha të drejtat e rezervuara.",
     "contact": {
@@ -4151,6 +4156,16 @@
       "answer": "Mysafirët përgjigjen drejtpërdrejt nga faqja e ftesës. Përgjigjet shfaqen menjëherë në panelin tuaj: kush vjen, kush ka refuzuar, sa persona vijnë dhe shënime të veçanta, për shembull për ushqimin. Atyre që nuk janë përgjigjur mund t’u dërgoni kujtesë nga Viber-i ose WhatsApp-i juaj, ndërsa mysafirëve me email të shënuar kujtesën ua dërgojmë ne."
     },
     {
+      "id": "plus-one",
+      "group": "guests",
+      "question": "A numërohen dy mysafirë si një ftesë?",
+      "answer": "Një ftesë mund të ketë përgjigje për dy persona. Në shembullin në faqen kryesore, nëse Ana zgjedh se vjen me shoqërues, personat e konfirmuar rriten nga 12 në 14. Nëse pastaj përgjigjet se nuk mundet, numri kthehet në 12.",
+      "link": {
+        "path": "#demo",
+        "text": "Provoje si mysafir"
+      }
+    },
+    {
       "id": "wedding-planner",
       "group": "guests",
       "question": "A mund ta përdor Ivy Events si planifikues digjital dasme?",
@@ -4182,7 +4197,11 @@
       "id": "guest-data",
       "group": "guests",
       "question": "A janë të dhënat e listës sime të mysafirëve private dhe të sigurta?",
-      "answer": "Absolutisht. Ivy Events e merr seriozisht privatësinë. Lista e mysafirëve, përgjigjet dhe detajet personale të ngjarjes ruhen në mënyrë të sigurt dhe nuk u jepen kurrë palëve të treta. Vetëm ju dhe anëtarët e ekipit të cilëve u jepni akses shprehimisht mund t’i shihni të dhënat e ngjarjes. Përdorim enkriptim sipas standardeve të industrisë për të gjitha të dhënat në platformë."
+      "answer": "Listën e mysafirëve dhe përgjigjet i shihni ju dhe anëtarët e ekipit të cilëve u jepni qasje. Atë që e vendosni në vetë ftesën e sheh kushdo që e ka lidhjen e saj. Nuk i shesim të dhënat dhe nuk i përdorim për marketing. Kush i përpunon dhe pse shkruan në Politikën e privatësisë.",
+      "link": {
+        "path": "privacy",
+        "text": "Politika e privatësisë"
+      }
     },
     {
       "id": "edit-after-sending",
@@ -4231,7 +4250,11 @@
       "id": "photos",
       "group": "guests",
       "question": "Si i ngarkojnë mysafirët fotografitë?",
-      "answer": "Mysafirët skanojnë kodin QR ose hapin lidhjen dhe ngarkojnë foto nga telefoni, pa aplikacion. Nëse galeria përfshihet varet nga paketa, dhe mund ta merrni edhe veçmas."
+      "answer": "Mysafirët skanojnë kodin QR ose hapin lidhjen dhe ngarkojnë foto nga telefoni, pa aplikacion. Për dasmë galeria shtohet veçmas, në çdo paketë. Për rastet e tjera përfshihet në paketat më të mëdha. Mund ta merrni edhe më vete, pa ftesë.",
+      "link": {
+        "path": "qr-galerija",
+        "text": "Më shumë për galerinë me kod QR"
+      }
     }
   ],
   "seating": {
@@ -5462,27 +5485,97 @@
       "WEDDING": {
         "title": "Ftesa për dasmë",
         "lead": "Ftesa dasme digjitale që mysafirët i hapin në telefon: me konfirmim të pjesëmarrjes, hartë deri te salla, program dhe numërim mbrapsht. Zgjidhni dizajnin, pastaj ndryshoni emrat, datën dhe ngjyrën.",
-        "choose": "Zgjidh dizajn dasme"
+        "choose": "Zgjidh dizajn dasme",
+        "questions": [
+          {
+            "question": "Sa kushton një ftesë digjitale për dasmë?",
+            "answer": "Ftesa për dasmë te Ivy Events fillon nga {price} për ngjarje. Nëse ju duhet radhitja nëpër tavolina ose qasje te të gjitha dizajnet, zgjidhni {plan} për {planPrice}. Paguani një herë, para publikimit."
+          },
+          {
+            "question": "A mund të konfirmojë mysafiri edhe për shoqëruesin?",
+            "answer": "Po. Në të njëjtën përgjigje mysafiri zgjedh se vjen me shoqërues, ndërsa te ju numërohen personat që vijnë, jo ftesat."
+          },
+          {
+            "question": "Si ua dërgoj ftesën mysafirëve?",
+            "answer": "Pas publikimit merrni një lidhje dhe një kod QR. Lidhjen e dërgoni përmes Viber, WhatsApp ose email. Mysafirët e hapin ftesën dhe përgjigjen aty, pa aplikacion."
+          }
+        ]
       },
       "BIRTHDAY": {
         "title": "Ftesa për ditëlindje",
         "lead": "Ftesa për ditëlindje fëmijësh dhe të rriturish: me konfirmim të pjesëmarrjes, hartë dhe program. Zgjidhni dizajnin, pastaj ndryshoni emrin, moshën dhe datën.",
-        "choose": "Zgjidh dizajn ditëlindjeje"
+        "choose": "Zgjidh dizajn ditëlindjeje",
+        "questions": [
+          {
+            "question": "Sa kushton një ftesë digjitale për ditëlindje?",
+            "answer": "Ftesa për ditëlindje te Ivy Events fillon nga {price} për ngjarje. Me {plan} për {planPrice} merrni edhe radhitjen nëpër tavolina dhe fotot e mysafirëve."
+          },
+          {
+            "question": "A ka ftesa për fëmijë me kafshë?",
+            "answer": "Po. Te dizajnet për ditëlindje zgjidhni “Për fëmijë”, pastaj “Kafshë”. Hapni një shembull dhe shkruani emrin, moshën dhe datën."
+          },
+          {
+            "question": "A ka ftesa për 18, 30, 40 ose 50 vjet?",
+            "answer": "Po. Te “Për të rritur” ka dizajne të veçanta, ndërsa moshën në ftesë e shkruani ju."
+          }
+        ]
       },
       "PROM": {
         "title": "Ftesa për mbrëmjen e maturës",
         "lead": "Klasa juaj, ftesa juaj e maturës: me shkollën, klasën dhe gjeneratën. Të ftuarit konfirmojnë me një prekje.",
-        "choose": "Zgjidh dizajn mature"
+        "choose": "Zgjidh dizajn mature",
+        "questions": [
+          {
+            "question": "Sa kushton një ftesë për maturë?",
+            "answer": "Ftesa për maturë te Ivy Events fillon nga {price} për ngjarje. Me {plan} për {planPrice} merrni edhe radhitjen nëpër tavolina dhe fotot e mysafirëve."
+          },
+          {
+            "question": "Çfarë mund të shkruajë në ftesën e maturës?",
+            "answer": "Shkruani shkollën, klasën dhe gjeneratën, datën dhe sallën. Mysafirët konfirmojnë përmes lidhjes."
+          },
+          {
+            "question": "A mund të ngarkojnë mysafirët foto nga mbrëmja e maturës?",
+            "answer": "Po, me paketën {plan} ose më të madhe. Mysafirët skanojnë kodin QR dhe ngarkojnë foto nga telefoni deri në 30 ditë pas ngjarjes."
+          }
+        ]
       },
       "GRADUATION": {
         "title": "Ftesa për diplomim",
         "lead": "Ftesa për diplomim dhe festën e diplomës: me konfirmim të pjesëmarrjes, hartë dhe program. Zgjidhni dizajnin, pastaj ndryshoni emrin, datën dhe ngjyrën.",
-        "choose": "Zgjidh dizajn diplomimi"
+        "choose": "Zgjidh dizajn diplomimi",
+        "questions": [
+          {
+            "question": "Sa kushton një ftesë për diplomim?",
+            "answer": "Ftesa për diplomim te Ivy Events fillon nga {price} për ngjarje. Me {plan} për {planPrice} merrni edhe radhitjen nëpër tavolina dhe fotot e mysafirëve."
+          },
+          {
+            "question": "Si t’i ftoj mysafirët në festën e diplomimit?",
+            "answer": "Zgjidhni një dizajn, shkruani emrin, datën dhe vendin dhe publikojeni ftesën. Pastaj dërgoni lidhjen. Mysafirët e shohin vendin në hartë dhe konfirmojnë."
+          },
+          {
+            "question": "A mund të ngarkojnë mysafirët foto nga festa?",
+            "answer": "Po, me paketën {plan} ose më të madhe. Mysafirët skanojnë kodin QR dhe ngarkojnë foto nga telefoni deri në 30 ditë pas ngjarjes."
+          }
+        ]
       },
       "CORPORATE": {
         "title": "Ftesa për konferenca dhe ngjarje biznesi",
         "lead": "Ftesa për konferenca, festa vjetore dhe promovime: me folës, agjendë, hartë dhe konfirmim të pjesëmarrjes. Zgjidhni dizajnin, pastaj shkruani detajet.",
-        "choose": "Zgjidh dizajn biznesi"
+        "choose": "Zgjidh dizajn biznesi",
+        "questions": [
+          {
+            "question": "Sa kushton një ftesë për ngjarje biznesi?",
+            "answer": "Ftesa për ngjarje biznesi te Ivy Events fillon nga {price} për ngjarje. Me {plan} për {planPrice} merrni edhe radhitjen nëpër tavolina dhe fotot e pjesëmarrësve."
+          },
+          {
+            "question": "A mund të ketë ftesa agjendë dhe folës?",
+            "answer": "Po. Në dizajnin për konferencë i paraqitni folësit, agjendën dhe vendin."
+          },
+          {
+            "question": "Si e di kush do të vijë?",
+            "answer": "Pjesëmarrësit konfirmojnë në vetë ftesën. Ju në listë shihni kush ka konfirmuar, kush ka refuzuar dhe kush ende nuk është përgjigjur."
+          }
+        ]
       }
     },
     "title": "Një dizajn për çdo rast",
@@ -5555,7 +5648,14 @@
       "adult": "Shfaq të gjitha ftesat për të rritur",
       "any": "Shfaq të gjitha dizajnet"
     },
-    "other": "Shfaq 10 të tjera"
+    "other": "Shfaq 10 të tjera",
+    "offer": "Publikimi nga {price} për një ngjarje, me konfirmim të pjesëmarrjes dhe listë mysafirësh. Ftesën e krijoni falas, paguani një herë para publikimit.",
+    "comparePlans": "Krahaso paketat",
+    "questionsTitle": "Pyetje dhe përgjigje",
+    "byName": "Të gjitha dizajnet sipas emrit",
+    "similar": "Dizajne të ngjashme",
+    "styleLine": "Stili: {styles}.",
+    "designPrice": "Publikimi nga {price} me paketën {plan}. Ndryshimi është falas."
   },
   "dash": {
     "roleSwitchLabel": "Hapësira e punës",
@@ -8576,5 +8676,83 @@
     },
     "haveOne": "Keni tashmë një Save the Date?",
     "signIn": "Hyni"
+  },
+  "priceOverview": {
+    "title": "Të gjitha çmimet në një vend",
+    "lead": "Çmimet janë për një ngjarje dhe paguhen një herë, para publikimit.",
+    "occasion": "Rasti",
+    "plan": "Paketa",
+    "price": "Çmimi",
+    "forWhom": "Për çfarë është",
+    "photos": "Galeri për fotot e mysafirëve",
+    "galleryAlone": "Galeri më vete",
+    "gallery": {
+      "none": "jo",
+      "extra": "shtohet, nga {price}",
+      "extraNoPrice": "shtohet veçmas",
+      "months12": "po, 12 muaj",
+      "months24": "po, 24 muaj"
+    }
+  },
+  "qrGallery": {
+    "title": "Galeri me kod QR për fotot e mysafirëve",
+    "lead": "Mysafirët skanojnë kodin në tavolinë dhe ngarkojnë fotot nga telefoni. Pa aplikacion dhe pa llogari. Ju i merrni të gjitha në një vend.",
+    "pick": "Zgjidh galerinë",
+    "see": "Shiko pyetjet",
+    "sample": "Shembull i kartelës për tavolinë",
+    "sampleNote": "Ky kod e hap këtë faqe, që të provoni si skanohet.",
+    "cardTitle": "Skano dhe ngarko një foto",
+    "cardLine": "Pa aplikacion. Hap kamerën dhe skano.",
+    "qrAlt": "Kod QR që e hap këtë faqe",
+    "stepsTitle": "Si funksionon për mysafirët",
+    "steps": [
+      {
+        "title": "Skanojnë",
+        "text": "Skanojnë kodin QR nga kartela ose hapin lidhjen."
+      },
+      {
+        "title": "Zgjedhin fotot",
+        "text": "Zgjedhin foto dhe video nga telefoni."
+      },
+      {
+        "title": "Ngarkojnë",
+        "text": "Fotot janë menjëherë në galerinë tuaj."
+      }
+    ],
+    "compareTitle": "Dy galeri, të njëjtat mundësi, kohëzgjatje e ndryshme",
+    "plan": "Paketa",
+    "price": "Çmimi për ngjarje",
+    "storage": "Hapësira",
+    "upload": "Ngarkimi",
+    "access": "Qasja",
+    "uploadValue": "deri në 30 ditë pas ngjarjes",
+    "difference": "Me pagesën shtesë merrni edhe 12 muaj qasje. Hapësira dhe afati i ngarkimit janë të njëjta.",
+    "questionsTitle": "Pyetje për galerinë",
+    "questions": [
+      {
+        "question": "A mund ta blej vetëm galerinë, pa ftesë digjitale?",
+        "answer": "Po. Galerinë me kod QR mund ta përdorni edhe më vete, me ftesa të shtypura. Mysafirët skanojnë kodin ose hapin lidhjen."
+      },
+      {
+        "question": "A përfshihet galeria në paketën me ftesë?",
+        "answer": "Për dasmë galeria shtohet veçmas, në çdo paketë. Për ditëlindje, maturë, diplomim dhe ngjarje biznesi përfshihet në paketat më të mëdha, por jo në më të voglën."
+      },
+      {
+        "question": "Deri kur mund të ngarkojnë foto mysafirët?",
+        "answer": "Deri në 30 ditë pas datës së ngjarjes. Nëse e ndryshoni datën, ndryshon edhe afati."
+      },
+      {
+        "question": "Nga kur llogaritet qasja prej 12 ose 24 muajsh?",
+        "answer": "Nga dita kur paguhet galeria. Gjatë kësaj kohe mund t’i shihni dhe t’i shkarkoni fotot, edhe të gjitha njëherësh në ZIP."
+      },
+      {
+        "question": "Kush mund t’i shohë fotot?",
+        "answer": "Ju dhe kushdo që e ka lidhjen ose kodin QR të galerisë. Nëse lidhja arrin te personi i gabuar, e rinovoni në panel dhe e vjetra nuk funksionon më."
+      }
+    ],
+    "finalTitle": "Mblidhni fotot sa janë ende të freskëta",
+    "finalText": "Zgjidhni galerinë, shtypni kartelën dhe vendoseni në tavolina.",
+    "faqLink": "Më shumë për galerinë me kod QR",
+    "seePackages": "Shiko të gjitha çmimet"
   }
 }

@@ -1,6 +1,8 @@
 import { reactive } from 'vue'
 import { packageService } from '@/services/package.service'
-import { DEFAULT_CURRENCY, formatMoney } from '@/utils/agencyFormat'
+import { cheapestOf } from '@/utils/packagePrice'
+
+export { amountOf, packageName, priceText } from '@/utils/packagePrice'
 
 /**
  * The packages of each event category, read once per visit and shared: the
@@ -26,23 +28,9 @@ export function loadPackages(category) {
 /** The packages already read, or an empty list. */
 export const packagesOf = (category) => lists[category] || []
 
-export const amountOf = (pkg) => Number(pkg?.currentPrice ?? pkg?.price)
-
 /** The cheapest package of a category; for a premium design the cheapest that has it.
     A gallery sold on its own is not the price of an invitation. */
-export function cheapestPackage(category, { premium = false } = {}) {
-  return packagesOf(category)
-    .filter((pkg) => amountOf(pkg) > 0 && (category === 'GALLERY' || !String(pkg.packageType).startsWith('GALLERY')) && !(premium && pkg.packageType === 'INV_BASIC'))
-    .reduce((best, pkg) => (!best || amountOf(pkg) < amountOf(best) ? pkg : best), null)
-}
-
-export const priceText = (pkg, locale) => (pkg ? formatMoney(amountOf(pkg), pkg.currency || DEFAULT_CURRENCY, locale) : '')
-
-/** The oldest packages carry only a code for a name ("BASIC"), written as one. */
-export function packageName(pkg, locale) {
-  const name = pkg?.nameI18n?.[locale] || pkg?.nameI18n?.en || pkg?.name || ''
-  return /^[A-Z]{2,}$/.test(name) ? name[0] + name.slice(1).toLowerCase() : name
-}
+export const cheapestPackage = (category, options) => cheapestOf(packagesOf(category), category, options)
 
 /** For tests: nothing read yet. */
 export function forgetPackages() {

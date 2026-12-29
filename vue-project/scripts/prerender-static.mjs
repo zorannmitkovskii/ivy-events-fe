@@ -4,8 +4,10 @@
  * demo, packages, FAQ and the rest (prerender-pages.mjs says why).
  *
  * <p>Needs no API: the copy is in the language files and the designs are in
- * the app's own catalogue. The FAQ page adds the questions an admin wrote when
- * the API answers, and is written without them when it does not.
+ * the app's own catalogue. When the API answers, the pages also carry the prices
+ * and the FAQ the questions an admin wrote; when it does not, they are written
+ * without them. The prices are those of the build: a price changed in the admin
+ * page is on the running site at once and in these files with the next build.
  *
  * <p>Run after `vite build` and before the vendor and blog prerenders, which
  * write their own pages into the same folder.
@@ -22,7 +24,7 @@ import { pagesFor, withBody } from './prerender-pages.mjs'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const BASE_URL = (process.env.VITE_PUBLIC_BASE_URL || 'https://ivyevents.mk').replace(/\/$/, '')
 
-const { apiBase, outDir } = settings()
+const { publicBase, outDir } = settings()
 
 /**
  * The designs and the category rules, from the app's own modules.
@@ -36,7 +38,11 @@ async function appData() {
   await mkdir(dirname(outfile), { recursive: true })
   await build({
     stdin: {
-      contents: "export { DESIGN_PRESETS } from '@/config/designPresets/index.js'; export * from '@/utils/designSeo.js'",
+      contents: `export { DESIGN_PRESETS } from '@/config/designPresets/index.js'
+        export { isPremiumDesign } from '@/animated/index.js'
+        export { stylesOf, looksAmong } from '@/config/designStyles.js'
+        export { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
+        export * from '@/utils/designSeo.js'`,
       resolveDir: resolve(root, 'src'),
       loader: 'js',
     },
@@ -54,9 +60,17 @@ async function appData() {
   })
   const app = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`)
   const designs = Object.values(app.DESIGN_PRESETS)
-    .map((preset) => ({ id: preset.id, name: preset.name, kind: app.designSeoKind(preset.id), category: preset.category || 'WEDDING' }))
+    .map((preset) => ({
+      id: preset.id,
+      name: preset.name,
+      kind: app.designSeoKind(preset.id),
+      category: preset.category || 'WEDDING',
+      premium: app.isPremiumDesign(preset.id),
+      styles: app.stylesOf(preset.id),
+      looks: app.looksAmong([preset.id]),
+    }))
     .filter((design) => design.id && design.name && design.kind)
-  return { designs, categoryPages: app.CATEGORY_PAGES, categorySlug: app.categorySlug }
+  return { designs, categoryPages: app.CATEGORY_PAGES, categorySlug: app.categorySlug, categoryLabelKey: app.categoryLabelKey }
 }
 
 async function messages() {
@@ -67,12 +81,28 @@ async function messages() {
   return all
 }
 
+const hasApi = !!(process.argv[2] || process.env.PRERENDER_API_BASE)
+
+/** The packages of each category, as the price page reads them; none when the API is not reachable. */
+async function packagesByCategory() {
+  const byCategory = {}
+  if (!hasApi) return byCategory
+  const body = await getJson(`${publicBase}/public/packages`)
+  const list = body?.data ?? body
+  if (!Array.isArray(list) || !list.length) {
+    console.warn('[prerender] no packages read: the pages are written without prices')
+    return byCategory
+  }
+  for (const pkg of list) (byCategory[pkg.packageCategory] ??= []).push(pkg)
+  return byCategory
+}
+
 /** The questions an admin added, per language; none when the API is not reachable. */
 async function adminFaqs() {
   const byLang = {}
-  if (!process.argv[2] && !process.env.PRERENDER_API_BASE) return byLang
+  if (!hasApi) return byLang
   for (const lang of LANGUAGES) {
-    const body = await getJson(`${apiBase}/public/faq?lang=${lang}`)
+    const body = await getJson(`${publicBase}/public/faq?lang=${lang}`)
     const items = body?.data ?? body ?? []
     byLang[lang] = Array.isArray(items) ? items : []
   }
@@ -81,7 +111,7 @@ async function adminFaqs() {
 
 async function main() {
   const template = await readTemplate(outDir)
-  const data = { ...(await appData()), extraFaqs: await adminFaqs() }
+  const data = { ...(await appData()), extraFaqs: await adminFaqs(), packages: await packagesByCategory() }
   const all = await messages()
 
   let written = 0

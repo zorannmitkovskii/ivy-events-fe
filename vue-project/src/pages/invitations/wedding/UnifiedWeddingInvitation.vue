@@ -248,7 +248,8 @@ import AnimatedInvitation from '@/components/invitations/animated/AnimatedInvita
 import DiamondDivider from '@/components/invitations/wedding/decorations/DiamondDivider.vue';
 import OrnamentDivider from '@/components/invitations/wedding/decorations/OrnamentDivider.vue';
 import SectionEditButton from '@/components/invitations/shared/SectionEditButton.vue';
-import { designSeoCopy } from '@/utils/designSeo';
+import { useI18n } from 'vue-i18n';
+import { designSeoCopy, designSeoText } from '@/utils/designSeo';
 import { isInvitationEditor } from '@/utils/invitationPageKey';
 
 const route = useRoute();
@@ -304,10 +305,11 @@ const shownWeddingDate = computed(() => {
 const isEmbedPreview = computed(() => route.query.embed === '1' && route.query.preview === '1' && !isEditMode.value);
 
 // The page's heading on a design's demo: the same words as its title tag.
+const { te } = useI18n();
 const demoHeading = computed(() => {
   if (!isDesignDemo.value || route.query.embed === '1') return '';
   const copy = designSeoCopy(route);
-  return copy ? t(`${copy.base}.title`, copy.values) : '';
+  return copy ? designSeoText(copy, 'title', { t, te }) : '';
 });
 async function sendSampleRsvp() { /* a preview: nothing is sent */ }
 

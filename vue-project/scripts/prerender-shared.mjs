@@ -26,8 +26,12 @@ const SHELL_METADATA = [
 
 /** `[apiBase] [outDir]` from the command line, then the environment, then the local backend. */
 export function settings(argv = process.argv, env = process.env) {
+  const apiBase = argv[2] || env.PRERENDER_API_BASE || 'http://localhost:8081/v1/api'
   return {
-    apiBase: argv[2] || env.PRERENDER_API_BASE || 'http://localhost:8081/v1/api',
+    apiBase,
+    // The packages and the admin's questions are read without an account, and
+    // the server has those outside /v1/api (PublicPackageController, PublicFaqController).
+    publicBase: apiBase.replace(/\/v1\/api\/?$/, ''),
     outDir: resolve(argv[3] || env.PRERENDER_OUT || 'dist'),
   }
 }

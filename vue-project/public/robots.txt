@@ -3,6 +3,10 @@
 # The private areas are listed so crawl budget goes to pages people search
 # for. They are not a security boundary: every one of them already requires
 # signing in.
+#
+# The steps of making an invitation and guests' own links are not listed: they
+# answer with "noindex" (docker/nginx.conf), which a crawler has to be able to
+# read.
 User-agent: *
 Allow: /
 Disallow: /*/admin
@@ -12,7 +16,6 @@ Disallow: /*/org/
 Disallow: /*/vendor/
 Disallow: /*/auth/
 Disallow: /*/checkout
-Disallow: /*/event-category
 Disallow: /*/event-live
 
 Sitemap: https://ivyevents.mk/sitemap.xml

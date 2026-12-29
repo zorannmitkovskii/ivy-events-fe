@@ -17,6 +17,8 @@
 
     <PackageCompare />
 
+    <PriceOverview />
+
     <section class="section" style="padding-top: 0">
       <div class="wrap">
         <div class="split">
@@ -53,6 +55,7 @@ import { useRoute } from 'vue-router'
 import SitePage from '@/layouts/SitePage.vue'
 import PackagesSection from '@/components/landingPage/PackagesSection.vue'
 import PackageCompare from '@/components/landingPage/PackageCompare.vue'
+import PriceOverview from '@/components/landingPage/PriceOverview.vue'
 import GiftBand from '@/components/gift/GiftBand.vue'
 import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 

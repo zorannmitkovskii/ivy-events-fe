@@ -51,21 +51,22 @@
       "@graph": [
         {
           "@type": "Organization",
+          "@id": "https://ivyevents.mk/#organization",
           "name": "Ivy Events",
-          "url": "https://ivyevents.mk",
+          "url": "https://ivyevents.mk/",
+          "email": "kontakt@ivyevents.mk",
           "logo": "https://ivyevents.mk/logo.svg",
           "description": "Digital event invitations, RSVP management, and event planning platform.",
-          "sameAs": []
+          "sameAs": [
+            "https://www.instagram.com/ivyevents.mk/",
+            "https://www.facebook.com/profile.php?id=61584269536071"
+          ]
         },
         {
           "@type": "WebSite",
           "name": "Ivy Events",
-          "url": "https://ivyevents.mk",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://ivyevents.mk/mk/event-invitations?q={search_term_string}",
-            "query-input": "required name=search_term_string"
-          }
+          "url": "https://ivyevents.mk/",
+          "publisher": { "@id": "https://ivyevents.mk/#organization" }
         },
         {
           "@type": "SoftwareApplication",

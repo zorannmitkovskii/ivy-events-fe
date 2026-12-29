@@ -29,6 +29,7 @@
               :open="opened.has(item.id)"
               @toggle="toggle(item.id)"
             >
+              <router-link v-if="item.link" class="answer-link" data-testid="answer-link" :to="answerTo(item.link)">{{ item.link.text }}</router-link>
               <!-- The sums are never typed here: they are read from the same
                    packages the price cards show. -->
               <div v-if="item.prices" class="prices" data-testid="faq-prices">
@@ -84,6 +85,9 @@ const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 
 const builtIn = computed(() => tm('faqPageFaqs') || [])
+
+/** Where an answer's link leads: a page (`qr-galerija`) or a place on the home page (`#demo`). */
+const answerTo = ({ path }) => (path.startsWith('#') ? { path: `/${lang.value}`, hash: path } : `/${lang.value}/${path}`)
 
 const priceLabel = (category) => t('faq.from', { price: priceText(cheapestPackage(category), lang.value) })
 
@@ -168,6 +172,15 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.answer-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--ivy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .prices {
   margin-top: 16px;
   color: var(--ink);

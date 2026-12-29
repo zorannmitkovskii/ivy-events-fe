@@ -35,6 +35,7 @@ async function open(address) {
       { path: '/:lang/designs', name: 'designs', component: empty },
       { path: '/:lang/designs/:category', name: 'designsCategory', component: empty },
       { path: '/:lang/contact', name: 'contact', component: empty },
+      { path: '/:lang/packages', name: 'packages', component: empty },
       { path: '/:lang/create', name: 'EventCategoryPage', component: empty },
       { path: '/:lang/signup', name: 'signup', component: empty },
       { path: '/:lang/invitations/:design', name: 'weddingInvitation', component: empty },
@@ -85,6 +86,24 @@ describe('the catalogue', () => {
     const whole = await open('/mk/designs/wedding?n=99')
     expect(new Set(names(whole.wrapper)).size).toBe(all)
     expect(whole.wrapper.find('[data-testid="show-more"]').exists()).toBe(false)
+  })
+
+  it('says where an occasion starts, answers its questions, and links every design by name', async () => {
+    const { wrapper } = await open('/mk/designs/wedding')
+    expect(wrapper.get('[data-testid="category-offer"]').text()).toContain('2.999')
+    const questions = wrapper.get('[data-testid="category-questions"]')
+    expect(questions.findAll('details')).toHaveLength(3)
+    expect(questions.text()).toContain('го добивате пакетот Pro.')
+    expect(questions.text()).not.toMatch(/[{}]/)
+    const all = templates.filter((tpl) => tpl.eventCategory === 'WEDDING')
+    expect(wrapper.findAll('[data-testid="designs-by-name"] a').map((a) => a.attributes('href')).sort())
+      .toEqual(all.map((tpl) => `/mk/${tpl.path}`).sort())
+  })
+
+  it('leaves out a question whose price is not known', async () => {
+    // Only the smallest package is read here: nothing to say about the larger one.
+    const { wrapper } = await open('/mk/designs/prom')
+    expect(wrapper.get('[data-testid="category-questions"]').findAll('details')).toHaveLength(1)
   })
 
   it('says what publishing costs: more for a premium design', async () => {

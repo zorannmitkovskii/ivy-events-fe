@@ -4,6 +4,10 @@
       <div class="wrap">
         <h1>{{ heading.title }}</h1>
         <p class="lead">{{ heading.lead }}</p>
+        <p v-if="offer" class="offer" data-testid="category-offer">
+          {{ offer }}
+          <router-link :to="{ name: 'packages', params: { lang }, query: { category: categorySlug(category) } }">{{ t('designs.comparePlans') }}</router-link>
+        </p>
         <div class="row">
           <a v-if="category !== ALL" class="btn btn-primary" href="#designs" @click.prevent="toList">{{ t(`designs.byCategory.${category}.choose`) }}</a>
           <router-link class="btn" :class="category === ALL ? 'btn-primary' : 'btn-ghost'" :to="createTo" @click="passCategory">
@@ -118,7 +122,28 @@
               {{ t('designs.more', { n: Math.min(AT_ONCE, shown.length - listed.length) }) }}
             </button>
           </div>
+
+          <!-- The list above opens a part at a time. Here every design has its
+               link at once, for who knows its name and for search engines. -->
+          <details v-if="hasCategoryPage(category)" class="by-name" data-testid="designs-by-name">
+            <summary>{{ t('designs.byName') }}</summary>
+            <ul>
+              <li v-for="design in byName" :key="design.id"><router-link :to="previewTo(design)">{{ nameOf(design) }}</router-link></li>
+            </ul>
+          </details>
         </template>
+      </div>
+    </section>
+
+    <section v-if="questions.length" class="section" style="padding-top: 0" data-testid="category-questions">
+      <div class="wrap split">
+        <div class="section-head" style="margin: 0"><h2>{{ t('designs.questionsTitle') }}</h2></div>
+        <div>
+          <details v-for="(item, i) in questions" :key="item.question" :open="i === 0">
+            <summary>{{ item.question }}</summary>
+            <p>{{ item.answer }}</p>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -149,7 +174,8 @@ import { publicImageUrl } from '@/utils/publicImage'
 import { isPremiumDesign } from '@/animated'
 import PremiumBadge from '@/components/ui/PremiumBadge.vue'
 import { drawOrder, visitSeed } from '@/composables/useTenDesigns'
-import { cheapestPackage, loadPackages, packageName, priceText } from '@/composables/usePackagePrices'
+import { cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
+import { answeredQuestions, filled, offerValues } from '@/utils/packagePrice'
 import { useSavedDesigns } from '@/composables/useSavedDesigns'
 import { defaultThumbnail, inRankOrder, templateTraits } from '@/utils/templateCatalog'
 import { AUDIENCES, looksAmong, PURPOSES, stylesOf } from '@/config/designStyles'
@@ -192,7 +218,7 @@ const CATEGORY_TONES = {
 
 const TONE_CYCLE = ['tone-sage', 'tone-sun', 'tone-rose', 'tone-sky', 'tone-lav', 'tone-sand']
 
-const { t, locale } = useI18n()
+const { t, tm, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const lang = computed(() => route.params.lang || 'mk')
@@ -218,6 +244,14 @@ const heading = computed(() =>
   hasCategoryPage(category.value)
     ? { title: t(`designs.byCategory.${category.value}.title`), lead: t(`designs.byCategory.${category.value}.lead`) }
     : { title: t('designs.title'), lead: t('designs.lead') })
+
+/* What the occasion costs and its questions, as soon as the prices are read. */
+const sums = computed(() => offerValues(packagesOf(category.value), category.value, locale.value))
+const offer = computed(() => (hasCategoryPage(category.value) ? filled(tm('designs.offer'), sums.value) : null))
+const questions = computed(() => (hasCategoryPage(category.value)
+  ? answeredQuestions(tm(`designs.byCategory.${category.value}.questions`), sums.value)
+  : []))
+watch(category, (value) => { if (hasCategoryPage(value)) loadPackages(value).catch(() => {}) }, { immediate: true })
 
 function categoryTo(value) {
   if (value === ALL) return { name: 'designs', params: { lang: lang.value } }
@@ -351,6 +385,8 @@ const listed = computed(() => ordered.value.slice(0, parts.value * AT_ONCE))
 
 const listTitle = computed(() => (category.value === ALL ? t('designs.allDesigns') : categoryLabel(category.value)))
 
+const byName = computed(() => [...inCategory.value].sort((a, b) => nameOf(a).localeCompare(nameOf(b), locale.value)))
+
 const categoryBar = ref(null)
 /* On a phone the filters slide sideways: the chosen one must be in sight. */
 watch([filters, category], () => {
@@ -454,6 +490,11 @@ const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.4 4.5 6.9 4.5c2.2 0 3.9 1.2 5
 </script>
 
 <style scoped>
+.offer {margin-top:14px;max-width:60ch;font-size:16px;color:var(--ink-2)}
+.offer a {font-weight:600;color:var(--ivy);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.by-name {margin-top:36px}
+.by-name ul {columns:4 200px;column-gap:24px;margin:0;padding:0 0 22px;list-style:none;font-size:16px}
+.by-name a {display:inline-block;padding:6px 0;color:var(--ink-2)}
 .filters a {border:1px solid var(--line);background:var(--card);border-radius:999px;color:var(--ink-2);font-weight:500;text-decoration:none}
 .filters a:hover {border-color:var(--ivy);color:var(--ink)}
 .ivy-site .filters > * {display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-size:16px}

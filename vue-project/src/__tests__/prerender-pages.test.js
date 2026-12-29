@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { STATIC_PAGES, pagesFor, translator, withBody } from '../../scripts/prerender-pages.mjs'
+import { STATIC_PAGES, pagesFor, similarDesigns, translator, withBody } from '../../scripts/prerender-pages.mjs'
 import { renderHtml } from '../../scripts/prerender-shared.mjs'
 import { CATEGORY_PAGES, categorySlug, designSeoKind } from '@/utils/designSeo'
+import { stylesOf } from '@/config/designStyles'
+import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
 import mk from '@/i18n/locales/mk.json'
 import en from '@/i18n/locales/en.json'
@@ -15,9 +17,9 @@ import sq from '@/i18n/locales/sq.json'
 const messages = { mk, en, sq }
 const BASE = 'https://ivyevents.mk'
 const designs = Object.values(DESIGN_PRESETS).map((preset) => ({
-  id: preset.id, name: preset.name, kind: designSeoKind(preset.id), category: preset.category || 'WEDDING',
+  id: preset.id, name: preset.name, kind: designSeoKind(preset.id), category: preset.category || 'WEDDING', styles: stylesOf(preset.id),
 }))
-const data = { designs, categoryPages: CATEGORY_PAGES, categorySlug, extraFaqs: {} }
+const data = { designs, categoryPages: CATEGORY_PAGES, categorySlug, categoryLabelKey, extraFaqs: {} }
 const SHELL = `<!DOCTYPE html>
 <html lang="mk">
 <head>
@@ -56,7 +58,7 @@ describe('the pages written at build time', () => {
   })
 
   it('says the same as the running app for a design and a category', () => {
-    expect(page('mk', 'invitations', 'ohrid').seo.title).toBe('Ohrid: дигитална покана за свадба | Ivy Events')
+    expect(page('mk', 'invitations', 'ohrid').seo.title).toBe('Охрид: дигитална покана за свадба | Ivy Events')
     expect(page('mk', 'designs', 'wedding').seo.title).toBe(`${mk.seo.designsCategory.WEDDING.title} | Ivy Events`)
     expect(page('mk', 'designs', 'wedding').body).toContain(`<h1>${mk.designs.byCategory.WEDDING.title}</h1>`)
   })
@@ -95,6 +97,81 @@ describe('the pages written at build time', () => {
     expect(faq.body).toContain('<h3>Ново прашање?</h3>')
     expect(faq.body).not.toContain('Без одговор')
   })
+})
+
+describe('the prices in the pages', () => {
+  const pkg = (packageCategory, packageType, name, price, features = []) => ({ packageCategory, packageType, name, price, currency: 'MKD', features })
+  const priced = {
+    ...data,
+    packages: {
+      WEDDING: [pkg('WEDDING', 'INV_PRO', 'PRO', 4999), pkg('WEDDING', 'INV_BASIC', 'BASIC', 2999), pkg('WEDDING', 'INV_PREMIUM', 'PREMIUM', 0)],
+      PROM: [pkg('PROM', 'INV_BASIC', 'Покана', 1490, [{ name: 'Слики преку QR-код', included: false }]),
+        pkg('PROM', 'INV_PRO', 'Прослава', 2490, [{ name: 'Слики преку QR-код', included: true }])],
+      GALLERY: [pkg('GALLERY', 'GALLERY_BASIC', 'BASIC', 2000), pkg('GALLERY', 'GALLERY_PREMIUM', 'PREMIUM', 3000)],
+    },
+  }
+  const pages = pagesFor('mk', messages, priced, BASE)
+  const body = (path) => pages.find((p) => p.segments.join('/') === path).body
+  const rows = (html) => [...html.matchAll(/<tr>(.*?)<\/tr>/g)].map(([, row]) => [...row.matchAll(/<td>(.*?)<\/td>/g)].map(([, cell]) => cell)).filter((row) => row.length)
+
+  it('lists every package with its sum and its gallery, and never a price of 0', () => {
+    expect(rows(body('mk/packages')).map(([occasion, plan, , , photos]) => [occasion, plan, photos])).toEqual([
+      ['Свадби', 'Basic', expect.stringContaining('се додава, од 2')],
+      ['Свадби', 'Pro', expect.stringContaining('се додава, од 2')],
+      ['Матура', 'Покана', 'не'],
+      ['Матура', 'Прослава', 'да, 12 месеци'],
+      ['Самостојна галерија', 'Basic', 'да, 12 месеци'],
+      ['Самостојна галерија', 'Premium', 'да, 24 месеци'],
+    ])
+    expect(rows(body('mk/packages')).every(([, , price]) => /[1-9]/.test(price))).toBe(true)
+    expect(rows(body('mk/qr-galerija'))).toHaveLength(2)
+  })
+
+  it('answers what an occasion costs', () => {
+    expect(body('mk/designs/wedding')).toContain('<h3>Колку чини дигитална покана за свадба?</h3>')
+    expect(body('mk/designs/wedding')).not.toMatch(/\{\w+\}/)
+  })
+
+  it('writes the pages without prices when the API gave none', () => {
+    expect(page('mk', 'packages').body).not.toContain('<table>')
+    expect(page('mk', 'designs', 'wedding').body).not.toContain('Колку чини')
+    for (const lang of ['mk', 'en', 'sq']) {
+      for (const p of pagesFor(lang, messages, data, BASE)) expect(p.body, p.segments.join('/')).not.toMatch(/\{\w+\}|undefined|null/)
+    }
+  })
+})
+
+describe('a design among the others', () => {
+  it('has its own description in each language', () => {
+    for (const lang of ['mk', 'en', 'sq']) {
+      const texts = pagesFor(lang, messages, data, BASE).filter((p) => p.segments[1] === 'invitations').map((p) => p.seo.description)
+      expect(new Set(texts).size).toBe(designs.length)
+    }
+  })
+
+  it('leads to designs of the same occasion and style, never to itself', () => {
+    const gate = designs.find((design) => design.id === 'garden-gate')
+    const similar = similarDesigns(gate, designs)
+    expect(similar).toHaveLength(6)
+    for (const other of similar) {
+      expect(other.id).not.toBe('garden-gate')
+      expect(other.category).toBe('WEDDING')
+    }
+    const { body } = page('mk', 'invitations', 'garden-gate')
+    expect(body).toContain('alt="Градинска порта: ')
+    for (const other of similar) expect(body).toContain(`/mk/invitations/${other.id}"`)
+  })
+
+  it('stands under its occasion in the path a search engine shows', () => {
+    const steps = page('mk', 'invitations', 'garden-gate').seo.structuredData.itemListElement
+    expect(steps.map((step) => step.item)).toEqual([
+      'https://ivyevents.mk/mk', 'https://ivyevents.mk/mk/designs/wedding', 'https://ivyevents.mk/mk/invitations/garden-gate',
+    ])
+  })
+})
+
+it('the older price address names the packages page as its own', () => {
+  expect(page('en', 'pricing').seo.canonicalUrl).toBe('https://ivyevents.mk/en/packages')
 })
 
 describe('the file itself', () => {

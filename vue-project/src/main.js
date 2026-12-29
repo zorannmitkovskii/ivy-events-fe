@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router/router.js'
+import { designSeoCopy } from '@/utils/designSeo'
 import i18n, { initialLocale, loadGuestMessages, loadLocaleMessages, setLocale } from '@/i18n'
 import { loadAllLooks, loadLook } from '@/animated/designs.js'
 import { isGuestPage } from '@/utils/invitationPageKey'
@@ -106,7 +107,10 @@ async function bootstrap() {
 
   // The rest of the texts, once the guest has the invitation: nothing on it
   // waits for them, and the next page opens without a wait.
-  if (guest) setTimeout(() => ahead(loadLocaleMessages(lang)), 12000);
+  // A design's demo is a search result, and its name in the page's language is
+  // among them: they come soon after the first paint.
+  const demo = !!designSeoCopy(opened)?.designId;
+  if (guest) setTimeout(() => ahead(loadLocaleMessages(lang)), demo ? 1500 : 12000);
 
   // Site traffic (IVY-906). After mount so a counter never delays first paint,
   // and with the router so a view is one route rather than one full page load.

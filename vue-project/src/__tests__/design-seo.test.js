@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryOfSlug, categorySlug, designSeoCopy, designSeoKind, hasCategoryPage, CATEGORY_PAGES } from '@/utils/designSeo'
+import { categoryOfSlug, categorySlug, designSeoCopy, designSeoKind, designSeoText, isPersonalInvitation, hasCategoryPage, CATEGORY_PAGES } from '@/utils/designSeo'
 import { ANIMATED_DESIGNS } from '@/animated/catalog.js'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
 import mk from '@/i18n/locales/mk.json'
@@ -16,7 +16,7 @@ const demo = (design, query = {}) => ({ name: 'weddingInvitation', params: { lan
 describe('a design demo names itself', () => {
   it('a design with no category is a wedding design', () => {
     expect(designSeoKind('ohrid')).toBe('wedding')
-    expect(designSeoCopy(demo('ohrid'))).toEqual({ base: 'seo.designDemo.wedding', values: { design: 'Ohrid' } })
+    expect(designSeoCopy(demo('ohrid'))).toEqual({ base: 'seo.designDemo.wedding', values: { design: 'Ohrid' }, designId: 'ohrid' })
   })
 
   it("tells a child's birthday from a grown-up's", () => {
@@ -41,6 +41,21 @@ describe('a design demo names itself', () => {
     expect(designSeoCopy(demo('ohrid', { eventId: '7' }))).toBeNull()
     expect(designSeoCopy(demo('ohrid', { edit: 'true' }))).toBeNull()
     expect(designSeoCopy(demo('ohrid', { preview: '1', embed: '1' }))).toBeNull()
+  })
+
+  it('is told apart from a personal address, which is not a search result', () => {
+    expect(isPersonalInvitation(demo('ohrid'))).toBe(false)
+    expect(isPersonalInvitation(demo('ohrid', { utm_source: 'viber' }))).toBe(false)
+    expect(isPersonalInvitation(demo('ohrid', { eventId: '7' }))).toBe(true)
+  })
+
+  it("says the design's name and what is on it in the page's language, else its own name", () => {
+    const at = (key) => key.split('.').reduce((value, part) => value?.[part], mk)
+    const t = (key, values = {}) => at(key).replace(/\{(\w+)\}/g, (_, name) => values[name])
+    const copy = designSeoCopy(demo('garden-gate'))
+    expect(designSeoText(copy, 'title', { t, te: (key) => !!at(key) })).toBe('Градинска порта: дигитална покана за свадба')
+    expect(designSeoText(copy, 'description', { t, te: (key) => !!at(key) })).toMatch(/^Ковано железо, .*„Градинска порта“/)
+    expect(designSeoText(copy, 'title', { t, te: () => false })).toBe('Garden Gate: дигитална покана за свадба')
   })
 
   it('says nothing about an address that names no design', () => {

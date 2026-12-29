@@ -1,5 +1,5 @@
 <template>
-  <section class="section guest-demo" aria-labelledby="guest-demo-title">
+  <section id="demo" class="section guest-demo" aria-labelledby="guest-demo-title">
     <div class="wrap">
       <div class="section-head">
         <h2 id="guest-demo-title">{{ $t('home.demo.title') }}</h2>
@@ -117,6 +117,7 @@ function restart() {
 </script>
 
 <style scoped>
+.guest-demo {scroll-margin-top:72px}
 .sides {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:start}
 h3 {font-family:var(--ui);font-size:18px;font-weight:600;letter-spacing:0;margin-bottom:16px}
 
