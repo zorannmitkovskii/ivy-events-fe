@@ -5,12 +5,12 @@
       :subtitle="isOwner ? t('agencyWork.home.ownerSubtitle') : t('agencyWork.home.memberSubtitle')"
     >
       <template #actions>
-        <RouterLink v-if="isOwner" class="btn btn-primary btn-sm" :to="createEventLink">{{ t('dash.newEvent') }}</RouterLink>
+        <RouterLink v-if="mayCreateEvents" class="btn btn-primary btn-sm" :to="createEventLink">{{ t('dash.newEvent') }}</RouterLink>
         <RouterLink v-else class="btn btn-primary btn-sm" :to="`/${lang}/agency/tasks`">{{ t('agencyWork.newTask') }}</RouterLink>
       </template>
     </PageHead>
 
-    <DraftImportCard :is-owner="isOwner" />
+    <DraftImportCard :for-agency="mayCreateEvents" />
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-else-if="loading && !home" class="loading">{{ t('common.loading') }}</p>
@@ -19,8 +19,8 @@
       v-if="home && isEmpty"
       :title="isOwner ? t('emptyDashboard.title') : t('agencyWork.home.memberEmptyTitle')"
       :body="isOwner ? t('emptyDashboard.body') : t('agencyWork.home.memberEmptyBody')"
-      :action="isOwner ? t('emptyDashboard.action') : ''"
-      :to="isOwner ? createEventLink : ''"
+      :action="mayCreateEvents ? t('emptyDashboard.action') : ''"
+      :to="mayCreateEvents ? createEventLink : ''"
     />
 
     <template v-if="home && !isEmpty">
@@ -124,7 +124,7 @@ import { useAgencyRole } from '@/composables/useAgencyRole'
 
 const { t } = useI18n()
 const route = useRoute()
-const { isOwner } = useAgencyRole()
+const { isOwner, mayCreateEvents } = useAgencyRole()
 
 const lang = computed(() => route.params.lang || 'mk')
 const createEventLink = computed(() => `/${lang.value}/event-category?new=1`)

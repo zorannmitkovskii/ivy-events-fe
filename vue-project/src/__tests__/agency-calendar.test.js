@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import AgencyCalendarPage from '@/pages/dashboard/AgencyCalendarPage.vue'
+import { usePrivileges, __resetPrivileges } from '@/composables/usePrivileges'
 import en from '@/i18n/locales/en.json'
 
 /**
@@ -12,6 +13,7 @@ import en from '@/i18n/locales/en.json'
 
 const { tasksMock } = vi.hoisted(() => ({ tasksMock: vi.fn() }))
 const roles = new Set()
+const granted = []
 
 const inDays = (n) => {
   const day = new Date()
@@ -28,6 +30,9 @@ vi.mock('@/composables/useWorkspaceEvents', () => ({
   }),
 }))
 vi.mock('@/services/agencyWorkspace.service', () => ({ agencyWorkspaceService: { tasks: tasksMock } }))
+vi.mock('@/services/privileges.service', () => ({
+  privilegesService: { mine: async () => ({ data: [{ type: 'AGENCY', privileges: [...granted] }] }) },
+}))
 vi.mock('@/services/auth.service', () => ({ hasRole: (role) => roles.has(role) }))
 vi.mock('vue-router', async () => ({
   ...(await vi.importActual('vue-router')),
@@ -47,6 +52,8 @@ async function render() {
 
 beforeEach(() => {
   roles.clear()
+  granted.length = 0
+  __resetPrivileges()
   tasksMock.mockReset().mockResolvedValue({
     data: {
       tasks: [
@@ -61,6 +68,21 @@ describe('the agency calendar', () => {
   it('names itself for the role', async () => {
     roles.add('AGENCY_MEMBER')
     expect((await render()).find('h1').text()).toBe('My calendar')
+  })
+
+  it('starts an event on a day only for who may create the agency\'s events', async () => {
+    roles.add('AGENCY_MEMBER')
+    const wrapper = await render()
+    const day = wrapper.find('.cal-day')
+    expect(day.attributes('role')).toBeUndefined()
+    await day.trigger('click')
+    expect(wrapper.find('create-event-on-day-modal-stub').attributes('open')).toBe('false')
+
+    granted.push('agency:events-create')
+    await usePrivileges().load({ force: true })
+    await flushPromises()
+    await wrapper.find('.cal-day').trigger('click')
+    expect(wrapper.find('create-event-on-day-modal-stub').attributes('open')).toBe('true')
   })
 
   it('draws open deadlines on the grid beside the events, and leaves done ones off', async () => {

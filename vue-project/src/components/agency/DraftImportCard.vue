@@ -47,8 +47,8 @@ import { getDraftFullPayload } from '@/store/invitationDraft.store'
 import { getErrorMessage } from '@/services/apiError'
 
 const props = defineProps({
-  /** Starting an agency event is the owner's; a member keeps the draft as their own. */
-  isOwner: { type: Boolean, default: false },
+  /** Whether they may start an agency event; anybody else keeps the draft as their own. */
+  forAgency: { type: Boolean, default: false },
 })
 
 const { t } = useI18n()
@@ -57,7 +57,7 @@ const router = useRouter()
 
 const waiting = computed(hasPendingDraft)
 const name = computed(() => getDraftFullPayload()?.name || t('draftImport.unnamed'))
-const owners = computed(() => (props.isOwner ? ['agency', 'personal'] : ['personal']))
+const owners = computed(() => (props.forAgency ? ['agency', 'personal'] : ['personal']))
 
 const asking = ref(false)
 const owner = ref('')

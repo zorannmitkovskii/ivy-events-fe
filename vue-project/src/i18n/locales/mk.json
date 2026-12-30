@@ -6595,7 +6595,9 @@
       "vendor:team": "Тим",
       "vendor:messages": "Пораки",
       "vendor:profile": "Профил",
-      "vendor:settings": "Поставки"
+      "vendor:settings": "Поставки",
+      "agency:events-create": "Креирање настани на агенцијата",
+      "agency:billing": "Плаќање во име на агенцијата"
     }
   },
   "createEventDay": {
@@ -7321,7 +7323,9 @@
         "reports": "Извештаи и буџети",
         "vendors": "Именик на добавувачи",
         "members": "Управување со членови",
-        "settings": "Дозволи и поставки"
+        "settings": "Дозволи и поставки",
+        "createEvents": "Нов настан на агенцијата",
+        "billing": "Плаќање во име на агенцијата"
       },
       "byGrant": "По дозвола",
       "editorTitle": "Дозволи по член"

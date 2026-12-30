@@ -6595,7 +6595,9 @@
       "vendor:team": "Team",
       "vendor:messages": "Messages",
       "vendor:profile": "Profile",
-      "vendor:settings": "Settings"
+      "vendor:settings": "Settings",
+      "agency:events-create": "Create agency events",
+      "agency:billing": "Pay on the agency's behalf"
     }
   },
   "createEventDay": {
@@ -7321,7 +7323,9 @@
         "reports": "Reports and budgets",
         "vendors": "Vendor directory",
         "members": "Manage members",
-        "settings": "Permissions and settings"
+        "settings": "Permissions and settings",
+        "createEvents": "New agency event",
+        "billing": "Paying on the agency's behalf"
       },
       "byGrant": "If granted",
       "editorTitle": "Permissions per member"

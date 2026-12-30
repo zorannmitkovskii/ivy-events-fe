@@ -66,6 +66,14 @@ export function usePrivileges() {
     return held.value.has(wireName)
   }
 
+  /**
+   * Whether something is certainly theirs. For what most members do not have:
+   * unlike `can`, no answer from the server means no.
+   */
+  function holds(wireName) {
+    return held.value.has(wireName)
+  }
+
   /** Whether the caller owns this workspace, which is what unlocks managing it. */
   function ownerOf(workspaceType) {
     return workspaces.value.some((w) => w.type === workspaceType && w.owner)
@@ -89,6 +97,7 @@ export function usePrivileges() {
     failed,
     load,
     can,
+    holds,
     ownerOf,
     workspaceIdOf,
     filterNav,

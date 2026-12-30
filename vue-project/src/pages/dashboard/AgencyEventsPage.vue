@@ -5,7 +5,7 @@
       :subtitle="isOwner ? t('agencyWork.events.ownerSubtitle') : t('agencyWork.events.memberSubtitle')"
     >
       <template #actions>
-        <RouterLink v-if="isOwner" class="btn btn-primary btn-sm" :to="`/${lang}/event-category?new=1`">{{ t('dash.newEvent') }}</RouterLink>
+        <RouterLink v-if="mayCreateEvents" class="btn btn-primary btn-sm" :to="`/${lang}/event-category?new=1`">{{ t('dash.newEvent') }}</RouterLink>
         <RouterLink v-else class="btn btn-primary btn-sm" :to="`/${lang}/agency/tasks`">{{ t('agencyWork.newTask') }}</RouterLink>
       </template>
     </PageHead>
@@ -177,7 +177,7 @@ const SEARCH_DEBOUNCE_MS = 250
 const VIEW_KEY = 'ivy.agencyEvents.view'
 
 const { t } = useI18n()
-const { isOwner } = useAgencyRole()
+const { isOwner, mayCreateEvents } = useAgencyRole()
 const { openEvent } = useOpenAgencyEvent()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')

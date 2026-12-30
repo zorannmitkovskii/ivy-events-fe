@@ -6595,7 +6595,9 @@
       "vendor:team": "Team",
       "vendor:messages": "Messages",
       "vendor:profile": "Profile",
-      "vendor:settings": "Settings"
+      "vendor:settings": "Settings",
+      "agency:events-create": "Krijimi i eventeve të agjencisë",
+      "agency:billing": "Pagesa në emër të agjencisë"
     }
   },
   "createEventDay": {
@@ -7321,7 +7323,9 @@
         "reports": "Raportet dhe buxhetet",
         "vendors": "Katalogu i furnitorëve",
         "members": "Menaxho anëtarët",
-        "settings": "Lejet dhe cilësimet"
+        "settings": "Lejet dhe cilësimet",
+        "createEvents": "Event i ri i agjencisë",
+        "billing": "Pagesa në emër të agjencisë"
       },
       "byGrant": "Nëse lejohet",
       "editorTitle": "Lejet për anëtar"

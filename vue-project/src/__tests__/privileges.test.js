@@ -96,6 +96,14 @@ describe('usePrivileges', () => {
     expect(filterNav(nav).map((i) => i.key)).toEqual(['dashboard', 'tasks', 'always'])
   })
 
+  it('does not claim a right it could not read', async () => {
+    privilegesService.mine.mockRejectedValue(new Error('network'))
+    const { load, holds } = usePrivileges()
+    expect(holds('agency:events-create')).toBe(false)
+    await load()
+    expect(holds('agency:events-create')).toBe(false)
+  })
+
   it('an owner is given everything the backend listed for them', async () => {
     privilegesService.mine.mockResolvedValue(answer([
       { type: 'VENDOR', workspaceId: 'v-1', owner: true,

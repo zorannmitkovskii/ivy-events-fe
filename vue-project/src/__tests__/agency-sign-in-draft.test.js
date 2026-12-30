@@ -117,8 +117,8 @@ describe('the page asked for, through Google', () => {
 })
 
 describe('"Import draft" on the agency home', () => {
-  const render = (isOwner = true) => mount(DraftImportCard, {
-    props: { isOwner },
+  const render = (forAgency = true) => mount(DraftImportCard, {
+    props: { forAgency },
     global: { plugins: [i18n], stubs: { teleport: true, Transition: false } },
   })
   const payload = () => createFull.mock.calls.at(-1)[0]

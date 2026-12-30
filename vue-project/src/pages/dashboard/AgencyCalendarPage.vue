@@ -58,9 +58,9 @@
           :key="cell.key"
           class="cal-day"
           :class="{ out: !cell.inMonth, today: cell.isToday }"
-          role="button"
-          tabindex="0"
-          :aria-label="t('agencyCalendar.createOn', { day: cell.key })"
+          :role="mayCreateEvents ? 'button' : null"
+          :tabindex="mayCreateEvents ? 0 : null"
+          :aria-label="mayCreateEvents ? t('agencyCalendar.createOn', { day: cell.key }) : null"
           @click="startCreate(cell)"
           @keydown.enter.prevent="startCreate(cell)"
         >
@@ -126,7 +126,7 @@ const router = useRouter()
 const lang = computed(() => route.params.lang || 'mk')
 
 const { rows, error, load } = useWorkspaceEvents()
-const { isOwner } = useAgencyRole()
+const { isOwner, mayCreateEvents } = useAgencyRole()
 
 /** "Soon" on this screen, as on the home: the agency's risk window, sent with the task board. */
 const riskWindowDays = ref(30)
@@ -286,6 +286,7 @@ const creatingDay = ref('')
   that is already navigating away.
 */
 function startCreate(cell) {
+  if (!mayCreateEvents.value) return
   creatingDay.value = cell.key
   creating.value = true
 }

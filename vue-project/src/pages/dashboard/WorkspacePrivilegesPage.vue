@@ -20,7 +20,7 @@
       <div v-else class="members">
         <article v-for="member in members" :key="member.userId" class="member">
           <header class="member__head">
-            <h3 class="member__id">{{ member.userId }}</h3>
+            <h3 class="member__id">{{ member.name || member.userId }}</h3>
             <span class="member__count">
               {{ t('privileges.heldCount', { held: member.privileges.length, all: catalogue.length }) }}
             </span>
