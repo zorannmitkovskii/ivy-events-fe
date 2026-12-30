@@ -4409,7 +4409,10 @@
       "rotateConfirm": "The old link will stop working and calendars using it will no longer update. Continue?",
       "rotateFailed": "A new link could not be made. Please try again.",
       "privateHint": "This link is private: whoever has it can see your bookings. If you shared it by mistake, make a new one."
-    }
+    },
+    "notUploaded": "Not uploaded: {names}.",
+    "uploadAgain": "Try again",
+    "portfolioUnread": "The portfolio did not load. Your photos are safe."
   },
   "catering": {
     "title": "The venue’s menu",

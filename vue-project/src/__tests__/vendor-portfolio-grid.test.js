@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 
@@ -14,7 +14,7 @@ import en from '@/i18n/locales/en.json'
  * not a grid, so the shape comes first.
  */
 
-const media = vi.hoisted(() => ({ rows: [] }))
+const media = vi.hoisted(() => ({ rows: [], upload: vi.fn(), list: null }))
 
 // A real ref, not a lookalike: the template reads `profile.instagramUrl` and
 // relies on Vue unwrapping it. A plain `{ value }` passes the computed, which
@@ -25,8 +25,8 @@ const held = vi.hoisted(() => ({ profile: null }))
 vi.mock('@/services/vendorPortal.service', () => ({
   vendorPortalService: {
     // Bare array — exactly what the server sends, no envelope.
-    listMedia: () => Promise.resolve(media.rows),
-    uploadMedia: vi.fn(),
+    listMedia: () => (media.list ? media.list() : Promise.resolve(media.rows)),
+    uploadMedia: media.upload,
     addMediaLink: vi.fn(),
     deleteMedia: vi.fn(() => Promise.resolve()),
   },
@@ -63,6 +63,8 @@ async function settle(wrapper) {
 
 beforeEach(() => {
   media.rows = []
+  media.list = null
+  media.upload.mockReset()
   held.profile.value = { capabilities: ["GALLERY"], instagramUrl: null }
 })
 
@@ -128,5 +130,53 @@ describe('the lightbox', () => {
     // Wrapping is the point: a grid has no last tile once you are inside it.
     await wrapper.find('.lb-nav.next').trigger('click')
     expect(wrapper.find('.lb-figure img').attributes('src')).toBe('/a.jpg')
+  })
+})
+
+describe('uploading over a connection that drops', () => {
+  const photo = (name) => new File(['x'], name, { type: 'image/jpeg' })
+  const store = (file, title) => { media.rows = [...media.rows, { id: `m-${media.rows.length + 1}`, kind: 'IMAGE', url: '/p.jpg', title }] }
+
+  async function pick(wrapper, ...files) {
+    const input = wrapper.get('input[type="file"]')
+    Object.defineProperty(input.element, 'files', { value: files, configurable: true })
+    await input.trigger('change')
+    await flushPromises()
+  }
+
+  it('says what did not arrive and sends only that again', async () => {
+    media.upload.mockImplementationOnce(async (f, t) => store(f, t)).mockRejectedValueOnce(new Error('down')).mockImplementation(async (f, t) => store(f, t))
+    const wrapper = render()
+    await flushPromises()
+    await pick(wrapper, photo('one.jpg'), photo('two.jpg'))
+
+    expect(wrapper.findAll('.grid .cell')).toHaveLength(1)
+    expect(wrapper.get('[role="alert"]').text()).not.toBe('')
+    const retry = wrapper.get('[data-testid="upload-retry"]')
+    expect(retry.text()).toContain('two.jpg')
+    expect(retry.text()).not.toContain('one.jpg')
+
+    await retry.get('button').trigger('click')
+    await flushPromises()
+    expect(media.rows.map((row) => row.title)).toEqual(['one', 'two'])
+    expect(wrapper.find('[data-testid="upload-retry"]').exists()).toBe(false)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+  })
+
+  it('does not send a picture again when only the answer was lost', async () => {
+    media.upload.mockImplementationOnce(async (f, t) => { store(f, t); throw new Error('lost') })
+    const wrapper = render()
+    await flushPromises()
+    await pick(wrapper, photo('one.jpg'))
+    expect(wrapper.find('[data-testid="upload-retry"]').exists()).toBe(false)
+    expect(wrapper.findAll('.grid .cell')).toHaveLength(1)
+  })
+
+  it('does not call a portfolio it could not read empty', async () => {
+    media.list = () => Promise.reject(new Error('down'))
+    const wrapper = render()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="portfolio-unread"]').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain(en.vendorPortal.portfolioEmpty)
   })
 })

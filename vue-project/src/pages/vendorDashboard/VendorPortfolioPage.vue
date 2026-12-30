@@ -2,7 +2,13 @@
   <section>
     <PageHeader :title="t('vendorPortal.portfolio')" :subtitle="t('vendorPortal.portfolioSubtitle')" />
 
-    <p v-if="error" class="error">{{ error }}</p>
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <!-- What did not arrive waits here: trying again sends only these, so a
+         connection that dropped halfway never leaves a second copy (VS-10). -->
+    <p v-if="waiting.length" class="retry" data-testid="upload-retry">
+      {{ t('vendorPortal.notUploaded', { names: waiting.map((file) => file.name).join(', ') }) }}
+      <button type="button" class="btn-primary" :disabled="busy" @click="upload(waiting)">{{ t('vendorPortal.uploadAgain') }}</button>
+    </p>
 
     <!--
       The handle sits above the grid rather than beside a form field, because
@@ -43,7 +49,11 @@
       </form>
     </div>
 
-    <p v-if="!items.length && !busy" class="empty">{{ t('vendorPortal.portfolioEmpty') }}</p>
+    <p v-if="unread" class="empty" data-testid="portfolio-unread">
+      {{ t('vendorPortal.portfolioUnread') }}
+      <button type="button" class="btn-primary" @click="reload">{{ t('directory.retry') }}</button>
+    </p>
+    <p v-else-if="!items.length && !busy" class="empty">{{ t('vendorPortal.portfolioEmpty') }}</p>
 
     <!--
       Square tiles in threes, the shape people already read as a body of work.
@@ -141,6 +151,10 @@ const { locked, load: reloadApplication } = useVendorApplication();
 const items = ref([]);
 const error = ref(null);
 const busy = ref(false);
+/** Picked files that did not arrive. */
+const waiting = ref([]);
+/** The list was never read: that is not an empty portfolio. */
+const unread = ref(false);
 const draft = reactive({ kind: "VIDEO", title: "", url: "" });
 const lightbox = ref(null);
 
@@ -182,7 +196,7 @@ function unwrap(response) {
 }
 
 onMounted(async () => {
-  await loadProfile();
+  await loadProfile().catch(() => null);
   await reload();
   window.addEventListener("keydown", onKey);
 });
@@ -211,11 +225,16 @@ function step(delta) {
   lightbox.value = (lightbox.value + delta + count) % count;
 }
 
+/** @returns whether the list on screen is now the server's */
 async function reload() {
   try {
     items.value = unwrap(await vendorPortalService.listMedia()) ?? [];
+    unread.value = false;
+    return true;
   } catch (e) {
     error.value = message(e);
+    unread.value = !items.value.length;
+    return false;
   }
 }
 
@@ -226,22 +245,39 @@ async function reload() {
  */
 async function onPick(event) {
   const files = Array.from(event.target.files ?? []);
-  if (!files.length) return;
+  event.target.value = "";
+  if (files.length) await upload(files);
+}
 
+const titleOf = (file) => file.name.replace(/\.[^.]+$/, "");
+
+async function upload(files) {
   busy.value = true;
   error.value = null;
-  try {
-    for (const file of files) {
-      await vendorPortalService.uploadMedia(file, file.name.replace(/\.[^.]+$/, ""));
+  const before = new Set(items.value.map((item) => item.id));
+  const left = [...files];
+  const arrived = [];
+  let failure = null;
+  while (left.length && !failure) {
+    try {
+      await vendorPortalService.uploadMedia(left[0], titleOf(left[0]));
+      arrived.push(titleOf(left.shift()));
+    } catch (e) {
+      failure = e;
     }
-    await reload();
-    reloadApplication();
-  } catch (e) {
-    error.value = message(e);
-  } finally {
-    busy.value = false;
-    event.target.value = "";
   }
+  const read = await reload();
+  if (failure) {
+    error.value = message(failure);
+    // The answer may be what got lost, not the picture: one that is already in the list is not sent again.
+    const added = items.value.filter((item) => !before.has(item.id)).map((item) => item.title);
+    for (const title of arrived) if (added.includes(title)) added.splice(added.indexOf(title), 1);
+    if (read && added.includes(titleOf(left[0]))) left.shift();
+  }
+  waiting.value = left;
+  if (!left.length && read) error.value = null;
+  busy.value = false;
+  reloadApplication();
 }
 
 async function addLink() {
@@ -565,7 +601,16 @@ function message(e) {
 
 /* Touch has no hover, so the control has to be there from the start. */
 @media (hover: none) {
-  .cell-remove { opacity: 1; }
+  .cell-remove,
+  .cell-tools { opacity: 1; }
+}
+
+.retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
 }
 
 /* ── lightbox ───────────────────────────────────────────────── */

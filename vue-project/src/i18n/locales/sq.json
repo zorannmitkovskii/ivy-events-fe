@@ -4173,7 +4173,10 @@
       "rotateConfirm": "Lidhja e vjetër do të ndalojë së punuari dhe kalendarët që e përdorin nuk do të përditësohen më. Vazhdo?",
       "rotateFailed": "Lidhja e re nuk u krijua. Provo përsëri.",
       "privateHint": "Kjo lidhje është private: kushdo që e ka mund të shohë rezervimet e tua. Nëse e ndave gabimisht, krijo një të re."
-    }
+    },
+    "notUploaded": "Nuk u ngarkuan: {names}.",
+    "uploadAgain": "Provo përsëri",
+    "portfolioUnread": "Portofoli nuk u ngarkua. Fotot janë të ruajtura."
   },
   "catering": {
     "title": "Menuja e restorantit",
