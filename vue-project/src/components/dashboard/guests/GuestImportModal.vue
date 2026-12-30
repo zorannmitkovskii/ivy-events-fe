@@ -38,12 +38,14 @@
         >
           {{ t("guestImport.template") }}
         </button>
+        <GuestImportPlaces :event-id="eventId" />
         <p class="note">{{ t("guestImport.safe") }}</p>
       </template>
 
       <template v-else>
         <p class="file-name">{{ file.name }}</p>
-        <GuestImportPreview :preview="preview" />
+        <GuestImportColumns :columns="preview.columns" :chosen="columns" :has-name="preview.hasName" :disabled="!!busy" @choose="nameColumn" />
+        <GuestImportPreview v-if="preview.hasName !== false" :preview="preview" />
         <button
           v-if="preview.errorCount"
           type="button"
@@ -86,6 +88,8 @@ import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import GuestImportPreview from "@/components/dashboard/guests/GuestImportPreview.vue";
+import GuestImportColumns from "@/components/dashboard/guests/GuestImportColumns.vue";
+import GuestImportPlaces from "@/components/dashboard/guests/GuestImportPlaces.vue";
 import { useGuestImport } from "@/composables/useGuestImport";
 
 const STEPS = ["file", "preview", "import"];
@@ -98,8 +102,10 @@ const emit = defineEmits(["close", "imported"]);
 
 const { t, locale } = useI18n();
 const dragging = ref(false);
-const { file, preview, busy, errorCode, step, importable, reset, choose, confirm, downloadTemplate, downloadErrors } =
-  useGuestImport(toRef(props, "eventId"), locale);
+const {
+  file, preview, columns, busy, errorCode, step, importable,
+  reset, choose, nameColumn, confirm, downloadTemplate, downloadErrors,
+} = useGuestImport(toRef(props, "eventId"), locale);
 
 const currentStep = computed(() => (busy.value === "importing" ? "import" : step.value));
 

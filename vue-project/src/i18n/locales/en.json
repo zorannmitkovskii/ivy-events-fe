@@ -8166,7 +8166,7 @@
       "import": "Import"
     },
     "choose": "Choose a file or drop it here",
-    "hint": "Excel (.xlsx) or CSV, up to 5,000 guests and 5 MB",
+    "hint": "Excel (.xlsx) or CSV. One file: up to 5,000 guests and 5 MB",
     "reading": "Reading the file...",
     "template": "Download a sample spreadsheet",
     "templateFile": "guests-sample",
@@ -8199,7 +8199,13 @@
       "TABLE_NOT_FOUND": "There is no table “{name}”; will stay unassigned",
       "TABLE_FULL": "Table “{name}” is full; will stay unassigned",
       "TABLE_NO_ACCESS": "You have no access to seating; will stay unassigned",
-      "DIETARY_AS_OTHER": "Diet is saved as “Other”: {value}"
+      "DIETARY_AS_OTHER": "Diet is saved as “Other”: {value}",
+      "COMPANIONS_INVALID": "Companions: enter a number from 0 to 50 instead of “{value}”",
+      "COMPANIONS_KEPT": "The guest’s number of companions stays as it is",
+      "REPLY_KEPT": "The guest already has a reply, and it stays",
+      "REPLY_UNKNOWN": "Status “{value}” is not recognised; will stay without a reply",
+      "NAMESAKE": "Possible duplicate: {name} is already on the list with another contact",
+      "NAMESAKE_ROW": "Possible duplicate: {name} is also in row {row} with another contact"
     },
     "errors": {
       "EMPTY": "The file is empty.",
@@ -8222,7 +8228,37 @@
     "otherFile": "Another file",
     "confirm": "Import {n} guest | Import {n} guests",
     "importing": "Importing...",
-    "done": "Imported {created} new, completed {filled}."
+    "done": "Imported {created} new, completed {filled}.",
+    "companions": "+{n} companion | +{n} companions",
+    "reply": {
+      "CONFIRMED": "Confirmed",
+      "DECLINED": "Not coming"
+    },
+    "places": {
+      "title": "Your package:",
+      "guests": "the number of guests is not limited.",
+      "draft": "The event is a draft. The preview does not activate it; we will ask you before importing."
+    },
+    "columns": {
+      "title": "Unrecognised columns",
+      "body": "Choose what they hold. Columns you leave out will not be imported.",
+      "needName": "We found no column with names. Choose the column that holds the guest’s name.",
+      "sample": "example: {value}",
+      "skip": "Do not import",
+      "fields": {
+        "NAME": "Name (or full name)",
+        "LAST_NAME": "Last name",
+        "PHONE": "Phone",
+        "EMAIL": "Email",
+        "HOUSEHOLD": "Group or household",
+        "COMPANIONS": "Number of companions",
+        "TABLE": "Table",
+        "REPLY": "Status (coming or not)",
+        "CHILD": "Child",
+        "DIETARY": "Diet",
+        "NOTES": "Note"
+      }
+    }
   },
   "agencyInvites": {
     "email": "Email",

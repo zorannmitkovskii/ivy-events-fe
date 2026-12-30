@@ -35,6 +35,9 @@
           <td class="name">
             {{ row.name || "—" }}
             <span v-if="row.child" class="tag">{{ t("guests.isChild") }}</span>
+            <span v-if="row.companions" class="tag">{{ t("guestImport.companions", { n: row.companions }, row.companions) }}</span>
+            <span v-if="row.reply" class="tag">{{ t(`guestImport.reply.${row.reply}`) }}</span>
+            <div v-if="row.householdName" class="household">{{ row.householdName }}</div>
           </td>
           <td class="contact">
             <div v-if="row.email">{{ row.email }}</div>
@@ -103,7 +106,8 @@ function setFilter(value) {
 watch(() => props.preview, () => setFilter("ALL"));
 
 function issueText({ code, params }) {
-  const key = code === "SHARED_CONTACT" && params.row ? "SHARED_CONTACT_ROW" : code;
+  const inFile = ["SHARED_CONTACT", "NAMESAKE"].includes(code) && params.row;
+  const key = inFile ? `${code}_ROW` : code;
   return t(`guestImport.issues.${key}`, params);
 }
 </script>
@@ -143,9 +147,10 @@ function issueText({ code, params }) {
 .rows td { padding: 8px; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .num { white-space: nowrap; color: var(--ink-3); }
 .name { font-weight: 600; }
+.household { font-size: 12px; font-weight: 400; color: var(--ink-3); }
 .cell-label { display: none; }
 
-.tag { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 500; }
+.tag { display: inline-block; white-space: nowrap; margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 500; }
 
 .status { font-weight: 700; white-space: nowrap; }
 .status--error { color: var(--error); }

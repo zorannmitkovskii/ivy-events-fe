@@ -8166,7 +8166,7 @@
       "import": "Importimi"
     },
     "choose": "Zgjidhni një skedar ose tërhiqeni këtu",
-    "hint": "Excel (.xlsx) ose CSV, deri në 5.000 të ftuar dhe 5 MB",
+    "hint": "Excel (.xlsx) ose CSV. Një skedar: deri në 5.000 të ftuar dhe 5 MB",
     "reading": "Skedari po lexohet...",
     "template": "Shkarko tabelën shembull",
     "templateFile": "te-ftuarit-shembull",
@@ -8199,7 +8199,13 @@
       "TABLE_NOT_FOUND": "Nuk ka tavolinë „{name}“, do të mbetet pa vend",
       "TABLE_FULL": "Tavolina „{name}“ është plot, do të mbetet pa vend",
       "TABLE_NO_ACCESS": "Nuk keni qasje te vendosja në tavolina, do të mbetet pa vend",
-      "DIETARY_AS_OTHER": "Ushqimi ruhet si „Tjetër“: {value}"
+      "DIETARY_AS_OTHER": "Ushqimi ruhet si „Tjetër“: {value}",
+      "COMPANIONS_INVALID": "Shoqërues: shkruani një numër nga 0 deri në 50 në vend të „{value}“",
+      "COMPANIONS_KEPT": "Numri i shoqëruesve të të ftuarit nuk ndryshon",
+      "REPLY_KEPT": "I ftuari ka tashmë një përgjigje dhe ajo mbetet",
+      "REPLY_UNKNOWN": "Statusi „{value}“ nuk njihet, do të mbetet pa përgjigje",
+      "NAMESAKE": "Dublikatë e mundshme: {name} është tashmë në listë me kontakt tjetër",
+      "NAMESAKE_ROW": "Dublikatë e mundshme: {name} është edhe në rreshtin {row} me kontakt tjetër"
     },
     "errors": {
       "EMPTY": "Skedari është bosh.",
@@ -8222,7 +8228,37 @@
     "otherFile": "Skedar tjetër",
     "confirm": "Importo {n} të ftuar | Importo {n} të ftuar",
     "importing": "Po importohet...",
-    "done": "U importuan {created} të rinj, u plotësuan {filled}."
+    "done": "U importuan {created} të rinj, u plotësuan {filled}.",
+    "companions": "+{n} shoqërues | +{n} shoqërues",
+    "reply": {
+      "CONFIRMED": "Konfirmuar",
+      "DECLINED": "Nuk vjen"
+    },
+    "places": {
+      "title": "Paketa juaj:",
+      "guests": "numri i të ftuarve nuk është i kufizuar.",
+      "draft": "Ngjarja është draft. Shqyrtimi nuk e aktivizon; do t’ju pyesim para importimit."
+    },
+    "columns": {
+      "title": "Kolona të panjohura",
+      "body": "Zgjidhni çfarë përmbajnë. Kolonat që i lini jashtë nuk do të importohen.",
+      "needName": "Nuk gjetëm kolonë me emra. Zgjidhni kolonën që përmban emrin e të ftuarit.",
+      "sample": "shembull: {value}",
+      "skip": "Mos importo",
+      "fields": {
+        "NAME": "Emri (ose emri dhe mbiemri)",
+        "LAST_NAME": "Mbiemri",
+        "PHONE": "Telefoni",
+        "EMAIL": "E-mail",
+        "HOUSEHOLD": "Grupi ose familja",
+        "COMPANIONS": "Numri i shoqëruesve",
+        "TABLE": "Tavolina",
+        "REPLY": "Statusi (vjen ose jo)",
+        "CHILD": "Fëmijë",
+        "DIETARY": "Ushqimi",
+        "NOTES": "Shënim"
+      }
+    }
   },
   "agencyInvites": {
     "email": "Email",

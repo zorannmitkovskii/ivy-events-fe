@@ -33,6 +33,8 @@ async function open(page, { scopes = ALL, counts = { total: 0, adults: 0, childr
     const plain = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
     const ok = (data) => plain({ success: true, message: null, data })
     if (path === '/me/privileges') return ok([{ type: 'AGENCY', owner: true, privileges: ['agency:dashboard', 'agency:events'] }])
+    if (path.endsWith('/guests/import/preview')) return ok(imported(new URL(route.request().url()).searchParams.get('column')))
+    if (path.endsWith('/planning')) return ok({ state: 'DRAFT', used: 2, limit: 5, tier: 'AGENCY', mayManage: true, mayArchive: false })
     if (path === '/analytics/agency/events') return ok({ viewer: 'OWNER', available: rows.length, rows, organizers: [] })
     const event = path.match(/^\/events\/([0-9a-f-]{36})(\/my-access)?$/)
     if (event) return plain(event[2] ? { canEditInvitation: scopes.includes('event:write'), scopes } : EVENTS[event[1]])
@@ -44,6 +46,21 @@ async function open(page, { scopes = ALL, counts = { total: 0, adults: 0, childr
     return ok(null)
   })
   await signIn(page, { userId: OWNER, eventId: 'none', lang: 'mk', roles: ['AGENCY', 'USER'] })
+}
+
+/** What the server says about a file whose names are under a header it does not know (AG-09). */
+function imported(column) {
+  const named = column === '0:NAME'
+  const guest = { rowNumber: 2, name: 'Ана Петрова', email: '', phone: '070111222', tableName: 'Маса 1', child: null, householdName: 'Кумови', companions: 2, reply: 'CONFIRMED', status: 'NEW', issues: [] }
+  const rows = named ? [guest,
+    { ...guest, rowNumber: 3, name: 'Ана Петрова', phone: '070333444', companions: 0, reply: null, issues: [{ code: 'NAMESAKE', params: { name: 'Ана Петрова', row: 2 } }] },
+    { ...guest, rowNumber: 4, name: 'Сара', status: 'ERROR', companions: 0, reply: null, issues: [{ code: 'COMPANIONS_INVALID', params: { value: 'многу' } }] }] : []
+  return {
+    rows, newCount: named ? 2 : 0, existingCount: 0, errorCount: named ? 1 : 0, hasName: named,
+    columns: [{ index: 0, header: 'Кој доаѓа', field: named ? 'NAME' : null, sample: 'Ана Петрова' },
+      { index: 1, header: 'Телефон', field: 'PHONE', sample: '070111222' },
+      { index: 2, header: 'Подарок', field: null, sample: 'сервис' }],
+  }
 }
 
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
@@ -79,6 +96,18 @@ for (const [name, width] of [['a phone of 360 px', 360], ['a desktop', 1280]]) {
     await page.getByTestId('without-import').click()
     await expect(page).toHaveURL(/events\/guests/)
     await expect(page.getByRole('dialog', { name: 'Увоз на гости' })).toBeVisible()
+
+    const dialog = page.getByRole('dialog', { name: 'Увоз на гости' })
+    await expect(dialog.getByTestId('import-places')).toContainText('Активни настани: 2 од 5')
+    await page.screenshot({ path: info.outputPath('import-file.png') })
+    await dialog.getByTestId('import-file').setInputFiles({ name: 'gosti.csv', mimeType: 'text/csv', buffer: Buffer.from('x') })
+    await expect(dialog.getByTestId('import-columns')).toContainText('Не најдовме колона со имиња')
+    await expect(dialog.getByTestId('import-confirm')).toBeDisabled()
+    await dialog.getByTestId('import-column-0').selectOption('NAME')
+    await expect(dialog.getByTestId('import-row')).toHaveCount(3)
+    await expect(dialog.getByTestId('import-confirm')).toBeEnabled()
+    expect(await fits(page)).toBe(true)
+    await page.screenshot({ path: info.outputPath('import-preview.png') })
 
     await page.goBack()
     await page.goBack()

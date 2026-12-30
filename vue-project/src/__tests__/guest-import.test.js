@@ -61,6 +61,7 @@ const find = (wrapper, id) => wrapper.find(`[data-testid="${id}"]`)
 
 beforeEach(() => {
   api.get.mockReset()
+  api.get.mockResolvedValue(null)
   api.post.mockReset()
   useToast().clear()
 })
@@ -121,6 +122,55 @@ describe('the import dialog', () => {
     expect(api.post).not.toHaveBeenCalled()
   })
 
+  it('asks only about columns nobody recognised, and sends the choice with every step (AG-09)', async () => {
+    const columns = [
+      { index: 0, header: 'Кој', field: null, sample: 'Ана' },
+      { index: 1, header: 'Е-пошта', field: 'EMAIL', sample: 'a@b.mk' },
+      { index: 2, header: 'Моб. тел', field: null, sample: '070111222' },
+    ]
+    answers({ preview: { data: { ...PREVIEW, rows: [], newCount: 0, existingCount: 0, errorCount: 0, hasName: false, columns } } })
+    const wrapper = openDialog()
+    await pick(wrapper, xlsx())
+
+    expect(find(wrapper, 'import-columns').text()).toContain(mk.guestImport.columns.needName)
+    expect(find(wrapper, 'import-column-1').exists()).toBe(false)
+    expect(find(wrapper, 'import-summary').exists()).toBe(false)
+    expect(find(wrapper, 'import-confirm').attributes('disabled')).toBeDefined()
+    const offered = find(wrapper, 'import-column-0').findAll('option').map((o) => o.element.value)
+    expect(offered).toContain('NAME')
+    expect(offered).not.toContain('EMAIL')
+
+    const named = columns.map((c) => (c.index === 0 ? { ...c, field: 'NAME' } : c))
+    answers({
+      preview: { data: { ...PREVIEW, hasName: true, columns: named } },
+      confirm: { data: { created: 2, filled: 1, unchanged: 0, rejected: 1 } },
+    })
+    await find(wrapper, 'import-column-0').setValue('NAME')
+    await flushPromises()
+    expect(api.post.mock.calls.at(-1)[2].params).toEqual({ lang: 'mk', column: '0:NAME' })
+    expect(find(wrapper, 'import-column-0').element.value).toBe('NAME')
+    expect(find(wrapper, 'import-columns').text()).toContain(mk.guestImport.columns.body)
+
+    await find(wrapper, 'import-confirm').trigger('click')
+    await flushPromises()
+    expect(api.post.mock.calls.at(-1)[2].params).toEqual({ lang: 'mk', column: '0:NAME' })
+    expect(wrapper.emitted('imported')).toHaveLength(1)
+  })
+
+  it('says what the agency package allows apart from the limit of a file (AG-09)', async () => {
+    api.get.mockResolvedValue({ data: { state: 'DRAFT', used: 2, limit: 5 } })
+    const wrapper = openDialog()
+    await flushPromises()
+    expect(find(wrapper, 'import-places').text()).toContain('Активни настани: 2 од 5')
+    expect(find(wrapper, 'import-places').text()).toContain(mk.guestImport.places.draft)
+    expect(wrapper.text()).toContain('5.000')
+
+    api.get.mockResolvedValue({ data: { state: null, used: 0, limit: null } })
+    const couple = openDialog()
+    await flushPromises()
+    expect(find(couple, 'import-places').exists()).toBe(false)
+  })
+
   it('stays open with the preview when the import fails', async () => {
     answers({ preview: { data: PREVIEW }, confirm: new Error('network') })
     const wrapper = openDialog()
@@ -159,6 +209,14 @@ describe('the preview', () => {
     expect(rows.map((r) => r.find('.num').text().replace(/\D/g, ''))).toEqual(['5', '2', '3', '4'])
     expect(rows[0].text()).toContain('Нема име')
     expect(rows[3].text()).toContain('Ист контакт како Ана (ред 2)')
+  })
+
+  it('shows companions, the reply and the group, and says why (AG-09)', () => {
+    const text = mountPreview({ newCount: 1, existingCount: 0, errorCount: 0, rows: [row(2, 'NEW', {
+      companions: 2, reply: 'CONFIRMED', householdName: 'Кумови',
+      issues: [{ code: 'NAMESAKE', params: { name: 'Ана', row: 4 } }],
+    })] }).text()
+    for (const part of ['+2 придружници', 'Потврден', 'Кумови', 'Можен дупликат: Ана е и во ред 4']) expect(text).toContain(part)
   })
 
   it('filters by status and shows fifty rows a page', async () => {

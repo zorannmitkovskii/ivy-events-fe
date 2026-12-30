@@ -34,6 +34,8 @@ export function saveBlob(blob, filename) {
 export function useGuestImport(eventId, lang) {
   const file = ref(null);
   const preview = ref(null);
+  /** What the organizer said a column holds, by its place in the file. */
+  const columns = ref({});
   /** "" | "reading" | "importing" | "template" | "errors" */
   const busy = ref("");
   /** A code of `guestImport.errors`, or "". */
@@ -50,6 +52,7 @@ export function useGuestImport(eventId, lang) {
     attempt += 1;
     file.value = null;
     preview.value = null;
+    columns.value = {};
     busy.value = "";
     errorCode.value = "";
   }
@@ -81,13 +84,36 @@ export function useGuestImport(eventId, lang) {
     }
   }
 
+  /** Reads the same file again with one column named; "" leaves it out. */
+  async function nameColumn(index, field) {
+    if (busy.value || !file.value) return;
+    const next = { ...columns.value };
+    if (field) next[index] = field;
+    else delete next[index];
+    const mine = attempt;
+    busy.value = "reading";
+    errorCode.value = "";
+    try {
+      const result = await guestImportService.preview(eventId.value, file.value, lang.value, next);
+      if (mine !== attempt) return;
+      columns.value = next;
+      preview.value = result;
+    } catch (failure) {
+      if (mine !== attempt) return;
+      const code = failure?.validationErrors?.file;
+      errorCode.value = FILE_CODES.has(code) ? code : "FAILED";
+    } finally {
+      if (mine === attempt) busy.value = "";
+    }
+  }
+
   /** @returns the counts of what was written, or null when it failed (nothing was written then). */
   async function confirm() {
     if (busy.value || !file.value || !importable.value) return null;
     busy.value = "importing";
     errorCode.value = "";
     try {
-      return await guestImportService.confirm(eventId.value, file.value, lang.value);
+      return await guestImportService.confirm(eventId.value, file.value, lang.value, columns.value);
     } catch (failure) {
       errorCode.value = PLANNING_CODES.has(failure?.errorCode) ? failure.errorCode : "IMPORT_FAILED";
       return null;
@@ -113,7 +139,10 @@ export function useGuestImport(eventId, lang) {
     download("template", () => guestImportService.template(eventId.value, lang.value), filename);
 
   const downloadErrors = (filename) =>
-    download("errors", () => guestImportService.errors(eventId.value, file.value, lang.value), filename);
+    download("errors", () => guestImportService.errors(eventId.value, file.value, lang.value, columns.value), filename);
 
-  return { file, preview, busy, errorCode, step, importable, reset, choose, confirm, downloadTemplate, downloadErrors };
+  return {
+    file, preview, columns, busy, errorCode, step, importable,
+    reset, choose, nameColumn, confirm, downloadTemplate, downloadErrors,
+  };
 }
