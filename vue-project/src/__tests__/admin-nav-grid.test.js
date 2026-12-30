@@ -14,8 +14,8 @@ import mk from '@/i18n/locales/mk.json'
  * the destinations are asserted by URL rather than by label.
  */
 
-const { adminMock, riskWindow, setRiskWindow, organizers } = vi.hoisted(() => ({
-  adminMock: vi.fn(), riskWindow: vi.fn(), setRiskWindow: vi.fn(), organizers: vi.fn(),
+const { adminMock, riskWindow, setRiskWindow, agencies } = vi.hoisted(() => ({
+  adminMock: vi.fn(), riskWindow: vi.fn(), setRiskWindow: vi.fn(), agencies: vi.fn(),
 }))
 
 vi.mock('@/services/analytics.service', () => ({
@@ -27,8 +27,8 @@ vi.mock('@/services/analytics.service', () => ({
   },
 }))
 
-vi.mock('@/services/organizers.service', () => ({
-  organizersService: { list: (...a) => organizers(...a) },
+vi.mock('@/services/agencyRegistry.service', async (original) => ({
+  ...(await original()), agencyRegistryService: { page: (...a) => agencies(...a) },
 }))
 
 vi.mock('vue-router', () => ({
@@ -36,7 +36,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ replace: vi.fn() }),
   RouterLink: {
     props: ['to'],
-    template: '<a :href="typeof to === \'string\' ? to : to.hash"><slot /></a>',
+    template: '<a :href="typeof to === \'string\' ? to : (to.hash || to.path)"><slot /></a>',
   },
 }))
 
@@ -56,9 +56,9 @@ const PAYLOAD = {
 
 beforeEach(() => {
   adminMock.mockReset().mockResolvedValue(PAYLOAD)
-  riskWindow.mockReset().mockResolvedValue({ data: { riskWindowDays: 45, isDefault: false } })
-  setRiskWindow.mockReset().mockResolvedValue({ data: { riskWindowDays: 60, isDefault: false } })
-  organizers.mockReset().mockResolvedValue({ data: { rows: [{ orgId: 'org-1' }, { orgId: 'org-1' }, { orgId: 'org-2' }] } })
+  riskWindow.mockReset().mockResolvedValue({ success: true, data: { name: 'One', riskWindowDays: 45, isDefault: false } })
+  setRiskWindow.mockReset().mockResolvedValue({ success: true, data: { name: 'One', riskWindowDays: 60, isDefault: false } })
+  agencies.mockReset().mockResolvedValue({ success: true, data: { content: [{ id: 'org-1', name: 'One' }] } })
 })
 
 async function render(component, locale = 'en') {
@@ -113,10 +113,10 @@ describe('the grid', () => {
     expect(wrapper.find('.nav-card .badge').exists()).toBe(false)
   })
 
-  it('names the badge for a screen reader instead of leaving a bare number', async () => {
+  it('says what the badge counts instead of leaving a bare number', async () => {
     const wrapper = await render(AdminOverviewPage)
 
-    expect(wrapper.find('.nav-card .badge .sr-only').text()).toBe('active events')
+    expect(wrapper.find('.nav-card .badge').text()).toBe('76 active')
   })
 
   it('draws no badge at all before the data arrives', async () => {
@@ -146,27 +146,20 @@ describe('the settings page', () => {
     ])
   })
 
-  it('suggests the organizations that actually have people in them, without repeating one', async () => {
+  async function chosen() {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const wrapper = await render(AdminSettingsPage)
-    const options = wrapper.findAll('#known-organizations option').map((o) => o.attributes('value'))
-
-    expect(options).toEqual(['org-1', 'org-2'])
-  })
-
-  it('still works when the directory is unavailable — suggestions are a convenience', async () => {
-    organizers.mockRejectedValueOnce(new Error('Service Unavailable'))
-    const wrapper = await render(AdminSettingsPage)
-
-    expect(wrapper.find('input[list="known-organizations"]').exists()).toBe(true)
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
-  })
+    await wrapper.find('[data-testid="agency-search"]').setValue('One')
+    vi.advanceTimersByTime(300)
+    vi.useRealTimers()
+    await flushPromises()
+    await wrapper.find('[data-testid="agency-results"] button').trigger('click')
+    await flushPromises()
+    return wrapper
+  }
 
   it('reads an organization\'s window and saves a new one', async () => {
-    const wrapper = await render(AdminSettingsPage)
-
-    await wrapper.find('input[list="known-organizations"]').setValue('org-1')
-    await wrapper.findAll('button')[0].trigger('click')
-    await flushPromises()
+    const wrapper = await chosen()
 
     expect(riskWindow).toHaveBeenCalledWith('org-1')
     expect(wrapper.find('input[type="number"]').element.value).toBe('45')
@@ -181,9 +174,8 @@ describe('the settings page', () => {
 
   it('states a refused save rather than looking like it worked', async () => {
     setRiskWindow.mockRejectedValueOnce(new Error('Out of range'))
-    const wrapper = await render(AdminSettingsPage)
+    const wrapper = await chosen()
 
-    await wrapper.find('input[list="known-organizations"]').setValue('org-1')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 

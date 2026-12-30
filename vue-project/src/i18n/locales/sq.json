@@ -5227,7 +5227,7 @@
     "clear": "Pastro",
     "totalEvents": "Gjithsej ngjarje",
     "upcoming": "Ngjarje të ardhshme",
-    "days": "{n} ditët e ardhshme",
+    "days": "Nga sot deri në {n} ditë",
     "cumulative": "Kumulative — një ngjarje pas 20 ditësh numërohet në të tria.",
     "guests": "Të ftuar",
     "rsvpRate": "Norma e RSVP",
@@ -5269,7 +5269,7 @@
     "attentionSummaryMixed": "{overdue} me punë tashmë të vonuar, {atRisk} po afrohen me detyra ende të hapura. Çdo organizatë cakton dritaren e vet.",
     "nav": {
       "events": "Ngjarjet",
-      "activeEvents": "ngjarje aktive",
+      "activeEvents": "aktive",
       "users": "Përdoruesit",
       "vendors": "Profesionistët",
       "reports": "Raportet",
@@ -5277,7 +5277,11 @@
       "settings": "Cilësimet"
     },
     "delayedOnEvents": "Ngjarje të prekura",
-    "filters": "Filtra dhe interval datash"
+    "filters": "Filtra dhe interval datash",
+    "chartPeriod": "Sipas datës së ngjarjes, nga {from} deri më {to}.",
+    "chartSum": "Grafiku tregon {counted} nga {total} ngjarje.",
+    "chartUndated": "Pa datë: {n}.",
+    "chartOutside": "Jashtë këtyre muajve: {n}."
   },
   "agencyOverview": {
     "title": "Paneli i agjencisë",
@@ -5434,7 +5438,7 @@
     "emailSendNote": "Një mesazh i vetëm për një grup të zgjedhur.",
     "riskWindowTitle": "Dritarja e rrezikut për organizatë",
     "riskWindowExplain": "Sa ditë përpara një ngjarje me detyra të hapura konsiderohet në rrezik. Agjencitë që nuk kanë zgjedhur trashëgojnë vlerën e parazgjedhur.",
-    "organization": "Organizata",
+    "organization": "Agjencia",
     "organizationPlaceholder": "ID e organizatës",
     "riskWindowDays": "Ditë",
     "loadCurrent": "Ngarko aktualen",
@@ -5442,7 +5446,12 @@
     "save": "Ruaj",
     "saving": "Po ruhet...",
     "saved": "U ruajt.",
-    "inherited": "E trashëguar nga vlera e parazgjedhur"
+    "inherited": "E trashëguar nga vlera e parazgjedhur",
+    "organizationSearch": "Kërko sipas emrit, qytetit ose emailit",
+    "organizationNone": "Nuk ka agjenci të tillë.",
+    "windowNow": "Tani: {days} ditë",
+    "own": "Vendosur për këtë agjenci",
+    "windowRule": "Numër i plotë nga 1 deri në 365."
   },
   "teamWorkload": {
     "title": "Ngarkesa e ekipit",
@@ -5663,7 +5672,9 @@
     "loading": "Duke u ngarkuar…",
     "qrGallery": "Galeria",
     "qrInvitation": "Ftesa",
-    "activateAssign": "Aktivizo dhe cakto një paketë"
+    "activateAssign": "Aktivizo dhe cakto një paketë",
+    "activeNote": "Shërbimi është aktiv: ftesa dhe galeria funksionojnë. Vetë ngjarja mund të ketë kaluar.",
+    "past": "Ka kaluar"
   },
   "agencySidebar": {
     "dashboard": "Paneli i agjencisë",

@@ -25,33 +25,41 @@
       <h3>{{ t('adminSettings.riskWindowTitle') }}</h3>
       <p class="explain">{{ t('adminSettings.riskWindowExplain') }}</p>
 
-      <form class="risk-form" @submit.prevent="save">
+      <div class="risk-form">
         <label>
           <span>{{ t('adminSettings.organization') }}</span>
-          <input
-            v-model="orgId"
-            list="known-organizations"
-            :placeholder="t('adminSettings.organizationPlaceholder')"
-            required
-          />
-          <datalist id="known-organizations">
-            <option v-for="id in knownOrganizations" :key="id" :value="id" />
-          </datalist>
+          <input v-model="query" type="search" autocomplete="off" data-testid="agency-search"
+            :placeholder="t('adminSettings.organizationSearch')" />
         </label>
+      </div>
+      <ul v-if="found.length" class="found" data-testid="agency-results">
+        <li v-for="agency in found" :key="agency.id">
+          <button type="button" :aria-pressed="agency.id === orgId" @click="choose(agency)">
+            {{ agency.name }}<small v-if="agency.city"> · {{ agency.city }}</small>
+          </button>
+        </li>
+      </ul>
+      <p v-else-if="searched && query.trim()" class="explain">{{ t('adminSettings.organizationNone') }}</p>
 
-        <label>
-          <span>{{ t('adminSettings.riskWindowDays') }}</span>
-          <input v-model.number="riskWindowDays" type="number" min="1" max="365" required />
-        </label>
+      <p v-if="loading" class="explain" role="status">{{ t('adminSettings.loading') }}</p>
 
-        <button type="button" class="secondary" :disabled="!orgId || loading" @click="load">
-          {{ loading ? t('adminSettings.loading') : t('adminSettings.loadCurrent') }}
-        </button>
-        <button type="submit" :disabled="!orgId || saving">
-          {{ saving ? t('adminSettings.saving') : t('adminSettings.save') }}
-        </button>
-
-        <span v-if="isDefault && loaded" class="inherited">{{ t('adminSettings.inherited') }}</span>
+      <form v-if="current" class="chosen" novalidate data-testid="window-form" @submit.prevent="save">
+        <h4>{{ current.name }}</h4>
+        <p class="explain" data-testid="window-now">
+          {{ t('adminSettings.windowNow', { days: current.riskWindowDays }) }}
+          · {{ t(current.isDefault ? 'adminSettings.inherited' : 'adminSettings.own') }}
+        </p>
+        <div class="risk-form">
+          <label>
+            <span>{{ t('adminSettings.riskWindowDays') }}</span>
+            <input v-model="days" type="number" min="1" max="365" step="1" data-testid="window-days"
+              :aria-invalid="valid ? 'false' : 'true'" aria-describedby="window-rule" />
+          </label>
+          <button type="submit" :disabled="!valid || saving">
+            {{ saving ? t('adminSettings.saving') : t('adminSettings.save') }}
+          </button>
+        </div>
+        <p id="window-rule" class="explain" :class="{ wrong: !valid }">{{ t('adminSettings.windowRule') }}</p>
       </form>
 
       <p v-if="saved" class="saved" role="status">{{ t('adminSettings.saved') }}</p>
@@ -69,19 +77,17 @@
  * endpoint and no screen — an administrator could read an agency's window from
  * the API and had nowhere to change it.
  *
- * <p>The organization is typed or picked rather than chosen from a dropdown of
- * every tenant: no endpoint lists organizations, and inventing one for a
- * settings form would put a second source of truth next to the registry. The
- * suggestions come from the organizer directory, which already knows which
- * organizations have people in them.
+ * <p>The agency is found by name in the registry (AD-09). The form appears only
+ * once the server has said whose window it is, and only the newest choice may
+ * fill it: a slow answer about the agency picked before is dropped.
  */
 import PageHeader from '@/components/ui/PageHeader.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { Icons } from '@/utils/icons.js'
 import { analyticsService } from '@/services/analytics.service'
-import { organizersService } from '@/services/organizers.service'
+import { agencyRegistryService, unwrap } from '@/services/agencyRegistry.service'
 import { getErrorMessage } from '@/services/apiError'
 
 const { t } = useI18n()
@@ -120,63 +126,99 @@ const configLinks = computed(() => [
   },
 ])
 
-const orgId = ref(route.query.orgId || '')
-const riskWindowDays = ref(30)
-const isDefault = ref(true)
-const loaded = ref(false)
+const orgId = ref(String(route.query.orgId || ''))
+const query = ref('')
+const found = ref([])
+const searched = ref(false)
+/** `{ orgId, name, riskWindowDays, isDefault }` as the server has it, or null until it answers. */
+const current = ref(null)
+const days = ref('')
 const loading = ref(false)
 const saving = ref(false)
 const saved = ref(false)
 const error = ref('')
-const knownOrganizations = ref([])
 
-onMounted(async () => {
-  try {
-    const response = await organizersService.list({ max: 100 })
-    const data = response?.data ?? response
-    knownOrganizations.value = [...new Set((data.rows || []).map((row) => row.orgId).filter(Boolean))]
-  } catch {
-    // Suggestions are a convenience. The field still takes a typed id, and a
-    // directory that is briefly unavailable must not block a settings change.
-    knownOrganizations.value = []
-  }
-  if (orgId.value) {
-    await load()
-  }
+const valid = computed(() => {
+  const value = Number(days.value)
+  return days.value !== '' && Number.isInteger(value) && value >= 1 && value <= 365
 })
 
+let searchTurn = 0
+let timer = null
+watch(query, () => {
+  clearTimeout(timer)
+  timer = setTimeout(search, 300)
+})
+onBeforeUnmount(() => clearTimeout(timer))
+
+async function search() {
+  const turn = ++searchTurn
+  const q = query.value.trim()
+  if (!q) {
+    found.value = []
+    searched.value = false
+    return
+  }
+  try {
+    const page = unwrap(await agencyRegistryService.page({ q, size: 8 }))
+    if (turn !== searchTurn) return
+    found.value = page?.content || []
+    searched.value = true
+  } catch (e) {
+    if (turn !== searchTurn) return
+    found.value = []
+    error.value = getErrorMessage(e)
+  }
+}
+
+/** Every choice, and nothing older than it, decides what the form shows. */
+let choice = 0
+
+function choose(agency) {
+  orgId.value = agency.id
+  return load()
+}
+
+onMounted(() => (orgId.value ? load() : null))
+
+function show(answer) {
+  current.value = answer
+  days.value = answer.riskWindowDays
+}
+
 async function load() {
+  const turn = ++choice
+  current.value = null
+  days.value = ''
   error.value = ''
   saved.value = false
+  saving.value = false
   loading.value = true
   try {
-    const response = await analyticsService.riskWindow(orgId.value)
-    const data = response?.data ?? response
-    riskWindowDays.value = data.riskWindowDays
-    isDefault.value = data.isDefault
-    loaded.value = true
+    const answer = unwrap(await analyticsService.riskWindow(orgId.value))
+    if (turn === choice) show(answer)
   } catch (e) {
-    error.value = getErrorMessage(e)
+    if (turn === choice) error.value = getErrorMessage(e)
   } finally {
-    loading.value = false
+    if (turn === choice) loading.value = false
   }
 }
 
 async function save() {
+  if (!valid.value || saving.value) return
+  const turn = choice
   error.value = ''
   saved.value = false
   saving.value = true
   try {
-    const response = await analyticsService.setRiskWindow(orgId.value, riskWindowDays.value)
-    const data = response?.data ?? response
-    riskWindowDays.value = data.riskWindowDays
-    isDefault.value = data.isDefault
-    loaded.value = true
+    const answer = unwrap(await analyticsService.setRiskWindow(orgId.value, Number(days.value)))
+    if (turn !== choice) return
+    show(answer)
     saved.value = true
   } catch (e) {
-    error.value = getErrorMessage(e)
+    if (turn === choice) error.value = getErrorMessage(e)
   } finally {
-    saving.value = false
+    if (turn === choice) saving.value = false
   }
 }
 </script>
@@ -217,10 +259,17 @@ async function save() {
   padding: 9px 18px; border: none; border-radius: 8px;
   background: var(--brand-main); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
 }
-.risk-form button.secondary { background: #fff; color: var(--ink-2); border: 1px solid var(--line); }
 .risk-form button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.inherited { font-size: 12px; color: var(--ink-4); }
+.found { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.found button {
+  min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: #fff; color: var(--ink-2); font-size: 14px; cursor: pointer; text-align: left;
+}
+.found button[aria-pressed="true"] { border-color: var(--brand-main); font-weight: 600; }
+.chosen { margin-top: 18px; }
+.chosen h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.chosen .wrong { color: #dc2626; }
 .saved { margin-top: 12px; color: #059669; font-size: 13px; font-weight: 500; }
 .error {
   margin-top: 12px; padding: 8px 12px; background: #fef2f2; border: 1px solid #fecaca;

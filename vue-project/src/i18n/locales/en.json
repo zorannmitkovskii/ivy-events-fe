@@ -5227,7 +5227,7 @@
     "clear": "Clear",
     "totalEvents": "Total events",
     "upcoming": "Upcoming events",
-    "days": "Next {n} days",
+    "days": "From today to {n} days",
     "cumulative": "Cumulative — an event in 20 days counts in all three.",
     "guests": "Guests",
     "rsvpRate": "RSVP rate",
@@ -5269,7 +5269,7 @@
     "attentionSummaryMixed": "{overdue} with work already late, {atRisk} approaching with tasks still open. Each organization sets its own window.",
     "nav": {
       "events": "Events",
-      "activeEvents": "active events",
+      "activeEvents": "active",
       "users": "Users",
       "vendors": "Professionals",
       "reports": "Reports",
@@ -5277,7 +5277,11 @@
       "settings": "Settings"
     },
     "delayedOnEvents": "Events affected",
-    "filters": "Filters and date range"
+    "filters": "Filters and date range",
+    "chartPeriod": "By event date, from {from} to {to}.",
+    "chartSum": "The chart shows {counted} of {total} events.",
+    "chartUndated": "No date: {n}.",
+    "chartOutside": "Outside these months: {n}."
   },
   "agencyOverview": {
     "title": "Agency dashboard",
@@ -5434,7 +5438,7 @@
     "emailSendNote": "Send a one-off message to a segment.",
     "riskWindowTitle": "At-risk window per organization",
     "riskWindowExplain": "How many days ahead an event with open tasks counts as at risk. Agencies that never chose inherit the platform default.",
-    "organization": "Organization",
+    "organization": "Agency",
     "organizationPlaceholder": "Organization id",
     "riskWindowDays": "Days",
     "loadCurrent": "Load current",
@@ -5442,7 +5446,12 @@
     "save": "Save",
     "saving": "Saving...",
     "saved": "Saved.",
-    "inherited": "Inherited from the platform default"
+    "inherited": "Inherited from the platform default",
+    "organizationSearch": "Search by name, city or email",
+    "organizationNone": "No such agency.",
+    "windowNow": "Now: {days} days",
+    "own": "Set for this agency",
+    "windowRule": "A whole number from 1 to 365."
   },
   "teamWorkload": {
     "title": "Team workload",
@@ -5663,7 +5672,9 @@
     "loading": "Loading…",
     "qrGallery": "Gallery",
     "qrInvitation": "Invitation",
-    "activateAssign": "Activate and assign a package"
+    "activateAssign": "Activate and assign a package",
+    "activeNote": "The service is active: the invitation and the gallery work. The event itself may already be over.",
+    "past": "Past"
   },
   "agencySidebar": {
     "dashboard": "Agency dashboard",
