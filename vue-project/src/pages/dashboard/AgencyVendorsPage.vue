@@ -50,6 +50,9 @@
       <p v-else class="lane-empty">{{ t(`agencyScreens.vendors.none.${statusFilter}`) }}</p>
     </section>
 
+    <AgencyOwnVendors v-if="mayKeepVendors" ref="own" :type-codes="vendorTypeCodes" @changed="linkedIds = $event" />
+
+    <h2 class="public-title">{{ t('ownVendors.public') }}</h2>
     <!-- Nothing to narrow while nobody is listed yet. -->
     <div v-if="has.vendors !== false" class="toolbar vendor-filters">
       <label class="filter-field wide">
@@ -60,6 +63,13 @@
         <span>{{ t('agencyScreens.vendors.category') }}</span>
         <select v-model="type" :aria-label="t('agencyVendors.filterLabel')">
           <option v-for="option in typeFilters" :key="option.value" :value="option.value">{{ option.label }}</option>
+        </select>
+      </label>
+      <label v-if="cities.length" class="filter-field">
+        <span>{{ t('ownVendors.city') }}</span>
+        <select v-model="city">
+          <option value="">{{ t('ownVendors.anyCity') }}</option>
+          <option v-for="name in cities" :key="name" :value="name">{{ name }}</option>
         </select>
       </label>
     </div>
@@ -81,6 +91,10 @@
           <router-link class="btn btn-ghost btn-sm" :to="vendorTo(vendor)">
             {{ t('agencyVendors.open') }}
           </router-link>
+          <template v-if="mayKeepVendors && vendor.id">
+            <small v-if="linkedIds.includes(vendor.id)" class="in-list">✓ {{ t('ownVendors.inList') }}</small>
+            <button v-else type="button" class="btn btn-ghost btn-sm" @click="own?.addFrom(vendor)">+ {{ t('ownVendors.toMine') }}</button>
+          </template>
         </div>
       </article>
     </div>
@@ -101,6 +115,8 @@ import { vendorDirectoryService } from '@/services/vendorDirectory.service'
 import { getErrorMessage } from '@/services/apiError'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { useAgencyRole } from '@/composables/useAgencyRole'
+import { usePrivileges } from '@/composables/usePrivileges'
+import AgencyOwnVendors from '@/components/agency/AgencyOwnVendors.vue'
 import { formatDay } from '@/utils/agencyFormat.js'
 
 /*
@@ -124,6 +140,13 @@ loadVendorTypes()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 const { isOwner } = useAgencyRole()
+const { holds } = usePrivileges()
+/** The agency's private list: its owner, and who the owner gave the vendors to (AG-83). */
+const mayKeepVendors = computed(() => isOwner.value || holds('agency:vendors'))
+const own = ref(null)
+const linkedIds = ref([])
+const cities = ref([])
+const city = ref('')
 const { has, load: askWhatIsPublic } = usePublicContent()
 
 const STATUS_FILTERS = ['ALL', 'HELD', 'CONFIRMED', 'CANCELLED']
@@ -209,9 +232,19 @@ onMounted(() => {
   load()
   loadEngagements()
   askWhatIsPublic(lang.value)
+  loadCities()
 })
 
-watch(type, load)
+/** Without the cities the list still narrows by trade and name. */
+async function loadCities() {
+  try {
+    cities.value = (await vendorDirectoryService.cities())?.data ?? []
+  } catch {
+    cities.value = []
+  }
+}
+
+watch([type, city], load)
 watch(query, () => {
   clearTimeout(debounce)
   debounce = setTimeout(load, SEARCH_DEBOUNCE_MS)
@@ -222,6 +255,7 @@ async function load() {
   try {
     const response = await vendorDirectoryService.search({
       type: type.value || undefined,
+      city: city.value || undefined,
       q: query.value.trim() || undefined,
     })
     const page = response?.data ?? response ?? {}
@@ -291,6 +325,16 @@ async function load() {
   font-size: 13px;
 }
 
+.public-title {
+  margin: 0 0 12px;
+  font-size: 19px;
+}
+
+.in-list {
+  color: var(--ivy);
+  font-weight: 700;
+}
+
 .vendor-filters {
   align-items: flex-end;
   gap: 10px;
@@ -332,6 +376,7 @@ async function load() {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: auto;
   padding-top: 6px;

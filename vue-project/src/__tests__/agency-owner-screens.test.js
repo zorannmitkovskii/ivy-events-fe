@@ -47,7 +47,8 @@ vi.mock('@/services/crm.service', () => ({
     agencySettings: mocks.agencySettings,
   },
 }))
-vi.mock('@/services/vendorDirectory.service', () => ({ vendorDirectoryService: { search: mocks.search } }))
+vi.mock('@/services/vendorDirectory.service', () => ({ vendorDirectoryService: { search: mocks.search, cities: () => Promise.resolve({ data: ['Skopje'] }) } }))
+vi.mock('@/services/agencyVendors.service', () => ({ agencyVendorsService: { list: () => Promise.resolve([]) } }))
 vi.mock('@/services/publicCatalog.service', () => ({
   publicCatalogService: { vendorTypes: () => Promise.resolve({ success: true, data: [{ code: 'PHOTOGRAPHY' }, { code: 'HOST_EMCEE' }] }) },
 }))
