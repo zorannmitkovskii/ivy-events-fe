@@ -7067,7 +7067,9 @@
       "preview": "See public preview",
       "statusTitle": "Profile status",
       "statusHint": "Changes to an approved profile are visible as soon as they are saved.",
-      "toApplication": "Approval application"
+      "toApplication": "Approval application",
+      "saveLive": "Save and publish",
+      "savedPrivate": "Saved. The profile is not public yet."
     },
     "microsite": {
       "title": "Microsite",
@@ -7137,7 +7139,8 @@
         "inquiriesHint": "The form writes into \"Inquiries\""
       },
       "publish": "Publish",
-      "unpublish": "Back to draft"
+      "unpublish": "Back to draft",
+      "savedLive": "Saved. The changes are on the public page."
     },
     "team": {
       "title": "Team & permissions",

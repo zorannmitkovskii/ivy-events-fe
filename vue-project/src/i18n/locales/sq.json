@@ -7067,7 +7067,9 @@
       "preview": "Shiko pamjen publike",
       "statusTitle": "Statusi i profilit",
       "statusHint": "Ndryshimet në një profil të miratuar shihen sapo ruhen.",
-      "toApplication": "Aplikimi për miratim"
+      "toApplication": "Aplikimi për miratim",
+      "saveLive": "Ruaj dhe publiko",
+      "savedPrivate": "U ruajt. Profili ende nuk është publik."
     },
     "microsite": {
       "title": "Mikro-faqja",
@@ -7137,7 +7139,8 @@
         "inquiriesHint": "Formulari shkruan te „Kërkesat“"
       },
       "publish": "Publiko",
-      "unpublish": "Kthe në draft"
+      "unpublish": "Kthe në draft",
+      "savedLive": "U ruajt. Ndryshimet shihen në faqen publike."
     },
     "team": {
       "title": "Ekipi dhe lejet",

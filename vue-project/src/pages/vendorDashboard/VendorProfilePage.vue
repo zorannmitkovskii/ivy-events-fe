@@ -81,10 +81,10 @@
           </fieldset>
 
           <p v-if="saveError" class="error" role="alert">{{ saveError }}</p>
-          <p v-if="savedAt" class="saved" role="status">{{ t('vendorWork.profile.saved') }}</p>
+          <p v-if="savedAt" class="saved" role="status">{{ isPublic ? t('vendorWork.profile.saved') : t('vendorWork.profile.savedPrivate') }}</p>
 
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-sm" :disabled="saving || locked">{{ t('vendorWork.profile.save') }}</button>
+            <button type="submit" class="btn btn-primary btn-sm" :disabled="saving || locked">{{ isPublic ? t('vendorWork.profile.saveLive') : t('vendorWork.profile.save') }}</button>
             <RouterLink class="btn btn-ghost btn-sm" :to="{ name: 'vendor.microsite.preview' }">{{ t('vendorWork.profile.preview') }} ↗</RouterLink>
           </div>
         </form>
@@ -113,7 +113,7 @@
  * already-approved profile yet — so the aside keeps the readiness in view
  * and links the application for a vendor still waiting on approval.
  */
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import ReadinessMeter from '@/components/vendor/ReadinessMeter.vue'
@@ -143,6 +143,8 @@ watch(() => route?.query?.tab, (tab) => { active.value = TABS.includes(tab) ? ta
 const form = ref(null)
 const readiness = ref({ percent: 0, steps: [] })
 const approvalStatus = ref('')
+/** An approved profile has no draft beside it: saving is publishing, and the button says so (VS-09). */
+const isPublic = computed(() => approvalStatus.value === 'APPROVED')
 const loadError = ref('')
 const saveError = ref('')
 const saving = ref(false)

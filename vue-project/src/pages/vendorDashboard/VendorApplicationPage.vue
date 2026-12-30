@@ -44,7 +44,7 @@
         </label>
 
         <div class="buttons">
-          <button class="btn" type="button" :disabled="busy" @click="save">{{ t('vendorApp.save') }}</button>
+          <button class="btn" type="button" :disabled="busy" @click="save">{{ profile.approvalStatus === 'APPROVED' ? t('vendorWork.profile.saveLive') : t('vendorApp.save') }}</button>
           <button
             v-if="profile.approvalStatus === 'DRAFT' || profile.approvalStatus === 'CHANGES_REQUESTED'"
             class="link-btn"

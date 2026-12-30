@@ -128,7 +128,7 @@
           </div>
         </form>
 
-        <p v-if="saved" class="saved" role="status">{{ t('vendorWork.microsite.saved') }}</p>
+        <p v-if="saved" class="saved" role="status">{{ settings.published ? t('vendorWork.microsite.savedLive') : t('vendorWork.microsite.saved') }}</p>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
       </section>
 
