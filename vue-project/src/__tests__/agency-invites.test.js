@@ -93,6 +93,23 @@ describe('sending', () => {
   })
 })
 
+describe('the list (AG-51)', () => {
+  it('says who invited, for which role, until when, and whether it was accepted', async () => {
+    api.get.mockResolvedValue(ok([
+      { id: '1', email: 'a@ivy.test', status: 'PENDING', expiresAt: '2027-01-06T23:30:00', invitedByName: 'Ирена Илиева' },
+      { id: '2', email: 'b@ivy.test', status: 'ACCEPTED', expiresAt: '2027-01-06T10:00:00', acceptedAt: '2027-01-02T08:05:00.123', invitedByName: null },
+      { id: '3', email: 'c@ivy.test', status: 'EXPIRED', expiresAt: '2026-12-20T10:00:00' },
+    ]))
+    const [open, accepted, expired] = (await show(AgencyInvitesPanel, { kind: 'TEAM' })).findAll('li').map((line) => line.text())
+    expect(open).toContain('Улога: член на тимот · покани Ирена Илиева')
+    // 23:30 UTC is already the next day here.
+    expect(open).toContain('важи до 07.01.2027, 00:30')
+    expect(accepted).toContain('Прифатена · 02.01.2027, 09:05')
+    expect(accepted).not.toContain('покани')
+    expect(expired).toContain('истече на 20.12.2026, 11:00')
+  })
+})
+
 describe('answering', () => {
   it('asks a stranger to sign in with the invited address and remembers the invitation', async () => {
     api.get.mockResolvedValue(preview('TEAM'))

@@ -8342,7 +8342,13 @@
     "client": {
       "title": "Connect a couple who already have a wedding on Ivy",
       "hint": "The couple choose which wedding to connect. It stays theirs, and you get access to plan it. The invitation is valid for 7 days."
-    }
+    },
+    "role": {
+      "team": "Role: team member",
+      "client": "Role: client"
+    },
+    "by": "invited by {name}",
+    "expiredAt": "expired on {date}"
   },
   "agencyInvite": {
     "eyebrow": "Invitation from an agency",

@@ -40,8 +40,8 @@
       <li v-for="invite in invites" :key="invite.id" class="line">
         <div>
           <b>{{ invite.email }}</b>
-          <small>{{ t(`agencyInvites.status.${invite.status}`) }}<template v-if="invite.status === 'PENDING'">
-            · {{ t('agencyInvites.until', { date: formatDay(invite.expiresAt) }) }}</template></small>
+          <small>{{ t(`agencyInvites.status.${invite.status}`) }}<template v-if="when(invite)"> · {{ when(invite) }}</template></small>
+          <small>{{ about(invite) }}</small>
         </div>
         <div v-if="invite.status !== 'ACCEPTED'" class="actions">
           <button type="button" class="link-btn" :disabled="busy" @click="send(invite.email)">{{ t('agencyInvites.resend') }}</button>
@@ -124,9 +124,26 @@ async function copy() {
   }
 }
 
-function formatDay(value) {
-  const [year, month, day] = String(value || '').slice(0, 10).split('-')
-  return day ? `${day}.${month}.${year}` : ''
+/** The server writes UTC; the last day of a week-long invitation is a local one, to the minute. */
+function localTime(value) {
+  if (!value) return ''
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Skopje', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  }).formatToParts(new Date(`${String(value).slice(0, 19)}Z`)).map((part) => [part.type, part.value]))
+  return `${parts.day}.${parts.month}.${parts.year}, ${parts.hour}:${parts.minute}`
+}
+
+function when(invite) {
+  if (invite.status === 'ACCEPTED') return localTime(invite.acceptedAt)
+  return invite.expiresAt ? t(`agencyInvites.${invite.status === 'EXPIRED' ? 'expiredAt' : 'until'}`, { date: localTime(invite.expiresAt) }) : ''
+}
+
+/** For which role, and who asked (AG-51). */
+function about(invite) {
+  return [
+    t(`agencyInvites.role.${key.value}`),
+    invite.invitedByName && t('agencyInvites.by', { name: invite.invitedByName }),
+  ].filter(Boolean).join(' · ')
 }
 
 function focus() {

@@ -8342,7 +8342,13 @@
     "client": {
       "title": "Lidh një çift që e ka tashmë dasmën në Ivy",
       "hint": "Çifti zgjedh cilën dasmë e lidh. Dasma mbetet e tyre, kurse ju merrni qasje për planifikim. Ftesa vlen 7 ditë."
-    }
+    },
+    "role": {
+      "team": "Roli: anëtar i ekipit",
+      "client": "Roli: klient"
+    },
+    "by": "ftoi {name}",
+    "expiredAt": "skadoi më {date}"
   },
   "agencyInvite": {
     "eyebrow": "Ftesë nga një agjenci",
