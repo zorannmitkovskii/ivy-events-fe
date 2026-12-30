@@ -12,6 +12,7 @@
         <div v-for="status in STATUSES" :key="status" :class="['count', status.toLowerCase()]" :data-testid="`count-${status}`">
           <dt>{{ t(`mailOutbox.status.${status}`) }}</dt>
           <dd>{{ overview.counts?.[status] ?? 0 }}</dd>
+          <dd class="means">{{ t(`mailOutbox.means.${status}`) }}</dd>
         </div>
       </dl>
 
@@ -34,11 +35,16 @@
               <tr v-for="mail in overview.failed" :key="mail.id">
                 <td>{{ t(`mailOutbox.kind.${mail.kind}`) }}</td>
                 <td>{{ mail.to || '—' }}</td>
-                <td class="reason">{{ mail.reason || '—' }}</td>
-                <td>{{ mail.attempts }}</td>
+                <td class="reason">
+                  <template v-if="mail.cause">{{ t(`mailOutbox.cause.${mail.cause}`) }}</template>
+                  <small v-if="mail.reason">{{ mail.reason }}</small>
+                  <template v-if="!mail.cause && !mail.reason">—</template>
+                </td>
+                <td class="attempts" :data-label="t('mailOutbox.th.attempts')">{{ mail.attempts }}</td>
                 <td>{{ when(mail.createdAt) }}</td>
                 <td>
-                  <button class="link-btn" type="button" :disabled="busy === mail.id" @click="retry(mail)">
+                  <span v-if="mail.expired" class="expired">{{ t('mailOutbox.expired') }}</span>
+                  <button v-else class="link-btn" type="button" :disabled="busy === mail.id" @click="retry(mail)">
                     {{ t('mailOutbox.retry') }}
                   </button>
                 </td>
@@ -112,7 +118,8 @@ function when(value) {
 .count { padding: 14px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
 .count dt { font-size: 12.5px; color: var(--ink-3); }
 .count dd { margin: 4px 0 0; font-size: 24px; font-weight: 600; }
-.count.failed dd { color: var(--error); }
+.count .means { font-size: 12.5px; font-weight: 400; line-height: 1.45; color: var(--ink-2); }
+.count.failed dd:not(.means) { color: var(--error); }
 
 .card { padding: 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
 .card h2 { margin: 0 0 10px; font-size: 16px; }
@@ -121,9 +128,21 @@ table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: 12px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
 .reason { max-width: 420px; overflow-wrap: anywhere; }
+.reason small { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-3); }
+.expired { font-size: 12.5px; color: var(--ink-3); }
 
 .link-btn { min-height: 32px; border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 13px; padding: 0; white-space: nowrap; }
 .link-btn:disabled { opacity: .5; cursor: default; }
+@media (max-width: 720px) {
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 2px 0; border: 0; }
+  td:first-child { font-weight: 600; }
+  .reason { max-width: none; }
+  .attempts::before { content: attr(data-label) ': '; color: var(--ink-3); }
+  .link-btn { min-height: 44px; }
+}
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .state { color: var(--ink-2); margin: 0; }

@@ -17,13 +17,15 @@ vi.mock('@/services/mailOutbox.service', () => ({
   mailOutboxService: { overview: overviewMock, retry: retryMock },
 }))
 
-const KINDS = ['RSVP_REMINDER', 'ANNOUNCEMENT', 'POST_EVENT', 'INQUIRY_REMINDER', 'NOTIFICATION', 'VIDEO_READY', 'VIDEO_FAILED']
+const KINDS = ['RSVP_REMINDER', 'ANNOUNCEMENT', 'POST_EVENT', 'INQUIRY_REMINDER', 'NOTIFICATION', 'VIDEO_READY', 'VIDEO_FAILED', 'RSVP_RECEIVED', 'GIFT', 'VENDOR_PLAN', 'SAVE_THE_DATE', 'MARKETING']
+const CAUSES = ['ADDRESS', 'ACCESS', 'BUSY', 'DOWN', 'NO_ANSWER', 'OTHER']
 const STATUSES = ['PENDING', 'SENT', 'FAILED', 'SKIPPED']
 
 const FAILED = {
   id: 'a1',
   kind: 'RSVP_REMINDER',
   to: 'z***@example.com',
+  cause: 'ADDRESS',
   reason: 'ZeptoMail 400: Invalid address',
   attempts: 1,
   createdAt: '2026-12-23T10:00:00Z',
@@ -65,7 +67,19 @@ describe('the mail queue page', () => {
     const row = page.get('tbody tr').text()
     expect(row).toContain('Потсетник за одговор')
     expect(row).toContain('z***@example.com')
+    expect(row).toContain('најчесто поради погрешна адреса')
     expect(row).toContain('ZeptoMail 400: Invalid address')
+  })
+
+  it('says what „Испратени“ counts and since when, and offers no retry that would be skipped (AD-14)', async () => {
+    overviewMock.mockResolvedValue(overview([{ ...FAILED, expired: true }]))
+
+    const page = mountPage()
+    await flushPromises()
+
+    expect(page.get('[data-testid="count-SENT"]').text()).toMatch(/Предадени на сервисот.*30 дена/)
+    expect(page.find('tbody button').exists()).toBe(false)
+    expect(page.get('tbody').text()).toContain('Постара од 48 часа')
   })
 
   it('"Прати пак" asks for that mail again and reloads the list', async () => {
@@ -96,6 +110,8 @@ describe('the mail queue page', () => {
   it('has every status and kind worded in all three languages', () => {
     for (const messages of [en, mk, sq]) {
       for (const status of STATUSES) expect(messages.mailOutbox.status[status], status).toBeTruthy()
+      for (const status of STATUSES) expect(messages.mailOutbox.means[status], status).toBeTruthy()
+      for (const cause of CAUSES) expect(messages.mailOutbox.cause[cause], cause).toBeTruthy()
       for (const kind of KINDS) expect(messages.mailOutbox.kind[kind], kind).toBeTruthy()
     }
   })
