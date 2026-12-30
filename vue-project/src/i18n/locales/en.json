@@ -3659,6 +3659,7 @@
     }
   },
   "editSection": {
+    "changeOccasion": "Change the occasion",
     "entries": {
       "envelope": "Envelope",
       "doors": "Doors",

@@ -21,9 +21,9 @@
 
     <!-- The design's phone-only bar. Shown by `.sticky-cta` in `site.css` below
          760px and nowhere else, so it costs nothing on desktop. -->
-    <div v-if="stickyCta && !loggedIn" class="sticky-cta">
-      <router-link class="btn btn-primary" :to="createTo">
-        {{ $t('header.actions.createInvitation') }}
+    <div v-if="stickyCta && !loggedIn && !waiting" class="sticky-cta">
+      <router-link class="btn btn-primary" :to="action.to" data-testid="sticky-action" @click="scrollToLinked(action.to)">
+        {{ $t(action.label) }}
       </router-link>
     </div>
   </div>
@@ -35,12 +35,13 @@ import Header from '@/components/header/Header.vue'
 import Footer from '@/components/layout/Footer.vue'
 import { isAuthenticated } from '@/services/auth.service'
 import { useReveal } from '@/composables/useReveal'
-import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
+import { scrollToLinked } from '@/composables/useCreateInvitationLink'
+import { useStickyAction } from '@/composables/useStickyAction'
 
 // Off on a page with a form of its own, which the bar would cover.
 defineProps({ stickyCta: { type: Boolean, default: true } })
 
-const createTo = useCreateInvitationLink()
+const { action, waiting } = useStickyAction()
 const loggedIn = computed(() => isAuthenticated())
 
 // Sections marked `.reveal` fade in as they scroll into view. Done here so a

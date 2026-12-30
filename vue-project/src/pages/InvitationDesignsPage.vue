@@ -12,8 +12,8 @@
           </p>
         </div>
         <div class="row">
-          <router-link class="btn" :class="occasion ? 'btn-ghost' : 'btn-primary'" :to="createTo" @click="passCategory">
-            {{ t('header.actions.createInvitation') }}
+          <router-link class="btn" :class="occasion ? 'btn-ghost' : 'btn-primary'" :to="createTo" data-testid="hero-create" @click="passCategory">
+            {{ t(createTo.hash ? 'home.hero.choose' : 'header.actions.createInvitation') }}
           </router-link>
           <router-link v-if="category === 'CORPORATE'" class="btn btn-ghost" :to="`/${lang}/invitations/corp-conference`">
             {{ t('designs.agendaExample') }}
@@ -196,7 +196,8 @@ import SitePage from '@/layouts/SitePage.vue'
 import { invitationTemplateService } from '@/services/invitationTemplate.service'
 import { getErrorMessage } from '@/services/apiError'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
-import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
+import { useChosenInSight } from '@/composables/useChosenInSight'
+import { scrollToLinked, useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 import { CATEGORY_PAGES, categoryOfSlug, categorySlug, hasCategoryPage } from '@/utils/designSeo'
 
 /*
@@ -404,12 +405,7 @@ const listTitle = computed(() => (category.value === ALL ? t('designs.allDesigns
 const byName = computed(() => [...inCategory.value].sort((a, b) => nameOf(a).localeCompare(nameOf(b), locale.value)))
 
 const categoryBar = ref(null)
-/* On a phone the filters slide sideways: the chosen one must be in sight. */
-watch([filters, category], () => {
-  const bar = categoryBar.value
-  const current = bar?.querySelector('[aria-current="page"]')
-  if (current) bar.scrollLeft = current.offsetLeft - bar.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2
-}, { flush: 'post' })
+useChosenInSight(categoryBar, '[aria-current="page"]', [filters, category])
 
 const grid = ref(null)
 async function showMore() {
@@ -432,6 +428,7 @@ function priceOf(design) {
 /* The occasion looked at goes along into making the invitation. An unfinished
    one keeps its own. */
 function passCategory() {
+  scrollToLinked(createTo.value)
   if (category.value !== ALL && !findResumableDraft(onboardingStore, draftStore)) setSelectedCategory(category.value)
 }
 

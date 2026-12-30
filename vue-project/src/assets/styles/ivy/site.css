@@ -367,7 +367,7 @@
   :is(.ivy-site, .ivy-dash) .footer .bottom {flex-direction:column}
   :is(.ivy-site, .ivy-dash) .footer .bottom a {margin:0 18px 0 0}
   :is(.ivy-site, .ivy-dash) .sticky-cta {display:block}
-  body {padding-bottom:76px}
+  body {padding-bottom:calc(76px + env(safe-area-inset-bottom, 0px))}
 }
 @media (prefers-reduced-motion:reduce) {
   * {animation:none!important;transition:none!important}

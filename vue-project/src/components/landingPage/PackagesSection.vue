@@ -11,7 +11,7 @@
       </div>
 
       <!-- Every event category has its own packages; the gallery is sold on its own. -->
-      <div id="plans" class="pkg-tabs" role="group" :aria-label="$t('packages.pickOccasion')">
+      <div id="plans" ref="tabBar" class="pkg-tabs" role="group" :aria-label="$t('packages.pickOccasion')">
         <button
           v-for="tab in tabs"
           :key="tab.key"
@@ -64,7 +64,7 @@
           </ul>
           <p v-if="pkg.gallery" class="gallery-terms" data-testid="gallery-terms">{{ $t('packages.gallery.termsNote') }}</p>
           <p v-if="isGallery && i > 0 && allFrom(i)" class="all-from" data-testid="gallery-all-from">{{ allFrom(i) }}</p>
-          <router-link class="see-all" :to="compareTo" :aria-label="$t('packages.seeAllOf', { plan: packageName(pkg, locale) })" data-testid="see-all" @click="seeAll">{{ $t('packages.seeAll') }}</router-link>
+          <router-link class="see-all" :to="compareTo(i)" :aria-label="$t('packages.seeAllOf', { plan: packageName(pkg, locale) })" data-testid="see-all" @click="seeAll">{{ $t('packages.seeAll') }}</router-link>
         </article>
       </div>
 
@@ -87,7 +87,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ALL_FEATURES, usePackageCategory } from '@/composables/usePackageCategory'
+import { ALL_FEATURES, pairSlug, usePackageCategory } from '@/composables/usePackageCategory'
+import { useChosenInSight } from '@/composables/useChosenInSight'
 import { amountOf, cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
 import { highlightedFeatures } from '@/utils/packageFeatures'
 import { formatMoney } from '@/utils/agencyFormat'
@@ -153,10 +154,15 @@ const startTo = computed(() =>
     ? { name: 'dashboard.packages', params: { lang: lang.value } }
     : { name: 'signup', params: { lang: lang.value } },
 )
-/** The whole list is in the comparison: further down on the packages page, a page away from elsewhere. */
-const compareTo = computed(() => ({
-  name: 'packages', params: { lang: lang.value }, query: { category: categorySlug(category.value), view: ALL_FEATURES }, hash: '#compare',
-}))
+/** The whole list is in the comparison: further down on the packages page, a page away from elsewhere.
+    A phone shows two packages: the card's own, with its neighbour. */
+function compareTo(i) {
+  const last = packages.value.length - 1
+  const two = last > 1 ? { pair: pairSlug(i === last ? packages.value.slice(-2) : packages.value.slice(0, 2)) } : {}
+  return {
+    name: 'packages', params: { lang: lang.value }, query: { category: categorySlug(category.value), view: ALL_FEATURES, ...two }, hash: '#compare',
+  }
+}
 function seeAll() {
   // The address may already end in #compare, and then the router stays where it is.
   document.getElementById('compare')?.scrollIntoView?.({ behavior: 'smooth' })
@@ -173,6 +179,9 @@ const tabs = computed(() => [
   })),
   { key: 'GALLERY', label: t('packages.tabs.gallery') },
 ])
+
+const tabBar = ref(null)
+useChosenInSight(tabBar, '[aria-pressed="true"]', [tabs, category])
 
 const number = (amount) => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'de-DE', { maximumFractionDigits: 2 }).format(Number(amount) || 0)
 const extraOver = (i) =>

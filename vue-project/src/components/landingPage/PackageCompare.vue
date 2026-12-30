@@ -20,7 +20,7 @@
         <!-- Three packages beside the names do not fit a phone: two of them do, and which two is chosen here. -->
         <div v-if="pairs.length" class="pairs" role="group" :aria-label="$t('packages.compare.pickTwo')">
           <p>{{ $t('packages.compare.pickTwo') }}</p>
-          <button v-for="(two, i) in pairs" :key="i" type="button" :aria-pressed="pair === i" :data-testid="`compare-pair-${i}`" @click="pair = i">{{ two.map((pkg) => packageName(pkg, locale)).join(' – ') }}</button>
+          <button v-for="(two, i) in pairs" :key="i" type="button" :aria-pressed="pairAt === i" :data-testid="`compare-pair-${i}`" @click="showPair(pairSlug(two))">{{ two.map((pkg) => packageName(pkg, locale)).join(' – ') }}</button>
         </div>
 
         <table class="compare" :class="`of-${columns.length}`">
@@ -65,21 +65,22 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLinkedSection } from '@/composables/useLinkedSection'
 import { useMediaQuery } from '@/composables/useMediaQuery'
-import { usePackageCategory } from '@/composables/usePackageCategory'
+import { pairSlug, usePackageCategory } from '@/composables/usePackageCategory'
 import { packageName, packagesOf } from '@/composables/usePackagePrices'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { comparisonRows, isShared, isTableFinder, sectionsOf } from '@/utils/packageFeatures'
 import { galleryLimits } from '@/utils/packagePrice'
 
 const { t, locale } = useI18n()
-const { category, allFeatures: all, showAllFeatures } = usePackageCategory()
+const { category, allFeatures: all, showAllFeatures, pair, showPair } = usePackageCategory()
 const packages = computed(() => packagesOf(category.value))
 
 const PAIRS = [[0, 1], [1, 2], [0, 2]]
 const phone = useMediaQuery('(max-width: 767px)')
 const pairs = computed(() => (phone.value && packages.value.length > 2 ? PAIRS.map((two) => two.map((at) => packages.value[at])) : []))
-const pair = ref(0)
-const columns = computed(() => pairs.value[pair.value] ?? packages.value)
+/** The two named in the address; the first two when it names none these packages have. */
+const pairAt = computed(() => Math.max(0, pairs.value.findIndex((two) => pairSlug(two) === pair.value)))
+const columns = computed(() => pairs.value[pairAt.value] ?? packages.value)
 
 const title = computed(() => (category.value === 'GALLERY'
   ? t('packages.compare.titleGallery')

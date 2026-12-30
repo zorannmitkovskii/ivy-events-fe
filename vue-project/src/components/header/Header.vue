@@ -38,7 +38,7 @@
           <router-link class="login" :to="{ name: 'login', params: { lang } }">
             {{ $t('header.actions.signIn') }}
           </router-link>
-          <router-link class="btn btn-primary btn-sm" :to="createTo">
+          <router-link class="btn btn-primary btn-sm" :to="createTo" @click="scrollToLinked(createTo)">
             {{ $t('header.actions.createInvitation') }}
           </router-link>
         </template>
@@ -84,7 +84,7 @@
             <router-link class="btn btn-ghost" :to="{ name: 'login', params: { lang } }" @click="closeMenu">
               {{ $t('header.actions.signIn') }}
             </router-link>
-            <router-link class="btn btn-primary" :to="createTo" @click="closeMenu">
+            <router-link class="btn btn-primary" :to="createTo" @click="closeMenu(); scrollToLinked(createTo)">
               {{ $t('header.actions.createInvitation') }}
             </router-link>
           </template>
@@ -100,7 +100,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import HeaderMenu from '@/components/header/HeaderMenu.vue'
 import { isAuthenticated, getFullName } from '@/services/auth.service'
-import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
+import { scrollToLinked, useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 import { usePublicContent } from '@/composables/usePublicContent'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { CATEGORY_PAGES, categorySlug } from '@/utils/designSeo'

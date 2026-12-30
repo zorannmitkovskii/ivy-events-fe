@@ -99,6 +99,10 @@
     <!-- Steps of a new invitation (INV-102) -->
     <template v-if="isEditMode && showStepper" #stepper>
       <CreationStepper :steps="creationSteps" @go="goToStep" />
+      <!-- The occasion came with the design, so it was never asked (IVY-R30-04). -->
+      <button v-if="isNewUnsaved" type="button" class="change-occasion" data-testid="change-occasion" @click="changeOccasion">
+        {{ t('editSection.changeOccasion') }}
+      </button>
     </template>
 
     <!-- Info: names, date, time, place, and the invitation's language -->
@@ -560,7 +564,7 @@
  * (useInvitationEditor), created in the page's setup.
  */
 import { ref, computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import InvitationEditLayout from '@/components/invitations/shared/InvitationEditLayout.vue';
 
 // Edit modal imports
@@ -594,6 +598,7 @@ import DesignSwitcher from '@/components/invitations/shared/DesignSwitcher.vue';
 import PhotoSlot from '@/components/invitations/shared/PhotoSlot.vue';
 import SectionStateNotice from '@/components/invitations/shared/SectionStateNotice.vue';
 import StatusPill from '@/components/ui/StatusPill.vue';
+import { setStartChoice } from '@/utils/creationDraft';
 import { demoBasicsLeft } from '@/utils/demoBasics';
 import { useToast } from '@/composables/useToast';
 
@@ -605,6 +610,13 @@ const props = defineProps({
 });
 
 const route = useRoute();
+const router = useRouter();
+
+/** To the occasions, which ask first whether to go on with this invitation or start another: nothing in it changes by itself. */
+function changeOccasion() {
+  setStartChoice(null);
+  router.push({ name: 'EventCategoryPage', params: { lang: route.params.lang || 'mk' } });
+}
 
 // INV-103: the page opens a section through the layout ("Edit entry", a
 // preview note's "Edit").
@@ -809,6 +821,8 @@ const langFieldId = 'invitation-lang-field';
 /* Individual color overrides */
 .color-overrides { margin-top: 4px; }
 .color-field { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+.change-occasion { min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ivy, #1e3d30); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.change-occasion:focus-visible { outline: 3px solid var(--moss, #5e7f58); outline-offset: 2px; }
 .color-field-label { font-size: 12px; font-weight: 500; color: var(--ink-2); }
 .color-field-input { display: flex; align-items: center; gap: 6px; }
 .color-input { width: 28px; height: 28px; border: 1px solid var(--line-2); border-radius: 6px; cursor: pointer; padding: 0; background: none; }

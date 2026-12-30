@@ -3659,6 +3659,7 @@
     }
   },
   "editSection": {
+    "changeOccasion": "Промени повод",
     "entries": {
       "envelope": "Плик",
       "doors": "Врати",

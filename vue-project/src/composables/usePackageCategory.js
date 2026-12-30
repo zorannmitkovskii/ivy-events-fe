@@ -6,6 +6,9 @@ import { categoryOfSlug, categorySlug } from '@/utils/designSeo'
 /** `?view=all`: the comparison shows every feature, not only the differences. */
 export const ALL_FEATURES = 'all'
 
+/** "pro-premium": two packages as they are named in the address. */
+export const pairSlug = (packages) => packages.map((pkg) => String(pkg.packageType).split('_').pop().toLowerCase()).join('-')
+
 /** Which prices are looked at: the address (?category=birthday), else the first open category. */
 export function usePackageCategory() {
   const route = useRoute()
@@ -24,7 +27,9 @@ export function usePackageCategory() {
   })
   /** @param hash the section to go to; without one the page stays where it is */
   function choose(value, hash) {
-    return router.replace({ params: route.params, query: { ...route.query, category: categorySlug(value) }, ...(hash && { hash }) })
+    // The two packages compared were another occasion's.
+    const { pair: _pair, ...rest } = route.query
+    return router.replace({ params: route.params, query: { ...rest, category: categorySlug(value) }, ...(hash && { hash }) })
   }
 
   /** Kept in the address, so a reload, a copied link and Back show the same comparison. */
@@ -35,5 +40,11 @@ export function usePackageCategory() {
       params: route.params, query: all ? { ...query, view: ALL_FEATURES } : query, hash: route.hash, state: { keepPlace: true },
     })
   }
-  return { open, category, choose, load, allFeatures, showAllFeatures }
+
+  /** `?pair=pro-premium`: the two packages compared on a phone, where three do not fit (IVY-R30-03). */
+  const pair = computed(() => String(route.query.pair || ''))
+  function showPair(value) {
+    return router.replace({ params: route.params, query: { ...route.query, pair: value }, hash: route.hash, state: { keepPlace: true } })
+  }
+  return { open, category, choose, load, allFeatures, showAllFeatures, pair, showPair }
 }
