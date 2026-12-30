@@ -146,6 +146,49 @@ describe('vendors', () => {
     expect(wrapper.find('.engagements .lines').text()).not.toContain('Кетеринг Вардар')
   })
 
+  it('says what is missing for the filter that is chosen', async () => {
+    roles.add('AGENCY')
+    mocks.vendors.mockResolvedValue({ data: { engagements: [] } })
+    const wrapper = await render(AgencyVendorsPage)
+    const emptyFor = async (label) => {
+      await wrapper.findAll('.status-filter button').find((b) => b.text().startsWith(label)).trigger('click')
+      return wrapper.find('.engagements .lane-empty').text()
+    }
+
+    expect(await emptyFor('All')).toBe('No engagements.')
+    expect(await emptyFor('Awaiting')).toBe('No vendor is waiting to confirm.')
+    expect(await emptyFor('Confirmed')).toBe('No confirmed engagements.')
+    expect(await emptyFor('Cancelled')).toBe('No cancelled engagements.')
+  })
+
+  it('shows one of each status under its own filter, and all three under "all"', async () => {
+    roles.add('AGENCY')
+    mocks.vendors.mockResolvedValue({ data: { engagements: ['HELD', 'CONFIRMED', 'CANCELLED'].map((status) => (
+      { bookingId: status, vendorName: `Vendor ${status}`, title: 'Фото', eventName: 'Forum', status })) } })
+    const wrapper = await render(AgencyVendorsPage)
+    const buttons = wrapper.findAll('.status-filter button')
+    expect(buttons.map((b) => b.find('b').text())).toEqual(['3', '1', '1', '1'])
+
+    await buttons[0].trigger('click')
+    expect(new Set(wrapper.findAll('.engagements .line b').map((b) => b.text())).size).toBe(3)
+    for (const [i, status] of ['HELD', 'CONFIRMED', 'CANCELLED'].entries()) {
+      await buttons[i + 1].trigger('click')
+      expect(wrapper.findAll('.engagements .line b').map((b) => b.text())).toEqual([`Vendor ${status}`])
+    }
+  })
+
+  it('does not count a failed request as no engagements', async () => {
+    roles.add('AGENCY')
+    mocks.vendors.mockRejectedValueOnce(new Error('network'))
+    const wrapper = await render(AgencyVendorsPage)
+    expect(wrapper.find('.status-filter').exists()).toBe(false)
+    expect(wrapper.find('.engagements [role=alert]').text()).toContain('could not be loaded')
+
+    await wrapper.find('.engagements [role=alert] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.engagements').text()).toContain('Кетеринг Вардар')
+  })
+
   it('offers the trades the server lists as filters, and no others', async () => {
     roles.add('AGENCY')
     const wrapper = await render(AgencyVendorsPage)

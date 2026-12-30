@@ -7254,11 +7254,10 @@
       "memberTitle": "Katalogu i furnitorëve",
       "ownerSubtitle": "Katalogu, dhe cilët furnitorë presin konfirmim për ngjarjet e agjencisë.",
       "memberSubtitle": "Të dhëna bazë për furnitorët, pa kontrata ose çmime.",
-      "engagements": "Angazhime në pritje të konfirmimit",
-      "engagementsHint": "Furnitorë që e kanë mbajtur datën, por ende pa konfirmuar.",
+      "engagements": "Angazhime",
+      "engagementsHint": "Furnitorët e ngjarjeve të agjencisë dhe nëse e kanë konfirmuar datën.",
       "awaiting": "{n} në pritje",
       "awaitingConfirmation": "Pritet konfirmimi",
-      "noEngagements": "Asnjë furnitor nuk pret konfirmim.",
       "search": "Kërko furnitor",
       "category": "Kategoria",
       "statusLabel": "Statusi i angazhimit",
@@ -7267,7 +7266,14 @@
         "HELD": "Pret konfirmim",
         "CONFIRMED": "I konfirmuar",
         "CANCELLED": "I anuluar"
-      }
+      },
+      "none": {
+        "ALL": "Nuk ka angazhime.",
+        "HELD": "Asnjë furnitor nuk pret konfirmim.",
+        "CONFIRMED": "Nuk ka angazhime të konfirmuara.",
+        "CANCELLED": "Nuk ka angazhime të anuluara."
+      },
+      "engagementsError": "Angazhimet nuk u ngarkuan."
     },
     "team": {
       "title": "Ekipi",

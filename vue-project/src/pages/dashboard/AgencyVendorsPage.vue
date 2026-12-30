@@ -23,7 +23,7 @@
           <h2 id="vendor-engagements">{{ t('agencyScreens.vendors.engagements') }}</h2>
           <p class="lede">{{ t('agencyScreens.vendors.engagementsHint') }}</p>
         </div>
-        <div class="status-filter" role="group" :aria-label="t('agencyScreens.vendors.statusLabel')">
+        <div v-if="!engagementsFailed" class="status-filter" role="group" :aria-label="t('agencyScreens.vendors.statusLabel')">
           <button
             v-for="option in STATUS_FILTERS"
             :key="option"
@@ -34,7 +34,11 @@
           >{{ t(`agencyScreens.vendors.status.${option}`) }} <b>{{ countOf(option) }}</b></button>
         </div>
       </div>
-      <ul v-if="shownEngagements.length" class="lines">
+      <p v-if="engagementsFailed" class="lane-empty" role="alert">
+        {{ t('agencyScreens.vendors.engagementsError') }}
+        <button type="button" class="btn btn-ghost btn-sm" @click="loadEngagements">{{ t('directory.retry') }}</button>
+      </p>
+      <ul v-else-if="shownEngagements.length" class="lines">
         <li v-for="engagement in shownEngagements" :key="engagement.bookingId" class="line">
           <div>
             <b>{{ engagement.vendorName }}</b>
@@ -43,7 +47,7 @@
           <span :class="['pill', STATUS_TONE[engagement.status]]">{{ t(`agencyScreens.vendors.status.${engagement.status}`) }}</span>
         </li>
       </ul>
-      <p v-else class="lane-empty">{{ t('agencyScreens.vendors.noEngagements') }}</p>
+      <p v-else class="lane-empty">{{ t(`agencyScreens.vendors.none.${statusFilter}`) }}</p>
     </section>
 
     <div class="toolbar vendor-filters">
@@ -128,6 +132,8 @@ const STATUS_TONE = { HELD: 'amber', CONFIRMED: 'green', CANCELLED: 'slate' }
  * panel opens on them; the others answer "who do we work with".
  */
 const engagements = ref([])
+/** Not read is not "none": no counts and no empty text over a failed request. */
+const engagementsFailed = ref(false)
 const statusFilter = ref('HELD')
 
 async function loadEngagements() {
@@ -135,9 +141,11 @@ async function loadEngagements() {
   try {
     const response = await agencyWorkspaceService.vendors()
     engagements.value = (response?.data?.data ?? response?.data)?.engagements ?? []
+    engagementsFailed.value = false
   } catch {
-    // The directory below is the page's job; a missing panel is not an error.
+    // The directory below still works; only this panel says it could not be read.
     engagements.value = []
+    engagementsFailed.value = true
   }
 }
 

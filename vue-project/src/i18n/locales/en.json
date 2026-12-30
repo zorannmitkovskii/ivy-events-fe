@@ -7254,11 +7254,10 @@
       "memberTitle": "Vendor directory",
       "ownerSubtitle": "The directory, and which vendors the agency's events are waiting on.",
       "memberSubtitle": "Basic vendor details, without contracts or prices.",
-      "engagements": "Engagements awaiting confirmation",
-      "engagementsHint": "Vendors holding the date who have not confirmed yet.",
+      "engagements": "Engagements",
+      "engagementsHint": "The vendors on the agency's events, and whether they confirmed the date.",
       "awaiting": "{n} waiting",
       "awaitingConfirmation": "Awaiting confirmation",
-      "noEngagements": "No vendor is waiting to confirm.",
       "search": "Search vendors",
       "category": "Category",
       "statusLabel": "Engagement status",
@@ -7267,7 +7266,14 @@
         "HELD": "Awaiting confirmation",
         "CONFIRMED": "Confirmed",
         "CANCELLED": "Cancelled"
-      }
+      },
+      "none": {
+        "ALL": "No engagements.",
+        "HELD": "No vendor is waiting to confirm.",
+        "CONFIRMED": "No confirmed engagements.",
+        "CANCELLED": "No cancelled engagements."
+      },
+      "engagementsError": "The engagements could not be loaded."
     },
     "team": {
       "title": "Team",
