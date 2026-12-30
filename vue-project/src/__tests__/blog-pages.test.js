@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { existsSync } from 'node:fs'
 import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import BlogPage from '@/pages/BlogPage.vue'
@@ -61,13 +62,24 @@ describe('the blog listing', () => {
     let answer
     service.published.mockReturnValue(new Promise((resolve) => { answer = resolve }))
     const wrapper = await mountPage(BlogPage)
-    expect(wrapper.findAll('h1').map((h) => h.text())).toEqual([en.blog.title])
+    expect(wrapper.findAll('h1').map((h) => h.text())).toEqual([en.blog.guidesTitle])
     expect(wrapper.text()).not.toContain(en.blog.subtitle)
 
     answer({ data: [summary('a')] })
     await flushPromises()
-    expect(wrapper.findAll('h1').map((h) => h.text())).toEqual([en.blog.title])
+    expect(wrapper.findAll('h1').map((h) => h.text())).toEqual([en.blog.guidesTitle])
     expect(wrapper.text()).toContain(en.blog.subtitle)
+  })
+
+  it('helps with three guides when nothing is published yet (R30-07)', async () => {
+    service.published.mockResolvedValue({ data: [] })
+    const wrapper = await mountPage(BlogPage)
+
+    const guides = wrapper.find('[data-testid="blog-guides"]')
+    expect(guides.findAllComponents(RouterLinkStub).map((link) => link.props('to')))
+      .toEqual(['/en/raspored-po-masi', '/en/qr-galerija', '/en/save-the-date'])
+    expect(guides.findAll('h2').map((h) => h.text())[0]).toBe('How do I seat guests from Excel?')
+    for (const image of guides.findAll('img')) expect(existsSync(`public${image.attributes('src')}`)).toBe(true)
   })
 
   it('leads with the newest post when none is featured', async () => {

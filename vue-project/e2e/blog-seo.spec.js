@@ -146,14 +146,15 @@ test('a language nobody translated is a plain answer, not an error page', async 
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
-test('reading is counted, and without consent nothing identifying is sent', async ({ page }) => {
+test('reading is counted with consent, and nothing is sent without it', async ({ page }) => {
   await stubApi(page)
   await page.goto('/mk/blog/deset-idei')
+  await expect(page.locator('h1')).toBeVisible()
+  await page.waitForTimeout(500)
+  expect(trackedEvents).toHaveLength(0)
 
+  await page.getByRole('button', { name: 'Прифаќам' }).click()
+  await page.reload()
   await expect.poll(() => trackedEvents.length).toBeGreaterThan(0)
-
-  const first = trackedEvents[0]
-  expect(first.kind).toBe('CONTENT_VIEW')
-  expect(first.consented).toBe(false)
-  expect(first.category).toBe('WEDDING')
+  expect(trackedEvents[0]).toMatchObject({ kind: 'CONTENT_VIEW', consented: true, category: 'WEDDING' })
 })

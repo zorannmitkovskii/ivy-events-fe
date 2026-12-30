@@ -308,6 +308,14 @@ describe('the price of one design', () => {
   })
 })
 
+it('the blog has its three guides for a reader without JavaScript, in each language', () => {
+  for (const lang of ['mk', 'en', 'sq']) {
+    const { body } = pagesFor(lang, { mk, en, sq }, data, BASE).find((p) => p.segments.join('/') === `${lang}/blog`)
+    for (const path of ['raspored-po-masi', 'qr-galerija', 'save-the-date']) expect(body).toContain(`href="${BASE}/${lang}/${path}"`)
+    expect(body.match(/<h2>/g)).toHaveLength(3)
+  }
+})
+
 it('the seating guide has its table, its five steps and its author, and the weddings lead to it', () => {
   for (const lang of ['mk', 'en', 'sq']) {
     const { seatingGuide } = messages[lang]

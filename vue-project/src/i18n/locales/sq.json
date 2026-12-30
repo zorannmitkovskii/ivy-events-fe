@@ -5192,9 +5192,26 @@
       "declined": "Refuzuar",
       "foot": "Ndërfaqe ilustruese dhe emra shembull — nuk është e lidhur me të dhëna."
     },
-    "soon": "Së shpejti publikojmë udhëzues në shqip.",
-    "soonFaq": "Shiko pyetjet e shpeshta",
-    "soonDesigns": "Shfleto ftesat"
+    "guidesTitle": "Udhëzues për organizimin e ngjarjeve",
+    "guidesLead": "Tre udhëzues me të cilët mund të filloni menjëherë.",
+    "guidesOpen": "Hape udhëzuesin",
+    "guides": {
+      "seating": {
+        "question": "Si t’i radhis të ftuarit nga Excel?",
+        "answer": "Importoni tabelën, përfundoni radhitjen dhe vendosni një kod QR në hyrje. Provojeni me gjashtë të ftuar të trilluar.",
+        "alt": "Radhitje provë: dy tavolina me nga tre të ftuar"
+      },
+      "gallery": {
+        "question": "Si t’i mbledh fotot nga mysafirët?",
+        "answer": "Mysafirët skanojnë kodin në tavolinë dhe ngarkojnë fotot nga telefoni. Pa aplikacion.",
+        "alt": "Kartelë tavoline me kod QR për ngarkimin e fotove"
+      },
+      "saveTheDate": {
+        "question": "Si ta njoftoj datën para ftesës?",
+        "answer": "Dërgoni një link me emrat, datën dhe qytetin. Është falas, dhe më vonë i njëjti link e hap ftesën.",
+        "alt": "Shembull i Save the Date me emra, datë dhe qytet"
+      }
+    }
   },
   "inspiration": {
     "subtitle": "{count} profesionistë",

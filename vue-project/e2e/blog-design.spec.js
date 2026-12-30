@@ -80,7 +80,7 @@ test('the listing opens with the featured post and searches once the reader paus
   await page.goto('/mk/blog')
 
   // The page's own heading is the same in every state; the story's is under it.
-  await expect(page.locator('h1')).toHaveText(['Блог'])
+  await expect(page.locator('h1')).toHaveText(['Водичи за организација на настани'])
   await expect(page.locator('.bl-featured h2')).toHaveText('Како да направиш јасен план')
   await expect(page.locator('.bl-card')).toHaveCount(2)
 

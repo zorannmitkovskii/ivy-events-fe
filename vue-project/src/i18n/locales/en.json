@@ -5192,9 +5192,26 @@
       "declined": "Declined",
       "foot": "Illustrative interface and sample names — not connected to any data."
     },
-    "soon": "We are publishing guides in English soon.",
-    "soonFaq": "See common questions",
-    "soonDesigns": "Browse invitations"
+    "guidesTitle": "Guides to organising an event",
+    "guidesLead": "Three guides you can start with now.",
+    "guidesOpen": "Open the guide",
+    "guides": {
+      "seating": {
+        "question": "How do I seat guests from Excel?",
+        "answer": "Import the table, finish the seating and put a QR code at the door. Try it with six made-up guests.",
+        "alt": "A test seating: two tables with three guests each"
+      },
+      "gallery": {
+        "question": "How do I collect the photos my guests take?",
+        "answer": "Guests scan the code on the table and upload photos from their phone. No app.",
+        "alt": "A table card with a QR code for uploading photos"
+      },
+      "saveTheDate": {
+        "question": "How do I announce the date before the invitation?",
+        "answer": "Send a link with your names, the date and the city. It is free, and later the same link opens the invitation.",
+        "alt": "An example Save the Date with names, date and city"
+      }
+    }
   },
   "inspiration": {
     "subtitle": "{count} professionals",

@@ -4,21 +4,17 @@
          are some: nothing is promised while they are being read. -->
     <section class="page-hero" :data-testid="nothingYet ? 'blog-empty' : 'blog-hero'">
       <div class="wrap">
-        <h1>{{ t('blog.title') }}</h1>
+        <h1>{{ t('blog.guidesTitle') }}</h1>
         <p v-if="all.length" class="lead">{{ t('blog.subtitle') }}</p>
         <p v-else-if="loading" class="lead" role="status">{{ t('blog.loading') }}</p>
         <!-- Nothing published in this language is a normal state for a young
-             blog: no search and no lone "All" filter over an empty shelf. -->
-        <template v-else-if="nothingYet">
-          <p class="lead">{{ t('blog.soon') }}</p>
-          <div class="row">
-            <router-link class="btn btn-primary" :to="{ name: 'designs', params: { lang } }">{{ t('blog.soonDesigns') }}</router-link>
-            <router-link class="btn btn-ghost" :to="{ name: 'faq', params: { lang } }">{{ t('blog.soonFaq') }}</router-link>
-          </div>
-        </template>
+             blog: the guides below are there either way. -->
+        <p v-else-if="nothingYet" class="lead">{{ t('blog.guidesLead') }}</p>
         <p v-else class="empty" role="alert">{{ error }}</p>
       </div>
     </section>
+
+    <BlogGuides />
 
     <!-- The lead story. Shown while the reader is browsing, not while they
          are searching or filtering: then the page is their results. -->
@@ -109,6 +105,7 @@ import { useRoute, useRouter } from 'vue-router'
 import SitePage from '@/layouts/SitePage.vue'
 import PostGlyph from '@/components/landingPage/PostGlyph.vue'
 import NewsletterSignup from '@/components/landingPage/NewsletterSignup.vue'
+import BlogGuides from '@/components/blog/BlogGuides.vue'
 import BlogCard from '@/components/blog/BlogCard.vue'
 import { blogCategoryLabel, blogTint, slugSeed } from '@/components/blog/blogLabels'
 import { contentService } from '@/services/content.service'

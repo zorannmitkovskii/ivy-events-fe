@@ -16,6 +16,7 @@
 import { breadcrumbList } from '../src/utils/breadcrumbs.js'
 import { DEFAULT_CURRENCY, formatMoney } from '../src/utils/agencyFormat.js'
 import { designOfferSchema, faqSchema, HOME_QUESTIONS, offersSchema } from '../src/utils/pageSchemas.js'
+import { GUIDES } from '../src/config/guides.js'
 import { similarDesigns } from '../src/utils/similarDesigns.js'
 import {
   amountOf, answeredQuestions, cheapestOf, combinationName, filled, forSale, galleryDifference, galleryExamples, galleryLimits, galleryStatus, generalValues, offerValues, packageName, paymentQuestions, priceText, upgradeValues, upsellValues, weddingCombinations, whoForKeys, withGalleryQuestion,
@@ -244,6 +245,16 @@ export function pagesFor(lang, messages, data, baseUrl) {
       heading = t('seatingGuide.title')
       lead = t('seatingGuide.lead')
       extra = seatingGuideHtml()
+      schema = crumbs([title, page.path])
+    } else if (page.seoKey === 'Blog') {
+      // The guides are read without JavaScript too (R30-07); the posts have files of their own.
+      heading = t('blog.guidesTitle')
+      lead = t('blog.guidesLead')
+      extra = GUIDES.map(({ key, path }) => [
+        heading2(t(`blog.guides.${key}.question`)),
+        `<img src="${escapeHtml(`${baseUrl}/guides/${lang}/${key}.webp`)}" alt="${escapeHtml(t(`blog.guides.${key}.alt`))}">`,
+        paragraph(t(`blog.guides.${key}.answer`)), anchor(url(path), t('blog.guidesOpen')),
+      ].join('\n')).join('\n')
       schema = crumbs([title, page.path])
     } else if (page.seoKey === 'contact') {
       heading = t('contact.heroTitle')
