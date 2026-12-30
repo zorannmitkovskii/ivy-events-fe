@@ -1,32 +1,36 @@
 <template>
   <div class="vendor-home">
     <PageHead :title="t('vendorWork.home.title')" :subtitle="t('vendorWork.home.subtitle')">
-      <template #actions>
-        <RouterLink class="btn btn-primary btn-sm" :to="{ name: 'vendor.inbox' }">{{ t('vendorWork.home.seeInquiries') }}</RouterLink>
+      <!-- One main step, chosen from what is waiting (VS-11); the lists below lead to the rest. -->
+      <template v-if="next" #actions>
+        <RouterLink class="btn btn-primary btn-sm" data-testid="home-next" :to="next.to">{{ next.label }}</RouterLink>
       </template>
     </PageHead>
 
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <div v-if="error" role="alert">
+      <p class="error">{{ error }}</p>
+      <button type="button" class="btn btn-ghost btn-sm" @click="load">{{ t('directory.retry') }}</button>
+    </div>
     <p v-else-if="!home" class="muted">{{ t('common.loading') }}</p>
 
     <template v-else>
       <div class="kpis">
-        <RouterLink class="kpi" :to="{ name: 'vendor.inbox', query: { workflow: 'NEW' } }">
+        <RouterLink v-if="home.kpis.newInquiries != null" class="kpi" :to="{ name: 'vendor.inbox', query: { workflow: 'NEW' } }">
           <span>{{ t('vendorWork.kpi.newInquiries') }}</span>
           <strong>{{ home.kpis.newInquiries }}</strong>
           <small>{{ t('vendorWork.kpi.newInquiriesNote') }}</small>
         </RouterLink>
-        <RouterLink :class="['kpi', { danger: home.kpis.awaitingReply > 0 }]" :to="{ name: 'vendor.inbox' }">
+        <RouterLink v-if="home.kpis.awaitingReply != null" :class="['kpi', { danger: home.kpis.awaitingReply > 0 }]" :to="{ name: 'vendor.inbox', query: { workflow: 'AWAITING' } }">
           <span>{{ t('vendorWork.kpi.awaitingReply') }}</span>
           <strong>{{ home.kpis.awaitingReply }}</strong>
           <small>{{ t('vendorWork.kpi.awaitingReplyNote') }}</small>
         </RouterLink>
-        <RouterLink class="kpi" :to="{ name: 'vendor.calendar' }">
+        <RouterLink v-if="home.kpis.upcomingEngagements != null" class="kpi" :to="{ name: 'vendor.calendar' }">
           <span>{{ t('vendorWork.kpi.upcoming') }}</span>
           <strong>{{ home.kpis.upcomingEngagements }}</strong>
           <small>{{ t('vendorWork.kpi.upcomingNote') }}</small>
         </RouterLink>
-        <RouterLink class="kpi" :to="{ name: 'vendor.microsite' }">
+        <RouterLink v-if="opens('vendor.microsite')" class="kpi" :to="{ name: 'vendor.microsite' }">
           <span>{{ t('vendorWork.kpi.microsite') }}</span>
           <strong>{{ home.kpis.micrositePublished ? t('vendorWork.microsite.live') : t('vendorWork.microsite.draft') }}</strong>
           <small>{{ home.kpis.micrositePublished ? t('vendorWork.kpi.micrositeLiveNote') : t('vendorWork.kpi.micrositeDraftNote') }}</small>
@@ -38,15 +42,14 @@
           <h2>{{ t('vendorWork.home.attention') }}</h2>
           <p>{{ t('vendorWork.home.attentionHint') }}</p>
         </div>
-        <RouterLink :to="{ name: 'vendor.inbox' }">{{ t('vendorWork.home.openInquiries') }} →</RouterLink>
       </div>
 
       <div class="two-col">
         <section class="card" aria-labelledby="vendor-activities">
           <h3 id="vendor-activities">{{ t('vendorWork.home.activities') }}</h3>
           <p class="lede">{{ t('vendorWork.home.activitiesHint') }}</p>
-          <ul v-if="home.activities.length" class="lines">
-            <li v-for="(activity, index) in home.activities" :key="`${activity.kind}-${index}`" class="line">
+          <ul v-if="activities.length" class="lines">
+            <li v-for="(activity, index) in activities" :key="`${activity.kind}-${index}`" class="line">
               <RouterLink class="activity" :to="linkFor(activity)">
                 <b>{{ activityTitle(activity) }}</b>
                 <small>{{ activitySubline(activity) }}</small>
@@ -61,11 +64,11 @@
           <h3 id="vendor-readiness">{{ t('vendorWork.readiness.title') }}</h3>
           <p class="lede">{{ t('vendorWork.readiness.hint') }}</p>
           <ReadinessMeter :readiness="home.readiness" :approval-status="home.vendor.approvalStatus" />
-          <RouterLink class="text-link" :to="{ name: 'vendor.profile' }">{{ t('vendorWork.readiness.continue') }} →</RouterLink>
+          <RouterLink v-if="home.readiness.percent < 100 && opens('vendor.profile')" class="text-link" :to="{ name: 'vendor.profile' }">{{ t('vendorWork.readiness.continue') }} →</RouterLink>
         </section>
       </div>
 
-      <div class="section-line">
+      <div v-if="home.kpis.upcomingEngagements != null" class="section-line">
         <div>
           <h2>{{ t('vendorWork.home.upcoming') }}</h2>
           <p>{{ t('vendorWork.home.upcomingHint') }}</p>
@@ -73,7 +76,7 @@
         <RouterLink :to="{ name: 'vendor.calendar' }">{{ t('vendorWork.home.seeCalendar') }} →</RouterLink>
       </div>
 
-      <section class="card">
+      <section v-if="home.kpis.upcomingEngagements != null" class="card">
         <ul v-if="home.upcoming.length" class="lines">
           <li v-for="booking in home.upcoming" :key="booking.bookingId" class="line">
             <div>
@@ -106,6 +109,8 @@ import ReadinessMeter from '@/components/vendor/ReadinessMeter.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
 import { formatDay } from '@/utils/agencyFormat.js'
+import { usePrivileges } from '@/composables/usePrivileges'
+import { privilegeForRoute } from '@/router/vendorTabs'
 
 const TONE = {
   INQUIRY_NEW: 'red',
@@ -131,12 +136,37 @@ const { t, locale } = useI18n()
 const home = ref(null)
 const error = ref('')
 
-onMounted(async () => {
+onMounted(load)
+
+async function load() {
+  error.value = ''
   try {
     home.value = unwrap(await vendorWorkspaceService.home())
   } catch (failure) {
     error.value = getErrorMessage(failure)
   }
+}
+
+const { can } = usePrivileges()
+/** A member is not sent to a screen they were not given. */
+const opens = (name) => can(privilegeForRoute(name))
+
+const activities = computed(() => (home.value?.activities ?? []).filter((activity) => opens(linkFor(activity).name)))
+
+/**
+ * The one step to take now: somebody waiting for an answer, then the next
+ * date, then whatever the public presence still needs. The server has already
+ * put the most urgent first.
+ */
+const next = computed(() => {
+  if (!home.value) return null
+  const waiting = activities.value.find((activity) => activity.inquiryId || activity.bookingId)
+  const first = activities.value[0]
+  if (waiting) return { to: linkFor(waiting), label: t(`vendorWork.home.next.${waiting.kind}`) }
+  if (home.value.kpis.upcomingEngagements > 0 && opens('vendor.calendar')) {
+    return { to: { name: 'vendor.calendar' }, label: t('vendorWork.home.next.UPCOMING') }
+  }
+  return first ? { to: linkFor(first), label: activityTitle(first) } : null
 })
 
 const localeCode = computed(() => locale.value)

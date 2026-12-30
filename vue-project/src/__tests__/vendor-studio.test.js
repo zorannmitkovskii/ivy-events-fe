@@ -39,7 +39,7 @@ vi.mock('vue-router', async () => ({
 }))
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-const stubs = { RouterLink: { props: ['to'], template: '<a class="router-link"><slot /></a>' } }
+const stubs = { RouterLink: { props: ['to'], template: '<a class="router-link" :data-to="JSON.stringify(to)"><slot /></a>' } }
 const mountWith = (component, props = {}) => mount(component, { props, global: { plugins: [i18n], stubs } })
 
 const HOME = {
@@ -75,6 +75,48 @@ describe('the vendor home', () => {
     expect(wrapper.text()).toContain('Publish your public page')
     expect(wrapper.text()).toContain('75%')
     expect(wrapper.text()).toContain('Draft')
+  })
+
+  const nextOf = async (overrides) => {
+    service.home.mockResolvedValue({ data: { ...HOME, ...overrides } })
+    const wrapper = mountWith(VendorHomePage)
+    await flushPromises()
+    const link = wrapper.find('[data-testid="home-next"]')
+    return { wrapper, text: link.exists() ? link.text() : null, to: link.exists() ? JSON.parse(link.attributes('data-to')) : null }
+  }
+
+  it('has one main step: the request, else the next date, else what the profile lacks', async () => {
+    const request = await nextOf({})
+    expect([request.text, request.to]).toEqual([en.vendorWork.home.next.INQUIRY_NEW, { name: 'vendor.inbox', query: { inquiry: 'i-1' } }])
+    expect(request.wrapper.findAll('.btn-primary')).toHaveLength(1)
+
+    const nudges = [{ kind: 'PROFILE_INCOMPLETE' }]
+    const date = await nextOf({ activities: nudges })
+    expect([date.text, date.to.name]).toEqual([en.vendorWork.home.next.UPCOMING, 'vendor.calendar'])
+
+    const empty = await nextOf({ activities: nudges, upcoming: [], kpis: { ...HOME.kpis, newInquiries: 0, awaitingReply: 0, upcomingEngagements: 0 } })
+    expect(empty.to.name).toBe('vendor.profile')
+  })
+
+  it('each figure opens a list of the same scope, and one it was not given is not a zero', async () => {
+    const { wrapper } = await nextOf({})
+    const targets = wrapper.findAll('.kpi').map((card) => JSON.parse(card.attributes('data-to')))
+    expect(targets[0].query).toEqual({ workflow: 'NEW' })
+    expect(targets[1].query).toEqual({ workflow: 'AWAITING' })
+
+    const member = await nextOf({ activities: [], upcoming: [], kpis: { newInquiries: null, awaitingReply: null, upcomingEngagements: null, micrositePublished: false } })
+    expect(member.wrapper.findAll('.kpi')).toHaveLength(1)
+    expect(member.wrapper.text()).not.toContain(en.vendorWork.home.noUpcoming)
+  })
+
+  it('a home that did not load can be read again', async () => {
+    service.home.mockRejectedValueOnce(new Error('down')).mockResolvedValue({ data: HOME })
+    const wrapper = mountWith(VendorHomePage)
+    await flushPromises()
+    expect(wrapper.find('.kpi').exists()).toBe(false)
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.kpi').exists()).toBe(true)
   })
 })
 

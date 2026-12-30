@@ -6860,17 +6860,21 @@
     "home": {
       "title": "Paneli",
       "subtitle": "Kërkesat, terminet dhe gjendja e faqes publike.",
-      "seeInquiries": "Shiko kërkesat",
       "attention": "Kërkon vëmendje",
       "attentionHint": "Pasqyrë e shkurtër e punës që çon në rezervim.",
-      "openInquiries": "Hap kërkesat",
       "activities": "Aktivitetet e radhës",
       "activitiesHint": "Kërkesat me datën më të afërt janë të parat.",
       "noActivities": "Asgjë nuk të pret.",
       "upcoming": "Terminet e ardhshme",
       "upcomingHint": "Data të konfirmuara dhe të mbajtura.",
       "seeCalendar": "Shiko kalendarin",
-      "noUpcoming": "Asgjë e rezervuar në 60 ditët e ardhshme."
+      "noUpcoming": "Asgjë e rezervuar në 60 ditët e ardhshme.",
+      "next": {
+        "INQUIRY_NEW": "Përgjigju kërkesës",
+        "INQUIRY_IN_CONVERSATION": "Vazhdo bisedën",
+        "BOOKING_HELD": "Konfirmo datën",
+        "UPCOMING": "Shiko datën e radhës"
+      }
     },
     "kpi": {
       "newInquiries": "Kërkesa të reja",
@@ -7205,7 +7209,8 @@
       "pipelineHint": "Statusi që mban ekipi yt.",
       "median": "Koha tipike deri në përgjigjen e parë",
       "noData": "Pa të dhëna",
-      "note": "Shfaqen vetëm metrikat me burim real."
+      "note": "Shfaqen vetëm metrikat me burim real.",
+      "viewsNotPublic": "Profili ende nuk është publik, prandaj nuk ka çfarë të matet."
     },
     "site": {
       "services": "Çfarë ofrojmë",

@@ -6,21 +6,21 @@
       <div class="kpi">
         <span>{{ t('vendorWork.inbox.total') }}</span>
         <strong>{{ metrics?.received ?? '—' }}</strong>
-        <small>{{ medianLabel }}</small>
+        <small v-if="metrics">{{ medianLabel }}</small>
       </div>
       <div :class="['kpi', { danger: count('NEW') > 0 }]">
         <span>{{ t('vendorWork.workflow.NEW') }}</span>
-        <strong>{{ count('NEW') }}</strong>
+        <strong>{{ count('NEW') ?? '—' }}</strong>
         <small>{{ t('vendorWork.inbox.newNote') }}</small>
       </div>
       <div class="kpi">
         <span>{{ t('vendorWork.workflow.IN_CONVERSATION') }}</span>
-        <strong>{{ count('IN_CONVERSATION') }}</strong>
+        <strong>{{ count('IN_CONVERSATION') ?? '—' }}</strong>
         <small>{{ t('vendorWork.inbox.conversationNote') }}</small>
       </div>
       <div class="kpi">
         <span>{{ t('vendorWork.inbox.fromMicrosite') }}</span>
-        <strong>{{ metrics?.bySource?.MICROSITE ?? 0 }}</strong>
+        <strong>{{ metrics ? metrics.bySource?.MICROSITE ?? 0 : '—' }}</strong>
         <small>{{ t('vendorWork.inbox.sourceNote') }}</small>
       </div>
     </div>
@@ -35,6 +35,7 @@
           <span>{{ t('vendorWork.inbox.status') }}</span>
           <select v-model="filters.workflow">
             <option value="">{{ t('vendorWork.inbox.allStatuses') }}</option>
+            <option value="AWAITING">{{ t('vendorWork.kpi.awaitingReply') }}</option>
             <option v-for="status in WORKFLOW" :key="status" :value="status">{{ t(`vendorWork.workflow.${status}`) }}</option>
           </select>
         </label>
@@ -190,7 +191,7 @@ const inAddress = (key, allowed) => {
 
 const filters = reactive({
   q: inAddress('q'),
-  workflow: inAddress('workflow', WORKFLOW),
+  workflow: inAddress('workflow', ['AWAITING', ...WORKFLOW]),
   source: inAddress('source', SOURCES),
 })
 const source = vendorInboxSource()
@@ -225,7 +226,8 @@ const manualTargets = computed(() =>
   ['IN_CONVERSATION', 'BOOKED', 'CLOSED'].filter((status) => status !== selected.value?.workflowStatus),
 )
 
-const count = (status) => metrics.value?.byWorkflow?.[status] ?? 0
+/** Null while the figures were not read: an unknown count is not a zero (VS-11). */
+const count = (status) => (metrics.value ? metrics.value.byWorkflow?.[status] ?? 0 : null)
 
 const medianLabel = computed(() =>
   metrics.value?.medianMinutes == null

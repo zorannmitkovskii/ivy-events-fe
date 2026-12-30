@@ -15,12 +15,12 @@ export const vendorWorkspaceService = {
 
   /** @param filters workflow, source, q — empty values are left out */
   inbox(filters = {}) {
-    return api.get("/vendor-portal/inbox", { params: compact(filters) });
+    return api.get("/vendor-portal/inbox", { params: compact(asked(filters)) });
   },
 
   /** The same inbox a page at a time, newest first (IVA-12.4). */
   inboxPage({ workflow, source, q, page = 0, size = 50 } = {}) {
-    return api.get("/vendor-portal/inbox/page", { params: compact({ workflow, source, q, page, size }) });
+    return api.get("/vendor-portal/inbox/page", { params: compact({ ...asked({ workflow, source, q }), page, size }) });
   },
 
   metrics() {
@@ -113,6 +113,11 @@ export const vendorWorkspaceService = {
 /** The server's data, whichever way the client wrapped it. */
 export function unwrap(response) {
   return response?.data?.data ?? response?.data ?? response ?? null;
+}
+
+/** "Waiting for a reply" is two stages at once, so it travels as its own question. */
+function asked({ workflow, ...rest } = {}) {
+  return workflow === "AWAITING" ? { ...rest, awaiting: true } : { ...rest, workflow };
 }
 
 function compact(params) {

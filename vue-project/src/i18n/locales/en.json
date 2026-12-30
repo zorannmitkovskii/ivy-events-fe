@@ -6860,17 +6860,21 @@
     "home": {
       "title": "Dashboard",
       "subtitle": "Next inquiries, dates and the state of your public page.",
-      "seeInquiries": "See inquiries",
       "attention": "Needs attention",
       "attentionHint": "A short view of the work that leads to a booking.",
-      "openInquiries": "Open inquiries",
       "activities": "Next activities",
       "activitiesHint": "Inquiries with the nearest date first.",
       "noActivities": "Nothing is waiting on you.",
       "upcoming": "Upcoming dates",
       "upcomingHint": "Confirmed and held dates.",
       "seeCalendar": "See calendar",
-      "noUpcoming": "Nothing booked in the next 60 days."
+      "noUpcoming": "Nothing booked in the next 60 days.",
+      "next": {
+        "INQUIRY_NEW": "Answer a request",
+        "INQUIRY_IN_CONVERSATION": "Continue the conversation",
+        "BOOKING_HELD": "Confirm a date",
+        "UPCOMING": "See the next date"
+      }
     },
     "kpi": {
       "newInquiries": "New inquiries",
@@ -7205,7 +7209,8 @@
       "pipelineHint": "The status your team keeps.",
       "median": "Typical time to first reply",
       "noData": "No data",
-      "note": "Only metrics with a real source are shown."
+      "note": "Only metrics with a real source are shown.",
+      "viewsNotPublic": "The profile is not public yet, so there is nothing to measure."
     },
     "site": {
       "services": "What we offer",

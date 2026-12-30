@@ -15,8 +15,8 @@
       <div class="kpis">
         <div class="kpi">
           <span>{{ t('vendorWork.insights.views') }}</span>
-          <strong>{{ data.profileViews ?? '—' }}</strong>
-          <small>{{ t('vendorWork.insights.viewsNote') }}</small>
+          <strong>{{ notPublicYet ? '—' : data.profileViews ?? '—' }}</strong>
+          <small>{{ notPublicYet ? t('vendorWork.insights.viewsNotPublic') : t('vendorWork.insights.viewsNote') }}</small>
         </div>
         <div class="kpi">
           <span>{{ t('vendorWork.insights.inquiries') }}</span>
@@ -77,19 +77,24 @@
  * and confirmed bookings. An inquiry's status is not a sale, and the page does
  * not pretend otherwise.
  */
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
+import { usePublicContent } from '@/composables/usePublicContent'
 
 const WINDOWS = [30, 90, 365]
 const SOURCES = ['MICROSITE', 'DIRECTORY', 'IVY']
 const WORKFLOW = ['NEW', 'IN_CONVERSATION', 'ANSWERED', 'BOOKED', 'CLOSED']
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const windowDays = ref(90)
+/** Nobody can look at a profile that is not on show: no views then says nothing about interest (VS-11). */
+const { has, load: askWhatIsPublic } = usePublicContent()
+const notPublicYet = computed(() => has.vendors === false)
+onMounted(() => askWhatIsPublic(locale.value))
 const data = ref(null)
 const error = ref('')
 
