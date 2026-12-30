@@ -57,6 +57,7 @@
       />
       <EventAddressSection v-if="!isGallery && eventId" :event-id="String(eventId)" />
       <AgencyPlanningCard v-if="eventId" :event-id="String(eventId)" />
+      <LeadOrganizerCard v-if="eventId && isAgencyOwner" :event-id="String(eventId)" />
       <EventTransferCard v-if="eventId" :event-id="String(eventId)" />
     </template>
   </div>
@@ -74,11 +75,14 @@ import { EventCategoryEnum } from "@/enums/EventCategory";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import SettingsDetailsTab from "@/components/dashboard/settings/SettingsDetailsTab.vue";
 import AgencyPlanningCard from "@/components/agency/AgencyPlanningCard.vue";
+import LeadOrganizerCard from "@/components/agency/LeadOrganizerCard.vue";
+import { useAgencyRole } from "@/composables/useAgencyRole";
 import EventTransferCard from "@/components/deals/EventTransferCard.vue";
 import EventAddressSection from "@/components/dashboard/settings/EventAddressSection.vue";
 import { designOfEvent, invitationEditorRoute } from "@/utils/invitationEditorLink";
 
 const { t, locale } = useI18n();
+const { isOwner: isAgencyOwner } = useAgencyRole();
 const router = useRouter();
 
 const event = ref(null);

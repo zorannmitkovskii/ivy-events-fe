@@ -9519,5 +9519,13 @@
     "useEmpty": "Start with an empty plan",
     "draft": "The plan is chosen once the event is activated for planning. Tasks you add yourself are on the list at once.",
     "toActivate": "Go to activation"
+  },
+  "leadOrganizer": {
+    "title": "Lead organizer",
+    "hint": "Answers for the event and can open it. The previous organizer loses access, unless it was also given separately.",
+    "label": "Team member",
+    "none": "Nobody chosen",
+    "save": "Save organizer",
+    "saved": "The organizer has been changed."
   }
 }

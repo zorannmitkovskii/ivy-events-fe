@@ -9519,5 +9519,13 @@
     "useEmpty": "Fillo me plan bosh",
     "draft": "Plani zgjidhet pasi ngjarja të aktivizohet për planifikim. Detyrat që i shtoni vetë janë menjëherë në listë.",
     "toActivate": "Te aktivizimi"
+  },
+  "leadOrganizer": {
+    "title": "Organizatori kryesor",
+    "hint": "Përgjigjet për ngjarjen dhe mund ta hapë. Organizatori i mëparshëm e humb qasjen, përveç nëse i është dhënë edhe veçmas.",
+    "label": "Anëtar i ekipit",
+    "none": "Askush nuk është zgjedhur",
+    "save": "Ruaj organizatorin",
+    "saved": "Organizatori u ndryshua."
   }
 }
