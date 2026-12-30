@@ -4673,7 +4673,9 @@
     "openProfile": "Open a profile",
     "clearFilters": "Clear the filters",
     "loadError": "We could not load the list.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "backToEvent": "Back to the event",
+    "backToPanel": "Back to my panel"
   },
   "vendorProfile": {
     "notFound": "This profile is not available.",
@@ -4950,7 +4952,9 @@
       "titleMissing": "Enter a title for the quote.",
       "itemMissing": "Every item needs a description, a quantity and a price.",
       "depositTooLarge": "The deposit cannot be larger than the total."
-    }
+    },
+    "noDirectoryBody": "The vendor directory is still being prepared. Offers you receive will show up here.",
+    "backToEvent": "Back to the event"
   },
   "eventTransfer": {
     "title": "Hand the event to the client",
@@ -5993,7 +5997,8 @@
     "searchPlaceholder": "Name or city…",
     "publicDirectory": "Public directory",
     "open": "Open",
-    "empty": "No suppliers match that filter."
+    "empty": "No suppliers match that filter.",
+    "noneYet": "The directory is still being prepared. No vendors are published yet."
   },
   "agencyReports": {
     "title": "Reports",

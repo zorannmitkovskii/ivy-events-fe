@@ -5,7 +5,7 @@
       :subtitle="isOwner ? t('agencyScreens.vendors.ownerSubtitle') : t('agencyScreens.vendors.memberSubtitle')"
     >
       <template #actions>
-        <router-link class="btn btn-ghost btn-sm" :to="{ name: 'VendorDirectory', params: { lang } }">
+        <router-link v-if="has.vendors" class="btn btn-ghost btn-sm" :to="{ name: 'VendorDirectory', params: { lang } }">
           {{ t('agencyVendors.publicDirectory') }}
         </router-link>
       </template>
@@ -50,7 +50,8 @@
       <p v-else class="lane-empty">{{ t(`agencyScreens.vendors.none.${statusFilter}`) }}</p>
     </section>
 
-    <div class="toolbar vendor-filters">
+    <!-- Nothing to narrow while nobody is listed yet. -->
+    <div v-if="has.vendors !== false" class="toolbar vendor-filters">
       <label class="filter-field wide">
         <span>{{ t('agencyScreens.vendors.search') }}</span>
         <input v-model="query" type="search" :placeholder="t('agencyVendors.searchPlaceholder')" />
@@ -84,7 +85,7 @@
       </article>
     </div>
 
-    <p v-else class="empty">{{ t('agencyVendors.empty') }}</p>
+    <p v-else class="empty">{{ has.vendors === false ? t('agencyVendors.noneYet') : t('agencyVendors.empty') }}</p>
   </div>
 </template>
 
@@ -95,6 +96,7 @@ import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { readableVendorType } from '@/enums/VendorType.js'
 import { useVendorTypes } from '@/composables/usePublicCatalog'
+import { usePublicContent } from '@/composables/usePublicContent'
 import { vendorDirectoryService } from '@/services/vendorDirectory.service'
 import { getErrorMessage } from '@/services/apiError'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
@@ -122,6 +124,7 @@ loadVendorTypes()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 const { isOwner } = useAgencyRole()
+const { has, load: askWhatIsPublic } = usePublicContent()
 
 const STATUS_FILTERS = ['ALL', 'HELD', 'CONFIRMED', 'CANCELLED']
 const STATUS_TONE = { HELD: 'amber', CONFIRMED: 'green', CANCELLED: 'slate' }
@@ -205,6 +208,7 @@ let debounce = null
 onMounted(() => {
   load()
   loadEngagements()
+  askWhatIsPublic(lang.value)
 })
 
 watch(type, load)

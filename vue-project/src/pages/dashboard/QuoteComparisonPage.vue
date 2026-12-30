@@ -6,9 +6,12 @@
     </header>
 
     <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
-    <EmptyState v-else-if="!error && !deals.length" :title="t('deals.emptyTitle')" :body="t('deals.emptyBody')">
+    <EmptyState v-else-if="!error && !deals.length" :title="t('deals.emptyTitle')" :body="has.vendors === false ? t('deals.noDirectoryBody') : t('deals.emptyBody')">
       <template #action>
-        <router-link class="deal-btn deal-btn--main as-link" :to="{ name: 'VendorDirectory', params: { lang: locale } }">{{ t('deals.findVendors') }}</router-link>
+        <!-- An empty directory only asks to open a vendor's profile, which is
+             not what somebody planning an event came for (VS-06). -->
+        <router-link v-if="has.vendors" class="deal-btn deal-btn--main as-link" :to="{ name: 'VendorDirectory', params: { lang: locale } }">{{ t('deals.findVendors') }}</router-link>
+        <router-link v-else-if="has.vendors === false" class="deal-btn deal-btn--main as-link" :to="{ name: 'dashboard.overview', params: { lang: locale } }">{{ t('deals.backToEvent') }}</router-link>
       </template>
     </EmptyState>
 
@@ -93,6 +96,7 @@ import { useI18n } from 'vue-i18n'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import BookingCard from '@/components/deals/BookingCard.vue'
 import { quotesService } from '@/services/quotes.service'
+import { usePublicContent } from '@/composables/usePublicContent'
 import { bookingsService } from '@/services/bookings.service'
 import { confirmDialog } from '@/composables/useConfirm'
 import { onboardingStore } from '@/store/onboarding.store'
@@ -104,6 +108,7 @@ import { formatDay, formatMoney } from '@/utils/agencyFormat'
  */
 
 const { t, locale } = useI18n()
+const { has, load: askWhatIsPublic } = usePublicContent()
 
 const rows = ref([])
 const deals = ref([])
@@ -112,6 +117,7 @@ const loading = ref(true)
 const error = ref('')
 
 onMounted(load)
+onMounted(() => askWhatIsPublic(locale.value))
 
 async function load() {
   // Only the first time: a reload keeps the page, and its scroll, in place.

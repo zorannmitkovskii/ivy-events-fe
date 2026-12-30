@@ -15,6 +15,8 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock('@/services/quotes.service', () => ({ quotesService: m.quotes }))
 vi.mock('@/services/bookings.service', () => ({ bookingsService: m.bookings }))
+const publicHas = vi.hoisted(() => ({ vendors: true }))
+vi.mock('@/composables/usePublicContent', () => ({ usePublicContent: () => ({ has: publicHas, load: vi.fn() }) }))
 vi.mock('@/services/eventTransfer.service', () => ({ eventTransferService: m.transfer }))
 vi.mock('@/services/agencyInvite.service', () => ({ agencyInviteService: { eventAgency: m.agency } }))
 vi.mock('@/services/auth.service', () => ({ hasRole: (r) => m.roles.includes(r) }))
@@ -93,7 +95,17 @@ describe('the couple and their vendors', () => {
   })
 
   it('points somewhere when nobody was asked yet', async () => {
+    publicHas.vendors = true
     expect((await show(QuoteComparisonPage)).text()).toContain(mk.deals.findVendors)
+  })
+
+  it('with an empty directory leads back to the event, not to a vendor sign-up', async () => {
+    publicHas.vendors = false
+    const text = (await show(QuoteComparisonPage)).text()
+    expect(text).toContain(mk.deals.noDirectoryBody)
+    expect(text).toContain(mk.deals.backToEvent)
+    expect(text).not.toContain(mk.deals.findVendors)
+    publicHas.vendors = true
   })
 })
 

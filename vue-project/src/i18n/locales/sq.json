@@ -4673,7 +4673,9 @@
     "openProfile": "Hap profil",
     "clearFilters": "Pastro filtrat",
     "loadError": "Nuk arritëm ta ngarkojmë listën.",
-    "retry": "Provo përsëri"
+    "retry": "Provo përsëri",
+    "backToEvent": "Kthehu te ngjarja",
+    "backToPanel": "Kthehu te paneli im"
   },
   "vendorProfile": {
     "notFound": "Ky profil nuk është i disponueshëm.",
@@ -4950,7 +4952,9 @@
       "titleMissing": "Shkruani titullin e ofertës.",
       "itemMissing": "Çdo zë kërkon përshkrim, sasi dhe çmim.",
       "depositTooLarge": "Paradhënia nuk mund të jetë më e madhe se totali."
-    }
+    },
+    "noDirectoryBody": "Lista e ofruesve ende po përgatitet. Ofertat që do të merrni do të shfaqen këtu.",
+    "backToEvent": "Kthehu te ngjarja"
   },
   "eventTransfer": {
     "title": "Dorëzoje ngjarjen te klienti",
@@ -5993,7 +5997,8 @@
     "searchPlaceholder": "Emri ose qyteti…",
     "publicDirectory": "Direktoria publike",
     "open": "Hap",
-    "empty": "Asnjë furnitor nuk përputhet me filtrin."
+    "empty": "Asnjë furnitor nuk përputhet me filtrin.",
+    "noneYet": "Direktoria ende po përgatitet. Nuk ka furnitorë të publikuar."
   },
   "agencyReports": {
     "title": "Raporte",

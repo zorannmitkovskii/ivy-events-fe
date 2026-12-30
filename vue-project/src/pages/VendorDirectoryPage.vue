@@ -57,7 +57,10 @@
     <div v-else-if="status === 'empty'" class="state" data-testid="directory-empty">
       <h2>{{ t('directory.preparing') }}</h2>
       <p>{{ t('directory.preparingText') }}</p>
-      <router-link class="btn btn-primary" :to="{ name: 'BecomeVendor' }">{{ t('directory.openProfile') }}</router-link>
+      <!-- Somebody signed in came from their own work and goes back to it; only
+           a visitor is asked whether they are a vendor (VS-06). -->
+      <router-link v-if="home" class="btn btn-primary" :to="home" data-testid="directory-back">{{ t(homeLabel) }}</router-link>
+      <router-link v-else class="btn btn-primary" :to="{ name: 'BecomeVendor' }">{{ t('directory.openProfile') }}</router-link>
     </div>
     <div v-else-if="status === 'no-match'" class="state" data-testid="directory-no-match">
       <p>{{ t('directory.noResults') }}</p>
@@ -104,6 +107,8 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import SitePage from '@/layouts/SitePage.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { isAuthenticated } from '@/services/auth.service'
+import { homeForCurrentUser } from '@/router/landing'
 import { vendorDirectoryService } from '@/services/vendorDirectory.service'
 import { tagsService } from '@/services/tags.service'
 import VendorDirectoryCard from '@/components/vendor/VendorDirectoryCard.vue'
@@ -116,6 +121,9 @@ loadVendorTypes()
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
+
+const home = computed(() => (isAuthenticated() ? homeForCurrentUser(locale.value) : null))
+const homeLabel = computed(() => (home.value?.includes('/dashboard/events/') ? 'directory.backToEvent' : 'directory.backToPanel'))
 
 const results = ref([])
 const featured = ref([])

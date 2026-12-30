@@ -12,6 +12,9 @@ import sq from '@/i18n/locales/sq.json'
  * and prices, the legal texts' contents.
  */
 
+const session = vi.hoisted(() => ({ signedIn: false, home: '' }))
+vi.mock('@/services/auth.service', async (original) => ({ ...(await original()), isAuthenticated: () => session.signedIn }))
+vi.mock('@/router/landing', () => ({ homeForCurrentUser: () => session.home }))
 const directory = vi.hoisted(() => ({ search: vi.fn(), cities: vi.fn(), featured: vi.fn() }))
 const blog = vi.hoisted(() => ({ published: vi.fn() }))
 const contact = vi.hoisted(() => ({ submitPublic: vi.fn() }))
@@ -76,6 +79,20 @@ describe('the vendor directory', () => {
     const { wrapper } = await show(page.directory, '/mk/here')
     expect(testid(wrapper, 'directory-empty').text()).toContain(mk.directory.preparing)
     expect(testid(wrapper, 'directory-filters').exists()).toBe(false)
+  })
+
+  it('with nobody in it sends each person back to their own place', async () => {
+    directory.search.mockResolvedValue(none)
+    const link = async (signedIn, home) => {
+      Object.assign(session, { signedIn, home })
+      return testid((await show(page.directory, '/mk/here')).wrapper, 'directory-empty').get('a')
+    }
+    expect((await link(false, '')).text()).toBe(mk.directory.openProfile)
+    const organizer = await link(true, '/mk/dashboard/events/overview')
+    expect([organizer.text(), organizer.attributes('href')]).toEqual([mk.directory.backToEvent, '/mk/dashboard/events/overview'])
+    const vendor = await link(true, '/mk/vendor/home')
+    expect([vendor.text(), vendor.attributes('href')]).toEqual([mk.directory.backToPanel, '/mk/vendor/home'])
+    session.signedIn = false
   })
 
   it('does not blame the filters of a link while the base is empty', async () => {

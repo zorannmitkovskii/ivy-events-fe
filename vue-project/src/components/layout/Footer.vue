@@ -52,6 +52,7 @@
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
+import { usePublicContent } from '@/composables/usePublicContent'
 import { useGiftOffer } from '@/composables/useGiftOffer'
 
 const route = useRoute()
@@ -61,6 +62,10 @@ const year = new Date().getFullYear()
 // TD-21: the gift link is here only while gifts can be bought.
 const { canBuy: canGive, load: askAboutGifts } = useGiftOffer()
 onMounted(askAboutGifts)
+
+// Like the header: no link to a directory with nobody in it (VS-06).
+const { has, load: askWhatIsPublic } = usePublicContent()
+onMounted(() => askWhatIsPublic(lang.value))
 
 const CONTACT_EMAIL = 'kontakt@ivyevents.mk'
 
@@ -75,7 +80,7 @@ const columns = computed(() => [
     titleKey: 'footer.columns.product',
     links: [
       { labelKey: 'footer.links.designs', to: `/${lang.value}/designs` },
-      { labelKey: 'footer.links.vendors', to: `/${lang.value}/vendors` },
+      ...(has.vendors ? [{ labelKey: 'footer.links.vendors', to: `/${lang.value}/vendors` }] : []),
       { labelKey: 'footer.links.becomeVendor', to: `/${lang.value}/become-vendor` },
       { labelKey: 'footer.links.pricing', to: `/${lang.value}/packages` },
       { labelKey: 'footer.links.qrGallery', to: `/${lang.value}/qr-galerija` },
