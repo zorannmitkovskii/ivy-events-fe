@@ -3,9 +3,9 @@
     <div class="card-head">
       <div>
         <h2 id="agency-attention">{{ t('agencyWork.attention.title') }}</h2>
-        <p class="lede">{{ t('agencyWork.attention.subtitle') }}</p>
+        <p class="lede">{{ t('agencyWork.attention.subtitle', { days: windowDays }) }}</p>
       </div>
-      <span v-if="eventCount" class="pill red">{{ t('agencyWork.attention.events', { n: eventCount }, eventCount) }}</span>
+      <RouterLink v-if="eventCount && allLink" :to="allLink" class="pill red risk-link" data-testid="risk-events">{{ t('agencyWork.attention.events', { n: eventCount }, eventCount) }} →</RouterLink>
     </div>
 
     <div class="segments" role="group" :aria-label="t('agencyWork.attention.filterLabel')">
@@ -42,9 +42,11 @@
 /**
  * "Needs attention": what can hold an event back, soonest event first.
  *
- * <p>Three kinds, filterable, each one sentence built from the server's
- * numbers — overdue tasks, guests who have not answered close to the date, and
- * vendors that have pencilled the date in without confirming it.
+ * <p>An event is at risk when a task is late, or when it falls inside the
+ * agency's risk window with work still open: tasks, guests who have not
+ * answered, vendors that have not confirmed (AG-44). Each reason is a sentence
+ * from the server's numbers, with who answers for the event; once the last one
+ * is closed the event is no longer in the list.
  */
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -54,12 +56,19 @@ const props = defineProps({
   items: { type: Array, required: true },
   /** The rows the items belong to, so an event opens with its category and status. */
   events: { type: Array, default: () => [] },
+  /** The agency's risk window: inside it open work counts, past it only work that is late. */
+  windowDays: { type: Number, default: 30 },
+  /** The same events as a list. */
+  allLink: { type: String, default: '' },
 })
 
 const SEGMENTS = ['ALL', 'TASKS', 'GUESTS', 'VENDORS']
 
 /** Where "open" goes for each kind: the screen where the problem is fixed. */
-const SECTION = { TASKS: 'tasks', GUESTS: 'guests', VENDORS: 'overview' }
+const SECTION = { TASKS: 'tasks', OPEN_TASKS: 'tasks', GUESTS: 'guests', VENDORS: 'overview' }
+
+/** Work still open and work already late are both under "tasks". */
+const SEGMENT = { TASKS: 'TASKS', OPEN_TASKS: 'TASKS', GUESTS: 'GUESTS', VENDORS: 'VENDORS' }
 
 const { t } = useI18n()
 const { openEvent } = useOpenAgencyEvent()
@@ -67,7 +76,7 @@ const { openEvent } = useOpenAgencyEvent()
 const active = ref('ALL')
 
 const shown = computed(() =>
-  active.value === 'ALL' ? props.items : props.items.filter((item) => item.kind === active.value),
+  active.value === 'ALL' ? props.items : props.items.filter((item) => SEGMENT[item.kind] === active.value),
 )
 
 const rowOf = (eventId) => props.events.find((row) => row.eventId === eventId) || { eventId }
@@ -75,11 +84,12 @@ const rowOf = (eventId) => props.events.find((row) => row.eventId === eventId) |
 const eventCount = computed(() => new Set(props.items.map((item) => item.eventId)).size)
 
 function message(item) {
-  const when = item.daysUntil == null ? '' : t('agencyWork.inDays', { n: item.daysUntil })
+  const when = item.daysUntil == null ? t('agencyWork.attention.noDate') : item.daysUntil === 0 ? t('agencyWork.today') : t('agencyWork.inDays', { n: item.daysUntil })
   const lead = item.lead?.name || t('agencyWork.unassigned')
   if (item.kind === 'TASKS') return t('agencyWork.attention.tasks', { n: item.count, when, lead })
-  if (item.kind === 'GUESTS') return t('agencyWork.attention.guests', { n: item.count, when })
-  return t('agencyWork.attention.vendors', { n: item.count, names: (item.subjects || []).join(', ') })
+  if (item.kind === 'OPEN_TASKS') return t('agencyWork.attention.openTasks', { n: item.count, when, lead }, item.count)
+  if (item.kind === 'GUESTS') return t('agencyWork.attention.guests', { n: item.count, when, lead })
+  return t('agencyWork.attention.vendors', { n: item.count, names: (item.subjects || []).join(', '), lead })
 }
 </script>
 
@@ -194,5 +204,9 @@ function message(item) {
   padding: 18px 0 4px;
   color: var(--ink-3);
   font-size: 14px;
+}
+.risk-link {
+  white-space: nowrap;
+  text-decoration: none;
 }
 </style>
