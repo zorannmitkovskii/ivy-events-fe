@@ -283,6 +283,30 @@ describe('CPay reconciliation: CPay reference, period, copy / CSV', () => {
     wrapper.unmount()
   })
 
+  it('a paid row without a bank reference says why, the same in the table and in the copy (AD-01)', async () => {
+    const rows = [
+      paid('g', { providerTransactionRef: null, provider: 'GIFT', amount: 0 }),
+      paid('old', { providerTransactionRef: null, provider: 'CPAY', amount: 1490.5 }),
+      { ...payment('f', 'FAILED'), provider: 'CPAY' },
+    ]
+    listMock.mockResolvedValue({ data: { content: rows, totalElements: 3, totalPages: 1 } })
+    copyTextMock.mockResolvedValue(true)
+    const wrapper = mountPage()
+    await flushPromises()
+
+    const cell = (id) => wrapper.get(`[data-testid="payment-row-${id}"]`)
+    expect(cell('g').text()).toContain('Paid with a gift, no bank')
+    expect(cell('old').get('.to-check').text()).toBe('No reference: check in cPay')
+    expect(cell('old').text()).toContain('1,490.5')
+    expect(cell('f').find('[data-testid="cpay-ref-missing"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="copy-list"]').trigger('click')
+    await flushPromises()
+    const lines = copyTextMock.mock.calls.at(-1)[0].split('\n')
+    expect(lines[2]).toBe('ORD-old\t\t1490.5\tMKD\t2026-10-05T09:15:00\tCPAY\tNo reference: check in cPay')
+    wrapper.unmount()
+  })
+
   it('SUCCESS + a period → the list is asked for exactly that; a period that ends before it starts is an alert and is not sent', async () => {
     const wrapper = mountPage()
     await flushPromises()
@@ -337,9 +361,9 @@ describe('CPay reconciliation: CPay reference, period, copy / CSV', () => {
     expect(listMock).toHaveBeenCalledWith({ status: undefined, from: '2026-10-05', page: 1, size: 100 })
     const text = copyTextMock.mock.calls[0][0]
     const lines = text.split('\n')
-    expect(lines[0]).toBe('reference\tcPayPaymentRef\tamount\tcurrency\tpaidAt')
+    expect(lines[0]).toBe('reference\tcPayPaymentRef\tamount\tcurrency\tpaidAt\tprovider\tnote')
     expect(lines).toHaveLength(102)
-    expect(lines[101]).toBe('ORD-last\tTXlast\t4999.5\tMKD\t2026-10-05T09:15:00')
+    expect(lines[101]).toBe('ORD-last\tTXlast\t4999.5\tMKD\t2026-10-05T09:15:00\t\t')
     expect(text).not.toContain('@ivy.test')
     const notice = wrapper.get('[data-testid="awaiting-notice"]')
     expect(notice.attributes('role')).toBe('status')
@@ -367,7 +391,7 @@ describe('CPay reconciliation: CPay reference, period, copy / CSV', () => {
 
       expect(click).toHaveBeenCalledTimes(1)
       const csv = await blobs[0].text()
-      expect(csv.replace(/^﻿/, '')).toBe('reference,cPayPaymentRef,amount,currency,paidAt\r\nORD-a,TXa,1200,MKD,2026-10-05T09:15:00\r\n')
+      expect(csv.replace(/^﻿/, '')).toBe('reference,cPayPaymentRef,amount,currency,paidAt,provider,note\r\nORD-a,TXa,1200,MKD,2026-10-05T09:15:00,,\r\n')
       expect(click.mock.contexts[0].download).toBe('cpay-payments-success.csv')
       expect(wrapper.get('[data-testid="awaiting-notice"]').text()).toBe('Преземен е CSV со 1 плаќања.')
 

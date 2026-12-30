@@ -165,7 +165,7 @@ test('awaiting confirmation: keyboard only — mark paid with the CPay reference
 
 // ── CPay reconciliation: SUCCESS for a period, CPay reference, CSV ─────────
 
-test('reconciliation (390px, mk): SUCCESS + period → the CPay reference is listed and the CSV has the five columns, no overflow', async ({ page }) => {
+test('reconciliation (390px, mk): SUCCESS + period → the CPay reference is listed and the CSV has its columns, no overflow', async ({ page }) => {
   const requests = []
   await page.route('**/v1/api/**', (route) => {
     const url = new URL(route.request().url())
@@ -203,7 +203,7 @@ test('reconciliation (390px, mk): SUCCESS + period → the CPay reference is lis
   const stream = await download.createReadStream()
   let csv = ''
   for await (const chunk of stream) csv += chunk
-  expect(csv.replace(/^﻿/, '')).toBe('reference,cPayPaymentRef,amount,currency,paidAt\r\nORD-a,R7731905,1200,MKD,2026-10-06T11:20:00\r\n')
+  expect(csv.replace(/^﻿/, '')).toBe('reference,cPayPaymentRef,amount,currency,paidAt,provider,note\r\nORD-a,R7731905,1200,MKD,2026-10-06T11:20:00,,\r\n')
   await expect(page.getByTestId('awaiting-notice')).toHaveText('Преземен е CSV со 1 плаќања.')
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

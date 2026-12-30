@@ -6141,7 +6141,11 @@
     "exported": "U shkarkua një CSV me {n} pagesa.",
     "exportFailed": "Lista nuk mund të përgatitej. Provoni përsëri.",
     "copyFailed": "Shfletuesi nuk lejoi kopjimin. Përdorni „Shkarko CSV“.",
-    "reconcileActions": "Eksport për barazim"
+    "reconcileActions": "Eksport për barazim",
+    "noReference": {
+      "gift": "Paguar me dhuratë, pa bankë",
+      "check": "Pa referencë: kontrollo në cPay"
+    }
   },
   "tasks": {
     "assignee": {

@@ -6141,7 +6141,11 @@
     "exported": "Downloaded a CSV with {n} payments.",
     "exportFailed": "The list could not be prepared. Please try again.",
     "copyFailed": "The browser did not allow copying. Use \"Download CSV\".",
-    "reconcileActions": "Export for reconciliation"
+    "reconcileActions": "Export for reconciliation",
+    "noReference": {
+      "gift": "Paid with a gift, no bank",
+      "check": "No reference: check in cPay"
+    }
   },
   "tasks": {
     "assignee": {

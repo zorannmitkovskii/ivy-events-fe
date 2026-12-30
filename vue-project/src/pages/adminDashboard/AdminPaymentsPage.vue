@@ -196,7 +196,12 @@
           <tbody>
             <tr v-for="payment in payments" :key="payment.id" :data-testid="`payment-row-${payment.id}`">
               <td><code>{{ payment.providerOrderRef || '—' }}</code></td>
-              <td><code data-testid="cpay-ref">{{ payment.providerTransactionRef || '—' }}</code></td>
+              <td>
+                <small v-if="missingReference(payment)" :class="{ 'to-check': missingReference(payment) === 'check' }" data-testid="cpay-ref-missing">
+                  {{ explain(missingReference(payment)) }}
+                </small>
+                <code v-else data-testid="cpay-ref">{{ payment.providerTransactionRef || '—' }}</code>
+              </td>
               <td>{{ payment.customerEmail || '—' }}</td>
               <td>{{ (payment.bought || []).join(', ') || payment.packageType || '—' }}</td>
               <td class="nowrap">{{ money(payment.amount, payment.currency) }}</td>
@@ -306,6 +311,7 @@ import { getErrorMessage } from '@/services/apiError'
 import { copyText } from '@/utils/copyText'
 import {
   downloadCsv,
+  missingReference,
   reconciliationFileName,
   toReconciliationCsv,
   toReconciliationTsv,
@@ -468,10 +474,10 @@ async function exportList(kind) {
   try {
     const rows = await fetchAllFiltered()
     if (kind === 'copy') {
-      const copied = await copyText(toReconciliationTsv(rows))
+      const copied = await copyText(toReconciliationTsv(rows, explain))
       notice.value = copied ? t('adminPayments.copied', { n: rows.length }) : t('adminPayments.copyFailed')
     } else {
-      downloadCsv(toReconciliationCsv(rows), reconciliationFileName({ status: status.value, from: from.value, to: to.value }))
+      downloadCsv(toReconciliationCsv(rows, explain), reconciliationFileName({ status: status.value, from: from.value, to: to.value }))
       notice.value = t('adminPayments.exported', { n: rows.length })
     }
   } catch {
@@ -481,13 +487,17 @@ async function exportList(kind) {
   }
 }
 
+const explain = (reason) => t(`adminPayments.noReference.${reason}`)
+
 function money(amount, currency) {
   if (amount == null) return '—'
   try {
     return new Intl.NumberFormat(locale.value, {
       style: 'currency',
       currency: currency || 'MKD',
-      maximumFractionDigits: 0,
+      // The same amount as in the copy and the file (AD-01).
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
     }).format(amount)
   } catch {
     return `${amount} ${currency || ''}`.trim()
@@ -580,6 +590,7 @@ async function finishDecision() {
 </script>
 
 <style scoped>
+.to-check { color: #8a4530; font-weight: 600; }
 /* `.toolbar`, `.tbl`, `.card`, `.chip` and `.pager` are the design's, in
    `ivy/dash.css`. Local: the filter pills, the reference column, and the card
    around the table. Not `.tbl-round`: that is the seating plan's round table
