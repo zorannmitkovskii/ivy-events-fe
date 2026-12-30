@@ -85,8 +85,9 @@
       </div>
 
       <div class="field">
-        <label>{{ t("guests.note") }}</label>
+        <label :for="noteId">{{ t("guests.note") }}</label>
         <textarea
+          :id="noteId"
           class="input textarea"
           v-model="note"
           :placeholder="t('guests.notePh')"
@@ -111,7 +112,7 @@
 </template>
 
 <script setup>
-import { ref, watch, computed } from "vue";
+import { ref, watch, computed, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
@@ -152,6 +153,7 @@ const dietaryValue = ref("");
 const dietaryDescription = ref("");
 const isChild = ref(false);
 const note = ref("");
+const noteId = useId();
 
 const errors = ref({ name: "", email: "" });
 
