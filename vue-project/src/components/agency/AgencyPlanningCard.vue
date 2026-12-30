@@ -1,5 +1,5 @@
 <template>
-  <section v-if="planning?.state" class="s-card s-card-pad planning" data-testid="agency-planning">
+  <section v-if="planning?.state && (!draftOnly || planning.state === 'DRAFT' || wasDraft)" class="s-card s-card-pad planning" data-testid="agency-planning">
     <h2 class="planning__title">{{ t("agencyPlanning.title") }}</h2>
     <p>
       <b data-testid="planning-state">{{ t(`agencyPlanning.state.${planning.state}`) }}</b>
@@ -30,10 +30,15 @@ import ButtonMain from "@/components/generic/ButtonMain.vue";
 import { agencyPlanningService } from "@/services/planning.agency";
 import { getErrorMessage } from "@/services/apiError";
 
-const props = defineProps({ eventId: { type: String, required: true } });
+const props = defineProps({
+  eventId: { type: String, required: true },
+  /** Beside the guests: offered while the event waits to be activated, and silent otherwise (AG-07). */
+  draftOnly: { type: Boolean, default: false },
+});
 const { t, locale } = useI18n();
 
 const planning = ref(null);
+const wasDraft = ref(false);
 const busy = ref(false);
 const error = ref("");
 
@@ -53,10 +58,13 @@ const action = computed(() => {
 
 watch(() => props.eventId, async (id) => {
   planning.value = null;
+  wasDraft.value = false;
   error.value = "";
   // Not an agency's event, or nothing to say about it: the card stays away.
   const found = await agencyPlanningService.get(id).catch(() => null);
-  if (id === props.eventId) planning.value = found;
+  if (id !== props.eventId) return;
+  planning.value = found;
+  wasDraft.value = found?.state === "DRAFT";
 }, { immediate: true });
 
 async function run() {

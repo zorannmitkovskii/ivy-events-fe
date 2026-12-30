@@ -10,6 +10,11 @@ export const leadOrganizerService = {
     return unwrap(await api.get(at(eventId)));
   },
 
+  /** Everybody of the caller's agency who could lead an event that is not there yet. */
+  async team() {
+    return unwrap(await api.get("/agency/organizers/choices")) || [];
+  },
+
   async assign(eventId, organizerId) {
     return unwrap(await api.put(at(eventId), { organizerId }));
   },

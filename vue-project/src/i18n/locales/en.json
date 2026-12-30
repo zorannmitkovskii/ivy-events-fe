@@ -9527,5 +9527,35 @@
     "none": "Nobody chosen",
     "save": "Save organizer",
     "saved": "The organizer has been changed."
+  },
+  "newAgencyEvent": {
+    "title": "New event",
+    "what": "What do you need?",
+    "kind": {
+      "PLAN": {
+        "title": "Planning only",
+        "body": "Guests, tasks, budget and seating. No design and no charge."
+      },
+      "INVITE": {
+        "title": "With a digital invitation",
+        "body": "The same event, then a design for its invitation."
+      }
+    },
+    "name": "Event name",
+    "type": "Type of event",
+    "pick": "Choose",
+    "date": "Date",
+    "lead": "Lead organizer",
+    "later": "The client and the venue can be added later.",
+    "connect": "Does the couple already have an event on Ivy? Connect it in Clients.",
+    "create": {
+      "PLAN": "Create event",
+      "INVITE": "Create and choose a design"
+    },
+    "need": {
+      "name": "Enter a name.",
+      "type": "Choose a type of event.",
+      "date": "Choose a date from today on."
+    }
   }
 }

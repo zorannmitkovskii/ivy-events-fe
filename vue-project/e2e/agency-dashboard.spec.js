@@ -121,3 +121,70 @@ test('a member filters their events by their own role, and the server is asked',
   await expect.poll(() => eventCalls.at(-1)).toMatchObject({ myRole: 'ASSISTANT' })
   expect(eventCalls.every((call) => !('leadId' in call))).toBe(true)
 })
+
+/** A new event (AG-07): the same short form on both pages, over the page it was asked from. */
+async function stubNewEvent(page) {
+  const sent = []
+  await stubApi(page, {
+    home: ownerHome, privileges: OWNER_PRIVILEGES,
+    events: { viewer: 'OWNER', available: 1, rows: ownerHome.events, organizers: [] },
+  })
+  const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+  await page.route('**/v1/api/events', (route) => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    sent.push(route.request().postDataJSON())
+    return json(route, { id: 'e-new', status: 'DRAFT', categoryType: 'WEDDING' })
+  })
+  await page.route('**/v1/api/agency/organizers/choices', (route) =>
+    json(route, { success: true, data: [{ id: OWNER, name: 'Ана' }, { id: IVANA, name: 'Ивана' }] }))
+  return sent
+}
+
+test('a planning-only event opens at its guests, and closing the form keeps the filters', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const sent = await stubNewEvent(page)
+  await signIn(page, { userId: OWNER, eventId: 'none', lang: 'mk', roles: ['AGENCY', 'USER'] })
+  await page.goto('/mk/agency/events?status=DRAFT')
+
+  await page.getByTestId('new-event').click()
+  const form = page.getByRole('dialog', { name: 'Нов настан' })
+  await expect(form.getByRole('radio', { name: /Само организација/ })).toBeChecked()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await form.getByRole('button', { name: 'Откажи' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(page).toHaveURL(/agency\/events\?status=DRAFT$/)
+
+  await page.getByTestId('new-event').click()
+  await form.getByLabel('Назив на настанот').fill('Марија и Филип')
+  await form.getByLabel('Тип на настан').selectOption('WEDDING')
+  await form.getByLabel('Датум').fill('2099-06-12')
+  await form.getByLabel('Главен организатор').selectOption(IVANA)
+  await form.getByTestId('nae-create').click()
+
+  await expect(page).toHaveURL(/\/mk\/dashboard\/events\/guests$/)
+  expect(sent).toHaveLength(1)
+  expect(sent[0]).toMatchObject({ name: 'Марија и Филип', withInvitation: false, organizerId: IVANA, date: '2099-06-12' })
+})
+
+test('with an invitation the same event goes on to its design', async ({ page }) => {
+  const sent = await stubNewEvent(page)
+  await page.route('**/event-categories*', (route) => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ success: true, data: [{ category: 'WEDDING', available: true, types: ['WEDDING'] }] }),
+  }))
+  await signIn(page, { userId: OWNER, eventId: 'none', lang: 'mk', roles: ['AGENCY', 'USER'] })
+  await page.goto('/mk/agency/dashboard')
+
+  await page.getByTestId('new-event').click()
+  const form = page.getByRole('dialog', { name: 'Нов настан' })
+  await form.getByRole('radio', { name: /Со дигитална покана/ }).check()
+  await form.getByLabel('Назив на настанот').fill('Марија и Филип')
+  await form.getByLabel('Тип на настан').selectOption('WEDDING')
+  await form.getByLabel('Датум').fill('2099-06-12')
+  await expect(form.getByTestId('nae-create')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await form.getByTestId('nae-create').click()
+
+  await expect(page).toHaveURL(/\/mk\/dashboard\/events\/invitations\?then=edit$/)
+  expect(sent).toHaveLength(1)
+  expect(sent[0].withInvitation).toBe(true)
+})

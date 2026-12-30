@@ -9527,5 +9527,35 @@
     "none": "Askush nuk është zgjedhur",
     "save": "Ruaj organizatorin",
     "saved": "Organizatori u ndryshua."
+  },
+  "newAgencyEvent": {
+    "title": "Ngjarje e re",
+    "what": "Çfarë ju nevojitet?",
+    "kind": {
+      "PLAN": {
+        "title": "Vetëm organizim",
+        "body": "Të ftuar, detyra, buxhet dhe vendosje. Pa dizajn dhe pa pagesë."
+      },
+      "INVITE": {
+        "title": "Me ftesë digjitale",
+        "body": "E njëjta ngjarje, pastaj zgjedhja e dizajnit të ftesës."
+      }
+    },
+    "name": "Emri i ngjarjes",
+    "type": "Lloji i ngjarjes",
+    "pick": "Zgjidhni",
+    "date": "Data",
+    "lead": "Organizatori kryesor",
+    "later": "Klientin dhe vendin mund t’i shtoni më vonë.",
+    "connect": "Çifti e ka tashmë një ngjarje në Ivy? Lidheni te Klientët.",
+    "create": {
+      "PLAN": "Krijo ngjarjen",
+      "INVITE": "Krijo dhe zgjidh dizajnin"
+    },
+    "need": {
+      "name": "Shkruani emrin.",
+      "type": "Zgjidhni llojin e ngjarjes.",
+      "date": "Zgjidhni një datë nga sot e tutje."
+    }
   }
 }

@@ -157,6 +157,7 @@ import { useI18n } from 'vue-i18n';
 import ChosenPlan from '@/components/landingPage/ChosenPlan.vue';
 import { formatLocalDate } from '@/utils/localeDate';
 import { publicImageUrl } from '@/utils/publicImage';
+import { designOfInvitation, invitationEditorRoute } from '@/utils/invitationEditorLink';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -478,6 +479,12 @@ async function onContinue() {
       await eventsService.updateInvitation(eventId, {
         invitationName: path
       });
+
+      // An agency's new event: on to what this design still needs (AG-07).
+      if (route.query.then === 'edit') {
+        await router.push(invitationEditorRoute({ lang: lang.value, design: designOfInvitation(path), eventId }));
+        return;
+      }
     }
 
     await router.push({ name: 'dashboard.overview', params: { lang: lang.value } });

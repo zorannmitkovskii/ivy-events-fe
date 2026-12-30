@@ -5,12 +5,13 @@
       :subtitle="isOwner ? t('agencyWork.home.ownerSubtitle') : t('agencyWork.home.memberSubtitle')"
     >
       <template #actions>
-        <RouterLink v-if="mayCreateEvents" class="btn btn-primary btn-sm" :to="createEventLink">{{ t('dash.newEvent') }}</RouterLink>
+        <button v-if="mayCreateEvents" type="button" class="btn btn-primary btn-sm" data-testid="new-event" @click="creating = true">{{ t('dash.newEvent') }}</button>
         <RouterLink v-else class="btn btn-primary btn-sm" :to="`/${lang}/agency/tasks`">{{ t('agencyWork.newTask') }}</RouterLink>
       </template>
     </PageHead>
 
     <DraftImportCard :for-agency="mayCreateEvents" />
+    <NewAgencyEventDialog v-if="mayCreateEvents" :open="creating" @close="creating = false" />
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-else-if="loading && !home" class="loading">{{ t('common.loading') }}</p>
@@ -27,7 +28,7 @@
       :title="isOwner ? t('emptyDashboard.title') : t('agencyWork.home.memberEmptyTitle')"
       :body="isOwner ? t('emptyDashboard.body') : t('agencyWork.home.memberEmptyBody')"
       :action="mayCreateEvents ? t('emptyDashboard.action') : ''"
-      :to="mayCreateEvents ? createEventLink : ''"
+      @go="creating = true"
     />
 
     <template v-if="home && !isEmpty">
@@ -117,6 +118,7 @@ import { useRoute, useRouter } from 'vue-router'
 import EmptyDashboard from '@/components/dashboard/EmptyDashboard.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import DraftImportCard from '@/components/agency/DraftImportCard.vue'
+import NewAgencyEventDialog from '@/components/agency/NewAgencyEventDialog.vue'
 import AgencyAttentionPanel from '@/components/agency/AgencyAttentionPanel.vue'
 import AgencyDeadlinesPanel from '@/components/agency/AgencyDeadlinesPanel.vue'
 import AgencyEventsTable from '@/components/agency/AgencyEventsTable.vue'
@@ -137,7 +139,7 @@ const { openEvent } = useOpenAgencyEvent()
 const { isOwner, mayCreateEvents } = useAgencyRole()
 
 const lang = computed(() => route.params.lang || 'mk')
-const createEventLink = computed(() => `/${lang.value}/event-category?new=1`)
+const creating = ref(false)
 
 const home = ref(null)
 const range = ref(7)

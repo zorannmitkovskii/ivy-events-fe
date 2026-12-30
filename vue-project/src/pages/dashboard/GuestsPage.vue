@@ -43,6 +43,8 @@
         </div>
       </div>
 
+      <AgencyPlanningCard v-if="onboardingStore.eventId" draft-only :event-id="String(onboardingStore.eventId)" />
+
       <GuestsToolbar
         v-model="filters"
         :tables="tables"
@@ -197,6 +199,7 @@ import DeleteHouseholdModal from "@/components/dashboard/guests/DeleteHouseholdM
 import { getErrorMessage } from "@/services/apiError";
 import { useToast } from "@/composables/useToast";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
+import AgencyPlanningCard from "@/components/agency/AgencyPlanningCard.vue";
 
 const { t, locale } = useI18n();
 const route = useRoute();

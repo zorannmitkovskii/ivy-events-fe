@@ -5,10 +5,12 @@
       :subtitle="isOwner ? t('agencyWork.events.ownerSubtitle') : t('agencyWork.events.memberSubtitle')"
     >
       <template #actions>
-        <RouterLink v-if="mayCreateEvents" class="btn btn-primary btn-sm" :to="`/${lang}/event-category?new=1`">{{ t('dash.newEvent') }}</RouterLink>
+        <button v-if="mayCreateEvents" type="button" class="btn btn-primary btn-sm" data-testid="new-event" @click="creating = true">{{ t('dash.newEvent') }}</button>
         <RouterLink v-else class="btn btn-primary btn-sm" :to="`/${lang}/agency/tasks`">{{ t('agencyWork.newTask') }}</RouterLink>
       </template>
     </PageHead>
+
+    <NewAgencyEventDialog v-if="mayCreateEvents" :open="creating" @close="creating = false" />
 
     <div class="kpis">
       <div v-for="card in kpis" :key="card.key" :class="['kpi', card.tone]">
@@ -161,6 +163,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import NewAgencyEventDialog from '@/components/agency/NewAgencyEventDialog.vue'
 import AgencyEventsTable from '@/components/agency/AgencyEventsTable.vue'
 import AgencyEventCards from '@/components/agency/AgencyEventCards.vue'
 import AgencyNextSteps from '@/components/agency/AgencyNextSteps.vue'
@@ -181,6 +184,7 @@ const { t } = useI18n()
 const { isOwner, mayCreateEvents } = useAgencyRole()
 const { openEvent } = useOpenAgencyEvent()
 const route = useRoute()
+const creating = ref(false)
 const lang = computed(() => route.params.lang || 'mk')
 
 const emptyFilters = () => ({ q: '', status: '', withinDays: '', leadId: '', myRole: '' })
