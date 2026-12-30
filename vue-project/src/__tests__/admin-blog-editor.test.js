@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import AdminBlogEditorPage from '@/pages/adminDashboard/blog/AdminBlogEditorPage.vue'
+import { confirmState, settleConfirm } from '@/composables/useConfirm'
 import en from '@/i18n/locales/en.json'
 
 /**
@@ -26,13 +27,14 @@ const service = vi.hoisted(() => ({
   createPost: vi.fn(),
   removeLink: vi.fn(),
 }))
-const { push, replace } = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }))
+const { push, replace, guard } = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), guard: { leave: null } }))
 
 vi.mock('@/services/content.service', () => ({ contentService: service }))
 
 vi.mock('vue-router', () => ({
   useRoute: () => ({ params: { lang: 'en', id: 'p-1' }, query: {} }),
   useRouter: () => ({ push, replace }),
+  onBeforeRouteLeave: (check) => { guard.leave = check },
 }))
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -189,6 +191,31 @@ describe('the blog post editor', () => {
     expect(service.writeVariant).toHaveBeenCalledTimes(1)
     expect(service.writeVariant).toHaveBeenCalledWith('p-1', 'mk',
       expect.objectContaining({ title: 'Нова сала', focusKeyword: 'свадбена сала' }))
+  })
+
+  it('keeps text typed in a language without a title, and says which one, instead of dropping it (AD-17)', async () => {
+    const wrapper = await render()
+    await wrapper.findAll('.locale-tab')[1].trigger('click')
+    await wrapper.find('.rte-stub').setValue('<p>English text</p>')
+    await wrapper.findAll('.locale-tab')[0].trigger('click')
+    await button(wrapper, en.adminBlog.editorPage.save).trigger('click')
+    await flushPromises()
+
+    expect(service.updatePost).not.toHaveBeenCalled()
+    expect(wrapper.find('[role="alert"]').text()).toContain(en.adminBlog.locales.en)
+    expect(wrapper.findAll('.locale-tab')[1].attributes('aria-selected')).toBe('true')
+    expect(wrapper.find('.rte-stub').element.value).toBe('<p>English text</p>')
+  })
+
+  it('asks before unsaved text is left behind, and only then (AD-17)', async () => {
+    const wrapper = await render()
+    expect(guard.leave()).toBe(true)
+
+    await titleInput(wrapper).setValue('Сала, изменета')
+    const answer = guard.leave()
+    expect(confirmState.open).toBe(true)
+    settleConfirm(false)
+    expect(await answer).toBe(false)
   })
 
   it('saves the article layout, the featured flag and the photo caption (2026 design)', async () => {

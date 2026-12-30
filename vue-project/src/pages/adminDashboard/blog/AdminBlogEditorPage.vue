@@ -131,6 +131,7 @@
                 </span>
               </p>
 
+              <p v-if="activeVariant.status === 'PUBLISHED' && !post.archivedAt" class="hint" data-testid="live-note">{{ t('adminBlog.publish.liveNote') }}</p>
               <p v-if="publishBlocker && canGoLive" class="hint blocker">{{ publishBlocker }}</p>
 
               <div class="actions">
@@ -244,13 +245,14 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import RichTextEditor from '@/components/admin/blog/RichTextEditor.vue'
 import TagInput from '@/components/admin/blog/TagInput.vue'
 import CoverImageField from '@/components/admin/blog/CoverImageField.vue'
 import SeoIssueList from '@/components/admin/blog/SeoIssueList.vue'
 import { contentService } from '@/services/content.service'
+import { confirmDialog } from '@/composables/useConfirm'
 import { getErrorMessage } from '@/services/apiError'
 import { wordCount } from '@/utils/blogHtml'
 
@@ -322,6 +324,10 @@ const slugError = ref('')
 const notice = ref('')
 
 let noticeTimer = null
+/** What belongs to the post itself, as last saved. */
+let savedPost = ''
+/** The editor is leaving on its own: after creating or deleting a post. */
+let leaving = false
 
 const form = computed(() => drafts[activeLocale.value])
 const activeVariant = computed(() => variantOf(activeLocale.value))
@@ -363,8 +369,13 @@ const liveLink = computed(() => {
 onMounted(() => {
   load()
   loadKnownTags()
+  window.addEventListener('beforeunload', warnBeforeClosing)
 })
-onBeforeUnmount(() => clearTimeout(noticeTimer))
+onBeforeUnmount(() => {
+  clearTimeout(noticeTimer)
+  window.removeEventListener('beforeunload', warnBeforeClosing)
+})
+onBeforeRouteLeave(() => leaving || !hasUnsaved() || confirmDialog(t('adminBlog.editorPage.leave'), { danger: true, confirmLabel: t('adminBlog.editorPage.leaveConfirm') }))
 watch(() => route.params.id, load)
 
 // ── loading ─────────────────────────────────────────────────────────────
@@ -376,6 +387,7 @@ async function load() {
     entries.value = []
     links.value = []
     fillDrafts()
+    savedPost = postState()
     return
   }
   loading.value = true
@@ -405,6 +417,7 @@ function applyDetail(detail) {
   })
   entries.value = detail.variants || []
   fillDrafts()
+  savedPost = postState()
 }
 
 function fillDrafts() {
@@ -425,6 +438,13 @@ async function loadKnownTags() {
 
 async function save() {
   resetMessages()
+  // The server keeps no language without a title, and saving reloads what it keeps: the text would be gone.
+  const untitled = LOCALES.filter((code) => isDirty(code) && !drafts[code].title.trim())
+  if (untitled.length) {
+    activeLocale.value = untitled[0]
+    error.value = t('adminBlog.editorPage.untitled', { languages: untitled.map((code) => t(`adminBlog.locales.${code}`)).join(', ') })
+    return false
+  }
   saving.value = true
   try {
     if (isNew.value) {
@@ -452,18 +472,22 @@ async function save() {
  *  cover follow it; the editor then moves to the post's own address. */
 async function createWithDrafts() {
   const title = form.value.title.trim() || LOCALES.map((code) => drafts[code].title.trim()).find(Boolean)
-  const created = unwrap(await contentService.createPost({ title, category: post.category, tags: post.tags, tagLocale: activeLocale.value }))
-  post.id = created.id
-  post.slug = created.slug
-  await writeChangedDrafts(created.id)
-  if (post.heroImageKey || post.layout !== 'GUIDE' || post.featured) {
-    await contentService.updatePost(created.id, postChanges())
+  // A second try after a language failed to save continues the same post.
+  if (!post.id) {
+    const created = unwrap(await contentService.createPost({ title, category: post.category, tags: post.tags, tagLocale: activeLocale.value }))
+    post.id = created.id
+    post.slug = created.slug
   }
-  await router.replace({ name: 'admin.blog.edit', params: { lang: lang.value, id: created.id } })
+  await writeChangedDrafts(post.id)
+  if (post.heroImageKey || post.layout !== 'GUIDE' || post.featured) {
+    await contentService.updatePost(post.id, postChanges())
+  }
+  leaving = true
+  await router.replace({ name: 'admin.blog.edit', params: { lang: lang.value, id: post.id } })
+  leaving = false
 }
 
-/** A language with no title is not written: the server requires one, and a
- *  tab somebody never opened is not a translation. */
+/** A tab somebody never opened is not a translation; one with text and no title stops `save`. */
 async function writeChangedDrafts(postId) {
   for (const code of LOCALES) {
     if (!drafts[code].title.trim() || !isDirty(code)) continue
@@ -528,6 +552,7 @@ async function takeDown(action) {
       return
     }
     await contentService.remove(post.id)
+    leaving = true
     await router.push({ name: 'admin.blog', params: { lang: lang.value } })
   } catch (failure) {
     error.value = getErrorMessage(failure)
@@ -581,6 +606,19 @@ function draftFrom(variant) {
 function isDirty(code) {
   const saved = draftFrom(variantOf(code))
   return VARIANT_FIELDS.some((field) => (drafts[code][field] || '') !== saved[field])
+}
+
+function postState() {
+  const { slug, category, tags, heroImageKey, layout, featured } = post
+  return JSON.stringify({ slug, category, tags, heroImageKey: heroImageKey || '', layout, featured: Boolean(featured) })
+}
+
+function hasUnsaved() {
+  return !loading.value && !loadError.value && (LOCALES.some(isDirty) || postState() !== savedPost)
+}
+
+function warnBeforeClosing(event) {
+  if (hasUnsaved()) event.preventDefault()
 }
 
 function firstSavedTitle() {
