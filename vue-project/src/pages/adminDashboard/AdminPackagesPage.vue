@@ -249,6 +249,7 @@
 <script setup>
 import { confirmDialog } from "@/composables/useConfirm"
 import { getErrorMessage } from "@/services/apiError"
+import { useToast } from "@/composables/useToast"
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
@@ -260,6 +261,7 @@ import VendorPlanPricesPanel from '@/components/admin/VendorPlanPricesPanel.vue'
 import { useI18n } from "vue-i18n";
 
 const { t: tt } = useI18n()
+const toast = useToast()
 
 const columns = computed(() => [
   { key: 'packageName', label: tt('adminPackages.packageName') },
@@ -478,7 +480,7 @@ async function remove(pkg) {
     await packageService.remove(pkg.id);
     packages.value = packages.value.filter(p => p.id !== pkg.id);
   } catch (e) {
-    console.error("Failed to delete package:", e);
+    toast.error(getErrorMessage(e));
   }
 }
 </script>

@@ -2274,7 +2274,7 @@
       "templateLabel": "Shablloni Email",
       "templatePlaceholder": "Zgjidhni një shabllon...",
       "subject": "Tema",
-      "subjectPh": "Tema e emailit",
+      "subjectPh": "Tema e shabllonit, ose e juaja",
       "sendBtn": "Dërgo Email",
       "sending": "Duke dërguar...",
       "resultTitle": "Rezultatet e Dërgimit",
@@ -4973,7 +4973,10 @@
       "GIFT": "Dhuratë",
       "VIDEO_READY": "Videoja e ftesës është gati",
       "VIDEO_FAILED": "Videoja e ftesës dështoi",
-      "RSVP_RECEIVED": "Konfirmim i ri nga mysafiri"
+      "RSVP_RECEIVED": "Konfirmim i ri nga mysafiri",
+      "VENDOR_PLAN": "Plani i ofruesit",
+      "SAVE_THE_DATE": "Ruaje datën",
+      "MARKETING": "E-postë marketingu"
     },
     "th": {
       "kind": "Lloji",
@@ -4981,7 +4984,22 @@
       "reason": "Arsyeja",
       "attempts": "Përpjekje",
       "createdAt": "Krijuar"
-    }
+    },
+    "means": {
+      "PENDING": "Presin radhën ose një provë tjetër. Pas dështimit provohet gjithsej 6 herë, brenda rreth 15 orëve.",
+      "FAILED": "Nuk u dërguan dhe nuk provohen më pa ju. 90 ditët e fundit.",
+      "SENT": "Iu dorëzuan shërbimit të e-postës. Kjo nuk do të thotë se u morën ose u hapën. 30 ditët e fundit.",
+      "SKIPPED": "Të padërguara me qëllim: pa adresë, më të vjetra se 48 orë ose dërgimi është i fikur. 30 ditët e fundit."
+    },
+    "cause": {
+      "ADDRESS": "Shërbimi e refuzoi mesazhin, zakonisht për shkak të adresës së gabuar.",
+      "ACCESS": "Shërbimi nuk e pranoi çelësin tonë. Kontrolloni cilësimet.",
+      "BUSY": "Shërbimi ishte i mbingarkuar.",
+      "DOWN": "Shërbimi nuk punonte.",
+      "NO_ANSWER": "Shërbimi nuk u përgjigj.",
+      "OTHER": "Mesazhi nuk mund të përgatitej."
+    },
+    "expired": "Më i vjetër se 48 orë, nuk dërgohet."
   },
   "vendorQueue": {
     "title": "Miratimi i ofruesve",
@@ -5794,7 +5812,7 @@
     "next": "Tjetra",
     "cancel": "Anulo",
     "edit": "Ndrysho",
-    "delete": "Fshi",
+    "delete": "Hiqe nga shitja",
     "removeRow": "Hiq",
     "selectCategory": "Zgjidh kategorinë",
     "selectType": "Zgjidh llojin",
@@ -5827,7 +5845,7 @@
       "ORGANIZER": "Organizator",
       "VENDOR": "Profesionist"
     },
-    "confirmDelete": "Të fshihet paketa „{name}“?"
+    "confirmDelete": "Të hiqet nga shitja „{name}“? Askush nuk do të mund ta blejë. Paketat e blera mbeten siç janë."
   },
   "adminEvents": {
     "loadFailed": "Ngjarjet nuk mund të ngarkoheshin",
@@ -6558,7 +6576,10 @@
       "languages": "Gjuhët",
       "notWritten": "Pa shkruar",
       "unsaved": "pa ruajtur",
-      "archivedNotice": "Ky postim është arkivuar dhe nuk shfaqet në faqe."
+      "archivedNotice": "Ky postim është arkivuar dhe nuk shfaqet në faqe.",
+      "untitled": "Nuk u ruajt: {languages} ka tekst pa titull. Shtoni titull ose fshini tekstin.",
+      "leave": "Artikulli ka ndryshime të paruajtura. Të dilet pa ruajtur?",
+      "leaveConfirm": "Dil pa ruajtur"
     },
     "fields": {
       "title": "Titulli",
@@ -6571,7 +6592,7 @@
       "cover": "Imazhi kryesor",
       "layout": "Pamja e artikullit",
       "featured": "I veçuar në blog",
-      "featuredHint": "Lista e blogut fillon me këtë artikull. Mund të ketë vetëm një — i mëparshmi hiqet.",
+      "featuredHint": "Lista e blogut fillon me këtë artikull. Mund të ketë vetëm një. I mëparshmi mbetet i publikuar, por nuk është më i pari.",
       "heroCaption": "Përshkrimi nën foto"
     },
     "seo": {
@@ -6613,7 +6634,8 @@
         "PUBLISHED": "U publikua.",
         "ARCHIVED": "Kjo gjuhë u tërhoq."
       },
-      "fixErrors": "Rregulloni gabimet SEO ({n}) dhe ruani — pastaj mund të publikohet."
+      "fixErrors": "Rregulloni gabimet SEO ({n}) dhe ruani — pastaj mund të publikohet.",
+      "liveNote": "Kjo gjuhë është në faqe, prandaj çdo ruajtje shihet menjëherë atje."
     },
     "post": {
       "title": "Postimi"
@@ -10014,7 +10036,11 @@
     "excluded": "Të përjashtuar: të çregjistruar {unsubscribed}, pa pëlqim {unconfirmed}, dublikatë {duplicates}.",
     "content": "Përmbajtja e mesazhit",
     "confirm": "Dërgo ({n})",
-    "done": "{n} mesazhe janë në radhë për dërgim. Gjendjen e shihni te radha e mesazheve."
+    "done": "{n} mesazhe janë në radhë për dërgim. Gjendjen e shihni te radha e mesazheve.",
+    "noSubject": "Ky shabllon nuk ka temë. Shkruajeni para se të vazhdoni.",
+    "replaceSubject": "Shkruat temën „{mine}“. Të zëvendësohet me temën e shabllonit, „{theirs}“?",
+    "replace": "Zëvendëso",
+    "withoutName": "Marrës pa emër të shënuar: {n}. Te ata vendi për emrin mbetet bosh."
   },
   "withoutInvitation": {
     "title": "Ngjarje pa ftesë",

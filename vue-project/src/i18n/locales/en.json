@@ -2442,7 +2442,7 @@
       "templateLabel": "Email Template",
       "templatePlaceholder": "Select a template...",
       "subject": "Subject",
-      "subjectPh": "Email subject line",
+      "subjectPh": "The template's subject, or your own",
       "sendBtn": "Send Emails",
       "sending": "Sending...",
       "resultTitle": "Send Results",
@@ -4973,7 +4973,10 @@
       "GIFT": "Gift",
       "VIDEO_READY": "Invitation video is ready",
       "VIDEO_FAILED": "Invitation video failed",
-      "RSVP_RECEIVED": "New reply from a guest"
+      "RSVP_RECEIVED": "New reply from a guest",
+      "VENDOR_PLAN": "Vendor plan",
+      "SAVE_THE_DATE": "Save the date",
+      "MARKETING": "Marketing e-mail"
     },
     "th": {
       "kind": "Kind",
@@ -4981,7 +4984,22 @@
       "reason": "Reason",
       "attempts": "Attempts",
       "createdAt": "Created"
-    }
+    },
+    "means": {
+      "PENDING": "Waiting their turn or for another attempt. A failed send is tried 6 times in all, over about 15 hours.",
+      "FAILED": "Not sent, and not tried again unless you ask. Last 90 days.",
+      "SENT": "Handed to the e-mail service. That does not mean they were received or opened. Last 30 days.",
+      "SKIPPED": "Left out on purpose: no address, older than 48 hours, or sending is off. Last 30 days."
+    },
+    "cause": {
+      "ADDRESS": "The service refused the message, most often because of a wrong address.",
+      "ACCESS": "The service did not accept our key. Check the settings.",
+      "BUSY": "The service was overloaded.",
+      "DOWN": "The service was down.",
+      "NO_ANSWER": "The service did not answer.",
+      "OTHER": "The message could not be prepared."
+    },
+    "expired": "Older than 48 hours, not sent."
   },
   "vendorQueue": {
     "title": "Vendor approval",
@@ -5794,7 +5812,7 @@
     "next": "Next",
     "cancel": "Cancel",
     "edit": "Edit",
-    "delete": "Delete",
+    "delete": "Take off sale",
     "removeRow": "Remove",
     "selectCategory": "Select category",
     "selectType": "Select type",
@@ -5827,7 +5845,7 @@
       "ORGANIZER": "Organizer",
       "VENDOR": "Vendor"
     },
-    "confirmDelete": "Delete package \"{name}\"?"
+    "confirmDelete": "Take \"{name}\" off sale? Nobody will be able to buy it. Packages already bought stay as they are."
   },
   "adminEvents": {
     "loadFailed": "The events could not be loaded",
@@ -6558,7 +6576,10 @@
       "languages": "Languages",
       "notWritten": "Not written",
       "unsaved": "unsaved",
-      "archivedNotice": "This post is archived and does not appear on the site."
+      "archivedNotice": "This post is archived and does not appear on the site.",
+      "untitled": "Not saved: {languages} has text but no title. Add a title or clear the text.",
+      "leave": "This article has unsaved changes. Leave without saving?",
+      "leaveConfirm": "Leave without saving"
     },
     "fields": {
       "title": "Title",
@@ -6571,7 +6592,7 @@
       "cover": "Cover image",
       "layout": "Article layout",
       "featured": "Featured on the blog",
-      "featuredHint": "The blog listing opens with this article. There is only one — the previous one is unfeatured.",
+      "featuredHint": "The blog listing opens with this article. There is only one. The previous one stays published, but no longer first.",
       "heroCaption": "Caption under the photo"
     },
     "seo": {
@@ -6613,7 +6634,8 @@
         "PUBLISHED": "Published.",
         "ARCHIVED": "This language was withdrawn."
       },
-      "fixErrors": "Fix the SEO errors ({n}) and save — then it can be published."
+      "fixErrors": "Fix the SEO errors ({n}) and save — then it can be published.",
+      "liveNote": "This language is on the site, so every save shows there at once."
     },
     "post": {
       "title": "Post"
@@ -10014,7 +10036,11 @@
     "excluded": "Left out: unsubscribed {unsubscribed}, without consent {unconfirmed}, duplicates {duplicates}.",
     "content": "Message content",
     "confirm": "Send ({n})",
-    "done": "{n} messages are queued. See what became of them in the mail queue."
+    "done": "{n} messages are queued. See what became of them in the mail queue.",
+    "noSubject": "This template has no subject. Write one before you continue.",
+    "replaceSubject": "You wrote the subject \"{mine}\". Replace it with the template's, \"{theirs}\"?",
+    "replace": "Replace",
+    "withoutName": "Recipients with no name on record: {n}. The place for the name stays empty for them."
   },
   "withoutInvitation": {
     "title": "Event without an invitation",

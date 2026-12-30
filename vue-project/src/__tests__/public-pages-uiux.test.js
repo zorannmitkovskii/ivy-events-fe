@@ -129,11 +129,11 @@ describe('the blog with nothing published', () => {
   it('has no search, no filter and no subscription, and leads on', async () => {
     blog.published.mockResolvedValue({ data: [] })
     const { wrapper } = await show(page.blog, '/mk/here')
-    expect(testid(wrapper, 'blog-empty').text()).toContain('Наскоро објавуваме водичи на македонски.')
+    expect(testid(wrapper, 'blog-empty').text()).toContain('Водичи за организација на настани')
     expect(wrapper.find('.bl-search').exists()).toBe(false)
     expect(wrapper.find('.filters').exists()).toBe(false)
     expect(wrapper.find('.bl-newsletter').exists()).toBe(false)
-    expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(['/mk/designs', '/mk/faq'])
+    expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(['/mk/raspored-po-masi', '/mk/qr-galerija', '/mk/save-the-date'])
   })
 })
 
