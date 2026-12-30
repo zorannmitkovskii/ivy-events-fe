@@ -8332,7 +8332,9 @@
     "tooMany": "Too many attempts. Wait a few minutes.",
     "back": "Back",
     "directoryTitle": "Do you offer services for events?",
-    "directoryText": "Open a free profile and receive inquiries from couples."
+    "directoryText": "Open a free profile and receive inquiries from couples.",
+    "checkFailed": "We could not check whether you already have a profile. Nothing was changed.",
+    "checkAgain": "Check again"
   },
   "vendorStatus": {
     "DRAFT": {

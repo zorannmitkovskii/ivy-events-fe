@@ -1,5 +1,13 @@
 <template>
   <AuthShell business="vendor">
+    <!-- An account that already works for a vendor is never shown the form while
+         we look, nor when the look fails: filling it in again opens nothing (VS-08). -->
+    <p v-if="existing === 'checking'" class="subtitle" role="status">{{ t('common.loading') }}</p>
+    <div v-else-if="existing === 'failed'" role="alert" data-testid="become-vendor-unknown">
+      <p class="error">{{ t('vendorJoin.checkFailed') }}</p>
+      <ButtonMain :label="t('vendorJoin.checkAgain')" variant="main" class="cta" @click="findExisting" />
+    </div>
+    <template v-else>
     <p class="tag">{{ t('vendorJoin.option') }}</p>
     <h1 class="title">{{ t('auth.signup.vendor.title') }}</h1>
     <p class="subtitle">{{ t('vendorJoin.subtitle') }}</p>
@@ -22,6 +30,7 @@
     </form>
 
     <button type="button" class="back" @click="leave">{{ t('vendorJoin.back') }}</button>
+    </template>
   </AuthShell>
 </template>
 
@@ -56,13 +65,31 @@ const basics = ref({ name, type, city, phone })
 const busy = ref(false)
 const error = ref(route.query.retry ? t('vendorJoin.retry') : '')
 
+const worksForAVendor = () => hasRole('VENDOR') || hasRole('VENDOR_MEMBER')
+/** checking · failed · null: nothing found, the form is theirs to fill in */
+const existing = ref(worksForAVendor() ? 'checking' : null)
+
+onMounted(findExisting)
+
 /** Somebody who already has a vendor profile has nothing to open. */
-onMounted(async () => {
-  if (!hasRole('VENDOR') && !hasRole('VENDOR_MEMBER')) return
-  if (await useVendorProfile().load().catch(() => null)) router.replace(`/${lang}/vendor/home`)
-})
+async function findExisting() {
+  if (!worksForAVendor()) return
+  existing.value = 'checking'
+  try {
+    if (!(await useVendorProfile().load())) {
+      existing.value = null
+      return
+    }
+    // What was typed for a second one would ask again at the next sign-in.
+    clearVendorDraft()
+    await router.replace(`/${lang}/vendor/home`)
+  } catch {
+    existing.value = 'failed'
+  }
+}
 
 async function submit() {
+  if (busy.value) return
   busy.value = true
   error.value = ''
   try {

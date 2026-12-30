@@ -8332,7 +8332,9 @@
     "tooMany": "Shumë përpjekje. Prisni disa minuta.",
     "back": "Kthehu",
     "directoryTitle": "Ofroni shërbime për evente?",
-    "directoryText": "Hapni një profil falas dhe merrni kërkesa nga çiftet."
+    "directoryText": "Hapni një profil falas dhe merrni kërkesa nga çiftet.",
+    "checkFailed": "Nuk mundëm të kontrollojmë nëse e keni tashmë një profil. Asgjë nuk u ndryshua.",
+    "checkAgain": "Kontrollo përsëri"
   },
   "vendorStatus": {
     "DRAFT": {
