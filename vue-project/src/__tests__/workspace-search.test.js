@@ -4,6 +4,7 @@ import { nextTick } from 'vue'
 import { createI18n } from 'vue-i18n'
 import WorkspaceSearch from '@/components/dashboard/shell/WorkspaceSearch.vue'
 import { agencyRouteFor, vendorRouteFor } from '@/utils/workspaceSearchRoutes.js'
+import { recentRecords, rememberRecord } from '@/utils/recentRecords.js'
 import { unwrapHits } from '@/services/workspaceSearch.service'
 import en from '@/i18n/locales/en.json'
 
@@ -74,11 +75,23 @@ describe('typing', () => {
     expect(wrapper.text()).toContain('Nothing found')
   })
 
-  it('shows nothing from a failed call rather than an error', async () => {
-    const { wrapper } = render(vi.fn().mockRejectedValue(new Error('500')))
+  it('says a failed search failed, not that nothing exists, and tries again (AG-45)', async () => {
+    const { wrapper } = render(vi.fn().mockRejectedValueOnce(new Error('500')).mockResolvedValue(HITS))
     await type(wrapper, 'maria')
 
     expect(wrapper.findAll('[role="option"]')).toHaveLength(0)
+    expect(wrapper.text()).not.toContain('Nothing found')
+    await wrapper.find('[role="alert"] button').trigger('click')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(3)
+  })
+
+  it('does not open an answer to the previous letters on Enter (AG-45)', async () => {
+    const { wrapper } = render()
+    await type(wrapper, 'maria')
+    await wrapper.find('input').setValue('marko')
+    await wrapper.find('input').trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('select')).toBeUndefined()
   })
 
   it('keeps the answer to the latest query when an older one arrives late', async () => {
@@ -93,6 +106,32 @@ describe('typing', () => {
     await vi.advanceTimersByTimeAsync(0)
 
     expect(wrapper.findAll('[role="option"]')).toHaveLength(1)
+  })
+})
+
+describe('what was opened before (AG-45)', () => {
+  it('is offered with nothing typed, each with its kind, and leaves when typing begins', async () => {
+    const recent = vi.fn().mockResolvedValue([HITS[2], HITS[1]])
+    const wrapper = mount(WorkspaceSearch, { props: { search: vi.fn().mockResolvedValue([]), recent }, global: { plugins: [i18n] }, attachTo: document.body })
+    await wrapper.find('input').trigger('focus')
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(wrapper.findAll('.wsearch-kind').map((node) => node.text())).toEqual(['Recently opened'])
+    expect(wrapper.findAll('.wsearch-title').map((node) => node.text())).toEqual(['Maria Petrova', 'Maria & Philip'])
+    expect(wrapper.find('.wsearch-sub').text()).toContain('Client')
+
+    await type(wrapper, 'zzz')
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(0)
+  })
+
+  it('keeps only kinds and ids on the device, the last one first', () => {
+    localStorage.clear()
+    rememberRecord('u-1', HITS[2])
+    rememberRecord('u-1', HITS[1])
+    rememberRecord('u-1', HITS[2])
+    expect(recentRecords('u-1')).toEqual(['LEAD:l1', 'EVENT:e1'])
+    expect(recentRecords('u-2')).toEqual([])
+    expect(JSON.stringify({ ...localStorage })).not.toContain('Maria')
   })
 })
 
@@ -141,8 +180,9 @@ describe('the keyboard', () => {
 describe('where a hit leads', () => {
   it('agency: an event opens the event workspace, a task the board, a client the pipeline', () => {
     expect(agencyRouteFor({ kind: 'EVENT', id: 'e1' }, 'en')).toBe('/en/dashboard/events/overview')
-    expect(agencyRouteFor({ kind: 'TASK', id: 't1' }, 'en')).toBe('/en/agency/tasks')
-    expect(agencyRouteFor({ kind: 'LEAD', id: 'l1' }, 'en')).toBe('/en/agency/pipeline')
+    expect(agencyRouteFor({ kind: 'TASK', id: 't1' }, 'en')).toEqual({ path: '/en/agency/tasks', query: { task: 't1' } })
+    expect(agencyRouteFor({ kind: 'LEAD', id: 'l1' }, 'en')).toEqual({ path: '/en/agency/pipeline', query: { lead: 'l1' } })
+    expect(agencyRouteFor({ kind: 'MEMBER', id: 'm1' }, 'en')).toEqual({ path: '/en/agency/team', query: { member: 'm1' } })
     expect(agencyRouteFor({ kind: 'PACKAGE' }, 'en')).toBeNull()
   })
 

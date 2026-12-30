@@ -10,6 +10,11 @@ export const workspaceSearchService = {
     return api.get("/analytics/agency/search", { params: { q } });
   },
 
+  /** @param refs `KIND:id` of what was opened before; only what the person may still see comes back */
+  agencyRecent(refs) {
+    return api.get("/analytics/agency/search/recent", { params: { refs: refs.join(',') } });
+  },
+
   vendor(q) {
     return api.get("/vendor-portal/search", { params: { q } });
   },

@@ -54,7 +54,7 @@
             <span class="pill slate">{{ byStage[stage].length }}</span>
           </h3>
 
-          <article v-for="lead in byStage[stage]" :key="lead.id" class="lead-card">
+          <article v-for="lead in byStage[stage]" :key="lead.id" class="lead-card" v-bind="marks(lead.id)">
             <b class="lead-name">{{ lead.name }}</b>
             <small v-if="lead.eventType || lead.expectedDate">{{ whatAndWhen(lead) }}</small>
             <small v-if="lead.contactPhone || lead.contactEmail" class="contact">
@@ -178,6 +178,7 @@ import { crmService } from '@/services/crm.service'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import useLeadPipeline, { LEAD_STAGES, localToday } from '@/composables/useLeadPipeline'
+import { useLinkedRow } from '@/composables/useLinkedRow'
 import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 import { formatDay, formatMoney } from '@/utils/agencyFormat.js'
 
@@ -196,9 +197,11 @@ const { isOwner, mayEditClients, seesAmounts } = useAgencyRole()
 const { currency, load: loadPreferences } = useAgencyPreferences()
 loadPreferences()
 const {
-  byStage, overdue, missingNextAction, error, busyLeadId,
+  leads, byStage, overdue, missingNextAction, error, busyLeadId,
   load, create, update, moveTo, lose,
 } = useLeadPipeline()
+
+const { marks } = useLinkedRow('lead', computed(() => leads.value.length > 0))
 
 const people = ref([])
 const formOpen = ref(false)

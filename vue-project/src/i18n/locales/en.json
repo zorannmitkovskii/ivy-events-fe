@@ -7799,8 +7799,18 @@
       "LEAD": "Clients",
       "INQUIRY": "Inquiries",
       "BOOKING": "Bookings",
-      "PACKAGE": "Packages"
-    }
+      "PACKAGE": "Packages",
+      "MEMBER": "Team"
+    },
+    "one": {
+      "EVENT": "Event",
+      "TASK": "Task",
+      "LEAD": "Client",
+      "MEMBER": "Team member"
+    },
+    "recent": "Recently opened",
+    "failed": "The search did not work.",
+    "retry": "Try again"
   },
   "taskMailOff": {
     "title": "Stop emailing you about tasks?",

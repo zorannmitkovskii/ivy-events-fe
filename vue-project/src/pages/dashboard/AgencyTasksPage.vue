@@ -95,7 +95,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="task in listRows" :key="task.id" :data-task="task.id">
+              <tr v-for="task in listRows" :key="task.id" :data-task="task.id" v-bind="marks(task.id)">
                 <td><b>{{ task.title }}</b></td>
                 <td>{{ task.eventName }}</td>
                 <td :class="{ late: task.overdue }">{{ task.dueAt ? formatDay(task.dueAt, locale) : t('agencyTasks.noDate') }}</td>
@@ -150,7 +150,7 @@
  * <p>Moves are applied on screen at once and put back if the server refuses,
  * so a drag feels like a drag without the board lying about what was saved.
  */
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
@@ -160,6 +160,7 @@ import { taskBoardService } from '@/services/taskBoard.service'
 import { getErrorMessage } from '@/services/apiError'
 import { getFullName, getUserId } from '@/services/auth.service'
 import { useAgencyRole } from '@/composables/useAgencyRole'
+import { useLinkedRow } from '@/composables/useLinkedRow'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 import { formatDay, initials } from '@/utils/agencyFormat.js'
 
@@ -199,6 +200,15 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+// A task somebody came for must not be hidden by the filters it would otherwise meet.
+const { linked, marks } = useLinkedRow('task', computed(() => !loading.value))
+watch(linked, (id) => {
+  if (!id) return
+  scope.value = 'all'
+  view.value = 'list'
+  Object.assign(filters, { when: 'all', eventId: '', assignee: '' })
+}, { immediate: true, flush: 'sync' })
 
 function dueWithinWeek(task) {
   if (!task.dueAt || task.overdue || task.status === 'DONE') return false

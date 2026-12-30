@@ -56,7 +56,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="member in members" :key="member.id">
+            <tr v-for="member in members" :key="member.id" v-bind="marks(member.id)">
               <td><b>{{ member.name || t('agencyWork.team.unknown') }}</b></td>
               <td>{{ roleOf(member) }}</td>
               <td>{{ t('agencyScreens.team.eventsCount', { n: member.activeEvents }, member.activeEvents) }}</td>
@@ -113,6 +113,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import AgencyInvitesPanel from '@/components/agency/AgencyInvitesPanel.vue'
 import UserDirectory from '@/components/users/UserDirectory.vue'
+import { useLinkedRow } from '@/composables/useLinkedRow'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 
 const ROLE_OPTIONS = ['AGENCY_MEMBER', 'USER']
@@ -131,6 +132,7 @@ const invites = ref(null)
 const home = ref(null)
 
 const members = computed(() => home.value?.team?.members ?? [])
+const { marks } = useLinkedRow('member', computed(() => members.value.length > 0))
 const unassigned = computed(() => home.value?.team?.unassignedOverdue ?? 0)
 const kpis = computed(() => home.value?.kpis ?? {})
 

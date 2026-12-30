@@ -5,15 +5,17 @@
  * read — and tested — without mounting a layout.
  */
 
-/** @returns the path to open, or null for a kind the agency console does not search */
+/** @returns the location of that very record, or null for a kind the agency console does not search */
 export function agencyRouteFor(hit, lang = 'mk') {
   switch (hit?.kind) {
     case 'EVENT':
       return `/${lang}/dashboard/events/overview`
     case 'TASK':
-      return `/${lang}/agency/tasks`
+      return { path: `/${lang}/agency/tasks`, query: { task: hit.id } }
     case 'LEAD':
-      return `/${lang}/agency/pipeline`
+      return { path: `/${lang}/agency/pipeline`, query: { lead: hit.id } }
+    case 'MEMBER':
+      return { path: `/${lang}/agency/team`, query: { member: hit.id } }
     default:
       return null
   }

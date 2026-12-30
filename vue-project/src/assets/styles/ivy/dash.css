@@ -48,6 +48,7 @@
 .ivy-dash .icon-btn .dot {position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .ivy-dash .search {display:flex;align-items:center;gap:8px;min-width:260px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;color:var(--ink-3);font-size:14.5px}
 .ivy-dash .search svg {width:16px;height:16px}
+.ivy-dash .linked-row {outline:2px solid var(--ivy);outline-offset:-2px;border-radius:10px;scroll-margin:90px}
 .ivy-dash .main {padding:28px clamp(20px,3vw,40px) 60px;max-width:1400px}
 .ivy-dash .ph {display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}
 .ivy-dash .ph h1 {font-size:clamp(28px,3vw,38px)}

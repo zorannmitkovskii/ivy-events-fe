@@ -13,7 +13,7 @@ const VENDOR_USER = '33333333-3333-3333-3333-333333333333'
 
 const AGENCY_HITS = [
   { kind: 'EVENT', id: 'e-1', title: 'Марија & Филип', subtitle: '2026-10-10 · Скопје', eventId: 'e-1', categoryType: 'WEDDING', status: 'ACTIVE' },
-  { kind: 'LEAD', id: 'l-1', title: 'Марија Петрова', subtitle: 'maria@example.com · INQUIRY', eventId: null },
+  { kind: 'LEAD', id: 'l-1', title: 'Марија Петрова', subtitle: 'maria@example.com', eventId: null, status: 'INQUIRY' },
 ]
 
 const VENDOR_HITS = [
@@ -57,6 +57,10 @@ async function stubApi(page, privileges) {
       queries.push(url.searchParams.get('q'))
       return wrapped(AGENCY_HITS)
     }
+    if (path === '/analytics/agency/search/recent') {
+      return wrapped(url.searchParams.get('refs').split(',').map((ref) => AGENCY_HITS.find((hit) => ref === `${hit.kind}:${hit.id}`)))
+    }
+    if (path === '/crm/leads') return wrapped([{ id: 'l-0', name: 'Друг клиент', stage: 'INQUIRY' }, { id: 'l-1', name: 'Марија Петрова', stage: 'INQUIRY' }])
     if (path === '/vendor-portal/search') {
       queries.push(url.searchParams.get('q'))
       return wrapped(VENDOR_HITS)
@@ -86,8 +90,31 @@ test('agency: typing finds a client, Enter opens the pipeline', async ({ page })
 
   await box.press('ArrowDown')
   await box.press('Enter')
-  await expect(page).toHaveURL(/\/en\/agency\/pipeline$/)
+  await expect(page).toHaveURL(/\/en\/agency\/pipeline\?lead=l-1$/)
   await expect(list).toHaveCount(0)
+  // That very client, not only the page it is on.
+  await expect(page.locator('.linked-row')).toContainText('Марија Петрова')
+  await expect(page.locator('.linked-row')).toBeFocused()
+
+  await box.click()
+  await expect(list).toContainText('Recently opened')
+  await expect(list.getByRole('option')).toHaveCount(1)
+})
+
+test('agency: on a phone the search opens from the header (AG-45)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))
+  await stubApi(page, AGENCY_PRIVILEGES)
+  await signIn(page, { userId: OWNER, eventId: 'none', lang: 'en', roles: ['AGENCY', 'USER'] })
+  await page.goto('/en/agency/tasks')
+
+  await page.getByRole('button', { name: 'Search events, clients, team…' }).click()
+  await page.locator('.wsearch-input').fill('мари')
+  await expect(page.locator('.wsearch-option')).toHaveCount(2)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await page.screenshot({ path: 'test-results/search-360.png' })
+  await page.locator('.wsearch-option').nth(1).click()
+  await expect(page.locator('.linked-row')).toContainText('Марија Петрова')
 })
 
 test('agency: an event hit selects the event and opens its workspace', async ({ page }) => {
@@ -97,7 +124,7 @@ test('agency: an event hit selects the event and opens its workspace', async ({ 
 
   const box = page.getByRole('combobox', { name: 'Search events, clients, team…' })
   await box.fill('марија')
-  await expect(page.getByRole('option')).toHaveCount(2)
+  await expect(page.locator('.wsearch-option')).toHaveCount(2)
   await box.press('Enter')
 
   await expect(page).toHaveURL(/\/en\/dashboard\/events\/overview/)
@@ -114,7 +141,7 @@ test('vendor: an inquiry hit opens that inquiry in the inbox, and the bell rings
 
   const box = page.getByRole('combobox', { name: 'Search enquiries, quotes, messages…' })
   await box.fill('ивана')
-  await expect(page.getByRole('option')).toHaveCount(2)
+  await expect(page.locator('.wsearch-option')).toHaveCount(2)
   await box.press('Enter')
 
   await expect(page).toHaveURL(/\/en\/vendor\/inbox\?inquiry=i-1$/)
