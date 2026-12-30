@@ -72,6 +72,8 @@ import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
 import Breadcrumb from '@/components/ui/Breadcrumb.vue'
 import FaqItem from '@/components/cards/FaqItem.vue'
+import { usePageSchema } from '@/composables/usePageSchema'
+import { faqSchema } from '@/utils/pageSchemas'
 import { faqService } from '@/services/faq.service'
 import { cheapestPackage, loadPackages, packagesOf, priceText } from '@/composables/usePackagePrices'
 import { answeredQuestions, generalValues, PARTY_CATEGORIES, withGalleryQuestion } from '@/utils/packagePrice'
@@ -140,8 +142,14 @@ function groupTitle(key) {
   return te(`faq.groups.${key}`) ? t(`faq.groups.${key}`) : t('faq.groups.other')
 }
 
+const questions = computed(() => [...builtIn.value, ...featureQuestions.value, ...priceQuestions.value, ...withGallery.value, ...adminItems.value])
+
+/** Written once the prices and the admin's questions are read, or could not be: not a shorter list first. */
+const settled = ref(false)
+usePageSchema('faq', (url) => (settled.value ? faqSchema(questions.value, url) : null))
+
 const groups = computed(() => {
-  const all = [...builtIn.value, ...featureQuestions.value, ...priceQuestions.value, ...withGallery.value, ...adminItems.value]
+  const all = questions.value
   const top = TOP.map((id) => all.find((item) => item.id === id)).filter(Boolean)
   const byKey = new Map()
 
@@ -195,9 +203,8 @@ watch(lang, loadAdminItems)
 onMounted(() => {
   showLinked()
   mounted = true
-  loadAdminItems()
   // Without a price the link still leads to the packages.
-  priced.value.forEach((category) => loadPackages(category).catch(() => {}))
+  Promise.allSettled([loadAdminItems(), ...priced.value.map(loadPackages)]).then(() => { settled.value = true })
 })
 </script>
 

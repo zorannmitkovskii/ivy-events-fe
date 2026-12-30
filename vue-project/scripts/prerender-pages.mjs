@@ -15,6 +15,7 @@
 
 import { breadcrumbList } from '../src/utils/breadcrumbs.js'
 import { DEFAULT_CURRENCY, formatMoney } from '../src/utils/agencyFormat.js'
+import { designOfferSchema, faqSchema, HOME_QUESTIONS, offersSchema } from '../src/utils/pageSchemas.js'
 import { similarDesigns } from '../src/utils/similarDesigns.js'
 import {
   amountOf, answeredQuestions, cheapestOf, combinationName, filled, forSale, galleryDifference, galleryExamples, galleryLimits, galleryStatus, generalValues, offerValues, packageName, paymentQuestions, priceText, upgradeValues, upsellValues, weddingCombinations, whoForKeys, withGalleryQuestion,
@@ -81,19 +82,6 @@ function faqHtml(faqs, href) {
     `<h3${faq.id ? ` id="${escapeHtml(faq.id)}"` : ''}>${escapeHtml(faq.question)}</h3>`, `<p>${escapeHtml(faq.answer)}</p>`,
     ...(href ? (faq.links || []).map((each) => anchor(href(each.path), each.text)) : []),
   ].join('\n')).join('\n')
-}
-
-function faqSchema(faqs) {
-  if (!faqs.length) return null
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-    })),
-  }
 }
 
 const validFaqs = (items) => (Array.isArray(items) ? items : []).filter((faq) => faq?.question && faq?.answer)
@@ -171,19 +159,6 @@ export function pagesFor(lang, messages, data, baseUrl) {
     ].filter(Boolean).join('\n')
   }
 
-  const offerOf = (pkg) => ({ '@type': 'Offer', price: String(amountOf(pkg)), priceCurrency: pkg.currency || DEFAULT_CURRENCY })
-
-  /** Every offer with its price and what it is for, as search engines read them; from the same packages as the table. */
-  function offersSchema() {
-    const offers = [...data.categoryPages, 'GALLERY'].flatMap((category) => forSale(packages[category], category).map((pkg) => ({
-      ...offerOf(pkg),
-      name: `${category === 'GALLERY' ? t('priceOverview.galleryAlone') : t(data.categoryLabelKey(category))}: ${packageName(pkg, lang)}`,
-      description: whoForKeys(pkg).map((key) => t(key)).find(Boolean) ?? '',
-      url: url(comparePath(category)),
-    })))
-    return offers.length ? { '@context': 'https://schema.org', '@type': 'OfferCatalog', name: t('priceOverview.title'), itemListElement: offers } : null
-  }
-
   /** The guide as SeatingGuidePage.vue shows it. */
   function seatingGuideHtml() {
     const { byline, needs, example, steps, codes, links } = messages[lang].seatingGuide
@@ -236,7 +211,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
       lead = t('home.hero.lead')
       const faqs = answeredQuestions(messages[lang].homepageFaqs ?? messages.en.homepageFaqs, general)
       extra = `${list([...categoryLinks, link(url('packages'), t('seo.packages.title')), link(url('faq'), t('seo.faq.title'))])}\n${faqHtml(faqs)}`
-      schema = faqSchema(faqs)
+      schema = faqSchema(faqs.slice(0, HOME_QUESTIONS), url(''))
     } else if (page.seoKey === 'designs') {
       schema = crumbs([t('designs.title'), 'designs'])
       heading = t('designs.title')
@@ -249,7 +224,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
       heading = t('faq.heroTitle') ?? title
       lead = t('faq.heroLead') ?? description
       extra = faqHtml(faqs, (path) => (path.startsWith('#') ? `${url('')}${path}` : url(path)))
-      schema = faqSchema(faqs)
+      schema = faqSchema(faqs, url('faq'))
     } else if (page.seoKey === 'packages' || page.seoKey === 'pricing') {
       heading = t('packages.heroTitle')
       lead = t('packages.heroLead')
@@ -258,7 +233,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
         .concat(answeredQuestions((messages[lang].faqPagePrices ?? messages.en.faqPagePrices)
           .filter(({ id }) => ['gallery-savings', 'package-upgrade'].includes(id)), general))
         .concat(messages[lang].packages.galleryFaq ?? messages.en.packages.galleryFaq)
-      schema = offersSchema()
+      schema = offersSchema({ categories: [...data.categoryPages, 'GALLERY'], packagesOf: (category) => packages[category], labelOf: (category) => t(data.categoryLabelKey(category)), urlOf: (category) => url(comparePath(category)), url: url('packages'), t, locale: lang })
       extra = [pricesHtml(), combinationsHtml(), list([...categoryLinks, link(url('qr-galerija'), t('qrGallery.title'))]), heading2(t('packages.faq.title')), faqHtml(asked)].filter(Boolean).join('\n')
     } else if (page.seoKey === 'qrGallery') {
       heading = t('qrGallery.title')
@@ -337,9 +312,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
       seo: seoOf(path, title, description, crumbs(
         ...(hasPage ? [[t(`seo.designsCategory.${design.category}.title`), `designs/${data.categorySlug(design.category)}`]] : []),
         [title, path],
-      ), pkg && {
-        '@context': 'https://schema.org', ...offerOf(pkg), name: `${title}: ${packageName(pkg, lang)}`, url: url(path), offeredBy: { '@id': `${baseUrl}/#organization` },
-      }),
+      ), designOfferSchema({ pkg, title, url: url(path), baseUrl, locale: lang })),
       body: bodyOf(title, description, `${facts}\n${list([back, hasPage ? link(url(comparePath(design.category)), t(`designs.byCategory.${design.category}.compare`)) : link(url('packages'), t('designs.comparePlans')), create])}`),
     })
   }

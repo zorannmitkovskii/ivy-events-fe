@@ -90,7 +90,8 @@ describe('the pages written at build time', () => {
     // Without prices only the one that names no sum joins the built-in questions.
     expect(faq.seo.structuredData.mainEntity).toHaveLength(mk.faqPageFaqs.length + 1)
     expect(faq.body).toContain(`<h3 id="${mk.faqPageFaqs[0].id}">${mk.faqPageFaqs[0].question}</h3>`)
-    expect(page('mk').seo.structuredData.mainEntity).toHaveLength(mk.homepageFaqs.length - 1)
+    // The three the page shows; the others are on the page of questions (R30-06).
+    expect(page('mk').seo.structuredData.mainEntity).toHaveLength(3)
   })
 
   it('adds the questions an admin wrote when the API gave them', () => {
@@ -142,7 +143,7 @@ describe('the prices in the pages', () => {
 
   it('answers what an invitation costs with the sums of the packages', () => {
     const find = (path) => pages.find((p) => p.segments.join('/') === path).seo.structuredData.mainEntity
-    expect(find('mk')).toHaveLength(mk.homepageFaqs.length)
+    expect(find('mk')).toHaveLength(3)
     expect(find('mk/faq')).toHaveLength(mk.faqPageFaqs.length + mk.faqPageFeatures.length + mk.faqPagePrices.length + 1)
     const answers = Object.fromEntries(find('mk/faq').map((item) => [item.name, item.acceptedAnswer.text]))
     expect(answers['Колку чини дигитална покана?']).toMatch(/чини од 790.*од 2\.999.*за свадба/)

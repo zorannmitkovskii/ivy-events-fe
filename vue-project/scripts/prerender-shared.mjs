@@ -5,6 +5,7 @@
  * kind of file — the shipped `index.html` with one page's metadata in its head
  * — and a fix to that file belongs in one place.
  */
+import { SCHEMA_KEYS } from '../src/utils/pageSchemas.js'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 
@@ -66,9 +67,11 @@ export async function getJson(url) {
  */
 const OWNED = 'data-ivy-seo=""'
 const grouped = (group) => `${OWNED} data-ivy-seo-group="${group}"`
-/** The running app writes no questions and no offers of its own, so a page's list of them stays while that page is open. */
-const STAYS = ['FAQPage', 'OfferCatalog', 'Offer']
-const structured = (data, page) => `<script type="application/ld+json" ${STAYS.includes(data['@type']) ? `data-ivy-page="${escape(page)}"` : OWNED}>${jsonForScript(data)}</script>`
+/** A page's own questions and offers; the running page replaces each by its kind (usePageSchema). */
+const structured = (data, page) => {
+  const key = SCHEMA_KEYS[data['@type']]
+  return `<script type="application/ld+json" ${key ? `data-ivy-page="${escape(page)}" data-ivy-schema="${key}"` : OWNED}>${jsonForScript(data)}</script>`
+}
 
 /**
  * Puts one page's metadata into the shipped shell.

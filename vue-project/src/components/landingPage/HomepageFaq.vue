@@ -36,12 +36,13 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-
-const TEASER_COUNT = 3
+import { usePageSchema } from '@/composables/usePageSchema'
+import { faqSchema, HOME_QUESTIONS } from '@/utils/pageSchemas'
 
 const { tm, t } = useI18n()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 
-const teaser = computed(() => (tm('homepageFaqs') || []).slice(0, TEASER_COUNT))
+const teaser = computed(() => (tm('homepageFaqs') || []).slice(0, HOME_QUESTIONS))
+usePageSchema('faq', (url) => faqSchema(teaser.value, url))
 </script>

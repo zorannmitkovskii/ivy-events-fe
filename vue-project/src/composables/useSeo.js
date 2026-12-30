@@ -7,7 +7,7 @@ import { categorySlug, designNameKey, designSeoCopy, designSeoText, hasCategoryP
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
 
 export const SITE_NAME = 'Ivy Events';
-const BASE_URL = (import.meta.env.VITE_PUBLIC_BASE_URL || 'https://ivyevents.mk').replace(/\/$/, '');
+export const BASE_URL = (import.meta.env.VITE_PUBLIC_BASE_URL || 'https://ivyevents.mk').replace(/\/$/, '');
 const DEFAULT_IMAGE = `${BASE_URL}/logo.svg`;
 const LANGS = ['mk', 'en', 'sq'];
 const DEFAULT_LANG = 'mk';
@@ -32,6 +32,12 @@ export function seoModeFor(route) {
   if (isPersonalInvitation(route)) return 'private';
   if (metas.some((meta) => meta.seo === 'private' || meta.requiresAuth || meta.guestOnly)) return 'private';
   return 'public';
+}
+
+/** The address a page names as its own: two with the same content name one of them (`meta.canonical`). */
+export function canonicalPath(route, locale) {
+  const canonical = (route.matched || []).map((record) => record.meta?.canonical).find(Boolean);
+  return canonical ? `/${locale}/${canonical}` : route.path;
 }
 
 /**
@@ -77,9 +83,7 @@ export function useSeo() {
     const title = ownTitle ? `${ownTitle} | ${SITE_NAME}` : SITE_NAME;
     const isPublic = mode === 'public';
 
-    // Two addresses with the same content name one of them (`meta.canonical`).
-    const canonical = (route.matched || []).map((record) => record.meta?.canonical).find(Boolean);
-    const path = canonical ? `/${locale.value}/${canonical}` : route.path;
+    const path = canonicalPath(route, locale.value);
 
     applySeo({
       title,

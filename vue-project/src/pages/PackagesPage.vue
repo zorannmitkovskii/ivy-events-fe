@@ -57,7 +57,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import SitePage from '@/layouts/SitePage.vue'
@@ -70,7 +70,11 @@ import { useCreateInvitationLink } from '@/composables/useCreateInvitationLink'
 import { trackStep } from '@/composables/useSiteAnalytics'
 import { usePackageCategory } from '@/composables/usePackageCategory'
 import { loadPackages, packagesOf } from '@/composables/usePackagePrices'
-import { PARTY_CATEGORIES, paymentQuestions, upgradeValues } from '@/utils/packagePrice'
+import { usePageSchema } from '@/composables/usePageSchema'
+import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
+import { CATEGORY_PAGES, categorySlug } from '@/utils/designSeo.js'
+import { offersSchema } from '@/utils/pageSchemas'
+import { paymentQuestions, upgradeValues } from '@/utils/packagePrice'
 
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
@@ -82,14 +86,26 @@ function toSection(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }
 
-const { tm, locale } = useI18n()
+const { t, te, tm, locale } = useI18n()
+
+/** The table's offers for search engines, whole: only once every occasion's prices are read. */
+const OCCASIONS = [...CATEGORY_PAGES, 'GALLERY']
+const read = ref(false)
+usePageSchema('offers', (url) => (read.value
+  ? offersSchema({
+    categories: OCCASIONS, packagesOf, locale: locale.value, url,
+    t: (key) => (te(key) ? t(key) : null),
+    labelOf: (each) => t(categoryLabelKey(each)),
+    urlOf: (each) => `${url}?category=${categorySlug(each)}`,
+  })
+  : null))
 
 /** What is asked about the prices being looked at: a gallery on its own has questions of its own. */
 const faqs = computed(() => (isGallery.value
   ? tm('packages.galleryFaq')
   : paymentQuestions(tm('packages.faq'), category.value, upgradeValues(packagesOf(category.value), packagesOf('GALLERY'), category.value, locale.value))))
 watch(category, (occasion) => trackStep('prices_opened', { occasion, packageType: null }), { immediate: true })
-onMounted(() => ['GALLERY', ...PARTY_CATEGORIES].forEach((category) => loadPackages(category).catch(() => {})))
+onMounted(() => Promise.all(OCCASIONS.map(loadPackages)).then(() => { read.value = true }, () => {}))
 </script>
 
 <style scoped>

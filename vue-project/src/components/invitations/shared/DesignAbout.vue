@@ -22,10 +22,13 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { isPremiumDesign } from '@/animated'
 import { cheapestPackage, loadPackages, packageName, priceText } from '@/composables/usePackagePrices'
+import { usePageSchema } from '@/composables/usePageSchema'
+import { BASE_URL } from '@/composables/useSeo'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
 import { stylesOf } from '@/config/designStyles'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
-import { categorySlug, designAboutKey, designNameKey, hasCategoryPage } from '@/utils/designSeo'
+import { categorySlug, designAboutKey, designNameKey, designSeoCopy, designSeoText, hasCategoryPage } from '@/utils/designSeo'
+import { designOfferSchema } from '@/utils/pageSchemas'
 import { similarDesigns } from '@/utils/similarDesigns'
 
 /**
@@ -34,7 +37,7 @@ import { similarDesigns } from '@/utils/similarDesigns'
  */
 const props = defineProps({ design: { type: String, required: true } })
 
-const { t, locale } = useI18n()
+const { t, te, locale } = useI18n()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 
@@ -48,6 +51,12 @@ const occasion = computed(() => {
 // The cheapest package that has the design: the same one as on its card.
 const pkg = computed(() => cheapestPackage(category.value, { premium: isPremiumDesign(props.design) }))
 const similar = computed(() => similarDesigns(known(props.design), Object.keys(DESIGN_PRESETS).map(known), 2))
+
+// The same price for search engines, however the page was reached (R30-06).
+usePageSchema('offer', (url) => {
+  const copy = designSeoCopy(route)
+  return copy && designOfferSchema({ pkg: pkg.value, title: designSeoText(copy, 'title', { t, te }), url, baseUrl: BASE_URL, locale: locale.value })
+})
 
 watch(category, (value) => { loadPackages(value).catch(() => {}) }, { immediate: true })
 </script>

@@ -15,8 +15,10 @@
 
 const MANAGED = 'data-ivy-seo'
 const GROUP = 'data-ivy-seo-group'
-/** On what only the prerendered file has (scripts/prerender-shared.mjs): the address it is about. */
+/** On a page's own questions and offers (usePageSchema, scripts/prerender-shared.mjs): the address they are about. */
 const PAGE = 'data-ivy-page'
+/** Which of them it is: one of each kind at most (`SCHEMA_KEYS`). */
+const SCHEMA = 'data-ivy-schema'
 
 /** Open Graph wants a territory as well as a language. */
 const OG_LOCALES = { mk: 'mk_MK', en: 'en_US', sq: 'sq_AL' }
@@ -83,6 +85,19 @@ function setStructuredData(data) {
   script.setAttribute(MANAGED, '')
   script.textContent = JSON.stringify(data)
   document.head.appendChild(script)
+}
+
+/** Writes one kind of a page's own data in place of what there was of that kind. */
+export function setPageSchema(key, data, page) {
+  document.head.querySelectorAll(`script[${SCHEMA}="${key}"]`).forEach((tag) => tag.remove())
+  const script = element('script', { type: 'application/ld+json', [PAGE]: page, [SCHEMA]: key })
+  script.textContent = JSON.stringify(data)
+  document.head.appendChild(script)
+}
+
+/** Takes away what a page wrote, and nothing the next page has written since. */
+export function removePageSchema(key, page) {
+  document.head.querySelectorAll(`script[${SCHEMA}="${key}"]`).forEach((tag) => { if (tag.getAttribute(PAGE) === page) tag.remove() })
 }
 
 /**
