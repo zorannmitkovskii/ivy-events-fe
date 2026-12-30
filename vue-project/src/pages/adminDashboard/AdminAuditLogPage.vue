@@ -16,11 +16,17 @@
       </label>
       <label>
         <span>{{ t('auditLog.filter.action') }}</span>
-        <input v-model="filters.action" type="text" autocomplete="off" spellcheck="false" data-testid="filter-action" />
+        <select v-model="filters.action" data-testid="filter-action">
+          <option value="">{{ t('auditLog.filter.allActions') }}</option>
+          <option v-for="each in actions" :key="each.code" :value="each.code">{{ each.name }}</option>
+        </select>
       </label>
       <label>
         <span>{{ t('auditLog.filter.entityType') }}</span>
-        <input v-model="filters.entityType" type="text" autocomplete="off" spellcheck="false" data-testid="filter-entityType" />
+        <select v-model="filters.entityType" data-testid="filter-entityType">
+          <option value="">{{ t('auditLog.filter.allEntities') }}</option>
+          <option v-for="each in entities" :key="each.code" :value="each.code">{{ each.name }}</option>
+        </select>
       </label>
       <label>
         <span>{{ t('auditLog.filter.from') }}</span>
@@ -50,11 +56,9 @@
             <thead>
               <tr>
                 <th>{{ t('auditLog.th.occurredAt') }}</th>
-                <th>{{ t('auditLog.th.actor') }}</th>
                 <th>{{ t('auditLog.th.action') }}</th>
                 <th>{{ t('auditLog.th.entity') }}</th>
-                <th>{{ t('auditLog.th.eventId') }}</th>
-                <th>{{ t('auditLog.th.ip') }}</th>
+                <th>{{ t('auditLog.th.actor') }}</th>
                 <th>{{ t('auditLog.th.details') }}</th>
               </tr>
             </thead>
@@ -62,42 +66,35 @@
               <template v-for="row in rows" :key="row.id">
                 <tr :data-testid="`audit-row-${row.id}`">
                   <td class="nowrap">{{ when(row.occurredAt) }}</td>
+                  <td class="what">{{ actionName(row.action) }}</td>
+                  <td>{{ entityName(row.entityType) }}</td>
                   <td>
-                    <span class="mono">{{ row.actorId || '—' }}</span>
-                    <span v-if="row.actorRole" class="muted block">{{ row.actorRole }}</span>
-                  </td>
-                  <td class="mono">{{ row.action || '—' }}</td>
-                  <td>
-                    {{ row.entityType || '—' }}
-                    <span v-if="row.entityId" class="mono muted block">{{ row.entityId }}</span>
+                    {{ actorOf(row) }}
+                    <span v-if="roleOf(row)" class="muted block">{{ roleOf(row) }}</span>
                   </td>
                   <td>
                     <button
-                      v-if="row.eventId"
-                      class="link-btn mono"
-                      type="button"
-                      :title="t('auditLog.filterByEvent')"
-                      :data-testid="`audit-event-${row.id}`"
-                      @click="filterByEvent(row.eventId)"
-                    >{{ row.eventId }}</button>
-                    <span v-else>—</span>
-                  </td>
-                  <td class="mono">{{ row.ip || '—' }}</td>
-                  <td>
-                    <button
-                      v-if="hasDetails(row)"
                       class="link-btn"
                       type="button"
                       :aria-expanded="open.has(row.id)"
                       :data-testid="`audit-toggle-${row.id}`"
                       @click="toggle(row.id)"
                     >{{ open.has(row.id) ? t('auditLog.hideDetails') : t('auditLog.showDetails') }}</button>
-                    <span v-else>—</span>
                   </td>
                 </tr>
                 <tr v-if="open.has(row.id)" class="details-row">
-                  <td colspan="7">
-                    <pre :data-testid="`audit-details-${row.id}`">{{ pretty(row.details) }}</pre>
+                  <td colspan="5" :data-testid="`audit-details-${row.id}`">
+                    <dl>
+                      <div v-for="[label, value] in technical(row)" :key="label"><dt>{{ t(`auditLog.d.${label}`) }}</dt><dd class="mono">{{ value }}</dd></div>
+                    </dl>
+                    <button
+                      v-if="row.eventId"
+                      class="link-btn"
+                      type="button"
+                      :data-testid="`audit-event-${row.id}`"
+                      @click="filterByEvent(row.eventId)"
+                    >{{ t('auditLog.filterByEvent') }}</button>
+                    <pre v-if="hasDetails(row)">{{ pretty(row.details) }}</pre>
                   </td>
                 </tr>
               </template>
@@ -120,17 +117,51 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getErrorMessage } from '@/services/apiError'
 import { auditService } from '@/services/audit.service'
+import { AUDIT_ACTIONS, AUDIT_ENTITIES, actionKey } from '@/config/auditActions'
 
 /**
  * The audit log, for the platform's administrators (IVA-8.3): a plain table
  * over `GET /v1/api/admin/audit`, newest first, with the server's filters.
+ * A row says it in words; the codes and whole ids are in its details (AD-10).
  */
 
-const { t, locale } = useI18n()
+const { t, te, locale } = useI18n()
+
+/** A code the page has no words for yet is shown as the server wrote it. */
+const named = (key, code) => (te(key) || te(key, 'en') ? t(key) : code)
+const actionName = (code) => (code ? named(`auditLog.actions.${actionKey(code)}`, code) : '—')
+const entityName = (type) => (type ? named(`auditLog.entities.${type.toLowerCase()}`, type) : '—')
+const byName = (codes, nameOf) => codes.map((code) => ({ code, name: nameOf(code) })).sort((a, b) => a.name.localeCompare(b.name, locale.value))
+const actions = computed(() => byName(AUDIT_ACTIONS, actionName))
+const entities = computed(() => byName(AUDIT_ENTITIES, entityName))
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i
+const isSystem = (row) => /^(system|scheduler)\b/.test(row.actorId || '')
+
+/** The person's name; an account that cannot be read keeps the same short mark in every row. */
+function actorOf(row) {
+  if (!row.actorId) return t('auditLog.nobody')
+  if (isSystem(row)) return t('auditLog.system')
+  if (row.actorName) return row.actorName
+  return UUID.test(row.actorId) ? t('auditLog.account', { id: row.actorId.slice(0, 8) }) : row.actorId
+}
+
+/** The first role that means something to a person; Keycloak's own ones stay in the details. */
+const ROLES = ['ADMIN', 'AGENCY', 'AGENCY_MEMBER', 'VENDOR', 'VENDOR_MEMBER']
+function roleOf(row) {
+  const held = String(row.actorRole || '').split(',')
+  const role = isSystem(row) ? null : ROLES.find((each) => held.includes(each))
+  return role ? t(`auditLog.roles.${role}`) : ''
+}
+
+const technical = (row) => [
+  ['action', row.action], ['entityType', row.entityType], ['entityId', row.entityId], ['eventId', row.eventId],
+  ['actorId', row.actorId], ['roles', String(row.actorRole || '').split(',').join(', ')], ['ip', row.ip],
+].filter(([, value]) => value)
 
 const PAGE_SIZE = 50
 
@@ -252,7 +283,7 @@ function when(value) {
 
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; }
 .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-3); min-width: 0; }
-.filters input { min-height: 36px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: inherit; font-size: 13.5px; min-width: 0; }
+.filters :is(input, select) { min-height: 36px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: inherit; font-size: 13.5px; min-width: 0; }
 .filter-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .filters .error { grid-column: 1 / -1; margin: 0; }
 
@@ -269,6 +300,12 @@ th { font-size: 12px; font-weight: 600; color: var(--ink-3); white-space: nowrap
 .muted { color: var(--ink-3); }
 .block { display: block; }
 
+.what { font-weight: 600; }
+td { overflow-wrap: break-word; }
+dl { display: grid; gap: 6px; margin: 0 0 8px; }
+dl div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px; }
+dt { color: var(--ink-3); }
+dd { margin: 0; }
 .details-row td { background: color-mix(in srgb, var(--line) 35%, transparent); }
 pre { margin: 0; font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
@@ -278,4 +315,19 @@ pre { margin: 0; font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhe
 
 .state { color: var(--ink-2); margin: 0; }
 .error { font-size: 13px; color: var(--error); }
+
+/* On a phone an entry is a card: five columns would leave a few letters to each. */
+@media (max-width: 640px) {
+  thead { display: none; }
+  table, tbody { display: block; }
+  tr { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 0; border: 0; }
+  td.nowrap, .details-row td { flex: 0 0 100%; }
+  .what { flex: 1 0 100%; }
+  .block { display: inline; }
+  .link-btn { min-height: 44px; padding: 0 4px; }
+  .details-row { padding: 0; }
+  .details-row td { padding: 12px; }
+  dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
 </style>

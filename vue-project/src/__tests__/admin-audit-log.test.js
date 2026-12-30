@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import AdminAuditLogPage from '@/pages/adminDashboard/AdminAuditLogPage.vue'
 import { ADMIN_SECTIONS } from '@/components/layout/adminSections.js'
+import { AUDIT_ACTIONS, AUDIT_ENTITIES, actionKey } from '@/config/auditActions'
 import en from '@/i18n/locales/en.json'
 import mk from '@/i18n/locales/mk.json'
 import sq from '@/i18n/locales/sq.json'
@@ -22,8 +23,8 @@ const ROW = {
   id: 'r1',
   occurredAt: '2026-12-23T10:00:00Z',
   actorId: 'user-42',
-  actorRole: 'PLATFORM_ADMIN',
-  action: 'PAYMENT_MARK_PAID',
+  actorRole: 'ADMIN,default-roles-event-app,offline_access,uma_authorization',
+  action: 'PAYMENT_MARKED_PAID',
   entityType: 'Payment',
   entityId: 'pay-7',
   eventId: EVENT,
@@ -56,15 +57,42 @@ describe('the audit log page', () => {
     expect(getMock).toHaveBeenCalledWith('/admin/audit', { params: { page: 0, size: 50 } })
   })
 
-  it('lists an entry: who, what, which record and from where', async () => {
+  it('says a row in words, and keeps the codes and whole ids for its details', async () => {
     getMock.mockResolvedValue(answer())
 
     const page = mountPage()
     await flushPromises()
 
     const row = page.get('[data-testid="audit-row-r1"]').text()
-    for (const part of ['user-42', 'PLATFORM_ADMIN', 'PAYMENT_MARK_PAID', 'Payment', 'pay-7', EVENT, '203.0.113.9']) {
-      expect(row).toContain(part)
+    for (const part of ['Плаќање означено како платено', 'Плаќање', 'Администратор']) expect(row).toContain(part)
+    for (const code of ['PAYMENT_MARKED_PAID', 'offline_access', EVENT]) expect(row).not.toContain(code)
+
+    await page.get('[data-testid="audit-toggle-r1"]').trigger('click')
+    const details = page.get('[data-testid="audit-details-r1"]').text()
+    for (const part of ['user-42', 'offline_access', 'PAYMENT_MARKED_PAID', 'pay-7', EVENT, '203.0.113.9']) expect(details).toContain(part)
+  })
+
+  it('tells a person from the system, and marks an unreadable account the same way each time', async () => {
+    const ana = '11111111-2222-4333-8444-555555555555'
+    getMock.mockResolvedValue(answer([
+      { ...ROW, id: 'a', actorId: ana, actorName: 'Ана Пример' }, { ...ROW, id: 'b', actorId: ana, actorName: null },
+      { ...ROW, id: 'c', actorId: 'system:payment-reconciliation', actorName: null, action: 'PAYMENT_EXPIRED' },
+      { ...ROW, id: 'd', actorId: null }, { ...ROW, id: 'e', action: 'SOMETHING_NEW', entityType: 'Thing' },
+    ]))
+    const page = mountPage()
+    await flushPromises()
+    const cells = (id) => page.get(`[data-testid="audit-row-${id}"]`).findAll('td').map((cell) => cell.text())
+    expect(cells('a')[3]).toContain('Ана Пример')
+    expect(cells('b')[3]).toContain('Сметка 11111111')
+    expect(cells('c').slice(1, 4)).toEqual(['Истечено плаќање', 'Плаќање', 'Систем'])
+    expect(cells('d')[3]).toContain('Без сметка')
+    expect(cells('e').slice(1, 3)).toEqual(['SOMETHING_NEW', 'Thing'])
+  })
+
+  it('has a name for every action and kind, in each language', () => {
+    for (const { auditLog } of [en, mk, sq]) {
+      expect(AUDIT_ACTIONS.filter((code) => !auditLog.actions[actionKey(code)])).toEqual([])
+      expect(AUDIT_ENTITIES.filter((code) => !auditLog.entities[code])).toEqual([])
     }
   })
 
@@ -86,7 +114,7 @@ describe('the audit log page', () => {
     const page = mountPage()
     await flushPromises()
     await page.get('[data-testid="filter-eventId"]').setValue(` ${EVENT} `)
-    await page.get('[data-testid="filter-action"]').setValue('PAYMENT_MARK_PAID')
+    await page.get('[data-testid="filter-action"]').setValue('PAYMENT_MARKED_PAID')
     await page.get('[data-testid="filter-entityType"]').setValue('payment')
     await page.get('[data-testid="filter-from"]').setValue('2026-12-01')
     await page.get('[data-testid="filter-to"]').setValue('2026-12-23')
@@ -97,7 +125,7 @@ describe('the audit log page', () => {
       page: 0,
       size: 50,
       eventId: EVENT,
-      action: 'PAYMENT_MARK_PAID',
+      action: 'PAYMENT_MARKED_PAID',
       entityType: 'payment',
       from: new Date(2026, 11, 1).toISOString(),
       to: new Date(2026, 11, 24).toISOString(),
@@ -123,6 +151,7 @@ describe('the audit log page', () => {
 
     const page = mountPage()
     await flushPromises()
+    await page.get('[data-testid="audit-toggle-r1"]').trigger('click')
     await page.get('[data-testid="audit-event-r1"]').trigger('click')
     await flushPromises()
 
@@ -158,10 +187,11 @@ describe('the audit log page', () => {
     await flushPromises()
 
     expect(page.find('[data-testid="audit-details-r1"]').exists()).toBe(false)
-    expect(page.find('[data-testid="audit-toggle-r2"]').exists()).toBe(false)
+    await page.get('[data-testid="audit-toggle-r2"]').trigger('click')
+    expect(page.get('[data-testid="audit-details-r2"]').find('pre').exists()).toBe(false)
 
     await page.get('[data-testid="audit-toggle-r1"]').trigger('click')
-    expect(JSON.parse(page.get('[data-testid="audit-details-r1"]').text())).toEqual(ROW.details)
+    expect(JSON.parse(page.get('[data-testid="audit-details-r1"] pre').text())).toEqual(ROW.details)
 
     await page.get('[data-testid="audit-toggle-r1"]').trigger('click')
     expect(page.find('[data-testid="audit-details-r1"]').exists()).toBe(false)
