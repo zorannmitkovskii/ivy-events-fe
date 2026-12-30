@@ -9602,5 +9602,33 @@
       "PRIVILEGE": "From the permission “{name}”",
       "EVENTS": "From their assigned events"
     }
+  },
+  "marketingSend": {
+    "review": "Review before sending",
+    "preparing": "Preparing…",
+    "thConsent": "Consent",
+    "consent": {
+      "CONFIRMED": "Given",
+      "UNSUBSCRIBED": "Unsubscribed",
+      "UNKNOWN": "Unknown"
+    },
+    "source": {
+      "newsletter": "Newsletter",
+      "legacy_discount_signup": "Discount code",
+      "contact": "Contact"
+    },
+    "consentNote": "Only people who signed up for the newsletter can be selected. A discount code or a message to us is not consent.",
+    "selected": "{shown} of {all} allowed in this list selected.",
+    "elsewhere": "{n} more selected in other lists.",
+    "selectAll": "Select all {n} from every page",
+    "selectPage": "Select everyone on this page",
+    "selectOne": "Select {email}",
+    "clear": "Clear selection",
+    "reviewTitle": "What will be sent",
+    "recipients": "Recipients",
+    "excluded": "Left out: unsubscribed {unsubscribed}, without consent {unconfirmed}, duplicates {duplicates}.",
+    "content": "Message content",
+    "confirm": "Send ({n})",
+    "done": "{n} messages are queued. See what became of them in the mail queue."
   }
 }

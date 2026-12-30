@@ -9602,5 +9602,33 @@
       "PRIVILEGE": "Nga leja „{name}“",
       "EVENTS": "Nga eventet e caktuara"
     }
+  },
+  "marketingSend": {
+    "review": "Shiko para dërgimit",
+    "preparing": "Po përgatitet…",
+    "thConsent": "Pëlqimi",
+    "consent": {
+      "CONFIRMED": "I dhënë",
+      "UNSUBSCRIBED": "I çregjistruar",
+      "UNKNOWN": "I panjohur"
+    },
+    "source": {
+      "newsletter": "Buletini",
+      "legacy_discount_signup": "Kod zbritjeje",
+      "contact": "Kontakt"
+    },
+    "consentNote": "Mund të zgjidhen vetëm njerëzit që janë regjistruar për buletinin. Kodi i zbritjes ose mesazhi drejtuar nesh nuk është pëlqim.",
+    "selected": "Të zgjedhur {shown} nga {all} të lejuar në këtë listë.",
+    "elsewhere": "Edhe {n} janë zgjedhur në lista të tjera.",
+    "selectAll": "Zgjidh të gjithë {n} nga të gjitha faqet",
+    "selectPage": "Zgjidh të gjithë në këtë faqe",
+    "selectOne": "Zgjidh {email}",
+    "clear": "Pastro zgjedhjen",
+    "reviewTitle": "Çfarë do të dërgohet",
+    "recipients": "Do ta marrin",
+    "excluded": "Të përjashtuar: të çregjistruar {unsubscribed}, pa pëlqim {unconfirmed}, dublikatë {duplicates}.",
+    "content": "Përmbajtja e mesazhit",
+    "confirm": "Dërgo ({n})",
+    "done": "{n} mesazhe janë në radhë për dërgim. Gjendjen e shihni te radha e mesazheve."
   }
 }

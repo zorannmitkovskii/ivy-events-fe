@@ -1,253 +1,244 @@
 <template>
   <div class="admin-page">
-    <!-- Header -->
-    <PageHeader :title="$t('admin.emailSend.title')" :subtitle="$t('admin.emailSend.subtitle')">
+    <PageHeader :title="t('admin.emailSend.title')" :subtitle="t('admin.emailSend.subtitle')">
       <template #actions>
         <div class="header-actions">
-        <span v-if="selectedEmails.length" class="selected-badge">
-        {{ $t('admin.emailSend.selectedCount', { count: selectedEmails.length }) }}
-        </span>
-        <button class="btn-send" :disabled="sending" @click="handleSend">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        {{ sending ? $t('admin.emailSend.sending') : $t('admin.emailSend.sendBtn') }}
-        </button>
+          <span v-if="selected.size" class="selected-badge" data-testid="selected-count">{{ t('admin.emailSend.selectedCount', { count: selected.size }) }}</span>
+          <button class="btn-send" type="button" :disabled="!canReview || reviewing" data-testid="review" @click="review">
+            {{ reviewing ? t('marketingSend.preparing') : t('marketingSend.review') }}
+          </button>
         </div>
       </template>
     </PageHeader>
 
-    <!-- Send Config Bar -->
+    <p v-if="problem" class="alert" role="alert">{{ problem }}</p>
+    <p v-if="done" class="note" role="status" data-testid="done">{{ done }}</p>
+
     <div class="config-bar">
       <div class="config-field">
-        <label class="config-label">{{ $t('admin.emailSend.templateLabel') }}</label>
-        <select v-model="selectedTemplateId" class="filter-select">
-          <option value="">{{ $t('admin.emailSend.templatePlaceholder') }}</option>
-          <option v-for="t in templates" :key="t.id" :value="t.id">{{ t.name }}</option>
+        <label class="config-label" for="send-template">{{ t('admin.emailSend.templateLabel') }}</label>
+        <select id="send-template" v-model="templateId" class="filter-select">
+          <option value="">{{ t('admin.emailSend.templatePlaceholder') }}</option>
+          <option v-for="template in templates" :key="template.id" :value="template.id">{{ template.name }}</option>
         </select>
       </div>
       <div class="config-field config-field--grow">
-        <label class="config-label">{{ $t('admin.emailSend.subject') }}</label>
-        <input type="text" v-model="subject" :placeholder="$t('admin.emailSend.subjectPh')" class="config-input" />
+        <label class="config-label" for="send-subject">{{ t('admin.emailSend.subject') }}</label>
+        <input id="send-subject" v-model="subject" type="text" maxlength="200" :placeholder="t('admin.emailSend.subjectPh')" class="config-input" />
       </div>
     </div>
 
-    <!-- Toolbar -->
-    <Toolbar v-model:search="search" :search-placeholder="$t('admin.emailSend.searchPh')">
+    <Toolbar v-model:search="search" :search-placeholder="t('admin.emailSend.searchPh')">
       <template #filters>
-        <select v-model="sourceFilter" class="filter-select" @change="fetchRecipients">
-        <option value="">{{ $t('admin.emailSend.allSources') }}</option>
-        <option value="LEGACY">{{ $t('admin.emailSend.sourceLegacy') }}</option>
-        <option value="CONTACT">{{ $t('admin.emailSend.sourceContact') }}</option>
+        <select v-model="source" class="filter-select" :aria-label="t('admin.emailSend.thSource')" data-testid="source">
+          <option value="">{{ t('admin.emailSend.allSources') }}</option>
+          <option v-for="one in SOURCES" :key="one" :value="one">{{ t(`marketingSend.source.${one}`) }}</option>
         </select>
       </template>
     </Toolbar>
 
-    <!-- Table Card -->
+    <p class="note">{{ t('marketingSend.consentNote') }}</p>
+    <div v-if="allowed.length || selected.size" class="scope" data-testid="scope">
+      <span>{{ t('marketingSend.selected', { shown: selectedShown, all: allowed.length }) }}</span>
+      <span v-if="selected.size > selectedShown">{{ t('marketingSend.elsewhere', { n: selected.size - selectedShown }) }}</span>
+      <button v-if="selectedShown < allowed.length" type="button" class="link" data-testid="select-all" @click="selectAll">
+        {{ t('marketingSend.selectAll', { n: allowed.length }) }}
+      </button>
+      <button v-if="selected.size" type="button" class="link" data-testid="clear" @click="selected = new Set()">{{ t('marketingSend.clear') }}</button>
+    </div>
+
     <DataTable
       :columns="columns"
       :rows="paginated"
-      row-key="id"
+      row-key="email"
       :loading="loading"
-      :loading-label="$t('admin.emailSend.loading') "
-      :empty-title="$t('admin.emailSend.empty')"
+      :loading-label="t('admin.emailSend.loading')"
+      :empty-title="t('admin.emailSend.empty')"
     >
       <template #head-checkbox>
-        <input type="checkbox" :checked="allFilteredSelected" @change="toggleAll" />
+        <input
+          type="checkbox" :checked="pageSelected" :disabled="!pageAllowed.length"
+          :aria-label="t('marketingSend.selectPage')" data-testid="select-page" @change="togglePage"
+        />
       </template>
-
       <template #cell-checkbox="{ row }">
-        <input type="checkbox" :value="row.email" v-model="selectedEmails" />
+        <input
+          type="checkbox" :checked="selected.has(row.email)" :disabled="row.consent !== 'CONFIRMED'"
+          :aria-label="t('marketingSend.selectOne', { email: row.email })" @change="toggle(row.email)"
+        />
       </template>
-
-      <template #cell-email="{ row }">
-        <div class="cell-title">{{ row.email }}</div>
-      </template>
-
-      <template #cell-discountCode="{ row }">
-        <span class="text-sub">{{ row.discountCode || '—' }}</span>
-      </template>
-
-      <template #cell-source="{ row }">
-        <span class="pill" :class="sourcePillClass(row.source)">{{ row.source || '—' }}</span>
-      </template>
+      <template #cell-email="{ row }"><div class="cell-title">{{ row.email }}</div></template>
+      <template #cell-consent="{ row }"><span :class="['consent', `consent--${row.consent}`]">{{ t(`marketingSend.consent.${row.consent}`) }}</span></template>
+      <template #cell-discountCode="{ row }"><span class="text-sub">{{ row.discountCode || '—' }}</span></template>
+      <template #cell-source="{ row }"><span class="pill pill--gray">{{ t(`marketingSend.source.${row.source}`) }}</span></template>
       <template v-if="filtered.length" #footer>
-        <ListPager v-model:page="page" :total-pages="totalPages" :from="startIndex" :to="endIndex" :total="filtered.length" />
+        <ListPager v-model:page="page" :total-pages="totalPages" :from="(page - 1) * PER_PAGE + 1" :to="Math.min(page * PER_PAGE, filtered.length)" :total="filtered.length" />
       </template>
     </DataTable>
 
-    <!-- Results Modal -->
-    <BaseModal :open="resultModalOpen" :title="$t('admin.emailSend.resultTitle')" @close="resultModalOpen = false">
-      <div class="result-grid">
-        <div class="result-stat">
-          <span class="result-label">{{ $t('admin.emailSend.totalRequested') }}</span>
-          <span class="result-value">{{ sendResult.totalRequested }}</span>
-        </div>
-        <div class="result-stat result-stat--green">
-          <span class="result-label">{{ $t('admin.emailSend.successCount') }}</span>
-          <span class="result-value">{{ sendResult.successCount }}</span>
-        </div>
-        <div class="result-stat result-stat--red">
-          <span class="result-label">{{ $t('admin.emailSend.failedCount') }}</span>
-          <span class="result-value">{{ sendResult.failedCount }}</span>
-        </div>
-      </div>
-      <div v-if="sendResult.failedEmails?.length" class="result-failed">
-        <p class="result-failed-title">{{ $t('admin.emailSend.failedEmails') }}:</p>
-        <ul class="result-failed-list">
-          <li v-for="email in sendResult.failedEmails" :key="email">{{ email }}</li>
-        </ul>
-      </div>
+    <BaseModal :open="!!plan" :title="t('marketingSend.reviewTitle')" @close="cancel">
+      <template v-if="plan">
+        <dl class="review">
+          <dt>{{ t('marketingSend.recipients') }}</dt><dd data-testid="final-count">{{ plan.recipients.length }}</dd>
+          <dt>{{ t('admin.emailSend.subject') }}</dt><dd>{{ plan.subject }}</dd>
+          <dt>{{ t('admin.emailSend.templateLabel') }}</dt><dd>{{ plan.templateName }}</dd>
+        </dl>
+        <p v-if="plan.unsubscribed || plan.unconfirmed || plan.duplicates" class="note">
+          {{ t('marketingSend.excluded', { unsubscribed: plan.unsubscribed, unconfirmed: plan.unconfirmed, duplicates: plan.duplicates }) }}
+        </p>
+        <!-- An uploaded page: shown, never run. -->
+        <iframe class="review-frame" sandbox="" :srcdoc="plan.html" :title="t('marketingSend.content')"></iframe>
+        <p v-if="sendProblem" class="alert" role="alert">{{ sendProblem }}</p>
+      </template>
+      <template #footer>
+        <button type="button" class="link" :disabled="sending" data-testid="cancel-send" @click="cancel">{{ t('common.cancel') }}</button>
+        <button type="button" class="btn-send" :disabled="sending || !plan?.recipients.length" data-testid="confirm-send" @click="send">
+          {{ sending ? t('admin.emailSend.sending') : t('marketingSend.confirm', { n: plan?.recipients.length || 0 }) }}
+        </button>
+      </template>
     </BaseModal>
   </div>
 </template>
 
 <script setup>
+/**
+ * Marketing mail in two steps (AD-02): the server says exactly who gets what,
+ * the admin confirms it. Only who asked for the newsletter can be picked. The
+ * one id made for a review is sent with every try, so a second click, or a try
+ * after a lost answer, never writes to anybody twice.
+ */
+import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
-import { useI18n } from 'vue-i18n'
-import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
-import { ref, computed, onMounted, watch } from "vue";
-import BaseModal from "@/components/ui/BaseModal.vue";
-import { emailTemplateService } from "@/services/emailTemplate.service";
+import Toolbar from '@/components/ui/Toolbar.vue'
+import { emailTemplateService } from '@/services/emailTemplate.service'
+import { getErrorMessage } from '@/services/apiError'
 
-const { t: tt } = useI18n()
+const SOURCES = ['newsletter', 'legacy_discount_signup', 'contact']
+const PER_PAGE = 10
+
+const { t } = useI18n()
 
 const columns = computed(() => [
   { key: 'checkbox', label: '' },
-  { key: 'email', label: tt('admin.emailSend.thEmail') },
-  { key: 'discountCode', label: tt('admin.emailSend.thDiscountCode') },
-  { key: 'source', label: tt('admin.emailSend.thSource') },
+  { key: 'email', label: t('admin.emailSend.thEmail') },
+  { key: 'consent', label: t('marketingSend.thConsent') },
+  { key: 'discountCode', label: t('admin.emailSend.thDiscountCode') },
+  { key: 'source', label: t('admin.emailSend.thSource') },
 ])
 
-const recipients = ref([]);
-const templates = ref([]);
-const loading = ref(true);
-const sending = ref(false);
+const recipients = ref([])
+const templates = ref([])
+const loading = ref(true)
+const problem = ref('')
+const done = ref('')
 
-const selectedEmails = ref([]);
-const selectedTemplateId = ref("");
-const subject = ref("");
-const sourceFilter = ref("");
+const templateId = ref('')
+const subject = ref('')
+const source = ref('')
+const search = ref('')
+const page = ref(1)
+/** Kept across pages, sources and searches; the line above the table says how many are out of sight. */
+const selected = ref(new Set())
 
-/* follow-up demo fields */
-const sendingFollowUp = ref(false);
-const ctaLink = ref("");
-const senderName = ref("");
-const senderContact = ref("");
+const asList = (answer) => answer?.data ?? answer ?? []
 
-async function fetchRecipients() {
-  loading.value = true;
+async function loadRecipients() {
+  loading.value = true
+  problem.value = ''
+  const asked = source.value
   try {
-    const data = await emailTemplateService.getRecipients(sourceFilter.value || undefined);
-    recipients.value = Array.isArray(data) ? data : [];
+    const rows = asList(await emailTemplateService.getRecipients(asked || undefined))
+    if (asked === source.value) recipients.value = Array.isArray(rows) ? rows : []
   } catch (e) {
-    console.error("Failed to load recipients:", e);
-    recipients.value = [];
+    recipients.value = []
+    problem.value = getErrorMessage(e)
   } finally {
-    loading.value = false;
+    loading.value = false
   }
 }
 
-async function fetchTemplates() {
+onMounted(async () => {
+  loadRecipients()
   try {
-    const data = await emailTemplateService.listAll();
-    templates.value = Array.isArray(data) ? data : [];
+    const rows = asList(await emailTemplateService.listAll())
+    templates.value = Array.isArray(rows) ? rows : []
   } catch (e) {
-    console.error("Failed to load templates:", e);
-    templates.value = [];
+    problem.value = getErrorMessage(e)
   }
-}
-
-onMounted(() => {
-  fetchRecipients();
-  fetchTemplates();
-});
-
-/* ---- filters ---- */
-const search = ref("");
-
-watch(search, () => { page.value = 1; });
+})
+watch(source, () => { page.value = 1; loadRecipients() })
+watch(search, () => { page.value = 1 })
 
 const filtered = computed(() => {
-  let result = recipients.value;
-  if (search.value) {
-    const q = search.value.toLowerCase();
-    result = result.filter(r => (r.email || "").toLowerCase().includes(q));
-  }
-  return result;
-});
+  const q = search.value.trim().toLowerCase()
+  return q ? recipients.value.filter((row) => row.email.includes(q)) : recipients.value
+})
+const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / PER_PAGE)))
+const paginated = computed(() => filtered.value.slice((page.value - 1) * PER_PAGE, page.value * PER_PAGE))
 
-/* ---- pagination ---- */
-const page = ref(1);
-const perPage = 10;
+const addresses = (rows) => rows.filter((row) => row.consent === 'CONFIRMED').map((row) => row.email)
+const allowed = computed(() => addresses(filtered.value))
+const pageAllowed = computed(() => addresses(paginated.value))
+const selectedShown = computed(() => allowed.value.filter((email) => selected.value.has(email)).length)
+const pageSelected = computed(() => pageAllowed.value.length > 0 && pageAllowed.value.every((email) => selected.value.has(email)))
 
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / perPage)));
-const paginated = computed(() =>
-  filtered.value.slice((page.value - 1) * perPage, page.value * perPage)
-);
-const startIndex = computed(() =>
-  filtered.value.length === 0 ? 0 : (page.value - 1) * perPage + 1
-);
-const endIndex = computed(() =>
-  Math.min(page.value * perPage, filtered.value.length)
-);
-
-
-/* ---- selection ---- */
-const allFilteredSelected = computed(() => {
-  if (filtered.value.length === 0) return false;
-  return filtered.value.every(r => selectedEmails.value.includes(r.email));
-});
-
-function toggleAll() {
-  const filteredSet = new Set(filtered.value.map(r => r.email));
-  if (allFilteredSelected.value) {
-    // deselect all filtered
-    selectedEmails.value = selectedEmails.value.filter(e => !filteredSet.has(e));
-  } else {
-    // select all filtered (union with existing)
-    const existing = new Set(selectedEmails.value);
-    for (const email of filteredSet) existing.add(email);
-    selectedEmails.value = [...existing];
-  }
+function change(emails, on) {
+  const next = new Set(selected.value)
+  emails.forEach((email) => (on ? next.add(email) : next.delete(email)))
+  selected.value = next
 }
+const toggle = (email) => change([email], !selected.value.has(email))
+const togglePage = () => change(pageAllowed.value, !pageSelected.value)
+const selectAll = () => change(allowed.value, true)
 
-/* ---- helpers ---- */
-function sourcePillClass(source) {
-  if (source === "LEGACY") return "pill--amber";
-  if (source === "CONTACT") return "pill--blue";
-  return "pill--gray";
-}
+const canReview = computed(() => selected.value.size > 0 && !!templateId.value)
+const plan = ref(null)
+const reviewing = ref(false)
+const sending = ref(false)
+const sendProblem = ref('')
+let request = null
 
-/* ---- send flow ---- */
-const resultModalOpen = ref(false);
-const sendResult = ref({ totalRequested: 0, successCount: 0, failedCount: 0, failedEmails: [] });
-
-async function handleSend() {
-  if (!selectedEmails.value.length || !selectedTemplateId.value) return;
-
-  sending.value = true;
+async function review() {
+  if (!canReview.value || reviewing.value) return
+  reviewing.value = true
+  problem.value = ''
+  done.value = ''
+  sendProblem.value = ''
+  request = { templateId: templateId.value, emails: [...selected.value], subject: subject.value.trim() || null, requestId: crypto.randomUUID() }
   try {
-    const payload = {
-      templateId: selectedTemplateId.value,
-      emails: selectedEmails.value,
-      subject: subject.value.trim() || null,
-    };
-    const res = await emailTemplateService.send(payload);
-    sendResult.value = {
-      totalRequested: res?.totalRequested ?? selectedEmails.value.length,
-      successCount: res?.successCount ?? 0,
-      failedCount: res?.failedCount ?? 0,
-      failedEmails: res?.failedEmails ?? [],
-    };
-    resultModalOpen.value = true;
+    const answer = await emailTemplateService.previewSend(request)
+    plan.value = answer?.data ?? answer
   } catch (e) {
-    console.error("Failed to send emails:", e);
+    problem.value = getErrorMessage(e)
   } finally {
-    sending.value = false;
+    reviewing.value = false
   }
 }
 
+function cancel() {
+  if (!sending.value) plan.value = null
+}
+
+async function send() {
+  if (sending.value || !plan.value) return
+  sending.value = true
+  sendProblem.value = ''
+  try {
+    const answer = await emailTemplateService.send(request)
+    const result = answer?.data ?? answer
+    done.value = t('marketingSend.done', { n: (result?.queued ?? 0) + (result?.alreadyQueued ?? 0) })
+    plan.value = null
+    selected.value = new Set()
+  } catch (e) {
+    sendProblem.value = getErrorMessage(e)
+  } finally {
+    sending.value = false
+  }
+}
 </script>
 
 <style scoped>
@@ -326,26 +317,18 @@ async function handleSend() {
 .pg-btn--active { background: var(--brand-main); color: #fff; border-color: var(--brand-main); }
 .pg-btn--active:hover { background: var(--brand-dark); }
 
-/* Results modal */
-.result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
-.result-stat {
-  padding: 16px; border-radius: 12px; background: var(--sunken); border: 1px solid var(--line);
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-}
-.result-stat--green { background: #f0fdf4; border-color: #bbf7d0; }
-.result-stat--red { background: #fef2f2; border-color: #fecaca; }
-.result-label { font-size: 12px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
-.result-value { font-size: 24px; font-weight: 700; color: var(--ink); }
-.result-stat--green .result-value { color: #16a34a; }
-.result-stat--red .result-value { color: #dc2626; }
-
-.result-failed { margin-top: 8px; }
-.result-failed-title { font-size: 13px; font-weight: 600; color: #dc2626; margin-bottom: 6px; }
-.result-failed-list { list-style: disc; padding-left: 20px; font-size: 13px; color: var(--ink-2); }
-.result-failed-list li { margin-bottom: 2px; }
+.consent { font-size: 13px; }
+.consent--UNSUBSCRIBED, .consent--UNKNOWN { color: #8a4530; }
+.scope { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 12px; font-size: 14px; color: var(--ink-2); }
+.link { min-height: 44px; border: 0; background: none; color: var(--brand-main); text-decoration: underline; cursor: pointer; font-size: 14px; }
+.alert { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #fff3eb; color: #8a4530; font-size: 14px; }
+.review { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 12px; font-size: 14px; }
+.review dt { color: var(--ink-3); }
+.review dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.review-frame { width: 100%; height: 280px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.note { margin: 8px 0; font-size: 13.5px; color: var(--ink-2); }
 
 @media (max-width: 600px) {
-    .config-bar { flex-direction: column; }
-  .result-grid { grid-template-columns: 1fr; }
+  .config-bar { flex-direction: column; align-items: stretch; }
 }
 </style>

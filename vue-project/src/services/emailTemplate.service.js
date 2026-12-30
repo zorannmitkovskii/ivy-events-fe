@@ -37,7 +37,12 @@ export const emailTemplateService = {
     return api.del(`/admin/email-templates/${encodeURIComponent(id)}`);
   },
 
-  /** Send emails using a template (admin) */
+  /** What sending would do and to whom; nothing is sent (AD-02). */
+  previewSend(payload) {
+    return api.post("/admin/email-templates/send/preview", payload);
+  },
+
+  /** Queues the mails. The same `requestId` again queues nothing more (AD-02). */
   send(payload) {
     return api.post("/admin/email-templates/send", payload);
   },
