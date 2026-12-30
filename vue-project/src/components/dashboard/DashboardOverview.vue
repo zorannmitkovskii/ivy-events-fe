@@ -145,7 +145,7 @@
     <slot :data="data" :reload="load" />
 
     <section v-if="data && !isBrandNew" id="charts" class="charts" :class="{ single: !showGuests }">
-      <EventsByMonthChart :points="data.monthly || []" />
+      <EventsByMonthChart :points="data.monthly || []" :chart="data.chart || null" />
       <RsvpDonut
         v-if="showGuests"
         :confirmed="data.totals.confirmedCount"
@@ -261,7 +261,8 @@ const filterBindings = computed(() => ({
 const navItemsWithBadges = computed(() =>
   props.navItems.map((item) => ({
     ...item,
-    badge: item.badgeFrom ? item.badgeFrom(data.value) : null,
+    to: typeof item.to === 'function' ? item.to(appliedFilters.value) : item.to,
+    badge: item.badgeFrom ? item.badgeFrom(data.value, appliedFilters.value) : null,
   }))
 )
 

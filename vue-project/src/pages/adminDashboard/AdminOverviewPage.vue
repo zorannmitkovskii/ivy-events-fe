@@ -58,8 +58,13 @@ const navItems = computed(() => [
     key: 'events',
     icon: Icons.calendar,
     label: t('adminOverview.nav.events'),
-    to: `/${lang.value}/admin/events`,
-    badgeFrom: (data) => data?.statusBreakdown?.ACTIVE ?? 0,
+    // The badge and the list it opens count the same events (AD-06). The list
+    // has no period, so with one chosen there is no badge.
+    to: ({ categoryType }) => ({
+      path: `/${lang.value}/admin/events`,
+      query: { status: 'ACTIVE', ...(categoryType ? { category: categoryType } : {}) },
+    }),
+    badgeFrom: (data, { from, to }) => (from || to ? 0 : data?.statusBreakdown?.ACTIVE ?? 0),
     badgeLabel: t('adminOverview.nav.activeEvents'),
   },
   // Organizers, not Users: the directory answers "who is running what", which

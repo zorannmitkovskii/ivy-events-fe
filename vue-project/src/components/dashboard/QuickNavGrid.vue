@@ -16,8 +16,7 @@
       <span class="icon" aria-hidden="true" v-html="item.icon" />
       <span class="label">{{ item.label }}</span>
       <span v-if="item.badge !== null && item.badge !== undefined && item.badge > 0" class="badge">
-        {{ item.badge }}
-        <span class="sr-only">{{ item.badgeLabel }}</span>
+        {{ item.badge }} {{ item.badgeLabel }}
       </span>
     </RouterLink>
   </nav>
