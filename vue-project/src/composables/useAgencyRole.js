@@ -16,5 +16,7 @@ export function useAgencyRole() {
   const mayCreateEvents = computed(() => isOwner.value || holds('agency:events-create'))
   /** Looking at the clients is one permission, changing them another (AG-52). */
   const mayEditClients = computed(() => isOwner.value || can('agency:crm-edit'))
-  return { isOwner, mayCreateEvents, mayEditClients }
+  /** The amounts in clients and offers; without a clear answer they are not asked for. */
+  const seesAmounts = computed(() => isOwner.value || holds('agency:finance'))
+  return { isOwner, mayCreateEvents, mayEditClients, seesAmounts }
 }

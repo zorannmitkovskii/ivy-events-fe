@@ -67,7 +67,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import BaseModal from '@/components/ui/BaseModal.vue'
-import { EventCategoryEnum } from '@/enums/EventCategory'
+import { PLANNED_CATEGORIES } from '@/utils/eventTypes'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 import { useEventCategories } from '@/composables/usePublicCatalog'
@@ -104,12 +104,11 @@ const today = ref(localDay(new Date()))
 const dateOk = computed(() => !!form.date && form.date >= today.value)
 
 /** Any kind of event can be planned; an invitation only where there are designs for it. */
-const types = computed(() => Object.values(EventCategoryEnum)
-  .filter((category) => category !== EventCategoryEnum.GALLERY)
+const types = computed(() => PLANNED_CATEGORIES
   .map((category) => ({ category, card: categories.value.find((card) => card.category === category) }))
   .filter(({ card }) => form.kind === 'PLAN' || card?.available)
   .flatMap(({ category, card }) => {
-    const label = t(categoryLabelKey(category))
+    const label = t(categoryLabelKey(category) || `eventTypes.${category}`)
     return card?.types?.length > 1
       ? card.types.map((code) => ({ key: `${category}/${code}`, category, code, label: `${label} · ${t(`onboarding.category.types.${code}`, code)}` }))
       : [{ key: category, category, code: null, label }]

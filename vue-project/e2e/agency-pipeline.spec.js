@@ -124,6 +124,9 @@ test('losing asks why, and sends the reason', async ({ page }) => {
   await page.goto('/mk/dashboard/pipeline')
 
   await page.getByRole('button', { name: 'Изгубено' }).nth(1).click()
+  // Asked for, not assumed: nothing is chosen in advance (AG-67).
+  await expect(page.getByRole('button', { name: 'Потврди' })).toBeDisabled()
+  await page.getByLabel('Причина').selectOption('PRICE')
   await page.getByPlaceholder('Забелешка').fill('прескапо')
   await page.getByRole('button', { name: 'Потврди' }).click()
 

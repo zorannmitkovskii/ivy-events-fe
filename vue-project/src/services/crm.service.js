@@ -23,6 +23,15 @@ export const crmService = {
     return api.post("/crm/leads", lead);
   },
 
+  updateLead(leadId, lead) {
+    return api.put(`/crm/leads/${encodeURIComponent(leadId)}`, lead);
+  },
+
+  /** Who can answer for a client; any colleague who works with clients may ask. */
+  leadTeam() {
+    return api.get("/crm/leads/team");
+  },
+
   moveTo(leadId, stage) {
     return api.post(`/crm/leads/${encodeURIComponent(leadId)}/stage`, { stage });
   },

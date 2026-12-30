@@ -5037,7 +5037,26 @@
     "lostCOMPETITOR": "Competitor",
     "lostCANCELLED": "Cancelled",
     "lostNO_RESPONSE": "No response",
-    "lostOTHER": "Other"
+    "lostOTHER": "Other",
+    "budget": "Client's budget",
+    "pickReason": "Choose a reason",
+    "form": {
+      "new": "New inquiry",
+      "edit": "Edit inquiry",
+      "change": "Edit",
+      "save": "Save",
+      "needName": "Enter a name.",
+      "needEmail": "Check the email address.",
+      "needAmount": "Enter an amount from 0 to 9,999,999,999.",
+      "phone": "Phone",
+      "eventType": "Event type",
+      "unknown": "Not known yet",
+      "expectedDate": "Expected date",
+      "budget": "Client's estimated budget ({currency})",
+      "fee": "Your fee ({currency})",
+      "owner": "Responsible",
+      "notes": "Notes"
+    }
   },
   "agency": {
     "title": "Agency",
@@ -5435,14 +5454,18 @@
   "eventTypes": {
     "WEDDING": "Wedding",
     "BIRTHDAY": "Birthday",
-    "CORPORATE": "Corporate",
+    "CORPORATE": "Corporate event",
     "CONFERENCE": "Conference",
     "DINNER": "Private dinner",
     "BABY_SHOWER": "Baby shower",
     "GRADUATION": "Graduation",
     "PROM": "Prom",
     "ANNIVERSARY": "Anniversary",
-    "GALLERY": "Photo gallery"
+    "GALLERY": "Photo gallery",
+    "ENGAGEMENT": "Engagement",
+    "BIRTHDAY_ADULT": "Adult birthday",
+    "BIRTHDAY_CHILD": "Child's birthday",
+    "OTHER": "Other"
   },
   "emptyDashboard": {
     "title": "No events yet",

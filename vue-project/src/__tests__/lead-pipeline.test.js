@@ -26,14 +26,14 @@ vi.mock('@/services/crm.service', () => ({
   },
 }))
 
-const { default: useLeadPipeline, LEAD_STAGES } = await import('@/composables/useLeadPipeline')
+const { default: useLeadPipeline, LEAD_STAGES, localToday } = await import('@/composables/useLeadPipeline')
 
 /** Shaped the way ApiError is: a status and a detail. */
 function refusal(detail, status = 400) {
   return Object.assign(new Error(detail), { status, detail })
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => localToday()
 
 function lead(overrides = {}) {
   return {
@@ -171,6 +171,31 @@ describe('refusals reach the screen', () => {
     expect(created).toBeNull()
     expect(board.error.value).toBe('Името е задолжително')
     expect(board.leads.value).toHaveLength(1)
+  })
+})
+
+describe('a change that went through (AG-67)', () => {
+  it('moves the counts even when reading the board again fails', async () => {
+    pipeline.mockResolvedValueOnce({ data: [lead()] }).mockRejectedValueOnce(refusal('Нема врска', 503))
+    moveTo.mockResolvedValue({ data: lead({ stage: 'PROPOSAL' }) })
+    const board = useLeadPipeline()
+    await board.load()
+    await board.moveTo('lead-1', 'PROPOSAL')
+
+    expect(board.byStage.value.INQUIRY).toHaveLength(0)
+    expect(board.byStage.value.PROPOSAL).toHaveLength(1)
+    expect(board.error.value).toBe('Нема врска')
+  })
+
+  it('leaves the old stage when the server refuses', async () => {
+    pipeline.mockResolvedValue({ data: [lead()] })
+    moveTo.mockRejectedValue(refusal('Не може'))
+    const board = useLeadPipeline()
+    await board.load()
+    await board.moveTo('lead-1', 'PROPOSAL')
+
+    expect(board.byStage.value.INQUIRY).toHaveLength(1)
+    expect(board.error.value).toBe('Не може')
   })
 })
 

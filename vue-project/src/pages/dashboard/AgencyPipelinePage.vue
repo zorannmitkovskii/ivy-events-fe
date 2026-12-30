@@ -2,7 +2,7 @@
   <div class="pipeline-page">
     <PageHead :title="t('agencyScreens.clients.title')" :subtitle="t('agencyScreens.clients.subtitle')">
       <template #actions>
-        <button v-if="mayEditClients" type="button" class="btn btn-primary btn-sm" @click="composing = !composing">
+        <button v-if="mayEditClients" type="button" class="btn btn-primary btn-sm" @click="openForm(null)">
           + {{ t('agencyScreens.clients.newInquiry') }}
         </button>
       </template>
@@ -31,17 +31,13 @@
       </div>
     </div>
 
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <p v-if="error && !formOpen && !losing" class="error" role="alert">{{ error }}</p>
     <p v-if="!mayEditClients" class="quiet" data-testid="clients-read-only">{{ t('memberAccess.clientsReadOnly') }}</p>
 
-    <form v-if="composing" class="composer card" @submit.prevent="addLead">
-      <input v-model="draft.name" type="text" :placeholder="t('crm.name')" maxlength="160" required />
-      <input v-model="draft.contactEmail" type="email" :placeholder="t('crm.email')" />
-      <input v-model="draft.source" type="text" :placeholder="t('crm.source')" maxlength="80" />
-      <input v-model="draft.nextAction" type="text" :placeholder="t('crm.nextAction')" maxlength="200" />
-      <input v-model="draft.nextActionAt" type="date" :aria-label="t('crm.nextActionAt')" />
-      <button class="btn btn-primary btn-sm" type="submit" :disabled="!draft.name.trim()">{{ t('crm.add') }}</button>
-    </form>
+    <LeadDialog
+      :open="formOpen" :lead="editing" :people="people" :amounts="seesAmounts" :currency="currency"
+      :busy="saving" :error="formOpen ? error || '' : ''" @close="formOpen = false" @save="saveLead"
+    />
 
     <div class="section-line">
       <div>
@@ -60,9 +56,15 @@
 
           <article v-for="lead in byStage[stage]" :key="lead.id" class="lead-card">
             <b class="lead-name">{{ lead.name }}</b>
-            <small v-if="lead.source">{{ lead.source }}</small>
+            <small v-if="lead.eventType || lead.expectedDate">{{ whatAndWhen(lead) }}</small>
+            <small v-if="lead.contactPhone || lead.contactEmail" class="contact">
+              <a v-if="lead.contactPhone" :href="`tel:${lead.contactPhone.replace(/[^+\d]/g, '')}`">{{ lead.contactPhone }}</a>
+              <a v-if="lead.contactEmail" :href="`mailto:${lead.contactEmail}`">{{ lead.contactEmail }}</a>
+            </small>
+            <small v-if="ownerName(lead)">{{ t('crm.form.owner') }}: {{ ownerName(lead) }}</small>
+            <small v-if="lead.source">{{ t('crm.source') }}: {{ lead.source }}</small>
             <small v-if="lead.nextAction" :class="{ due: isDue(lead) }">
-              {{ lead.nextAction }}<span v-if="lead.nextActionAt"> · {{ lead.nextActionAt }}</span>
+              {{ lead.nextAction }}<span v-if="lead.nextActionAt"> · {{ formatDay(lead.nextActionAt, locale) }}</span>
             </small>
             <small v-else-if="isOpen(lead)" class="quiet">{{ t('crm.noAction') }}</small>
 
@@ -71,11 +73,13 @@
               agency that adds them believes it is five times its size.
             -->
             <small v-if="lead.expectedValue" class="fee">{{ t('crm.fee') }}: {{ money(lead.expectedValue) }}</small>
+            <small v-if="lead.estimatedBudget" class="fee">{{ t('crm.budget') }}: {{ money(lead.estimatedBudget) }}</small>
 
             <small v-if="lead.lostReason" class="quiet">
               {{ t(`crm.lost${lead.lostReason}`) }}<span v-if="lead.lostNote"> — {{ lead.lostNote }}</span>
             </small>
 
+            <button v-if="isOpen(lead) && mayEditClients" type="button" class="link-btn lead-edit" :disabled="busyLeadId === lead.id" @click="openForm(lead)">{{ t('crm.form.change') }}</button>
             <div v-if="isOpen(lead) && mayEditClients" class="lead-actions">
               <select
                 :value="lead.stage"
@@ -104,15 +108,20 @@
 
     <!-- A loss with no reason teaches nobody anything, so the reason is asked
          for rather than assumed. -->
-    <form v-if="losing" class="lose-form card" @submit.prevent="confirmLoss">
-      <h3>{{ t('crm.loseHeading', { name: losing.name }) }}</h3>
-      <select v-model="lossReason" :aria-label="t('crm.lostReason')">
-        <option v-for="reason in LOST_REASONS" :key="reason" :value="reason">{{ t(`crm.lost${reason}`) }}</option>
-      </select>
-      <input v-model="lossNote" type="text" :placeholder="t('crm.lostNote')" maxlength="300" />
-      <button class="btn btn-primary btn-sm" type="submit">{{ t('crm.confirmLoss') }}</button>
-      <button class="link-btn" type="button" @click="losing = null">{{ t('common.cancel') }}</button>
-    </form>
+    <BaseModal :open="!!losing" :title="t('crm.loseHeading', { name: losing?.name })" @close="losing = null">
+      <form id="lose-form" class="lose-form" @submit.prevent="confirmLoss">
+        <select v-model="lossReason" required :aria-label="t('crm.lostReason')">
+          <option value="" disabled>{{ t('crm.pickReason') }}</option>
+          <option v-for="reason in LOST_REASONS" :key="reason" :value="reason">{{ t(`crm.lost${reason}`) }}</option>
+        </select>
+        <input v-model="lossNote" type="text" :placeholder="t('crm.lostNote')" :aria-label="t('crm.lostNote')" maxlength="300" />
+        <p v-if="error" class="error" role="alert">{{ error }}</p>
+      </form>
+      <template #footer>
+        <button class="dialog-btn" type="button" @click="losing = null">{{ t('common.cancel') }}</button>
+        <button class="dialog-btn dialog-btn--main" type="submit" form="lose-form" :disabled="!lossReason || !!busyLeadId">{{ t('crm.confirmLoss') }}</button>
+      </template>
+    </BaseModal>
 
     <!--
       "What are we dropping?" — the leads whose next step is late, then the
@@ -132,7 +141,7 @@
         <li v-for="lead in overdue" :key="`o-${lead.id}`" class="line">
           <div>
             <b>{{ lead.name }}</b>
-            <small>{{ lead.nextAction }} · {{ lead.nextActionAt }}</small>
+            <small>{{ lead.nextAction }} · {{ formatDay(lead.nextActionAt, locale) }}</small>
           </div>
           <span class="pill red">{{ t('agencyScreens.clients.late') }}</span>
         </li>
@@ -160,11 +169,14 @@
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import AgencyInvitesPanel from '@/components/agency/AgencyInvitesPanel.vue'
 import { useAgencyRole } from '@/composables/useAgencyRole'
-import { computed, onMounted, reactive, ref } from 'vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
+import LeadDialog from '@/components/agency/LeadDialog.vue'
+import { crmService } from '@/services/crm.service'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import useLeadPipeline, { LEAD_STAGES } from '@/composables/useLeadPipeline'
+import useLeadPipeline, { LEAD_STAGES, localToday } from '@/composables/useLeadPipeline'
 import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
-import { formatMoney } from '@/utils/agencyFormat.js'
+import { formatDay, formatMoney } from '@/utils/agencyFormat.js'
 
 /** WON and LOST are reached through their own actions — winning creates an
  *  event and losing asks for a reason, and neither is a dropdown change. */
@@ -175,47 +187,71 @@ const LOST_REASONS = ['PRICE', 'AVAILABILITY', 'COMPETITOR', 'CANCELLED', 'NO_RE
 const { t, locale } = useI18n()
 
 // Inviting is the owner's; the server refuses a member too.
-const { isOwner, mayCreateEvents, mayEditClients } = useAgencyRole()
+const { isOwner, mayCreateEvents, mayEditClients, seesAmounts } = useAgencyRole()
 
 /** A lead's fee is drawn in the agency's own currency, from its settings. */
 const { currency, load: loadPreferences } = useAgencyPreferences()
 loadPreferences()
 const {
   byStage, overdue, missingNextAction, error, busyLeadId,
-  load, create, moveTo, win, lose,
+  load, create, update, moveTo, win, lose,
 } = useLeadPipeline()
 
-const draft = reactive({
-  name: '', contactEmail: '', source: '', nextAction: '', nextActionAt: '',
-})
+const people = ref([])
+const formOpen = ref(false)
+const editing = ref(null)
+const saving = ref(false)
 
 const losing = ref(null)
-const composing = ref(false)
 
 /** Everything still in play — won and lost leads are history, not pipeline. */
 const openCount = computed(() => ['INQUIRY', 'CONSULTATION', 'PROPOSAL'].reduce((n, stage) => n + byStage.value[stage].length, 0))
-const lossReason = ref('PRICE')
+const lossReason = ref('')
 const lossNote = ref('')
 
-onMounted(load)
+onMounted(() => {
+  load()
+  loadPeople()
+})
+
+/** The board is worth reading without the names; then nobody is offered as responsible either. */
+async function loadPeople() {
+  try {
+    const response = await crmService.leadTeam()
+    people.value = response?.data ?? []
+  } catch {
+    people.value = []
+  }
+}
 
 const isOpen = (lead) => lead.stage !== 'WON' && lead.stage !== 'LOST'
 
 function isDue(lead) {
   return isOpen(lead) && lead.nextActionAt
-    && lead.nextActionAt <= new Date().toISOString().slice(0, 10)
+    && lead.nextActionAt <= localToday()
 }
 
 function money(amount) {
   return formatMoney(amount, currency.value, locale.value)
 }
 
-async function addLead() {
-  const created = await create({ ...draft, nextActionAt: draft.nextActionAt || null })
-  if (created) {
-    composing.value = false
-    Object.keys(draft).forEach((key) => { draft[key] = '' })
-  }
+const ownerName = (lead) => people.value.find((person) => person.id === lead.ownerId)?.name
+
+const whatAndWhen = (lead) => [lead.eventType && t(`eventTypes.${lead.eventType}`), lead.expectedDate && formatDay(lead.expectedDate, locale.value)]
+  .filter(Boolean).join(' · ')
+
+function openForm(lead) {
+  error.value = null
+  editing.value = lead
+  formOpen.value = true
+}
+
+/** Stays open when it was refused: what was typed is not lost. */
+async function saveLead(details) {
+  saving.value = true
+  const saved = editing.value ? await update(editing.value.id, details) : await create(details)
+  saving.value = false
+  if (saved) formOpen.value = false
 }
 
 const onMove = (lead, stage) => moveTo(lead.id, stage)
@@ -223,13 +259,14 @@ const onWin = (lead) => win(lead.id)
 
 function startLosing(lead) {
   losing.value = lead
-  lossReason.value = 'PRICE'
+  lossReason.value = ''
+  error.value = null
   lossNote.value = ''
 }
 
 async function confirmLoss() {
-  await lose(losing.value.id, lossReason.value, lossNote.value)
-  losing.value = null
+  const lost = await lose(losing.value.id, lossReason.value, lossNote.value)
+  if (lost) losing.value = null
 }
 </script>
 
@@ -260,14 +297,6 @@ async function confirmLoss() {
   font-size: 13px;
 }
 
-.composer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.composer input,
 .lose-form input,
 .lose-form select,
 .lead-actions select {
@@ -361,17 +390,32 @@ async function confirmLoss() {
 }
 
 .lose-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
+  display: grid;
+  gap: 12px;
 }
 
-.lose-form h3 {
+.lose-form input,
+.lose-form select {
   width: 100%;
-  margin: 0;
+  min-height: 44px;
   font-size: 16px;
+}
+
+.lead-edit {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.contact a {
+  overflow-wrap: anywhere;
+  color: inherit;
+  text-decoration: underline;
 }
 
 .summary {
@@ -388,4 +432,9 @@ async function confirmLoss() {
 .error {
   color: var(--rose-ink);
 }
+
+/* The dialog is drawn outside the page, where the workspace's buttons have no style. */
+.dialog-btn { min-height: 44px; padding: 0 20px; border: 1px solid var(--line, #ddd); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.dialog-btn--main { background: var(--brand); border-color: var(--brand); color: #fff; }
+.dialog-btn:disabled { opacity: 0.6; cursor: default; }
 </style>

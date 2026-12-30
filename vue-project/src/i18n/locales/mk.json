@@ -5037,7 +5037,26 @@
     "lostCOMPETITOR": "Конкуренција",
     "lostCANCELLED": "Откажано",
     "lostNO_RESPONSE": "Без одговор",
-    "lostOTHER": "Друго"
+    "lostOTHER": "Друго",
+    "budget": "Буџет на клиентот",
+    "pickReason": "Изберете причина",
+    "form": {
+      "new": "Ново барање",
+      "edit": "Измени барање",
+      "change": "Измени",
+      "save": "Зачувај",
+      "needName": "Внесете име.",
+      "needEmail": "Проверете ја е-поштата.",
+      "needAmount": "Внесете износ од 0 до 9.999.999.999.",
+      "phone": "Телефон",
+      "eventType": "Тип на настан",
+      "unknown": "Уште не се знае",
+      "expectedDate": "Очекуван датум",
+      "budget": "Проценет буџет на клиентот ({currency})",
+      "fee": "Ваш хонорар ({currency})",
+      "owner": "Одговорен",
+      "notes": "Белешки"
+    }
   },
   "agency": {
     "title": "Агенција",
@@ -5435,14 +5454,18 @@
   "eventTypes": {
     "WEDDING": "Свадба",
     "BIRTHDAY": "Роденден",
-    "CORPORATE": "Корпоративен",
+    "CORPORATE": "Корпоративен настан",
     "CONFERENCE": "Конференција",
     "DINNER": "Приватна вечера",
     "BABY_SHOWER": "Бејби шауер",
     "GRADUATION": "Дипломирање",
     "PROM": "Матура",
     "ANNIVERSARY": "Годишнина",
-    "GALLERY": "Фото галерија"
+    "GALLERY": "Фото галерија",
+    "ENGAGEMENT": "Веридба",
+    "BIRTHDAY_ADULT": "Роденден на возрасен",
+    "BIRTHDAY_CHILD": "Детски роденден",
+    "OTHER": "Друго"
   },
   "emptyDashboard": {
     "title": "Сè уште нема настани",

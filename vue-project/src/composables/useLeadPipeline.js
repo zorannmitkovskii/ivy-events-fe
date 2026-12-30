@@ -10,6 +10,11 @@ function unwrap(response) {
  *  can ever be dropped into. */
 export const LEAD_STAGES = ['INQUIRY', 'CONSULTATION', 'PROPOSAL', 'WON', 'LOST']
 
+/** The calendar day where the person is; after midnight the UTC one is still yesterday. */
+export function localToday(now = new Date()) {
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
+}
+
 /** The board, and the actions on it (IVY-1001). */
 export default function useLeadPipeline() {
   const leads = ref([])
@@ -33,7 +38,7 @@ export default function useLeadPipeline() {
    * a lead nobody is working, and it is invisible in a board sorted by stage.
    */
   const overdue = computed(() => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = localToday()
     return leads.value.filter((lead) =>
       lead.stage !== 'WON' && lead.stage !== 'LOST'
       && lead.nextActionAt && lead.nextActionAt <= today)
@@ -68,13 +73,25 @@ export default function useLeadPipeline() {
     return null
   }
 
+  /**
+   * Puts the server's answer on the board, then reads the rest again. The
+   * change is made by then: a reload that fails leaves its own message and must
+   * not show the lead in the stage it has already left (AG-67).
+   */
+  async function settle(changed) {
+    if (changed?.id) {
+      leads.value = leads.value.some((lead) => lead.id === changed.id)
+        ? leads.value.map((lead) => (lead.id === changed.id ? { ...lead, ...changed } : lead))
+        : [changed, ...leads.value]
+    }
+    await load()
+    return changed ?? {}
+  }
+
   async function run(leadId, action) {
     busyLeadId.value = leadId
     try {
-      const result = unwrap(await action())
-      await load()
-      error.value = null
-      return result
+      return await settle(unwrap(await action()))
     } catch (failure) {
       return report(failure)
     } finally {
@@ -84,15 +101,13 @@ export default function useLeadPipeline() {
 
   async function create(lead) {
     try {
-      const created = unwrap(await crmService.createLead(lead))
-      await load()
-      error.value = null
-      return created
+      return await settle(unwrap(await crmService.createLead(lead)))
     } catch (failure) {
       return report(failure)
     }
   }
 
+  const update = (leadId, lead) => run(leadId, () => crmService.updateLead(leadId, lead))
   const moveTo = (leadId, stage) => run(leadId, () => crmService.moveTo(leadId, stage))
   const win = (leadId) => run(leadId, () => crmService.win(leadId))
   const lose = (leadId, reason, note) => run(leadId, () => crmService.lose(leadId, reason, note))
@@ -108,6 +123,7 @@ export default function useLeadPipeline() {
     busyLeadId,
     load,
     create,
+    update,
     moveTo,
     win,
     lose,

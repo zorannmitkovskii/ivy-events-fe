@@ -5037,7 +5037,26 @@
     "lostCOMPETITOR": "Konkurrenca",
     "lostCANCELLED": "Anuluar",
     "lostNO_RESPONSE": "Pa përgjigje",
-    "lostOTHER": "Tjetër"
+    "lostOTHER": "Tjetër",
+    "budget": "Buxheti i klientit",
+    "pickReason": "Zgjidhni arsyen",
+    "form": {
+      "new": "Kërkesë e re",
+      "edit": "Ndrysho kërkesën",
+      "change": "Ndrysho",
+      "save": "Ruaj",
+      "needName": "Shkruani emrin.",
+      "needEmail": "Kontrolloni e-postën.",
+      "needAmount": "Shkruani një shumë nga 0 deri në 9.999.999.999.",
+      "phone": "Telefoni",
+      "eventType": "Lloji i ngjarjes",
+      "unknown": "Ende nuk dihet",
+      "expectedDate": "Data e pritur",
+      "budget": "Buxheti i vlerësuar i klientit ({currency})",
+      "fee": "Honorari juaj ({currency})",
+      "owner": "Përgjegjës",
+      "notes": "Shënime"
+    }
   },
   "agency": {
     "title": "Agjencia",
@@ -5435,14 +5454,18 @@
   "eventTypes": {
     "WEDDING": "Dasmë",
     "BIRTHDAY": "Ditëlindje",
-    "CORPORATE": "Korporativ",
+    "CORPORATE": "Ngjarje korporative",
     "CONFERENCE": "Konferencë",
     "DINNER": "Darkë private",
-    "BABY_SHOWER": "Festë për foshnjën",
+    "BABY_SHOWER": "Baby shower",
     "GRADUATION": "Diplomim",
-    "PROM": "Matura",
+    "PROM": "Maturë",
     "ANNIVERSARY": "Përvjetor",
-    "GALLERY": "Galeri fotografish"
+    "GALLERY": "Galeri fotografish",
+    "ENGAGEMENT": "Fejesë",
+    "BIRTHDAY_ADULT": "Ditëlindje për të rritur",
+    "BIRTHDAY_CHILD": "Ditëlindje fëmijësh",
+    "OTHER": "Tjetër"
   },
   "emptyDashboard": {
     "title": "Ende asnjë ngjarje",
