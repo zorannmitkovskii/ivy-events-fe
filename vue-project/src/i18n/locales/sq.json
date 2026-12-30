@@ -8177,7 +8177,8 @@
     "status": {
       "NEW": "I ri",
       "EXISTS": "Ekziston",
-      "ERROR": "Gabim"
+      "ERROR": "Gabim",
+      "SKIPPED": "Kapërcehet"
     },
     "col": {
       "row": "Rreshti",
@@ -8205,7 +8206,11 @@
       "REPLY_KEPT": "I ftuari ka tashmë një përgjigje dhe ajo mbetet",
       "REPLY_UNKNOWN": "Statusi „{value}“ nuk njihet, do të mbetet pa përgjigje",
       "NAMESAKE": "Dublikatë e mundshme: {name} është tashmë në listë me kontakt tjetër",
-      "NAMESAKE_ROW": "Dublikatë e mundshme: {name} është edhe në rreshtin {row} me kontakt tjetër"
+      "NAMESAKE_ROW": "Dublikatë e mundshme: {name} është edhe në rreshtin {row} me kontakt tjetër",
+      "NAME_ONLY": "Dublikatë e mundshme: {name} është tashmë në listë",
+      "NAME_ONLY_ROW": "Dublikatë e mundshme: {name} është edhe në rreshtin {row}",
+      "DIETARY_KEPT": "I ftuari ka tashmë ushqim të caktuar dhe ai mbetet",
+      "TABLE_KEPT": "I ftuari mbetet te „{name}“"
     },
     "errors": {
       "EMPTY": "Skedari është bosh.",
@@ -8221,14 +8226,15 @@
       "DOWNLOAD_FAILED": "Shkarkimi dështoi. Provoni përsëri.",
       "BR_AGENCY_EVENT_NOT_ACTIVATED": "Ngjarja është draft. Aktivizojeni për planifikim për të shtuar mysafirë.",
       "BR_AGENCY_EVENT_LIMIT": "Të gjitha vendet për ngjarje aktive janë zënë. Arkivoni një ngjarje të përfunduar ose kërkoni një paketë më të madhe.",
-      "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi."
+      "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi.",
+      "TOO_MANY_PEOPLE": "Të ftuarit bashkë me shoqëruesit janë më shumë se 5.000 persona. Ndajeni skedarin në disa pjesë."
     },
     "downloadErrors": "Shkarko rreshtat me gabim",
     "errorsFile": "te-ftuarit-me-gabim",
     "otherFile": "Skedar tjetër",
     "confirm": "Importo {n} të ftuar | Importo {n} të ftuar",
     "importing": "Po importohet...",
-    "done": "U importuan {created} të rinj, u plotësuan {filled}.",
+    "done": "U shtuan {created}, u lidhën {linked}, u kapërcyen {skipped}.",
     "companions": "+{n} shoqërues | +{n} shoqërues",
     "reply": {
       "CONFIRMED": "Konfirmuar",
@@ -8257,6 +8263,23 @@
         "CHILD": "Fëmijë",
         "DIETARY": "Ushqimi",
         "NOTES": "Shënim"
+      }
+    },
+    "skipped": "{n} kapërcehen",
+    "duplicates": {
+      "title": "Dublikatë të mundshme ({n})",
+      "body": "I njëjti emër nuk do të thotë i njëjti person. Zgjidhni për çdo rresht ose për të gjithë njëherësh.",
+      "filter": "Dublikatë e mundshme",
+      "label": "Çfarë të bëhet me {name}, rreshti {row}",
+      "choice": {
+        "SKIP": "Kapërce",
+        "LINK": "Lidhe me ekzistuesin",
+        "ADD": "Shto veçmas"
+      },
+      "all": {
+        "SKIP": "Kapërceji të gjithë",
+        "LINK": "Lidhi të gjithë",
+        "ADD": "Shtoji të gjithë veçmas"
       }
     }
   },

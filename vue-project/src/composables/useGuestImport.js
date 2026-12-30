@@ -6,7 +6,7 @@ export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 /** The server's reasons for refusing a whole file; anything else is a failure to say plainly. */
 const FILE_CODES = new Set([
   "EMPTY", "TOO_LARGE", "TYPE_UNSUPPORTED", "UNREADABLE",
-  "NO_HEADER", "NO_NAME_COLUMN", "TOO_MANY_ROWS", "NO_ROWS",
+  "NO_HEADER", "NO_NAME_COLUMN", "TOO_MANY_ROWS", "TOO_MANY_PEOPLE", "NO_ROWS",
 ]);
 
 /** Reasons an agency's draft was not activated for the import (AG-05); nothing was written. */
@@ -25,6 +25,8 @@ export function saveBlob(blob, filename) {
   URL.revokeObjectURL(href);
 }
 
+const newId = () => crypto.randomUUID?.() ?? "";
+
 /**
  * The guest import dialog's state: a file, what it would do, and doing it.
  *
@@ -36,6 +38,10 @@ export function useGuestImport(eventId, lang) {
   const preview = ref(null);
   /** What the organizer said a column holds, by its place in the file. */
   const columns = ref({});
+  /** What happens to each row the preview asks about, by row number: SKIP, LINK or ADD. */
+  const decisions = ref({});
+  /** One confirmation, however many times it is sent. */
+  let importId = "";
   /** "" | "reading" | "importing" | "template" | "errors" */
   const busy = ref("");
   /** A code of `guestImport.errors`, or "". */
@@ -46,13 +52,30 @@ export function useGuestImport(eventId, lang) {
   let attempt = 0;
 
   const step = computed(() => (preview.value ? "preview" : "file"));
-  const importable = computed(() => (preview.value ? preview.value.newCount + preview.value.existingCount : 0));
+  const choiceOf = (row) => (row.choice ? decisions.value[row.rowNumber] ?? row.choice : null);
+  const importable = computed(() =>
+    (preview.value?.rows ?? []).filter((row) => row.status !== "ERROR" && choiceOf(row) !== "SKIP").length);
+
+  function show(result) {
+    preview.value = result;
+    decisions.value = {};
+    importId = newId();
+  }
+
+  function decide(rows, choice) {
+    const next = { ...decisions.value };
+    for (const row of rows) next[row.rowNumber] = choice;
+    decisions.value = next;
+    // Another decision is another confirmation.
+    importId = newId();
+  }
 
   function reset() {
     attempt += 1;
     file.value = null;
     preview.value = null;
     columns.value = {};
+    decisions.value = {};
     busy.value = "";
     errorCode.value = "";
   }
@@ -74,7 +97,7 @@ export function useGuestImport(eventId, lang) {
       const result = await guestImportService.preview(eventId.value, chosen, lang.value);
       if (mine !== attempt) return;
       file.value = chosen;
-      preview.value = result;
+      show(result);
     } catch (failure) {
       if (mine !== attempt) return;
       const code = failure?.validationErrors?.file;
@@ -97,7 +120,7 @@ export function useGuestImport(eventId, lang) {
       const result = await guestImportService.preview(eventId.value, file.value, lang.value, next);
       if (mine !== attempt) return;
       columns.value = next;
-      preview.value = result;
+      show(result);
     } catch (failure) {
       if (mine !== attempt) return;
       const code = failure?.validationErrors?.file;
@@ -113,9 +136,10 @@ export function useGuestImport(eventId, lang) {
     busy.value = "importing";
     errorCode.value = "";
     try {
-      return await guestImportService.confirm(eventId.value, file.value, lang.value, columns.value);
+      return await guestImportService.confirm(eventId.value, file.value, lang.value, columns.value, decisions.value, importId);
     } catch (failure) {
-      errorCode.value = PLANNING_CODES.has(failure?.errorCode) ? failure.errorCode : "IMPORT_FAILED";
+      const code = failure?.validationErrors?.file;
+      errorCode.value = PLANNING_CODES.has(failure?.errorCode) ? failure.errorCode : FILE_CODES.has(code) ? code : "IMPORT_FAILED";
       return null;
     } finally {
       busy.value = "";
@@ -142,7 +166,7 @@ export function useGuestImport(eventId, lang) {
     download("errors", () => guestImportService.errors(eventId.value, file.value, lang.value, columns.value), filename);
 
   return {
-    file, preview, columns, busy, errorCode, step, importable,
-    reset, choose, nameColumn, confirm, downloadTemplate, downloadErrors,
+    file, preview, columns, decisions, busy, errorCode, step, importable,
+    reset, choose, nameColumn, decide, confirm, downloadTemplate, downloadErrors,
   };
 }

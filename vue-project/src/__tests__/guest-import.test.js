@@ -157,6 +157,38 @@ describe('the import dialog', () => {
     expect(wrapper.emitted('imported')).toHaveLength(1)
   })
 
+  it('asks about possible duplicates and sends what was decided, once for each confirmation (AG-10)', async () => {
+    const asks = (n, choice, code) => row(n, choice === 'ADD' ? 'NEW' : 'EXISTS', { choice, issues: [{ code, params: { name: 'Ана' } }] })
+    answers({
+      preview: { data: { newCount: 1, existingCount: 2, errorCount: 0, rows: [row(2, 'NEW'), asks(3, 'SKIP', 'NAME_ONLY'), asks(4, 'SKIP', 'NAME_ONLY'), asks(5, 'ADD', 'NAMESAKE')] } },
+      confirm: new Error('network'),
+    })
+    const wrapper = openDialog()
+    await pick(wrapper, xlsx())
+    expect(find(wrapper, 'import-confirm').text()).toBe('Увези 2 гости')
+    expect(find(wrapper, 'import-summary').text().replace(/\s+/g, ' ')).toBe('2 нови · 0 постојат · 0 со грешка · 2 се прескокнуваат')
+
+    const sent = () => { const body = api.post.mock.calls.at(-1)[1]; return [body.get('decision'), body.get('importId')] }
+    await find(wrapper, 'import-all-LINK').trigger('click')
+    await find(wrapper, 'import-choice-5').setValue('ADD')
+    expect(find(wrapper, 'import-confirm').text()).toBe('Увези 4 гости')
+    await find(wrapper, 'import-confirm').trigger('click')
+    await flushPromises()
+    const [decision, id] = sent()
+    expect(decision).toBe('3:LINK,4:LINK,5:ADD')
+    expect(id).toBeTruthy()
+
+    await find(wrapper, 'import-confirm').trigger('click')
+    await flushPromises()
+    expect(sent()).toEqual([decision, id])
+
+    await find(wrapper, 'import-choice-3').setValue('SKIP')
+    await find(wrapper, 'import-confirm').trigger('click')
+    await flushPromises()
+    expect(sent()[0]).toBe('3:SKIP,4:LINK,5:ADD')
+    expect(sent()[1]).not.toBe(id)
+  })
+
   it('says what the agency package allows apart from the limit of a file (AG-09)', async () => {
     api.get.mockResolvedValue({ data: { state: 'DRAFT', used: 2, limit: 5 } })
     const wrapper = openDialog()
@@ -257,10 +289,10 @@ describe('the guests page', () => {
     expect(find(wrapper, 'guest-import').exists()).toBe(true)
 
     const loads = api.get.mock.calls.length
-    wrapper.findComponent(GuestImportModal).vm.$emit('imported', { created: 120, filled: 8 })
+    wrapper.findComponent(GuestImportModal).vm.$emit('imported', { created: 120, filled: 8, unchanged: 2, skipped: 3 })
     await flushPromises()
 
-    expect(useToast().toasts.at(-1).message).toBe('Увезени 120 нови, дополнети 8.')
+    expect(useToast().toasts.at(-1).message).toBe('Додадени 120, поврзани 10, прескокнати 3.')
     expect(api.get.mock.calls.length).toBeGreaterThan(loads)
     onboardingStore.eventId = ''
   })

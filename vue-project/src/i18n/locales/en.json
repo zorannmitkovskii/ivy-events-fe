@@ -8177,7 +8177,8 @@
     "status": {
       "NEW": "New",
       "EXISTS": "Already listed",
-      "ERROR": "Error"
+      "ERROR": "Error",
+      "SKIPPED": "Skipped"
     },
     "col": {
       "row": "Row",
@@ -8205,7 +8206,11 @@
       "REPLY_KEPT": "The guest already has a reply, and it stays",
       "REPLY_UNKNOWN": "Status “{value}” is not recognised; will stay without a reply",
       "NAMESAKE": "Possible duplicate: {name} is already on the list with another contact",
-      "NAMESAKE_ROW": "Possible duplicate: {name} is also in row {row} with another contact"
+      "NAMESAKE_ROW": "Possible duplicate: {name} is also in row {row} with another contact",
+      "NAME_ONLY": "Possible duplicate: {name} is already on the list",
+      "NAME_ONLY_ROW": "Possible duplicate: {name} is also in row {row}",
+      "DIETARY_KEPT": "The guest already has a diet, and it stays",
+      "TABLE_KEPT": "The guest stays at “{name}”"
     },
     "errors": {
       "EMPTY": "The file is empty.",
@@ -8221,14 +8226,15 @@
       "DOWNLOAD_FAILED": "The download failed. Please try again.",
       "BR_AGENCY_EVENT_NOT_ACTIVATED": "The event is a draft. Activate it for planning to add guests.",
       "BR_AGENCY_EVENT_LIMIT": "All places for active events are taken. Archive a finished event or ask for a larger package.",
-      "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first."
+      "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first.",
+      "TOO_MANY_PEOPLE": "The guests and their companions are more than 5,000 people. Split the file into parts."
     },
     "downloadErrors": "Download the rows with errors",
     "errorsFile": "guests-with-errors",
     "otherFile": "Another file",
     "confirm": "Import {n} guest | Import {n} guests",
     "importing": "Importing...",
-    "done": "Imported {created} new, completed {filled}.",
+    "done": "Added {created}, linked {linked}, skipped {skipped}.",
     "companions": "+{n} companion | +{n} companions",
     "reply": {
       "CONFIRMED": "Confirmed",
@@ -8257,6 +8263,23 @@
         "CHILD": "Child",
         "DIETARY": "Diet",
         "NOTES": "Note"
+      }
+    },
+    "skipped": "{n} skipped",
+    "duplicates": {
+      "title": "Possible duplicates ({n})",
+      "body": "The same name is not always the same person. Choose for each row, or for all at once.",
+      "filter": "Possible duplicate",
+      "label": "What to do with {name}, row {row}",
+      "choice": {
+        "SKIP": "Skip",
+        "LINK": "Link to the one listed",
+        "ADD": "Add separately"
+      },
+      "all": {
+        "SKIP": "Skip all",
+        "LINK": "Link all",
+        "ADD": "Add all separately"
       }
     }
   },

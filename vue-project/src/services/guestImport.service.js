@@ -13,9 +13,10 @@ function chosen(columns) {
 
 /** The client's own Content-Type is JSON, and axios would turn the form — file
  *  and all — into JSON to match it. Undefined lets the browser set the right one. */
-function send(eventId, step, file, lang, columns, { params, ...config } = {}) {
+function send(eventId, step, file, lang, columns, { params, fields = {}, ...config } = {}) {
   const form = new FormData();
   form.append("file", file);
+  for (const [name, value] of Object.entries(fields)) if (value) form.append(name, value);
   return api.post(url(eventId, step), form, {
     params: { lang, ...chosen(columns), ...params },
     headers: { "Content-Type": undefined },
@@ -30,8 +31,13 @@ export const guestImportService = {
     return send(eventId, "preview", file, lang, columns).then(unwrap);
   },
 
-  confirm(eventId, file, lang, columns) {
-    return withPlanningActivation((params) => send(eventId, "confirm", file, lang, columns, { params })).then(unwrap);
+  /**
+   * @param {object} decisions what to do with each possible duplicate: {12: "LINK"}
+   * @param {string} importId the same for every try of one confirmation, so that it is written once
+   */
+  confirm(eventId, file, lang, columns, decisions, importId) {
+    const fields = { importId, decision: Object.entries(decisions ?? {}).map(([row, choice]) => `${row}:${choice}`).join(",") };
+    return withPlanningActivation((params) => send(eventId, "confirm", file, lang, columns, { params, fields })).then(unwrap);
   },
 
   /** The refused rows as a spreadsheet (Blob). */

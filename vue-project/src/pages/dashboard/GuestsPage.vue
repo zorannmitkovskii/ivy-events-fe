@@ -379,8 +379,8 @@ async function onRemind() {
   }
 }
 
-async function onImported({ created, filled }) {
-  toast.success(t("guestImport.done", { created, filled }));
+async function onImported({ created, filled = 0, unchanged = 0, skipped = 0 }) {
+  toast.success(t("guestImport.done", { created, linked: filled + unchanged, skipped }));
   await run();
 }
 

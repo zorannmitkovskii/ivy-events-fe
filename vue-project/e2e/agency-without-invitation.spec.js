@@ -53,7 +53,7 @@ function imported(column) {
   const named = column === '0:NAME'
   const guest = { rowNumber: 2, name: 'Ана Петрова', email: '', phone: '070111222', tableName: 'Маса 1', child: null, householdName: 'Кумови', companions: 2, reply: 'CONFIRMED', status: 'NEW', issues: [] }
   const rows = named ? [guest,
-    { ...guest, rowNumber: 3, name: 'Ана Петрова', phone: '070333444', companions: 0, reply: null, issues: [{ code: 'NAMESAKE', params: { name: 'Ана Петрова', row: 2 } }] },
+    { ...guest, rowNumber: 3, name: 'Ана Петрова', phone: '070333444', companions: 0, reply: null, choice: 'ADD', issues: [{ code: 'NAMESAKE', params: { name: 'Ана Петрова', row: 2 } }] },
     { ...guest, rowNumber: 4, name: 'Сара', status: 'ERROR', companions: 0, reply: null, issues: [{ code: 'COMPANIONS_INVALID', params: { value: 'многу' } }] }] : []
   return {
     rows, newCount: named ? 2 : 0, existingCount: 0, errorCount: named ? 1 : 0, hasName: named,
@@ -107,6 +107,9 @@ for (const [name, width] of [['a phone of 360 px', 360], ['a desktop', 1280]]) {
     await expect(dialog.getByTestId('import-row')).toHaveCount(3)
     await expect(dialog.getByTestId('import-confirm')).toBeEnabled()
     expect(await fits(page)).toBe(true)
+    await dialog.getByTestId('import-choice-3').selectOption('SKIP')
+    await expect(dialog.getByTestId('import-confirm')).toHaveText('Увези 1 гостин')
+    await dialog.getByTestId('import-duplicates').scrollIntoViewIfNeeded()
     await page.screenshot({ path: info.outputPath('import-preview.png') })
 
     await page.goBack()

@@ -45,7 +45,7 @@
       <template v-else>
         <p class="file-name">{{ file.name }}</p>
         <GuestImportColumns :columns="preview.columns" :chosen="columns" :has-name="preview.hasName" :disabled="!!busy" @choose="nameColumn" />
-        <GuestImportPreview v-if="preview.hasName !== false" :preview="preview" />
+        <GuestImportPreview v-if="preview.hasName !== false" :preview="preview" :decisions="decisions" :disabled="!!busy" @decide="decide" />
         <button
           v-if="preview.errorCount"
           type="button"
@@ -103,8 +103,8 @@ const emit = defineEmits(["close", "imported"]);
 const { t, locale } = useI18n();
 const dragging = ref(false);
 const {
-  file, preview, columns, busy, errorCode, step, importable,
-  reset, choose, nameColumn, confirm, downloadTemplate, downloadErrors,
+  file, preview, columns, decisions, busy, errorCode, step, importable,
+  reset, choose, nameColumn, decide, confirm, downloadTemplate, downloadErrors,
 } = useGuestImport(toRef(props, "eventId"), locale);
 
 const currentStep = computed(() => (busy.value === "importing" ? "import" : step.value));
