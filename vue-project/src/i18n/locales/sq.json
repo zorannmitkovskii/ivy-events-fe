@@ -2317,7 +2317,7 @@
     "live": "Drejtpërdrejt",
     "weddingEvent": "Ngjarja e Dasmës",
     "event": "Ngjarje",
-    "activeTasks": "Detyra Aktive",
+    "activeTasks": "Afatet këtë dhe javën tjetër",
     "highPriority": "me prioritet të lartë",
     "tablesSeating": "Tavolinat e Mbushura",
     "seated": "të vendosur",
@@ -5927,7 +5927,7 @@
       "soon": "{days} ditët e ardhshme",
       "soonNote": "Nga sot",
       "deadlines": "Afatet këtë javë",
-      "deadlinesNote": "Nga ngjarjet e dukshme",
+      "deadlinesNote": "7 ditët e ardhshme, pa të përfunduarat",
       "month": "Muaji",
       "monthNote": "Shigjetat e ndryshojnë muajin",
       "draftsNote": "Përfshirë {n} draft | Përfshirë {n} drafte"
@@ -9509,5 +9509,15 @@
     "full": "Të gjitha vendet për ngjarje aktive janë zënë ({limit}). Arkivoni një ngjarje të përfunduar ose kërkoni një paketë më të madhe.",
     "toEvents": "Te ngjarjet",
     "toUpgrade": "Kërko paketë më të madhe"
+  },
+  "taskPlan": {
+    "title": "Detyra të sugjeruara",
+    "intro": "Kemi një listë me {n} detyra të zakonshme për një ngjarje të tillë. Derisa ta zgjidhni, ato nuk janë në listën tuaj dhe nuk kanë afate as kujtesa.",
+    "introEmpty": "Për një ngjarje të tillë nuk kemi listë të gatshme. Filloni me një plan bosh dhe shtoni detyrat tuaja.",
+    "show": "Shiko sugjerimet",
+    "useTemplate": "Shto të {n} detyrat",
+    "useEmpty": "Fillo me plan bosh",
+    "draft": "Plani zgjidhet pasi ngjarja të aktivizohet për planifikim. Detyrat që i shtoni vetë janë menjëherë në listë.",
+    "toActivate": "Te aktivizimi"
   }
 }

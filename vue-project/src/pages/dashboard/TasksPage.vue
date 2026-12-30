@@ -28,6 +28,7 @@
       </template>
     </DashboardToolbar>
 
+    <TaskPlanCard v-if="onboardingStore.eventId" :event-id="String(onboardingStore.eventId)" @chosen="load" />
     <CatchUpPanel :tasks="catchUpTasks" :clear-tasks="clearCatchUp" @edit="openEditModal" />
 
     <TasksPanel
@@ -70,6 +71,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import DashboardToolbar from '@/components/dashboard/DashboardToolbar.vue';
 import ButtonMain from '@/components/generic/ButtonMain.vue';
+import TaskPlanCard from '@/components/agency/TaskPlanCard.vue';
 import CatchUpPanel from '@/components/dashboard/tables/CatchUpPanel.vue';
 import TasksPanel from '@/components/dashboard/tables/TasksPanel.vue';
 import TaskBoard from '@/components/dashboard/tables/TaskBoard.vue';

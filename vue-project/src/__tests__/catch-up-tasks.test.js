@@ -61,7 +61,8 @@ describe('the catch-up group', () => {
     await flushPromises()
 
     expect(api.post).toHaveBeenCalledWith('/events/e1/task-board/catch-up', { taskIds: ['a', 'b'], done: true })
-    expect(api.get).toHaveBeenCalledTimes(2)
+    // The list, read again; the suggested tasks are asked for once (AG-42).
+    expect(api.get.mock.calls.filter(([url]) => url === '/tasks')).toHaveLength(2)
   })
 
   it('asks before removing', async () => {

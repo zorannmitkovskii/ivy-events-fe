@@ -9,6 +9,16 @@ import { api } from "@/services/api";
  * guessing about its neighbours.
  */
 export const taskBoardService = {
+  /** What an agency's event could start with, and whether that is still to be chosen (AG-42). */
+  plan(eventId) {
+    return api.get(`/events/${encodeURIComponent(eventId)}/task-plan`);
+  },
+
+  /** @param plan "TEMPLATE" or "EMPTY" */
+  choosePlan(eventId, plan) {
+    return api.post(`/events/${encodeURIComponent(eventId)}/task-plan`, { plan });
+  },
+
   /** Rewrites one column, top to bottom, after a drop. */
   reorder(eventId, status, taskIds) {
     return api.put(

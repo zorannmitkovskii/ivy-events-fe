@@ -2485,7 +2485,7 @@
     "live": "Live",
     "weddingEvent": "Wedding Event",
     "event": "Event",
-    "activeTasks": "Active Tasks",
+    "activeTasks": "Due this week and next",
     "highPriority": "high priority",
     "tablesSeating": "Tables Filled",
     "seated": "seated",
@@ -5927,7 +5927,7 @@
       "soon": "Next {days} days",
       "soonNote": "From today",
       "deadlines": "Deadlines this week",
-      "deadlinesNote": "From events you can see",
+      "deadlinesNote": "The next 7 days, without finished ones",
       "month": "Month",
       "monthNote": "Use the arrows to change it",
       "draftsNote": "{n} draft included | {n} drafts included"
@@ -9509,5 +9509,15 @@
     "full": "All places for active events are taken ({limit}). Archive a finished event or ask for a larger package.",
     "toEvents": "To the events",
     "toUpgrade": "Ask for a larger package"
+  },
+  "taskPlan": {
+    "title": "Suggested tasks",
+    "intro": "We have a list of {n} usual tasks for an event like this. Until you choose it, they are not on your list and have no deadlines or reminders.",
+    "introEmpty": "We have no ready list for an event like this. Start with an empty plan and add your own tasks.",
+    "show": "See the suggestions",
+    "useTemplate": "Add all {n} tasks",
+    "useEmpty": "Start with an empty plan",
+    "draft": "The plan is chosen once the event is activated for planning. Tasks you add yourself are on the list at once.",
+    "toActivate": "Go to activation"
   }
 }
