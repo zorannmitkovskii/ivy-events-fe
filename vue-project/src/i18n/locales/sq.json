@@ -4176,7 +4176,11 @@
     },
     "notUploaded": "Nuk u ngarkuan: {names}.",
     "uploadAgain": "Provo përsëri",
-    "portfolioUnread": "Portofoli nuk u ngarkua. Fotot janë të ruajtura."
+    "portfolioUnread": "Portofoli nuk u ngarkua. Fotot janë të ruajtura.",
+    "agreed": {
+      "note": "Kjo datë është dakorduar me klientin përmes ofertës.",
+      "open": "Hap kërkesën"
+    }
   },
   "catering": {
     "title": "Menuja e restorantit",

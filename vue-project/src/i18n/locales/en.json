@@ -4412,7 +4412,11 @@
     },
     "notUploaded": "Not uploaded: {names}.",
     "uploadAgain": "Try again",
-    "portfolioUnread": "The portfolio did not load. Your photos are safe."
+    "portfolioUnread": "The portfolio did not load. Your photos are safe.",
+    "agreed": {
+      "note": "This date was agreed with the client through an offer.",
+      "open": "Open the inquiry"
+    }
   },
   "catering": {
     "title": "The venue’s menu",

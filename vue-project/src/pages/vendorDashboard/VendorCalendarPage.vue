@@ -132,7 +132,19 @@
             </div>
           </div>
 
-          <div class="booking-actions">
+          <!-- Agreed through an offer: both sides have to hear about a change,
+               so it is made in the conversation and not here. -->
+          <div v-if="booking.agreed" class="booking-actions agreed" data-testid="agreed-booking">
+            <p>{{ t('vendorPortal.agreed.note') }}</p>
+            <RouterLink
+              v-if="booking.inquiryId && mayOpenInbox"
+              class="btn-secondary"
+              :to="{ name: 'vendor.inbox', query: { inquiry: booking.inquiryId } }"
+            >
+              {{ t('vendorPortal.agreed.open') }}
+            </RouterLink>
+          </div>
+          <div v-else class="booking-actions">
             <button
               v-if="booking.status !== 'CONFIRMED'"
               class="btn-secondary"
@@ -174,10 +186,14 @@ import { useI18n } from "vue-i18n";
 import MonthCalendar from "@/components/vendor/MonthCalendar.vue";
 import VendorCalendarOverview from "@/components/vendor/VendorCalendarOverview.vue";
 import CalendarFeedLink from "@/components/vendor/CalendarFeedLink.vue";
+import { usePrivileges } from "@/composables/usePrivileges";
+import { privilegeForRoute } from "@/router/vendorTabs";
 import { vendorPortalService, vendorAvailabilityService } from "@/services/vendorPortal.service";
 import { unwrap as unwrapFeed, vendorWorkspaceService } from "@/services/vendorWorkspace.service";
 
 const { t, locale } = useI18n();
+const { can } = usePrivileges();
+const mayOpenInbox = computed(() => can(privilegeForRoute("vendor.inbox")));
 
 /** Kinds from the calendar feed drawn as markers; bookings have their own pills. */
 const MARKER_KINDS = new Set(["INQUIRY", "HOLD", "BLOCKED"]);
@@ -566,8 +582,26 @@ h1 {
 
 .booking-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.625rem;
+}
+
+.booking-actions.agreed {
+  align-items: center;
+}
+
+.booking-actions.agreed p {
+  margin: 0;
+  color: #6b665e;
+  font-size: 0.875rem;
+}
+
+.booking-actions.agreed a {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
 }
 
 /*
