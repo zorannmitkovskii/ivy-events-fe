@@ -18,18 +18,7 @@
     <div :id="`p-${active}`" class="panel-wrap" role="tabpanel" :aria-labelledby="`t-${active}`">
       <slot v-if="active === 'guests'" />
 
-      <template v-else-if="active === 'tables'">
-        <div class="tables">
-          <div v-for="table in sampleTables" :key="table.label" class="table">
-            <span>
-              <b>{{ $t(`home.planner.tables.${table.label}`) }}</b>
-              <small>{{ $t(`home.planner.tables.${table.group}`) }}</small>
-            </span>
-            <i v-for="(seat, i) in SEAT_POSITIONS" :key="i" class="seat" :class="{ e: table.free.includes(i) }" :style="seat"></i>
-          </div>
-        </div>
-        <p class="note">{{ $t('home.planner.tables.legend') }}</p>
-      </template>
+      <SeatingDemo v-else-if="active === 'tables'" />
 
       <div v-else-if="active === 'budget'" class="budget">
         <p class="note first">{{ $t('home.planner.budget.summary', { percent: SPENT }) }}</p>
@@ -51,31 +40,21 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import GalleryTile from '@/components/landingPage/GalleryTile.vue'
+import SeatingDemo from '@/components/landingPage/SeatingDemo.vue'
 
 /**
- * What the organiser has besides the answers: tables, budget, photos. Drawn
- * samples, not anybody's event; the answers themselves are the page's own
+ * What the organiser has besides the answers: tables to try, budget, photos.
+ * Samples, not anybody's event; the answers themselves are the page's own
  * (the slot).
  */
 const TABS = ['guests', 'tables', 'budget', 'gallery']
-const active = ref('guests')
+const props = defineProps({ start: { type: String, default: 'guests' } })
+const active = ref(props.start)
+watch(() => props.start, (tab) => { active.value = tab })
 
 const SPENT = 68
-const SEAT_POSITIONS = [
-  { top: '-6px', left: '50%' },
-  { right: '6px', top: '22%' },
-  { right: '6px', bottom: '22%' },
-  { bottom: '-6px', left: '50%' },
-  { left: '6px', bottom: '22%' },
-  { left: '6px', top: '22%' },
-]
-const sampleTables = [
-  { label: 'one', group: 'family', free: [] },
-  { label: 'two', group: 'friends', free: [2] },
-  { label: 'three', group: 'colleagues', free: [1, 2] },
-]
 const sampleBudget = [
   { row: 'venue', state: 'deposit' },
   { row: 'photographer', state: 'agreed' },
@@ -103,6 +82,5 @@ function onKeydown(event) {
 .note.first {margin:0 0 6px}
 @media (max-width:760px) {
   .ivy-site .panel-wrap {padding:16px}
-  .ivy-site .tables {gap:10px}
 }
 </style>

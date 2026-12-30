@@ -40,9 +40,9 @@
           </div>
         </div>
 
-        <div class="side">
+        <div id="demo-organiser" class="side">
           <h3>{{ $t('home.demo.asOrganiser') }}</h3>
-          <OrganiserTools>
+          <OrganiserTools :start="route?.query?.demo === 'seating' ? 'tables' : 'guests'">
             <p class="count" role="status" aria-live="polite" data-testid="demo-count">
               <b>{{ confirmed }}</b> {{ $t('home.demo.confirmed') }}
             </p>
@@ -74,6 +74,7 @@
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import OrganiserTools from '@/components/landingPage/OrganiserTools.vue'
 import { formatWeddingDateFull } from '@/utils/date'
@@ -92,6 +93,8 @@ const GUESTS = [
 ]
 
 const props = defineProps({ occasion: { type: String, default: 'WEDDING' } })
+/** `?demo=seating`, from the seating guide, opens the tables; the invitation can stay closed. */
+const route = useRoute()
 const { t, locale } = useI18n()
 const text = (key) => t(`home.examples.${props.occasion}.demo.${key}`)
 const opened = ref(false)
@@ -125,7 +128,7 @@ watch(() => props.occasion, restart)
 .sides {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:start}
 h3 {font-family:var(--ui);font-size:18px;font-weight:600;letter-spacing:0;margin-bottom:16px}
 
-.side {min-width:0}
+.side {min-width:0;scroll-margin-top:84px}
 .phone {width:min(300px,100%);margin-inline:auto}
 .names:focus {outline:none}
 .ivy-site .screen.envelope .opened {justify-content:flex-start;padding:52px 20px 20px;overflow-y:auto}

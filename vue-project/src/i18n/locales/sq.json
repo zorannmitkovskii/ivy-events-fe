@@ -1750,7 +1750,11 @@
       "ana": "Ana",
       "thatIsYou": "përgjigjja juaj do të shfaqet këtu",
       "justNow": "sapo u përgjigj",
-      "restart": "Fillo nga e para"
+      "restart": "Fillo nga e para",
+      "seating": {
+        "pick": "Zgjidhni një të ftuar",
+        "moved": "{name} ulet te: {table}."
+      }
     },
     "prices": {
       "lead": "Ftesën e krijoni dhe e redaktoni falas. Paguani një herë, para publikimit.",
@@ -9555,7 +9559,7 @@
     "needs": "Për dasmë ju duhet paketa {weddingPlan} për {weddingPlanPrice}: i përfshin të gjithë hapat. Hapat 1, 2 dhe 3 janë edhe në „{plan}“ për {planPrice} (ditëlindje, maturë, diplomim) dhe në „{companyPlan}“ për {companyPlanPrice} (ngjarje biznesi).",
     "example": {
       "title": "Ngjarje provë: 6 të ftuar, 2 tavolina",
-      "text": "Të ftuarit janë të trilluar. Kopjojeni tabelën për ta provuar, pastaj shënoni tuajt.",
+      "text": "Të ftuarit janë të trilluar. Shkarkojeni tabelën për ta provuar, pastaj shënoni tuajt.",
       "head": [
         "Emri dhe mbiemri",
         "Tavolina",
@@ -9592,7 +9596,9 @@
           "",
           ""
         ]
-      ]
+      ],
+      "download": "Shkarko tabelën (CSV)",
+      "file": "te-ftuar-prove"
     },
     "steps": [
       {
@@ -9623,8 +9629,8 @@
     "next": "Më tej",
     "links": [
       {
-        "path": "/#demo",
-        "text": "Provo një shembull"
+        "path": "/?demo=seating#demo-organiser",
+        "text": "Provo radhitjen në tavolina"
       },
       {
         "path": "/packages?category=wedding#compare",

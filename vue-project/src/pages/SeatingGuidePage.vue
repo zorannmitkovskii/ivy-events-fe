@@ -15,6 +15,7 @@
         <div class="wrap">
           <h2 id="guide-example">{{ $t('seatingGuide.example.title') }}</h2>
           <p>{{ $t('seatingGuide.example.text') }}</p>
+          <p class="row"><SeatingCsvButton class="btn btn-ghost" /></p>
           <table>
             <thead><tr><th v-for="head in tm('seatingGuide.example.head')" :key="head" scope="col">{{ head }}</th></tr></thead>
             <tbody><tr v-for="row in tm('seatingGuide.example.rows')" :key="row[0]"><td v-for="(cell, i) in row" :key="i">{{ cell }}</td></tr></tbody>
@@ -44,6 +45,7 @@ import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
+import SeatingCsvButton from '@/components/landingPage/SeatingCsvButton.vue'
 import Breadcrumb from '@/components/ui/Breadcrumb.vue'
 import { loadPackages, packagesOf } from '@/composables/usePackagePrices'
 import { generalValues } from '@/utils/packagePrice'

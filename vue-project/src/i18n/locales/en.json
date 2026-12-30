@@ -1918,7 +1918,11 @@
       "ana": "Ana",
       "thatIsYou": "your answer will appear here",
       "justNow": "answered just now",
-      "restart": "Start again"
+      "restart": "Start again",
+      "seating": {
+        "pick": "Choose a guest",
+        "moved": "{name} now sits at: {table}."
+      }
     },
     "prices": {
       "lead": "You make and edit the invitation for free. You pay once, before publishing.",
@@ -9555,7 +9559,7 @@
     "needs": "For a wedding you need the {weddingPlan} plan for {weddingPlanPrice}: it includes every step. Steps 1, 2 and 3 are also in “{plan}” for {planPrice} (birthday, prom, graduation) and in “{companyPlan}” for {companyPlanPrice} (corporate event).",
     "example": {
       "title": "A test event: 6 guests, 2 tables",
-      "text": "The guests are made up. Copy the table to try it, then enter your own.",
+      "text": "The guests are made up. Download the table to try it, then enter your own.",
       "head": [
         "Full name",
         "Table",
@@ -9592,7 +9596,9 @@
           "",
           ""
         ]
-      ]
+      ],
+      "download": "Download the table (CSV)",
+      "file": "test-guests"
     },
     "steps": [
       {
@@ -9623,8 +9629,8 @@
     "next": "What next",
     "links": [
       {
-        "path": "/#demo",
-        "text": "Try an example"
+        "path": "/?demo=seating#demo-organiser",
+        "text": "Try seating the guests"
       },
       {
         "path": "/packages?category=wedding#compare",
