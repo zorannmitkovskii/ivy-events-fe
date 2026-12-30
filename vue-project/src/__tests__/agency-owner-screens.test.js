@@ -260,15 +260,12 @@ describe('reports', () => {
       { name: 'A', status: 'ACTIVE', confirmedCount: 20, declinedCount: 5, awaitingCount: 25, lead: { name: 'Маја' } },
       { name: 'B', status: 'DRAFT', confirmedCount: 0, declinedCount: 0, awaitingCount: 0 },
     ] } })
-    mocks.agency.mockResolvedValue({ data: { monthly: [{ month: '2026-10', count: 2 }, { month: '2026-11', count: 1 }] } })
     const wrapper = await render(AgencyReportsPage)
 
-    const values = wrapper.findAll('.kpi strong').map((s) => s.text())
-    expect(values[0]).toBe('3')
-    expect(values[1]).toBe('50%')
-    expect(values[2]).toBe('24')
-    expect(wrapper.findAll('.month')).toHaveLength(2)
-    expect(wrapper.text()).toContain('24 overdue tasks')
+    expect(wrapper.find('[data-testid=report-active] strong').text()).toBe('1')
+    expect(wrapper.find('[data-testid=report-drafts] strong').text()).toBe('1')
+    expect(wrapper.find('[data-testid=report-rsvp] strong').text()).toBe('50%')
+    expect(wrapper.find('[data-testid=report-now]').text()).toContain('24 overdue tasks')
   })
 
   it('exports through the server and hands the file to the browser', async () => {

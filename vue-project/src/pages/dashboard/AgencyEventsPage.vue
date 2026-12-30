@@ -67,6 +67,11 @@
             <option v-for="days in periods" :key="days" :value="days">{{ days ? t('agencyWork.deadlines.nextDays', { n: days }) : t('agencyWork.events.todayOnly') }}</option>
           </select>
         </label>
+        <!-- Only when a report was opened from its figure: the period it was counted for (AG-118). -->
+        <template v-if="filters.dateFrom || filters.dateTo">
+          <label class="field"><span>{{ t('agencyScreens.reports.from') }}</span><input v-model="filters.dateFrom" type="date" /></label>
+          <label class="field"><span>{{ t('agencyScreens.reports.to') }}</span><input v-model="filters.dateTo" type="date" /></label>
+        </template>
         <label v-if="isOwner" class="field">
           <span>{{ t('agencyWork.table.lead') }}</span>
           <select v-model="filters.leadId">
@@ -186,6 +191,7 @@ import { useRoute, useRouter } from 'vue-router'
 const STATUSES = ['ACTIVE', 'DRAFT', 'PENDING', 'COMPLETED', 'SUSPENDED']
 const PERIODS = [0, 30, 90]
 const MAX_PERIOD_DAYS = 365
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const SEARCH_DEBOUNCE_MS = 250
 const VIEW_KEY = 'ivy.agencyEvents.view'
 
@@ -200,18 +206,20 @@ const lang = computed(() => route.params.lang || 'mk')
 /** The board's own questions: what is ahead, what is at risk, what is over budget (AG-43, AG-44). */
 const focusOptions = computed(() => (isOwner.value ? ['UPCOMING', 'RISK', 'OVER_BUDGET'] : ['UPCOMING', 'RISK']))
 
-const emptyFilters = () => ({ q: '', focus: '', status: '', withinDays: '', leadId: '', myRole: '' })
+const emptyFilters = () => ({ q: '', focus: '', status: '', withinDays: '', leadId: '', myRole: '', dateFrom: '', dateTo: '' })
 const filters = reactive({ ...emptyFilters(), ...filtersInAddress() })
 
 /** The filters live in the address, so going back from an event finds the same list (AG-08). */
 function filtersInAddress() {
-  const { q, focus, status, withinDays, leadId, myRole } = route.query ?? {}
+  const { q, focus, status, withinDays, leadId, myRole, dateFrom, dateTo } = route.query ?? {}
   const days = withinDays == null || withinDays === '' ? NaN : Number(withinDays)
   return {
     ...(typeof q === 'string' && { q }),
     ...(focusOptions.value.includes(focus) && { focus }),
     ...(STATUSES.includes(status) && { status }),
     ...(Number.isInteger(days) && days >= 0 && days <= MAX_PERIOD_DAYS && { withinDays: days }),
+    ...(ISO_DATE.test(dateFrom ?? '') && { dateFrom }),
+    ...(ISO_DATE.test(dateTo ?? '') && { dateTo }),
     ...(isOwner.value && typeof leadId === 'string' && { leadId }),
     ...(!isOwner.value && ['LEAD', 'ASSISTANT'].includes(myRole) && { myRole }),
   }
@@ -262,7 +270,7 @@ watch(() => filters.q, () => {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(load, SEARCH_DEBOUNCE_MS)
 })
-watch(() => [filters.focus, filters.status, filters.withinDays, filters.leadId, filters.myRole], load)
+watch(() => [filters.focus, filters.status, filters.withinDays, filters.leadId, filters.myRole, filters.dateFrom, filters.dateTo], load)
 onMounted(load)
 
 const hasFilters = computed(() => Object.values(filters).some((value) => value !== ''))

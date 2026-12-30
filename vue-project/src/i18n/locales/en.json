@@ -7441,7 +7441,7 @@
       "kpiActive": "Active events",
       "kpiActiveNote": "+ {n} draft | + {n} drafts",
       "kpiRsvp": "RSVP answers",
-      "kpiRsvpNote": "{answered} of {invited} invited",
+      "kpiRsvpNote": "{answered} of {invited} guests answered",
       "kpiOverdue": "Overdue tasks",
       "kpiOverdueNote": "On active events",
       "kpiSpent": "Recorded expenses",
@@ -7450,7 +7450,7 @@
       "byMonthHint": "How many events fall in each month.",
       "noMonths": "No dated events yet.",
       "intervention": "What needs intervention",
-      "interventionHint": "Each number leads to its source.",
+      "interventionHint": "As of today, for all upcoming active events, whatever period is chosen.",
       "overdueLine": "{n} overdue tasks",
       "overdueLineNote": "Open the tasks",
       "open": "Open",
@@ -7460,7 +7460,28 @@
       "budgetLine": "{n} event over budget | {n} events over budget",
       "budgetLineNote": "By recorded expenses",
       "review": "Review",
-      "note": "This report shows no revenue, client payments or margin: those need financial data of their own."
+      "note": "This report shows no revenue, client payments or margin: those need financial data of their own.",
+      "from": "From",
+      "to": "To",
+      "preset": {
+        "month": "This month",
+        "year": "This year",
+        "all": "All dates"
+      },
+      "backwards": "The start date is after the end date.",
+      "periodAll": "All of the agency's events, including those without a date.",
+      "periodOf": "Events dated {from} to {to}, both days included. Events without a date are not counted.",
+      "failed": "The report could not be loaded.",
+      "kpiDrafts": "Drafts",
+      "def": {
+        "active": "Activated, not finished or stopped",
+        "drafts": "Not activated yet",
+        "overdue": "Open past their due date, in active events"
+      },
+      "noGuests": "No invited guests",
+      "noBudget": "No budget entered",
+      "undated": "Without a date: {n}",
+      "nowUnavailable": "Today's state is not available."
     },
     "settings": {
       "tab": {

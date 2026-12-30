@@ -7441,7 +7441,7 @@
       "kpiActive": "Ngjarje aktive",
       "kpiActiveNote": "+ {n} draft | + {n} drafte",
       "kpiRsvp": "Përgjigje RSVP",
-      "kpiRsvpNote": "{answered} nga {invited} të ftuar",
+      "kpiRsvpNote": "{answered} nga {invited} mysafirë janë përgjigjur",
       "kpiOverdue": "Detyra me vonesë",
       "kpiOverdueNote": "Në ngjarjet aktive",
       "kpiSpent": "Shpenzime të regjistruara",
@@ -7450,7 +7450,7 @@
       "byMonthHint": "Sa ngjarje bien në çdo muaj.",
       "noMonths": "Ende nuk ka ngjarje me datë.",
       "intervention": "Çfarë kërkon ndërhyrje",
-      "interventionHint": "Çdo numër të çon te burimi.",
+      "interventionHint": "Gjendja sot, për të gjitha ngjarjet aktive të ardhshme, pavarësisht periudhës së zgjedhur.",
       "overdueLine": "{n} detyra me vonesë",
       "overdueLineNote": "Hap detyrat",
       "open": "Hap",
@@ -7460,7 +7460,28 @@
       "budgetLine": "{n} ngjarje mbi buxhet | {n} ngjarje mbi buxhet",
       "budgetLineNote": "Sipas shpenzimeve të regjistruara",
       "review": "Shiko",
-      "note": "Ky raport nuk tregon të ardhura, pagesa të klientëve ose marzh: për to nevojiten të dhëna financiare të veçanta."
+      "note": "Ky raport nuk tregon të ardhura, pagesa të klientëve ose marzh: për to nevojiten të dhëna financiare të veçanta.",
+      "from": "Nga data",
+      "to": "Deri më",
+      "preset": {
+        "month": "Këtë muaj",
+        "year": "Këtë vit",
+        "all": "Të gjitha datat"
+      },
+      "backwards": "Data e fillimit është pas datës së fundit.",
+      "periodAll": "Të gjitha ngjarjet e agjencisë, edhe ato pa datë.",
+      "periodOf": "Ngjarjet me datë nga {from} deri më {to}, të dyja ditët përfshirë. Ngjarjet pa datë nuk numërohen.",
+      "failed": "Raporti nuk u ngarkua.",
+      "kpiDrafts": "Draftet",
+      "def": {
+        "active": "Të aktivizuara, as të përfunduara as të ndaluara",
+        "drafts": "Ende të paaktivizuara",
+        "overdue": "Të hapura me afat të kaluar, në ngjarjet aktive"
+      },
+      "noGuests": "Nuk ka mysafirë të ftuar",
+      "noBudget": "Nuk ka buxhet të shënuar",
+      "undated": "Pa datë: {n}",
+      "nowUnavailable": "Gjendja aktuale nuk është e disponueshme."
     },
     "settings": {
       "tab": {

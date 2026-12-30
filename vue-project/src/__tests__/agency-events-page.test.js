@@ -66,13 +66,20 @@ describe('the owner\'s list', () => {
   it('opens with the filters in the address, and leaves the chosen ones there (AG-08)', async () => {
     Object.assign(address, { q: 'forum', withinDays: '90', leadId: 'u-maja', status: 'NONSENSE', myRole: 'LEAD', from: 'mail' })
     const wrapper = await render(data())
-    expect(eventsMock).toHaveBeenLastCalledWith({ q: 'forum', focus: '', status: '', withinDays: 90, leadId: 'u-maja', myRole: '' })
+    expect(eventsMock).toHaveBeenLastCalledWith({ q: 'forum', focus: '', status: '', withinDays: 90, leadId: 'u-maja', myRole: '', dateFrom: '', dateTo: '' })
     expect(wrapper.findAll('select').at(3).element.value).toBe('u-maja')
 
     await wrapper.findAll('select').at(1).setValue('DRAFT')
     await flushPromises()
     expect(replaceMock).toHaveBeenLastCalledWith({ query: { from: 'mail', q: 'forum', status: 'DRAFT', withinDays: '90', leadId: 'u-maja' } })
     expect(eventsQuery()).toEqual({ q: 'forum', status: 'DRAFT', withinDays: '90', leadId: 'u-maja' })
+  })
+
+  it('takes the period of the report it was opened from, and shows it (AG-118)', async () => {
+    Object.assign(address, { status: 'ACTIVE', dateFrom: '2027-01-01', dateTo: 'soon' })
+    const wrapper = await render(data())
+    expect(eventsMock).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'ACTIVE', dateFrom: '2027-01-01', dateTo: '' }))
+    expect(wrapper.findAll('input[type=date]').map((input) => input.element.value)).toEqual(['2027-01-01', ''])
   })
 
   it('opens the list a figure on the board was counted from: today, at risk, over budget (AG-43, AG-44)', async () => {
