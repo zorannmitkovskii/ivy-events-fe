@@ -153,6 +153,10 @@
     "seatingGuide": {
       "title": "Radhitja në tavolina dhe hyrja me QR: udhëzues",
       "description": "Si t’i importoni të ftuarit nga Excel, t’i radhitni në tavolina, ta gjejnë tavolinën me emër dhe t’i skanoni në hyrje. Shembull me 6 të ftuar."
+    },
+    "forAgencies": {
+      "title": "Për agjenci: ngjarjet e klientëve në një vend",
+      "description": "Hapësirë pune për agjenci që organizojnë ngjarje: klientë, ekip, detyra, kalendar dhe ofrues. Kërkoni qasje."
     }
   },
   "comingSoon": {
@@ -292,7 +296,8 @@
       "gift": "Dhuro një ftesë",
       "partnership": "Bashkëpunim",
       "saveTheDate": "Save the Date",
-      "qrGallery": "Galeri QR"
+      "qrGallery": "Galeri QR",
+      "forAgencies": "Për agjenci"
     },
     "copyright": "Të gjitha të drejtat e rezervuara.",
     "contact": {
@@ -9876,5 +9881,45 @@
     "public": "Lista publike",
     "toMine": "Te të mitë",
     "inList": "Në listën tuaj"
+  },
+  "forAgencies": {
+    "title": "Ngjarjet e të gjithë klientëve tuaj në një vend",
+    "lead": "Hapësirë pune për agjenci: kush e udhëheq çdo ngjarje, çfarë vonohet dhe çfarë vjen më pas.",
+    "open": "Hap hapësirën e punës",
+    "ask": "Kërko qasje për agjenci",
+    "terms": "Pyet për kushtet",
+    "termsNote": "Ekipi i Ivy e shqyrton çdo kërkesë. Kushtet i dakordojmë me secilën agjenci.",
+    "exampleTitle": "Kështu duket hapësira e punës",
+    "exampleAlt": "Paneli i një agjencie me ngjarje, detyra dhe ekip",
+    "exampleNote": "Shembull me klientë dhe shuma të trilluara.",
+    "getsTitle": "Çfarë merrni",
+    "gets": [
+      {
+        "title": "Ngjarje",
+        "text": "Të gjitha ngjarjet e klientëve, me organizator përgjegjës dhe afate."
+      },
+      {
+        "title": "Ekipi dhe lejet",
+        "text": "Secili anëtar i sheh ngjarjet e veta. Ju vendosni çfarë tjetër mund të hapë."
+      },
+      {
+        "title": "Detyra dhe kalendar",
+        "text": "Çfarë vonohet, çfarë vjen më pas dhe kush e bën."
+      },
+      {
+        "title": "Marrëveshjet",
+        "text": "Ndiqeni klientin nga kërkesa e parë deri te kontrata."
+      },
+      {
+        "title": "Ofruesit",
+        "text": "Oferta, marrëveshje dhe pagesa për çdo ngjarje."
+      },
+      {
+        "title": "Raporte",
+        "text": "Pasqyrë e ngjarjeve, buxheteve dhe punës së ekipit."
+      }
+    ],
+    "pricesLine": "Organizoni ngjarje për klientë?",
+    "pricesLink": "Hapësira e punës për agjenci"
   }
 }

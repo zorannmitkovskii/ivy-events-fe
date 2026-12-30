@@ -153,6 +153,10 @@
     "seatingGuide": {
       "title": "Seating plan and QR check-in: a guide with an example",
       "description": "How to import guests from Excel, seat them by table, let them find it by name and scan them at the door. An example with 6 guests and 2 tables."
+    },
+    "forAgencies": {
+      "title": "For agencies: your clients’ events in one place",
+      "description": "A workspace for agencies that run events: clients, team, tasks, calendar and vendors. Ask for access."
     }
   },
   "homepageFaqs": [
@@ -460,7 +464,8 @@
       "gift": "Give an invitation",
       "partnership": "Partnership",
       "saveTheDate": "Save the Date",
-      "qrGallery": "QR gallery"
+      "qrGallery": "QR gallery",
+      "forAgencies": "For agencies"
     },
     "copyright": "All rights reserved.",
     "contact": {
@@ -9876,5 +9881,45 @@
     "public": "Public directory",
     "toMine": "To mine",
     "inList": "In your list"
+  },
+  "forAgencies": {
+    "title": "All your clients’ events in one place",
+    "lead": "A workspace for agencies: who leads each event, what is late and what comes next.",
+    "open": "Open the workspace",
+    "ask": "Ask for agency access",
+    "terms": "Ask about terms",
+    "termsNote": "The Ivy team reviews every application. We agree the terms with each agency.",
+    "exampleTitle": "What the workspace looks like",
+    "exampleAlt": "An agency dashboard with events, tasks and team",
+    "exampleNote": "An example with made-up clients and amounts.",
+    "getsTitle": "What you get",
+    "gets": [
+      {
+        "title": "Events",
+        "text": "All your clients’ events, with a lead organiser and deadlines."
+      },
+      {
+        "title": "Team and permissions",
+        "text": "Each member sees their own events. You decide what else they can open."
+      },
+      {
+        "title": "Tasks and calendar",
+        "text": "What is late, what comes next and who is on it."
+      },
+      {
+        "title": "Pipeline",
+        "text": "Follow a client from the first enquiry to the contract."
+      },
+      {
+        "title": "Vendors",
+        "text": "Quotes, bookings and payments per event."
+      },
+      {
+        "title": "Reports",
+        "text": "An overview of events, budgets and the team’s work."
+      }
+    ],
+    "pricesLine": "Do you run events for clients?",
+    "pricesLink": "The workspace for agencies"
   }
 }

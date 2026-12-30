@@ -33,6 +33,7 @@ export const STATIC_PAGES = [
   { path: 'pricing', seoKey: 'pricing', canonical: 'packages' },
   { path: 'qr-galerija', seoKey: 'qrGallery' },
   { path: 'raspored-po-masi', seoKey: 'seatingGuide' },
+  { path: 'za-agencii', seoKey: 'forAgencies' },
   { path: 'save-the-date', seoKey: 'saveTheDate' },
   { path: 'faq', seoKey: 'faq' },
   { path: 'about', seoKey: 'about' },
@@ -245,6 +246,15 @@ export function pagesFor(lang, messages, data, baseUrl) {
       heading = t('seatingGuide.title')
       lead = t('seatingGuide.lead')
       extra = seatingGuideHtml()
+      schema = crumbs([title, page.path])
+    } else if (page.seoKey === 'forAgencies') {
+      const agency = messages[lang].forAgencies
+      heading = agency.title
+      lead = agency.lead
+      extra = [
+        list([link(`${url('auth/signup')}?type=agency`, agency.ask), link(`${url('contact')}?topic=partnership`, agency.terms)]), paragraph(agency.termsNote),
+        heading2(agency.getsTitle), ...agency.gets.map((item) => paragraph(`${item.title}. ${item.text}`)),
+      ].join('\n')
       schema = crumbs([title, page.path])
     } else if (page.seoKey === 'Blog') {
       // The guides are read without JavaScript too (R30-07); the posts have files of their own.

@@ -57,7 +57,7 @@ const DESIGN_ROUTES = new Set(["weddingInvitation", "weddingInvitationPrivate"])
 // The home page too: a guest opening an invitation does not wait for it. main.js
 // asks for it at once when it is the page being opened.
 /** Pages that draw no design: they do not wait for the colourings of all of them. */
-export const SHOWS_NO_DESIGN = new Set(["home", "packages", "pricing", "qrGallery", "seatingGuide", "faq", "about", "terms", "privacy"]);
+export const SHOWS_NO_DESIGN = new Set(["home", "packages", "pricing", "qrGallery", "seatingGuide", "forAgencies", "faq", "about", "terms", "privacy"]);
 
 const HomePage = () => import("@/pages/marketing/HomePage.vue");
 const PricingPage = () => import("@/pages/marketing/PricingPage.vue");
@@ -120,6 +120,7 @@ const routes = [
       // The guests' photo gallery, sold on its own or with an invitation.
       { path: "qr-galerija", name: "qrGallery", component: () => import("@/pages/QrGalleryPage.vue") },
       { path: "raspored-po-masi", name: "seatingGuide", component: () => import("@/pages/SeatingGuidePage.vue") },
+      { path: "za-agencii", name: "forAgencies", component: () => import("@/pages/ForAgenciesPage.vue") },
       // TD-21: an invitation given as a gift, and its buyer's own page (the
       // token is the key to it, so it is never indexed).
       { path: "gift", name: "gift", component: () => import("@/pages/gift/GiftPage.vue") },
