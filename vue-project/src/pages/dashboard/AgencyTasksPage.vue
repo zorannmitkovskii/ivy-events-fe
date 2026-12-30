@@ -57,6 +57,7 @@
           <span>{{ t('agencyTasks.filter.event') }}</span>
           <select v-model="filters.eventId">
             <option value="">{{ t('agencyTasks.allEvents') }}</option>
+            <option :value="ACTIVE_EVENTS">{{ t('agencyTasks.activeEvents') }}</option>
             <option v-for="event in board.events" :key="event.eventId" :value="event.eventId">{{ event.name }}</option>
           </select>
         </label>
@@ -151,6 +152,7 @@
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import AgencyTaskBoard from '@/components/agency/AgencyTaskBoard.vue'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
@@ -162,6 +164,8 @@ import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 import { formatDay, initials } from '@/utils/agencyFormat.js'
 
 const UNASSIGNED = '__none__'
+/** Every event the board counts: active and not past. */
+const ACTIVE_EVENTS = 'ACTIVE'
 const WEEK_DAYS = 7
 const VIEW_KEY = 'ivy.agencyTasks.view'
 const SCOPE_KEY = 'ivy.agencyTasks.scope'
@@ -171,9 +175,15 @@ const { isOwner } = useAgencyRole()
 const { openEvent } = useOpenAgencyEvent()
 
 const board = reactive({ tasks: [], team: [], events: [] })
-const filters = reactive({ when: 'all', eventId: '', assignee: '' })
+const asked = useRoute().query ?? {}
+const filters = reactive({
+  when: ['overdue', 'week'].includes(asked.when) ? asked.when : 'all',
+  eventId: typeof asked.event === 'string' ? asked.event : '',
+  assignee: '',
+})
 const view = ref(readView())
-const scope = ref(readScope())
+// The board's figures say whose tasks they counted; otherwise the last choice stands.
+const scope = ref(['mine', 'all'].includes(asked.scope) ? asked.scope : readScope())
 const loading = ref(true)
 const error = ref('')
 const myId = getUserId()
@@ -191,12 +201,15 @@ onMounted(async () => {
 })
 
 function dueWithinWeek(task) {
-  if (!task.dueAt || task.overdue) return false
+  if (!task.dueAt || task.overdue || task.status === 'DONE') return false
   const due = new Date(task.dueAt)
   const limit = new Date()
   limit.setDate(limit.getDate() + WEEK_DAYS)
+  limit.setHours(23, 59, 59, 999)
   return due >= new Date(new Date().toDateString()) && due <= limit
 }
+
+const activeEvents = computed(() => new Set(board.events.filter((event) => event.active).map((event) => event.eventId)))
 
 const shown = computed(() =>
   board.tasks.filter((task) => {
@@ -204,7 +217,7 @@ const shown = computed(() =>
     if (scope.value === 'mine' && task.assignee?.id !== myId && !(isOwner.value && !task.assignee)) return false
     if (filters.when === 'overdue' && !task.overdue) return false
     if (filters.when === 'week' && !dueWithinWeek(task)) return false
-    if (filters.eventId && task.eventId !== filters.eventId) return false
+    if (filters.eventId === ACTIVE_EVENTS ? !activeEvents.value.has(task.eventId) : filters.eventId && task.eventId !== filters.eventId) return false
     if (filters.assignee === UNASSIGNED && task.assignee) return false
     if (filters.assignee && filters.assignee !== UNASSIGNED && task.assignee?.id !== filters.assignee) return false
     return true

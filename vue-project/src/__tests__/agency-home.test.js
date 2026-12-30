@@ -203,3 +203,66 @@ describe('the range', () => {
     expect(homeMock).toHaveBeenLastCalledWith(14)
   })
 })
+
+describe('what wants attention today (AG-43)', () => {
+  const kpis = { ...ownerHome().kpis, events: 4, todayEvents: 1, tasksThisWeek: 3, drafts: 2 }
+  const today = (wrapper) => Object.fromEntries(['events', 'overdue', 'week', 'drafts'].map((key) => {
+    const line = wrapper.find(`[data-testid="today-${key}"]`)
+    return [key, `${line.find('strong').text()} ${line.attributes('href')}`]
+  }))
+
+  it('opens the agency\'s lists from an owner\'s figures', async () => {
+    roles.add('AGENCY')
+    const wrapper = await render({ ...ownerHome(), kpis })
+    expect(today(wrapper)).toEqual({
+      events: '1 /en/agency/events?focus=UPCOMING&withinDays=0',
+      overdue: '5 /en/agency/tasks?when=overdue&event=ACTIVE&scope=all',
+      week: '3 /en/agency/tasks?when=week&event=ACTIVE&scope=all',
+      drafts: '2 /en/agency/events?status=DRAFT',
+    })
+    expect(wrapper.findAll('.kpis a').map((one) => one.attributes('href'))).toEqual([
+      '/en/agency/events?focus=UPCOMING', '/en/agency/events?focus=UPCOMING&withinDays=30',
+      '/en/agency/tasks?when=overdue&event=ACTIVE&scope=all', '/en/agency/events?focus=OVER_BUDGET',
+    ])
+  })
+
+  it('opens a member\'s own tasks from a member\'s figures', async () => {
+    roles.add('AGENCY_MEMBER')
+    const wrapper = await render({ ...memberHome(), kpis: { ...kpis, myOverdueTasks: 3 } })
+    expect(today(wrapper).overdue).toBe('3 /en/agency/tasks?when=overdue&event=ACTIVE&scope=mine')
+  })
+
+  it('offers another try after a failure, and says "no events" only once the server did', async () => {
+    roles.add('AGENCY')
+    homeMock.mockRejectedValueOnce(new Error('down')).mockResolvedValue({ data: { data: { ...ownerHome(), events: [], deadlines: [], attention: [], kpis: { ...kpis, events: 0, drafts: 0 } } } })
+    const wrapper = mount(AgencyHomePage, { global: { plugins: [i18n], stubs: { RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } } } })
+    await flushPromises()
+    expect(wrapper.find('.empty-state').exists()).toBe(false)
+    await wrapper.find('[data-testid="retry-home"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.find('.empty-state').exists()).toBe(true)
+  })
+
+  it('does not call an agency with past events a new one', async () => {
+    roles.add('AGENCY')
+    const wrapper = await render({ ...ownerHome(), events: [], deadlines: [], attention: [], kpis: { ...kpis, drafts: 0 } })
+    expect(wrapper.text()).toContain('No events ahead')
+    expect(wrapper.find('[data-testid="today-overdue"]').exists()).toBe(true)
+  })
+})
+
+describe('events at risk (AG-44)', () => {
+  it('gives the reason, who answers for it and the way to the tasks', async () => {
+    roles.add('AGENCY')
+    const wrapper = await render({ ...ownerHome(), riskWindowDays: 7, attention: [
+      { eventId: 'e-1', eventName: 'Марија & Филип', kind: 'OPEN_TASKS', count: 1, daysUntil: 0, lead: { id: 'u-ivana', name: 'Ивана' }, subjects: [] },
+    ] })
+    const panel = wrapper.find('.attention')
+    expect(panel.text()).toContain('1 open task · the event is today · lead: Ивана')
+    expect(panel.text()).toContain('events in the next 7 days')
+    expect(panel.find('[data-testid="risk-events"]').attributes('href')).toBe('/en/agency/events?focus=RISK')
+    await panel.findAll('.segments button').at(1).trigger('click')
+    expect(panel.findAll('.item')).toHaveLength(1)
+  })
+})

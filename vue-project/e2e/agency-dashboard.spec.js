@@ -188,3 +188,26 @@ test('with an invitation the same event goes on to its design', async ({ page })
   expect(sent).toHaveLength(1)
   expect(sent[0].withInvitation).toBe(true)
 })
+
+test('the board says what wants attention today and opens the list behind each figure (AG-43, AG-44)', async ({ page }, info) => {
+  const risky = { ...ownerHome, riskWindowDays: 7,
+    kpis: { ...ownerHome.kpis, events: 3, todayEvents: 1, tasksThisWeek: 4, drafts: 2 },
+    attention: [
+      { eventId: 'e-1', eventName: 'Марија & Филип', kind: 'TASKS', count: 8, daysUntil: 0, lead: { id: IVANA, name: 'Ивана' }, subjects: [] },
+      { eventId: 'e-1', eventName: 'Марија & Филип', kind: 'OPEN_TASKS', count: 3, daysUntil: 0, lead: { id: IVANA, name: 'Ивана' }, subjects: [] },
+    ] }
+  await signIn(page, { userId: OWNER, eventId: 'none', lang: 'mk', roles: ['AGENCY', 'USER'] })
+  await stubApi(page, { home: risky, events: { viewer: 'OWNER', available: 1, riskWindowDays: 7, rows: [row()], organizers: [] }, privileges: OWNER_PRIVILEGES })
+  for (const [name, width, height] of [['phone', 360, 800], ['desktop', 1366, 900]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/mk/agency/dashboard')
+    await expect(page.getByTestId('today-events')).toContainText('1')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.getByTestId('today-events').scrollIntoViewIfNeeded()
+    await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true })
+  }
+  await page.getByTestId('today-events').click()
+  await expect(page).toHaveURL(/agency\/events\?focus=UPCOMING&withinDays=0/)
+  expect(eventCalls.at(-1)).toEqual({ focus: 'UPCOMING', withinDays: '0' })
+  await expect(page.getByTestId('events-focus')).toHaveValue('UPCOMING')
+})

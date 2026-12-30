@@ -56,7 +56,7 @@ describe('the owner\'s list', () => {
   it('filters by lead organizer on the server', async () => {
     const wrapper = await render(data())
 
-    const leadSelect = wrapper.findAll('select').at(2)
+    const leadSelect = wrapper.findAll('select').at(3)
     await leadSelect.setValue('u-maja')
     await flushPromises()
 
@@ -66,13 +66,23 @@ describe('the owner\'s list', () => {
   it('opens with the filters in the address, and leaves the chosen ones there (AG-08)', async () => {
     Object.assign(address, { q: 'forum', withinDays: '90', leadId: 'u-maja', status: 'NONSENSE', myRole: 'LEAD', from: 'mail' })
     const wrapper = await render(data())
-    expect(eventsMock).toHaveBeenLastCalledWith({ q: 'forum', status: '', withinDays: 90, leadId: 'u-maja', myRole: '' })
-    expect(wrapper.findAll('select').at(2).element.value).toBe('u-maja')
+    expect(eventsMock).toHaveBeenLastCalledWith({ q: 'forum', focus: '', status: '', withinDays: 90, leadId: 'u-maja', myRole: '' })
+    expect(wrapper.findAll('select').at(3).element.value).toBe('u-maja')
 
-    await wrapper.findAll('select').at(0).setValue('DRAFT')
+    await wrapper.findAll('select').at(1).setValue('DRAFT')
     await flushPromises()
     expect(replaceMock).toHaveBeenLastCalledWith({ query: { from: 'mail', q: 'forum', status: 'DRAFT', withinDays: '90', leadId: 'u-maja' } })
     expect(eventsQuery()).toEqual({ q: 'forum', status: 'DRAFT', withinDays: '90', leadId: 'u-maja' })
+  })
+
+  it('opens the list a figure on the board was counted from: today, at risk, over budget (AG-43, AG-44)', async () => {
+    Object.assign(address, { focus: 'RISK', withinDays: '0' })
+    const wrapper = await render({ ...data(), riskWindowDays: 14 })
+    expect(eventsMock).toHaveBeenLastCalledWith(expect.objectContaining({ focus: 'RISK', withinDays: 0 }))
+    expect(wrapper.find('[data-testid="events-focus"]').text()).toContain('At risk (14 days)')
+    const periods = wrapper.findAll('select').at(2)
+    expect(periods.element.selectedOptions[0].text).toBe('Today')
+    expect(periods.findAll('option').map((one) => one.text())).toContain('Next 14 days')
   })
 
   it('says which event has no invitation and offers one only to who may add it (AG-08)', async () => {
@@ -128,7 +138,7 @@ describe('a member\'s list', () => {
     const wrapper = await render(data())
 
     expect(wrapper.text()).not.toContain('All organizers')
-    const roleSelect = wrapper.findAll('select').at(2)
+    const roleSelect = wrapper.findAll('select').at(3)
     await roleSelect.setValue('LEAD')
     await flushPromises()
 

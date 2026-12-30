@@ -18,6 +18,7 @@ const { tasksMock, moveMock, assignMock } = vi.hoisted(() => ({
   assignMock: vi.fn(),
 }))
 const roles = new Set()
+const address = {}
 
 vi.mock('@/services/agencyWorkspace.service', () => ({ agencyWorkspaceService: { tasks: tasksMock } }))
 vi.mock('@/services/taskBoard.service', () => ({ taskBoardService: { move: moveMock, assign: assignMock } }))
@@ -28,7 +29,7 @@ vi.mock('@/services/auth.service', () => ({
 }))
 vi.mock('vue-router', async () => ({
   ...(await vi.importActual('vue-router')),
-  useRoute: () => ({ params: { lang: 'en' } }),
+  useRoute: () => ({ params: { lang: 'en' }, query: address }),
   useRouter: () => ({ push: vi.fn() }),
 }))
 
@@ -63,6 +64,7 @@ beforeEach(() => {
   moveMock.mockReset().mockResolvedValue({ data: {} })
   assignMock.mockReset().mockResolvedValue({ data: {} })
   localStorage.clear()
+  for (const key of Object.keys(address)) delete address[key]
 })
 
 describe('an owner', () => {
@@ -196,5 +198,25 @@ describe('a member', () => {
     await wrapper.findAll('.view-switch button').at(1).trigger('click')
     expect(wrapper.find('.task-card select').exists()).toBe(false)
     expect(wrapper.find('.task-card[data-task="t-2"]').text()).toContain('Маја')
+  })
+})
+
+describe('opened from the board (AG-43)', () => {
+  const soon = new Date(Date.now() + 86400000).toISOString().slice(0, 19)
+
+  it('shows the tasks the figure counted, and does not change the remembered choice', async () => {
+    roles.add('AGENCY')
+    localStorage.setItem('ivy.agencyTasks.scope', 'mine')
+    Object.assign(address, { when: 'week', event: 'ACTIVE', scope: 'all' })
+    const tasks = [
+      { id: 'w-1', eventId: 'e-1', title: 'Menu', status: 'PENDING', dueAt: soon, overdue: false, assignee: MAJA },
+      { id: 'w-2', eventId: 'e-1', title: 'Done already', status: 'DONE', dueAt: soon, overdue: false, assignee: MAJA },
+      { id: 'w-3', eventId: 'e-2', title: 'Past event', status: 'PENDING', dueAt: soon, overdue: false, assignee: MAJA },
+    ]
+    tasksMock.mockResolvedValue({ data: { ...board(), tasks, events: [{ eventId: 'e-1', name: 'A', active: true }, { eventId: 'e-2', name: 'B', active: false }] } })
+    const wrapper = mount(AgencyTasksPage, { global: { plugins: [i18n] } })
+    await flushPromises()
+    expect(rowTitles(wrapper)).toEqual(['Menu'])
+    expect(localStorage.getItem('ivy.agencyTasks.scope')).toBe('mine')
   })
 })

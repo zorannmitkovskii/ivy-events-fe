@@ -13,7 +13,10 @@
     <DraftImportCard :for-agency="mayCreateEvents" />
     <NewAgencyEventDialog v-if="mayCreateEvents" :open="creating" @close="creating = false" />
 
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <div v-if="error" class="failed" role="alert">
+      <p class="error">{{ error }}</p>
+      <button type="button" class="btn btn-sm" :disabled="loading" data-testid="retry-home" @click="load">{{ t('agencyWork.home.retry') }}</button>
+    </div>
     <p v-else-if="loading && !home" class="loading">{{ t('common.loading') }}</p>
 
     <EmptyDashboard
@@ -31,29 +34,37 @@
       @go="creating = true"
     />
 
+    <EmptyDashboard
+      v-if="home && !isEmpty && !home.events.length"
+      :title="t('agencyWork.home.noneAheadTitle')"
+      :body="t('agencyWork.home.noneAheadBody')"
+      :action="t('agencyWork.home.openEvents')"
+      :to="`/${lang}/agency/events`"
+    />
+
     <template v-if="home && !isEmpty">
       <!-- The four the Agency-Organizer design asks for, per role. Each leads to
            where its number comes from. -->
       <div class="kpis">
-        <RouterLink :to="`/${lang}/agency/events`" class="kpi">
+        <RouterLink :to="links.active" class="kpi">
           <span>{{ isOwner ? t('agencyWork.kpi.inProgress') : t('agencyWork.kpi.myEvents') }}</span>
           <strong>{{ home.kpis.activeEvents }}</strong>
           <small>{{ isOwner ? activeNote : t('agencyWork.kpi.leadOrAssistant') }}</small>
         </RouterLink>
 
-        <RouterLink :to="`/${lang}/agency/calendar`" class="kpi">
+        <RouterLink :to="links.soon(home.riskWindowDays)" class="kpi">
           <span>{{ t('agencyWork.kpi.soon', { days: home.riskWindowDays }) }}</span>
           <strong>{{ home.kpis.activeEventsSoon }}</strong>
           <small>{{ soonNote }}</small>
         </RouterLink>
 
-        <RouterLink :to="`/${lang}/agency/tasks`" :class="['kpi', { danger: overdueFigure > 0 }]">
+        <RouterLink :to="links.overdue" :class="['kpi', { danger: overdueFigure > 0 }]">
           <span>{{ isOwner ? t('agencyWork.kpi.overdue') : t('agencyWork.kpi.myOverdue') }}</span>
           <strong>{{ overdueFigure }}</strong>
           <small>{{ overdueNote }}</small>
         </RouterLink>
 
-        <RouterLink v-if="isOwner" :to="`/${lang}/agency/events`" :class="['kpi', { warn: home.kpis.overBudgetEvents > 0 }]">
+        <RouterLink v-if="isOwner" :to="links.overBudget" :class="['kpi', { warn: home.kpis.overBudgetEvents > 0 }]">
           <span>{{ t('agencyWork.kpi.overBudget') }}</span>
           <strong>{{ home.kpis.overBudgetEvents ?? 0 }}</strong>
           <small>{{ t('agencyWork.kpi.overBudgetNote') }}</small>
@@ -65,6 +76,8 @@
         </button>
       </div>
 
+      <AgencyToday :kpis="home.kpis" :is-owner="isOwner" :lang="lang" />
+
       <div class="section-line">
         <div>
           <h2>{{ isOwner ? t('agencyWork.home.attentionTitle') : t('agencyWork.home.priorityTitle') }}</h2>
@@ -74,7 +87,7 @@
       </div>
 
       <div class="two-col">
-        <AgencyAttentionPanel :items="home.attention" :events="home.events" />
+        <AgencyAttentionPanel :items="home.attention" :events="home.events" :window-days="home.riskWindowDays" :all-link="links.risk" />
         <AgencyDeadlinesPanel v-model:range="range" :items="home.deadlines" :today="home.today" />
       </div>
 
@@ -119,6 +132,7 @@ import EmptyDashboard from '@/components/dashboard/EmptyDashboard.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import DraftImportCard from '@/components/agency/DraftImportCard.vue'
 import NewAgencyEventDialog from '@/components/agency/NewAgencyEventDialog.vue'
+import AgencyToday from '@/components/agency/AgencyToday.vue'
 import AgencyAttentionPanel from '@/components/agency/AgencyAttentionPanel.vue'
 import AgencyDeadlinesPanel from '@/components/agency/AgencyDeadlinesPanel.vue'
 import AgencyEventsTable from '@/components/agency/AgencyEventsTable.vue'
@@ -128,6 +142,7 @@ import AgencyVendorDecisions from '@/components/agency/AgencyVendorDecisions.vue
 import AgencyBudgetPanel from '@/components/agency/AgencyBudgetPanel.vue'
 import AgencyAwaitingGuests from '@/components/agency/AgencyAwaitingGuests.vue'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
+import { boardLinks } from '@/utils/agencyBoardLinks'
 import { getErrorMessage } from '@/services/apiError'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 import { useAgencyRole } from '@/composables/useAgencyRole'
@@ -139,6 +154,7 @@ const { openEvent } = useOpenAgencyEvent()
 const { isOwner, mayCreateEvents } = useAgencyRole()
 
 const lang = computed(() => route.params.lang || 'mk')
+const links = computed(() => boardLinks(lang.value, isOwner.value))
 const creating = ref(false)
 
 const home = ref(null)
@@ -162,8 +178,15 @@ async function load() {
 onMounted(load)
 watch(range, load)
 
-/** A brand-new agency, or a member not yet put on anything. */
-const isEmpty = computed(() => home.value && !home.value.events.length && (!home.value.deadlines.length || home.value.kpis.drafts))
+/**
+ * A brand-new agency, a member not yet put on anything, or drafts alone. Only an
+ * answer can say so: a failed request leaves `home` empty and shows the error (AG-43).
+ */
+const isEmpty = computed(() => {
+  if (!home.value || home.value.events.length) return false
+  const { events: known = 0, drafts = 0 } = home.value.kpis
+  return drafts > 0 || (!known && !home.value.deadlines.length)
+})
 
 const overdueFigure = computed(() =>
   isOwner.value ? home.value.kpis.overdueTasks : home.value.kpis.myOverdueTasks ?? 0,
@@ -202,7 +225,7 @@ const awaitingNote = computed(() => {
 /** The nearest event inside the agency's risk window, by name — the design's note under "next N days". */
 const soonNote = computed(() => {
   const nearest = home.value.events.find((row) => row.daysUntil != null && row.daysUntil <= home.value.riskWindowDays)
-  return nearest ? nearest.name : t('agencyWork.kpi.nothingSoon')
+  return nearest ? nearest.name : t('agencyWork.kpi.nothingSoon', { days: home.value.riskWindowDays })
 })
 
 function firstName(fullName) {
@@ -289,7 +312,16 @@ function scrollTo(id) {
   gap: 16px;
 }
 
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
 .error {
+  margin: 0;
   color: var(--rose-ink);
 }
 

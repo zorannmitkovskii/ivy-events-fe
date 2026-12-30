@@ -47,6 +47,13 @@
           <input v-model="filters.q" type="search" :placeholder="t('agencyWork.events.searchPlaceholder')" />
         </label>
         <label class="field">
+          <span>{{ t('agencyWork.events.focus') }}</span>
+          <select v-model="filters.focus" data-testid="events-focus">
+            <option value="">{{ t('agencyWork.events.focusAll') }}</option>
+            <option v-for="one in focusOptions" :key="one" :value="one">{{ t(`agencyWork.events.focusOf.${one}`, { days: riskWindowDays }) }}</option>
+          </select>
+        </label>
+        <label class="field">
           <span>{{ t('agencyWork.events.status') }}</span>
           <select v-model="filters.status">
             <option value="">{{ t('agencyWork.events.allStatuses') }}</option>
@@ -57,7 +64,7 @@
           <span>{{ t('agencyWork.events.period') }}</span>
           <select v-model="filters.withinDays">
             <option value="">{{ t('agencyWork.events.allDates') }}</option>
-            <option v-for="days in PERIODS" :key="days" :value="days">{{ t('agencyWork.deadlines.nextDays', { n: days }) }}</option>
+            <option v-for="days in periods" :key="days" :value="days">{{ days ? t('agencyWork.deadlines.nextDays', { n: days }) : t('agencyWork.events.todayOnly') }}</option>
           </select>
         </label>
         <label v-if="isOwner" class="field">
@@ -177,7 +184,8 @@ import { rememberEventsQuery } from '@/utils/agencyEventsQuery'
 import { useRoute, useRouter } from 'vue-router'
 
 const STATUSES = ['ACTIVE', 'DRAFT', 'PENDING', 'COMPLETED', 'SUSPENDED']
-const PERIODS = [30, 90]
+const PERIODS = [0, 30, 90]
+const MAX_PERIOD_DAYS = 365
 const SEARCH_DEBOUNCE_MS = 250
 const VIEW_KEY = 'ivy.agencyEvents.view'
 
@@ -189,16 +197,21 @@ const router = useRouter()
 const creating = ref(false)
 const lang = computed(() => route.params.lang || 'mk')
 
-const emptyFilters = () => ({ q: '', status: '', withinDays: '', leadId: '', myRole: '' })
+/** The board's own questions: what is ahead, what is at risk, what is over budget (AG-43, AG-44). */
+const focusOptions = computed(() => (isOwner.value ? ['UPCOMING', 'RISK', 'OVER_BUDGET'] : ['UPCOMING', 'RISK']))
+
+const emptyFilters = () => ({ q: '', focus: '', status: '', withinDays: '', leadId: '', myRole: '' })
 const filters = reactive({ ...emptyFilters(), ...filtersInAddress() })
 
 /** The filters live in the address, so going back from an event finds the same list (AG-08). */
 function filtersInAddress() {
-  const { q, status, withinDays, leadId, myRole } = route.query ?? {}
+  const { q, focus, status, withinDays, leadId, myRole } = route.query ?? {}
+  const days = withinDays == null || withinDays === '' ? NaN : Number(withinDays)
   return {
     ...(typeof q === 'string' && { q }),
+    ...(focusOptions.value.includes(focus) && { focus }),
     ...(STATUSES.includes(status) && { status }),
-    ...(PERIODS.includes(Number(withinDays)) && { withinDays: Number(withinDays) }),
+    ...(Number.isInteger(days) && days >= 0 && days <= MAX_PERIOD_DAYS && { withinDays: days }),
     ...(isOwner.value && typeof leadId === 'string' && { leadId }),
     ...(!isOwner.value && ['LEAD', 'ASSISTANT'].includes(myRole) && { myRole }),
   }
@@ -210,6 +223,9 @@ function keepInAddress() {
   rememberEventsQuery(chosen)
   router.replace({ query: { ...others, ...chosen } })
 }
+
+/** The usual periods, the agency's risk window, and the one a link from the board came with. */
+const periods = computed(() => [...new Set([...PERIODS, riskWindowDays.value, ...(filters.withinDays === '' ? [] : [filters.withinDays])])].sort((a, b) => a - b))
 
 const rows = ref([])
 const available = ref(0)
@@ -246,7 +262,7 @@ watch(() => filters.q, () => {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(load, SEARCH_DEBOUNCE_MS)
 })
-watch(() => [filters.status, filters.withinDays, filters.leadId, filters.myRole], load)
+watch(() => [filters.focus, filters.status, filters.withinDays, filters.leadId, filters.myRole], load)
 onMounted(load)
 
 const hasFilters = computed(() => Object.values(filters).some((value) => value !== ''))

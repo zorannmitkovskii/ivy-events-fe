@@ -6008,7 +6008,8 @@
     "assignFailed": "The assignee was not changed: {reason}",
     "empty": "No tasks match the chosen filters.",
     "scopeMine": "Mine",
-    "scopeAll": "All"
+    "scopeAll": "All",
+    "activeEvents": "Active events"
   },
   "agencyVendors": {
     "title": "Suppliers",
@@ -6714,7 +6715,7 @@
     },
     "attention": {
       "title": "Next actions",
-      "subtitle": "Open the event or the task straight from the list.",
+      "subtitle": "Overdue tasks, and open work for events in the next {days} days.",
       "events": "{n} event | {n} events",
       "filterLabel": "Filter alerts",
       "segment": {
@@ -6726,12 +6727,15 @@
       "kind": {
         "TASKS": "Tasks",
         "GUESTS": "Guests",
-        "VENDORS": "Vendor"
+        "VENDORS": "Vendor",
+        "OPEN_TASKS": "Open tasks"
       },
       "tasks": "{n} overdue tasks · event is {when} · lead: {lead}",
-      "guests": "{n} guests have not answered · event is {when} · send a reminder",
-      "vendors": "Awaiting confirmation ({n}): {names}",
-      "empty": "Nothing needs urgent attention."
+      "guests": "{n} guests have not answered · event is {when} · send a reminder · lead: {lead}",
+      "vendors": "Awaiting confirmation ({n}): {names} · lead: {lead}",
+      "empty": "Nothing needs urgent attention.",
+      "noDate": "without a date",
+      "openTasks": "{n} open task · the event is {when} · lead: {lead} | {n} open tasks · the event is {when} · lead: {lead}"
     },
     "deadlines": {
       "title": "This week",
@@ -6800,7 +6804,7 @@
       "overBudget": "Over budget",
       "overBudgetNote": "From recorded expenses",
       "noRsvp": "No RSVP answer",
-      "nothingSoon": "No event in the next 30 days",
+      "nothingSoon": "No event in the next {days} days",
       "nextDays": "{n} in the next {days} days"
     },
     "home": {
@@ -6819,7 +6823,10 @@
       "openEvents": "Open events",
       "draftsTitle": "You have {n} draft | You have {n} drafts",
       "draftsBody": "A draft takes no place in the package. Once you activate it for planning, its guests, tasks and deadlines show on the dashboard.",
-      "continueDraft": "Continue with the draft"
+      "continueDraft": "Continue with the draft",
+      "retry": "Try again",
+      "noneAheadTitle": "No events ahead",
+      "noneAheadBody": "Finished and past events are under Events."
     },
     "events": {
       "ownerTitle": "All events",
@@ -6866,13 +6873,28 @@
       "kpiOverBudgetNote": "Events with recorded expenses",
       "kpiMyLateNote": "Only tasks assigned to you",
       "kpiRsvpNote": "On my events shown",
-      "kpiSplit": "Active: {active} · drafts: {drafts}"
+      "kpiSplit": "Active: {active} · drafts: {drafts}",
+      "focus": "View",
+      "focusAll": "All",
+      "focusOf": {
+        "UPCOMING": "Active and upcoming",
+        "RISK": "At risk ({days} days)",
+        "OVER_BUDGET": "Over budget"
+      },
+      "todayOnly": "Today"
     },
     "invitation": {
       "NONE": "No invitation",
       "DRAFT": "Invitation: draft",
       "PUBLISHED": "Invitation: published",
       "add": "Add invitation"
+    },
+    "todayStrip": {
+      "title": "Today",
+      "events": "event today | events today",
+      "overdue": "overdue task | overdue tasks",
+      "week": "due in the next 7 days | due in the next 7 days",
+      "drafts": "draft | drafts"
     }
   },
   "vendorWork": {

@@ -6008,7 +6008,8 @@
     "assignFailed": "Përgjegjësi nuk u ndryshua: {reason}",
     "empty": "Asnjë detyrë për filtrat e zgjedhur.",
     "scopeMine": "Të miat",
-    "scopeAll": "Të gjitha"
+    "scopeAll": "Të gjitha",
+    "activeEvents": "Ngjarjet aktive"
   },
   "agencyVendors": {
     "title": "Furnitorë",
@@ -6714,7 +6715,7 @@
     },
     "attention": {
       "title": "Veprimet e radhës",
-      "subtitle": "Hap ngjarjen ose detyrën direkt nga lista.",
+      "subtitle": "Detyra me vonesë dhe punë e hapur për ngjarjet në {days} ditët e ardhshme.",
       "events": "{n} ngjarje | {n} ngjarje",
       "filterLabel": "Filtro paralajmërimet",
       "segment": {
@@ -6726,12 +6727,15 @@
       "kind": {
         "TASKS": "Detyrat",
         "GUESTS": "Mysafirët",
-        "VENDORS": "Furnitor"
+        "VENDORS": "Furnitor",
+        "OPEN_TASKS": "Detyra të hapura"
       },
       "tasks": "{n} detyra me vonesë · ngjarja është {when} · përgjegjës: {lead}",
-      "guests": "{n} mysafirë pa përgjigje · ngjarja është {when} · dërgo një kujtesë",
-      "vendors": "Në pritje të konfirmimit ({n}): {names}",
-      "empty": "Asgjë nuk kërkon vëmendje urgjente."
+      "guests": "{n} mysafirë pa përgjigje · ngjarja është {when} · dërgo një kujtesë · përgjegjës: {lead}",
+      "vendors": "Në pritje të konfirmimit ({n}): {names} · përgjegjës: {lead}",
+      "empty": "Asgjë nuk kërkon vëmendje urgjente.",
+      "noDate": "pa datë",
+      "openTasks": "{n} detyrë e hapur · ngjarja është {when} · përgjegjës: {lead} | {n} detyra të hapura · ngjarja është {when} · përgjegjës: {lead}"
     },
     "deadlines": {
       "title": "Këtë javë",
@@ -6800,7 +6804,7 @@
       "overBudget": "Mbi buxhet",
       "overBudgetNote": "Sipas shpenzimeve të regjistruara",
       "noRsvp": "Pa përgjigje RSVP",
-      "nothingSoon": "Asnjë ngjarje në 30 ditët e ardhshme",
+      "nothingSoon": "Asnjë ngjarje në {days} ditët e ardhshme",
       "nextDays": "{n} në {days} ditët e ardhshme"
     },
     "home": {
@@ -6819,7 +6823,10 @@
       "openEvents": "Hap ngjarjet",
       "draftsTitle": "Keni {n} draft | Keni {n} drafte",
       "draftsBody": "Drafti nuk zë vend në paketë. Kur ta aktivizoni për planifikim, mysafirët, detyrat dhe afatet do të shfaqen në panel.",
-      "continueDraft": "Vazhdo me draftin"
+      "continueDraft": "Vazhdo me draftin",
+      "retry": "Provo përsëri",
+      "noneAheadTitle": "Nuk ka ngjarje përpara",
+      "noneAheadBody": "Ngjarjet e përfunduara dhe të kaluara janë te Ngjarjet."
     },
     "events": {
       "ownerTitle": "Të gjitha ngjarjet",
@@ -6866,13 +6873,28 @@
       "kpiOverBudgetNote": "Ngjarje me shpenzime të regjistruara",
       "kpiMyLateNote": "Vetëm detyrat e caktuara për ty",
       "kpiRsvpNote": "Në ngjarjet e mia të shfaqura",
-      "kpiSplit": "Aktive: {active} · drafte: {drafts}"
+      "kpiSplit": "Aktive: {active} · drafte: {drafts}",
+      "focus": "Pamja",
+      "focusAll": "Të gjitha",
+      "focusOf": {
+        "UPCOMING": "Aktive që vijnë",
+        "RISK": "Në rrezik ({days} ditë)",
+        "OVER_BUDGET": "Mbi buxhet"
+      },
+      "todayOnly": "Sot"
     },
     "invitation": {
       "NONE": "Pa ftesë",
       "DRAFT": "Ftesa: draft",
       "PUBLISHED": "Ftesa: e publikuar",
       "add": "Shto ftesë"
+    },
+    "todayStrip": {
+      "title": "Sot",
+      "events": "ngjarje sot | ngjarje sot",
+      "overdue": "detyrë me vonesë | detyra me vonesë",
+      "week": "afat në 7 ditët e ardhshme | afate në 7 ditët e ardhshme",
+      "drafts": "draft | drafte"
     }
   },
   "vendorWork": {
