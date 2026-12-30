@@ -44,13 +44,15 @@ describe('consent', () => {
     expect(hasConsent()).toBe(true)
   })
 
-  it('sends the answer as given rather than assuming one', async () => {
+  it('sends nothing for no answer or a refusal, and counts from the moment it is given', async () => {
     await track('CONTENT_VIEW', { category: 'WEDDING' })
-    expect(recordEvent.mock.calls[0][0].consented).toBe(false)
+    localStorage.setItem('cookie_consent', 'rejected')
+    await track('CONTENT_VIEW', { category: 'WEDDING' })
+    expect(recordEvent).not.toHaveBeenCalled()
 
     accept()
     await track('CONTENT_VIEW', { category: 'WEDDING' })
-    expect(recordEvent.mock.calls[1][0].consented).toBe(true)
+    expect(recordEvent.mock.calls[0][0].consented).toBe(true)
   })
 })
 
@@ -84,6 +86,7 @@ describe('the session id', () => {
 
 describe('failure', () => {
   it('never lets a counter break the page', async () => {
+    accept()
     recordEvent.mockRejectedValue(new Error('Network error'))
 
     // No assertion on the error because there must not be one to catch: a

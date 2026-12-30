@@ -8,9 +8,9 @@ const SESSION_KEY = 'ivy_content_session'
  *
  * <p>Two rules decide everything here.
  *
- * <p>First, consent is read, never assumed. Without it the call still goes out
- * and the server keeps a count with no identifier that outlives the request —
- * so declining changes what is stored, not whether the page works.
+ * <p>First, consent is read, never assumed. Without it nothing leaves the
+ * browser, and the server would refuse it anyway: a visitor who declined is
+ * not in the report, not even as a number (AD-05).
  *
  * <p>Second, nothing personal is ever sent. The session id is a random string
  * generated in the browser and belongs to no account, which is why a report
@@ -56,10 +56,11 @@ function randomId() {
  * to know that a counter failed.
  */
 export async function track(kind, { postId = null, category = null, locale = null } = {}) {
+  if (!hasConsent()) return
   try {
     await contentService.recordEvent({
       sessionId: sessionId(),
-      consented: hasConsent(),
+      consented: true,
       kind,
       postId,
       category,

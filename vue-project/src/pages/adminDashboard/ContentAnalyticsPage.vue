@@ -44,14 +44,15 @@
       </p>
 
       <!--
-        The attribution model is printed beside the numbers rather than kept in
-        a document nobody opens. Two people reading the same figure under
-        different assumptions about what counts is how a growth argument goes
-        in circles for a month.
+        What the figures mean is printed beside them rather than kept in a
+        document nobody opens: which days are counted, and separately how far
+        back a view may lie and still be credited (AD-05).
       -->
-      <p class="model">{{ report.attributionModel }}</p>
-
-      <p class="privacy">{{ t('contentAnalytics.privacy') }}</p>
+      <ul class="model">
+        <li>{{ t('contentAnalytics.defPeriod', { days: report.windowDays }) }}</li>
+        <li>{{ t('contentAnalytics.defAttribution', { days: report.attributionDays ?? 30 }) }}</li>
+        <li>{{ t('contentAnalytics.privacy') }}</li>
+      </ul>
     </template>
   </div>
 </template>
@@ -105,6 +106,10 @@ async function load() {
 .funnel dt { font-size: 0.8rem; color: #777; }
 .funnel dd { margin: 0; font-size: 1.5rem; font-weight: 600; }
 .journeys { margin: 0.25rem 0; }
+ul.model {
+  padding-left: 18px;
+}
+
 .model { color: #555; font-size: 0.88rem; }
 .privacy { color: #777; font-size: 0.82rem; margin-top: 1rem; }
 </style>
