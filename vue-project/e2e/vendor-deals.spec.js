@@ -75,7 +75,7 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 850 }], ['pho
     await page.goto('/mk/dashboard/events/quotes')
     await page.getByTestId('accept-q-1').click()
     await page.screenshot({ path: info.outputPath('ask.png') })
-    await page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Прифати' }).click()
+    await page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Прифати ја цената' }).click()
     await expect(page.getByTestId('booking-stage')).toHaveText('Задржано, се бара аванс')
     await expect(page.locator('[role=dialog], [role=alertdialog]')).toHaveCount(0)
     await expect(page.getByTestId('accept-q-1')).toHaveCount(0)
