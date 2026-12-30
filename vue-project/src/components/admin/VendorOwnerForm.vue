@@ -58,7 +58,7 @@ const props = defineProps({
   preselect: { type: String, default: '' },
 })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const vendors = ref([])
 const vendorId = ref(props.preselect)
@@ -99,9 +99,8 @@ async function submit() {
     firstName.value = ''
     lastName.value = ''
   } catch (e) {
-    // 409 carries the server's own sentence ("already has an account…"),
-    // which says more than anything this form could.
-    error.value = getErrorMessage(e, { 409: t('vendorOwner.alreadyHasAccount') })
+    // Two refusals: the vendor has its owner, or the address has an account. The server says which.
+    error.value = getErrorMessage(e, { 409: e?.detail && locale.value === 'mk' ? e.detail : t('vendorOwner.taken') })
   } finally {
     saving.value = false
   }

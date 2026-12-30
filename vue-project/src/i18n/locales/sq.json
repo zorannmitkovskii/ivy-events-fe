@@ -519,7 +519,10 @@
       "codeLabel": "Kodi nga email-i",
       "invalidCode": "Kodi është i gabuar ose ka skaduar. Kërkoni një të ri.",
       "changeEmail": "Ndrysho email-in",
-      "resent": "Dërguam një kod të ri. Kodi i mëparshëm nuk vlen më."
+      "resent": "Dërguam një kod të ri. Kodi i mëparshëm nuk vlen më.",
+      "newTitle": "Vendosni fjalëkalimin",
+      "newSubtitle": "Shkruani e-postën ku e morët ftesën. Do t'ju dërgojmë një kod njëpërdorimësh.",
+      "newCta": "Vendos fjalëkalimin"
     },
     "reset": {
       "title": "Krijoni një fjalëkalim të ri",
@@ -5206,7 +5209,9 @@
     "inquiries": "Kërkesa të nisura",
     "events": "Evente të krijuara",
     "journeys": "{withJourney} nga {total} sesione shkuan më tej se leximi.",
-    "privacy": "Pa të dhëna personale. Sesionet janë anonime dhe pa pëlqim mbahet vetëm një numër."
+    "privacy": "Pëlqimi: numërohen vetëm vizitat që kanë pranuar cookies. Pa pëlqim nuk regjistrohet asgjë, as si numër, prandaj shifrat e vërteta janë më të larta.",
+    "defPeriod": "Periudha: shifrat janë për {days} ditët e fundit.",
+    "defAttribution": "Atribuimi: një veprim i atribuohet përmbajtjes së fundit të parë në të njëjtën vizitë, më së shumti {days} ditë para tij. Kjo nuk varet nga periudha e zgjedhur."
   },
   "adminOverview": {
     "title": "Paneli i platformës",
@@ -6522,7 +6527,7 @@
     "noReferrers": "Të gjitha vizitat ishin direkte.",
     "noData": "Pa të dhëna",
     "loading": "Po ngarkohet…",
-    "privacy": "Numërohen vetëm vizitorët që pranuan cookie. Pa emra, pa email, pa adresa IP. Të ardhurat lexohen nga pagesat, jo nga numëruesi.",
+    "privacy": "Numërohen vetëm vizitat që kanë pranuar cookies. Pa pëlqim nuk regjistrohet asgjë, as si numër. Nuk ruajmë emra, e-posta apo adresa IP. Të ardhurat lexohen nga pagesat, jo nga ky numërim.",
     "errors": "Gabime",
     "errorVisitors": "Vizita me gabim",
     "topErrors": "Gabimet më të shpeshta",
@@ -7945,7 +7950,7 @@
   "vendorOwner": {
     "alreadyHasAccount": "Ky ofrues tashmë ka një llogari. Përdoruesit e tjerë i shton pronari.",
     "title": "Llogaria e furnitorit",
-    "hint": "Krijon llogarinë që drejton furnitorin (roli VENDOR). Një fjalëkalim i përkohshëm dërgohet me email. Një furnitor që ka tashmë llogari nuk mund të marrë pronar të dytë — stafin e shton pronari.",
+    "hint": "Krijon llogarinë që drejton furnitorin. Pronari merr një email me lidhje për të vendosur fjalëkalimin e vet. Një furnitor që ka tashmë llogari nuk mund të marrë pronar të dytë: stafin e shton pronari.",
     "vendor": "Furnitori",
     "pickVendor": "Zgjidhni furnitorin…",
     "email": "Emaili i pronarit",
@@ -7953,9 +7958,10 @@
     "lastName": "Mbiemri",
     "submit": "Cakto pronarin",
     "saving": "Po krijohet…",
-    "created": "Llogaria {email} u krijua për {vendor}. Fjalëkalimi i përkohshëm u dërgua me email.",
+    "created": "Llogaria {email} u krijua për {vendor}. Dërguam email me lidhje për vendosjen e fjalëkalimit.",
     "failed": "Llogaria nuk u krijua.",
-    "loadFailed": "Furnitorët nuk u ngarkuan."
+    "loadFailed": "Furnitorët nuk u ngarkuan.",
+    "taken": "Furnitori ka tashmë llogari, ose e-posta është në përdorim."
   },
   "listPager": {
     "label": "Faqet",
@@ -8564,7 +8570,7 @@
   },
   "vendorOpen": {
     "title": "Ofrues i ri",
-    "hint": "Hap një draft dhe llogari për pronarin. Fjalëkalimi i përkohshëm dërgohet me email. Nëse llogaria ekziston, ajo lidhet.",
+    "hint": "Hap një draft dhe llogari për pronarin, i cili merr email me lidhje për të vendosur fjalëkalimin e vet. Nëse llogaria ekziston, ajo lidhet.",
     "submit": "Krijo ofruesin",
     "done": "{vendor} u krijua si draft për {email}."
   },

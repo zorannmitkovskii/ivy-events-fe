@@ -687,7 +687,10 @@
       "codeLabel": "Code from the email",
       "invalidCode": "The code is wrong or has expired. Ask for a new one.",
       "changeEmail": "Change email",
-      "resent": "We sent a new code. The previous one no longer works."
+      "resent": "We sent a new code. The previous one no longer works.",
+      "newTitle": "Set your password",
+      "newSubtitle": "Enter the address your invitation was sent to. We will email you a one-time code.",
+      "newCta": "Set password"
     },
     "reset": {
       "title": "Create a new password",
@@ -5206,7 +5209,9 @@
     "inquiries": "Inquiries started",
     "events": "Events created",
     "journeys": "{withJourney} of {total} sessions went further than reading.",
-    "privacy": "No personal data. Sessions are anonymous, and without consent only a count is kept."
+    "privacy": "Consent: only visits that accepted cookies are counted. Without consent nothing is recorded, not even a number, so the real figures are higher.",
+    "defPeriod": "Period: the figures cover the last {days} days.",
+    "defAttribution": "Attribution: an action is credited to the last content viewed in the same visit, at most {days} days before it. This does not depend on the chosen period."
   },
   "adminOverview": {
     "title": "Platform dashboard",
@@ -6522,7 +6527,7 @@
     "noReferrers": "Every visit was direct.",
     "noData": "No data",
     "loading": "Loading…",
-    "privacy": "Only visitors who accepted cookies are counted. No names, no email addresses, no IP addresses. Revenue is read from payments, not from the counter.",
+    "privacy": "Only visits that accepted cookies are counted. Without consent nothing is recorded, not even a number. We keep no names, emails or IP addresses. Revenue is read from payments, not from this count.",
     "errors": "Errors",
     "errorVisitors": "Visits with an error",
     "topErrors": "Most frequent errors",
@@ -7945,7 +7950,7 @@
   "vendorOwner": {
     "alreadyHasAccount": "This vendor already has an account. Its owner adds further users.",
     "title": "Vendor account",
-    "hint": "Creates the account that runs the vendor (role VENDOR). A temporary password is emailed. A vendor that already has an account cannot get a second owner — its owner adds the staff.",
+    "hint": "Creates the account that runs the vendor. The owner gets an email with a link to set their own password. A vendor that already has an account cannot get a second owner: its owner adds the staff.",
     "vendor": "Vendor",
     "pickVendor": "Choose a vendor…",
     "email": "Owner's email",
@@ -7953,9 +7958,10 @@
     "lastName": "Last name",
     "submit": "Set owner",
     "saving": "Creating…",
-    "created": "Account {email} created for {vendor}. A temporary password was emailed.",
+    "created": "Account {email} created for {vendor}. We emailed a link to set the password.",
     "failed": "The account was not created.",
-    "loadFailed": "Vendors could not be loaded."
+    "loadFailed": "Vendors could not be loaded.",
+    "taken": "The vendor already has an account, or the address is already in use."
   },
   "listPager": {
     "label": "Pages",
@@ -8564,7 +8570,7 @@
   },
   "vendorOpen": {
     "title": "New vendor",
-    "hint": "Opens a draft and an account for the owner. A temporary password is emailed. If the account already exists, it is linked.",
+    "hint": "Opens a draft and an account for the owner, who gets an email with a link to set their own password. If the account already exists, it is linked.",
     "submit": "Create vendor",
     "done": "{vendor} was created as a draft for {email}."
   },

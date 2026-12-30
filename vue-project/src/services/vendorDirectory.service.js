@@ -108,7 +108,7 @@ export const vendorApplicationService = {
 
   /**
    * Creates the account that runs one vendor (role VENDOR on it). The server
-   * emails it a temporary password, and refuses with 409 when the vendor
+   * emails its owner how to set a password, and refuses with 409 when the vendor
    * already has an account — after that, its owner adds the staff.
    */
   createOwner(vendorId, { email, firstName, lastName }) {

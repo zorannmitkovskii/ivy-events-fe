@@ -5,8 +5,8 @@
       <!-- Step 1: Enter email -->
       <template v-if="step === 'email'">
         <AuthCardTitle
-          :title="$t('auth.forgot.title')"
-          :subtitle="$t('auth.forgot.subtitle')"
+          :title="isNew ? $t('auth.forgot.newTitle') : $t('auth.forgot.title')"
+          :subtitle="isNew ? $t('auth.forgot.newSubtitle') : $t('auth.forgot.subtitle')"
         />
 
         <form class="auth-form" @submit.prevent="onSendCode">
@@ -106,7 +106,7 @@
           <p v-if="formError" class="error">{{ formError }}</p>
 
           <ButtonMain
-            :label="$t('auth.reset.cta')"
+            :label="isNew ? $t('auth.forgot.newCta') : $t('auth.reset.cta')"
             variant="main"
             type="submit"
             class="auth-submit-btn"
@@ -176,6 +176,9 @@ const lang = computed(() => route.params.lang || 'mk');
 
 /** Where they were headed when they were asked to sign in; it survives the reset. */
 const backTo = computed(() => internalRedirect(route.query));
+
+/** Opened from the mail of an account made for them: there is no password to have forgotten (AD-04). */
+const isNew = computed(() => route.query.new === '1');
 
 const step = ref('email'); // 'email' | 'code' | 'done'
 const email = ref("");

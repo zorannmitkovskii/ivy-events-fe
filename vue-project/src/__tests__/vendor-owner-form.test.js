@@ -37,7 +37,7 @@ describe('setting a vendor owner', () => {
     expect(options).toContain('Кетеринг Вардар')
   })
 
-  it('creates the owner for the chosen vendor and says a temporary password was emailed', async () => {
+  it('creates the owner for the chosen vendor and says how to set a password was emailed', async () => {
     service.createOwner.mockResolvedValue({ data: { email: 'owner@lumiere.mk' } })
     const wrapper = await render({ preselect: 'v-2' })
 
@@ -62,7 +62,7 @@ describe('setting a vendor owner', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="owner-error"]').text()).toBe(en.vendorOwner.alreadyHasAccount)
+    expect(wrapper.find('[data-testid="owner-error"]').text()).toBe(en.vendorOwner.taken)
     expect(wrapper.find('[data-testid="owner-done"]').exists()).toBe(false)
   })
 })
