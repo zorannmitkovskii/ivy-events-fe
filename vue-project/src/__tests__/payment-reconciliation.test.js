@@ -6,7 +6,7 @@ import {
   toReconciliationTsv,
 } from '@/utils/paymentReconciliation'
 
-/** CPay reconciliation export: the five columns, safe for a spreadsheet. */
+/** CPay reconciliation export: the seven columns, safe for a spreadsheet. */
 describe('paymentReconciliation', () => {
   const row = {
     providerOrderRef: 'ab12cd34ef',
@@ -18,26 +18,26 @@ describe('paymentReconciliation', () => {
     userId: 'u-1',
   }
 
-  it('keeps only reference, cPayPaymentRef, amount, currency and paidAt', () => {
-    expect(reconciliationRow(row)).toEqual(['ab12cd34ef', 'R1234567', '1500', 'MKD', '2026-10-05T09:15:00'])
-    expect(reconciliationRow({ providerOrderRef: 'x' })).toEqual(['x', '', '', '', ''])
+  it('keeps only the columns the comparison needs, never who paid', () => {
+    expect(reconciliationRow(row)).toEqual(['ab12cd34ef', 'R1234567', '1500', 'MKD', '2026-10-05T09:15:00', '', ''])
+    expect(reconciliationRow({ providerOrderRef: 'x' })).toEqual(['x', '', '', '', '', '', ''])
     expect(toReconciliationCsv([row])).not.toContain('secret')
   })
 
   it('CSV: header, CRLF, quoting, and no formulas', () => {
     const csv = toReconciliationCsv([row, { ...row, providerTransactionRef: '=HYPERLINK("x")', providerOrderRef: 'a,b' }])
     expect(csv.split('\r\n')).toEqual([
-      'reference,cPayPaymentRef,amount,currency,paidAt',
-      'ab12cd34ef,R1234567,1500,MKD,2026-10-05T09:15:00',
-      '"a,b","\'=HYPERLINK(""x"")",1500,MKD,2026-10-05T09:15:00',
+      'reference,cPayPaymentRef,amount,currency,paidAt,provider,note',
+      'ab12cd34ef,R1234567,1500,MKD,2026-10-05T09:15:00,,',
+      '"a,b","\'=HYPERLINK(""x"")",1500,MKD,2026-10-05T09:15:00,,',
       '',
     ])
-    expect(toReconciliationCsv([])).toBe('reference,cPayPaymentRef,amount,currency,paidAt\r\n')
+    expect(toReconciliationCsv([])).toBe('reference,cPayPaymentRef,amount,currency,paidAt,provider,note\r\n')
   })
 
   it('TSV for "copy": tab-separated, tabs/newlines inside a value flattened', () => {
     expect(toReconciliationTsv([{ ...row, providerTransactionRef: 'R1\t2\n3' }]))
-      .toBe('reference\tcPayPaymentRef\tamount\tcurrency\tpaidAt\nab12cd34ef\tR1 2 3\t1500\tMKD\t2026-10-05T09:15:00')
+      .toBe('reference\tcPayPaymentRef\tamount\tcurrency\tpaidAt\tprovider\tnote\nab12cd34ef\tR1 2 3\t1500\tMKD\t2026-10-05T09:15:00\t\t')
   })
 
   it('file name says status and period', () => {
