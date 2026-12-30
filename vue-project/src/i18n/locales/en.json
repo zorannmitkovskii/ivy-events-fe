@@ -1987,7 +1987,17 @@
     "confirmRemove": "Remove {name} from the guest list?",
     "sendSeats": "Email the seats",
     "confirmSendSeats": "Every guest with an email and a table will get a message saying where they sit. Send it?",
-    "seatsSent": "Messages sent: {n}"
+    "seatsSent": "Messages sent: {n}",
+    "companions": "Companions",
+    "companionsHint": "How many people come with the guest, not counting the guest. Add a companion with a name as a household.",
+    "companionsInvalid": "Enter a whole number from 0 to {n}.",
+    "replySource": {
+      "MANUAL": "entered by hand",
+      "IMPORT": "from an import",
+      "ONLINE": "replied to the invitation"
+    },
+    "tableFull": "“{table}” has {capacity} places and {assigned} are taken. This guest needs {people} more. Seat them anyway?",
+    "tableFullConfirm": "Seat anyway"
   },
   "households": {
     "kind": "Who are you adding",

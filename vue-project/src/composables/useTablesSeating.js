@@ -2,6 +2,7 @@ import { computed, ref, watch } from "vue";
 import { tablesService } from "@/services/tables.service";
 import { guestsService, guestCreateBody, guestUpdateBody } from "@/services/guests.service";
 import { onboardingStore } from "@/store/onboarding.store";
+import { partySize } from "@/utils/partySize";
 import { getErrorMessage } from "@/services/apiError";
 
 function mapTable(dto) {
@@ -16,7 +17,7 @@ function mapTable(dto) {
 function recomputeAssignedCounts(tables, guests) {
   const map = new Map(tables.map(t => [t.id, 0]));
   guests.forEach(g => {
-    if (g.tableId && map.has(g.tableId)) map.set(g.tableId, map.get(g.tableId) + 1);
+    if (g.tableId && map.has(g.tableId)) map.set(g.tableId, map.get(g.tableId) + (g.people ?? 1));
   });
   return tables.map(t => ({ ...t, assigned: map.get(t.id) || 0 }));
 }
@@ -67,6 +68,7 @@ export function useTablesSeating() {
       email: dto.email ?? null,
       tableId: dto.tableNumber ?? null,
       status: (dto.inviteStatus || "PENDING").toLowerCase(),
+      people: partySize(dto),
       isChild: dto.isChild ?? false,
       note: dto.note ?? "",
       dietaryPreferences: dto.dietaryPreferences ?? null,

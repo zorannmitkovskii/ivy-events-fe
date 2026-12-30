@@ -182,6 +182,7 @@
 </template>
 
 <script setup>
+import { mayFillTable } from "@/utils/partySize";
 import { confirmDialog } from '@/composables/useConfirm'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, computed, watch } from "vue";
@@ -426,6 +427,9 @@ async function onSendSeats() {
 }
 
 async function onChangeTable({ guestId, tableId }) {
+  const people = items.value.find((g) => g.id === guestId)?.people ?? 1;
+  // Said no: the list again, so the choice goes back to the table the guest has.
+  if (!(await mayFillTable(tables.value.find((one) => one.id === tableId), people, t))) return run();
   await updateTable(guestId, tableId);
 }
 

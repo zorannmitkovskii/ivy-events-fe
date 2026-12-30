@@ -25,6 +25,9 @@
         <option value="pending">{{ t("guests.pending") }}</option>
         <option value="declined">{{ t("guests.declined") }}</option>
       </select>
+      <div v-if="guest.replySource && guest.status !== 'pending'" class="guest-sent" data-testid="reply-source">
+        {{ t(`guests.replySource.${guest.replySource}`) }}
+      </div>
     </td>
 
     <td>{{ plusLabel }}</td>

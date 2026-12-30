@@ -1,5 +1,6 @@
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { seatingService } from '@/services/seating.service'
+import { partySize } from '@/utils/partySize'
 
 /** The API returns either an ApiResponse envelope or a bare payload. */
 function unwrap(response) {
@@ -200,13 +201,6 @@ export default function useSeatingEditor(eventId) {
    *  three chairs. Mirrors what the backend counts, and is only for the badge. */
   function seatsTaken(table) {
     return (table.guests || []).reduce((sum, g) => sum + partySize(g), 0)
-  }
-
-  function partySize(guest) {
-    if (guest.adultCount != null || guest.childCount != null) {
-      return (guest.adultCount || 0) + (guest.childCount || 0)
-    }
-    return guest.numOfGuests ?? 1
   }
 
   function isOverfull(table) {

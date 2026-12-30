@@ -27,8 +27,8 @@ export function groupGuests(shown, all = shown) {
         name: guest.householdName,
         everyone,
         members: [],
-        coming: everyone.filter((g) => g.status === "confirmed").length,
-        seats: Math.max(everyone.length, guest.householdAllowance || 0),
+        coming: people(everyone.filter((g) => g.status === "confirmed")),
+        seats: Math.max(people(everyone), guest.householdAllowance || 0),
         primary: everyone.find((g) => g.householdPrimary) || everyone[0],
       };
       open.set(guest.householdKey, household);
@@ -41,6 +41,8 @@ export function groupGuests(shown, all = shown) {
   }
   return entries;
 }
+
+const people = (guests) => guests.reduce((sum, guest) => sum + (guest.people ?? 1), 0);
 
 /** What the family as a whole still has to say: their link is one for everybody. */
 export function householdStatus(household) {

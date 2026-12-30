@@ -53,7 +53,7 @@
           :guests="guests"
           :tables="tables"
           @add-guest="guestModalOpen = true"
-          @change-table="changeTable"
+          @change-table="onChangeTable"
           @remove="onRemoveGuest"
           @edit="openEditGuest"
         />
@@ -81,6 +81,7 @@
 
 <script setup>
 import { confirmDialog } from '@/composables/useConfirm'
+import { mayFillTable } from '@/utils/partySize'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import PlanningNotice from '@/components/dashboard/packages/PlanningNotice.vue'
 import { computed, onMounted, ref } from "vue";
@@ -126,10 +127,16 @@ async function onRemoveGuest(guestId) {
   await removeGuest(guestId);
 }
 
+async function onChangeTable(change) {
+  const people = guests.value.find((g) => g.id === change.guestId)?.people ?? 1;
+  if (!(await mayFillTable(tables.value.find((one) => one.id === change.tableId), people, t))) return load();
+  await changeTable(change);
+}
+
 const nextTableNumber = computed(() => tables.value.length + 1);
 
 const tablesForList = computed(() => {
-  const unassignedCount = guests.value.filter(g => !g.tableId).length;
+  const unassignedCount = guests.value.filter(g => !g.tableId).reduce((sum, g) => sum + g.people, 0);
 
   return [
     {

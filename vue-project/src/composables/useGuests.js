@@ -5,6 +5,7 @@ import { guestsSource } from "@/services/pagedSources";
 import { tablesService } from "@/services/tables.service";
 import { onboardingStore } from "@/store/onboarding.store";
 import { checkDraftLimit } from "@/utils/draftLimits";
+import { partySize } from "@/utils/partySize";
 import { NO_TABLE } from "@/utils/guestPages";
 import { getErrorMessage } from "@/services/apiError";
 import i18n from "@/i18n";
@@ -26,7 +27,10 @@ function mapGuest(dto) {
     householdName: dto.householdName ?? null,
     householdPrimary: dto.householdPrimary ?? false,
     householdAllowance: dto.householdAllowance ?? null,
-    plus: dto.plus ?? 0,
+    people: partySize(dto),
+    plus: Math.max(0, partySize(dto) - 1),
+    /** Who wrote the answer: MANUAL, IMPORT or ONLINE; null for the older ones. */
+    replySource: dto.replySource ?? null,
     tableId: dto.tableNumber ?? null,
     dietary: formatDietary(dto.dietaryPreferences),
     phone: dto.phoneNumber ?? null,

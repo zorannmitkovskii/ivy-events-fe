@@ -23,7 +23,7 @@ const EVENTS = {
 }
 const ALL = ['event:read', 'event:write', 'guests:read', 'guests:write', 'guests:export', 'seating:read', 'seating:write', 'budget:read']
 
-async function open(page, { scopes = ALL, counts = { total: 0, adults: 0, children: 0 }, rows = ROWS } = {}) {
+async function open(page, { scopes = ALL, counts = { total: 0, adults: 0, children: 0 }, rows = ROWS, guests = [], tables = [] } = {}) {
   await page.addInitScript(() => {
     localStorage.setItem('cookie_consent', 'declined')
     localStorage.setItem('cookie_consent_version', '2')
@@ -40,8 +40,11 @@ async function open(page, { scopes = ALL, counts = { total: 0, adults: 0, childr
     if (event) return plain(event[2] ? { canEditInvitation: scopes.includes('event:write'), scopes } : EVENTS[event[1]])
     if (path === '/events') return plain(Object.values(EVENTS))
     if (path.includes('/count')) return plain(path.includes('status') ? { confirmed: 7, awaitingReply: 4, declined: 1, notInvited: 0 } : counts)
-    if (path.endsWith('/guests/page/households')) return ok({ content: [], page: 0, size: 50, totalElements: 0, totalPages: 0, totalEntries: 0, matches: 0, totals: { total: 0, confirmed: 0, pending: 0, declined: 0 } })
-    if (path.endsWith('/event-tables')) return plain([])
+    if (path.endsWith('/guests/page/households')) {
+      const n = guests.length
+      return ok({ content: guests, page: 0, size: 50, totalElements: n, totalPages: n ? 1 : 0, totalEntries: n, matches: n, totals: { total: n, confirmed: n, pending: 0, declined: 0 } })
+    }
+    if (path.endsWith('/event-tables')) return plain(tables)
     if (/\/guests/.test(path)) return ok([])
     return ok(null)
   })
@@ -130,6 +133,35 @@ test('the guests of an event without an invitation are added and answered for by
   await expect(page.getByTestId('guests-empty-import')).toBeVisible()
   await expect(page.getByTestId('guests-empty-share')).toHaveCount(0)
   await page.screenshot({ path: info.outputPath('guests.png') })
+})
+
+test('companions, who answered and a full table, by hand and without an invitation (AG-11)', async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page, {
+    counts: { total: 3, adults: 3, children: 0 },
+    guests: [{ id: 'g1', eventId: PLAN, name: 'Ана Петрова', inviteStatus: 'CONFIRMED', replySource: 'MANUAL', numOfGuests: 3, tableNumber: null }],
+    tables: [{ id: 't1', eventId: PLAN, title: 'Маса 1', maxGuest: 4, assignedGuests: 2 }],
+  })
+  await page.goto('/mk/agency/events')
+  await page.getByRole('row', { name: /Отворање на салон/ }).locator('.name').click()
+  await expect(page).toHaveURL(/events\/overview$/)
+  await page.goto('/mk/dashboard/events/guests')
+
+  const guest = page.locator('tr.clickable-row')
+  await expect(guest).toContainText('+2')
+  await expect(guest.getByTestId('reply-source')).toHaveText('внесено рачно')
+  await guest.locator('.table-select').selectOption('t1')
+  const full = page.getByRole('alertdialog').or(page.getByRole('dialog')).filter({ hasText: 'има 4 места' })
+  await expect(full).toBeVisible()
+  await page.screenshot({ path: info.outputPath('full.png') })
+  await full.getByRole('button', { name: 'Откажи' }).click()
+  await expect(guest.locator('.table-select')).toHaveValue('unassigned')
+
+  await guest.locator('.guest-name').click()
+  await expect(page.getByTestId('guest-companions')).toHaveValue('2')
+  await page.getByTestId('guest-companions').scrollIntoViewIfNeeded()
+  expect(await fits(page)).toBe(true)
+  await page.screenshot({ path: info.outputPath('form.png') })
 })
 
 test('"Add invitation" in the list opens the choice of design for that event', async ({ page }) => {

@@ -1819,7 +1819,17 @@
     "confirmRemove": "Të hiqet {name} nga lista e të ftuarve?",
     "sendSeats": "Dërgo vendet e uljes",
     "confirmSendSeats": "Çdo mysafir me email dhe tavolinë të caktuar do të marrë një mesazh se ku ulet. Të dërgohet?",
-    "seatsSent": "Mesazhe të dërguara: {n}"
+    "seatsSent": "Mesazhe të dërguara: {n}",
+    "companions": "Shoqërues",
+    "companionsHint": "Sa persona vijnë me të ftuarin, pa e numëruar atë. Shoqëruesin me emër shtojeni si familje.",
+    "companionsInvalid": "Shkruani një numër të plotë nga 0 deri në {n}.",
+    "replySource": {
+      "MANUAL": "shënuar me dorë",
+      "IMPORT": "nga importimi",
+      "ONLINE": "përgjigje në ftesë"
+    },
+    "tableFull": "„{table}“ ka {capacity} vende dhe {assigned} janë të zëna. I ftuari zë edhe {people}. Ta vendosim gjithsesi?",
+    "tableFullConfirm": "Vendose gjithsesi"
   },
   "households": {
     "kind": "Kë po shtoni",

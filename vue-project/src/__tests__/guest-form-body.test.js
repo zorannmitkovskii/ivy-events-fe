@@ -33,6 +33,7 @@ describe('guestCreateBody', () => {
       note: 'доаѓа со пријател',
       inviteStatus: 'CONFIRMED',
       isChild: false,
+      numOfGuests: 1,
       dietaryPreferences: { name: 'OTHER', description: 'без лук' },
     })
   })

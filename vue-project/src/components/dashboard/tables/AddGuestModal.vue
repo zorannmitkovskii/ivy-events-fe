@@ -77,6 +77,25 @@
         />
       </div>
 
+      <div class="field">
+        <label :for="companionsId">{{ t("guests.companions") }}</label>
+        <input
+          :id="companionsId"
+          v-model.number="companions"
+          class="input"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          :max="MAX_COMPANIONS"
+          :aria-describedby="`${companionsId}-hint`"
+          :aria-invalid="!!errors.companions"
+          data-testid="guest-companions"
+        />
+        <div :id="`${companionsId}-hint`" :class="errors.companions ? 'err' : 'hint'" :role="errors.companions ? 'alert' : undefined">
+          {{ errors.companions || t("guests.companionsHint") }}
+        </div>
+      </div>
+
       <div class="field checkbox-field">
         <label class="checkbox-label">
           <input type="checkbox" v-model="isChild" />
@@ -117,6 +136,7 @@ import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import HouseholdFields from "@/components/dashboard/guests/HouseholdFields.vue";
+import { partySize } from "@/utils/partySize";
 import { DIETARY_CODES, emptyHousehold, householdBody, householdErrors, householdFrom, newMember } from "@/utils/householdForm";
 
 const { t } = useI18n();
@@ -154,6 +174,11 @@ const dietaryDescription = ref("");
 const isChild = ref(false);
 const note = ref("");
 const noteId = useId();
+/** How many come with the guest, the guest not counted. */
+const companions = ref(0);
+const companionsId = useId();
+const MAX_COMPANIONS = 50;
+let companionsBefore = 0;
 
 const errors = ref({ name: "", email: "" });
 
@@ -174,6 +199,7 @@ watch(
         status.value = (raw.inviteStatus || raw.status || "PENDING").toUpperCase();
         note.value = raw.note || "";
         isChild.value = !!raw.isChild;
+        companions.value = Math.max(0, partySize(raw) - 1);
         const dp = raw.dietaryPreferences;
         const code = String(dp?.name || dp?.value || "").toUpperCase();
         if (DIETARY_CODES.includes(code)) {
@@ -192,8 +218,10 @@ watch(
         dietaryValue.value = "";
         dietaryDescription.value = "";
         isChild.value = false;
+        companions.value = 0;
         note.value = "";
       }
+      companionsBefore = companions.value;
       errors.value = { name: "", email: "" };
       householdProblems.value = {};
       household.value = savedHousehold.value ? householdFrom(props.members) : emptyHousehold();
@@ -225,7 +253,10 @@ function validate() {
   errors.value.name = name.value.trim() ? "" : t("tables.errors.nameRequired");
   const address = email.value.trim();
   errors.value.email = !address || EMAIL.test(address) ? "" : t("guests.emailInvalid");
-  return !errors.value.name && !errors.value.email;
+  const many = companions.value === "" ? 0 : companions.value;
+  errors.value.companions = many === companionsBefore || (Number.isInteger(many) && many >= 0 && many <= MAX_COMPANIONS)
+    ? "" : t("guests.companionsInvalid", { n: MAX_COMPANIONS });
+  return !errors.value.name && !errors.value.email && !errors.value.companions;
 }
 
 function submitHousehold() {
@@ -253,6 +284,9 @@ function submit() {
       ? { name: dietaryValue.value, description: dietaryValue.value === "OTHER" ? dietaryDescription.value.trim() || null : null }
       : null
   };
+
+  const many = companions.value || 0;
+  if (!isEdit.value || many !== companionsBefore) payload.companions = many;
 
   if (isEdit.value) {
     emit("submit", { id: props.guest.id, ...payload });
@@ -347,4 +381,5 @@ function submit() {
   color: var(--error);
   font-weight: 600;
 }
+.hint { font-size: 13px; color: var(--ink-3); }
 </style>

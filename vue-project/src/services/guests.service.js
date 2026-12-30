@@ -12,7 +12,7 @@ import { withPlanningActivation } from "@/services/planning.agency";
  * a rename on every edit (QA 19.12.2026).
  *
  * @param {{name: string, phone?: string|null, email?: string|null, note?: string|null,
- *          inviteStatus?: string, isChild?: boolean,
+ *          inviteStatus?: string, isChild?: boolean, companions?: number,
  *          dietary?: {name: string, description?: string|null}|null}} form
  */
 export function guestCreateBody(form, eventId) {
@@ -24,6 +24,7 @@ export function guestCreateBody(form, eventId) {
     note: form.note || null,
     inviteStatus: form.inviteStatus,
     isChild: form.isChild ?? false,
+    numOfGuests: 1 + (form.companions || 0),
     dietaryPreferences: form.dietary?.name ? form.dietary : null,
   };
 }
@@ -41,6 +42,8 @@ export function guestUpdateBody(form) {
     note: form.note || "",
     inviteStatus: form.inviteStatus,
     isChild: form.isChild ?? false,
+    // Left out when it did not change: the guest's own count of adults and children stays.
+    ...(form.companions != null && { numOfGuests: 1 + form.companions }),
     dieatary: form.dietary?.name ? form.dietary : { name: null, description: null },
   };
 }
