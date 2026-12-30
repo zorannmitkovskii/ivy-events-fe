@@ -63,3 +63,13 @@ export function formatRsvpDeadline(weddingDate, locale = 'en-US') {
   d.setMonth(d.getMonth() - 1)
   return formatWeddingDate(d, locale)
 }
+
+/**
+ * "3 окт 2026" with the month from our own texts: a browser without Macedonian
+ * data would print it in English.
+ */
+export function shortDay(iso, t) {
+  const [year, month, day] = String(iso || "").slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day) return "";
+  return `${day} ${t(`months.short[${month - 1}]`)} ${year}`;
+}

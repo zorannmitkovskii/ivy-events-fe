@@ -17,8 +17,15 @@
         <option value="">{{ t('adminEvents.allCategories') }}</option>
         <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ cat }}</option>
         </select>
+        <select v-model="selectedStatus" class="filter-select" :aria-label="t('adminEvents.status')" data-testid="status-filter">
+          <option value="">{{ t('adminEvents.allStatuses') }}</option>
+          <option v-for="status in STATUSES" :key="status" :value="status">{{ t(`adminOverview.status.${status}`) }}</option>
+        </select>
       </template>
     </Toolbar>
+
+    <!-- The service and the day are two things (AD-08). -->
+    <p v-if="selectedStatus === 'ACTIVE'" class="text-sub" data-testid="active-note">{{ t('adminEvents.activeNote') }}</p>
 
 <!-- Bulk Actions -->
     <Transition name="bulk-fade">
@@ -68,13 +75,14 @@
       </template>
 
       <template #cell-date="{ row }">
-        {{ formatDate(row.date) }}
+        <span>{{ row.date ? shortDay(row.date, t) : t('adminOverview.undated') }}</span>
+        <span v-if="isPast(row.date)" class="text-sub past" data-testid="past">{{ t('adminEvents.past') }}</span>
       </template>
 
       <template #cell-status="{ row }">
         <span class="status" :class="statusClass(row.status)">
         <span class="status-dot"></span>
-        {{ row.status || '—' }}
+        {{ row.status ? t(`adminOverview.status.${row.status}`) : '—' }}
         </span>
       </template>
 
@@ -123,7 +131,7 @@
             <div class="detail-grid">
               <div class="detail-item"><span class="detail-label">{{ t('adminEvents.category') }}</span><StatusPill tone="info">{{ detail.categoryType }}</StatusPill></div>
               <div class="detail-item"><span class="detail-label">{{ t('adminEvents.status') }}</span><span class="status" :class="statusClass(detail.status)"><span class="status-dot"></span>{{ detail.status }}</span></div>
-              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.date') }}</span><span>{{ formatDate(detail.date) }}</span></div>
+              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.date') }}</span><span>{{ detail.date ? shortDay(detail.date, t) : t('adminOverview.undated') }}</span></div>
               <div class="detail-item"><span class="detail-label">{{ t('adminEvents.adminCreated') }}</span><span>{{ detail.adminCreated ? 'Yes' : 'No' }}</span></div>
               <div v-if="detail.groomName" class="detail-item"><span class="detail-label">{{ t('adminEvents.groom') }}</span><span>{{ detail.groomName }}</span></div>
               <div v-if="detail.brideName" class="detail-item"><span class="detail-label">{{ t('adminEvents.bride') }}</span><span>{{ detail.brideName }}</span></div>
@@ -324,6 +332,8 @@ import { useRoute, useRouter } from "vue-router";
 import { eventsService } from "@/services/events.service";
 import { adminEventsSource } from "@/services/pagedSources";
 import { invitationTemplateService } from "@/services/invitationTemplate.service";
+import { shortDay } from "@/utils/date";
+import { todayInSkopje } from "@/utils/gift";
 import { EventCategoryEnum } from "@/enums/EventCategory";
 import { getErrorMessage } from "@/services/apiError";
 import AuthLocationInput from "@/components/auth/AuthLocationInput.vue";
@@ -344,6 +354,9 @@ const inAddress = (key) => (typeof route?.query?.[key] === "string" ? route.quer
 
 const searchQuery = ref(inAddress("q"));
 const selectedCategory = ref(categoryOptions.includes(inAddress("category")) ? inAddress("category") : "");
+/** As on the server; PLANNING is an agency's own word and no event's status. */
+const STATUSES = ["DRAFT", "PENDING", "ACTIVE", "COMPLETED", "SUSPENDED", "ARCHIVED"];
+const selectedStatus = ref(STATUSES.includes(inAddress("status")) ? inAddress("status") : "");
 const page = ref(Math.max(1, Number.parseInt(inAddress("page"), 10) || 1));
 const perPage = 10;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -367,6 +380,7 @@ async function fetchEvents({ fresh = false } = {}) {
     const found = await source.load({
       q: searchQuery.value.trim(),
       categoryType: selectedCategory.value,
+      status: selectedStatus.value,
       page: page.value - 1,
       size: perPage,
     });
@@ -395,6 +409,7 @@ function writeAddress() {
   const put = (key, value) => (value ? (query[key] = value) : delete query[key]);
   put("q", searchQuery.value.trim());
   put("category", selectedCategory.value);
+  put("status", selectedStatus.value);
   put("page", page.value > 1 ? String(page.value) : "");
   router.replace({ query })?.catch?.(() => {});
 }
@@ -412,7 +427,7 @@ function filtersChanged() {
 
 onMounted(() => fetchEvents());
 watch(page, reload);
-watch(selectedCategory, filtersChanged);
+watch([selectedCategory, selectedStatus], filtersChanged);
 
 let searchTimer = null;
 watch(searchQuery, () => {
@@ -730,14 +745,15 @@ function statusClass(status) {
   return "status--red";
 }
 
-function formatDate(d) {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+/** Its day is over in Skopje; today is not past yet. */
+function isPast(date) {
+  return Boolean(date) && String(date).slice(0, 10) < todayInSkopje();
 }
 </script>
 
 <style scoped>
 /* ---- Bulk bar ---- */
+.past { display: block; }
 .bulk-bar {
   display: flex;
   align-items: center;
