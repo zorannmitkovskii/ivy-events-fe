@@ -26,7 +26,7 @@ vi.mock('vue-router', async () => ({
 const draft = await import('@/store/invitationDraft.store')
 const { landingAfterAuth } = await import('@/router/landing')
 const { resumePersonalDraft } = await import('@/composables/usePersonalDraft')
-const { agencyDestination } = await import('@/utils/agencyDestination')
+const { agencyDestination, vendorDestination } = await import('@/utils/agencyDestination')
 const google = await import('@/services/googleOAuth')
 const DraftImportCard = (await import('@/components/agency/DraftImportCard.vue')).default
 
@@ -97,6 +97,31 @@ describe('where the sign-in ends', () => {
       roles.add(role)
       expect(await landingAfterAuth('mk', '/mk/agency/tasks')).toBe('/mk/agency/tasks')
     }
+  })
+})
+
+describe('the vendor panel', () => {
+  const inquiry = '/mk/vendor/inbox?inquiry=i-1'
+
+  it('is told from the public directory', () => {
+    expect(vendorDestination(inquiry)).toBe(inquiry)
+    for (const no of ['/mk/vendors', '/mk/vendors/photography/studio', '//x/vendor', 'https://x.test/mk/vendor', undefined]) {
+      expect(vendorDestination(no)).toBe('')
+    }
+  })
+
+  it.each(['VENDOR', 'VENDOR_MEMBER'])('opens the inquiry a signed-out %s came for, and the home without one', async (role) => {
+    roles.add(role)
+    expect(await landingAfterAuth('mk', inquiry)).toBe(inquiry)
+    expect(await landingAfterAuth('mk')).toBe('/mk/vendor/home')
+    expect(await landingAfterAuth('mk', '/mk/vendors')).toBe('/mk/vendor/home')
+  })
+
+  it('does not turn a draft in this browser into an event on the way there', async () => {
+    guestDraft()
+    roles.add('VENDOR')
+    expect(await resumePersonalDraft('mk', inquiry)).toBeNull()
+    expect(createFull).not.toHaveBeenCalled()
   })
 })
 

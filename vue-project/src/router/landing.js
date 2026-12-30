@@ -1,7 +1,7 @@
 import { pendingInvitePath } from "@/services/agencyInvite.service";
 import { hasRole } from "@/services/auth.service";
 import { resolveCurrentEvent } from "@/services/eventSelection.service";
-import { agencyDestination } from "@/utils/agencyDestination";
+import { agencyDestination, vendorDestination } from "@/utils/agencyDestination";
 import { pendingStdPath } from "@/utils/saveTheDate";
 import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 
@@ -55,7 +55,8 @@ export async function landingAfterAuth(langParam, redirect) {
   // router explains to somebody without an agency why it does not open.
   const agencyPage = agencyDestination(redirect);
   if (agencyPage) return agencyPage;
-  if ((hasRole("VENDOR") || hasRole("VENDOR_MEMBER"))) return `/${lang}/vendor/home`;
+  // The inquiry or the plan they came for, not always the panel's first screen.
+  if ((hasRole("VENDOR") || hasRole("VENDOR_MEMBER"))) return vendorDestination(redirect) || `/${lang}/vendor/home`;
   // Made an account to share a "Save the Date" (TD-19): back to it, whoever they are.
   const saveTheDate = pendingStdPath(lang) || (redirect === `/${lang}/save-the-date` && redirect);
   if (saveTheDate) return saveTheDate;

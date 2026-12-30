@@ -98,7 +98,7 @@ import { pendingInvitePath } from "@/services/agencyInvite.service";
 import { takeGoogleIntent, takeGoogleRedirect } from "@/services/googleOAuth";
 import { trackStep } from "@/composables/useSiteAnalytics";
 import { resumePersonalDraft } from "@/composables/usePersonalDraft";
-import { agencyDestination } from "@/utils/agencyDestination";
+import { agencyDestination, vendorDestination } from "@/utils/agencyDestination";
 import { internalRedirect } from "@/utils/internalRedirect";
 import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 import { forgetSignupForm, rememberedSignupForm } from "@/store/signupForm.store";
@@ -179,7 +179,7 @@ onMounted(async () => {
     if (resume) {
       // Back to the invitation built before signing in
       await router.replace(resume);
-    } else if (intent === "login" || agencyDestination(redirect)) {
+    } else if (intent === "login" || agencyDestination(redirect) || vendorDestination(redirect)) {
       await router.replace(await landingAfterAuth(lang.value, redirect));
     } else {
       await router.replace(pendingInvitePath(lang.value)

@@ -8,3 +8,13 @@ const AGENCY_ADDRESS = /^\/(?:mk|sq|en)\/(?:agency|org)(?:[/?#]|$)/
 export function agencyDestination(redirect) {
   return typeof redirect === 'string' && AGENCY_ADDRESS.test(redirect) ? redirect : ''
 }
+
+const VENDOR_ADDRESS = /^\/(?:mk|sq|en)\/vendor(?:[/?#]|$)/
+
+/**
+ * The same for the vendor panel (VS-04): an inquiry opened from an e-mail by
+ * somebody who is signed out. The public directory (`/vendors`) is not it.
+ */
+export function vendorDestination(redirect) {
+  return typeof redirect === 'string' && VENDOR_ADDRESS.test(redirect) ? redirect : ''
+}
