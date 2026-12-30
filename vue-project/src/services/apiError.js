@@ -72,6 +72,10 @@ const CODES = [
   "BR_GALLERY_TWICE",
   "BR_PACKAGE_BY_AGREEMENT",
   "BR_NEEDS_PLANNING_PACKAGE",
+  "BR_AGENCY_EVENT_NOT_ACTIVATED",
+  "BR_AGENCY_EVENT_LIMIT",
+  "BR_AGENCY_EVENT_NOT_FINISHED",
+  "BR_AGENCY_EVENT_ARCHIVED",
 ];
 
 /** Errors the server wrote for the person reading them, not for a developer. */

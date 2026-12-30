@@ -7433,7 +7433,10 @@
       "planNote": "Changing the plan goes through a separate billing flow.",
       "workingTitle": "Working defaults",
       "ownerOnly": "Only the agency owner can change these settings.",
-      "prefsSaved": "Settings saved."
+      "prefsSaved": "Settings saved.",
+      "planEventsOf": "{used} of {limit}",
+      "planDrafts": "Drafts",
+      "planRule": "Drafts and archived events take no place."
     }
   },
   "workspaceSearch": {
@@ -7928,7 +7931,11 @@
       "BR_GIFT_SALES_CLOSED": "Gifts are not on sale yet.",
       "BR_GALLERY_TWICE": "Only one gallery can be bought for an event. Nothing was charged.",
       "BR_PACKAGE_BY_AGREEMENT": "We agree the price of this change with you. Write to us. Nothing was charged.",
-      "BR_NEEDS_PLANNING_PACKAGE": "This is part of a larger plan. You pay only the difference."
+      "BR_NEEDS_PLANNING_PACKAGE": "This is part of a larger plan. You pay only the difference.",
+      "BR_AGENCY_EVENT_NOT_ACTIVATED": "The event is a draft. Activate it for planning to add guests.",
+      "BR_AGENCY_EVENT_LIMIT": "All places for active events are taken. Archive a finished event or ask for a larger package.",
+      "BR_AGENCY_EVENT_NOT_FINISHED": "Only a finished event with no guest replies still open can be archived.",
+      "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first."
     },
     "BR_SAVE_THE_DATE_LIMIT": "You already have 3 active pages. Delete one of them to make a new one.",
     "SAVE_THE_DATE_GONE": "This page is no longer available."
@@ -8181,7 +8188,10 @@
       "NO_ROWS": "The file has only headers and no guests.",
       "FAILED": "The preview failed. Please try again.",
       "IMPORT_FAILED": "The import was not confirmed. Please try again: guests will not be added twice.",
-      "DOWNLOAD_FAILED": "The download failed. Please try again."
+      "DOWNLOAD_FAILED": "The download failed. Please try again.",
+      "BR_AGENCY_EVENT_NOT_ACTIVATED": "The event is a draft. Activate it for planning to add guests.",
+      "BR_AGENCY_EVENT_LIMIT": "All places for active events are taken. Archive a finished event or ask for a larger package.",
+      "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first."
     },
     "downloadErrors": "Download the rows with errors",
     "errorsFile": "guests-with-errors",
@@ -9469,5 +9479,30 @@
     },
     "confirm": "Create event",
     "claimed": "This draft was already saved to another account from this browser. Confirm once more if you want a separate event here too."
+  },
+  "agencyPlanning": {
+    "title": "Planning",
+    "state": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived"
+    },
+    "hint": {
+      "DRAFT": "A draft takes no place in the package. Activate it to add guests.",
+      "ACTIVE": "This event takes one place in the package. A finished event can be archived, which frees the place.",
+      "ARCHIVED": "An archived event takes no place. Bring it back to work on it."
+    },
+    "used": "Active events: {used} of {limit}",
+    "usedNoLimit": "Active events: {used}",
+    "activate": "Activate for planning",
+    "archive": "Archive the event",
+    "restore": "Bring back from the archive",
+    "activateAndAdd": "Activate and add",
+    "ask": "This event is a draft. To add guests it will be activated for planning. Nothing is charged automatically.",
+    "askLimited": "This event is a draft. To add guests it will be activated for planning and take a place in the package ({used} of {limit}). Nothing is charged automatically.",
+    "notActivated": "The event is still a draft and nothing was added.",
+    "full": "All places for active events are taken ({limit}). Archive a finished event or ask for a larger package.",
+    "toEvents": "To the events",
+    "toUpgrade": "Ask for a larger package"
   }
 }

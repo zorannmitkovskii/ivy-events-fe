@@ -1,0 +1,83 @@
+<template>
+  <section v-if="planning?.state" class="s-card s-card-pad planning" data-testid="agency-planning">
+    <h2 class="planning__title">{{ t("agencyPlanning.title") }}</h2>
+    <p>
+      <b data-testid="planning-state">{{ t(`agencyPlanning.state.${planning.state}`) }}</b>
+      · {{ usage }}
+    </p>
+    <p class="planning__hint">{{ t(`agencyPlanning.hint.${planning.state}`) }}</p>
+
+    <template v-if="full">
+      <p role="status" data-testid="planning-full">{{ t("agencyPlanning.full", { limit: planning.limit }) }}</p>
+      <p class="planning__links">
+        <RouterLink :to="`/${locale}/agency/events`">{{ t("agencyPlanning.toEvents") }}</RouterLink>
+        <RouterLink :to="`/${locale}/contact`">{{ t("agencyPlanning.toUpgrade") }}</RouterLink>
+      </p>
+    </template>
+
+    <p v-if="error" class="planning__error" role="alert">{{ error }}</p>
+    <ButtonMain v-if="action" variant="main" :disabled="busy" data-testid="planning-action" @click="run">
+      {{ t(`agencyPlanning.${action}`) }}
+    </ButtonMain>
+  </section>
+</template>
+
+<script setup>
+/** Whether this event takes a place in the agency's package, and the one step from here (AG-05). */
+import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import ButtonMain from "@/components/generic/ButtonMain.vue";
+import { agencyPlanningService } from "@/services/planning.agency";
+import { getErrorMessage } from "@/services/apiError";
+
+const props = defineProps({ eventId: { type: String, required: true } });
+const { t, locale } = useI18n();
+
+const planning = ref(null);
+const busy = ref(false);
+const error = ref("");
+
+const usage = computed(() => planning.value.limit == null
+  ? t("agencyPlanning.usedNoLimit", { used: planning.value.used })
+  : t("agencyPlanning.used", { used: planning.value.used, limit: planning.value.limit }));
+
+const full = computed(() => planning.value.state !== "ACTIVE"
+  && planning.value.limit != null && planning.value.used >= planning.value.limit);
+
+const action = computed(() => {
+  if (!planning.value.mayManage) return "";
+  if (planning.value.state === "ACTIVE") return planning.value.mayArchive ? "archive" : "";
+  if (full.value) return "";
+  return planning.value.state === "DRAFT" ? "activate" : "restore";
+});
+
+watch(() => props.eventId, async (id) => {
+  planning.value = null;
+  error.value = "";
+  // Not an agency's event, or nothing to say about it: the card stays away.
+  const found = await agencyPlanningService.get(id).catch(() => null);
+  if (id === props.eventId) planning.value = found;
+}, { immediate: true });
+
+async function run() {
+  busy.value = true;
+  error.value = "";
+  try {
+    planning.value = await agencyPlanningService[action.value](props.eventId);
+  } catch (failure) {
+    error.value = getErrorMessage(failure);
+  } finally {
+    busy.value = false;
+  }
+}
+</script>
+
+<style scoped>
+.planning { display: grid; gap: 10px; justify-items: start; margin-top: 16px; }
+.planning p { margin: 0; }
+.planning__title { margin: 0; font-size: 18px; }
+.planning__hint { opacity: 0.8; }
+.planning__links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.planning__links a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; }
+.planning__error { color: #a4312a; }
+</style>

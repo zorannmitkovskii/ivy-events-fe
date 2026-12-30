@@ -120,10 +120,12 @@
         <dl v-if="plan" class="readonly">
           <div><dt>{{ t('agencyScreens.settings.planTier') }}</dt><dd>{{ plan.tier || '—' }}</dd></div>
           <div><dt>{{ t('agencyScreens.settings.planStatus') }}</dt><dd>{{ plan.active ? t('agencyScreens.settings.planActive') : t('agencyScreens.settings.planInactive') }}</dd></div>
-          <div><dt>{{ t('agencyScreens.settings.planEvents') }}</dt><dd>{{ plan.activeEvents ?? 0 }}</dd></div>
+          <div><dt>{{ t('agencyScreens.settings.planEvents') }}</dt><dd data-testid="plan-events">{{ plan.eventLimit == null ? (plan.activeEvents ?? 0) : t('agencyScreens.settings.planEventsOf', { used: plan.activeEvents ?? 0, limit: plan.eventLimit }) }}</dd></div>
+          <div v-if="plan.draftEvents != null"><dt>{{ t('agencyScreens.settings.planDrafts') }}</dt><dd>{{ plan.draftEvents }}</dd></div>
           <div><dt>{{ t('agencyScreens.settings.planExpires') }}</dt><dd>{{ plan.expiresAt ? formatDay(plan.expiresAt, locale) : '—' }}</dd></div>
         </dl>
         <p v-else class="hint">{{ t('agencyScreens.settings.noPlan') }}</p>
+        <p class="hint">{{ t('agencyScreens.settings.planRule') }}</p>
         <p class="hint">{{ t('agencyScreens.settings.planNote') }}</p>
       </div>
     </section>

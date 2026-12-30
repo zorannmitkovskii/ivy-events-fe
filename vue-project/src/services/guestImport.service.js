@@ -1,4 +1,5 @@
 import { api } from "@/services/api";
+import { withPlanningActivation } from "@/services/planning.agency";
 
 const unwrap = (response) => response?.data ?? response ?? null;
 
@@ -6,11 +7,11 @@ const url = (eventId, step) => `/events/${encodeURIComponent(eventId)}/guests/im
 
 /** The client's own Content-Type is JSON, and axios would turn the form — file
  *  and all — into JSON to match it. Undefined lets the browser set the right one. */
-function send(eventId, step, file, lang, config = {}) {
+function send(eventId, step, file, lang, { params, ...config } = {}) {
   const form = new FormData();
   form.append("file", file);
   return api.post(url(eventId, step), form, {
-    params: { lang },
+    params: { lang, ...params },
     headers: { "Content-Type": undefined },
     ...config,
   });
@@ -24,7 +25,7 @@ export const guestImportService = {
   },
 
   confirm(eventId, file, lang) {
-    return send(eventId, "confirm", file, lang).then(unwrap);
+    return withPlanningActivation((params) => send(eventId, "confirm", file, lang, { params })).then(unwrap);
   },
 
   /** The refused rows as a spreadsheet (Blob). */

@@ -1,5 +1,6 @@
 import { api } from "@/services/api";
 import { compactParams } from "@/services/pagedList";
+import { withPlanningActivation } from "@/services/planning.agency";
 
 /**
  * What the guest form holds, in the shape the server reads.
@@ -74,7 +75,7 @@ export const guestsService = {
   },
 
   create(payload) {
-    return api.post("/guests", payload);
+    return withPlanningActivation((params) => api.post("/guests", payload, { params }));
   },
 
   update(guestId, payload) {

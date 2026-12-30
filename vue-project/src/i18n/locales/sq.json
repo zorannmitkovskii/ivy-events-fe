@@ -7433,7 +7433,10 @@
       "planNote": "Ndryshimi i paketës bëhet përmes një procesi të veçantë faturimi.",
       "workingTitle": "Parametrat e punës",
       "ownerOnly": "Vetëm pronari i agjencisë mund t’i ndryshojë këto cilësime.",
-      "prefsSaved": "Cilësimet u ruajtën."
+      "prefsSaved": "Cilësimet u ruajtën.",
+      "planEventsOf": "{used} nga {limit}",
+      "planDrafts": "Drafte",
+      "planRule": "Draftet dhe ngjarjet e arkivuara nuk zënë vend."
     }
   },
   "workspaceSearch": {
@@ -7928,7 +7931,11 @@
       "BR_GIFT_SALES_CLOSED": "Dhuratat nuk janë ende në shitje.",
       "BR_GALLERY_TWICE": "Për një ngjarje blihet vetëm një galeri. Asgjë nuk u pagua.",
       "BR_PACKAGE_BY_AGREEMENT": "Çmimin për këtë ndryshim e caktojmë bashkë me ju. Na shkruani. Asgjë nuk u pagua.",
-      "BR_NEEDS_PLANNING_PACKAGE": "Kjo është pjesë e një pakete më të madhe. Paguani vetëm diferencën."
+      "BR_NEEDS_PLANNING_PACKAGE": "Kjo është pjesë e një pakete më të madhe. Paguani vetëm diferencën.",
+      "BR_AGENCY_EVENT_NOT_ACTIVATED": "Ngjarja është draft. Aktivizojeni për planifikim për të shtuar mysafirë.",
+      "BR_AGENCY_EVENT_LIMIT": "Të gjitha vendet për ngjarje aktive janë zënë. Arkivoni një ngjarje të përfunduar ose kërkoni një paketë më të madhe.",
+      "BR_AGENCY_EVENT_NOT_FINISHED": "Mund të arkivohet vetëm një ngjarje e përfunduar pa përgjigje të hapura nga mysafirët.",
+      "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi."
     },
     "BR_SAVE_THE_DATE_LIMIT": "Tashmë keni 3 faqe aktive. Për një të re, fshini njërën prej tyre.",
     "SAVE_THE_DATE_GONE": "Kjo faqe nuk është më në dispozicion."
@@ -8181,7 +8188,10 @@
       "NO_ROWS": "Skedari ka vetëm tituj, pa asnjë të ftuar.",
       "FAILED": "Shqyrtimi dështoi. Provoni përsëri.",
       "IMPORT_FAILED": "Importimi nuk u konfirmua. Provoni përsëri: të ftuarit nuk do të shtohen dy herë.",
-      "DOWNLOAD_FAILED": "Shkarkimi dështoi. Provoni përsëri."
+      "DOWNLOAD_FAILED": "Shkarkimi dështoi. Provoni përsëri.",
+      "BR_AGENCY_EVENT_NOT_ACTIVATED": "Ngjarja është draft. Aktivizojeni për planifikim për të shtuar mysafirë.",
+      "BR_AGENCY_EVENT_LIMIT": "Të gjitha vendet për ngjarje aktive janë zënë. Arkivoni një ngjarje të përfunduar ose kërkoni një paketë më të madhe.",
+      "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi."
     },
     "downloadErrors": "Shkarko rreshtat me gabim",
     "errorsFile": "te-ftuarit-me-gabim",
@@ -9469,5 +9479,30 @@
     },
     "confirm": "Krijo ngjarjen",
     "claimed": "Ky draft është ruajtur tashmë në një llogari tjetër nga ky shfletues. Konfirmoni edhe një herë nëse doni një ngjarje të veçantë edhe këtu."
+  },
+  "agencyPlanning": {
+    "title": "Planifikimi",
+    "state": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Aktiv",
+      "ARCHIVED": "I arkivuar"
+    },
+    "hint": {
+      "DRAFT": "Drafti nuk zë vend në paketë. Aktivizojeni për të shtuar mysafirë.",
+      "ACTIVE": "Ngjarja zë një vend në paketë. Një ngjarje e përfunduar mund të arkivohet dhe vendi lirohet.",
+      "ARCHIVED": "Ngjarja e arkivuar nuk zë vend. Kthejeni nga arkivi për të punuar në të."
+    },
+    "used": "Ngjarje aktive: {used} nga {limit}",
+    "usedNoLimit": "Ngjarje aktive: {used}",
+    "activate": "Aktivizo për planifikim",
+    "archive": "Arkivo ngjarjen",
+    "restore": "Kthe nga arkivi",
+    "activateAndAdd": "Aktivizo dhe shto",
+    "ask": "Ngjarja është draft. Për të shtuar mysafirë, do të aktivizohet për planifikim. Nuk ka pagesë automatike.",
+    "askLimited": "Ngjarja është draft. Për të shtuar mysafirë, do të aktivizohet për planifikim dhe do të zërë një vend në paketë ({used} nga {limit}). Nuk ka pagesë automatike.",
+    "notActivated": "Ngjarja mbeti draft dhe asgjë nuk u shtua.",
+    "full": "Të gjitha vendet për ngjarje aktive janë zënë ({limit}). Arkivoni një ngjarje të përfunduar ose kërkoni një paketë më të madhe.",
+    "toEvents": "Te ngjarjet",
+    "toUpgrade": "Kërko paketë më të madhe"
   }
 }

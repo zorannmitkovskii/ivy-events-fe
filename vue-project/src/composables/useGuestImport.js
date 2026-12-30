@@ -9,6 +9,11 @@ const FILE_CODES = new Set([
   "NO_HEADER", "NO_NAME_COLUMN", "TOO_MANY_ROWS", "NO_ROWS",
 ]);
 
+/** Reasons an agency's draft was not activated for the import (AG-05); nothing was written. */
+const PLANNING_CODES = new Set([
+  "BR_AGENCY_EVENT_NOT_ACTIVATED", "BR_AGENCY_EVENT_LIMIT", "BR_AGENCY_EVENT_ARCHIVED",
+]);
+
 export function saveBlob(blob, filename) {
   const href = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -83,8 +88,8 @@ export function useGuestImport(eventId, lang) {
     errorCode.value = "";
     try {
       return await guestImportService.confirm(eventId.value, file.value, lang.value);
-    } catch {
-      errorCode.value = "IMPORT_FAILED";
+    } catch (failure) {
+      errorCode.value = PLANNING_CODES.has(failure?.errorCode) ? failure.errorCode : "IMPORT_FAILED";
       return null;
     } finally {
       busy.value = "";
