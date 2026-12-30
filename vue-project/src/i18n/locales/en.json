@@ -6682,7 +6682,8 @@
       "donePercent": "{n}% done",
       "answered": "{n}% answered",
       "awaiting": "{n} awaiting",
-      "empty": "No active events."
+      "empty": "No active events.",
+      "confirmed": "{n} confirmed"
     },
     "actions": {
       "tasks": "Tasks",
@@ -6856,6 +6857,12 @@
       "kpiMyLateNote": "Only tasks assigned to you",
       "kpiRsvpNote": "On my events shown",
       "kpiSplit": "Active: {active} · drafts: {drafts}"
+    },
+    "invitation": {
+      "NONE": "No invitation",
+      "DRAFT": "Invitation: draft",
+      "PUBLISHED": "Invitation: published",
+      "add": "Add invitation"
     }
   },
   "vendorWork": {
@@ -9635,5 +9642,15 @@
     "content": "Message content",
     "confirm": "Send ({n})",
     "done": "{n} messages are queued. See what became of them in the mail queue."
+  },
+  "withoutInvitation": {
+    "title": "Event without an invitation",
+    "body": "Guests, tasks, seating and budget work without one. You can add an invitation at any time and keep everything you entered.",
+    "client": "Client: {name}",
+    "guestsTitle": "No guests yet",
+    "guestsBody": "Add them by hand or import a list. You record who is coming, for each guest on the list.",
+    "noReplies": "No replies recorded yet. When a guest tells you whether they are coming, change their status in the list.",
+    "linksTitle": "No invitation to share",
+    "linksBody": "This event is planned without a digital invitation. The links appear once you add and publish one."
   }
 }

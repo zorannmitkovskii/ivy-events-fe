@@ -3,11 +3,10 @@
     <article v-for="row in rows" :key="row.eventId" class="event-card">
       <div class="ec-top">
         <div>
-          <span :class="['pill', isDraftEvent(row) ? 'slate' : 'green']">
-            {{ isDraftEvent(row) ? t('agencyWork.status.DRAFT') : categoryLabel(row.categoryType) }}
-          </span>
+          <span class="pill green">{{ categoryLabel(row.categoryType) }}</span>
           <h3>{{ row.name }}</h3>
           <p>{{ [clientLine(row), row.location].filter(Boolean).join(' · ') }}</p>
+          <EventStateTags :row="row" />
         </div>
         <span v-if="isOwner && Number(row.plannedBudget)" :class="['pill', overBy(row) > 0 ? 'red' : 'green']">
           {{ overBy(row) > 0
@@ -31,7 +30,8 @@
         </div>
         <div>
           <dt>{{ t('agencyWork.table.rsvp') }}</dt>
-          <dd>{{ row.responseRate == null ? '—' : t('agencyWork.table.answered', { n: row.responseRate }) }} · {{ t('agencyWork.table.awaiting', { n: row.awaitingCount }) }}</dd>
+          <dd v-if="row.invitation === 'NONE'">{{ t('agencyWork.table.confirmed', { n: row.confirmedCount }) }} · {{ t('agencyWork.table.awaiting', { n: row.awaitingCount }) }}</dd>
+          <dd v-else>{{ row.responseRate == null ? '—' : t('agencyWork.table.answered', { n: row.responseRate }) }} · {{ t('agencyWork.table.awaiting', { n: row.awaitingCount }) }}</dd>
         </div>
       </dl>
 
@@ -53,7 +53,8 @@
  * "what needs me" rather than "how do they compare". Same fields per role.
  */
 import { useI18n } from 'vue-i18n'
-import { clientLine, formatDay, formatMoney, percent, isDraftEvent } from '@/utils/agencyFormat.js'
+import { clientLine, formatDay, formatMoney, percent } from '@/utils/agencyFormat.js'
+import EventStateTags from '@/components/agency/EventStateTags.vue'
 import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 

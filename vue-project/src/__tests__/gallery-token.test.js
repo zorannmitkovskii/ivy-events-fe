@@ -20,6 +20,7 @@ const authed = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), del: vi.fn() }))
 const rawAxios = vi.hoisted(() => ({ post: vi.fn() }))
 const confirm = vi.hoisted(() => ({ confirmDialog: vi.fn(async () => true) }))
 
+vi.mock('@/services/auth.service', () => ({ hasRole: () => false }))
 vi.mock('@/services/backendApi', () => ({ default: publicApi }))
 vi.mock('@/services/api', () => ({ api: authed, default: {} }))
 vi.mock('axios', () => ({ default: rawAxios }))

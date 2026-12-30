@@ -53,6 +53,7 @@
         :has-guests="totals.total > 0"
         :can-import="!isDemo"
         :can-export="canExport"
+        :can-remind="!withoutInvitation"
         @add="openCreateModal"
         @import="importOpen = true"
         @remind="onRemind"
@@ -71,14 +72,15 @@
         aria-labelledby="guests-empty-title"
         data-testid="guests-empty"
       >
-        <h2 id="guests-empty-title" class="empty-title">{{ t("guests.rsvpEmpty.title") }}</h2>
-        <p class="empty-sub">{{ t("guests.rsvpEmpty.message") }}</p>
+        <h2 id="guests-empty-title" class="empty-title">{{ t(withoutInvitation ? "withoutInvitation.guestsTitle" : "guests.rsvpEmpty.title") }}</h2>
+        <p class="empty-sub">{{ t(withoutInvitation ? "withoutInvitation.guestsBody" : "guests.rsvpEmpty.message") }}</p>
         <div class="empty-actions">
           <ButtonMain variant="main" @click="openCreateModal">{{ t("guests.addGuest") }}</ButtonMain>
           <ButtonMain v-if="!isDemo" variant="outline" data-testid="guests-empty-import" @click="importOpen = true">
             {{ t("guests.importGuests") }}
           </ButtonMain>
           <router-link
+            v-if="!withoutInvitation"
             class="empty-link"
             :to="{ name: 'dashboard.invitation-links', params: { lang: route.params.lang || 'mk' } }"
             data-testid="guests-empty-share"
@@ -99,7 +101,7 @@
 
       <template v-else>
         <p v-if="noRepliesYet" class="rsvp-waiting" data-testid="guests-no-replies">
-          {{ t("guests.rsvpEmpty.noReplies") }}
+          {{ t(withoutInvitation ? "withoutInvitation.noReplies" : "guests.rsvpEmpty.noReplies") }}
         </p>
         <p v-if="filtered" class="list-note" role="status" data-testid="guests-matches">
           {{ t("guests.matches", { n: matches }) }}
@@ -235,7 +237,7 @@ watch(eventId, async (id) => {
   } catch { /* the button stays */ }
 }, { immediate: true });
 
-const { sent, canSend, invitationUrl, eventName, loadSent } = useGuestMessages(eventId);
+const { sent, canSend, withoutInvitation, invitationUrl, eventName, loadSent } = useGuestMessages(eventId);
 
 /** The filters live in the address, so a reload or a shared link opens the same list. */
 function filtersInAddress() {
@@ -299,8 +301,9 @@ const noRepliesYet = computed(() =>
 
 // Auto-open modal when navigated with ?action=add
 watch(() => route.query.action, (action) => {
-  if (action === "add") {
-    openCreateModal();
+  if (action === "add" || action === "import") {
+    if (action === "add") openCreateModal();
+    else importOpen.value = true;
     const { action: _done, ...query } = route.query;
     router.replace({ query });
   }

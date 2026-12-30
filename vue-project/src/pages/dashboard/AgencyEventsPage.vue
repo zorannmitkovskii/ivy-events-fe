@@ -173,7 +173,8 @@ import { getErrorMessage } from '@/services/apiError'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 import { isDraftEvent, isRunningEvent } from '@/utils/agencyFormat'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
-import { useRoute } from 'vue-router'
+import { rememberEventsQuery } from '@/utils/agencyEventsQuery'
+import { useRoute, useRouter } from 'vue-router'
 
 const STATUSES = ['ACTIVE', 'DRAFT', 'PENDING', 'COMPLETED', 'SUSPENDED']
 const PERIODS = [30, 90]
@@ -184,11 +185,31 @@ const { t } = useI18n()
 const { isOwner, mayCreateEvents } = useAgencyRole()
 const { openEvent } = useOpenAgencyEvent()
 const route = useRoute()
+const router = useRouter()
 const creating = ref(false)
 const lang = computed(() => route.params.lang || 'mk')
 
 const emptyFilters = () => ({ q: '', status: '', withinDays: '', leadId: '', myRole: '' })
-const filters = reactive({ ...emptyFilters(), status: STATUSES.includes(route.query?.status) ? route.query.status : '' })
+const filters = reactive({ ...emptyFilters(), ...filtersInAddress() })
+
+/** The filters live in the address, so going back from an event finds the same list (AG-08). */
+function filtersInAddress() {
+  const { q, status, withinDays, leadId, myRole } = route.query ?? {}
+  return {
+    ...(typeof q === 'string' && { q }),
+    ...(STATUSES.includes(status) && { status }),
+    ...(PERIODS.includes(Number(withinDays)) && { withinDays: Number(withinDays) }),
+    ...(isOwner.value && typeof leadId === 'string' && { leadId }),
+    ...(!isOwner.value && ['LEAD', 'ASSISTANT'].includes(myRole) && { myRole }),
+  }
+}
+
+function keepInAddress() {
+  const chosen = Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== '').map(([key, value]) => [key, String(value)]))
+  const others = Object.fromEntries(Object.entries(route.query ?? {}).filter(([key]) => !(key in filters)))
+  rememberEventsQuery(chosen)
+  router.replace({ query: { ...others, ...chosen } })
+}
 
 const rows = ref([])
 const available = ref(0)
@@ -201,6 +222,7 @@ const error = ref('')
 const view = ref(readView())
 
 async function load() {
+  keepInAddress()
   loading.value = true
   error.value = ''
   try {
@@ -210,7 +232,7 @@ async function load() {
     available.value = data.available ?? 0
     riskWindowDays.value = data.riskWindowDays ?? riskWindowDays.value
     // The lead list is the unfiltered one, so picking a lead cannot empty the dropdown.
-    if (!filters.leadId) organizers.value = data.organizers ?? []
+    if (!filters.leadId || !organizers.value.length) organizers.value = data.organizers ?? []
     loaded.value = true
   } catch (failure) {
     error.value = getErrorMessage(failure)

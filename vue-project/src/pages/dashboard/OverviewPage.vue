@@ -8,6 +8,12 @@
     <SaveTheDateCard />
   </div>
   <div v-else class="page">
+    <WithoutInvitationCard
+      v-if="event.withoutInvitation"
+      :client="event.client"
+      :offer-guests="may.addGuests && overview.guestsCounted && !overview.totalGuests"
+      :may-add-invitation="may.editInvitation"
+    />
     <!-- The next step while the invitation is still a draft -->
     <PublishCallout v-if="event.canPublish" :category="event.category" />
     <SetupChecklist
@@ -27,6 +33,7 @@
     <!-- 4 Stat Cards -->
     <div class="stats-row">
       <StatCard
+        v-if="may.guests"
         :title="t('overview.totalGuests')"
         :value="overview.totalGuests"
         icon="&#128101;"
@@ -34,6 +41,7 @@
         :meta="overview.guestsMeta"
       />
       <StatCard
+        v-if="may.budget"
         :title="t('overview.budgetRemaining')"
         :value="budgetDisplay"
         icon="&#128176;"
@@ -42,6 +50,7 @@
         badge-type="warn"
       />
       <StatCard
+        v-if="may.seating"
         :title="t('overview.tablesSeated')"
         :value="tablesDisplay"
         icon="&#9638;"
@@ -59,15 +68,16 @@
     </div>
 
     <!-- Charts Row: Budget + RSVP donut -->
-    <div class="charts-grid">
-      <BudgetStatusCard :budget="overview.budget" />
-      <RsvpSummaryCard :rsvp="overview.rsvp" />
+    <div v-if="may.budget || may.guests" class="charts-grid">
+      <BudgetStatusCard v-if="may.budget" :budget="overview.budget" />
+      <RsvpSummaryCard v-if="may.guests" :rsvp="overview.rsvp" />
     </div>
 
     <!-- Bottom Row: Tasks + Seating -->
     <div class="tasks-grid">
       <UpcomingTasksCard :tasks="overview.tasks" />
       <TablesAssignedCard
+        v-if="may.seating"
         :assigned="overview.tablesAssigned"
         :total="overview.tablesTotal"
         :assigned-guests="overview.assignedGuests"
@@ -100,6 +110,7 @@ import SetupChecklist from "@/components/dashboard/overview/SetupChecklist.vue";
 import { onboardingStore } from "@/store/onboarding.store";
 import { EventCategoryEnum } from "@/enums/EventCategory";
 import { hasRole } from "@/services/auth.service";
+import WithoutInvitationCard from "@/components/dashboard/overview/WithoutInvitationCard.vue";
 import PublishCallout from "@/components/dashboard/overview/PublishCallout.vue";
 import StatCard from "@/components/dashboard/overview/StatCard.vue";
 import BudgetStatusCard from "@/components/dashboard/overview/BudgetStatusCard.vue";
@@ -110,7 +121,7 @@ import GalleryPreviewCard from "@/components/dashboard/overview/GalleryPreviewCa
 import OnTrackBanner from "@/components/dashboard/overview/OnTrackBanner.vue";
 
 const { t, locale } = useI18n();
-const { event, overview } = useOverview();
+const { event, overview, may } = useOverview();
 
 const hasEvent = computed(() => !!onboardingStore.eventId);
 // The couple's own way there; for an agency's staff the package is not theirs

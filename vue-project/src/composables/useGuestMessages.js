@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { eventAddressService, invitationLinkFor } from '@/services/eventAddress.service'
 import { eventsService } from '@/services/events.service'
 import { guestLinksService } from '@/services/guestLinks.service'
+import { plannedWithoutInvitation } from '@/utils/withoutInvitation'
 import { sentByGuest } from '@/utils/guestReplies'
 
 /**
@@ -17,6 +18,8 @@ export function useGuestMessages(eventId) {
     invitationLinkFor(address.value, event.value?.invitation?.invitationUrl || event.value?.invitationUrl))
   const eventName = computed(() => event.value?.name || '')
   const canSend = computed(() => event.value?.status === 'ACTIVE' && !!invitationUrl.value)
+
+  const withoutInvitation = computed(() => plannedWithoutInvitation(event.value))
 
   watch(eventId, load, { immediate: true })
 
@@ -42,5 +45,5 @@ export function useGuestMessages(eventId) {
     if (messages && id === eventId.value) sent.value = sentByGuest(messages)
   }
 
-  return { sent, canSend, invitationUrl, eventName, loadSent }
+  return { sent, canSend, withoutInvitation, invitationUrl, eventName, loadSent }
 }

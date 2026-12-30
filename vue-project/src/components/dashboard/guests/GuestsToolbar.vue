@@ -5,7 +5,7 @@
       <ButtonMain v-if="canImport" variant="outline" data-testid="guests-import" @click="$emit('import')">
         {{ t("guests.importGuests") }}
       </ButtonMain>
-      <ButtonMain variant="outline" data-testid="guests-remind" @click="$emit('remind')">
+      <ButtonMain v-if="canRemind" variant="outline" data-testid="guests-remind" @click="$emit('remind')">
         {{ t("guests.sendReminder") }}
       </ButtonMain>
       <ButtonMain variant="outline" :disabled="sending" data-testid="guests-send-seats" @click="$emit('sendSeats')">
@@ -61,7 +61,9 @@ const props = defineProps({
   /** There is an event to import into; the demo list has none. */
   canImport: { type: Boolean, default: false },
   /** Taking the list away as a file is a right of its own (AG-52). */
-  canExport: { type: Boolean, default: true }
+  canExport: { type: Boolean, default: true },
+  /** Reminding sends the invitation's link; without an invitation there is none (AG-08). */
+  canRemind: { type: Boolean, default: true }
 });
 const emit = defineEmits(["update:modelValue", "add", "import", "remind", "sendSeats", "export"]);
 

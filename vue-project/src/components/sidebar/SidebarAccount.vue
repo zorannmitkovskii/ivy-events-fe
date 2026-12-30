@@ -15,7 +15,7 @@
     </button>
 
     <div v-if="menuOpen" class="popup">
-      <button v-for="item in items" :key="item.event" type="button" class="popup-item" :class="item.tone" @click="choose(item.event)">
+      <button v-for="item in shown" :key="item.event" type="button" class="popup-item" :class="item.tone" @click="choose(item.event)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" v-html="item.icon"></svg>
         {{ t(item.labelKey) }}
       </button>
@@ -24,7 +24,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DashIcons } from '@/utils/dashIcons.js'
 
@@ -37,6 +37,9 @@ import { DashIcons } from '@/utils/dashIcons.js'
  * three lines and only one of them getting the new design.
  */
 const emit = defineEmits(['account', 'settings', 'invitation-links', 'packages', 'support', 'sign-out'])
+
+/** There is no invitation to share (AG-08). */
+const props = defineProps({ noLinks: { type: Boolean, default: false } })
 
 const { t } = useI18n()
 
@@ -53,6 +56,8 @@ const items = [
     icon: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
   },
 ]
+
+const shown = computed(() => items.filter((item) => item.event !== 'invitation-links' || !props.noLinks))
 
 const root = ref(null)
 const menuOpen = ref(false)

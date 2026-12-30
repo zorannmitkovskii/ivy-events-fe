@@ -27,12 +27,12 @@
           <td>
             <b class="name">{{ row.name }}</b>
             <small class="sub">{{ subline(row) }}</small>
+            <EventStateTags :row="row" />
           </td>
 
           <td class="nowrap">
             <b>{{ formatDay(row.date, locale) || '—' }}</b>
-            <small v-if="isDraftEvent(row)" class="pill slate">{{ t('agencyWork.status.DRAFT') }}</small>
-            <small v-else-if="row.daysUntil != null" :class="['sub', { urgent: row.daysUntil <= riskWindowDays }]">
+            <small v-if="row.daysUntil != null" :class="['sub', { urgent: row.daysUntil <= riskWindowDays }]">
               {{ daysLabel(row.daysUntil) }}
             </small>
           </td>
@@ -54,7 +54,9 @@
           </td>
 
           <td>
-            <b class="rsvp">{{ row.responseRate == null ? '—' : t('agencyWork.table.answered', { n: row.responseRate }) }}</b>
+            <!-- Without an invitation nobody answers by themselves: the replies written by hand count. -->
+            <b v-if="row.invitation === 'NONE'" class="rsvp">{{ t('agencyWork.table.confirmed', { n: row.confirmedCount }) }}</b>
+            <b v-else class="rsvp">{{ row.responseRate == null ? '—' : t('agencyWork.table.answered', { n: row.responseRate }) }}</b>
             <small class="sub">{{ t('agencyWork.table.awaiting', { n: row.awaitingCount }) }}</small>
           </td>
 
@@ -110,7 +112,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DashIcons } from '@/utils/dashIcons.js'
-import { clientLine, formatDay, formatMoney, isDraftEvent, percent } from '@/utils/agencyFormat.js'
+import { clientLine, formatDay, formatMoney, percent } from '@/utils/agencyFormat.js'
+import EventStateTags from '@/components/agency/EventStateTags.vue'
 import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 

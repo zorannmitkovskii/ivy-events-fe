@@ -16,8 +16,14 @@
           >{{ t('publishStep.cta') }}</router-link>
           <!-- TD-06 §6: straight into the editor of the event's invitation
                (the choice of design only while there is none). -->
+          <router-link
+            v-if="withoutInvitation"
+            class="btn btn-sm btn-primary"
+            :to="pickerTo"
+            data-testid="top-add-invitation"
+          >{{ t('agencyWork.invitation.add') }}</router-link>
           <a
-            v-if="!isGallery"
+            v-else-if="!isGallery"
             class="btn btn-sm"
             :class="canPublish ? 'btn-ghost top-edit' : 'btn-primary'"
             :href="editorHref()"
@@ -71,7 +77,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const lang = computed(() => route.params.lang || 'mk')
-const { editorHref, openEditor } = useInvitationEditorLink()
+const { editorHref, openEditor, pickerTo, withoutInvitation } = useInvitationEditorLink()
 
 const isGallery = computed(() => onboardingStore.selectedCategory === EventCategoryEnum.GALLERY)
 

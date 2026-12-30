@@ -3,6 +3,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { eventsService } from '@/services/events.service'
 import { onboardingStore } from '@/store/onboarding.store'
 import { designOfEvent, invitationEditorRoute } from '@/utils/invitationEditorLink'
+import { plannedWithoutInvitation } from '@/utils/withoutInvitation'
 
 /**
  * "Edit invitation" from the dashboard (TD-06 §6): straight into the editor
@@ -20,6 +21,8 @@ export function useInvitationEditorLink() {
   const lang = computed(() => route.params.lang || 'mk')
 
   const design = ref('')
+  /** The agency plans it without one: offered as something to add, not to edit (AG-08). */
+  const withoutInvitation = ref(false)
   // The event whose design `design` is; null until one was read.
   const readFor = ref(null)
   let inFlight = null
@@ -37,6 +40,7 @@ export function useInvitationEditorLink() {
         const event = res?.data && !res?.id ? res.data : res
         if (onboardingStore.eventId === eventId) {
           design.value = designOfEvent(event)
+          withoutInvitation.value = plannedWithoutInvitation(event)
           readFor.value = eventId
         }
         return design.value
@@ -50,6 +54,7 @@ export function useInvitationEditorLink() {
   watch(() => onboardingStore.eventId, (id) => {
     if (id === readFor.value) return
     design.value = ''
+    withoutInvitation.value = false
     readFor.value = null
     if (id) resolve()
   }, { immediate: true })
@@ -73,5 +78,5 @@ export function useInvitationEditorLink() {
 
   const hasInvitation = computed(() => !!design.value && readFor.value === onboardingStore.eventId)
 
-  return { design, hasInvitation, resolve, editorTo, editorHref, openEditor, pickerTo }
+  return { design, hasInvitation, withoutInvitation, resolve, editorTo, editorHref, openEditor, pickerTo }
 }

@@ -8,6 +8,8 @@ import { mediaService } from "@/services/media.service";
 import { onboardingStore, setSelectedCategory, setEventStatus, setInvitationName } from "@/store/onboarding.store";
 import { EventCategoryEnum } from "@/enums/EventCategory";
 import { canOfferPublish } from "@/utils/publishStep";
+import { plannedWithoutInvitation } from "@/utils/withoutInvitation";
+import { clientLine } from "@/utils/agencyFormat";
 import i18n from "@/i18n";
 
 export function useOverview() {
@@ -18,6 +20,7 @@ export function useOverview() {
 
   const event = ref(data.event);
   const overview = ref(data.overview);
+  const may = ref({ guests: true, addGuests: true, seating: true, budget: true, editInvitation: true });
 
   async function loadEvent() {
     try {
@@ -26,6 +29,9 @@ export function useOverview() {
       event.value.status = ev.status || "PLANNING";
       event.value.loaded = true;
       event.value.hasDesign = !!ev.invitation?.invitationName;
+      event.value.withoutInvitation = plannedWithoutInvitation(ev);
+      const info = ev.eventInfo || {};
+      event.value.client = clientLine({ name: ev.name, client: [info.brideName?.name, info.groomName].filter(Boolean).join(" & ") });
       setEventStatus(ev.status || "PLANNING");
 
       const cat = ev.categoryType || ev.category || "";
@@ -54,6 +60,25 @@ export function useOverview() {
       }
     } catch {
       // The card stays at zero.
+    }
+  }
+
+  /** What the viewer may see here. Not known, every card stays: the server decides either way. */
+  async function loadAccess() {
+    try {
+      const response = await eventsService.myAccess(eventId.value);
+      const access = response?.data ?? response;
+      if (!Array.isArray(access?.scopes)) return;
+      const has = (scope) => access.scopes.includes(scope);
+      may.value = {
+        guests: has("guests:read"),
+        addGuests: has("guests:write"),
+        seating: has("seating:read"),
+        budget: has("budget:read"),
+        editInvitation: !!access.canEditInvitation
+      };
+    } catch {
+      // The cards stay.
     }
   }
 
@@ -112,6 +137,7 @@ export function useOverview() {
       const adults = Number(data.adults || 0);
       const children = Number(data.children || 0);
       overview.value.totalGuests = total;
+      overview.value.guestsCounted = true;
       overview.value.guestsMeta = [
         { label: tr("overview.adults"), value: adults },
         { label: tr("overview.children"), value: children }
@@ -179,6 +205,7 @@ export function useOverview() {
     if (!eventId.value) return;
 
     loadEvent();
+    loadAccess();
     loadTasksData();
     loadStatusCounts();
     loadGuestCount();
@@ -189,7 +216,8 @@ export function useOverview() {
 
   return {
     event,
-    overview
+    overview,
+    may
   };
 }
 

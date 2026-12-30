@@ -3,18 +3,19 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import AgencyEventsPage from '@/pages/dashboard/AgencyEventsPage.vue'
 import en from '@/i18n/locales/en.json'
+import { eventsQuery } from '@/utils/agencyEventsQuery'
 
 /** The agency's event list, per role (2026 design, "events by role"). */
 
-const { eventsMock } = vi.hoisted(() => ({ eventsMock: vi.fn() }))
+const { eventsMock, replaceMock, address } = vi.hoisted(() => ({ eventsMock: vi.fn(), replaceMock: vi.fn(), address: {} }))
 const roles = new Set()
 
 vi.mock('@/services/agencyWorkspace.service', () => ({ agencyWorkspaceService: { events: eventsMock } }))
-vi.mock('@/services/auth.service', () => ({ hasRole: (role) => roles.has(role) }))
+vi.mock('@/services/auth.service', () => ({ hasRole: (role) => roles.has(role), getUserId: () => 'u-1' }))
 vi.mock('vue-router', async () => ({
   ...(await vi.importActual('vue-router')),
-  useRoute: () => ({ params: { lang: 'en' } }),
-  useRouter: () => ({ push: vi.fn() }),
+  useRoute: () => ({ params: { lang: 'en' }, query: address }),
+  useRouter: () => ({ push: vi.fn(), replace: replaceMock }),
 }))
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -37,6 +38,8 @@ async function render(data) {
 beforeEach(() => {
   roles.clear()
   eventsMock.mockReset()
+  replaceMock.mockReset()
+  Object.keys(address).forEach((key) => delete address[key])
   localStorage.clear()
 })
 
@@ -58,6 +61,33 @@ describe('the owner\'s list', () => {
     await flushPromises()
 
     expect(eventsMock).toHaveBeenLastCalledWith(expect.objectContaining({ leadId: 'u-maja' }))
+  })
+
+  it('opens with the filters in the address, and leaves the chosen ones there (AG-08)', async () => {
+    Object.assign(address, { q: 'forum', withinDays: '90', leadId: 'u-maja', status: 'NONSENSE', myRole: 'LEAD', from: 'mail' })
+    const wrapper = await render(data())
+    expect(eventsMock).toHaveBeenLastCalledWith({ q: 'forum', status: '', withinDays: 90, leadId: 'u-maja', myRole: '' })
+    expect(wrapper.findAll('select').at(2).element.value).toBe('u-maja')
+
+    await wrapper.findAll('select').at(0).setValue('DRAFT')
+    await flushPromises()
+    expect(replaceMock).toHaveBeenLastCalledWith({ query: { from: 'mail', q: 'forum', status: 'DRAFT', withinDays: '90', leadId: 'u-maja' } })
+    expect(eventsQuery()).toEqual({ q: 'forum', status: 'DRAFT', withinDays: '90', leadId: 'u-maja' })
+  })
+
+  it('says which event has no invitation and offers one only to who may add it (AG-08)', async () => {
+    const wrapper = await render({ ...data(), rows: [
+      row({ status: 'DRAFT', planning: 'ACTIVE', invitation: 'NONE', mayEditInvitation: true }),
+      row({ eventId: 'e-2', invitation: 'NONE', mayEditInvitation: false }),
+      row({ eventId: 'e-3', invitation: 'PUBLISHED', mayEditInvitation: true }),
+      row({ eventId: 'e-4', categoryType: 'GALLERY', invitation: 'NONE', mayEditInvitation: true }),
+    ] })
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows.map((one) => one.find('[data-testid="event-invitation"]').exists() && one.find('[data-testid="event-invitation"]').text()))
+      .toEqual(['No invitation', 'No invitation', 'Invitation: published', false])
+    expect(rows.map((one) => one.find('[data-testid="event-add-invitation"]').exists())).toEqual([true, false, false, false])
+    expect(rows[0].text()).toContain('20 confirmed')
+    expect(rows[2].text()).toContain('70% answered')
   })
 
   it('computes its cards from the rows shown', async () => {

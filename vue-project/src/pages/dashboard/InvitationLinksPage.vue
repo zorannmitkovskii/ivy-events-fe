@@ -14,6 +14,8 @@
       </div>
     </div>
 
+    <EmptyState v-else-if="withoutInvitation" :title="t('withoutInvitation.linksTitle')" :body="t('withoutInvitation.linksBody')" />
+
     <template v-else-if="event">
       <!-- Edit invitation button -->
       <div v-if="editInvitationUrl" class="edit-inv-bar">
@@ -122,6 +124,8 @@ import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { designOfEvent, invitationEditorRoute } from "@/utils/invitationEditorLink";
+import EmptyState from "@/components/ui/EmptyState.vue";
+import { plannedWithoutInvitation } from "@/utils/withoutInvitation";
 import { eventsService } from "@/services/events.service";
 import { onboardingStore, setSelectedCategory } from "@/store/onboarding.store";
 import { EventCategoryEnum } from "@/enums/EventCategory";
@@ -218,6 +222,8 @@ const closeFriendsUrl = computed(() => {
 
 // TD-06 §6: the editor of this event's invitation, with its id, in the
 // screen's language (not the invitation's, which its own link carries).
+const withoutInvitation = computed(() => event.value?.id !== "demo" && plannedWithoutInvitation(event.value));
+
 const editInvitationUrl = computed(() => {
   if (!event.value || event.value.id === 'demo' || !eventId.value) return '';
   const design = designOfEvent(event.value);

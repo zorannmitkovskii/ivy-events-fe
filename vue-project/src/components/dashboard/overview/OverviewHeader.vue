@@ -9,7 +9,8 @@
         <div class="hero-meta-dot">&middot;</div>
         <div class="hero-meta-item">{{ countdownStarted ? countdown.days : event.daysLeft }} {{ t("overview.daysToGo") }}</div>
         <div class="hero-meta-dot">&middot;</div>
-        <span v-if="event.status" class="pill-status">{{ statusLabel }}</span>
+        <span v-if="event.withoutInvitation" class="pill-status" data-testid="overview-without">{{ t("agencyWork.invitation.NONE") }}</span>
+        <span v-else-if="event.status" class="pill-status">{{ statusLabel }}</span>
       </div>
     </div>
     <div class="hero-right">

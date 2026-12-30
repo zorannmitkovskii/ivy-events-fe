@@ -6682,7 +6682,8 @@
       "donePercent": "{n}% të kryera",
       "answered": "{n}% u përgjigjën",
       "awaiting": "{n} pa përgjigje",
-      "empty": "Nuk ka ngjarje aktive."
+      "empty": "Nuk ka ngjarje aktive.",
+      "confirmed": "{n} kanë konfirmuar"
     },
     "actions": {
       "tasks": "Detyrat",
@@ -6856,6 +6857,12 @@
       "kpiMyLateNote": "Vetëm detyrat e caktuara për ty",
       "kpiRsvpNote": "Në ngjarjet e mia të shfaqura",
       "kpiSplit": "Aktive: {active} · drafte: {drafts}"
+    },
+    "invitation": {
+      "NONE": "Pa ftesë",
+      "DRAFT": "Ftesa: draft",
+      "PUBLISHED": "Ftesa: e publikuar",
+      "add": "Shto ftesë"
     }
   },
   "vendorWork": {
@@ -9635,5 +9642,15 @@
     "content": "Përmbajtja e mesazhit",
     "confirm": "Dërgo ({n})",
     "done": "{n} mesazhe janë në radhë për dërgim. Gjendjen e shihni te radha e mesazheve."
+  },
+  "withoutInvitation": {
+    "title": "Ngjarje pa ftesë",
+    "body": "Mysafirët, detyrat, vendosja dhe buxheti punojnë edhe pa të. Ftesën mund ta shtoni kur të doni, pa humbur asgjë nga të dhënat.",
+    "client": "Klienti: {name}",
+    "guestsTitle": "Ende nuk ka mysafirë",
+    "guestsBody": "Shtojini me dorë ose importoni një listë. Ju shënoni kush vjen, për secilin mysafir në listë.",
+    "noReplies": "Ende nuk ka përgjigje të shënuara. Kur një mysafir ju tregon nëse vjen, ndryshojani statusin në listë.",
+    "linksTitle": "Nuk ka ftesë për ta ndarë",
+    "linksBody": "Ngjarja planifikohet pa ftesë digjitale. Lidhjet shfaqen pasi ta shtoni dhe ta publikoni."
   }
 }

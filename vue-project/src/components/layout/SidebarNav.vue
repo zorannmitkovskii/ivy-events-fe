@@ -79,6 +79,7 @@
 
     <template #account>
       <SidebarAccount
+        :no-links="withoutInvitation"
         @account="router.push({ name: 'account', params: { lang } })"
         @settings="goToSettings"
         @invitation-links="goToInvitationLinks"
@@ -110,6 +111,8 @@ import { guestsService } from '@/services/guests.service'
 import { quotesService } from '@/services/quotes.service'
 import { agencyInviteService } from '@/services/agencyInvite.service'
 import { selectEvent } from '@/services/eventSelection.service'
+import { plannedWithoutInvitation } from '@/utils/withoutInvitation'
+import { eventsQuery } from '@/utils/agencyEventsQuery'
 import useWorkspaceEvents from '@/composables/useWorkspaceEvents'
 
 /** The switcher shows a short head of the list; the rest is one click away. */
@@ -192,6 +195,8 @@ const navGroups = computed(() => {
   const shown = allNavItems.filter((it) => {
     if (isGallery.value) return GALLERY_NAV_KEYS.includes(it.key)
     if (it.key === 'gallery') return eventHasGallery()
+    // Nothing to share until there is an invitation (AG-08).
+    if (it.key === 'links') return !withoutInvitation.value
     // Approvals pass between a couple and its agency; without one there are none.
     if (it.key === 'approvals') return isAgencyStaff.value || hasAgency.value
     return true
@@ -219,6 +224,7 @@ const userRole = computed(() => {
 */
 const counts = ref({})
 const hasAgency = ref(false)
+const withoutInvitation = ref(false)
 
 const eventName = ref('')
 const eventDate = ref('')
@@ -249,6 +255,7 @@ async function loadEvent(id) {
   eventDate.value = ''
   counts.value = {}
   hasAgency.value = false
+  withoutInvitation.value = false
   sold.value = []
   loadEventPackages(id)
   if (!id || id === 'demo') return
@@ -258,6 +265,7 @@ async function loadEvent(id) {
   try {
     const ev = await eventsService.getById(id)
     if (!current()) return
+    withoutInvitation.value = plannedWithoutInvitation(ev)
     // An event without a category is a wedding, as on the server.
     loadPremiumSold(ev.categoryType || 'WEDDING', current)
     eventName.value = ev.name || ev.title || ''
@@ -304,7 +312,7 @@ function switchTo(event) {
 function goToMyEvents() {
   switcherOpen.value = false
   if (isAgencyStaff.value) {
-    router.push(`/${lang.value}/agency/events`)
+    router.push({ path: `/${lang.value}/agency/events`, query: eventsQuery() })
     return
   }
   router.push({ name: 'dashboard.organizer', params: { lang: lang.value } })
