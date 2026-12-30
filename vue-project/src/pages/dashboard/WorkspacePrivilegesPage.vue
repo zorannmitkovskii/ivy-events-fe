@@ -57,7 +57,18 @@
             >
               {{ t('privileges.remove') }}
             </button>
+            <button
+              v-if="workspaceType === 'AGENCY'"
+              type="button"
+              class="btn"
+              :aria-expanded="shownId === member.userId"
+              data-testid="member-access"
+              @click="shownId = shownId === member.userId ? null : member.userId"
+            >
+              {{ t(shownId === member.userId ? 'memberAccess.hide' : 'memberAccess.show') }}
+            </button>
           </footer>
+          <MemberAccessMatrix v-if="shownId === member.userId" :key="`${member.userId}-${savedTimes}`" :user-id="member.userId" />
         </article>
       </div>
 
@@ -77,6 +88,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import AgencyAccessModel from '@/components/agency/AgencyAccessModel.vue'
+import MemberAccessMatrix from '@/components/agency/MemberAccessMatrix.vue'
 import { privilegesService } from '@/services/privileges.service'
 import { usePrivileges } from '@/composables/usePrivileges'
 
@@ -94,6 +106,9 @@ const original = ref(new Map())
 const loading = ref(true)
 const error = ref('')
 const savingId = ref(null)
+/** Whose real permissions are open, read again after every save (AG-52). */
+const shownId = ref(null)
+const savedTimes = ref(0)
 
 const isOwner = computed(() => ownerOf(props.workspaceType))
 
@@ -141,6 +156,7 @@ async function save(member) {
   try {
     await privilegesService.replace(props.workspaceType, member.userId, member.privileges)
     original.value.set(member.userId, [...member.privileges].sort().join(','))
+    savedTimes.value++
   } catch (e) {
     // The row keeps what the person ticked; the message says why it did not
     // stick. Reverting it silently would look like the click never happened.

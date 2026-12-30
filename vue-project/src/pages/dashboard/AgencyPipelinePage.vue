@@ -2,7 +2,7 @@
   <div class="pipeline-page">
     <PageHead :title="t('agencyScreens.clients.title')" :subtitle="t('agencyScreens.clients.subtitle')">
       <template #actions>
-        <button type="button" class="btn btn-primary btn-sm" @click="composing = !composing">
+        <button v-if="mayEditClients" type="button" class="btn btn-primary btn-sm" @click="composing = !composing">
           + {{ t('agencyScreens.clients.newInquiry') }}
         </button>
       </template>
@@ -32,6 +32,7 @@
     </div>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <p v-if="!mayEditClients" class="quiet" data-testid="clients-read-only">{{ t('memberAccess.clientsReadOnly') }}</p>
 
     <form v-if="composing" class="composer card" @submit.prevent="addLead">
       <input v-model="draft.name" type="text" :placeholder="t('crm.name')" maxlength="160" required />
@@ -75,7 +76,7 @@
               {{ t(`crm.lost${lead.lostReason}`) }}<span v-if="lead.lostNote"> — {{ lead.lostNote }}</span>
             </small>
 
-            <div v-if="isOpen(lead)" class="lead-actions">
+            <div v-if="isOpen(lead) && mayEditClients" class="lead-actions">
               <select
                 :value="lead.stage"
                 :disabled="busyLeadId === lead.id"
@@ -84,7 +85,7 @@
               >
                 <option v-for="option in MOVABLE" :key="option" :value="option">{{ t(`crm.stage${option}`) }}</option>
               </select>
-              <button class="link-btn" :disabled="busyLeadId === lead.id" @click="onWin(lead)">{{ t('crm.win') }}</button>
+              <button v-if="mayCreateEvents" class="link-btn" :disabled="busyLeadId === lead.id" @click="onWin(lead)">{{ t('crm.win') }}</button>
               <button class="link-btn" :disabled="busyLeadId === lead.id" @click="startLosing(lead)">{{ t('crm.lose') }}</button>
             </div>
 
@@ -158,7 +159,7 @@
  */
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import AgencyInvitesPanel from '@/components/agency/AgencyInvitesPanel.vue'
-import { hasRole } from '@/services/auth.service'
+import { useAgencyRole } from '@/composables/useAgencyRole'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import useLeadPipeline, { LEAD_STAGES } from '@/composables/useLeadPipeline'
@@ -174,7 +175,7 @@ const LOST_REASONS = ['PRICE', 'AVAILABILITY', 'COMPETITOR', 'CANCELLED', 'NO_RE
 const { t, locale } = useI18n()
 
 // Inviting is the owner's; the server refuses a member too.
-const isOwner = hasRole('AGENCY')
+const { isOwner, mayCreateEvents, mayEditClients } = useAgencyRole()
 
 /** A lead's fee is drawn in the agency's own currency, from its settings. */
 const { currency, load: loadPreferences } = useAgencyPreferences()

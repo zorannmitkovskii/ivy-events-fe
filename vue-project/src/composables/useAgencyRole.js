@@ -11,8 +11,10 @@ import { usePrivileges } from '@/composables/usePrivileges'
  */
 export function useAgencyRole() {
   const isOwner = computed(() => hasRole('AGENCY'))
-  const { holds } = usePrivileges()
+  const { holds, can } = usePrivileges()
   /** The owner, or a member the owner let start the agency's events (AG-04). */
   const mayCreateEvents = computed(() => isOwner.value || holds('agency:events-create'))
-  return { isOwner, mayCreateEvents }
+  /** Looking at the clients is one permission, changing them another (AG-52). */
+  const mayEditClients = computed(() => isOwner.value || can('agency:crm-edit'))
+  return { isOwner, mayCreateEvents, mayEditClients }
 }

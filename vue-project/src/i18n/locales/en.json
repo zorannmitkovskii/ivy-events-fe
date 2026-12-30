@@ -6587,7 +6587,7 @@
     "names": {
       "agency:dashboard": "Overview",
       "agency:events": "Events",
-      "agency:crm": "Clients / CRM",
+      "agency:crm": "Clients: view",
       "agency:calendar": "Calendar",
       "agency:tasks": "Tasks",
       "agency:team": "Team",
@@ -6595,7 +6595,7 @@
       "agency:services": "Services and packages",
       "agency:documents": "Documents",
       "agency:reports": "Reports",
-      "agency:finance": "Finance and margin",
+      "agency:finance": "Clients: amounts and proposals",
       "agency:settings": "Settings",
       "vendor:overview": "Overview",
       "vendor:inquiries": "Enquiries",
@@ -6610,7 +6610,8 @@
       "vendor:profile": "Profile",
       "vendor:settings": "Settings",
       "agency:events-create": "Create agency events",
-      "agency:billing": "Pay on the agency's behalf"
+      "agency:billing": "Pay on the agency's behalf",
+      "agency:crm-edit": "Clients: edit"
     }
   },
   "createEventDay": {
@@ -7350,13 +7351,15 @@
         "allEvents": "See all events",
         "assignedEvents": "See assigned events",
         "ownTasks": "Own tasks and calendar",
-        "pipeline": "Clients and pipeline",
+        "pipeline": "View clients",
         "reports": "Reports and budgets",
         "vendors": "Vendor directory",
         "members": "Manage members",
         "settings": "Permissions and settings",
         "createEvents": "New agency event",
-        "billing": "Paying on the agency's behalf"
+        "billing": "Paying on the agency's behalf",
+        "pipelineEdit": "Edit clients",
+        "amounts": "Amounts in clients and proposals"
       },
       "byGrant": "If granted",
       "editorTitle": "Permissions per member"
@@ -9556,6 +9559,44 @@
       "name": "Enter a name.",
       "type": "Choose a type of event.",
       "date": "Choose a date from today on."
+    }
+  },
+  "memberAccess": {
+    "area": "Area",
+    "caption": "What this member can really do, and what gives them each permission.",
+    "loading": "Loading permissions…",
+    "failed": "The permissions did not load.",
+    "retry": "Try again",
+    "show": "What they can do and why",
+    "hide": "Hide",
+    "noSuch": "No such action",
+    "onEvents": "On the events:",
+    "leads": "lead organizer",
+    "noEvents": "Not assigned to any event, so no access to guests or budgets.",
+    "clientsReadOnly": "You can only view the clients. The agency owner can let you change them.",
+    "action": {
+      "view": "View",
+      "edit": "Edit",
+      "export": "Export",
+      "approve": "Approve"
+    },
+    "areas": {
+      "CLIENTS": "Clients",
+      "CLIENT_AMOUNTS": "Amounts in clients and proposals",
+      "GUESTS": "Guests",
+      "VENDORS": "Vendors",
+      "BUDGET": "Event budget",
+      "BILLING": "Payments"
+    },
+    "level": {
+      "ALL": "Yes",
+      "SOME": "On {n} of {of} events",
+      "NONE": "No"
+    },
+    "source": {
+      "TEAM": "The whole team has it",
+      "PRIVILEGE": "From the permission “{name}”",
+      "EVENTS": "From their assigned events"
     }
   }
 }

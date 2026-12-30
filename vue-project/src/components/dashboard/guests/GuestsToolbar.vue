@@ -11,7 +11,7 @@
       <ButtonMain variant="outline" :disabled="sending" data-testid="guests-send-seats" @click="$emit('sendSeats')">
         {{ sending ? t("overview.sending") : t("guests.sendSeats") }}
       </ButtonMain>
-      <ButtonMain variant="outline" :disabled="exporting" @click="$emit('export')">
+      <ButtonMain v-if="canExport" variant="outline" data-testid="guests-export" :disabled="exporting" @click="$emit('export')">
         <i class="bi bi-file-earmark-pdf"></i>
         {{ exporting ? t("guests.exporting") : t("guests.export") }}
       </ButtonMain>
@@ -59,7 +59,9 @@ const props = defineProps({
   exporting: { type: Boolean, default: false },
   hasGuests: { type: Boolean, default: false },
   /** There is an event to import into; the demo list has none. */
-  canImport: { type: Boolean, default: false }
+  canImport: { type: Boolean, default: false },
+  /** Taking the list away as a file is a right of its own (AG-52). */
+  canExport: { type: Boolean, default: true }
 });
 const emit = defineEmits(["update:modelValue", "add", "import", "remind", "sendSeats", "export"]);
 

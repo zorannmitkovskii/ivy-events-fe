@@ -63,7 +63,7 @@
  * <p>A statement of the rules, not an editor — the editor is the per-member
  * list below it. The matrix says what the server actually enforces today:
  * a member sees the events they were put on, their own tasks and the vendor
- * directory; the pipeline, new events and paying are theirs only if the owner grants them; the rest is
+ * directory; the pipeline, changing it, its amounts, new events and paying are theirs only if the owner grants them; the rest is
  * the owner's whatever a privilege row says.
  */
 import { useI18n } from 'vue-i18n'
@@ -78,6 +78,8 @@ const MATRIX = [
   { key: 'createEvents', member: 'granted' },
   { key: 'billing', member: 'granted' },
   { key: 'pipeline', member: 'granted' },
+  { key: 'pipelineEdit', member: 'granted' },
+  { key: 'amounts', member: 'granted' },
   { key: 'reports', member: 'no' },
   { key: 'vendors', member: 'yes' },
   { key: 'members', member: 'no' },

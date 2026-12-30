@@ -18,6 +18,11 @@ export const privilegesService = {
     return api.get(`/workspaces/${workspaceType}/privileges`);
   },
 
+  /** What one member of the agency may really do, and what gives it to them (AG-52). */
+  access(userId) {
+    return api.get(`/workspaces/AGENCY/members/${userId}/access`);
+  },
+
   members(workspaceType) {
     return api.get(`/workspaces/${workspaceType}/members`);
   },

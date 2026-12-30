@@ -52,6 +52,7 @@
         :exporting="exporting"
         :has-guests="totals.total > 0"
         :can-import="!isDemo"
+        :can-export="canExport"
         @add="openCreateModal"
         @import="importOpen = true"
         @remind="onRemind"
@@ -185,6 +186,7 @@ import { ref, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { GUEST_FILTERS, useGuests } from "@/composables/useGuests";
+import { eventsService } from "@/services/events.service";
 import { guestsService } from "@/services/guests.service";
 import { onboardingStore } from "@/store/onboarding.store";
 
@@ -220,6 +222,18 @@ const deleteHouseholdError = ref("");
 const sending = ref(false);
 const exporting = ref(false);
 const eventId = computed(() => onboardingStore.eventId);
+
+/** Only a clear "no" hides the button; the server decides either way (AG-52). */
+const canExport = ref(true);
+watch(eventId, async (id) => {
+  canExport.value = true;
+  if (!id) return;
+  try {
+    const response = await eventsService.myAccess(id);
+    const scopes = (response?.data ?? response)?.scopes;
+    if (id === eventId.value && Array.isArray(scopes)) canExport.value = scopes.includes("guests:export");
+  } catch { /* the button stays */ }
+}, { immediate: true });
 
 const { sent, canSend, invitationUrl, eventName, loadSent } = useGuestMessages(eventId);
 

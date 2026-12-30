@@ -240,7 +240,7 @@ describe('permissions', () => {
     const wrapper = await render(WorkspacePrivilegesPage, { workspaceType: 'AGENCY' })
 
     expect(wrapper.text()).toContain('Access model')
-    expect(wrapper.findAll('.matrix tbody tr')).toHaveLength(10)
+    expect(wrapper.findAll('.matrix tbody tr')).toHaveLength(12)
     expect(wrapper.find('.matrix').text()).toContain('If granted')
   })
 

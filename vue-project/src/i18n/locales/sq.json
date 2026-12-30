@@ -6587,7 +6587,7 @@
     "names": {
       "agency:dashboard": "Overview",
       "agency:events": "Events",
-      "agency:crm": "Clients / CRM",
+      "agency:crm": "Klientët: shikim",
       "agency:calendar": "Calendar",
       "agency:tasks": "Tasks",
       "agency:team": "Team",
@@ -6595,7 +6595,7 @@
       "agency:services": "Services and packages",
       "agency:documents": "Documents",
       "agency:reports": "Reports",
-      "agency:finance": "Finance and margin",
+      "agency:finance": "Klientët: shumat dhe ofertat",
       "agency:settings": "Settings",
       "vendor:overview": "Overview",
       "vendor:inquiries": "Enquiries",
@@ -6610,7 +6610,8 @@
       "vendor:profile": "Profile",
       "vendor:settings": "Settings",
       "agency:events-create": "Krijimi i eventeve të agjencisë",
-      "agency:billing": "Pagesa në emër të agjencisë"
+      "agency:billing": "Pagesa në emër të agjencisë",
+      "agency:crm-edit": "Klientët: ndryshim"
     }
   },
   "createEventDay": {
@@ -7350,13 +7351,15 @@
         "allEvents": "Shiko të gjitha ngjarjet",
         "assignedEvents": "Shiko ngjarjet e caktuara",
         "ownTasks": "Detyrat dhe kalendari im",
-        "pipeline": "Klientët dhe pipeline",
+        "pipeline": "Shikimi i klientëve",
         "reports": "Raportet dhe buxhetet",
         "vendors": "Katalogu i furnitorëve",
         "members": "Menaxho anëtarët",
         "settings": "Lejet dhe cilësimet",
         "createEvents": "Event i ri i agjencisë",
-        "billing": "Pagesa në emër të agjencisë"
+        "billing": "Pagesa në emër të agjencisë",
+        "pipelineEdit": "Ndryshimi i klientëve",
+        "amounts": "Shumat te klientët dhe ofertat"
       },
       "byGrant": "Nëse lejohet",
       "editorTitle": "Lejet për anëtar"
@@ -9556,6 +9559,44 @@
       "name": "Shkruani emrin.",
       "type": "Zgjidhni llojin e ngjarjes.",
       "date": "Zgjidhni një datë nga sot e tutje."
+    }
+  },
+  "memberAccess": {
+    "area": "Fusha",
+    "caption": "Çfarë mund të bëjë vërtet ky anëtar dhe nga i vjen leja.",
+    "loading": "Lejet po ngarkohen…",
+    "failed": "Lejet nuk u ngarkuan.",
+    "retry": "Provo përsëri",
+    "show": "Çfarë mund të bëjë dhe pse",
+    "hide": "Fshih",
+    "noSuch": "Nuk ka veprim të tillë",
+    "onEvents": "Në eventet:",
+    "leads": "organizator kryesor",
+    "noEvents": "Nuk është caktuar në asnjë event, prandaj nuk ka qasje te mysafirët dhe buxheti.",
+    "clientsReadOnly": "Klientët mund vetëm t’i shihni. Lejen për ndryshim e jep pronari i agjencisë.",
+    "action": {
+      "view": "Shikim",
+      "edit": "Ndryshim",
+      "export": "Eksport",
+      "approve": "Miratim"
+    },
+    "areas": {
+      "CLIENTS": "Klientët",
+      "CLIENT_AMOUNTS": "Shumat te klientët dhe ofertat",
+      "GUESTS": "Mysafirët",
+      "VENDORS": "Ofruesit",
+      "BUDGET": "Buxheti i eventit",
+      "BILLING": "Pagesat"
+    },
+    "level": {
+      "ALL": "Po",
+      "SOME": "Në {n} nga {of} evente",
+      "NONE": "Jo"
+    },
+    "source": {
+      "TEAM": "E ka i gjithë ekipi",
+      "PRIVILEGE": "Nga leja „{name}“",
+      "EVENTS": "Nga eventet e caktuara"
     }
   }
 }
