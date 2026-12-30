@@ -23,6 +23,7 @@
       <h3>{{ title }}</h3>
       <p>{{ body }}</p>
       <RouterLink v-if="to" :to="to" class="cta">{{ action }}</RouterLink>
+      <button v-else-if="action" type="button" class="cta" @click="$emit('go')">{{ action }}</button>
     </div>
   </section>
 </template>
@@ -40,6 +41,9 @@
  * the places that need it.
  */
 import { RouterLink } from 'vue-router'
+
+/** `go` is for an action that is more than an address. */
+defineEmits(['go'])
 
 defineProps({
   title: { type: String, required: true },

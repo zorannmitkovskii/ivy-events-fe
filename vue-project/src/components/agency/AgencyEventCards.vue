@@ -3,8 +3,8 @@
     <article v-for="row in rows" :key="row.eventId" class="event-card">
       <div class="ec-top">
         <div>
-          <span :class="['pill', row.status === 'DRAFT' ? 'slate' : 'green']">
-            {{ row.status === 'DRAFT' ? t('agencyWork.status.DRAFT') : categoryLabel(row.categoryType) }}
+          <span :class="['pill', isDraftEvent(row) ? 'slate' : 'green']">
+            {{ isDraftEvent(row) ? t('agencyWork.status.DRAFT') : categoryLabel(row.categoryType) }}
           </span>
           <h3>{{ row.name }}</h3>
           <p>{{ [clientLine(row), row.location].filter(Boolean).join(' · ') }}</p>
@@ -53,7 +53,7 @@
  * "what needs me" rather than "how do they compare". Same fields per role.
  */
 import { useI18n } from 'vue-i18n'
-import { clientLine, formatDay, formatMoney, percent } from '@/utils/agencyFormat.js'
+import { clientLine, formatDay, formatMoney, percent, isDraftEvent } from '@/utils/agencyFormat.js'
 import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 

@@ -130,7 +130,7 @@
                 <b>{{ entry.name || t('agencyWork.unassigned') }}</b>
                 <small>{{ t('agencyWork.table.lead') }}</small>
               </div>
-              <span class="pill slate">{{ t('agencyWork.events.eventCount', { n: entry.count }) }}</span>
+              <span class="pill slate">{{ t('agencyWork.events.eventCount', { n: entry.count }, entry.count) }}</span>
             </li>
           </ul>
         </section>
@@ -168,6 +168,7 @@ import AgencyAwaitingGuests from '@/components/agency/AgencyAwaitingGuests.vue'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
 import { useAgencyRole } from '@/composables/useAgencyRole'
+import { isDraftEvent, isRunningEvent } from '@/utils/agencyFormat'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 import { useRoute } from 'vue-router'
 
@@ -183,7 +184,7 @@ const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 
 const emptyFilters = () => ({ q: '', status: '', withinDays: '', leadId: '', myRole: '' })
-const filters = reactive(emptyFilters())
+const filters = reactive({ ...emptyFilters(), status: STATUSES.includes(route.query?.status) ? route.query.status : '' })
 
 const rows = ref([])
 const available = ref(0)
@@ -229,20 +230,26 @@ function clearFilters() {
 }
 
 const sum = (field) => rows.value.reduce((total, row) => total + (Number(row[field]) || 0), 0)
-const soon = computed(() => rows.value.filter((row) => row.status === 'ACTIVE' && row.daysUntil != null && row.daysUntil >= 0 && row.daysUntil <= riskWindowDays.value).length)
+const soon = computed(() => rows.value.filter((row) => isRunningEvent(row) && row.daysUntil != null && row.daysUntil >= 0 && row.daysUntil <= riskWindowDays.value).length)
+
+/** The total holds drafts too, so it says how many of each. */
+const shownNote = computed(() => t('agencyWork.events.kpiSplit', {
+  active: rows.value.filter(isRunningEvent).length,
+  drafts: rows.value.filter(isDraftEvent).length,
+}))
 
 const kpis = computed(() => {
   if (isOwner.value) {
     const overBudget = rows.value.filter((row) => Number(row.plannedBudget) > 0 && Number(row.spentBudget) > Number(row.plannedBudget)).length
     return [
-      { key: 'shown', label: t('agencyWork.events.kpiShown'), value: rows.value.length, note: t('agencyWork.events.kpiShownNote') },
+      { key: 'shown', label: t('agencyWork.events.kpiShown'), value: rows.value.length, note: shownNote.value },
       { key: 'soon', label: t('agencyWork.kpi.soon', { days: riskWindowDays.value }), value: soon.value, note: t('agencyWork.events.kpiSoonNote') },
       { key: 'late', label: t('agencyWork.kpi.overdue'), value: sum('overdueTasks'), note: t('agencyWork.events.kpiLateNote'), tone: sum('overdueTasks') ? 'danger' : '' },
       { key: 'budget', label: t('agencyWork.events.kpiOverBudget'), value: overBudget, note: t('agencyWork.events.kpiOverBudgetNote'), tone: overBudget ? 'warn' : '' },
     ]
   }
   return [
-    { key: 'mine', label: t('agencyWork.kpi.myEvents'), value: rows.value.length, note: t('agencyWork.events.kpiShownNote') },
+    { key: 'mine', label: t('agencyWork.kpi.myEvents'), value: rows.value.length, note: shownNote.value },
     { key: 'soon', label: t('agencyWork.kpi.soon', { days: riskWindowDays.value }), value: soon.value, note: t('agencyWork.events.kpiSoonNote') },
     { key: 'late', label: t('agencyWork.kpi.myOverdue'), value: sum('myOverdueTasks'), note: t('agencyWork.events.kpiMyLateNote'), tone: sum('myOverdueTasks') ? 'danger' : '' },
     { key: 'rsvp', label: t('agencyWork.kpi.awaitingRsvp'), value: sum('awaitingCount'), note: t('agencyWork.events.kpiRsvpNote'), tone: sum('awaitingCount') ? 'warn' : '' },

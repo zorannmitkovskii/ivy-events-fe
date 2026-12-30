@@ -16,7 +16,7 @@
         <div class="kpi">
           <span>{{ t('agencyScreens.reports.kpiActive') }}</span>
           <strong>{{ kpis.activeEvents ?? 0 }}</strong>
-          <small>{{ t('agencyScreens.reports.kpiActiveNote', { n: drafts }) }}</small>
+          <small>{{ t('agencyScreens.reports.kpiActiveNote', { n: drafts }, drafts) }}</small>
         </div>
         <div class="kpi">
           <span>{{ t('agencyScreens.reports.kpiRsvp') }}</span>
@@ -69,7 +69,7 @@
             </li>
             <li class="line">
               <div>
-                <b>{{ t('agencyScreens.reports.budgetLine', { n: kpis.overBudgetEvents ?? 0 }) }}</b>
+                <b>{{ t('agencyScreens.reports.budgetLine', { n: kpis.overBudgetEvents ?? 0 }, kpis.overBudgetEvents ?? 0) }}</b>
                 <small>{{ t('agencyScreens.reports.budgetLineNote') }}</small>
               </div>
               <RouterLink class="btn btn-ghost btn-sm" :to="`/${lang}/agency/events`">{{ t('agencyScreens.reports.review') }}</RouterLink>
@@ -103,7 +103,7 @@ import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { analyticsService } from '@/services/analytics.service'
 import { getErrorMessage } from '@/services/apiError'
-import { formatMoney } from '@/utils/agencyFormat.js'
+import { formatMoney, isDraftEvent } from '@/utils/agencyFormat.js'
 import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 
 /** The tallest bar, in pixels. */
@@ -129,7 +129,7 @@ const unwrap = (response) => response?.data?.data ?? response?.data ?? response 
 
 const kpis = computed(() => home.value?.kpis ?? {})
 const budget = computed(() => home.value?.budget ?? { planned: 0, spent: 0 })
-const drafts = computed(() => rows.value.filter((row) => row.status === 'DRAFT').length)
+const drafts = computed(() => rows.value.filter(isDraftEvent).length)
 
 /** Answered over invited, across every event shown — the list's own rule. */
 const rsvp = computed(() => {

@@ -31,7 +31,7 @@
 
           <td class="nowrap">
             <b>{{ formatDay(row.date, locale) || '—' }}</b>
-            <small v-if="row.status === 'DRAFT'" class="pill slate">{{ t('agencyWork.status.DRAFT') }}</small>
+            <small v-if="isDraftEvent(row)" class="pill slate">{{ t('agencyWork.status.DRAFT') }}</small>
             <small v-else-if="row.daysUntil != null" :class="['sub', { urgent: row.daysUntil <= riskWindowDays }]">
               {{ daysLabel(row.daysUntil) }}
             </small>
@@ -110,7 +110,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DashIcons } from '@/utils/dashIcons.js'
-import { clientLine, formatDay, formatMoney, percent } from '@/utils/agencyFormat.js'
+import { clientLine, formatDay, formatMoney, isDraftEvent, percent } from '@/utils/agencyFormat.js'
 import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 

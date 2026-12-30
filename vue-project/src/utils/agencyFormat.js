@@ -56,3 +56,10 @@ export function initials(name) {
     .map((part) => part[0].toUpperCase())
     .join('')
 }
+
+/** Not activated yet: takes no place in the package (AG-39). The server's `planning` decides, not the invitation's status. */
+export const isDraftEvent = (row) => (row.planning ? row.planning === 'DRAFT' : row.status === 'DRAFT') && row.status !== 'PENDING'
+
+/** In work: activated, and neither finished nor stopped. The same rule as the server's counts. */
+export const isRunningEvent = (row) =>
+  (row.planning ? row.planning === 'ACTIVE' : row.status === 'ACTIVE') && !['COMPLETED', 'SUSPENDED'].includes(row.status)

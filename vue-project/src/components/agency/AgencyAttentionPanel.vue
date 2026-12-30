@@ -5,7 +5,7 @@
         <h2 id="agency-attention">{{ t('agencyWork.attention.title') }}</h2>
         <p class="lede">{{ t('agencyWork.attention.subtitle') }}</p>
       </div>
-      <span v-if="eventCount" class="pill red">{{ t('agencyWork.attention.events', { n: eventCount }) }}</span>
+      <span v-if="eventCount" class="pill red">{{ t('agencyWork.attention.events', { n: eventCount }, eventCount) }}</span>
     </div>
 
     <div class="segments" role="group" :aria-label="t('agencyWork.attention.filterLabel')">

@@ -14,7 +14,7 @@
           <span class="av">{{ initials(member.name) || '?' }}</span>
           <div>
             <b>{{ member.name || t('agencyWork.team.unknown') }}</b>
-            <small>{{ t('agencyWork.team.load', { events: member.activeEvents, tasks: member.tasksThisWeek }) }}</small>
+            <small>{{ t('agencyWork.team.load', { events: member.activeEvents, tasks: member.tasksThisWeek }, member.activeEvents) }}</small>
           </div>
         </div>
         <span :class="['pill', member.overdueTasks ? 'red' : 'green']">

@@ -16,7 +16,14 @@
     <p v-else-if="loading && !home" class="loading">{{ t('common.loading') }}</p>
 
     <EmptyDashboard
-      v-if="home && isEmpty"
+      v-if="home && isEmpty && home.kpis.drafts"
+      :title="t('agencyWork.home.draftsTitle', { n: home.kpis.drafts }, home.kpis.drafts)"
+      :body="t('agencyWork.home.draftsBody')"
+      :action="t('agencyWork.home.continueDraft')"
+      @go="continueDraft"
+    />
+    <EmptyDashboard
+      v-else-if="home && isEmpty"
       :title="isOwner ? t('emptyDashboard.title') : t('agencyWork.home.memberEmptyTitle')"
       :body="isOwner ? t('emptyDashboard.body') : t('agencyWork.home.memberEmptyBody')"
       :action="mayCreateEvents ? t('emptyDashboard.action') : ''"
@@ -30,7 +37,7 @@
         <RouterLink :to="`/${lang}/agency/events`" class="kpi">
           <span>{{ isOwner ? t('agencyWork.kpi.inProgress') : t('agencyWork.kpi.myEvents') }}</span>
           <strong>{{ home.kpis.activeEvents }}</strong>
-          <small>{{ isOwner ? t('agencyWork.kpi.nextDays', { n: home.kpis.activeEventsSoon, days: home.riskWindowDays }) : t('agencyWork.kpi.leadOrAssistant') }}</small>
+          <small>{{ isOwner ? activeNote : t('agencyWork.kpi.leadOrAssistant') }}</small>
         </RouterLink>
 
         <RouterLink :to="`/${lang}/agency/calendar`" class="kpi">
@@ -106,7 +113,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import EmptyDashboard from '@/components/dashboard/EmptyDashboard.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import DraftImportCard from '@/components/agency/DraftImportCard.vue'
@@ -120,10 +127,13 @@ import AgencyBudgetPanel from '@/components/agency/AgencyBudgetPanel.vue'
 import AgencyAwaitingGuests from '@/components/agency/AgencyAwaitingGuests.vue'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
+import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
+const { openEvent } = useOpenAgencyEvent()
 const { isOwner, mayCreateEvents } = useAgencyRole()
 
 const lang = computed(() => route.params.lang || 'mk')
@@ -151,7 +161,7 @@ onMounted(load)
 watch(range, load)
 
 /** A brand-new agency, or a member not yet put on anything. */
-const isEmpty = computed(() => home.value && !home.value.events.length && !home.value.deadlines.length)
+const isEmpty = computed(() => home.value && !home.value.events.length && (!home.value.deadlines.length || home.value.kpis.drafts))
 
 const overdueFigure = computed(() =>
   isOwner.value ? home.value.kpis.overdueTasks : home.value.kpis.myOverdueTasks ?? 0,
@@ -167,6 +177,19 @@ const overdueNote = computed(() => {
     .map((member) => `${member.overdueTasks} ${firstName(member.name)}`)
   return [...people, t('agencyWork.kpi.unassignedCount', { n: team.unassignedOverdue })].join(' · ')
 })
+
+/** Drafts are not in the figure, so they are named beside it. */
+const activeNote = computed(() => {
+  const { drafts = 0, activeEventsSoon } = home.value.kpis
+  return drafts
+    ? t('agencyScreens.reports.kpiActiveNote', { n: drafts }, drafts)
+    : t('agencyWork.kpi.nextDays', { n: activeEventsSoon, days: home.value.riskWindowDays })
+})
+
+function continueDraft() {
+  if (home.value.kpis.drafts === 1 && home.value.kpis.draftId) openEvent({ eventId: home.value.kpis.draftId })
+  else router.push(`/${lang.value}/agency/events?status=DRAFT`)
+}
 
 /** "16 за Марија & Филип" — where most of the unanswered invitations are. */
 const awaitingNote = computed(() => {

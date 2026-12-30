@@ -14,7 +14,7 @@
     <!-- The Agency-Organizer design's four: what is on the calendar, what is
          close, what is due this week, and which month is showing. -->
     <div class="kpis">
-      <div class="kpi"><span>{{ t('agencyCalendar.kpi.events') }}</span><strong>{{ dated.length }}</strong><small>{{ t('agencyCalendar.kpi.eventsNote') }}</small></div>
+      <div class="kpi"><span>{{ t('agencyCalendar.kpi.events') }}</span><strong>{{ dated.length }}</strong><small>{{ draftsShown ? t('agencyCalendar.kpi.draftsNote', { n: draftsShown }, draftsShown) : t('agencyCalendar.kpi.eventsNote') }}</small></div>
       <div class="kpi"><span>{{ t('agencyCalendar.kpi.soon', { days: riskWindowDays }) }}</span><strong>{{ soonCount }}</strong><small>{{ t('agencyCalendar.kpi.soonNote') }}</small></div>
       <div class="kpi"><span>{{ t('agencyCalendar.kpi.deadlines') }}</span><strong>{{ weekItems.filter((item) => item.kind === 'task').length }}</strong><small>{{ t('agencyCalendar.kpi.deadlinesNote') }}</small></div>
       <div class="kpi"><span>{{ t('agencyCalendar.kpi.month') }}</span><strong class="month-kpi">{{ monthLabel }}</strong><small>{{ t('agencyCalendar.kpi.monthNote') }}</small></div>
@@ -47,7 +47,7 @@
     <section v-else class="card">
       <div class="card-head">
         <h2>{{ monthLabel }}</h2>
-        <span class="muted small">{{ t('agencyCalendar.inMonth', { n: eventsThisMonth.length }) }}</span>
+        <span class="muted small">{{ t('agencyCalendar.inMonth', { n: eventsThisMonth.length }, eventsThisMonth.length) }}</span>
       </div>
 
       <div class="cal">
@@ -69,10 +69,10 @@
             v-for="event in cell.events"
             :key="event.id"
             type="button"
-            class="cal-event"
-            :title="event.name"
+            :class="['cal-event', { draft: draftIds.has(event.id) }]"
+            :title="draftIds.has(event.id) ? `${event.name} · ${t('agencyWork.status.DRAFT')}` : event.name"
             @click.stop="open(event)"
-          >{{ event.name || t('organizerOverview.untitled') }}</button>
+          >{{ event.name || t('organizerOverview.untitled') }}<small v-if="draftIds.has(event.id)"> · {{ t('agencyWork.status.DRAFT') }}</small></button>
           <span
             v-for="task in cell.tasks"
             :key="task.id"
@@ -103,6 +103,7 @@ import useWorkspaceEvents from '@/composables/useWorkspaceEvents'
 import { selectEvent } from '@/services/eventSelection.service'
 import { getErrorMessage } from '@/services/apiError'
 import CreateEventOnDayModal from '@/components/modals/CreateEventOnDayModal.vue'
+import { isDraftEvent } from '@/utils/agencyFormat'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 
@@ -155,9 +156,24 @@ async function loadTasks() {
   }
 }
 
+/** Drafts are drawn too, and say so (AG-39). Without the list they are drawn as before. */
+const draftIds = ref(new Set())
+const draftsShown = computed(() => dated.value.filter((entry) => draftIds.value.has(entry.event.id)).length)
+
+async function loadDrafts() {
+  try {
+    const response = await agencyWorkspaceService.events({})
+    const rows = (response?.data?.data ?? response?.data ?? {}).rows ?? []
+    draftIds.value = new Set(rows.filter(isDraftEvent).map((row) => row.eventId))
+  } catch {
+    draftIds.value = new Set()
+  }
+}
+
 onMounted(() => {
   load()
   loadTasks()
+  loadDrafts()
 })
 
 const soonCount = computed(() =>
@@ -175,7 +191,7 @@ const weekItems = computed(() => {
   }
   const events = dated.value
     .filter((entry) => inWeek(entry.on))
-    .map((entry) => ({ key: `e-${entry.event.id}`, kind: 'event', on: entry.on, title: entry.event.name, sub: t('agencyCalendar.kind.event') }))
+    .map((entry) => ({ key: `e-${entry.event.id}`, kind: 'event', on: entry.on, title: entry.event.name, sub: [t('agencyCalendar.kind.event'), draftIds.value.has(entry.event.id) && t('agencyWork.status.DRAFT')].filter(Boolean).join(' · ') }))
   const deadlines = tasks.value
     .map((task) => ({ task, on: new Date(task.dueAt) }))
     .filter(({ on }) => inWeek(on))
@@ -474,5 +490,11 @@ function open(event) {
     min-height: 64px;
     padding: 5px;
   }
+}
+
+.cal-event.draft {
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--ink-3);
 }
 </style>

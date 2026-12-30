@@ -174,6 +174,24 @@ describe('a member\'s home', () => {
   })
 })
 
+describe('drafts (AG-39)', () => {
+  const withDrafts = (drafts, over = {}) => ({ ...ownerHome(), ...over, kpis: { ...ownerHome().kpis, activeEvents: 0, drafts, draftId: 'e-9' } })
+
+  it('offers to go on with the only draft instead of saying there are no events', async () => {
+    roles.add('AGENCY')
+    const wrapper = await render(withDrafts(1, { events: [], attention: [] }))
+
+    expect(wrapper.text()).toContain('You have 1 draft')
+    expect(wrapper.text()).not.toContain('1 drafts')
+    expect(wrapper.find('button.cta').text()).toBe('Continue with the draft')
+  })
+
+  it('names the drafts beside the active events', async () => {
+    roles.add('AGENCY')
+    expect((await render(withDrafts(2))).find('.kpi small').text()).toBe('+ 2 drafts')
+  })
+})
+
 describe('the range', () => {
   it('asks again when "this week" is widened to fourteen days', async () => {
     roles.add('AGENCY')

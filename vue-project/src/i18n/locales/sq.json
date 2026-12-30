@@ -5908,7 +5908,7 @@
     "previous": "I mëparshmi",
     "next": "Tjetri",
     "today": "Sot",
-    "inMonth": "{n} ngjarje këtë muaj",
+    "inMonth": "{n} ngjarje këtë muaj | {n} ngjarje këtë muaj",
     "createOn": "Create an event on {day}",
     "myTitle": "Kalendari im",
     "schedule": "Orari",
@@ -5929,7 +5929,8 @@
       "deadlines": "Afatet këtë javë",
       "deadlinesNote": "Nga ngjarjet e dukshme",
       "month": "Muaji",
-      "monthNote": "Shigjetat e ndryshojnë muajin"
+      "monthNote": "Shigjetat e ndryshojnë muajin",
+      "draftsNote": "Përfshirë {n} draft | Përfshirë {n} drafte"
     }
   },
   "agencyTasks": {
@@ -6694,7 +6695,7 @@
     "attention": {
       "title": "Veprimet e radhës",
       "subtitle": "Hap ngjarjen ose detyrën direkt nga lista.",
-      "events": "{n} ngjarje",
+      "events": "{n} ngjarje | {n} ngjarje",
       "filterLabel": "Filtro paralajmërimet",
       "segment": {
         "ALL": "Të gjitha",
@@ -6732,7 +6733,7 @@
       "subtitle": "Detyrat e caktuara në të gjitha ngjarjet aktive.",
       "members": "{n} anëtarë",
       "unknown": "Anëtar i panjohur",
-      "load": "{events} ngjarje · {tasks} detyra këtë javë",
+      "load": "{events} ngjarje · {tasks} detyra këtë javë | {events} ngjarje · {tasks} detyra këtë javë",
       "unassigned": "Pa përgjegjës",
       "unassignedHint": "Detyra me vonesë që askush nuk i ka marrë."
     },
@@ -6773,7 +6774,7 @@
       "awaitingRsvp": "Presim RSVP",
       "awaitingMost": "{n} për {name}",
       "vendorsAwaiting": "Furnitorë për konfirmim",
-      "vendorsAcross": "në {n} ngjarje",
+      "vendorsAcross": "në {n} ngjarje | në {n} ngjarje",
       "inProgress": "Ngjarje në punë",
       "leadOrAssistant": "Kryesor ose asistent",
       "overBudget": "Mbi buxhet",
@@ -6795,7 +6796,10 @@
       "allTasks": "Të gjitha detyrat",
       "upcomingEvents": "Ngjarjet e ardhshme",
       "upcomingEventsHint": "Së pari datat më të afërta.",
-      "openEvents": "Hap ngjarjet"
+      "openEvents": "Hap ngjarjet",
+      "draftsTitle": "Keni {n} draft | Keni {n} drafte",
+      "draftsBody": "Drafti nuk zë vend në paketë. Kur ta aktivizoni për planifikim, mysafirët, detyrat dhe afatet do të shfaqen në panel.",
+      "continueDraft": "Vazhdo me draftin"
     },
     "events": {
       "ownerTitle": "Të gjitha ngjarjet",
@@ -6831,7 +6835,7 @@
       "noLate": "Nuk ka detyra me vonesë në këtë pamje.",
       "distribution": "Shpërndarja e agjencisë",
       "distributionHint": "Organizatorët kryesorë të ngjarjeve të shfaqura.",
-      "eventCount": "{n} ngjarje",
+      "eventCount": "{n} ngjarje | {n} ngjarje",
       "ownerFootnote": "Treguesi financiar përdor vetëm buxhetin dhe shpenzimet e regjistruara. Faturimi, faturat dhe marzhi nuk janë pjesë e kësaj pamjeje.",
       "memberFootnote": "Veprimet e shpejta janë të disponueshme vetëm për ngjarjet ku je caktuar.",
       "kpiShown": "Ngjarje në pamje",
@@ -6841,7 +6845,8 @@
       "kpiOverBudget": "Mbi buxhet",
       "kpiOverBudgetNote": "Ngjarje me shpenzime të regjistruara",
       "kpiMyLateNote": "Vetëm detyrat e caktuara për ty",
-      "kpiRsvpNote": "Në ngjarjet e mia të shfaqura"
+      "kpiRsvpNote": "Në ngjarjet e mia të shfaqura",
+      "kpiSplit": "Aktive: {active} · drafte: {drafts}"
     }
   },
   "vendorWork": {
@@ -7315,7 +7320,7 @@
       "colEvents": "I përfshirë në",
       "colOverdue": "Detyra me vonesë",
       "colActions": "Veprime",
-      "eventsCount": "{n} ngjarje",
+      "eventsCount": "{n} ngjarje | {n} ngjarje",
       "permissions": "Lejet",
       "noWorkload": "Ngarkesa e ekipit nuk është e disponueshme tani.",
       "accounts": "Llogaritë e ekipit",
@@ -7361,7 +7366,7 @@
       "subtitle": "Metrika nga ngjarjet dhe puna operative.",
       "export": "Eksporto CSV",
       "kpiActive": "Ngjarje aktive",
-      "kpiActiveNote": "+ {n} draft",
+      "kpiActiveNote": "+ {n} draft | + {n} drafte",
       "kpiRsvp": "Përgjigje RSVP",
       "kpiRsvpNote": "{answered} nga {invited} të ftuar",
       "kpiOverdue": "Detyra me vonesë",
@@ -7379,7 +7384,7 @@
       "rsvpLine": "{n} mysafirë pa RSVP",
       "rsvpLineNote": "Në ngjarjet aktive",
       "events": "Ngjarjet",
-      "budgetLine": "{n} ngjarje mbi buxhet",
+      "budgetLine": "{n} ngjarje mbi buxhet | {n} ngjarje mbi buxhet",
       "budgetLineNote": "Sipas shpenzimeve të regjistruara",
       "review": "Shiko",
       "note": "Ky raport nuk tregon të ardhura, pagesa të klientëve ose marzh: për to nevojiten të dhëna financiare të veçanta."

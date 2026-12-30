@@ -5908,7 +5908,7 @@
     "previous": "Previous",
     "next": "Next",
     "today": "Today",
-    "inMonth": "{n} events this month",
+    "inMonth": "{n} event this month | {n} events this month",
     "createOn": "Create an event on {day}",
     "myTitle": "My calendar",
     "schedule": "Schedule",
@@ -5929,7 +5929,8 @@
       "deadlines": "Deadlines this week",
       "deadlinesNote": "From events you can see",
       "month": "Month",
-      "monthNote": "Use the arrows to change it"
+      "monthNote": "Use the arrows to change it",
+      "draftsNote": "{n} draft included | {n} drafts included"
     }
   },
   "agencyTasks": {
@@ -6694,7 +6695,7 @@
     "attention": {
       "title": "Next actions",
       "subtitle": "Open the event or the task straight from the list.",
-      "events": "{n} events",
+      "events": "{n} event | {n} events",
       "filterLabel": "Filter alerts",
       "segment": {
         "ALL": "All",
@@ -6732,7 +6733,7 @@
       "subtitle": "Assigned tasks across every active event.",
       "members": "{n} members",
       "unknown": "Unknown member",
-      "load": "{events} events · {tasks} tasks this week",
+      "load": "{event} event · {tasks} tasks this week | {events} events · {tasks} tasks this week",
       "unassigned": "Nobody assigned",
       "unassignedHint": "Overdue tasks nobody has taken on."
     },
@@ -6773,7 +6774,7 @@
       "awaitingRsvp": "Awaiting RSVP",
       "awaitingMost": "{n} for {name}",
       "vendorsAwaiting": "Vendors to confirm",
-      "vendorsAcross": "across {n} events",
+      "vendorsAcross": "across {n} event | across {n} events",
       "inProgress": "Events in progress",
       "leadOrAssistant": "Lead or assistant",
       "overBudget": "Over budget",
@@ -6795,7 +6796,10 @@
       "allTasks": "All tasks",
       "upcomingEvents": "Coming up",
       "upcomingEventsHint": "Nearest dates first.",
-      "openEvents": "Open events"
+      "openEvents": "Open events",
+      "draftsTitle": "You have {n} draft | You have {n} drafts",
+      "draftsBody": "A draft takes no place in the package. Once you activate it for planning, its guests, tasks and deadlines show on the dashboard.",
+      "continueDraft": "Continue with the draft"
     },
     "events": {
       "ownerTitle": "All events",
@@ -6831,7 +6835,7 @@
       "noLate": "No overdue tasks in this view.",
       "distribution": "Agency distribution",
       "distributionHint": "Lead organizers of the events shown.",
-      "eventCount": "{n} events",
+      "eventCount": "{n} event | {n} events",
       "ownerFootnote": "The financial indicator uses only the budget and recorded expenses. Billing, invoices and margin are not part of this view.",
       "memberFootnote": "Quick actions are available only on events you are assigned to.",
       "kpiShown": "Events in view",
@@ -6841,7 +6845,8 @@
       "kpiOverBudget": "Over budget",
       "kpiOverBudgetNote": "Events with recorded expenses",
       "kpiMyLateNote": "Only tasks assigned to you",
-      "kpiRsvpNote": "On my events shown"
+      "kpiRsvpNote": "On my events shown",
+      "kpiSplit": "Active: {active} · drafts: {drafts}"
     }
   },
   "vendorWork": {
@@ -7315,7 +7320,7 @@
       "colEvents": "On",
       "colOverdue": "Overdue tasks",
       "colActions": "Actions",
-      "eventsCount": "{n} events",
+      "eventsCount": "{n} event | {n} events",
       "permissions": "Permissions",
       "noWorkload": "The team's workload is not available right now.",
       "accounts": "Team accounts",
@@ -7361,7 +7366,7 @@
       "subtitle": "Metrics from the events and the day-to-day work.",
       "export": "Export CSV",
       "kpiActive": "Active events",
-      "kpiActiveNote": "+ {n} draft",
+      "kpiActiveNote": "+ {n} draft | + {n} drafts",
       "kpiRsvp": "RSVP answers",
       "kpiRsvpNote": "{answered} of {invited} invited",
       "kpiOverdue": "Overdue tasks",
@@ -7379,7 +7384,7 @@
       "rsvpLine": "{n} guests without an RSVP",
       "rsvpLineNote": "On active events",
       "events": "Events",
-      "budgetLine": "{n} events over budget",
+      "budgetLine": "{n} event over budget | {n} events over budget",
       "budgetLineNote": "By recorded expenses",
       "review": "Review",
       "note": "This report shows no revenue, client payments or margin: those need financial data of their own."

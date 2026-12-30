@@ -59,7 +59,7 @@
             <tr v-for="member in members" :key="member.id">
               <td><b>{{ member.name || t('agencyWork.team.unknown') }}</b></td>
               <td>{{ roleOf(member) }}</td>
-              <td>{{ t('agencyScreens.team.eventsCount', { n: member.activeEvents }) }}</td>
+              <td>{{ t('agencyScreens.team.eventsCount', { n: member.activeEvents }, member.activeEvents) }}</td>
               <td><span :class="['pill', member.overdueTasks ? 'red' : 'green']">{{ member.overdueTasks }}</span></td>
               <td><RouterLink class="text-link" :to="privilegesLink">{{ t('agencyScreens.team.permissions') }} →</RouterLink></td>
             </tr>
