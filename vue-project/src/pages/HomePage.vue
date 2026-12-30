@@ -11,9 +11,9 @@
     <a class="skip" href="#main">{{ $t('a11y.skipToContent') }}</a>
     <Header />
     <main id="main" class="home">
-      <HomeHero />
+      <HomeHero v-model="example" />
       <HomeExamples />
-      <GuestDemo />
+      <GuestDemo :occasion="example.category" />
       <HowItWorks />
       <div class="section"><div class="wrap"><SaveTheDateBand /></div></div>
       <HomePrices />
@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+import { shallowRef } from 'vue'
 import SaveTheDateBand from '@/components/save-the-date/SaveTheDateBand.vue'
 import Header from '@/components/header/Header.vue'
 import Footer from '@/components/layout/Footer.vue'
@@ -36,6 +37,10 @@ import HowItWorks from '@/components/landingPage/HowItWorks.vue'
 import HomePrices from '@/components/landingPage/HomePrices.vue'
 import HomepageFaq from '@/components/landingPage/HomepageFaq.vue'
 import FinalCtaSection from '@/components/landingPage/FinalCtaSection.vue'
+import { HOME_EXAMPLES } from '@/config/homeExamples'
+
+/** The occasion chosen at the top; the example to try below is for the same one. */
+const example = shallowRef(HOME_EXAMPLES[0])
 </script>
 
 <style scoped>

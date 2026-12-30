@@ -29,7 +29,9 @@
               :open="opened.has(item.id)"
               @toggle="toggle(item.id)"
             >
-              <router-link v-if="item.link" class="answer-link" data-testid="answer-link" :to="answerTo(item.link)">{{ item.link.text }}</router-link>
+              <p v-if="item.links" class="answer-links">
+                <router-link v-for="link in item.links" :key="link.path" class="answer-link" data-testid="answer-link" :to="answerTo(link)">{{ link.text }}</router-link>
+              </p>
               <!-- The sums are never typed here: they are read from the same
                    packages the price cards show. -->
               <div v-if="item.prices" class="prices" data-testid="faq-prices">
@@ -38,7 +40,7 @@
                   <li v-for="category in item.prices" :key="category">
                     <router-link :to="{ name: 'packages', params: { lang }, query: { category: categorySlug(category) } }">
                       <span>{{ $t(categoryLabelKey(category)) }}</span>
-                      <span v-if="cheapestPackage(category)" class="amount">{{ priceLabel(category) }}</span>
+                      <span v-if="priceLabels[category]" class="amount">{{ priceLabels[category] }}</span>
                     </router-link>
                   </li>
                 </ul>
@@ -91,27 +93,26 @@ const builtIn = computed(() => tm('faqPageFaqs') || [])
 /** Two packages bought together: the sum is worked out, so it is here once both prices are read. */
 const withGallery = computed(() => {
   const item = withGalleryQuestion(tm('priceOverview.withGallery'), packagesOf('WEDDING'), packagesOf('GALLERY'), lang.value)
-  return item ? [{ ...item, id: 'wedding-with-gallery', group: 'pricing', link: { path: 'packages', text: t('priceOverview.title') } }] : []
+  return item ? [{ ...item, id: 'wedding-with-gallery', group: 'pricing', links: [{ path: 'packages', text: t('priceOverview.title') }] }] : []
 })
+
+const values = computed(() => generalValues(packagesOf, lang.value))
+const answered = (key, group) => answeredQuestions(tm(key), values.value).map((item) => ({ ...item, group }))
 
 /** What it costs and what is in which package; each is here once its sums are read. */
-const priceQuestions = computed(() => {
-  const values = generalValues(packagesOf, lang.value)
-  return (tm('faqPagePrices') || []).flatMap((item) => answeredQuestions([item], values)
-    .map((answered) => ({ ...answered, id: item.id, group: 'pricing', link: { path: 'packages', text: t('priceOverview.title') } })))
-})
+const priceQuestions = computed(() => answered('faqPagePrices', 'pricing'))
 
 /** What the packages' functions do and which package has them, with the prices of the packages. */
-const featureQuestions = computed(() => {
-  const values = generalValues(packagesOf, lang.value)
-  return (tm('faqPageFeatures') || []).flatMap((item) => answeredQuestions([item], values)
-    .map((answered) => ({ ...answered, id: item.id, group: 'guests', link: item.link })))
-})
+const featureQuestions = computed(() => answered('faqPageFeatures', 'guests'))
 
 /** Where an answer's link leads: a page (`qr-galerija`) or a place on the home page (`#demo`). */
 const answerTo = ({ path }) => (path.startsWith('#') ? { path: `/${lang.value}`, hash: path } : `/${lang.value}/${path}`)
 
-const priceLabel = (category) => t('faq.from', { price: priceText(cheapestPackage(category), lang.value) })
+/** Every occasion an answer names a price of. */
+const priced = computed(() => [...new Set(['WEDDING', 'GALLERY', ...PARTY_CATEGORIES, ...builtIn.value.flatMap((item) => item.prices || [])])])
+/** Worked out once, not again with every question that is opened. */
+const priceLabels = computed(() => Object.fromEntries(priced.value.filter(cheapestPackage)
+  .map((category) => [category, t('faq.from', { price: priceText(cheapestPackage(category), lang.value) })])))
 
 /*
   The questions written in the admin's FAQ (for this language or for every
@@ -196,11 +197,12 @@ onMounted(() => {
   mounted = true
   loadAdminItems()
   // Without a price the link still leads to the packages.
-  new Set(['WEDDING', 'GALLERY', ...PARTY_CATEGORIES, ...builtIn.value.flatMap((item) => item.prices || [])]).forEach((category) => loadPackages(category).catch(() => {}))
+  priced.value.forEach((category) => loadPackages(category).catch(() => {}))
 })
 </script>
 
 <style scoped>
+.answer-links {display:flex;flex-wrap:wrap;gap:4px 20px}
 .answer-link {
   display: inline-block;
   margin-top: 10px;

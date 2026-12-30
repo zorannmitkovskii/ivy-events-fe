@@ -9,7 +9,8 @@ export function useMediaQuery(query) {
   }
 
   onMounted(() => {
-    mql = window.matchMedia(query);
+    mql = window.matchMedia?.(query);
+    if (!mql) return;
     matches.value = mql.matches;
     mql.addEventListener("change", update);
   });

@@ -63,7 +63,7 @@
       </div>
     </section>
 
-    <GallerySizeEstimate :galleries="packages" />
+    <GallerySizeEstimate :galleries="packages" :weddings="packagesOf('WEDDING')" />
 
     <section id="questions" class="section questions" style="padding-top: 0">
       <div class="wrap split">

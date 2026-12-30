@@ -84,6 +84,8 @@ export default defineConfig({
     },
   },
   build: {
+    // Which file each part became: the prerendered pages name the ones they need first.
+    manifest: true,
     rollupOptions: {
       output: {
         // Each animated page is its own chunk, kept apart so the service

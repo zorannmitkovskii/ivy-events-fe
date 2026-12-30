@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STATIC_PAGES, pagesFor, translator, withBody, withPriceRange } from '../../scripts/prerender-pages.mjs'
+import { STATIC_PAGES, firstParts, pagesFor, translator, withBody, withPreloads, withPriceRange } from '../../scripts/prerender-pages.mjs'
 import { renderHtml } from '../../scripts/prerender-shared.mjs'
 import { CATEGORY_PAGES, categorySlug, designSeoKind } from '@/utils/designSeo'
 import { similarDesigns } from '@/utils/similarDesigns'
@@ -89,7 +89,7 @@ describe('the pages written at build time', () => {
     expect(faq.seo.structuredData['@type']).toBe('FAQPage')
     // Without prices only the one that names no sum joins the built-in questions.
     expect(faq.seo.structuredData.mainEntity).toHaveLength(mk.faqPageFaqs.length + 1)
-    expect(faq.body).toContain(`<h3>${mk.faqPageFaqs[0].question}</h3>`)
+    expect(faq.body).toContain(`<h3 id="${mk.faqPageFaqs[0].id}">${mk.faqPageFaqs[0].question}</h3>`)
     expect(page('mk').seo.structuredData.mainEntity).toHaveLength(mk.homepageFaqs.length - 1)
   })
 
@@ -145,14 +145,17 @@ describe('the prices in the pages', () => {
     expect(find('mk')).toHaveLength(mk.homepageFaqs.length)
     expect(find('mk/faq')).toHaveLength(mk.faqPageFaqs.length + mk.faqPageFeatures.length + mk.faqPagePrices.length + 1)
     const answers = Object.fromEntries(find('mk/faq').map((item) => [item.name, item.acceptedAnswer.text]))
-    expect(answers['Колку чини дигитална покана?']).toMatch(/почнува од 790.*За свадба почнува од 2\.999/)
+    expect(answers['Колку чини дигитална покана?']).toMatch(/чини од 790.*од 2\.999.*за свадба/)
     expect(answers['Кој пакет вклучува распоред на маси?']).toMatch(/Прослава за 1\.490.*Настан за 1\.490.*Pro за 4\.999/)
-    expect(answers['Дали галеријата е вклучена во поканата?']).toMatch(/Спомени и Комплет од 3\.490.*Premium за 8\.999.*од 2\.000/)
+    expect(answers['Дали галеријата е вклучена во поканата?']).toMatch(/Спомени за 3\.490.*Комплет за 3\.490.*Premium за 8\.999.*од 2\.000/)
   })
 
   it('says what each function of the packages does, with the package and its price', () => {
-    for (const { question } of mk.faqPageFeatures) expect(body('mk/faq')).toContain(`<h3>${question}</h3>`)
-    expect(body('mk/faq')).toMatch(/Може ли да увезам гости од Excel\?<\/h3>\n<p>[^<]*Pro за 4\.999[^<]*Прослава за 1\.490/)
+    for (const { id, question, links } of mk.faqPageFeatures) {
+      expect(body('mk/faq')).toContain(`<h3 id="${id}">${question}</h3>`)
+      for (const { path, text } of links) expect(body('mk/faq')).toContain(`href="${BASE}/mk/${path}">${text}</a>`)
+    }
+    expect(body('mk/faq')).toMatch(/Може ли да увезам гости од Excel\?<\/h3>\n<p>[^<]*Pro за 4\.999[^<]*Прослава за 1\.490[^<]*Настан за 1\.490/)
     expect(body('mk/faq')).toMatch(/Spotify интеграцијата\?<\/h3>\n<p>[^<]*Premium за 8\.999/)
   })
 
@@ -177,8 +180,8 @@ describe('the prices in the pages', () => {
 
   it('says what the largest package saves and what the way up to it costs, apart', () => {
     for (const path of ['mk/faq', 'mk/packages']) {
-      expect(body(path), path).toMatch(/Зошто заштедувам 1\.000[^<]*„Спомени“\?<\/h3>\n<p>[^<]*1\.490[^<]*3\.000[^<]*4\.490[^<]*3\.490/)
-      expect(body(path), path).toMatch(/Колку доплаќам ако веќе имам „Прослава“\?<\/h3>\n<p>[^<]*1\.490[^<]*уште 2\.000[^<]*3\.490/)
+      expect(body(path), path).toMatch(/Зошто заштедувам 1\.000[^<]*„Спомени“\?<\/h3>\n<p>[^<]*3\.490[^<]*4\.490[^<]*1\.490[^<]*3\.000/)
+      expect(body(path), path).toMatch(/Колку доплаќам ако веќе имам „Прослава“\?<\/h3>\n<p>[^<]*уште 2\.000[^<]*1\.490[^<]*3\.490/)
     }
   })
 
@@ -274,4 +277,44 @@ describe('the price range in the structured data', () => {
     expect(withPriceRange(shell, packages)).toBe('{ "lowPrice": "790", "highPrice": "8999" }')
     expect(withPriceRange(shell, {})).toBe(shell)
   })
+})
+
+describe('what a page asks for first', () => {
+  it('its own language, and for a design its page and the few texts it shows', () => {
+    expect(firstParts('sq', ['sq', 'packages'])).toEqual(['src/i18n/locales/sq.json'])
+    expect(firstParts('mk', ['mk', 'invitations', 'garden-gate'])).toEqual(['virtual:guest-texts/mk', 'UnifiedWeddingInvitation'])
+    expect(withPreloads('<head></head>', ['assets/mk-1.js'])).toContain('<link rel="modulepreload" crossorigin href="/assets/mk-1.js">')
+    expect(withPreloads('<head></head>', [])).toBe('<head></head>')
+  })
+})
+
+describe('the price of one design', () => {
+  const pkg = (packageType, price) => ({ packageType, packageCategory: 'WEDDING', price, currentPrice: price, currency: 'MKD', name: packageType, nameI18n: { mk: packageType }, features: [] })
+  const priced = pagesFor('mk', messages, { ...data, packages: { WEDDING: [pkg('INV_BASIC', 2999), pkg('INV_PRO', 4999)] } }, BASE)
+    .find((p) => p.segments[2] === 'garden-gate')
+
+  it('is one offer, the sum the page says, and never an event', () => {
+    expect(priced.seo.offer).toMatchObject({ '@type': 'Offer', price: '2999', priceCurrency: 'MKD', url: `${BASE}/mk/invitations/garden-gate` })
+    expect(priced.body).toContain('2.999')
+    const html = renderHtml(SHELL, priced.seo, { ogType: 'website' })
+    expect(html.match(/"@type":"Offer"/g)).toHaveLength(1)
+    expect(html).toContain(`data-ivy-page="${BASE}/mk/invitations/garden-gate"`)
+    expect(html).not.toContain('"@type":"Event"')
+  })
+
+  it('is left out when no price was read', () => {
+    expect(page('mk', 'invitations', 'garden-gate').seo.offer).toBeFalsy()
+  })
+})
+
+it('the seating guide has its table, its five steps and its author, and the weddings lead to it', () => {
+  for (const lang of ['mk', 'en', 'sq']) {
+    const { seatingGuide } = messages[lang]
+    const guide = page(lang, 'raspored-po-masi').body
+    expect(seatingGuide.steps).toHaveLength(5)
+    for (const text of [seatingGuide.byline, seatingGuide.codes.title, ...seatingGuide.steps.map((step) => step.title)]) expect(guide).toContain(text)
+    expect(guide.match(/<tr>/g)).toHaveLength(7)
+    expect(page(lang, 'designs', 'wedding').body).toContain(`${BASE}/${lang}/raspored-po-masi`)
+    expect(page(lang, 'designs', 'birthday').body).not.toContain('raspored-po-masi')
+  }
 })

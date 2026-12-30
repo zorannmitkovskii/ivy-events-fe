@@ -97,9 +97,12 @@ describe('the price cards', () => {
     ])
     const w = await tabsWith('WEDDING')
     const lists = w.findAll('[data-testid=plan]').map((card) => card.findAll('li').map((li) => li.text()))
-    expect(lists[0]).toEqual(['До 3 GB слики', 'Прикачување 30 дена', 'Пристап до галеријата 12 месеци', 'QR-код'])
-    expect(lists[1]).toEqual(['До 5 GB слики', 'Прикачување 30 дена', 'Пристап до галеријата 24 месеци', 'ZIP'])
+    expect(lists[0]).toEqual(['3 GB for photos and videos', '12 months of access from the payment', 'QR code, no app for the guests', 'Download all photos in a ZIP'])
+    expect(lists[1]).toEqual(['5 GB for photos and videos', '24 months of access from the payment', 'QR code, no app for the guests', 'Download all photos in a ZIP'])
     expect(w.findAll('[data-testid=gallery-all-from]').map((p) => p.text())).toEqual(['Everything in Basic, with 5 GB instead of 3 GB and 24 months of access instead of 12'])
+    // Who sees the photos is said before the gallery is chosen, and until when they come in on both cards.
+    expect(w.get('[data-testid=gallery-note]').text()).toContain(en.qrGallery.whoSees)
+    expect(w.findAll('[data-testid=gallery-terms]')).toHaveLength(2)
     expect(w.findAll('[data-testid=plan]')[1].text()).toContain('1,000')
 
     const compare = mount(PackageCompare, { global: { plugins: [i18n] } })

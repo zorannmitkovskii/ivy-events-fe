@@ -56,7 +56,10 @@
 :is(.ivy-site, .ivy-dash) .btn-ghost:hover {border-color:var(--ivy);background:var(--mist-2)}
 :is(.ivy-site, .ivy-dash) .btn-light {background:#fff;color:#1E3D30;border-color:#fff}
 :is(.ivy-site, .ivy-dash) .btn-light:hover {background:#E4EDE2;border-color:#E4EDE2}
-:is(.ivy-site, .ivy-dash) .btn-sm {min-height:42px;padding:0 18px;font-size:15px}
+:is(.ivy-site, .ivy-dash) .btn-sm {min-height:44px;padding:0 18px;font-size:15px}
+
+/* What is reached with the keyboard stops under the sticky header, not behind it. */
+:where(.ivy-site) :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible {scroll-margin-top:96px}
 
 /* ---------- Header ---------- */
 :is(.ivy-site, .ivy-dash) .header {position:sticky;top:0;z-index:50;background:var(--paper);background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}

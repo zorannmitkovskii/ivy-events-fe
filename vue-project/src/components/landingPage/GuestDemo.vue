@@ -4,6 +4,7 @@
       <div class="section-head">
         <h2 id="guest-demo-title">{{ $t('home.demo.title') }}</h2>
         <p>{{ $t('home.demo.lead') }}</p>
+        <p class="for" aria-live="polite" data-testid="demo-occasion"><b>{{ text('example') }}</b></p>
       </div>
 
       <div class="sides">
@@ -13,14 +14,14 @@
             <div class="screen envelope" :class="{ open: opened }">
               <button v-if="!opened" type="button" class="seal-btn" data-testid="demo-seal" @click="open">
                 <span class="flap"></span>
-                <span class="seal" aria-hidden="true"><i>{{ $t('home.guest.seal') }}<small>&amp;</small>{{ $t('home.guest.sealTrail') }}</i></span>
+                <span class="seal" aria-hidden="true"><i>{{ text('seal')[0] }}<template v-if="text('seal')[1]"><small>&amp;</small>{{ text('seal')[1] }}</template></i></span>
                 <span class="hint">{{ $t('home.guest.tapToOpen') }}</span>
               </button>
 
               <div v-else class="opened">
-                <p class="kicker">{{ $t('home.guest.invite.kicker') }}</p>
-                <p ref="names" class="names" tabindex="-1">{{ $t('home.guest.coupleLead') }} <em>&amp;</em> {{ $t('home.guest.coupleTrail') }}</p>
-                <p class="when">{{ dateText }}<br />{{ $t('home.guest.invite.whenPlace') }}</p>
+                <p class="kicker">{{ text('kicker') }}</p>
+                <p ref="names" class="names" tabindex="-1">{{ text('name') }}<template v-if="text('and')"> <em>&amp;</em> {{ text('and') }}</template></p>
+                <p class="when">{{ dateText }}<br />{{ text('place') }}</p>
                 <p class="left"><b>{{ daysLeft }}</b> {{ $t('home.guest.invite.days') }}</p>
 
                 <p class="ask">{{ $t('home.demo.question') }}</p>
@@ -72,7 +73,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import OrganiserTools from '@/components/landingPage/OrganiserTools.vue'
 import { formatWeddingDateFull } from '@/utils/date'
@@ -90,7 +91,9 @@ const GUESTS = [
   { key: 'watchingOnline', status: 'DECLINED', chip: 'no' },
 ]
 
-const { locale } = useI18n()
+const props = defineProps({ occasion: { type: String, default: 'WEDDING' } })
+const { t, locale } = useI18n()
+const text = (key) => t(`home.examples.${props.occasion}.demo.${key}`)
 const opened = ref(false)
 const answer = ref('')
 const names = ref(null)
@@ -114,6 +117,7 @@ function restart() {
   opened.value = false
   answer.value = ''
 }
+watch(() => props.occasion, restart)
 </script>
 
 <style scoped>

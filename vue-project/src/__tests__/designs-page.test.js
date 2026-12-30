@@ -38,6 +38,7 @@ async function open(address) {
       { path: '/:lang/designs/:category', name: 'designsCategory', component: empty },
       { path: '/:lang/contact', name: 'contact', component: empty },
       { path: '/:lang/packages', name: 'packages', component: empty },
+      { path: '/:lang/raspored-po-masi', name: 'seatingGuide', component: empty },
       { path: '/:lang/create', name: 'EventCategoryPage', component: empty },
       { path: '/:lang/signup', name: 'signup', component: empty },
       { path: '/:lang/invitations/:design', name: 'weddingInvitation', component: empty },
@@ -99,7 +100,7 @@ describe('the catalogue', () => {
     expect(questions.text()).toContain('го добивате пакетот Pro.')
     expect(questions.text()).not.toMatch(/[{}]/)
     // The invitation and the gallery together, added up from the two prices.
-    expect(questions.text()).toMatch(/Basic галерија плаќате 4\.999/)
+    expect(questions.text()).toMatch(/QR галерија чини од 4\.999/)
     expect(questions.text()).toMatch(/Premium за 8\.999/)
     const all = templates.filter((tpl) => tpl.eventCategory === 'WEDDING')
     expect(wrapper.findAll('[data-testid="designs-by-name"] a').map((a) => a.attributes('href')).sort())

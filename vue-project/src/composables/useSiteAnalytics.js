@@ -1,5 +1,6 @@
 import { baseUrl } from '@/services/baseUrl'
 import { forgetVisitSource, visitSource } from '@/utils/visitSource'
+import { onboardingStore } from '@/store/onboarding.store'
 
 /**
  * Site-wide traffic: who came, what they clicked, how long they stayed
@@ -209,14 +210,26 @@ export function trackClick(label, path = null) {
 
 /** Our steps, and what Google Analytics calls the same thing. */
 const GOOGLE_NAMES = {
+  prices_opened: 'view_item_list',
+  package_chosen: 'select_item',
   design_opened: 'view_item',
   editor_opened: 'editor_opened',
   signed_up: 'sign_up',
+  invitation_saved: 'invitation_saved',
+  gallery_saved: 'gallery_saved',
+  published: 'published',
   checkout_started: 'begin_checkout',
   std_started: 'std_started',
   std_shared: 'std_shared',
   std_to_invitation: 'std_to_invitation',
 }
+
+/**
+ * Counted once a visit for the same occasion and package: a reload, or coming
+ * back to the page, is not a second one.
+ */
+const ONCE = new Set(['prices_opened', 'package_chosen', 'editor_opened', 'invitation_saved', 'gallery_saved'])
+const COUNTED_KEY = 'ivy_steps_counted'
 
 const PLATFORM_CURRENCY = 'MKD'
 const CHECKOUT_KEY = 'ivy_checkout'
@@ -242,10 +255,36 @@ function toGoogle(name, params = {}) {
   }
 }
 
-export function trackStep(step) {
+function countedBefore(key) {
+  try {
+    const counted = JSON.parse(sessionStorage.getItem(COUNTED_KEY) || '[]')
+    if (counted.includes(key)) return true
+    sessionStorage.setItem(COUNTED_KEY, JSON.stringify([...counted, key]))
+  } catch {
+    // Without storage a reload counts again; the report counts visits, not rows.
+  }
+  return false
+}
+
+export function deviceKind(width = window.innerWidth) {
+  if (width < 768) return 'PHONE'
+  return width < 1100 ? 'TABLET' : 'DESKTOP'
+}
+
+/** The occasion being made and the package picked for it: two codes, never a name. */
+function chosen() {
+  const { selectedCategory, selectedPackageCategory, selectedPackageType } = onboardingStore
+  const occasion = selectedCategory || selectedPackageCategory || null
+  return { occasion, packageType: selectedPackageCategory === occasion ? selectedPackageType || null : null }
+}
+
+/** @param details { occasion, packageType }, for a step that knows better than what is chosen */
+export function trackStep(step, details = {}) {
   if (!GOOGLE_NAMES[step] || !hasConsent()) return
-  enqueue({ type: 'STEP', label: step, path: currentPath(), locale: currentLocale() })
-  toGoogle(GOOGLE_NAMES[step])
+  const { occasion, packageType } = { ...chosen(), ...details }
+  if (ONCE.has(step) && countedBefore([step, occasion, packageType].join('|'))) return
+  enqueue({ type: 'STEP', label: step, path: currentPath(), locale: currentLocale(), occasion, packageType, device: deviceKind() })
+  toGoogle(GOOGLE_NAMES[step], { occasion: occasion ?? undefined, package_type: packageType ?? undefined })
 }
 
 /**
@@ -261,29 +300,32 @@ export function stepOfRoute(to) {
 }
 
 /** The checkout is about to leave for the bank; the amount waits for the way back. */
-export function trackCheckout(orderRef, amount, currency) {
+export function trackCheckout(orderRef, amount, currency, details = {}) {
   try {
     if (hasConsent() && orderRef) {
       const value = currency === PLATFORM_CURRENCY ? Number(amount) || null : null
-      sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({ orderRef, value }))
+      sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({ orderRef, value, details }))
     }
   } catch {
     // Without storage the payment is still made, only not counted here.
   }
-  trackStep('checkout_started')
+  trackStep('checkout_started', details)
   flush()
 }
 
 /**
  * The server confirmed a payment. Counted once, and only in the visit that
  * started it: opening the same result page again is not a second purchase.
+ *
+ * @param published the payment put the invitation online; a gallery is ready once it is paid
  */
-export function trackPaid(orderRef) {
+export function trackPaid(orderRef, published = false) {
   try {
     const started = JSON.parse(sessionStorage.getItem(CHECKOUT_KEY) || 'null')
     if (!started || started.orderRef !== orderRef) return
     sessionStorage.removeItem(CHECKOUT_KEY)
     trackPurchase(started.value)
+    if (published || started.details?.occasion === 'GALLERY') trackStep('published', started.details)
     toGoogle('purchase', started.value ? { value: started.value, currency: PLATFORM_CURRENCY } : {})
     flush()
   } catch {

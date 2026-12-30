@@ -55,6 +55,7 @@ const {
 } = await import('@/utils/prePublishCheck')
 const { ApiError } = await import('@/services/apiError')
 const GuestPreviewBar = (await import('@/components/invitations/shared/GuestPreviewBar.vue')).default
+const { clearOnboarding } = await import('@/store/onboarding.store')
 const DashboardPackagesPage = (await import('@/pages/dashboard/DashboardPackagesPage.vue')).default
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, mk, sq } })
@@ -271,6 +272,7 @@ describe('Packages checkout: the server refuses an invitation that is not ready'
   }
 
   beforeEach(() => {
+    clearOnboarding()
     i18n.global.locale.value = 'en'
     initPayment.mockReset()
     getById.mockReset()

@@ -53,6 +53,7 @@ const {
 } = await import('@/utils/prePublishCheck')
 const { buildEventFullPayload } = await import('@/utils/buildEventFullPayload')
 const { ApiError } = await import('@/services/apiError')
+const { clearOnboarding } = await import('@/store/onboarding.store')
 const DashboardPackagesPage = (await import('@/pages/dashboard/DashboardPackagesPage.vue')).default
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, mk, sq } })
@@ -106,6 +107,7 @@ describe('Packages checkout: safe retry and a clear answer', () => {
   }
 
   beforeEach(() => {
+    clearOnboarding()
     initPayment.mockReset()
     getById.mockReset()
     redirect.mockReset()

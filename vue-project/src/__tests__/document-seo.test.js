@@ -134,6 +134,17 @@ describe('not leaving the last page behind', () => {
     expect(head().querySelectorAll('meta[property="article:tag"]')).toHaveLength(0)
   })
 
+  it('drops the prices and questions another page was written with, and keeps this one\'s', () => {
+    for (const page of [seo().canonicalUrl, 'https://ivy.mk/mk/faq']) {
+      const script = document.createElement('script')
+      script.type = 'application/ld+json'
+      script.setAttribute('data-ivy-page', page)
+      head().appendChild(script)
+    }
+    applySeo(seo())
+    expect([...head().querySelectorAll('script[data-ivy-page]')].map((tag) => tag.getAttribute('data-ivy-page'))).toEqual([seo().canonicalUrl])
+  })
+
   it('clears everything it added and nothing it did not', () => {
     const theirs = document.createElement('meta')
     theirs.setAttribute('name', 'viewport')

@@ -56,7 +56,7 @@ export function highlightedFeatures(pkg, below, category, locale) {
 const SECTIONS = [
   ['hall', /маса|маси|мапа на салата|qr евиденција/i],
   ['gallery', /галериј|прикачување|фотографии во живо/i],
-  ['music', /музички|музичка листа/i],
+  ['music', /музички|музичка листа|spotify|список за dj/i],
   ['planning', /буџет|задач|состаноци|moodboard/i],
   ['guests', /rsvp|гости|гостин|придружба|рок за потврда|нова потврда|јадење|excel/i],
   ['invitation', /јазик|мапа и навигација|calendar|измени|линк|save the date|веб-адреса/i],

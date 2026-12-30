@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-import router from './router/router.js'
+import router, { SHOWS_NO_DESIGN } from './router/router.js'
 import { designSeoCopy } from '@/utils/designSeo'
 import i18n, { initialLocale, loadGuestMessages, loadLocaleMessages, setLocale } from '@/i18n'
 import { loadAllLooks, loadLook } from '@/animated/designs.js'
@@ -84,8 +84,9 @@ async function bootstrap() {
       : import('@/pages/invitations/wedding/UnifiedWeddingInvitation.vue'));
     ahead(loadLook(opened.params.design));
   } else {
-    ahead(loadAllLooks());
-    if (opened.name === 'home') ahead(import('@/pages/marketing/HomePage.vue'));
+    if (!SHOWS_NO_DESIGN.has(opened.name)) ahead(loadAllLooks());
+    // A page of its own chunk is a function until it is asked for.
+    for (const { components } of opened.matched) if (typeof components?.default === 'function') ahead(components.default());
   }
   try {
     await (guest ? loadGuestMessages(lang) : loadLocaleMessages(lang));
@@ -110,6 +111,7 @@ async function bootstrap() {
   // A design's demo is a search result, and its name in the page's language is
   // among them: they come soon after the first paint.
   const demo = !!designSeoCopy(opened)?.designId;
+  if (SHOWS_NO_DESIGN.has(opened.name)) setTimeout(() => ahead(loadAllLooks()), 3000);
   if (guest) setTimeout(() => ahead(loadLocaleMessages(lang)), demo ? 1500 : 12000);
 
   // Site traffic (IVY-906). After mount so a counter never delays first paint,

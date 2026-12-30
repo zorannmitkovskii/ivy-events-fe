@@ -51,7 +51,7 @@ export function filled(text, values = {}) {
 
 /** A category's questions (designs.byCategory.*.questions) whose sums are known. */
 export const answeredQuestions = (questions, values) => (Array.isArray(questions) ? questions : [])
-  .map((item) => ({ question: filled(item.question, values), answer: filled(item.answer, values) }))
+  .map((item) => ({ ...item, question: filled(item.question, values), answer: filled(item.answer, values) }))
   .filter((item) => item.question && item.answer)
 
 const GB = 1024 ** 3
@@ -101,7 +101,7 @@ export function galleryDifference(galleryPackages, locale) {
 /** What the guests' photos and videos take, in MB; a field left empty or wrong counts as nothing. */
 export function photoMegabytes({ guests, photos, mb, video }) {
   const [people, each, size, videos] = [guests, photos, mb, video].map((value) => Math.max(0, Number(value) || 0))
-  // To a hundredth: 3 x 1.1 is 3.3000000000000003, and that would not fit in 3.3.
+  // To a hundredth, which is all the fields take: 3 x 1.1 is 3.3000000000000003, and that would not fit in 3.3.
   return Math.round((people * each * size + videos) * 100) / 100
 }
 
@@ -109,7 +109,9 @@ export function photoMegabytes({ guests, photos, mb, video }) {
 export function sizeError(field, value) {
   if (value === '' || value == null) return ''
   if (!(Number(value) >= 0)) return 'negative'
-  return ['guests', 'photos'].includes(field) && !Number.isInteger(Number(value)) ? 'whole' : ''
+  if (['guests', 'photos'].includes(field)) return Number.isInteger(Number(value)) ? '' : 'whole'
+  // 72.004 MB would be shown as 72, and then nobody could see why it does not fit.
+  return /\.\d{3,}|e-/i.test(String(value)) ? 'decimals' : ''
 }
 
 /** Half of the last digit in "3,1 GB": nearer than this to a gallery's size, the rounded sum hides on which side it is. */
@@ -191,6 +193,61 @@ export function generalValues(packagesOf, locale) {
     ...named('topPlan', 'BIRTHDAY', 'INV_PREMIUM'),
     ...named('companyTopPlan', 'CORPORATE', 'INV_PREMIUM'),
   }
+}
+
+/** 100 guests with 6 photos of 5 MB each, without and with 500 MB of video. */
+const GALLERY_EXAMPLES = [0, 500].map((video) => ({ guests: 100, photos: 6, mb: 5, video }))
+
+/** The two worked examples, by the calculator's own sum: which gallery, and what it costs with a wedding's Pro. */
+export function galleryExamples(weddingPackages, galleryPackages, locale) {
+  const pro = forSale(weddingPackages, 'WEDDING').find((pkg) => pkg.packageType === 'INV_PRO')
+  const galleries = forSale(galleryPackages, 'GALLERY')
+  if (!pro || !galleries.length) return []
+  const number = (value) => new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'de-DE').format(value)
+  return GALLERY_EXAMPLES.flatMap((given) => {
+    const megabytes = photoMegabytes(given)
+    const gallery = galleryFor(galleries, megabytes)
+    return gallery ? [{
+      ...given, total: number(megabytes), gallery: packageName(gallery, locale), galleryPrice: priceText(gallery, locale),
+      plan: packageName(pro, locale), planPrice: priceText(pro, locale),
+      price: formatMoney(amountOf(pro) + amountOf(gallery), pro.currency || DEFAULT_CURRENCY, locale),
+    }] : []
+  })
+}
+
+/**
+ * The upgrade people ask about, in the names and sums of one occasion: Basic to
+ * Pro for a wedding, the package with tables to the one with a gallery for the
+ * rest. What the dearer one saves is there only when it saves something.
+ */
+export function upgradeValues(packages, galleryPackages, category, locale) {
+  const of = (type) => forSale(packages, category).find((pkg) => pkg.packageType === type)
+  const [from, to] = (category === 'WEDDING' ? ['INV_BASIC', 'INV_PRO'] : ['INV_PRO', 'INV_PREMIUM']).map(of)
+  if (!from || !to) return {}
+  const money = (amount) => formatMoney(amount, to.currency || DEFAULT_CURRENCY, locale)
+  const parts = to.packageType === 'INV_PREMIUM' ? partsOf(packages, galleryPackages) : null
+  return {
+    from: packageName(from, locale), fromPrice: priceText(from, locale),
+    to: packageName(to, locale), toPrice: priceText(to, locale),
+    upgrade: money(amountOf(to) - amountOf(from)),
+    ...(parts && { apart: money(parts.apart), saving: money(parts.saving), topGallery: packageName(parts.gallery, locale), topGalleryPrice: priceText(parts.gallery, locale) }),
+  }
+}
+
+/**
+ * The questions under the price list, each example from the occasion looked at.
+ *
+ * @param texts packages.faq.*
+ * @param values upgradeValues; without them the answers stand without an example
+ */
+export function paymentQuestions(texts, category, values) {
+  const example = filled(texts.upgradeExample, { ...values, occasion: texts.occasions?.[category] })
+  const general = ['upgrade', 'twoEvents', 'printed', 'invoice'].map((key) => ({
+    question: texts[`${key}Q`], answer: [texts[`${key}A`], key === 'upgrade' && example].filter(Boolean).join(' '),
+  }))
+  if (!PARTY_CATEGORIES.includes(category)) return general
+  return [...general, ...[['savings', 'gallery-savings'], ['move', 'package-upgrade']].flatMap(([key, id]) =>
+    answeredQuestions([{ question: texts[`${key}Q`], answer: texts[`${key}A`] }], values).map((item) => ({ ...item, id })))]
 }
 
 /** "Basic + 3 GB", "Premium with 5 GB included". */

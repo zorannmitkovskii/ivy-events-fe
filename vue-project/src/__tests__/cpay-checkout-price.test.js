@@ -53,6 +53,7 @@ const {
   PRICE_CHANGED_ERROR_CODE, PAYMENT_IN_PROGRESS_ERROR_CODE, DISCOUNT_INVALID_ERROR_CODE,
 } = await import('@/utils/prePublishCheck')
 const { ApiError } = await import('@/services/apiError')
+const { clearOnboarding, onboardingStore, setChosenPackage } = await import('@/store/onboarding.store')
 const { forgetPackages } = await import('@/composables/usePackagePrices')
 const DashboardPackagesPage = (await import('@/pages/dashboard/DashboardPackagesPage.vue')).default
 
@@ -65,6 +66,7 @@ async function mountPage(locale = 'en') {
     routes: [
       { path: '/:lang/dashboard/events/packages', component: DashboardPackagesPage },
       { path: '/:lang/contact', name: 'contact', component: { template: '<i />' } },
+      { path: '/:lang/event-category', name: 'EventCategoryPage', component: { template: '<i />' } },
     ],
   })
   await router.push(`/${locale}/dashboard/events/packages`)
@@ -87,6 +89,7 @@ async function checkout(w) {
 }
 
 beforeEach(() => {
+  clearOnboarding()
   held = []
   rest = {}
   forgetPackages()
@@ -225,6 +228,84 @@ describe('the common price list of birthdays, proms, graduations and corporate e
   })
 })
 
+describe('the package chosen on the price list', () => {
+  const GB = 1024 ** 3
+  const pkg = (packageCategory, packageType, price, gallery = null, features = []) => ({ id: packageCategory + packageType, packageCategory, packageType, name: packageType, price, currentPrice: price, currency: 'MKD', gallery, features: features.map((name) => ({ id: name, name, included: true })) })
+  const room = (gb) => ({ storageBytes: gb * GB, uploadDays: 30, accessMonths: gb === 5 ? 24 : 12 })
+  const three = (category, [a, b, c]) => [pkg(category, 'INV_BASIC', a), pkg(category, 'INV_PRO', b, null, ['Tables']), pkg(category, 'INV_PREMIUM', c, room(5), ['Tables', 'Budget', 'Gallery up to 5 GB'])]
+  const LISTS = {
+    WEDDING: three('WEDDING', [2999, 4999, 8999]), BIRTHDAY: three('BIRTHDAY', [790, 1490, 3490]), CORPORATE: three('CORPORATE', [790, 1490, 3490]),
+    GALLERY: [pkg('GALLERY', 'GALLERY_BASIC', 2000, room(3)), pkg('GALLERY', 'GALLERY_PREMIUM', 3000, room(5))],
+  }
+  const open = async (categoryType, [type, category] = []) => {
+    held = []
+    rest = {}
+    getEvent.mockResolvedValue({ data: { categoryType } })
+    listByCategory.mockImplementation(async (each) => LISTS[each])
+    clearOnboarding()
+    setChosenPackage(type, category)
+    return mountPage()
+  }
+
+  it.each([
+    ['BIRTHDAY', 'INV_PREMIUM', '3490 MKD'], ['CORPORATE', 'INV_PRO', '1490 MKD'], ['WEDDING', 'INV_PRO', '4999 MKD'], ['GALLERY', 'GALLERY_PREMIUM', '3000 MKD'],
+  ])('%s %s is waiting in the cart for %s, alone', async (category, type, sum) => {
+    const w = await open(category, [type, category])
+    expect(w.findAll('.cart-item')).toHaveLength(1)
+    expect(w.get('.cart-total-amount').text()).toBe(sum)
+    initPayment.mockResolvedValue({ data: { paymentUrl: 'https://pay', fields: { Details2: 'ref' } } })
+    await w.get('.cart-checkout-btn').trigger('click')
+    await flushPromises()
+    expect(initPayment.mock.calls.at(-1)[0]).toMatchObject({ packageTypes: [type], amount: Number(sum.split(' ')[0]) })
+    w.unmount()
+  })
+
+  it('changed in the cart it stays changed on the way back; taken out it stays out', async () => {
+    let w = await open('WEDDING', ['INV_PRO', 'WEDDING'])
+    await w.findAll('.add-cart-btn').at(-1).trigger('click')
+    expect(onboardingStore.selectedPackageType).toBe('INV_PREMIUM')
+    w.unmount()
+    w = await mountPage()
+    expect(w.get('.cart-total-amount').text()).toBe('8999 MKD')
+    await w.get('.cart-item-remove').trigger('click')
+    w.unmount()
+    w = await mountPage()
+    expect(w.findAll('.cart-item')).toHaveLength(0)
+    w.unmount()
+  })
+
+  it('for another occasion it is said and kept for a new event, never put on this one', async () => {
+    const w = await open('WEDDING', ['INV_PREMIUM', 'BIRTHDAY'])
+    expect(w.findAll('.cart-item')).toHaveLength(0)
+    expect(w.get('[data-testid=chosen-for-another]').text()).toContain('INV_PREMIUM')
+    expect(w.get('[data-testid=start-chosen]').attributes('href')).toBe('/en/event-category')
+    w.unmount()
+  })
+
+  it('Pro with 5 GB is 7999, and 1000 more for Premium says what it brings', async () => {
+    const w = await open('WEDDING', ['INV_PRO', 'WEDDING'])
+    await w.findAll('.tab-btn')[1].trigger('click')
+    await flushPromises()
+    await w.findAll('.add-cart-btn').at(-1).trigger('click')
+    expect(w.get('.cart-total-amount').text()).toBe('7999 MKD')
+    const offer = w.get('[data-testid=better-offer]')
+    expect(offer.text()).toMatch(/1000 MKD more, 8999 MKD in total/)
+    expect(offer.findAll('li').map((li) => li.text())).toEqual(['Budget'])
+    // Only a press changes it.
+    expect(w.findAll('.cart-item')).toHaveLength(2)
+    w.unmount()
+  })
+
+  it('790 with a gallery for 3000 says the 300 it would save', async () => {
+    const w = await open('BIRTHDAY', ['INV_BASIC', 'BIRTHDAY'])
+    await w.findAll('.tab-btn')[1].trigger('click')
+    await flushPromises()
+    await w.findAll('.add-cart-btn').at(-1).trigger('click')
+    expect(w.get('[data-testid=better-offer]').text()).toMatch(/3490 MKD instead of 3790 MKD. You save 300 MKD/)
+    w.unmount()
+  })
+})
+
 describe('a premium design', () => {
   const three = () => ['INV_BASIC', 'INV_PRO', 'INV_PREMIUM'].map((packageType, i) => ({ id: packageType, packageType, name: packageType, price: 3000 * (i + 1), currentPrice: 3000 * (i + 1), currency: 'MKD', features: [] }))
   const event = (invitationName) => ({ data: { categoryType: 'WEDDING', invitation: { invitationName } } })
@@ -336,6 +417,7 @@ describe('CPay fix 1 — the coupon goes to the server', () => {
       status: 409, errorCode: PRICE_CHANGED_ERROR_CODE, validationErrors: { amount: '8999.00', currency: 'MKD' },
     }))
     for (const [locale, text] of [['mk', 'Цената е променета'], ['sq', 'Çmimi ka ndryshuar']]) {
+      clearOnboarding()
       const w = await mountPage(locale)
       await w.get('.add-cart-btn').trigger('click')
       await checkout(w)
@@ -384,6 +466,7 @@ describe('CPay fix 7 — a payment already in progress', () => {
   it('without a time the message still says to try again later (en, sq)', async () => {
     initPayment.mockRejectedValue(new ApiError({ status: 409, errorCode: PAYMENT_IN_PROGRESS_ERROR_CODE }))
     for (const [locale, text] of [['en', 'try again in a few minutes'], ['sq', 'Pagesa është në vazhdim']]) {
+      clearOnboarding()
       const w = await mountPage(locale)
       await w.get('.add-cart-btn').trigger('click')
       await checkout(w)

@@ -104,6 +104,28 @@
         </div>
       </section>
 
+      <!-- From the price list to publishing, an invitation and a gallery apart. -->
+      <section class="sources" data-testid="traffic-paths">
+        <h2>{{ t('siteAnalytics.paths.title') }}</h2>
+        <p class="muted hint">{{ t('siteAnalytics.paths.hint') }} {{ pathsSince }}</p>
+        <div v-if="report.paths?.length" class="scroll" tabindex="0" role="region" :aria-label="t('siteAnalytics.paths.title')">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ t('siteAnalytics.paths.by') }}</th>
+                <th v-for="col in PATH_COLS" :key="col" scope="col" class="num">{{ t('siteAnalytics.paths.cols.' + col) }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in report.paths" :key="row.by + row.name">
+                <th scope="row">{{ pathName(row) }}</th>
+                <td v-for="col in PATH_COLS" :key="col" class="num">{{ row[col].toLocaleString() }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- Errors visitors ran into: the first place to look when a page loses people. -->
       <dl class="tiles errors" data-testid="traffic-errors">
         <div>
@@ -183,6 +205,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { siteAnalyticsService } from '@/services/siteAnalytics.service'
 import { getErrorMessage } from '@/services/apiError'
+import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 
 /**
  * Site traffic (IVY-906).
@@ -200,7 +223,15 @@ const PERIOD_GROUPS = [
 
 const SOURCE_COLS = ['visitors', 'designs', 'editors', 'signups', 'checkouts', 'purchases', 'revenue']
 
+const PATH_COLS = ['prices', 'chosen', 'started', 'saved', 'checkouts', 'published']
+
 const { t, te, locale } = useI18n()
+
+/** An occasion by its name; a package, device or language by its code. */
+function pathName({ by, name }) {
+  const label = by === 'occasion' && categoryLabelKey(name)
+  return `${t(`siteAnalytics.paths.cuts.${by}`)}: ${label ? t(label) : name}`
+}
 
 function stepText(step) {
   if (step.type === 'PAGE_VIEW') return step.path
@@ -224,6 +255,11 @@ const windowLabel = computed(() => {
   const fmt = new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' })
   return `${fmt.format(from)} – ${fmt.format(to)} (${report.value.zone})`
 })
+
+/** The first day there is something to read: an empty week before it is not a week without visits. */
+const pathsSince = computed(() => (report.value?.pathsSince
+  ? t('siteAnalytics.paths.since', { date: new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(new Date(report.value.pathsSince)) })
+  : t('siteAnalytics.paths.empty')))
 
 function money(amount) {
   const value = Number(amount ?? 0)

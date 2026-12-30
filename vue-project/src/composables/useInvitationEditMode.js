@@ -19,6 +19,7 @@ import {
 } from "@/store/invitationDraft.store";
 import { DESIGN_PRESETS } from "@/config/designPresets/index.js";
 import { isUnsavedExample } from "@/utils/creationSteps";
+import { trackStep } from "@/composables/useSiteAnalytics";
 
 export function useInvitationEditMode() {
   const route = useRoute();
@@ -735,6 +736,7 @@ export function useInvitationEditMode() {
       if (newEventId && !eventId.value) {
         createdEventId.value = newEventId;
         setEventId(newEventId);
+        trackStep("invitation_saved");
       }
       // Dirty is cleared by the caller: a change made while this request ran
       // is still unsaved (IVY-INV-301).

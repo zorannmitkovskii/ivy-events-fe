@@ -149,6 +149,10 @@
     "qrGallery": {
       "title": "QR photo gallery for weddings and birthdays",
       "description": "Collect your guests’ photos with one QR code and no app. Compare galleries with 3 or 5 GB of storage and access for 12 or 24 months."
+    },
+    "seatingGuide": {
+      "title": "Seating plan and QR check-in: a guide with an example",
+      "description": "How to import guests from Excel, seat them by table, let them find it by name and scan them at the door. An example with 6 guests and 2 tables."
     }
   },
   "homepageFaqs": [
@@ -205,11 +209,13 @@
       "id": "plus-one",
       "group": "guests",
       "question": "Do two guests count as one invitation?",
-      "answer": "One invitation can have a reply for two people. In the example on the home page, if Ana chooses to bring someone, the confirmed people go from 12 to 14. If she then answers that she cannot come, the number goes back to 12.",
-      "link": {
-        "path": "#demo",
-        "text": "Try it as a guest"
-      }
+      "answer": "No, one invitation can have a reply for two people, and they count as two people. In the example on the home page, if Ana chooses to bring someone, the confirmed people go from 12 to 14. If she then answers that she cannot come, the number goes back to 12.",
+      "links": [
+        {
+          "path": "#demo",
+          "text": "Try the example"
+        }
+      ]
     },
     {
       "id": "wedding-planner",
@@ -253,7 +259,7 @@
       "id": "edit-after-sending",
       "group": "invitations",
       "question": "Can I edit my invitation after I have already sent it?",
-      "answer": "Yes. One of the biggest advantages of digital invitations is flexibility. With Ivy Events, you can edit your invitation anytime — update the date, venue, text, or design even after you have shared the link with guests. Changes are reflected instantly, so your guests always see the latest version. No need to resend the link."
+      "answer": "Yes, you can change the invitation after you have sent the link. The date, venue, text and design change at once and the link stays the same, so guests always see the latest version."
     },
     {
       "id": "mobile",
@@ -265,7 +271,7 @@
       "id": "payment",
       "group": "pricing",
       "question": "When do I pay?",
-      "answer": "You pay once, before you publish. Editing is free. There is no monthly subscription.",
+      "answer": "You pay once per event, before you publish the invitation. Making and editing it is free, and there is no monthly subscription.",
       "prices": [
         "WEDDING",
         "BIRTHDAY",
@@ -297,20 +303,24 @@
       "group": "guests",
       "question": "How do guests upload photos?",
       "answer": "Guests scan the QR code or open the link and upload photos from their phone, with no app. The gallery is included in the largest plan for every occasion. For a wedding it can also be added to the smaller plans. You can also get it on its own, without an invitation.",
-      "link": {
-        "path": "qr-galerija",
-        "text": "More about the QR gallery"
-      }
+      "links": [
+        {
+          "path": "packages?category=gallery#compare",
+          "text": "Compare the galleries"
+        }
+      ]
     },
     {
       "id": "gallery-access",
       "group": "guests",
       "question": "Who can see the photos in the gallery?",
-      "answer": "Anyone who has the gallery’s link or QR code. Share it only with your guests. If the link reaches the wrong person, renew it in your dashboard: the old link and the codes already printed stop working, so print them again.",
-      "link": {
-        "path": "qr-galerija",
-        "text": "More about the QR gallery"
-      }
+      "answer": "The photos can be seen by anyone who has the gallery’s link or QR code, so share it only with your guests. If the link reaches the wrong person, renew it in your dashboard: the old link and the codes already printed stop working, so print them again.",
+      "links": [
+        {
+          "path": "packages?category=gallery#compare",
+          "text": "Compare the galleries"
+        }
+      ]
     }
   ],
   "comingSoon": {
@@ -1827,31 +1837,65 @@
     "guest": {
       "tapToOpen": "Tap to open",
       "invite": {
-        "kicker": "Together with our families",
-        "days": "days",
-        "whenPlace": "Hotel Inex Gorica, Ohrid"
-      },
-      "coupleLead": "Elena",
-      "coupleTrail": "Nikola",
-      "seal": "E",
-      "sealTrail": "N"
+        "days": "days"
+      }
     },
     "examples": {
       "lead": "Open a finished example exactly as a guest would see it.",
       "WEDDING": {
-        "occasion": "Wedding"
+        "occasion": "Wedding",
+        "demo": {
+          "example": "Example for a wedding",
+          "kicker": "Together with our families",
+          "name": "Elena",
+          "and": "Nikola",
+          "place": "Hotel Inex Gorica, Ohrid",
+          "seal": "EN"
+        }
       },
       "BIRTHDAY": {
-        "occasion": "Birthday"
+        "occasion": "Birthday",
+        "demo": {
+          "example": "Example for a birthday",
+          "kicker": "Come and celebrate",
+          "name": "Lina turns 5",
+          "and": "",
+          "place": "Kids’ playroom, Skopje",
+          "seal": "L"
+        }
       },
       "PROM": {
-        "occasion": "Prom"
+        "occasion": "Prom",
+        "demo": {
+          "example": "Example for a prom",
+          "kicker": "Our prom night",
+          "name": "Prom of class IV-2",
+          "and": "",
+          "place": "Banquet hall, Skopje",
+          "seal": "P"
+        }
       },
       "GRADUATION": {
-        "occasion": "Graduation"
+        "occasion": "Graduation",
+        "demo": {
+          "example": "Example for a graduation",
+          "kicker": "Celebrating a degree",
+          "name": "Sara has graduated",
+          "and": "",
+          "place": "Restaurant, Bitola",
+          "seal": "S"
+        }
       },
       "CORPORATE": {
-        "occasion": "Business event"
+        "occasion": "Business event",
+        "demo": {
+          "example": "Example for a business event",
+          "kicker": "You are invited to",
+          "name": "The annual team meeting",
+          "and": "",
+          "place": "Conference hall, Skopje",
+          "seal": "T"
+        }
       }
     },
     "demo": {
@@ -3021,6 +3065,12 @@
         "uploadAfter": "Uploading after the event",
         "accessFromPayment": "Access from payment",
         "zip": "Download as a ZIP"
+      },
+      "card": {
+        "storage": "{storage} for photos and videos",
+        "access": "{access} of access from the payment",
+        "qr": "QR code, no app for the guests",
+        "zip": "Download all photos in a ZIP"
       }
     },
     "compare": {
@@ -3045,7 +3095,8 @@
         "gallery": "Gallery",
         "support": "Support",
         "other": "Other"
-      }
+      },
+      "pickTwo": "Compare two packages"
     },
     "notePayment": "Pay by card (cPay) or against an invoice.",
     "terms": {
@@ -3059,13 +3110,25 @@
     "faq": {
       "title": "Questions about paying",
       "upgradeQ": "Can I change plan after paying?",
-      "upgradeA": "Yes. You can move up to a higher plan at any time and pay only the difference between the two. For example, moving a wedding from Basic to Pro costs 2,000 MKD.",
+      "upgradeA": "Yes. You can move up to a higher plan at any time and pay only the difference between the two.",
       "twoEventsQ": "What if I have two events?",
       "twoEventsA": "Each event is its own plan. For several events a year — agencies, restaurants — write to us about organiser pricing.",
       "printedQ": "Are printed invitations included in the price?",
       "printedA": "No. The invitations are digital. You can put the link and the QR code on a printed invitation yourself.",
       "invoiceQ": "Do I get an invoice?",
-      "invoiceA": "Yes, automatically after payment, in your name or your company’s."
+      "invoiceA": "Yes, automatically after payment, in your name or your company’s.",
+      "upgradeExample": "For example, {occasion}, moving from “{from}” ({fromPrice}) to “{to}” ({toPrice}) costs {upgrade} more.",
+      "savingsQ": "Why do I save {saving} with “{to}”?",
+      "savingsA": "“{from}” costs {fromPrice} and the {topGallery} gallery on its own {topGalleryPrice}. Separately you would pay {apart}. With “{to}” you get both for {toPrice}. The comparison is for a new purchase.",
+      "moveQ": "How much more do I pay if I already have “{from}”?",
+      "moveA": "Moving from “{from}” to “{to}” for the same event costs {upgrade} more. You have paid {fromPrice} for “{from}”, so in total you pay {toPrice}.",
+      "occasions": {
+        "WEDDING": "for a wedding",
+        "BIRTHDAY": "for a birthday",
+        "PROM": "for a prom",
+        "GRADUATION": "for a graduation",
+        "CORPORATE": "for a business event"
+      }
     },
     "pickOccasion": "Choose the occasion",
     "denar": "MKD",
@@ -3075,9 +3138,9 @@
     "extra": "Everything in “{plan}”, and for {price} more:",
     "choosePlan": "Choose {plan}",
     "whoFor": {
-      "INV_BASIC": "When you need an invitation and a guest list.",
-      "INV_PRO": "When guests sit at tables and are checked in at the door.",
-      "INV_PREMIUM": "When you also want a budget, tasks and a gallery for guests’ photos.",
+      "INV_BASIC": "Send an invitation and see who is coming.",
+      "INV_PRO": "Seat your guests and check in who has arrived.",
+      "INV_PREMIUM": "Plan the budget and collect the photos in a 5 GB gallery.",
       "GALLERY_BASIC": "For photos you will download within the year.",
       "GALLERY_PREMIUM": "For photos you want to keep online for two years."
     },
@@ -3090,15 +3153,18 @@
       "line": "{occasion} · {plan} · {price} when you publish",
       "galleryLine": "Gallery on its own · {plan} · {price}",
       "notNow": "You do not pay now.",
-      "change": "Change package"
+      "change": "Change package",
+      "forAnother": "You chose “{plan}” ({occasion}), but this event is for another occasion. The plan you chose is for a new event.",
+      "newEvent": "Make a new event"
     },
     "recommended": "Recommended",
     "save": "Save {price}",
     "savingInCart": "Bought separately this would be {apart}. You save {saving}.",
     "better": {
-      "cheaper": "The “{plan}” plan has all of this for {price} instead of {cost}.",
+      "cheaper": "The “{plan}” plan has all of this for {price} instead of {cost}. You save {apart}.",
       "same": "For the same price, {price}, the “{plan}” plan has all of this and more.",
-      "take": "Take “{plan}”"
+      "take": "Take “{plan}”",
+      "more": "For {apart} more, {price} in total, the “{plan}” plan has the same gallery and also:"
     },
     "byAgreement": "We agree the price of this change with you, so you do not pay twice for something you already have.",
     "writeToUs": "Write to us",
@@ -3150,7 +3216,8 @@
         "question": "Can I upgrade the gallery?",
         "answer": "Yes. You move from Basic to Premium and pay only the difference, while your access lasts. The photos stay."
       }
-    ]
+    ],
+    "seeAllOf": "See all features: {plan}"
   },
   "about": {
     "title": "About Us",
@@ -6438,7 +6505,12 @@
         "design_opened": "Opened a design",
         "editor_opened": "Opened the editor",
         "signed_up": "Signed up",
-        "checkout_started": "Started paying"
+        "checkout_started": "Started paying",
+        "prices_opened": "Opened prices",
+        "package_chosen": "Chose a package",
+        "invitation_saved": "Saved an invitation",
+        "gallery_saved": "Made a gallery",
+        "published": "Published"
       }
     },
     "sources": {
@@ -6455,6 +6527,27 @@
         "checkouts": "Started paying",
         "purchases": "Paid",
         "revenue": "Revenue"
+      }
+    },
+    "paths": {
+      "title": "From prices to publishing",
+      "hint": "How many visits reached each step, for an invitation and for a gallery on its own. A reload is not counted twice.",
+      "since": "There is data since {date}.",
+      "empty": "There is no data yet.",
+      "by": "By",
+      "cuts": {
+        "occasion": "Occasion",
+        "package": "Package",
+        "device": "Device",
+        "language": "Language"
+      },
+      "cols": {
+        "prices": "Opened prices",
+        "chosen": "Chose a package",
+        "started": "Started an invitation",
+        "saved": "Saved",
+        "checkouts": "Started paying",
+        "published": "Published"
       }
     }
   },
@@ -8835,7 +8928,7 @@
     },
     "withGallery": {
       "question": "How much is a wedding invitation with a QR gallery?",
-      "answer": "With the {plan} invitation and the {galleryPlan} gallery you pay {total} for one event: {price} for the invitation and {galleryPrice} for the gallery. You get 3 GB, uploads until 30 days after the event and access for 12 months. The {top} plan for {topPrice} includes a gallery with 5 GB and 24 months of access."
+      "answer": "A wedding invitation with a QR gallery costs from {total}: the {plan} invitation for {price} and the {galleryPlan} gallery for {galleryPrice}. You get 3 GB, uploads until 30 days after the event and access for 12 months. The {top} plan for {topPrice} includes a gallery with 5 GB and 24 months of access."
     }
   },
   "qrGallery": {
@@ -8938,40 +9031,98 @@
       "left": "{mb} MB will be left in {plan}.",
       "errors": {
         "negative": "Enter a value of 0 or more.",
-        "whole": "Enter a whole number."
+        "whole": "Enter a whole number.",
+        "decimals": "Use at most two decimals."
       }
+    },
+    "examples": {
+      "title": "Two worked examples with prices",
+      "lead": "We assume 100 guests with 6 photos of 5 MB each, and the Pro wedding plan.",
+      "row": "{guests} guests × {photos} photos × {mb} MB + {video} MB of video = {total} MB. The {gallery} gallery for {galleryPrice} is enough. With {plan} for {planPrice} you pay {price} in total."
     }
   },
   "faqPagePrices": [
     {
       "id": "invitation-price",
       "question": "How much does a digital invitation cost?",
-      "answer": "For a birthday, prom, graduation or business event, publishing starts at {price}. For a wedding it starts at {weddingPrice}. You pay once per event."
+      "answer": "A digital invitation costs from {price} for a birthday, prom, graduation or business event, and from {weddingPrice} for a wedding. You pay once per event, before publishing.",
+      "links": [
+        {
+          "path": "packages",
+          "text": "All prices in one place"
+        }
+      ]
     },
     {
       "id": "seating-plan",
       "question": "Which plan includes the seating plan?",
-      "answer": "For birthdays, proms and graduations the seating plan is available from the {plan} plan for {planPrice}, and for business events from the {companyPlan} plan for {companyPlanPrice}. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}."
+      "answer": "The seating plan is available from the {plan} plan for {planPrice} for birthdays, proms and graduations, from {companyPlan} for {companyPlanPrice} for business events and from {weddingPlan} for {weddingPlanPrice} for weddings.",
+      "links": [
+        {
+          "path": "packages?category=birthday#compare",
+          "text": "Compare the birthday packages"
+        },
+        {
+          "path": "packages?category=corporate#compare",
+          "text": "Compare the business packages"
+        },
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Compare the wedding packages"
+        }
+      ]
     },
     {
       "id": "gallery-included",
       "question": "Is the gallery included with the invitation?",
-      "answer": "The {topPlan} and {companyTopPlan} plans, from {topPlanPrice}, include the Premium QR gallery with 5 GB and 24 months of access. For a wedding it is included in {weddingTopPlan} for {weddingTopPlanPrice}, and can be added to the smaller plans. You can also get only the gallery, from {galleryPrice}."
+      "answer": "The gallery is included in the largest plan: {topPlan} for {topPlanPrice} for birthdays, proms and graduations, {companyTopPlan} for {companyTopPlanPrice} for business events and {weddingTopPlan} for {weddingTopPlanPrice} for weddings. You get 5 GB and 24 months of access. It can be added to the smaller wedding plans, and you can also get only the gallery, from {galleryPrice}.",
+      "links": [
+        {
+          "path": "packages",
+          "text": "All prices in one place"
+        }
+      ]
     },
     {
       "id": "upload-period",
       "question": "How long can photos be uploaded?",
-      "answer": "Guests can upload photos and videos until 30 days after the event. Access to the gallery lasts 12 months with Basic and 24 months with Premium."
+      "answer": "Guests can upload photos and videos until 30 days after the event, in every gallery. Access to the gallery lasts 12 months with Basic and 24 months with Premium, from the day of payment.",
+      "links": [
+        {
+          "path": "packages?category=gallery#compare",
+          "text": "Compare the galleries"
+        }
+      ]
     },
     {
       "id": "gallery-savings",
       "question": "Why do I save {saving} with “{topPlan}”?",
-      "answer": "“{plan}” costs {planPrice} and the {topGallery} gallery on its own {topGalleryPrice}. Separately you would pay {apart}. With “{topPlan}” you get both for {topPlanPrice}. For a business event the same goes for “{companyPlan}” and “{companyTopPlan}”. The comparison is for a new purchase."
+      "answer": "For birthdays, proms and graduations “{topPlan}” costs {topPlanPrice}, while “{plan}” and the {topGallery} gallery bought separately cost {apart} ({planPrice} + {topGalleryPrice}). For a business event the same goes for “{companyPlan}” and “{companyTopPlan}”. The comparison is for a new purchase.",
+      "links": [
+        {
+          "path": "packages?category=birthday#compare",
+          "text": "Compare the birthday packages"
+        },
+        {
+          "path": "packages?category=corporate#compare",
+          "text": "Compare the business packages"
+        }
+      ]
     },
     {
       "id": "package-upgrade",
       "question": "How much more do I pay if I already have “{plan}”?",
-      "answer": "If you have paid {planPrice} for “{plan}”, moving to “{topPlan}” for the same event costs {upgrade} more. In total you pay {topPlanPrice}."
+      "answer": "For birthdays, proms and graduations, moving from “{plan}” to “{topPlan}” costs {upgrade} more. You have paid {planPrice} for “{plan}”, so for the same event you pay {topPlanPrice} in total.",
+      "links": [
+        {
+          "path": "packages?category=birthday#compare",
+          "text": "Compare the birthday packages"
+        },
+        {
+          "path": "packages?category=corporate#compare",
+          "text": "Compare the business packages"
+        }
+      ]
     }
   ],
   "eventCalendar": {
@@ -9023,104 +9174,235 @@
     "title": "Your playlist",
     "link": "Link to a Spotify playlist",
     "player": "Spotify playlist",
-    "songs": "Songs for the DJ",
-    "how": "Spotify does not let the songs be read directly. Export the playlist to a CSV file and import it here, e.g. with",
-    "import": "Import songs from a file",
+    "songs": "DJ list",
+    "how": "Songs are imported from a CSV or TXT file. You can make such a file from a Spotify playlist, for example with",
+    "import": "Import a DJ list from CSV/TXT",
     "imported": "Songs added: {n}.",
     "remove": "Remove “{song}”",
     "badLink": "Enter a link to a Spotify playlist.",
-    "badFile": "No songs in this file. A CSV or TXT file up to 5 MB is needed."
+    "badFile": "No songs in this file. A CSV or TXT file up to 5 MB is needed.",
+    "linkTitle": "Connect a Spotify playlist",
+    "linkNote": "For listening here, in the dashboard. The songs behind the link do not go into the DJ list."
   },
   "faqPageFeatures": [
     {
       "id": "table-finder",
       "question": "How do guests find their table with a QR code?",
-      "answer": "You put the QR code at the entrance. A guest scans it, enters their name and sees the table, without an app. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Compare the wedding packages"
-      }
+      "answer": "A guest scans the QR code at the entrance, enters their name and sees their table, without an app. For a wedding it is available from the {weddingPlan} plan for {weddingPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Compare the wedding packages"
+        },
+        {
+          "path": "raspored-po-masi",
+          "text": "Guide: guests from Excel, tables and QR at the door"
+        }
+      ]
     },
     {
       "id": "qr-check-in",
       "question": "How does QR check-in work?",
-      "answer": "Every guest gets their own entry code. At the door you scan it with a phone and see how many people are expected and at which table they sit. Without internet you mark them by name. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Compare the wedding packages"
-      }
+      "answer": "At the entrance you scan the guest’s personal QR code with a phone and see how many people are expected and at which table they sit. Without internet you mark them by name. For a wedding it is available from the {weddingPlan} plan for {weddingPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Compare the wedding packages"
+        },
+        {
+          "path": "raspored-po-masi",
+          "text": "Guide: guests from Excel, tables and QR at the door"
+        }
+      ]
     },
     {
       "id": "guest-import",
       "question": "Can I import guests from Excel?",
-      "answer": "Yes, from an .xlsx or .csv file, up to 5,000 guests. Before importing you see who is new and who is already there. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}, and for birthdays, proms and graduations from {plan} for {planPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Compare the wedding packages"
-      }
+      "answer": "Yes, guests are imported from an .xlsx or .csv file, up to 5,000 guests at a time. For a wedding the import is available from the {weddingPlan} plan for {weddingPlanPrice}, and for birthdays, proms and graduations from the {plan} plan for {planPrice}. For a business event the import is available from the {companyPlan} plan for {companyPlanPrice}. Before importing you see who is new and who is already there.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Compare the wedding packages"
+        },
+        {
+          "path": "packages?category=birthday#compare",
+          "text": "Compare the birthday packages"
+        },
+        {
+          "path": "packages?category=corporate#compare",
+          "text": "Compare the business packages"
+        },
+        {
+          "path": "raspored-po-masi",
+          "text": "Guide: guests from Excel, tables and QR at the door"
+        }
+      ]
     },
     {
       "id": "meals-and-allergies",
       "question": "Can guests choose a meal and list allergies?",
-      "answer": "Yes. When they reply that they are coming they choose a meal and write down allergies, and you see both in the guest list. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Compare the wedding packages"
-      }
+      "answer": "Yes, guests choose a meal and write down allergies when they reply that they are coming, and you see both in the guest list. For a wedding it is available from the {weddingPlan} plan for {weddingPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Compare the wedding packages"
+        }
+      ]
     },
     {
       "id": "song-requests",
       "question": "How do guests send song requests?",
       "answer": "On a page of your event they enter the song and the artist, without an app or an account. The requests reach you and you approve them. The export for the DJ is available for a wedding from {weddingPlan} for {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Compare the wedding packages"
-      }
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Compare the wedding packages"
+        }
+      ]
     },
     {
       "id": "dj-export",
       "question": "How are the song requests exported for the DJ?",
-      "answer": "With the button that exports the list for the DJ you download the approved requests together with the songs of your own playlist. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Compare the wedding packages"
-      }
+      "answer": "With the button that exports the DJ list you download the guests’ approved requests. For a wedding it is available from the {weddingPlan} plan for {weddingPlanPrice}. In {weddingTopPlan} the same list also has the songs you imported from a CSV or TXT file.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Compare the wedding packages"
+        }
+      ]
     },
     {
       "id": "spotify",
       "question": "How does the Spotify integration work?",
-      "answer": "You add the link to your Spotify playlist and listen to it in the dashboard. Spotify does not allow the songs to be read directly, so for the DJ list you import them from a CSV or TXT file. For a wedding it is part of {weddingTopPlan} for {weddingTopPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Compare the wedding packages"
-      }
+      "answer": "You connect your Spotify playlist with a link and listen to it in the dashboard. The songs behind the link do not go into the DJ list: for that you import a separate CSV or TXT file. For a wedding both the link and the import are part of the {weddingTopPlan} plan for {weddingTopPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Compare the wedding packages"
+        }
+      ]
     },
     {
       "id": "live-photos",
       "question": "How are photos shown live?",
-      "answer": "You open a page on a laptop connected to a projector or a TV. The photos guests upload with the QR code appear on the screen and change by themselves. For a wedding it is part of {weddingTopPlan} for {weddingTopPlanPrice}.",
-      "link": {
-        "path": "qr-galerija",
-        "text": "See the QR gallery"
-      }
+      "answer": "The photos guests upload with the QR code appear on a screen at the venue and change by themselves. You open a page on a laptop connected to a projector or a TV. For a wedding it is part of the {weddingTopPlan} plan for {weddingTopPlanPrice}.",
+      "links": [
+        {
+          "path": "qr-galerija",
+          "text": "See the QR gallery"
+        }
+      ]
     },
     {
       "id": "prepared-tasks",
       "question": "What do the 50 prepared tasks contain?",
       "answer": "A ready list for a wedding with more than 50 tasks: hall, music, photographer, registrar, clothes, invitations and seating. The deadlines are counted from the wedding date, and you can change or delete any task. They are part of {weddingTopPlan} for {weddingTopPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Compare the wedding packages"
-      }
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Compare the wedding packages"
+        }
+      ]
     },
     {
       "id": "floor-plan",
       "question": "How does the interactive floor plan work?",
-      "answer": "You place the tables as they stand in the hall and seat the guests at them. You see at once who has no table and which table is full. For a wedding it is available from {weddingPlan} for {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Compare the wedding packages"
-      }
+      "answer": "On the floor plan you place the tables as they stand in the hall and seat the guests at them. You see at once who has no table and which table is full. For a wedding it is available from the {weddingPlan} plan for {weddingPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Compare the wedding packages"
+        }
+      ]
     }
-  ]
+  ],
+  "seatingGuide": {
+    "title": "Guests from Excel, seating by table and QR at the door",
+    "lead": "One test event from start to finish: import the guests, seat them, let a guest find the table by name, and scan their code at the door.",
+    "byline": "Prepared by the Ivy Events team. Last checked: 30 December 2026.",
+    "needs": "For a wedding you need the {weddingPlan} plan for {weddingPlanPrice}: it includes every step. Steps 1, 2 and 3 are also in “{plan}” for {planPrice} (birthday, prom, graduation) and in “{companyPlan}” for {companyPlanPrice} (corporate event).",
+    "example": {
+      "title": "A test event: 6 guests, 2 tables",
+      "text": "The guests are made up. Copy the table to try it, then enter your own.",
+      "head": [
+        "Full name",
+        "Table",
+        "Household"
+      ],
+      "rows": [
+        [
+          "Ana Example",
+          "Table 1",
+          "Example family"
+        ],
+        [
+          "Marko Example",
+          "Table 1",
+          "Example family"
+        ],
+        [
+          "Elena Sample",
+          "Table 1",
+          ""
+        ],
+        [
+          "Ivan Sample",
+          "Table 2",
+          ""
+        ],
+        [
+          "Sara Test",
+          "Table 2",
+          ""
+        ],
+        [
+          "Petar Test",
+          "",
+          ""
+        ]
+      ]
+    },
+    "steps": [
+      {
+        "title": "Add the tables",
+        "text": "In the dashboard open “Seating” and with “Add Table” enter “Table 1” and “Table 2”, each for 4 guests. The tables have to exist before the import: a guest with a table that is not there stays unseated."
+      },
+      {
+        "title": "Import the guests from Excel",
+        "text": "Open “Guests”, then “Import Guests”, and download the sample table. Fill it in, save it as .xlsx or .csv and choose it. The preview shows who is new, who is already there and where there is a mistake. Only then do you confirm. Nothing is sent to the guests."
+      },
+      {
+        "title": "Finish the seating",
+        "text": "Petar has no table in the file, so he is under “Unseated”. Select the guest, choose “Table 2” and press “Move”. Now there are 3 guests at Table 1 and 3 at Table 2."
+      },
+      {
+        "title": "Put up a QR code for finding a table",
+        "text": "In “Share invitation”, under “Table Lookup”, download the QR code and print it for the entrance. A guest scans it, types at least 3 letters of the name and sees the table. It is one code for everybody. The ready card for printing comes with the plans that have a gallery."
+      },
+      {
+        "title": "Check the guests in",
+        "text": "In “Check-in” you issue a personal code for each guest and send it. The code is shown only once, so save it at once. At the door press “Scan with the camera”. Scanning needs the internet. Without it you find and mark the guest by name."
+      }
+    ],
+    "codes": {
+      "title": "Two different codes",
+      "text": "The table code is the same for every guest and only says where they sit. The entry code is personal and records the arrival. The invitation link is not an entry code."
+    },
+    "next": "What next",
+    "links": [
+      {
+        "path": "/#demo",
+        "text": "Try an example"
+      },
+      {
+        "path": "/packages?category=wedding#compare",
+        "text": "See what Pro has"
+      },
+      {
+        "path": "/designs/wedding",
+        "text": "Wedding invitations"
+      }
+    ],
+    "link": "Guide: guests from Excel, tables and QR at the door"
+  }
 }

@@ -17,6 +17,7 @@
           <!-- TD-06 §6: straight into the editor of the event's invitation
                (the choice of design only while there is none). -->
           <a
+            v-if="!isGallery"
             class="btn btn-sm"
             :class="canPublish ? 'btn-ghost top-edit' : 'btn-primary'"
             :href="editorHref()"
@@ -63,8 +64,8 @@ import { EventCategoryEnum } from '@/enums/EventCategory.js'
 import { canOfferPublish } from '@/utils/publishStep'
 import { useInvitationEditorLink } from '@/composables/useInvitationEditorLink'
 
-/** The three sections a gallery-only event is still allowed to open. */
-const GALLERY_ALLOWED = ['/events/gallery', '/events/settings', '/events/invitation-links']
+/** The sections a gallery-only event is still allowed to open; its package is paid for on one of them. */
+const GALLERY_ALLOWED = ['/events/gallery', '/events/packages', '/events/settings', '/events/invitation-links']
 
 const { t } = useI18n()
 const route = useRoute()

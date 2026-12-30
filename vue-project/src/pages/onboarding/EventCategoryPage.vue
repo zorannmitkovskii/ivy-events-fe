@@ -243,7 +243,7 @@ import AgencyApplicationBanner from '@/components/agency/AgencyApplicationBanner
 import CreationStepper from '@/components/onboarding/CreationStepper.vue';
 import { useCreationSteps } from '@/composables/useCreationSteps';
 import {
-  setSelectedCategory, setSelectedTypeCode, setEventId, setInvitationName, setInvitationPath, onboardingStore,
+  chosenPackageCategory, setSelectedCategory, setSelectedTypeCode, setEventId, setInvitationName, setInvitationPath, onboardingStore,
 } from '@/store/onboarding.store';
 import { eventsService } from '@/services/events.service';
 import { isAuthenticated, getUsername } from '@/services/auth.service';
@@ -257,6 +257,7 @@ import {
   discardLocalDraft, draftRecoveryNotice, dismissDraftNotice, loadServerDrafts, formatCalendarDate, formatInstant,
 } from '@/utils/creationDraft';
 import DiscardDraftDialog from '@/components/onboarding/DiscardDraftDialog.vue';
+import { trackStep } from '@/composables/useSiteAnalytics';
 
 const { t, locale } = useI18n();
 const router = useRouter();
@@ -266,11 +267,15 @@ const creatingEvent = ref(false);
 const loggedIn = computed(() => isAuthenticated());
 
 // Initialize with stored category (convert enum to ID for the component)
-const selectedCategoryId = ref(
-  onboardingStore.selectedCategory
-    ? enumToCategoryId(onboardingStore.selectedCategory)
-    : null
-);
+/** A package was picked on the price list and no occasion yet: it is the package's. */
+function takeChosenOccasion() {
+  const chosen = chosenPackageCategory();
+  if (chosen && !onboardingStore.selectedCategory) setSelectedCategory(chosen);
+}
+const storedCategoryId = () => (onboardingStore.selectedCategory ? enumToCategoryId(onboardingStore.selectedCategory) : null);
+
+takeChosenOccasion();
+const selectedCategoryId = ref(storedCategoryId());
 
 const selectedEnum = computed(() =>
   selectedCategoryId.value ? categoryIdToEnum(selectedCategoryId.value) : null
@@ -450,7 +455,8 @@ function onStartNew() {
   // saved event: its names, date and venue must not open the new one
   // (production, 20.12: "QA Ана & QA Марко" prefilled a new invitation).
   startNewEvent({ keepPlan: true });
-  if (!onboardingStore.selectedCategory) selectedCategoryId.value = null;
+  takeChosenOccasion();
+  selectedCategoryId.value = storedCategoryId();
   startChoice.value = START_CHOICE.NEW;
   focusFirstCategory();
 }
@@ -470,7 +476,8 @@ function onConfirmDiscard() {
   discardLocalDraft();
   recoveryNotice.value = null;
   // The store forgot the category; the picker forgets it too.
-  if (!onboardingStore.selectedCategory) selectedCategoryId.value = null;
+  takeChosenOccasion();
+  selectedCategoryId.value = storedCategoryId();
   announce.value = t('onboarding.category.start.discarded');
 
   if (discardForNew.value || !serverDrafts.value.length) {
@@ -642,8 +649,12 @@ async function createGalleryEvent() {
     };
     const res = await eventsService.create(payload);
     const eventId = res?.id || res?.eventId;
-    if (eventId) setEventId(eventId);
-    await router.push({ name: 'dashboard.overview', params: { lang: lang.value } });
+    if (eventId) {
+      setEventId(eventId);
+      trackStep('gallery_saved');
+    }
+    const next = chosenPackageCategory() === EventCategoryEnum.GALLERY ? 'dashboard.packages' : 'dashboard.overview';
+    await router.push({ name: next, params: { lang: lang.value } });
   } catch (e) {
     console.error('[EventCategoryPage] failed to create gallery event:', e);
     creatingEvent.value = false;

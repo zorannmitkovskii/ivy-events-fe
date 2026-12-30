@@ -22,7 +22,7 @@
         >{{ tab.label }}</button>
       </div>
 
-      <p v-if="isGallery" class="gallery-note" data-testid="gallery-note">{{ $t('packages.gallery.alone') }}</p>
+      <p v-if="isGallery" class="gallery-note" data-testid="gallery-note">{{ $t('packages.gallery.alone') }}<small>{{ $t('qrGallery.whoSees') }}</small></p>
 
       <div v-if="loading" class="packages-loading" role="status"><span class="spinner"></span><span class="sr-only">{{ $t('packages.loading') }}</span></div>
 
@@ -60,11 +60,11 @@
 
           <p class="adds">{{ i === 0 ? $t('packages.youGet') : $t(isGallery ? 'packages.gallery.over' : 'packages.extra', { price: extraOver(i), plan: packageName(packages[i - 1], locale) }) }}</p>
           <ul>
-            <PricingFeature v-for="text in highlightedFeatures(pkg, packages[i - 1], category, locale)" :key="text">{{ text }}</PricingFeature>
+            <PricingFeature v-for="text in cardLines(pkg, packages[i - 1])" :key="text">{{ text }}</PricingFeature>
           </ul>
           <p v-if="pkg.gallery" class="gallery-terms" data-testid="gallery-terms">{{ $t('packages.gallery.termsNote') }}</p>
           <p v-if="isGallery && i > 0 && allFrom(i)" class="all-from" data-testid="gallery-all-from">{{ allFrom(i) }}</p>
-          <router-link class="see-all" :to="compareTo" data-testid="see-all" @click="seeAll">{{ $t('packages.seeAll') }}</router-link>
+          <router-link class="see-all" :to="compareTo" :aria-label="$t('packages.seeAllOf', { plan: packageName(pkg, locale) })" data-testid="see-all" @click="seeAll">{{ $t('packages.seeAll') }}</router-link>
         </article>
       </div>
 
@@ -87,7 +87,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { allFeatures, usePackageCategory } from '@/composables/usePackageCategory'
+import { ALL_FEATURES, usePackageCategory } from '@/composables/usePackageCategory'
 import { amountOf, cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
 import { highlightedFeatures } from '@/utils/packageFeatures'
 import { formatMoney } from '@/utils/agencyFormat'
@@ -97,6 +97,7 @@ import { categorySlug } from '@/utils/designSeo'
 import PricingFeature from '@/components/cards/PricingFeature.vue'
 import { isAuthenticated } from '@/services/auth.service'
 import { setChosenPackage } from '@/store/onboarding.store'
+import { trackStep } from '@/composables/useSiteAnalytics'
 
 const props = defineProps({
   // The packages page already says this in its own hero; repeating it right
@@ -122,6 +123,17 @@ function whoFor({ packageType }) {
   return key ? t(key) : ''
 }
 
+/** The two galleries say the same four things in the same order, so only the numbers differ. */
+function cardLines(pkg, below) {
+  const limits = isGallery.value && galleryLimits(pkg)
+  if (!limits) return highlightedFeatures(pkg, below, category.value, locale.value)
+  const row = (key) => t(`packages.gallery.rows.${key}`)
+  return [
+    t('packages.gallery.card.storage', { storage: row(limits.storage) }), t('packages.gallery.card.access', { access: row(limits.access) }),
+    t('packages.gallery.card.qr'), t('packages.gallery.card.zip'),
+  ]
+}
+
 const isParty = computed(() => PARTY_CATEGORIES.includes(category.value))
 /** What the package with a gallery costs less than buying the two apart. */
 const parts = computed(() => partsOf(packages.value, packagesOf('GALLERY')))
@@ -143,15 +155,15 @@ const startTo = computed(() =>
 )
 /** The whole list is in the comparison: further down on the packages page, a page away from elsewhere. */
 const compareTo = computed(() => ({
-  name: 'packages', params: { lang: lang.value }, query: { category: categorySlug(category.value) }, hash: '#compare',
+  name: 'packages', params: { lang: lang.value }, query: { category: categorySlug(category.value), view: ALL_FEATURES }, hash: '#compare',
 }))
 function seeAll() {
-  allFeatures.value = true
   // The address may already end in #compare, and then the router stays where it is.
   document.getElementById('compare')?.scrollIntoView?.({ behavior: 'smooth' })
 }
 function remember(pkg) {
   setChosenPackage(pkg.packageType, category.value)
+  trackStep('package_chosen', { occasion: category.value, packageType: pkg.packageType })
 }
 
 const tabs = computed(() => [
@@ -210,6 +222,7 @@ onMounted(() => {
 .pkg-tabs button[aria-pressed='true'] {border-color:var(--ivy);background:var(--mist);color:var(--ink);font-weight:600}
 .pkg-tabs button[aria-pressed='true']::before {content:'✓';margin-right:7px}
 .gallery-note {margin-bottom:20px;font-size:17px;font-weight:600}
+.gallery-note small {display:block;margin-top:4px;font-size:16px;font-weight:400;color:var(--ink-2)}
 
 .gallery-extra {margin-top:24px;font-size:17px}
 .gallery-extra button {min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-weight:600;color:var(--ivy);text-decoration:underline;cursor:pointer}

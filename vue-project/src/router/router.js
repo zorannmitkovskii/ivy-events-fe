@@ -56,6 +56,9 @@ const DESIGN_ROUTES = new Set(["weddingInvitation", "weddingInvitationPrivate"])
 // Lazy-loaded pages
 // The home page too: a guest opening an invitation does not wait for it. main.js
 // asks for it at once when it is the page being opened.
+/** Pages that draw no design: they do not wait for the colourings of all of them. */
+export const SHOWS_NO_DESIGN = new Set(["home", "packages", "pricing", "qrGallery", "seatingGuide", "faq", "about", "terms", "privacy"]);
+
 const HomePage = () => import("@/pages/marketing/HomePage.vue");
 const PricingPage = () => import("@/pages/marketing/PricingPage.vue");
 
@@ -116,6 +119,7 @@ const routes = [
       { path: "packages", name: "packages", component: () => import("@/pages/PackagesPage.vue"), meta: { keepScroll: true } },
       // The guests' photo gallery, sold on its own or with an invitation.
       { path: "qr-galerija", name: "qrGallery", component: () => import("@/pages/QrGalleryPage.vue") },
+      { path: "raspored-po-masi", name: "seatingGuide", component: () => import("@/pages/SeatingGuidePage.vue") },
       // TD-21: an invitation given as a gift, and its buyer's own page (the
       // token is the key to it, so it is never indexed).
       { path: "gift", name: "gift", component: () => import("@/pages/gift/GiftPage.vue") },
@@ -580,7 +584,7 @@ const router = createRouter({
   },
 });
 
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   // Here, not in beforeEnter: that one does not run when only :design changes
   // (one invitation to another), so an unknown design could slip through.
   if (DESIGN_ROUTES.has(to.name)) {
@@ -591,7 +595,8 @@ router.beforeEach(async (to) => {
       return { name: "EventInvitationsPage", params: { lang: to.params.lang }, replace: true };
     }
   }
-  startLoading();
+  // The same page with another occasion or question in its address waits for nothing.
+  if (to.path !== from.path) startLoading();
   const lang = to.params.lang || "mk";
   // Waits for the language file (IVA-16.1): each language is its own chunk now,
   // and the page must not render in raw keys while it arrives. Instant when the
@@ -604,7 +609,7 @@ router.beforeEach(async (to) => {
   await Promise.all([
     setLocale(lang, { guest }),
     // Without its colours an invitation still opens, in the design's first ones.
-    guestPage || to.name === "RsvpSuccessSubmitPage" ? loadLook(to.params.design).catch(() => {}) : loadAllLooks(),
+    guestPage || to.name === "RsvpSuccessSubmitPage" ? loadLook(to.params.design).catch(() => {}) : SHOWS_NO_DESIGN.has(to.name) || loadAllLooks(),
     DESIGN_ROUTES.has(to.name) && isInvitationEditor(to) ? loadInvitationEditor() : null,
   ]);
 

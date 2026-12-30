@@ -1,10 +1,10 @@
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useEventCategories } from '@/composables/usePublicCatalog'
 import { categoryOfSlug, categorySlug } from '@/utils/designSeo'
 
-/** The comparison shows every feature, not only the differences; a price card can ask for it too. */
-export const allFeatures = ref(false)
+/** `?view=all`: the comparison shows every feature, not only the differences. */
+export const ALL_FEATURES = 'all'
 
 /** Which prices are looked at: the address (?category=birthday), else the first open category. */
 export function usePackageCategory() {
@@ -26,5 +26,14 @@ export function usePackageCategory() {
   function choose(value, hash) {
     return router.replace({ params: route.params, query: { ...route.query, category: categorySlug(value) }, ...(hash && { hash }) })
   }
-  return { open, category, choose, load }
+
+  /** Kept in the address, so a reload, a copied link and Back show the same comparison. */
+  const allFeatures = computed(() => route.query.view === ALL_FEATURES)
+  function showAllFeatures(all) {
+    const { view: _view, ...query } = route.query
+    return router.replace({
+      params: route.params, query: all ? { ...query, view: ALL_FEATURES } : query, hash: route.hash, state: { keepPlace: true },
+    })
+  }
+  return { open, category, choose, load, allFeatures, showAllFeatures }
 }

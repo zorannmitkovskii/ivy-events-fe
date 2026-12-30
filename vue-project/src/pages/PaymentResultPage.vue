@@ -108,7 +108,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { isAuthenticated, refreshAccessToken } from "@/services/auth.service";
 import { getErrorMessage } from "@/services/apiError";
-import { onboardingStore, setEventId, setEventStatus } from "@/store/onboarding.store";
+import { onboardingStore, setChosenPackage, setEventId, setEventStatus } from "@/store/onboarding.store";
 import { usePublishConfirmation } from "@/composables/usePublishConfirmation";
 import { trackPaid } from "@/composables/useSiteAnalytics";
 import { safeAddressUrl, safePublicUrl, editorLocation } from "@/utils/publishOutcome";
@@ -274,7 +274,9 @@ watch(phase, async (now, before) => {
   }
   if (now !== before && (now === "published" || now === "paid")) {
     reloadEntitlements();
-    trackPaid(orderRef.value);
+    trackPaid(orderRef.value, now === "published");
+    // Bought: the next event starts without it.
+    setChosenPackage("", "");
   }
   if (now === before || now === "loading" || now === "confirming") return;
   await nextTick();

@@ -66,8 +66,9 @@ export async function getJson(url) {
  */
 const OWNED = 'data-ivy-seo=""'
 const grouped = (group) => `${OWNED} data-ivy-seo-group="${group}"`
-/** The running app writes no questions and no offers of its own, so a page's list of them stays. */
-const isReplaced = (structuredData) => !['FAQPage', 'OfferCatalog'].includes(structuredData['@type'])
+/** The running app writes no questions and no offers of its own, so a page's list of them stays while that page is open. */
+const STAYS = ['FAQPage', 'OfferCatalog', 'Offer']
+const structured = (data, page) => `<script type="application/ld+json" ${STAYS.includes(data['@type']) ? `data-ivy-page="${escape(page)}"` : OWNED}>${jsonForScript(data)}</script>`
 
 /**
  * Puts one page's metadata into the shipped shell.
@@ -94,7 +95,7 @@ export function renderHtml(template, seo, { ogType }) {
     seo.modifiedAt ? `<meta property="article:modified_time" content="${escape(seo.modifiedAt)}">` : '',
     ...(seo.tags || []).map((tag) => `<meta property="article:tag" content="${escape(tag)}" ${grouped('article-tag')}>`),
     `<meta name="twitter:card" content="${seo.imageUrl ? 'summary_large_image' : 'summary'}">`,
-    seo.structuredData ? `<script type="application/ld+json"${isReplaced(seo.structuredData) ? ` ${OWNED}` : ''}>${jsonForScript(seo.structuredData)}</script>` : '',
+    ...[seo.structuredData, seo.offer].filter(Boolean).map((data) => structured(data, seo.canonicalUrl)),
   ].filter(Boolean).join('\n    ')
 
   const shell = SHELL_METADATA.reduce((html, pattern) => html.replace(pattern, ''), template)

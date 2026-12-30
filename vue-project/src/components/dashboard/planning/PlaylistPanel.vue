@@ -3,6 +3,8 @@
     <h2>{{ t('playlist.title') }}</h2>
     <PlanningNotice management />
 
+    <h3>{{ t('playlist.linkTitle') }}</h3>
+    <p class="hint">{{ t('playlist.linkNote') }}</p>
     <form class="link" @submit.prevent="saveLink">
       <label :for="linkId">{{ t('playlist.link') }}</label>
       <div>

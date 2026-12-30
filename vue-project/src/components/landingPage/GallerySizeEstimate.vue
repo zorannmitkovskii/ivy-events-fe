@@ -20,7 +20,8 @@
           <p v-if="errors[field]" :id="`size-${field}-error`" class="error" role="alert">{{ $t(`qrGallery.size.errors.${errors[field]}`) }}</p>
         </div>
       </div>
-      <div v-if="valid" class="answer" role="status" data-testid="size-answer">
+      <!-- The region stays, so a screen reader hears each new result. -->
+      <div role="status"><div v-if="valid" class="answer" data-testid="size-answer">
         <b>{{ near ? $t('qrGallery.size.resultMb', { total: number(megabytes) }) : $t('qrGallery.size.result', { total }) }}</b>
         <span v-if="near" data-testid="size-near">{{ nearText }}</span>
         <span v-if="megabytes > 0">
@@ -28,8 +29,15 @@
             ? $t('qrGallery.size.fits', { plan: packageName(enough, locale), storage: storageOf(enough) })
             : $t('qrGallery.size.tooMuch', { storage: storageOf(galleries[galleries.length - 1]) }) }}
         </span>
-      </div>
+      </div></div>
       <p class="formula">{{ $t('qrGallery.size.formula') }}</p>
+
+      <div v-if="examples.length" id="examples" class="examples" data-testid="gallery-examples">
+        <h3>{{ $t('qrGallery.examples.title') }}</h3>
+        <p>{{ $t('qrGallery.examples.lead') }}</p>
+        <ul><li v-for="text in examples" :key="text">{{ text }}</li></ul>
+        <p>{{ $t('qrGallery.whoSees') }}</p>
+      </div>
     </div>
   </section>
 </template>
@@ -38,10 +46,11 @@
 import { computed, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { packageName } from '@/composables/usePackagePrices'
-import { galleryFor, galleryLimits, nearestLimit, photoMegabytes, sizeError } from '@/utils/packagePrice'
+import { useLinkedSection } from '@/composables/useLinkedSection'
+import { galleryExamples, galleryFor, galleryLimits, nearestLimit, photoMegabytes, sizeError } from '@/utils/packagePrice'
 
 /** Which of the galleries on sale holds what the host expects; the numbers stay on this page. */
-const props = defineProps({ galleries: { type: Array, required: true } })
+const props = defineProps({ galleries: { type: Array, required: true }, weddings: { type: Array, default: () => [] } })
 const { t, locale } = useI18n()
 
 const FIELDS = ['guests', 'photos', 'mb', 'video']
@@ -63,11 +72,18 @@ const nearText = computed(() => {
   const key = over > 0 ? 'over' : over < 0 ? 'left' : 'full'
   return t(`qrGallery.size.${key}`, { plan: packageName(pkg, locale.value), mb: number(Math.abs(over)) })
 })
+const examples = computed(() => galleryExamples(props.weddings, props.galleries, locale.value).map((values) => t('qrGallery.examples.row', values)))
+useLinkedSection('examples', () => examples.value.length > 0)
+
 const storageOf = (pkg) => t(`packages.gallery.rows.${galleryLimits(pkg).storage}`)
 </script>
 
 <style scoped>
 .estimate {padding-top:0}
+.examples {margin-top:32px;scroll-margin-top:92px}
+.examples p,
+.examples ul {margin-top:8px;color:var(--ink-2)}
+.examples li + li {margin-top:8px}
 .lead {margin-top:10px;color:var(--ink-2)}
 .fields {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
 /* The inputs stay level when a name takes two lines; an error goes under its own. */

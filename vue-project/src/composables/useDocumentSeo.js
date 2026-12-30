@@ -15,6 +15,8 @@
 
 const MANAGED = 'data-ivy-seo'
 const GROUP = 'data-ivy-seo-group'
+/** On what only the prerendered file has (scripts/prerender-shared.mjs): the address it is about. */
+const PAGE = 'data-ivy-page'
 
 /** Open Graph wants a territory as well as a language. */
 const OG_LOCALES = { mk: 'mk_MK', en: 'en_US', sq: 'sq_AL' }
@@ -119,6 +121,8 @@ export function applySeo(seo) {
   replaceGroup('article-tag', (seo.tags || []).map((tag) =>
     element('meta', { property: 'article:tag', content: tag })))
   setStructuredData(seo.structuredData)
+  // The questions and prices the opened page was written with do not follow to the next one.
+  document.head.querySelectorAll(`script[${PAGE}]`).forEach((tag) => { if (tag.getAttribute(PAGE) !== seo.canonicalUrl) tag.remove() })
 }
 
 /** Called when leaving a page that set tags, so the next one starts clean. */

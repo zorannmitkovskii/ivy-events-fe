@@ -149,6 +149,10 @@
     "qrGallery": {
       "title": "Galeri me kod QR për dasmë dhe ditëlindje",
       "description": "Mblidhni fotografitë e mysafirëve me një kod QR, pa aplikacion. Krahasoni galeritë me 3 ose 5 GB hapësirë dhe qasje për 12 ose 24 muaj."
+    },
+    "seatingGuide": {
+      "title": "Radhitja në tavolina dhe hyrja me QR: udhëzues",
+      "description": "Si t’i importoni të ftuarit nga Excel, t’i radhitni në tavolina, ta gjejnë tavolinën me emër dhe t’i skanoni në hyrje. Shembull me 6 të ftuar."
     }
   },
   "comingSoon": {
@@ -1665,31 +1669,65 @@
     "guest": {
       "tapToOpen": "Prek për ta hapur",
       "invite": {
-        "kicker": "Së bashku me familjet tona",
-        "days": "ditë",
-        "whenPlace": "Hotel Inex Gorica, Ohër"
-      },
-      "coupleLead": "Elena",
-      "coupleTrail": "Nikolla",
-      "seal": "E",
-      "sealTrail": "N"
+        "days": "ditë"
+      }
     },
     "examples": {
       "lead": "Hapni një shembull të gatshëm, pikërisht siç do ta shohë i ftuari.",
       "WEDDING": {
-        "occasion": "Dasmë"
+        "occasion": "Dasmë",
+        "demo": {
+          "example": "Shembull për dasmë",
+          "kicker": "Së bashku me familjet tona",
+          "name": "Elena",
+          "and": "Nikolla",
+          "place": "Hotel Inex Gorica, Ohër",
+          "seal": "EN"
+        }
       },
       "BIRTHDAY": {
-        "occasion": "Ditëlindje"
+        "occasion": "Ditëlindje",
+        "demo": {
+          "example": "Shembull për ditëlindje",
+          "kicker": "Ejani të festojmë",
+          "name": "Lina mbush 5 vjet",
+          "and": "",
+          "place": "Kënd lojërash, Shkup",
+          "seal": "L"
+        }
       },
       "PROM": {
-        "occasion": "Maturë"
+        "occasion": "Maturë",
+        "demo": {
+          "example": "Shembull për maturë",
+          "kicker": "Mbrëmja jonë e maturës",
+          "name": "Matura e klasës IV-2",
+          "and": "",
+          "place": "Sallë solemne, Shkup",
+          "seal": "M"
+        }
       },
       "GRADUATION": {
-        "occasion": "Diplomim"
+        "occasion": "Diplomim",
+        "demo": {
+          "example": "Shembull për diplomim",
+          "kicker": "Festojmë diplomën",
+          "name": "Sara u diplomua",
+          "and": "",
+          "place": "Restorant, Manastir",
+          "seal": "S"
+        }
       },
       "CORPORATE": {
-        "occasion": "Ngjarje biznesi"
+        "occasion": "Ngjarje biznesi",
+        "demo": {
+          "example": "Shembull për ngjarje biznesi",
+          "kicker": "Ju ftojmë në",
+          "name": "Takimi vjetor i ekipit",
+          "and": "",
+          "place": "Sallë konferencash, Shkup",
+          "seal": "T"
+        }
       }
     },
     "demo": {
@@ -2859,6 +2897,12 @@
         "uploadAfter": "Ngarkim pas ngjarjes",
         "accessFromPayment": "Qasja nga pagesa",
         "zip": "Shkarkim në ZIP"
+      },
+      "card": {
+        "storage": "{storage} për foto dhe video",
+        "access": "{access} qasje nga pagesa",
+        "qr": "Kod QR, pa aplikacion për mysafirët",
+        "zip": "Shkarkimi i të gjitha fotove në ZIP"
       }
     },
     "compare": {
@@ -2883,7 +2927,8 @@
         "gallery": "Galeria",
         "support": "Mbështetja",
         "other": "Të tjera"
-      }
+      },
+      "pickTwo": "Krahasoni dy paketa"
     },
     "notePayment": "Pagesë me kartë (cPay) ose me faturë.",
     "terms": {
@@ -2897,13 +2942,25 @@
     "faq": {
       "title": "Pyetje për pagesën",
       "upgradeQ": "A mund ta ndryshoj paketën pasi kam paguar?",
-      "upgradeA": "Po. Mund të kaloni në një paketë më të lartë në çdo kohë dhe paguani vetëm diferencën mes dy paketave. Për shembull, për dasmë, nga Basic në Pro paguani edhe 2.000 denarë.",
+      "upgradeA": "Po. Mund të kaloni në një paketë më të lartë në çdo kohë dhe paguani vetëm diferencën mes dy paketave.",
       "twoEventsQ": "Po nëse kam dy ngjarje?",
       "twoEventsA": "Çdo ngjarje është paketë më vete. Për disa ngjarje në vit — agjenci, restorante — na shkruani për çmim organizatori.",
       "printedQ": "A përfshihen ftesat e shtypura në çmim?",
       "printedA": "Jo. Ftesat janë digjitale. Lidhjen dhe kodin QR mund t’i vendosni vetë në një ftesë të shtypur.",
       "invoiceQ": "A marr faturë?",
-      "invoiceA": "Po, automatikisht pas pagesës, në emrin tuaj ose të kompanisë."
+      "invoiceA": "Po, automatikisht pas pagesës, në emrin tuaj ose të kompanisë.",
+      "upgradeExample": "Për shembull, {occasion}, nga „{from}“ ({fromPrice}) në „{to}“ ({toPrice}) paguani edhe {upgrade}.",
+      "savingsQ": "Pse kursej {saving} me „{to}“?",
+      "savingsA": "„{from}“ kushton {fromPrice}, ndërsa galeria {topGallery} më vete {topGalleryPrice}. Veçmas do të paguanit {apart}. Me „{to}“ i merrni bashkë për {toPrice}. Krahasimi është për blerje të re.",
+      "moveQ": "Sa paguaj shtesë nëse e kam tashmë „{from}“?",
+      "moveA": "Kalimi nga „{from}“ në „{to}“ për të njëjtën ngjarje kushton edhe {upgrade}. Për „{from}“ keni paguar {fromPrice}, prandaj gjithsej paguani {toPrice}.",
+      "occasions": {
+        "WEDDING": "për dasmë",
+        "BIRTHDAY": "për ditëlindje",
+        "PROM": "për maturë",
+        "GRADUATION": "për diplomim",
+        "CORPORATE": "për ngjarje biznesi"
+      }
     },
     "pickOccasion": "Zgjidhni rastin",
     "denar": "den",
@@ -2913,9 +2970,9 @@
     "extra": "Gjithçka nga „{plan}“, dhe për {price} më shumë:",
     "choosePlan": "Zgjidh {plan}",
     "whoFor": {
-      "INV_BASIC": "Kur ju duhet ftesë dhe listë mysafirësh.",
-      "INV_PRO": "Kur mysafirët ulen nëpër tavolina dhe regjistrohen në hyrje.",
-      "INV_PREMIUM": "Kur doni edhe buxhet, detyra dhe galeri për fotot e mysafirëve.",
+      "INV_BASIC": "Dërgoni ftesën dhe shihni kush vjen.",
+      "INV_PRO": "Vendosni mysafirët nëpër tavolina dhe shënoni kush ka ardhur.",
+      "INV_PREMIUM": "Planifikoni buxhetin dhe mblidhni fotot në një galeri prej 5 GB.",
       "GALLERY_BASIC": "Për foto që do t’i shkarkoni brenda vitit.",
       "GALLERY_PREMIUM": "Për foto që doni të mbeten online dy vjet."
     },
@@ -2928,15 +2985,18 @@
       "line": "{occasion} · {plan} · {price} kur publikoni",
       "galleryLine": "Galeri më vete · {plan} · {price}",
       "notNow": "Tani nuk paguani.",
-      "change": "Ndrysho paketën"
+      "change": "Ndrysho paketën",
+      "forAnother": "Zgjodhët „{plan}“ ({occasion}), por kjo ngjarje është për rast tjetër. Paketa e zgjedhur është për një ngjarje të re.",
+      "newEvent": "Krijo ngjarje të re"
     },
     "recommended": "E rekomanduar",
     "save": "Kurseni {price}",
     "savingInCart": "Veçmas do të kushtonte {apart}. Kurseni {saving}.",
     "better": {
-      "cheaper": "Paketa „{plan}“ i ka të gjitha këto për {price}, në vend të {cost}.",
+      "cheaper": "Paketa „{plan}“ i ka të gjitha këto për {price}, në vend të {cost}. Kurseni {apart}.",
       "same": "Për të njëjtin çmim, {price}, paketa „{plan}“ i ka të gjitha këto dhe më shumë.",
-      "take": "Merr „{plan}“"
+      "take": "Merr „{plan}“",
+      "more": "Për edhe {apart}, gjithsej {price}, paketa „{plan}“ e ka të njëjtën galeri dhe gjithashtu:"
     },
     "byAgreement": "Çmimin për këtë ndryshim e caktojmë bashkë me ju, që të mos paguani dy herë për diçka që e keni.",
     "writeToUs": "Na shkruani",
@@ -2988,7 +3048,8 @@
         "question": "A mund ta kaloj galerinë në një më të madhe?",
         "answer": "Po. Nga Basic kaloni në Premium dhe paguani vetëm diferencën, për sa kohë zgjat qasja. Fotot mbeten."
       }
-    ]
+    ],
+    "seeAllOf": "Shiko të gjitha funksionet: {plan}"
   },
   "about": {
     "title": "Rreth Nesh",
@@ -4273,11 +4334,13 @@
       "id": "plus-one",
       "group": "guests",
       "question": "A numërohen dy mysafirë si një ftesë?",
-      "answer": "Një ftesë mund të ketë përgjigje për dy persona. Në shembullin në faqen kryesore, nëse Ana zgjedh se vjen me shoqërues, personat e konfirmuar rriten nga 12 në 14. Nëse pastaj përgjigjet se nuk mundet, numri kthehet në 12.",
-      "link": {
-        "path": "#demo",
-        "text": "Provoje si mysafir"
-      }
+      "answer": "Jo, një ftesë mund të ketë përgjigje për dy persona, dhe ata numërohen si dy persona. Në shembullin në faqen kryesore, nëse Ana zgjedh se vjen me shoqërues, personat e konfirmuar rriten nga 12 në 14. Nëse pastaj përgjigjet se nuk mundet, numri kthehet në 12.",
+      "links": [
+        {
+          "path": "#demo",
+          "text": "Provo shembullin"
+        }
+      ]
     },
     {
       "id": "wedding-planner",
@@ -4321,7 +4384,7 @@
       "id": "edit-after-sending",
       "group": "invitations",
       "question": "A mund ta ndryshoj ftesën pasi e kam dërguar?",
-      "answer": "Po. Kjo është një nga përparësitë më të mëdha të ftesave digjitale. Me Ivy Events e ndryshoni ftesën në çdo kohë — datën, sallën, tekstin ose dizajnin — edhe pasi ta keni ndarë lidhjen. Ndryshimet duken menjëherë, kështu që mysafirët shohin gjithmonë versionin e fundit. Nuk keni nevojë ta dërgoni lidhjen përsëri."
+      "answer": "Po, ftesën mund ta ndryshoni edhe pasi ta keni dërguar lidhjen. Data, vendi, teksti dhe dizajni ndryshojnë menjëherë, ndërsa lidhja mbetet e njëjtë, prandaj mysafirët shohin gjithmonë versionin e fundit."
     },
     {
       "id": "mobile",
@@ -4333,7 +4396,7 @@
       "id": "payment",
       "group": "pricing",
       "question": "Kur paguaj?",
-      "answer": "Paguani një herë, para publikimit. Ndryshimi është falas. Nuk ka abonim mujor.",
+      "answer": "Paguani një herë për një ngjarje, para se ta publikoni ftesën. Krijimi dhe ndryshimi janë falas dhe nuk ka abonim mujor.",
       "prices": [
         "WEDDING",
         "BIRTHDAY",
@@ -4365,20 +4428,24 @@
       "group": "guests",
       "question": "Si i ngarkojnë mysafirët fotografitë?",
       "answer": "Mysafirët skanojnë kodin QR ose hapin lidhjen dhe ngarkojnë foto nga telefoni, pa aplikacion. Galeria përfshihet në paketën më të madhe për çdo rast. Për dasmë mund të shtohet edhe në paketat më të vogla. Mund ta merrni edhe më vete, pa ftesë.",
-      "link": {
-        "path": "qr-galerija",
-        "text": "Më shumë për galerinë me kod QR"
-      }
+      "links": [
+        {
+          "path": "packages?category=gallery#compare",
+          "text": "Krahaso galeritë"
+        }
+      ]
     },
     {
       "id": "gallery-access",
       "group": "guests",
       "question": "Kush mund t’i shohë fotot në galeri?",
-      "answer": "Kushdo që e ka lidhjen ose kodin QR të galerisë. Ndajeni vetëm me mysafirët. Nëse lidhja arrin te personi i gabuar, e rinovoni në panel: lidhja e vjetër dhe kodet e shtypura nuk funksionojnë më, prandaj shtypini përsëri.",
-      "link": {
-        "path": "qr-galerija",
-        "text": "Më shumë për galerinë me kod QR"
-      }
+      "answer": "Fotot i sheh kushdo që e ka lidhjen ose kodin QR të galerisë, prandaj ndajeni vetëm me mysafirët. Nëse lidhja arrin te personi i gabuar, e rinovoni në panel: lidhja e vjetër dhe kodet e shtypura nuk funksionojnë më, prandaj shtypini përsëri.",
+      "links": [
+        {
+          "path": "packages?category=gallery#compare",
+          "text": "Krahaso galeritë"
+        }
+      ]
     }
   ],
   "seating": {
@@ -6438,7 +6505,12 @@
         "design_opened": "Hapi një dizajn",
         "editor_opened": "Hapi redaktimin",
         "signed_up": "U regjistrua",
-        "checkout_started": "Nisi pagesën"
+        "checkout_started": "Nisi pagesën",
+        "prices_opened": "Hapi çmimet",
+        "package_chosen": "Zgjodhi paketën",
+        "invitation_saved": "Ruajti ftesën",
+        "gallery_saved": "Krijoi galerinë",
+        "published": "Publikoi"
       }
     },
     "sources": {
@@ -6455,6 +6527,27 @@
         "checkouts": "Nisën pagesën",
         "purchases": "Paguan",
         "revenue": "Të ardhura"
+      }
+    },
+    "paths": {
+      "title": "Nga çmimet te publikimi",
+      "hint": "Sa vizita arritën në çdo hap, veçmas për ftesën dhe për galerinë më vete. Rifreskimi i faqes nuk numërohet dy herë.",
+      "since": "Ka të dhëna nga {date}.",
+      "empty": "Ende nuk ka të dhëna.",
+      "by": "Sipas",
+      "cuts": {
+        "occasion": "Rasti",
+        "package": "Paketa",
+        "device": "Pajisja",
+        "language": "Gjuha"
+      },
+      "cols": {
+        "prices": "Hapën çmimet",
+        "chosen": "Zgjodhën paketë",
+        "started": "Filluan ftesën",
+        "saved": "Ruajtën",
+        "checkouts": "Filluan pagesën",
+        "published": "Publikuan"
       }
     }
   },
@@ -8835,7 +8928,7 @@
     },
     "withGallery": {
       "question": "Sa kushton një ftesë dasme me galeri QR?",
-      "answer": "Me ftesën {plan} dhe galerinë {galleryPlan} paguani {total} për një ngjarje: {price} për ftesën dhe {galleryPrice} për galerinë. Merrni 3 GB, ngarkim deri 30 ditë pas ngjarjes dhe qasje 12 muaj. Paketa {top} për {topPrice} përfshin galeri me 5 GB dhe qasje 24 muaj."
+      "answer": "Një ftesë dasme me galeri QR kushton nga {total}: ftesa {plan} për {price} dhe galeria {galleryPlan} për {galleryPrice}. Merrni 3 GB, ngarkim deri 30 ditë pas ngjarjes dhe qasje 12 muaj. Paketa {top} për {topPrice} përfshin galeri me 5 GB dhe qasje 24 muaj."
     }
   },
   "qrGallery": {
@@ -8938,40 +9031,98 @@
       "left": "Në {plan} mbeten edhe {mb} MB.",
       "errors": {
         "negative": "Shkruani një vlerë 0 ose më të madhe.",
-        "whole": "Shkruani një numër të plotë."
+        "whole": "Shkruani një numër të plotë.",
+        "decimals": "Shkruani më së shumti dy shifra dhjetore."
       }
+    },
+    "examples": {
+      "title": "Dy llogaritje me çmim",
+      "lead": "Supozojmë 100 mysafirë, nga 6 foto prej 5 MB, dhe paketën e dasmës Pro.",
+      "row": "{guests} mysafirë × {photos} foto × {mb} MB + {video} MB video = {total} MB. Mjafton galeria {gallery} për {galleryPrice}. Me {plan} për {planPrice} paguani gjithsej {price}."
     }
   },
   "faqPagePrices": [
     {
       "id": "invitation-price",
       "question": "Sa kushton një ftesë digjitale?",
-      "answer": "Për ditëlindje, maturë, diplomim ose ngjarje biznesi, publikimi fillon nga {price}. Për dasmë fillon nga {weddingPrice}. Paguani një herë për një ngjarje."
+      "answer": "Një ftesë digjitale kushton nga {price} për ditëlindje, maturë, diplomim dhe ngjarje biznesi, ndërsa nga {weddingPrice} për dasmë. Paguani një herë për një ngjarje, para publikimit.",
+      "links": [
+        {
+          "path": "packages",
+          "text": "Të gjitha çmimet në një vend"
+        }
+      ]
     },
     {
       "id": "seating-plan",
       "question": "Cila paketë përfshin radhitjen nëpër tavolina?",
-      "answer": "Për ditëlindje, maturë dhe diplomim radhitja ofrohet nga paketa {plan} për {planPrice}, ndërsa për ngjarje biznesi nga paketa {companyPlan} për {companyPlanPrice}. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}."
+      "answer": "Radhitja nëpër tavolina ofrohet nga paketa {plan} për {planPrice} te ditëlindja, matura dhe diplomimi, nga {companyPlan} për {companyPlanPrice} te ngjarja e biznesit dhe nga {weddingPlan} për {weddingPlanPrice} te dasma.",
+      "links": [
+        {
+          "path": "packages?category=birthday#compare",
+          "text": "Krahaso paketat e ditëlindjes"
+        },
+        {
+          "path": "packages?category=corporate#compare",
+          "text": "Krahaso paketat e biznesit"
+        },
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Krahaso paketat e dasmës"
+        }
+      ]
     },
     {
       "id": "gallery-included",
       "question": "A përfshihet galeria në ftesë?",
-      "answer": "Paketat {topPlan} dhe {companyTopPlan}, nga {topPlanPrice}, përfshijnë galerinë QR Premium me 5 GB dhe qasje 24 muaj. Për dasmë përfshihet në {weddingTopPlan} për {weddingTopPlanPrice}, ndërsa në paketat më të vogla shtohet. Mund të merrni edhe vetëm galerinë, nga {galleryPrice}."
+      "answer": "Galeria përfshihet në paketën më të madhe: {topPlan} për {topPlanPrice} te ditëlindja, matura dhe diplomimi, {companyTopPlan} për {companyTopPlanPrice} te ngjarja e biznesit dhe {weddingTopPlan} për {weddingTopPlanPrice} te dasma. Merrni 5 GB dhe qasje 24 muaj. Në paketat më të vogla të dasmës shtohet, dhe mund të merrni edhe vetëm galerinë, nga {galleryPrice}.",
+      "links": [
+        {
+          "path": "packages",
+          "text": "Të gjitha çmimet në një vend"
+        }
+      ]
     },
     {
       "id": "upload-period",
       "question": "Sa gjatë mund të ngarkohen fotografi?",
-      "answer": "Mysafirët mund të ngarkojnë foto dhe video deri 30 ditë pas ngjarjes. Qasja në galeri zgjat 12 muaj për Basic dhe 24 muaj për Premium."
+      "answer": "Mysafirët mund të ngarkojnë foto dhe video deri 30 ditë pas ngjarjes, në çdo galeri. Qasja në galeri zgjat 12 muaj për Basic dhe 24 muaj për Premium, nga dita e pagesës.",
+      "links": [
+        {
+          "path": "packages?category=gallery#compare",
+          "text": "Krahaso galeritë"
+        }
+      ]
     },
     {
       "id": "gallery-savings",
       "question": "Pse kursej {saving} me „{topPlan}“?",
-      "answer": "„{plan}“ kushton {planPrice}, ndërsa galeria {topGallery} më vete {topGalleryPrice}. Veçmas do të paguanit {apart}. Me „{topPlan}“ i merrni bashkë për {topPlanPrice}. Për ngjarje biznesi e njëjta vlen për „{companyPlan}“ dhe „{companyTopPlan}“. Krahasimi është për blerje të re."
+      "answer": "Për ditëlindje, maturë dhe diplomim, „{topPlan}“ kushton {topPlanPrice}, ndërsa „{plan}“ dhe galeria {topGallery} të blera veçmas kushtojnë {apart} ({planPrice} + {topGalleryPrice}). Për ngjarje biznesi e njëjta vlen për „{companyPlan}“ dhe „{companyTopPlan}“. Krahasimi është për blerje të re.",
+      "links": [
+        {
+          "path": "packages?category=birthday#compare",
+          "text": "Krahaso paketat e ditëlindjes"
+        },
+        {
+          "path": "packages?category=corporate#compare",
+          "text": "Krahaso paketat e biznesit"
+        }
+      ]
     },
     {
       "id": "package-upgrade",
       "question": "Sa paguaj shtesë nëse e kam tashmë „{plan}“?",
-      "answer": "Nëse keni paguar {planPrice} për „{plan}“, kalimi në „{topPlan}“ për të njëjtën ngjarje kushton edhe {upgrade}. Gjithsej paguani {topPlanPrice}."
+      "answer": "Për ditëlindje, maturë dhe diplomim, kalimi nga „{plan}“ në „{topPlan}“ kushton edhe {upgrade}. Për „{plan}“ keni paguar {planPrice}, prandaj për të njëjtën ngjarje gjithsej paguani {topPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=birthday#compare",
+          "text": "Krahaso paketat e ditëlindjes"
+        },
+        {
+          "path": "packages?category=corporate#compare",
+          "text": "Krahaso paketat e biznesit"
+        }
+      ]
     }
   ],
   "eventCalendar": {
@@ -9023,104 +9174,235 @@
     "title": "Lista juaj muzikore",
     "link": "Lidhja e listës në Spotify",
     "player": "Lista në Spotify",
-    "songs": "Këngët për DJ-në",
-    "how": "Spotify nuk lejon leximin e drejtpërdrejtë të këngëve. Eksportoni listën në një skedar CSV dhe importojeni këtu, p.sh. me",
-    "import": "Importo këngë nga skedari",
+    "songs": "Lista për DJ-në",
+    "how": "Këngët importohen nga një skedar CSV ose TXT. Një skedar të tillë mund ta bëni nga lista në Spotify, për shembull me",
+    "import": "Importo listën për DJ-në nga CSV/TXT",
     "imported": "Këngë të shtuara: {n}.",
     "remove": "Hiqe „{song}“",
     "badLink": "Shkruani lidhjen e një liste në Spotify.",
-    "badFile": "Nuk ka këngë në skedar. Nevojitet një skedar CSV ose TXT deri në 5 MB."
+    "badFile": "Nuk ka këngë në skedar. Nevojitet një skedar CSV ose TXT deri në 5 MB.",
+    "linkTitle": "Lidhni listën në Spotify",
+    "linkNote": "Për dëgjim këtu, në panel. Këngët e lidhjes nuk hyjnë në listën për DJ-në."
   },
   "faqPageFeatures": [
     {
       "id": "table-finder",
       "question": "Si e gjejnë mysafirët tavolinën me kod QR?",
-      "answer": "Kodin QR e vendosni në hyrje. Mysafiri e skanon, shkruan emrin dhe sheh tavolinën, pa aplikacion. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Krahaso paketat e dasmës"
-      }
+      "answer": "Mysafiri e skanon kodin QR në hyrje, shkruan emrin dhe sheh tavolinën e vet, pa aplikacion. Për dasmë ofrohet nga paketa {weddingPlan} për {weddingPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Krahaso paketat e dasmës"
+        },
+        {
+          "path": "raspored-po-masi",
+          "text": "Udhëzues: të ftuar nga Excel, tavolina dhe QR në hyrje"
+        }
+      ]
     },
     {
       "id": "qr-check-in",
       "question": "Si funksionon regjistrimi në hyrje me QR?",
-      "answer": "Çdo mysafir merr kodin e vet për hyrje. Në hyrje e skanoni me telefon dhe shihni sa persona priten dhe në cilën tavolinë ulen. Pa internet i shënoni sipas emrit. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Krahaso paketat e dasmës"
-      }
+      "answer": "Në hyrje e skanoni me telefon kodin personal QR të mysafirit dhe shihni sa persona priten dhe në cilën tavolinë ulen. Pa internet i shënoni sipas emrit. Për dasmë ofrohet nga paketa {weddingPlan} për {weddingPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Krahaso paketat e dasmës"
+        },
+        {
+          "path": "raspored-po-masi",
+          "text": "Udhëzues: të ftuar nga Excel, tavolina dhe QR në hyrje"
+        }
+      ]
     },
     {
       "id": "guest-import",
       "question": "A mund të importoj mysafirë nga Excel?",
-      "answer": "Po, nga një skedar .xlsx ose .csv, deri në 5.000 mysafirë. Para importimit shihni kush është i ri dhe kush ekziston tashmë. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}, ndërsa për ditëlindje, maturë dhe diplomim nga {plan} për {planPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Krahaso paketat e dasmës"
-      }
+      "answer": "Po, mysafirët importohen nga një skedar .xlsx ose .csv, deri në 5.000 mysafirë njëherësh. Për dasmë importimi ofrohet nga paketa {weddingPlan} për {weddingPlanPrice}, ndërsa për ditëlindje, maturë dhe diplomim nga paketa {plan} për {planPrice}. Për ngjarje biznesi importimi ofrohet nga paketa {companyPlan} për {companyPlanPrice}. Para importimit shihni kush është i ri dhe kush ekziston tashmë.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Krahaso paketat e dasmës"
+        },
+        {
+          "path": "packages?category=birthday#compare",
+          "text": "Krahaso paketat e ditëlindjes"
+        },
+        {
+          "path": "packages?category=corporate#compare",
+          "text": "Krahaso paketat e biznesit"
+        },
+        {
+          "path": "raspored-po-masi",
+          "text": "Udhëzues: të ftuar nga Excel, tavolina dhe QR në hyrje"
+        }
+      ]
     },
     {
       "id": "meals-and-allergies",
       "question": "A mund të zgjedhin mysafirët ushqimin dhe të shënojnë alergjitë?",
-      "answer": "Po. Kur konfirmojnë ardhjen, zgjedhin ushqimin dhe shënojnë alergjitë, ndërsa ju i shihni në listën e mysafirëve. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Krahaso paketat e dasmës"
-      }
+      "answer": "Po, mysafirët zgjedhin ushqimin dhe shënojnë alergjitë kur konfirmojnë ardhjen, ndërsa ju i shihni në listën e mysafirëve. Për dasmë ofrohet nga paketa {weddingPlan} për {weddingPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Krahaso paketat e dasmës"
+        }
+      ]
     },
     {
       "id": "song-requests",
       "question": "Si i dërgojnë mysafirët kërkesat muzikore?",
       "answer": "Në një faqe të ngjarjes suaj shkruajnë këngën dhe këngëtarin, pa aplikacion dhe pa llogari. Kërkesat arrijnë te ju dhe ju i miratoni. Eksporti për DJ-në për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Krahaso paketat e dasmës"
-      }
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Krahaso paketat e dasmës"
+        }
+      ]
     },
     {
       "id": "dj-export",
       "question": "Si eksportohen kërkesat muzikore për DJ-në?",
-      "answer": "Me butonin për eksportin e listës për DJ-në shkarkoni kërkesat e miratuara bashkë me këngët e listës suaj muzikore. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Krahaso paketat e dasmës"
-      }
+      "answer": "Me butonin për eksportin e listës për DJ-në shkarkoni kërkesat e miratuara të mysafirëve. Për dasmë ofrohet nga paketa {weddingPlan} për {weddingPlanPrice}. Në {weddingTopPlan} në të njëjtën listë hyjnë edhe këngët që i keni importuar nga një skedar CSV ose TXT.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Krahaso paketat e dasmës"
+        }
+      ]
     },
     {
       "id": "spotify",
       "question": "Si funksionon integrimi me Spotify?",
-      "answer": "Shtoni lidhjen e listës suaj në Spotify dhe e dëgjoni në panel. Spotify nuk lejon leximin e drejtpërdrejtë të këngëve, prandaj për listën e DJ-së i importoni nga një skedar CSV ose TXT. Për dasmë është pjesë e {weddingTopPlan} për {weddingTopPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Krahaso paketat e dasmës"
-      }
+      "answer": "E lidhni listën tuaj në Spotify me një lidhje dhe e dëgjoni në panel. Këngët e lidhjes nuk hyjnë në listën për DJ-në: për të importoni një skedar të veçantë CSV ose TXT. Për dasmë edhe lidhja edhe importimi janë pjesë e paketës {weddingTopPlan} për {weddingTopPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Krahaso paketat e dasmës"
+        }
+      ]
     },
     {
       "id": "live-photos",
       "question": "Si shfaqen fotot drejtpërdrejt?",
-      "answer": "Hapni një faqe në laptopin e lidhur me projektor ose televizor. Fotot që mysafirët i ngarkojnë me kodin QR shfaqen në ekran dhe ndërrohen vetë. Për dasmë është pjesë e {weddingTopPlan} për {weddingTopPlanPrice}.",
-      "link": {
-        "path": "qr-galerija",
-        "text": "Shiko galerinë QR"
-      }
+      "answer": "Fotot që mysafirët i ngarkojnë me kodin QR shfaqen në ekran në sallë dhe ndërrohen vetë. Hapni një faqe në laptopin e lidhur me projektor ose televizor. Për dasmë është pjesë e paketës {weddingTopPlan} për {weddingTopPlanPrice}.",
+      "links": [
+        {
+          "path": "qr-galerija",
+          "text": "Shiko galerinë QR"
+        }
+      ]
     },
     {
       "id": "prepared-tasks",
       "question": "Çfarë përmbajnë 50 detyrat e përgatitura?",
       "answer": "Një listë e gatshme për dasmë me më shumë se 50 detyra: salla, muzika, fotografi, ofiçari i gjendjes civile, veshjet, ftesat dhe radhitja e mysafirëve. Afatet llogariten nga data e dasmës, ndërsa detyrat mund t’i ndryshoni dhe t’i fshini. Janë pjesë e {weddingTopPlan} për {weddingTopPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Krahaso paketat e dasmës"
-      }
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Krahaso paketat e dasmës"
+        }
+      ]
     },
     {
       "id": "floor-plan",
       "question": "Si funksionon plani interaktiv i sallës?",
-      "answer": "I vendosni tavolinat ashtu si qëndrojnë në sallë dhe i radhitni mysafirët. Shihni menjëherë kush nuk ka tavolinë dhe cila tavolinë është plot. Për dasmë ofrohet nga {weddingPlan} për {weddingPlanPrice}.",
-      "link": {
-        "path": "packages?category=wedding#compare",
-        "text": "Krahaso paketat e dasmës"
-      }
+      "answer": "Në plan i vendosni tavolinat ashtu si qëndrojnë në sallë dhe i radhitni mysafirët. Shihni menjëherë kush nuk ka tavolinë dhe cila tavolinë është plot. Për dasmë ofrohet nga paketa {weddingPlan} për {weddingPlanPrice}.",
+      "links": [
+        {
+          "path": "packages?category=wedding#compare",
+          "text": "Krahaso paketat e dasmës"
+        }
+      ]
     }
-  ]
+  ],
+  "seatingGuide": {
+    "title": "Të ftuar nga Excel, radhitje sipas tavolinave dhe QR në hyrje",
+    "lead": "Një ngjarje provë nga fillimi deri në fund: importoni të ftuarit, i radhitni në tavolina, i ftuari e gjen tavolinën me emër dhe në hyrje e skanoni kodin e tij.",
+    "byline": "Përgatiti: ekipi i Ivy Events. Kontrolli i fundit: 30.12.2026.",
+    "needs": "Për dasmë ju duhet paketa {weddingPlan} për {weddingPlanPrice}: i përfshin të gjithë hapat. Hapat 1, 2 dhe 3 janë edhe në „{plan}“ për {planPrice} (ditëlindje, maturë, diplomim) dhe në „{companyPlan}“ për {companyPlanPrice} (ngjarje biznesi).",
+    "example": {
+      "title": "Ngjarje provë: 6 të ftuar, 2 tavolina",
+      "text": "Të ftuarit janë të trilluar. Kopjojeni tabelën për ta provuar, pastaj shënoni tuajt.",
+      "head": [
+        "Emri dhe mbiemri",
+        "Tavolina",
+        "Familja"
+      ],
+      "rows": [
+        [
+          "Ana Shembull",
+          "Tavolina 1",
+          "Familja Shembull"
+        ],
+        [
+          "Marko Shembull",
+          "Tavolina 1",
+          "Familja Shembull"
+        ],
+        [
+          "Elena Prova",
+          "Tavolina 1",
+          ""
+        ],
+        [
+          "Ivan Prova",
+          "Tavolina 2",
+          ""
+        ],
+        [
+          "Sara Test",
+          "Tavolina 2",
+          ""
+        ],
+        [
+          "Petar Test",
+          "",
+          ""
+        ]
+      ]
+    },
+    "steps": [
+      {
+        "title": "Shtoni tavolinat",
+        "text": "Në panel hapni „Vendosja“ dhe me „Shto Tavolinë“ shënoni „Tavolina 1“ dhe „Tavolina 2“, secila për 4 të ftuar. Tavolinat duhet të ekzistojnë para importit: i ftuari me tavolinë që nuk ekziston mbetet pa vend."
+      },
+      {
+        "title": "Importoni të ftuarit nga Excel",
+        "text": "Hapni „Mysafirët“, pastaj „Importo Mysafirë“, dhe shkarkoni tabelën shembull. Plotësojeni, ruajeni si .xlsx ose .csv dhe zgjidheni. Pamja paraprake tregon kush është i ri, kush ekziston dhe ku ka gabim. Vetëm atëherë e konfirmoni. Të ftuarve nuk u dërgohet asgjë."
+      },
+      {
+        "title": "Përfundoni radhitjen",
+        "text": "Petar nuk ka tavolinë në tabelë, prandaj është te „Pa vend“. Zgjidheni, zgjidhni „Tavolina 2“ dhe shtypni „Zhvendos“. Tani në Tavolinën 1 janë 3 të ftuar dhe në Tavolinën 2 janë 3."
+      },
+      {
+        "title": "Vendosni kodin QR për gjetjen e tavolinës",
+        "text": "Te „Ndaj ftesën“, nën „Gjetja e Tavolinës“, shkarkoni kodin QR dhe printojeni për hyrjen. I ftuari e skanon, shkruan të paktën 3 shkronja të emrit dhe e sheh tavolinën. Kodi është një për të gjithë. Kartela e gatshme për printim është në paketat me galeri."
+      },
+      {
+        "title": "Regjistroni të ftuarit në hyrje",
+        "text": "Te „Regjistrimi“ lëshoni kod personal për çdo të ftuar dhe ia dërgoni. Kodi shfaqet vetëm një herë, prandaj ruajeni menjëherë. Në hyrje shtypni „Skano me kamerë“. Skanimi kërkon internet. Pa internet e gjeni dhe e shënoni të ftuarin me emër."
+      }
+    ],
+    "codes": {
+      "title": "Dy kode të ndryshme",
+      "text": "Kodi i tavolinës është i njëjtë për të gjithë dhe tregon vetëm ku ulen. Kodi i hyrjes është personal dhe e shënon ardhjen. Linku i ftesës nuk është kod hyrjeje."
+    },
+    "next": "Më tej",
+    "links": [
+      {
+        "path": "/#demo",
+        "text": "Provo një shembull"
+      },
+      {
+        "path": "/packages?category=wedding#compare",
+        "text": "Shiko çfarë ka Pro"
+      },
+      {
+        "path": "/designs/wedding",
+        "text": "Ftesa për dasmë"
+      }
+    ],
+    "link": "Udhëzues: të ftuar nga Excel, tavolina dhe QR në hyrje"
+  }
 }

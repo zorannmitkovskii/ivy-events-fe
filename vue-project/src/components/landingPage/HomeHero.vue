@@ -35,7 +35,7 @@
 </template>
 
 <script setup>
-import { computed, shallowRef, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { HOME_EXAMPLES } from '@/config/homeExamples'
@@ -46,7 +46,7 @@ const route = useRoute()
 const { locale } = useI18n()
 const lang = computed(() => route.params.lang || 'mk')
 
-const current = shallowRef(HOME_EXAMPLES[0])
+const current = defineModel({ type: Object, default: () => HOME_EXAMPLES[0] })
 
 const categoryTo = computed(() => ({
   name: 'designsCategory', params: { lang: lang.value, category: categorySlug(current.value.category) },

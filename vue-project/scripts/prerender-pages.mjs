@@ -17,7 +17,7 @@ import { breadcrumbList } from '../src/utils/breadcrumbs.js'
 import { DEFAULT_CURRENCY, formatMoney } from '../src/utils/agencyFormat.js'
 import { similarDesigns } from '../src/utils/similarDesigns.js'
 import {
-  amountOf, answeredQuestions, cheapestOf, combinationName, filled, forSale, galleryDifference, galleryLimits, galleryStatus, generalValues, offerValues, packageName, priceText, upsellValues, weddingCombinations, whoForKeys, withGalleryQuestion,
+  amountOf, answeredQuestions, cheapestOf, combinationName, filled, forSale, galleryDifference, galleryExamples, galleryLimits, galleryStatus, generalValues, offerValues, packageName, paymentQuestions, priceText, upgradeValues, upsellValues, weddingCombinations, whoForKeys, withGalleryQuestion,
 } from '../src/utils/packagePrice.js'
 
 export const SITE_NAME = 'Ivy Events'
@@ -30,6 +30,7 @@ export const STATIC_PAGES = [
   // The same prices at an older address: it names the packages page as its own.
   { path: 'pricing', seoKey: 'pricing', canonical: 'packages' },
   { path: 'qr-galerija', seoKey: 'qrGallery' },
+  { path: 'raspored-po-masi', seoKey: 'seatingGuide' },
   { path: 'save-the-date', seoKey: 'saveTheDate' },
   { path: 'faq', seoKey: 'faq' },
   { path: 'about', seoKey: 'about' },
@@ -74,8 +75,12 @@ function tableHtml(head, rows) {
   return `<table>\n<thead>${row(head, 'th')}</thead>\n<tbody>\n${rows.map((cells) => row(cells, 'td')).join('\n')}\n</tbody>\n</table>`
 }
 
-function faqHtml(faqs) {
-  return faqs.map((faq) => `<h3>${escapeHtml(faq.question)}</h3>\n<p>${escapeHtml(faq.answer)}</p>`).join('\n')
+/** @param href makes an address of a link's path; without it the links are left out */
+function faqHtml(faqs, href) {
+  return faqs.map((faq) => [
+    `<h3${faq.id ? ` id="${escapeHtml(faq.id)}"` : ''}>${escapeHtml(faq.question)}</h3>`, `<p>${escapeHtml(faq.answer)}</p>`,
+    ...(href ? (faq.links || []).map((each) => anchor(href(each.path), each.text)) : []),
+  ].join('\n')).join('\n')
 }
 
 function faqSchema(faqs) {
@@ -109,7 +114,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
     ...Object.keys(messages).map((locale) => ({ locale, url: `${baseUrl}/${locale}${path ? `/${path}` : ''}` })),
     { locale: 'x-default', url: `${baseUrl}/mk${path ? `/${path}` : ''}` },
   ]
-  const seoOf = (path, title, description, structuredData = null) => ({
+  const seoOf = (path, title, description, structuredData = null, offer = null) => ({
     title: title ? `${title} | ${SITE_NAME}` : SITE_NAME,
     description: description ?? t('seo.default.description'),
     canonicalUrl: url(path),
@@ -117,6 +122,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
     locale: lang,
     imageUrl: `${baseUrl}/og-image.jpg`,
     structuredData,
+    offer,
   })
 
   const packages = data.packages || {}
@@ -127,6 +133,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
 
   // What a wedding's invitation and gallery cost together; no price, no question.
   const withGallery = [withGalleryQuestion(messages[lang].priceOverview.withGallery, packages.WEDDING, packages.GALLERY, lang)].filter(Boolean)
+    .map((item) => ({ ...item, id: 'wedding-with-gallery', links: [{ path: 'packages', text: t('priceOverview.title') }] }))
   // The general questions that name sums, the same as on the pages.
   const general = generalValues((category) => packages[category], lang)
   const limitOf = (pkg, key) => (galleryLimits(pkg) ? t(`packages.gallery.rows.${galleryLimits(pkg)[key]}`) : '')
@@ -164,17 +171,33 @@ export function pagesFor(lang, messages, data, baseUrl) {
     ].filter(Boolean).join('\n')
   }
 
+  const offerOf = (pkg) => ({ '@type': 'Offer', price: String(amountOf(pkg)), priceCurrency: pkg.currency || DEFAULT_CURRENCY })
+
   /** Every offer with its price and what it is for, as search engines read them; from the same packages as the table. */
   function offersSchema() {
     const offers = [...data.categoryPages, 'GALLERY'].flatMap((category) => forSale(packages[category], category).map((pkg) => ({
-      '@type': 'Offer',
+      ...offerOf(pkg),
       name: `${category === 'GALLERY' ? t('priceOverview.galleryAlone') : t(data.categoryLabelKey(category))}: ${packageName(pkg, lang)}`,
-      price: String(amountOf(pkg)),
-      priceCurrency: pkg.currency || DEFAULT_CURRENCY,
       description: whoForKeys(pkg).map((key) => t(key)).find(Boolean) ?? '',
       url: url(comparePath(category)),
     })))
     return offers.length ? { '@context': 'https://schema.org', '@type': 'OfferCatalog', name: t('priceOverview.title'), itemListElement: offers } : null
+  }
+
+  /** The guide as SeatingGuidePage.vue shows it. */
+  function seatingGuideHtml() {
+    const { byline, needs, example, steps, codes, links } = messages[lang].seatingGuide
+    return [
+      paragraph(byline), general.weddingPlanPrice && general.planPrice && general.companyPlanPrice ? paragraph(filled(needs, general)) : '',
+      heading2(example.title), paragraph(example.text), tableHtml(example.head, example.rows),
+      ...steps.flatMap((step) => [heading2(step.title), paragraph(step.text)]),
+      heading2(codes.title), paragraph(codes.text), list(links.map(({ path, text }) => link(`${url('')}${path}`, text))),
+    ].filter(Boolean).join('\n')
+  }
+
+  function qrExamples({ examples }) {
+    const rows = galleryExamples(packages.WEDDING, packages.GALLERY, lang).map((values) => filled(examples.row, values))
+    return rows.length ? [`<h2 id="examples">${escapeHtml(examples.title)}</h2>`, paragraph(examples.lead), list(rows.map((row) => `<li>${escapeHtml(row)}</li>`))] : []
   }
 
   function qrGalleryHtml() {
@@ -187,6 +210,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
       `<ol>\n${q.steps.map((step) => `<li>${escapeHtml(`${step.title}: ${step.text}`)}</li>`).join('\n')}\n</ol>`,
       ...(rows.length ? [heading2(q.compareTitle), tableHtml([q.plan, q.price, q.storage, q.upload, q.access], rows)] : []),
       paragraph(filled(q.difference, galleryDifference(packages.GALLERY, lang) ?? {})),
+      ...qrExamples(q),
       paragraph(q.whoSees),
       heading2(q.questionsTitle), faqHtml([...q.questions, ...withGallery]),
       list([link(url('packages'), q.seePackages), link(url('designs'), t('designs.title'))]),
@@ -207,6 +231,9 @@ export function pagesFor(lang, messages, data, baseUrl) {
     let schema = null
 
     if (page.seoKey === 'home') {
+      // What the page says once it runs, not its search title again.
+      heading = t('home.hero.title')
+      lead = t('home.hero.lead')
       const faqs = answeredQuestions(messages[lang].homepageFaqs ?? messages.en.homepageFaqs, general)
       extra = `${list([...categoryLinks, link(url('packages'), t('seo.packages.title')), link(url('faq'), t('seo.faq.title'))])}\n${faqHtml(faqs)}`
       schema = faqSchema(faqs)
@@ -221,13 +248,13 @@ export function pagesFor(lang, messages, data, baseUrl) {
         ...answeredQuestions(messages[lang].faqPagePrices ?? messages.en.faqPagePrices, general), ...withGallery, ...validFaqs(data.extraFaqs?.[lang])]
       heading = t('faq.heroTitle') ?? title
       lead = t('faq.heroLead') ?? description
-      extra = faqHtml(faqs)
+      extra = faqHtml(faqs, (path) => (path.startsWith('#') ? `${url('')}${path}` : url(path)))
       schema = faqSchema(faqs)
     } else if (page.seoKey === 'packages' || page.seoKey === 'pricing') {
       heading = t('packages.heroTitle')
       lead = t('packages.heroLead')
-      const asked = ['upgrade', 'twoEvents', 'printed', 'invoice']
-        .map((key) => ({ question: t(`packages.faq.${key}Q`), answer: t(`packages.faq.${key}A`) }))
+      // The page opens on the weddings; the two sums of the other occasions name them.
+      const asked = paymentQuestions(messages[lang].packages.faq, 'WEDDING', upgradeValues(packages.WEDDING, packages.GALLERY, 'WEDDING', lang))
         .concat(answeredQuestions((messages[lang].faqPagePrices ?? messages.en.faqPagePrices)
           .filter(({ id }) => ['gallery-savings', 'package-upgrade'].includes(id)), general))
         .concat(messages[lang].packages.galleryFaq ?? messages.en.packages.galleryFaq)
@@ -237,6 +264,11 @@ export function pagesFor(lang, messages, data, baseUrl) {
       heading = t('qrGallery.title')
       lead = t('qrGallery.lead')
       extra = qrGalleryHtml()
+      schema = crumbs([title, page.path])
+    } else if (page.seoKey === 'seatingGuide') {
+      heading = t('seatingGuide.title')
+      lead = t('seatingGuide.lead')
+      extra = seatingGuideHtml()
       schema = crumbs([title, page.path])
     } else if (page.seoKey === 'contact') {
       heading = t('contact.heroTitle')
@@ -273,6 +305,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
           paragraph(offer),
           anchor(url(comparePath(category)), copy.compare),
           list([...designs.map((design) => link(url(`invitations/${design.id}`), nameOf(design))), create]),
+          category === 'WEDDING' ? list([link(url('raspored-po-masi'), t('seatingGuide.link'))]) : '',
           ...(questions.length ? [heading2(t('designs.questionsTitle')), faqHtml(questions)] : []),
         ].filter(Boolean).join('\n'),
       ),
@@ -304,7 +337,9 @@ export function pagesFor(lang, messages, data, baseUrl) {
       seo: seoOf(path, title, description, crumbs(
         ...(hasPage ? [[t(`seo.designsCategory.${design.category}.title`), `designs/${data.categorySlug(design.category)}`]] : []),
         [title, path],
-      )),
+      ), pkg && {
+        '@context': 'https://schema.org', ...offerOf(pkg), name: `${title}: ${packageName(pkg, lang)}`, url: url(path), offeredBy: { '@id': `${baseUrl}/#organization` },
+      }),
       body: bodyOf(title, description, `${facts}\n${list([back, hasPage ? link(url(comparePath(design.category)), t(`designs.byCategory.${design.category}.compare`)) : link(url('packages'), t('designs.comparePlans')), create])}`),
     })
   }
@@ -339,4 +374,17 @@ export function withPriceRange(html, packages = {}) {
   return html
     .replace(/("lowPrice": ")[^"]*"/, `$1${Math.min(...prices)}"`)
     .replace(/("highPrice": ")[^"]*"/, `$1${Math.max(...prices)}"`)
+}
+
+const DESIGN_PAGE = 'UnifiedWeddingInvitation'
+
+/** What a page cannot draw without, as the build's manifest names it: its texts, and for a design the page. */
+export function firstParts(lang, segments) {
+  const design = segments[1] === 'invitations' && segments[2]
+  return design ? [`virtual:guest-texts/${lang}`, DESIGN_PAGE] : [`src/i18n/locales/${lang}.json`]
+}
+
+/** Asked for with the page and not once the app has run: a slow phone waits for one round trip less. */
+export function withPreloads(html, files) {
+  return html.replace('</head>', `${files.map((file) => `    <link rel="modulepreload" crossorigin href="/${file}">\n`).join('')}</head>`)
 }

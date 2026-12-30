@@ -10,6 +10,7 @@ import { agendaApi } from "@/services/agenda.service";
 import { ourStoryApi } from "@/services/ourStory.service";
 import { decodeJwtPayload } from "@/services/jwt";
 import { isUnsavedExample } from "@/utils/creationSteps";
+import { trackStep } from "@/composables/useSiteAnalytics";
 
 /**
  * Syncs localStorage draft to the backend after login/verification.
@@ -127,6 +128,7 @@ export async function createEventFromDraft() {
   if (!eventId) throw new Error("The server did not return the created event");
   setEventId(eventId);
   clearDraft();
+  trackStep("invitation_saved");
   return { eventId, created };
 }
 

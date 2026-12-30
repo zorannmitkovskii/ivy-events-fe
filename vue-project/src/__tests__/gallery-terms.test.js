@@ -76,7 +76,7 @@ describe('the estimate at the edge of a gallery, and with a wrong number', () =>
 
   it('recommends nothing while a number is wrong, and says which', async () => {
     const { w, set } = show()
-    for (const [field, value, error] of [['guests', -10, 'negative'], ['video', -150, 'negative'], ['photos', 2.5, 'whole']]) {
+    for (const [field, value, error] of [['guests', -10, 'negative'], ['video', -150, 'negative'], ['photos', 2.5, 'whole'], ['video', 72.004, 'decimals'], ['video', 2120.004, 'decimals']]) {
       await set(field, value)
       expect(w.find('[data-testid=size-answer]').exists()).toBe(false)
       expect(w.get(`#size-${field}-error`).text()).toBe(mk.qrGallery.size.errors[error])

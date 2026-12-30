@@ -18,6 +18,9 @@
           <router-link v-if="category === 'CORPORATE'" class="btn btn-ghost" :to="`/${lang}/invitations/corp-conference`">
             {{ t('designs.agendaExample') }}
           </router-link>
+          <router-link v-if="category === 'WEDDING'" class="btn btn-ghost" :to="{ name: 'seatingGuide', params: { lang } }" data-testid="to-guide">
+            {{ t('seatingGuide.link') }}
+          </router-link>
         </div>
       </div>
     </section>

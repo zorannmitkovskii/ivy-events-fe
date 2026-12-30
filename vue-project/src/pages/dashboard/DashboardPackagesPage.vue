@@ -17,7 +17,8 @@ import { packageService } from "@/services/package.service";
 import { cheapestPackage, loadPackages, packagesOf, priceText } from "@/composables/usePackagePrices";
 import { categoryLabelKey } from "@/helper/CategoryMapping.helper.js";
 import { galleryDates, PARTY_CATEGORIES, savingOf } from "@/utils/packagePrice";
-import { onboardingStore } from "@/store/onboarding.store";
+import { chosenPackageCategory, onboardingStore, setChosenPackage } from "@/store/onboarding.store";
+import { addedFeatures } from "@/utils/packageFeatures";
 import { useAuthUser } from "@/composables/useAuthUser";
 import { refreshAccessToken } from "@/services/auth.service";
 import { cpayService } from "@/services/cpay.service";
@@ -149,8 +150,17 @@ const betterOffer = computed(() => {
   if (!hasInvitation || !top || isNotSold(top)) return null;
   const cost = inCart.reduce((sum, item) => sum + Number(item.price || 0), 0);
   const price = getDisplayPrice(top);
-  return price <= cost ? { pkg: top, price, cost } : null;
+  if (price <= cost) return { pkg: top, price, cost, text: price < cost ? "cheaper" : "same" };
+  // Dearer, but for a gallery just like its own: then what the difference buys is worth saying.
+  const pro = soldInvitations.value.find(pkg => pkg.packageType === "INV_PRO");
+  const beside = inCart.some(item => item.packageType === "INV_PRO") || eventHas("INV_PRO");
+  const sameGallery = inCart.some(item => item.gallery?.storageBytes >= top.gallery?.storageBytes);
+  if (!pro || !beside || !sameGallery) return null;
+  const extras = addedFeatures(top, pro, locale.value).filter(text => !/\d\s?GB|ZIP/.test(text));
+  return { pkg: top, price, cost, text: "more", extras: extras.slice(0, MOST_EXTRAS) };
 });
+/** Enough to tell what the difference is for; the comparison has them all. */
+const MOST_EXTRAS = 4;
 
 /** Said once, on the package itself: bought new, not as an upgrade or with a coupon. */
 const saving = computed(() => (!discountResult.value?.valid
@@ -171,10 +181,29 @@ const cartItemKind = item => (PARTY_CATEGORIES.includes(item.category)
   ? t(categoryLabelKey(item.category))
   : t(`adminRevenue.packages.${item.packageType}`));
 
+/* ---- What was chosen on the price list ---- */
+const ownCategory = computed(() => (isGalleryEvent.value ? "GALLERY" : eventCategory.value || "WEDDING"));
+
+/** The package picked before signing up is waiting in the cart; a gallery beside an invitation never comes by itself. */
+function putChosenInCart() {
+  if (cart.value.length || chosenPackageCategory() !== ownCategory.value) return;
+  const chosen = visiblePackages.value.find(pkg => pkg.packageType === onboardingStore.selectedPackageType);
+  if (chosen) addToCart(chosen);
+}
+
+/** Picked for another occasion than this event's: it is for a new event, and is said, not dropped. */
+const chosenForAnother = computed(() => {
+  const category = chosenPackageCategory();
+  if (loading.value || !category || category === ownCategory.value || category === "GALLERY") return null;
+  const pkg = packagesOf(category).find(each => each.packageType === onboardingStore.selectedPackageType);
+  return pkg && { category, pkg };
+});
+
 function addToCart(pkg, category = tabCategory.value) {
   if (tooLowForDesign(pkg) || isNotSold(pkg) || galleryInPackage(pkg)) return;
   if (cart.value.some(c => c.id === pkg.id)) return;
   const replaced = replacedBy(pkg.packageType);
+  if (category === ownCategory.value) setChosenPackage(pkg.packageType, category);
   cart.value = cart.value.filter(item => !replaced.includes(item));
   cart.value.push({
     id: pkg.id,
@@ -249,6 +278,8 @@ watch(offered, (list) => {
 });
 
 function removeFromCart(id) {
+  // Taken out by hand: it does not come back by itself.
+  if (cart.value.some(c => c.id === id && c.packageType === onboardingStore.selectedPackageType)) setChosenPackage("", "");
   cart.value = cart.value.filter(c => c.id !== id);
 }
 
@@ -351,8 +382,16 @@ async function redeemGift() {
     await router.push({ name: "PaymentResult", params: { lang: locale.value }, query: { ref: answer.reference } });
     return;
   }
-  trackCheckout(answer.reference, gift.value.due, gift.value.currency);
+  trackCheckout(answer.reference, gift.value.due, gift.value.currency, cartDetails());
   redirectToCpay(answer.redirect.paymentUrl, answer.redirect.fields);
+}
+
+/** What is being bought, in the codes the visit statistics keep. */
+function cartDetails() {
+  return {
+    occasion: eventCategory.value || onboardingStore.selectedCategory || null,
+    packageType: cart.value.filter(item => !item.addOn).map(item => item.packageType).sort((a, b) => b.localeCompare(a)).join("+") || null,
+  };
 }
 
 /* ---- Checkout ---- */
@@ -454,7 +493,7 @@ async function checkout() {
     const orderRef = fields?.Details2 || fields?.details2 || "";
     if (orderRef) sessionStorage.setItem(LAST_ORDER_REF_KEY, orderRef);
 
-    trackCheckout(orderRef, cartTotal.value, cartCurrency.value);
+    trackCheckout(orderRef, cartTotal.value, cartCurrency.value, cartDetails());
     redirectToCpay(paymentUrl, fields);
   } catch (e) {
     const refusedGift = gift.value ? giftProblem(e) : "";
@@ -704,7 +743,10 @@ onMounted(async () => {
   if (!isGalleryEvent.value) loadPackages("GALLERY").catch(() => {});
   if (isGalleryEvent.value) activeTab.value = "gallery";
   else if (hasTopInvitation.value) activeTab.value = "gallery";
-  fetchPackages();
+  const chosen = chosenPackageCategory();
+  if (chosen && chosen !== ownCategory.value) loadPackages(chosen).catch(() => {});
+  await fetchPackages();
+  putChosenInCart();
 });
 </script>
 
@@ -722,6 +764,14 @@ onMounted(async () => {
     <div v-if="pendingPaymentRef" class="pending-payment" data-testid="pending-payment">
       <p v-if="!pendingSettled" class="pending-payment__text">{{ t("cpay.check.pendingNotice", { ref: pendingPaymentRef }) }}</p>
       <PaymentStatusCheck :reference="pendingPaymentRef" @paid="onPaymentPaid" @failed="onPaymentFailed" />
+    </div>
+
+    <div v-if="chosenForAnother" class="better-offer chosen-other" role="status" data-testid="chosen-for-another">
+      <p>{{ t("packages.chosen.forAnother", {
+        plan: localized(chosenForAnother.pkg.nameI18n, chosenForAnother.pkg.name),
+        occasion: t(categoryLabelKey(chosenForAnother.category)),
+      }) }}</p>
+      <router-link class="premium-design__btn premium-design__btn--main" data-testid="start-chosen" :to="{ name: 'EventCategoryPage', params: { lang: locale } }">{{ t("packages.chosen.newEvent") }}</router-link>
     </div>
 
     <!-- Cart -->
@@ -767,11 +817,13 @@ onMounted(async () => {
         </div>
 
         <div v-if="betterOffer" class="better-offer" role="status" data-testid="better-offer">
-          <p>{{ t(betterOffer.price < betterOffer.cost ? "packages.better.cheaper" : "packages.better.same", {
+          <p>{{ t(`packages.better.${betterOffer.text}`, {
             plan: localized(betterOffer.pkg.nameI18n, betterOffer.pkg.name),
             price: formatPrice(betterOffer.price, betterOffer.pkg.currency),
             cost: formatPrice(betterOffer.cost, betterOffer.pkg.currency),
+            apart: formatPrice(Math.abs(betterOffer.price - betterOffer.cost), betterOffer.pkg.currency),
           }) }}</p>
+          <ul v-if="betterOffer.extras?.length"><li v-for="extra in betterOffer.extras" :key="extra">{{ extra }}</li></ul>
           <button type="button" class="premium-design__btn premium-design__btn--main" data-testid="take-better-offer" @click="addToCart(betterOffer.pkg, eventCategory)">
             {{ t("packages.better.take", { plan: localized(betterOffer.pkg.nameI18n, betterOffer.pkg.name) }) }}
           </button>
@@ -1759,5 +1811,6 @@ onMounted(async () => {
 .cart-gallery__early {margin-top:6px !important;font-weight:600}
 .cart-saving {margin:0;padding:10px 0;font-size:16px;font-weight:600;color:var(--ivy)}
 .better-offer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:12px 0;padding:14px 16px;border:1px solid var(--ivy);border-radius:12px;background:var(--mist)}
+.better-offer ul {flex:1 1 100%;order:1;margin:0;padding-left:20px;font-size:15px}
 .better-offer p {flex:1 1 260px;margin:0;font-size:16px}
 </style>

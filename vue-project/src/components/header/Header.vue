@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
 
 .language :deep(.lang-button) {
   /* As tall as the "Make an invitation" button beside it (.btn-sm). */
-  min-height:42px;
+  min-height:44px;
   padding:0 14px;
   border:1px solid var(--line);
   border-radius:999px;
