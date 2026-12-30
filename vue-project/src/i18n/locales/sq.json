@@ -9953,6 +9953,10 @@
       "INVITE": {
         "title": "Me ftesë digjitale",
         "body": "E njëjta ngjarje, pastaj zgjedhja e dizajnit të ftesës."
+      },
+      "EXISTING": {
+        "title": "Lidh me një ngjarje ekzistuese",
+        "body": "Klienti lidhet me një ngjarje që tashmë e drejtoni."
       }
     },
     "name": "Emri i ngjarjes",
@@ -9964,12 +9968,22 @@
     "connect": "Çifti e ka tashmë një ngjarje në Ivy? Lidheni te Klientët.",
     "create": {
       "PLAN": "Krijo ngjarjen",
-      "INVITE": "Krijo dhe zgjidh dizajnin"
+      "INVITE": "Krijo dhe zgjidh dizajnin",
+      "EXISTING": "Lidh"
     },
     "need": {
       "name": "Shkruani emrin.",
       "type": "Zgjidhni llojin e ngjarjes.",
       "date": "Zgjidhni një datë nga sot e tutje."
+    },
+    "won": {
+      "title": "Klient i fituar: {name}",
+      "event": "Ngjarja",
+      "needEvent": "Zgjidhni një ngjarje.",
+      "none": "Nuk ka ngjarje për t’u lidhur. Shfaqen ngjarjet ku punoni dhe që ende nuk kanë klient.",
+      "owner": "Lidhja nuk ndryshon asgjë në ngjarje. Dasma e çiftit mbetet e tyre.",
+      "invite": "Çifti ka dasmën e vet në Ivy? Dërgojuni një ftesë për lidhje.",
+      "couples": "ngjarje e çiftit"
     }
   },
   "memberAccess": {

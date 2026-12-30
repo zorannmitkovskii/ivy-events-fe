@@ -9,7 +9,7 @@ const api = vi.hoisted(() => ({ access: vi.fn(), mine: vi.fn(), pipeline: vi.fn(
 const roles = vi.hoisted(() => new Set())
 vi.mock('@/services/privileges.service', () => ({ privilegesService: api }))
 vi.mock('@/services/crm.service', () => ({
-  crmService: { pipeline: api.pipeline, agencySettings: () => Promise.resolve({ data: null }) },
+  crmService: { pipeline: api.pipeline, agencySettings: () => Promise.resolve({ data: null }), connectableEvents: () => Promise.resolve({ data: [] }) },
 }))
 vi.mock('@/services/auth.service', async () => ({
   ...(await vi.importActual('@/services/auth.service')),
@@ -82,14 +82,22 @@ describe('the clients page for a member', () => {
     expect(wrapper.find('[data-testid="clients-read-only"]').exists()).toBe(true)
   })
 
-  it('offers winning only to who may start events', async () => {
+  it('offers winning to who may change clients; a new event for it only to who may start one (AG-40)', async () => {
     const without = await page('agency:crm', 'agency:crm-edit')
     expect(without.find('.lead-actions').exists()).toBe(true)
-    expect(without.findAll('.lead-actions button')).toHaveLength(1)
+    expect(without.findAll('.lead-actions button')).toHaveLength(2)
+    const kinds = async (wrapper) => {
+      await wrapper.findAll('.lead-actions button')[0].trigger('click')
+      await flushPromises()
+      const found = [...document.querySelectorAll('input[name="nae-kind"]')].map((input) => input.value)
+      wrapper.unmount()
+      return found
+    }
+    expect(await kinds(without)).toEqual(['EXISTING'])
 
     __resetPrivileges()
     const withEvents = await page('agency:crm', 'agency:crm-edit', 'agency:events-create')
-    expect(withEvents.findAll('.lead-actions button')).toHaveLength(2)
+    expect(await kinds(withEvents)).toEqual(['PLAN', 'INVITE', 'EXISTING'])
   })
 })
 

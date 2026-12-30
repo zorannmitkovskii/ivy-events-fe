@@ -9953,6 +9953,10 @@
       "INVITE": {
         "title": "With a digital invitation",
         "body": "The same event, then a design for its invitation."
+      },
+      "EXISTING": {
+        "title": "Connect to an existing event",
+        "body": "The client is connected to an event you already run."
       }
     },
     "name": "Event name",
@@ -9964,12 +9968,22 @@
     "connect": "Does the couple already have an event on Ivy? Connect it in Clients.",
     "create": {
       "PLAN": "Create event",
-      "INVITE": "Create and choose a design"
+      "INVITE": "Create and choose a design",
+      "EXISTING": "Connect"
     },
     "need": {
       "name": "Enter a name.",
       "type": "Choose a type of event.",
       "date": "Choose a date from today on."
+    },
+    "won": {
+      "title": "Client won: {name}",
+      "event": "Event",
+      "needEvent": "Choose an event.",
+      "none": "There is no event to connect. Listed are the events you work on that have no client yet.",
+      "owner": "Connecting changes nothing in the event. A couple's wedding stays theirs.",
+      "invite": "Does the couple have their own wedding on Ivy? Send them an invitation to connect.",
+      "couples": "the couple's own event"
     }
   },
   "memberAccess": {

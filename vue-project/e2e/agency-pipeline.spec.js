@@ -57,8 +57,12 @@ async function stubApi(page, overrides = {}) {
 
     if (path === '/crm/leads' && method === 'GET') return wrapped(leads)
 
+    if (path === '/crm/leads/connectable-events') {
+      return wrapped([{ id: 'event-7', name: 'Ана и Марко', date: '2099-06-12', couples: true }])
+    }
+
     if (path === '/crm/leads/lead-1/win') {
-      winCalls.push(method)
+      winCalls.push(JSON.parse(route.request().postData() || '{}'))
       if (overrides.winRefusal) return refuse(409, overrides.winRefusal)
       leads = leads.map((lead) => lead.id === 'lead-1'
         ? { ...lead, stage: 'WON', convertedEventId: 'event-9' }
@@ -95,28 +99,51 @@ test('the board groups leads by stage and names what nobody is chasing', async (
   await expect(page.getByText(/1 без следен чекор/)).toBeVisible()
 })
 
+async function connect(page) {
+  const dialog = page.locator('.ivy-modal')
+  await dialog.getByText('Поврзи со постоен настан').click()
+  await dialog.locator('#nae-event').selectOption('event-7')
+  await dialog.getByRole('button', { name: 'Поврзи', exact: true }).click()
+}
+
 test('a refusal on winning reaches the screen, not just the console', async ({ page }) => {
   await stubApi(page, { winRefusal: 'Планот дозволува 5 активни настани.' })
   await page.goto('/mk/dashboard/pipeline')
 
   await page.getByRole('button', { name: 'Добиено' }).first().click()
+  await connect(page)
 
   // The bug this guards: the reload after the failure cleared the message and
   // the person saw nothing happen at all.
   await expect(page.getByRole('alert')).toHaveText('Планот дозволува 5 активни настани.')
+  await expect(page.locator('.ivy-modal')).toBeVisible()
 })
 
-test('winning creates one event however fast somebody clicks', async ({ page }) => {
+test('nothing is won until it is confirmed (AG-40)', async ({ page }) => {
+  await stubApi(page)
+  await page.goto('/mk/dashboard/pipeline')
+
+  await page.getByRole('button', { name: 'Добиено' }).first().click()
+  await expect(page.locator('.ivy-modal').getByLabel('Назив на настанот')).toHaveValue('Свадба Ристески')
+  await page.keyboard.press('Escape')
+
+  await expect(page.locator('.ivy-modal')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Добиено' }).first()).toBeVisible()
+  expect(winCalls).toHaveLength(0)
+})
+
+test('winning into an event sends one request, and the client links to it', async ({ page }) => {
   await stubApi(page)
   await page.goto('/mk/dashboard/pipeline')
 
   const winButton = page.getByRole('button', { name: 'Добиено' }).first()
   await winButton.click()
+  await connect(page)
 
   await expect(page.getByRole('link', { name: 'Отвори настан' })).toBeVisible()
   // The card's action disappears once it is won, so a second click has nothing
   // to hit — the server's idempotency is the backstop, not the only guard.
-  expect(winCalls).toHaveLength(1)
+  expect(winCalls).toEqual([{ eventId: 'event-7' }])
 })
 
 test('losing asks why, and sends the reason', async ({ page }) => {

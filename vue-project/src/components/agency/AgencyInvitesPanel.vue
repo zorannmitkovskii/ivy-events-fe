@@ -146,7 +146,9 @@ function about(invite) {
   ].filter(Boolean).join(' · ')
 }
 
-function focus() {
+/** @param address fills the empty box, to be checked and sent by hand */
+function focus(address) {
+  if (typeof address === 'string' && address && !email.value) email.value = address
   input.value?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
   input.value?.focus({ preventScroll: true })
 }

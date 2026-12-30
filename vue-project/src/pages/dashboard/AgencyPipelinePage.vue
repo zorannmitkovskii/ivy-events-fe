@@ -89,7 +89,7 @@
               >
                 <option v-for="option in MOVABLE" :key="option" :value="option">{{ t(`crm.stage${option}`) }}</option>
               </select>
-              <button v-if="mayCreateEvents" class="link-btn" :disabled="busyLeadId === lead.id" @click="onWin(lead)">{{ t('crm.win') }}</button>
+              <button class="link-btn" :disabled="busyLeadId === lead.id" @click="winning = lead">{{ t('crm.win') }}</button>
               <button class="link-btn" :disabled="busyLeadId === lead.id" @click="startLosing(lead)">{{ t('crm.lose') }}</button>
             </div>
 
@@ -104,7 +104,9 @@
       </div>
     </section>
 
-    <AgencyInvitesPanel v-if="isOwner" kind="CLIENT" />
+    <NewAgencyEventDialog :open="!!winning" :client="winning" @close="winning = null" @won="load" @invite="inviteCouple" />
+
+    <AgencyInvitesPanel v-if="isOwner" ref="invitePanel" kind="CLIENT" />
 
     <!-- A loss with no reason teaches nobody anything, so the reason is asked
          for rather than assumed. -->
@@ -170,6 +172,7 @@ import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import AgencyInvitesPanel from '@/components/agency/AgencyInvitesPanel.vue'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import NewAgencyEventDialog from '@/components/agency/NewAgencyEventDialog.vue'
 import LeadDialog from '@/components/agency/LeadDialog.vue'
 import { crmService } from '@/services/crm.service'
 import { computed, onMounted, ref } from 'vue'
@@ -187,14 +190,14 @@ const LOST_REASONS = ['PRICE', 'AVAILABILITY', 'COMPETITOR', 'CANCELLED', 'NO_RE
 const { t, locale } = useI18n()
 
 // Inviting is the owner's; the server refuses a member too.
-const { isOwner, mayCreateEvents, mayEditClients, seesAmounts } = useAgencyRole()
+const { isOwner, mayEditClients, seesAmounts } = useAgencyRole()
 
 /** A lead's fee is drawn in the agency's own currency, from its settings. */
 const { currency, load: loadPreferences } = useAgencyPreferences()
 loadPreferences()
 const {
   byStage, overdue, missingNextAction, error, busyLeadId,
-  load, create, update, moveTo, win, lose,
+  load, create, update, moveTo, lose,
 } = useLeadPipeline()
 
 const people = ref([])
@@ -203,6 +206,9 @@ const editing = ref(null)
 const saving = ref(false)
 
 const losing = ref(null)
+/** The client whose event is being chosen; nothing is won until that is confirmed. */
+const winning = ref(null)
+const invitePanel = ref(null)
 
 /** Everything still in play — won and lost leads are history, not pipeline. */
 const openCount = computed(() => ['INQUIRY', 'CONSULTATION', 'PROPOSAL'].reduce((n, stage) => n + byStage.value[stage].length, 0))
@@ -255,7 +261,12 @@ async function saveLead(details) {
 }
 
 const onMove = (lead, stage) => moveTo(lead.id, stage)
-const onWin = (lead) => win(lead.id)
+
+/** The couple says yes to the link themselves; their client is connected once they have. */
+function inviteCouple(lead) {
+  winning.value = null
+  invitePanel.value?.focus(lead?.contactEmail)
+}
 
 function startLosing(lead) {
   losing.value = lead

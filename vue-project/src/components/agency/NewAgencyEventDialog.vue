@@ -1,14 +1,31 @@
 <template>
-  <BaseModal :open="open" :title="t('newAgencyEvent.title')" @close="$emit('close')">
+  <BaseModal :open="open" :title="client ? t('newAgencyEvent.won.title', { name: client.name }) : t('newAgencyEvent.title')" @close="$emit('close')">
     <form id="new-agency-event" class="nae" novalidate @submit.prevent="create">
       <fieldset :disabled="busy">
         <legend>{{ t('newAgencyEvent.what') }}</legend>
-        <label v-for="option in ['PLAN', 'INVITE']" :key="option" class="nae__kind">
+        <label v-for="option in kinds" :key="option" class="nae__kind">
           <input v-model="form.kind" type="radio" name="nae-kind" :value="option" />
           <span><b>{{ t(`newAgencyEvent.kind.${option}.title`) }}</b><small>{{ t(`newAgencyEvent.kind.${option}.body`) }}</small></span>
         </label>
       </fieldset>
 
+      <template v-if="form.kind === 'EXISTING'">
+        <label v-if="existing.length">
+          <span>{{ t('newAgencyEvent.won.event') }}</span>
+          <select id="nae-event" v-model="form.eventId" :disabled="busy" :aria-invalid="tried && !form.eventId">
+            <option value="" disabled>{{ t('newAgencyEvent.pick') }}</option>
+            <option v-for="event in existing" :key="event.id" :value="event.id">{{ existingLabel(event) }}</option>
+          </select>
+          <small v-if="tried && !form.eventId" class="nae__error">{{ t('newAgencyEvent.won.needEvent') }}</small>
+        </label>
+        <p v-else-if="existingLoaded" data-testid="nae-none">{{ t('newAgencyEvent.won.none') }}</p>
+        <p class="nae__note">{{ t('newAgencyEvent.won.owner') }}</p>
+        <p v-if="isOwner" class="nae__note">
+          <button type="button" class="nae__link" data-testid="nae-invite" @click="$emit('invite', client)">{{ t('newAgencyEvent.won.invite') }}</button>
+        </p>
+      </template>
+
+      <template v-else>
       <label>
         <span>{{ t('newAgencyEvent.name') }}</span>
         <input id="nae-name" v-model.trim="form.name" type="text" maxlength="255" :disabled="busy" :aria-invalid="tried && !form.name" />
@@ -38,14 +55,15 @@
       </label>
 
       <p class="nae__note">{{ t('newAgencyEvent.later') }}</p>
-      <p v-if="isOwner" class="nae__note">
+      <p v-if="isOwner && !client" class="nae__note">
         <RouterLink :to="`/${lang}/agency/pipeline`" @click="$emit('close')">{{ t('newAgencyEvent.connect') }}</RouterLink>
       </p>
+      </template>
       <p v-if="error" class="nae__error" role="alert">{{ error }}</p>
     </form>
     <template #footer>
       <button type="button" class="nae__do" :disabled="busy" @click="$emit('close')">{{ t('common.cancel') }}</button>
-      <button type="submit" form="new-agency-event" class="nae__do nae__do--main" :disabled="busy" data-testid="nae-create">
+      <button type="submit" form="new-agency-event" class="nae__do nae__do--main" :disabled="busy || (form.kind === 'EXISTING' && !existing.length)" data-testid="nae-create">
         {{ t(`newAgencyEvent.create.${form.kind}`) }}
       </button>
     </template>
@@ -61,9 +79,13 @@
  * <p>Zone, currency and language are not asked for: the server takes them from
  * the agency's settings, and the event keeps them (AG-46).
  *
+ * <p>Opened for a client who said yes (AG-40), it wins that client into the
+ * event: a new one, filled in from what the client asked for, or one that is
+ * already there. Closing it leaves the client as they were.
+ *
  * <p>A dialog, so closing it leaves the page and its filters as they were.
  */
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -73,27 +95,35 @@ import { useAgencyRole } from '@/composables/useAgencyRole'
 import { useEventCategories } from '@/composables/usePublicCatalog'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 import { leadOrganizerService } from '@/services/leadOrganizer.service'
+import { crmService } from '@/services/crm.service'
 import { eventsService } from '@/services/events.service'
+import { formatDay } from '@/utils/agencyFormat.js'
 import { getUserId, getUsername } from '@/services/auth.service'
 import { getErrorMessage } from '@/services/apiError'
 import { selectEvent } from '@/services/eventSelection.service'
 import { setInvitationName } from '@/store/onboarding.store'
 
-const props = defineProps({ open: { type: Boolean, default: false } })
-const emit = defineEmits(['close'])
+const props = defineProps({
+  open: { type: Boolean, default: false },
+  /** The client being won; without one the form only makes an event. */
+  client: { type: Object, default: null },
+})
+const emit = defineEmits(['close', 'won', 'invite'])
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { isOwner } = useAgencyRole()
+const { isOwner, mayCreateEvents } = useAgencyRole()
 const { openEvent } = useOpenAgencyEvent()
 const { categories, load: loadCategories } = useEventCategories()
 const lang = computed(() => route.params.lang || 'mk')
 
-const empty = () => ({ kind: 'PLAN', name: '', type: '', date: '', organizerId: '' })
+const empty = () => ({ kind: 'PLAN', name: '', type: '', date: '', organizerId: '', eventId: '' })
 const form = reactive(empty())
 const team = ref([])
 const busy = ref(false)
+const existing = ref([])
+const existingLoaded = ref(false)
 const tried = ref(false)
 const error = ref('')
 /** One per opening: sent again after a failure, the server answers with the event the first one made. */
@@ -114,6 +144,34 @@ const types = computed(() => PLANNED_CATEGORIES
       : [{ key: category, category, code: null, label }]
   }))
 
+const kinds = computed(() => [
+  ...(!props.client || mayCreateEvents.value ? ['PLAN', 'INVITE'] : []),
+  ...(props.client ? ['EXISTING'] : []),
+])
+
+const existingLabel = (event) => [event.name, event.date && formatDay(event.date, locale.value), event.couples && t('newAgencyEvent.won.couples')]
+  .filter(Boolean).join(' · ')
+
+/** What the client asked for, as this form's own kind of event. */
+function typeOf(code) {
+  const own = types.value.find((type) => type.code === code || type.key === code)
+  return own?.key ?? categories.value.find((card) => card.types?.includes(code))?.category ?? ''
+}
+
+async function fillFromClient(client) {
+  Object.assign(form, { name: client.name || '', date: client.expectedDate || '' })
+  if (!mayCreateEvents.value) form.kind = 'EXISTING'
+  existing.value = []
+  existingLoaded.value = false
+  crmService.connectableEvents()
+    .then((answer) => { if (props.client === client) existing.value = answer?.data ?? answer ?? [] })
+    .catch((failure) => { error.value = getErrorMessage(failure) })
+    .finally(() => { existingLoaded.value = true })
+  await loadCategories()
+  await nextTick()
+  if (client.eventType && !form.type) form.type = typeOf(client.eventType)
+}
+
 watch(types, (list) => {
   if (form.type && !list.some((type) => type.key === form.type)) form.type = ''
 })
@@ -126,13 +184,47 @@ watch(() => props.open, async (open) => {
   tried.value = false
   error.value = ''
   loadCategories()
+  if (props.client) fillFromClient(props.client)
   // Without the list the person making it leads it, as before.
   if (isOwner.value) team.value = await leadOrganizerService.team().catch(() => [])
+  // Who answered for the client goes on leading the event, unless it is changed here.
+  if (props.client && team.value.some((person) => person.id === props.client.ownerId)) form.organizerId = props.client.ownerId
 }, { immediate: true })
+
+async function connect() {
+  if (!form.eventId) {
+    document.getElementById('nae-event')?.focus()
+    return
+  }
+  busy.value = true
+  error.value = ''
+  try {
+    const answer = await crmService.win(props.client.id, { eventId: form.eventId })
+    emit('won', answer?.data ?? answer)
+    emit('close')
+  } catch (failure) {
+    error.value = getErrorMessage(failure)
+  } finally {
+    busy.value = false
+  }
+}
+
+/** The event, by itself or as what a client has become. */
+async function make(details) {
+  if (!props.client) return eventsService.create(details)
+  const answer = await crmService.win(props.client.id, { event: details })
+  const won = answer?.data ?? answer
+  emit('won', won)
+  return { id: won.convertedEventId }
+}
 
 async function create() {
   if (busy.value) return
   tried.value = true
+  if (form.kind === 'EXISTING') {
+    await connect()
+    return
+  }
   const type = types.value.find((one) => one.key === form.type)
   if (!form.name || !type || !dateOk.value) {
     const first = !form.name ? 'nae-name' : !type ? 'nae-type' : 'nae-date'
@@ -142,7 +234,7 @@ async function create() {
   busy.value = true
   error.value = ''
   try {
-    const event = await eventsService.create({
+    const event = await make({
       name: form.name,
       categoryType: type.category,
       ...(type.code ? { typeCode: type.code } : {}),
@@ -181,7 +273,8 @@ async function create() {
 .nae input:not([type='radio']), .nae select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
 .nae [aria-invalid='true'] { border-color: #a4312a; }
 .nae p { margin: 0; }
-.nae a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; }
+.nae a, .nae__link { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; }
+.nae__link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .nae__do { min-height: 44px; padding: 0 20px; border: 1px solid var(--line, #ddd); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .nae__do--main { background: var(--brand); border-color: var(--brand); color: #fff; }
 .nae__do:disabled { opacity: 0.6; cursor: default; }

@@ -36,10 +36,15 @@ export const crmService = {
     return api.post(`/crm/leads/${encodeURIComponent(leadId)}/stage`, { stage });
   },
 
-  /** Idempotent on the server: called twice it returns the same event rather
+  /** `into`: `{eventId}` of an event already there, or `{event}` to make. Idempotent on the server: called twice it returns the same event rather
    *  than a second wedding in the agency's count. */
-  win(leadId) {
-    return api.post(`/crm/leads/${encodeURIComponent(leadId)}/win`, {});
+  win(leadId, into = {}) {
+    return api.post(`/crm/leads/${encodeURIComponent(leadId)}/win`, into);
+  },
+
+  /** Events a won client can be connected to: the caller's own, with no client yet. */
+  connectableEvents() {
+    return api.get("/crm/leads/connectable-events");
   },
 
   lose(leadId, reason, note) {
