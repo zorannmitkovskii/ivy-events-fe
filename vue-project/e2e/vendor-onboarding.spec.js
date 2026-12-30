@@ -244,6 +244,33 @@ test.describe('the administrator', () => {
     await expect.poll(() => calls.decisions).toEqual([{ decision: 'REJECTED', note: 'Туѓи фотографии' }])
   })
 
+  test('the first request is on the first screen, and Back returns to the tab left (AD-11)', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 })
+    const calls = await stubAdmin(page)
+    await expect(page.locator('h1')).toHaveText('Одобрување добавувачи')
+    await expect(page.getByRole('heading', { name: 'Фото Ана' })).toBeInViewport()
+    await expect(page.getByRole('button', { name: 'Одобри', exact: true })).toBeInViewport()
+    await page.screenshot({ path: 'test-results/shots/queue-1366.png' })
+
+    await page.getByRole('button', { name: 'Одобрени' }).click()
+    await expect(page).toHaveURL(/status=APPROVED/)
+    await page.getByTestId('vendor-plans-link').click()
+    await expect(page).not.toHaveURL(/vendor-queue/)
+    await page.goBack()
+    await expect(page.getByRole('button', { name: 'Одобрени' })).toHaveAttribute('aria-pressed', 'true')
+    expect(calls.queues.at(-1)).toBe('APPROVED')
+
+    await page.getByTestId('to-owner').click()
+    await expect(page.getByTestId('owner-email')).toBeVisible()
+    await page.getByTestId('to-new-vendor').click()
+    await expect(page.locator('.open-form').getByLabel('Име на бизнисот')).toBeVisible()
+
+    await page.setViewportSize({ width: 360, height: 768 })
+    await page.goto('/mk/admin/vendor-queue')
+    await expect(page.getByRole('heading', { name: 'Фото Ана' })).toBeInViewport()
+    await page.screenshot({ path: 'test-results/shots/queue-360.png' })
+  })
+
   test('suspends an approved vendor from its own tab', async ({ page }) => {
     const calls = await stubAdmin(page)
     await page.getByRole('button', { name: 'Одобрени' }).click()

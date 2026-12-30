@@ -43,8 +43,9 @@ async function stubApi(page) {
         status: 'ACTIVE', orgId: 'org-1', roles: ['ORGANIZER'], activeEvents: 2, overdueTasks: 0,
       }], total: 1, first: 0, max: 20, truncated: false, definitions: {} })
     }
+    if (path.startsWith('/admin/agencies/registry/page')) return wrapped({ content: [{ id: 'org-1', name: 'Bela', city: 'Skopje' }], totalElements: 1, totalPages: 1 })
     if (path.startsWith('/admin/settings/risk-window')) {
-      return wrapped({ riskWindowDays: 45, isDefault: false })
+      return wrapped({ orgId: 'org-1', name: 'Bela', riskWindowDays: 45, isDefault: false })
     }
     if (path.startsWith('/admin/users') || path.startsWith('/events')) return bare([])
     if (path.startsWith('/vendors') || path.startsWith('/public/vendors')) return wrapped({ content: [], totalElements: 0 })
@@ -67,7 +68,7 @@ test('the grid offers five cards and each one lands somewhere real', async ({ pa
   await expect(cards).toHaveCount(5)
 
   for (const [index, expected] of [
-    [0, /\/en\/admin\/events$/],
+    [0, /\/en\/admin\/events\?status=ACTIVE$/],
     [1, /\/en\/admin\/organizers$/],
     [2, /\/en\/admin\/vendor-queue$/],
     [4, /\/en\/admin\/settings$/],
@@ -142,7 +143,8 @@ test('focus order follows the visual order, and every card shows a focus ring', 
   }
 
   expect(seen).toEqual([
-    '/en/admin/events',
+    // The badge counts the active ones, so the card opens those (AD-06).
+    '/en/admin/events?status=ACTIVE',
     '/en/admin/organizers',
     '/en/admin/vendor-queue',
     // The router resolves the hash against the current route, so the rendered
@@ -186,7 +188,7 @@ test('a card is a real link, so middle-click opens a tab', async ({ page, contex
   // Waited for rather than sampled: a new tab starts at about:blank and
   // navigates a moment later, which under a loaded worker is long enough to
   // read the wrong URL.
-  await tab.waitForURL(/\/en\/admin\/events$/)
+  await tab.waitForURL(/\/en\/admin\/events\?status=ACTIVE$/)
 })
 
 test('the grid reflows down to 360px with no sideways scroll', async ({ page }) => {
@@ -210,8 +212,8 @@ test('the settings page reads and saves an organization window', async ({ page }
   await expect(page.getByRole('heading', { name: 'System settings' })).toBeVisible()
   await expect(page.locator('.config-link')).toHaveCount(4)
 
-  await page.locator('input[list="known-organizations"]').fill('org-1')
-  await page.getByRole('button', { name: 'Load current' }).click()
+  await page.getByTestId('agency-search').fill('Bela')
+  await page.getByTestId('agency-results').getByRole('button').click()
   await expect(page.locator('input[type="number"]')).toHaveValue('45')
 
   await page.locator('input[type="number"]').fill('60')

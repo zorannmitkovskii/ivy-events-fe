@@ -3,13 +3,13 @@
     <header class="head">
       <h1>{{ t('vendorQueue.title') }}</h1>
       <p class="sub">{{ t('vendorQueue.subtitle') }}</p>
-      <router-link :to="{ name: 'admin.vendorPlans' }" data-testid="vendor-plans-link">{{ t('vendorPlan.admin.title') }} →</router-link>
+      <!-- What is not a decision waits under the list, one click away (AD-11). -->
+      <p class="head-links">
+        <button class="link-btn" type="button" data-testid="to-new-vendor" @click="openForm(newForm.$el)">{{ t('vendorOpen.title') }}</button>
+        <button class="link-btn" type="button" data-testid="to-owner" @click="openForm(ownerBox)">{{ t('vendorOwner.submit') }}</button>
+        <router-link class="link-btn" :to="{ name: 'admin.vendorPlans' }" data-testid="vendor-plans-link">{{ t('vendorPlan.admin.title') }} →</router-link>
+      </p>
     </header>
-
-    <!-- A vendor gets its account here and nowhere else: the portal needs the
-         VENDOR role, and no other screen hands it out. -->
-    <VendorOpenForm @opened="show('DRAFT')" />
-    <VendorOwnerForm ref="ownerForm" :preselect="ownerFor" />
 
     <nav class="status-tabs" :aria-label="t('vendorQueue.title')">
       <button
@@ -93,6 +93,14 @@
     </ul>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
+
+    <!-- A vendor gets its account here and nowhere else: the portal needs the
+         VENDOR role, and no other screen hands it out. -->
+    <VendorOpenForm ref="newForm" @opened="show('DRAFT')" />
+    <details ref="ownerBox" class="owner-box" data-testid="owner-box">
+      <summary>{{ t('vendorOwner.submit') }}</summary>
+      <VendorOwnerForm :preselect="ownerFor" />
+    </details>
   </div>
 </template>
 
@@ -100,11 +108,14 @@
 import { getErrorMessage } from '@/services/apiError'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
 import VendorOwnerForm from '@/components/admin/VendorOwnerForm.vue'
 import VendorOpenForm from '@/components/admin/VendorOpenForm.vue'
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 
 const STATUSES = ['SUBMITTED', 'CHANGES_REQUESTED', 'DRAFT', 'APPROVED', 'SUSPENDED', 'REJECTED']
 
@@ -121,7 +132,8 @@ const DECISIONS = {
   SUSPENDED: { approve: 'vendorQueue.restore', refuse: [] },
 }
 
-const status = ref('SUBMITTED')
+/** Kept in the address, so Back from another page returns to the same tab. */
+const status = ref(STATUSES.includes(route.query.status) ? route.query.status : 'SUBMITTED')
 const busy = ref(false)
 /** The vendor whose refusal is waiting for a reason. */
 const noteMissing = ref('')
@@ -130,14 +142,22 @@ const notes = reactive({})
 const loading = ref(true)
 const error = ref('')
 const ownerFor = ref('')
-const ownerForm = ref(null)
+const newForm = ref(null)
+const ownerBox = ref(null)
 
 onMounted(load)
 
 /** Opens the owner form on this vendor. */
 function setOwner(vendor) {
   ownerFor.value = vendor.id
-  ownerForm.value?.$el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  openForm(ownerBox.value)
+}
+
+/** Opens a folded form and goes to it, for the eyes and for the keyboard. */
+function openForm(box) {
+  box.open = true
+  box.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  box.querySelector('summary')?.focus({ preventScroll: true })
 }
 
 function show(next) {
@@ -145,6 +165,7 @@ function show(next) {
   items.value = []
   noteMissing.value = ''
   error.value = ''
+  router.replace({ query: { ...route.query, status: next === 'SUBMITTED' ? undefined : next } })
   return load()
 }
 
@@ -197,6 +218,10 @@ function filledFields(vendor) {
 .queue { display: flex; flex-direction: column; gap: 16px; padding: 4px; }
 .head h1 { margin: 0; font-size: 22px; }
 .sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+
+.head-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 0; }
+.head-links .link-btn { min-height: 40px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.owner-box summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 
 .applications { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .applications > li {
