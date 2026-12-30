@@ -140,7 +140,9 @@
             <span>{{ t('adminAgencies.reason') }}</span>
             <textarea v-model="decision.reason" rows="3" maxlength="1000" data-testid="decision-reason" />
           </label>
-          <p class="text-sub">{{ t(`adminAgencies.${decision.kind}Hint`) }}</p>
+          <p class="text-sub" data-testid="decision-hint">
+            {{ t(`adminAgencies.${decision.kind}Hint`, { members: decision.row.members ?? 0, events: decision.row.openEvents ?? 0 }) }}
+          </p>
         </div>
         <div class="dialog-footer">
           <button type="button" class="action" @click="decision = null">{{ t('adminAgencies.cancel') }}</button>
@@ -193,6 +195,7 @@ import ListPager from '@/components/ui/ListPager.vue'
 import AdminOrganizersPage from '@/pages/adminDashboard/AdminOrganizersPage.vue'
 import { agencyRegistryService } from '@/services/agencyRegistry.service'
 import { agencyRegistrySource } from '@/services/pagedSources'
+import { confirmDialog } from '@/composables/useConfirm'
 import { getErrorMessage } from '@/services/apiError'
 
 const TABS = ['PENDING', 'ACTIVE', 'SUSPENDED', 'REJECTED', 'ALL']
@@ -380,7 +383,9 @@ function approve(row) {
   return act(row, () => agencyRegistryService.approve(row.id), t('adminAgencies.approved', { name: row.name }))
 }
 
-function reactivate(row) {
+async function reactivate(row) {
+  const question = t('adminAgencies.reactivateConfirm', { name: row.name, members: row.members ?? 0 })
+  if (!(await confirmDialog(question, { confirmLabel: t('adminAgencies.reactivate') }))) return false
   return act(row, () => agencyRegistryService.reactivate(row.id), t('adminAgencies.reactivated', { name: row.name }))
 }
 

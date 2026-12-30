@@ -5308,7 +5308,7 @@
     "lastNameRequired": "Last name is required",
     "emailRequired": "Email is required",
     "roleRequired": "At least one role is required",
-    "confirmDelete": "Delete user \"{name}\"?",
+    "confirmDelete": "Delete user \"{name}\"? The account is deleted permanently and can no longer sign in.",
     "loadFailedTitle": "The directory could not be loaded",
     "placeholders": {
       "firstName": "Jane",
@@ -5339,7 +5339,11 @@
       "ORG_ADMIN": "Agency (legacy role)",
       "ORGANIZER": "Organizer (legacy role)",
       "VENDOR_ADMIN": "Vendor (legacy role)"
-    }
+    },
+    "confirmBulkDelete": "Delete {n} users: {names}? The accounts are deleted permanently and can no longer sign in.",
+    "andMore": "and {n} more",
+    "deleteFailed": "Not deleted:",
+    "protected": "Protected account: it cannot be deleted from this list."
   },
   "adminUsers": {
     "title": "Users",
@@ -8128,7 +8132,7 @@
     "suspendTitle": "Suspend “{name}”",
     "reason": "Reason (the owner will see it)",
     "rejectHint": "The owner's account stays active as a personal one.",
-    "suspendHint": "Every account of the agency is disabled. Nothing is deleted; Reactivate restores everything.",
+    "suspendHint": "{members} accounts of this agency only are disabled and lose access at once. Open events: {events}. Nothing is deleted; Reactivate restores the same accounts.",
     "editTitle": "Agency details",
     "fields": {
       "name": "Name",
@@ -8144,7 +8148,8 @@
       "BG": "Bulgaria",
       "XK": "Kosovo",
       "OTHER": "Other"
-    }
+    },
+    "reactivateConfirm": "Reactivate “{name}”? {members} accounts the suspension disabled can sign in again."
   },
   "guestImport": {
     "title": "Import guests",

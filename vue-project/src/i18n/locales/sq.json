@@ -5308,7 +5308,7 @@
     "lastNameRequired": "Mbiemri është i detyrueshëm",
     "emailRequired": "Email-i është i detyrueshëm",
     "roleRequired": "Kërkohet të paktën një rol",
-    "confirmDelete": "Të fshihet përdoruesi \"{name}\"?",
+    "confirmDelete": "Të fshihet përdoruesi \"{name}\"? Llogaria fshihet përgjithmonë dhe nuk mund të hyjë më.",
     "loadFailedTitle": "Direktoria nuk mund të ngarkohej",
     "placeholders": {
       "firstName": "Arta",
@@ -5339,7 +5339,11 @@
       "ORG_ADMIN": "Agjenci (rol i vjetër)",
       "ORGANIZER": "Organizator (rol i vjetër)",
       "VENDOR_ADMIN": "Furnitor (rol i vjetër)"
-    }
+    },
+    "confirmBulkDelete": "Të fshihen {n} përdorues: {names}? Llogaritë fshihen përgjithmonë dhe nuk mund të hyjnë më.",
+    "andMore": "dhe {n} të tjerë",
+    "deleteFailed": "Nuk u fshinë:",
+    "protected": "Llogari e mbrojtur: nuk mund të fshihet nga kjo listë."
   },
   "adminUsers": {
     "title": "Përdoruesit",
@@ -8128,7 +8132,7 @@
     "suspendTitle": "Pezullo „{name}“",
     "reason": "Arsyeja (pronari do ta shohë)",
     "rejectHint": "Llogaria e pronarit mbetet aktive si personale.",
-    "suspendHint": "Të gjitha llogaritë e agjencisë çaktivizohen. Asgjë nuk fshihet; „Aktivizo“ i rikthen të gjitha.",
+    "suspendHint": "Çaktivizohen {members} llogari vetëm të kësaj agjencie dhe e humbin qasjen menjëherë. Evente të hapura: {events}. Asgjë nuk fshihet; „Aktivizo“ i rikthen të njëjtat llogari.",
     "editTitle": "Të dhënat e agjencisë",
     "fields": {
       "name": "Emri",
@@ -8144,7 +8148,8 @@
       "BG": "Bullgaria",
       "XK": "Kosova",
       "OTHER": "Tjetër"
-    }
+    },
+    "reactivateConfirm": "Të aktivizohet „{name}“? {members} llogari që i çaktivizoi pezullimi mund të hyjnë përsëri."
   },
   "guestImport": {
     "title": "Importimi i të ftuarve",

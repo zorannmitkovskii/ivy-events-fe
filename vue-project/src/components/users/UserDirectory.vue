@@ -35,13 +35,15 @@
     <Transition name="bulk-fade">
       <div v-if="selected.size > 0" class="bulk-bar">
         <span class="bulk-count">{{ t('userDirectory.selected', { count: selected.size }) }}</span>
-        <button class="bulk-btn bulk-btn--danger" @click="bulkDelete">
+        <button class="bulk-btn bulk-btn--danger" :disabled="deleting" data-testid="bulk-delete" @click="bulkDelete">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           {{ t('userDirectory.delete') }}
         </button>
         <button class="bulk-btn" @click="clearSelection">{{ t('userDirectory.clear') }}</button>
       </div>
     </Transition>
+
+    <p v-if="actionError" class="form-error" role="alert">{{ actionError }}</p>
 
     <DataTable
       :columns="columns"
@@ -59,7 +61,11 @@
       </template>
 
       <template #cell-check="{ row }">
-        <input type="checkbox" :checked="selected.has(row.id)" @change="toggleRow(row.id)" />
+        <input
+          type="checkbox" :checked="selected.has(row.id)" :disabled="isProtected(row)"
+          :title="isProtected(row) ? t('userDirectory.protected') : undefined"
+          :aria-label="nameOf(row)" @change="toggleRow(row)"
+        />
       </template>
 
       <template #cell-user="{ row }">
@@ -435,14 +441,18 @@ watch(page, (now) => {
 /* ---- selection ---- */
 const selected = ref(new Set())
 
-function toggleRow(id) {
+function toggleRow(user) {
+  if (isProtected(user)) return
   const s = new Set(selected.value)
-  if (s.has(id)) s.delete(id); else s.add(id)
+  if (s.has(user.id)) s.delete(user.id); else s.add(user.id)
   selected.value = s
 }
 
+/** The accounts of this page that may be acted on: an administrator is no part of "all". */
+const selectable = computed(() => paginated.value.filter(r => !isProtected(r)))
+
 const allPageSelected = computed(() =>
-  paginated.value.length > 0 && paginated.value.every(r => selected.value.has(r.id))
+  selectable.value.length > 0 && selectable.value.every(r => selected.value.has(r.id))
 )
 
 const somePageSelected = computed(() =>
@@ -454,7 +464,7 @@ function toggleAllPage() {
   if (allPageSelected.value) {
     paginated.value.forEach(r => s.delete(r.id))
   } else {
-    paginated.value.forEach(r => { if (!isProtected(r)) s.add(r.id) })
+    selectable.value.forEach(r => s.add(r.id))
   }
   selected.value = s
 }
@@ -463,18 +473,49 @@ function clearSelection() {
   selected.value = new Set()
 }
 
+/** A search changes the rows on screen: only who is still listed can be named, so only they are deleted. */
+watch(users, (rows) => {
+  const listed = new Set(rows.map(r => r.id))
+  if ([...selected.value].some(id => !listed.has(id))) {
+    selected.value = new Set([...selected.value].filter(id => listed.has(id)))
+  }
+})
+
+const NAMED = 5
+const deleting = ref(false)
+const actionError = ref('')
+
+function nameOf(user) {
+  return [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email || '—'
+}
+
 async function bulkDelete() {
-  const ids = [...selected.value]
-  if (!ids.length) return
-  for (const id of ids) {
+  const chosen = users.value.filter(u => selected.value.has(u.id) && !isProtected(u))
+  if (!chosen.length || deleting.value) return
+  const more = chosen.length - NAMED
+  const names = chosen.slice(0, NAMED).map(nameOf).join(', ') + (more > 0 ? ` ${t('userDirectory.andMore', { n: more })}` : '')
+  if (!(await confirmDialog(t('userDirectory.confirmBulkDelete', { n: chosen.length, names }), { danger: true, confirmLabel: t('userDirectory.delete') }))) return
+  await deleteAll(chosen)
+}
+
+/** Who the server refused stays listed, selected and named with the reason. */
+async function deleteAll(chosen) {
+  deleting.value = true
+  actionError.value = ''
+  const refused = []
+  for (const user of chosen) {
     try {
-      await deleteUser(id)
-      dropUser(id)
+      await deleteUser(user.id)
+      dropUser(user.id)
     } catch (e) {
-      console.error(`Failed to delete user ${id}:`, e)
+      refused.push({ user, reason: getErrorMessage(e) })
     }
   }
-  selected.value = new Set()
+  selected.value = new Set(refused.map(r => r.user.id))
+  if (refused.length) {
+    actionError.value = `${t('userDirectory.deleteFailed')} ${refused.map(r => `${nameOf(r.user)}: ${r.reason}`).join('; ')}`
+  }
+  deleting.value = false
 }
 
 /* ---- helpers ---- */
@@ -696,12 +737,13 @@ async function save() {
 /* ---- delete ---- */
 async function remove(user) {
   if (isProtected(user)) return
-  if (!(await confirmDialog(t('userDirectory.confirmDelete', { name: `${user.firstName} ${user.lastName}` }), { danger: true }))) return
+  if (!(await confirmDialog(t('userDirectory.confirmDelete', { name: nameOf(user) }), { danger: true, confirmLabel: t('userDirectory.delete') }))) return
+  actionError.value = ''
   try {
     await deleteUser(user.id)
     dropUser(user.id)
   } catch (e) {
-    console.error('Failed to delete user:', e)
+    actionError.value = `${t('userDirectory.deleteFailed')} ${nameOf(user)}: ${getErrorMessage(e)}`
   }
 }
 
