@@ -163,7 +163,17 @@ async function remove(member) {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap;
   gap: 12px;
+}
+
+/* The text gives way first; the button is never squeezed under its own words. */
+.head > div {
+  flex: 1 1 200px;
+}
+
+.head .btn {
+  flex: none;
 }
 
 .card h3 {
