@@ -24,7 +24,8 @@
       </div>
       <div class="config-field config-field--grow">
         <label class="config-label" for="send-subject">{{ t('admin.emailSend.subject') }}</label>
-        <input id="send-subject" v-model="subject" type="text" maxlength="200" :placeholder="t('admin.emailSend.subjectPh')" class="config-input" />
+        <input id="send-subject" v-model="subject" type="text" maxlength="200" :placeholder="t('admin.emailSend.subjectPh')" class="config-input" :aria-describedby="noSubject ? 'send-subject-note' : undefined" />
+        <p v-if="noSubject" id="send-subject-note" class="note" data-testid="no-subject">{{ t('marketingSend.noSubject') }}</p>
       </div>
     </div>
 
@@ -86,6 +87,7 @@
         <p v-if="plan.unsubscribed || plan.unconfirmed || plan.duplicates" class="note">
           {{ t('marketingSend.excluded', { unsubscribed: plan.unsubscribed, unconfirmed: plan.unconfirmed, duplicates: plan.duplicates }) }}
         </p>
+        <p v-if="plan.withoutName" class="note" data-testid="without-name">{{ t('marketingSend.withoutName', { n: plan.withoutName }) }}</p>
         <!-- An uploaded page: shown, never run. -->
         <iframe class="review-frame" sandbox="" :srcdoc="plan.html" :title="t('marketingSend.content')"></iframe>
         <p v-if="sendProblem" class="alert" role="alert">{{ sendProblem }}</p>
@@ -115,6 +117,7 @@ import ListPager from '@/components/ui/ListPager.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import { emailTemplateService } from '@/services/emailTemplate.service'
+import { confirmDialog } from '@/composables/useConfirm'
 import { getErrorMessage } from '@/services/apiError'
 
 const SOURCES = ['newsletter', 'legacy_discount_signup', 'contact']
@@ -195,7 +198,20 @@ const toggle = (email) => change([email], !selected.value.has(email))
 const togglePage = () => change(pageAllowed.value, !pageSelected.value)
 const selectAll = () => change(allowed.value, true)
 
-const canReview = computed(() => selected.value.size > 0 && !!templateId.value)
+/** The subject the chosen template brought; anything else in the field is the admin's own. */
+let brought = ''
+watch(templateId, async (id) => {
+  const theirs = templates.value.find((template) => template.id === id)?.subject?.trim() || ''
+  const mine = subject.value.trim()
+  const own = mine && mine !== brought && mine !== theirs
+  brought = theirs
+  // Their own words stay, unless they say the template's are to replace them.
+  if (own && (!theirs || !(await confirmDialog(t('marketingSend.replaceSubject', { mine, theirs }), { confirmLabel: t('marketingSend.replace') })))) return
+  subject.value = theirs
+})
+const noSubject = computed(() => !!templateId.value && !subject.value.trim())
+
+const canReview = computed(() => selected.value.size > 0 && !!templateId.value && !noSubject.value)
 const plan = ref(null)
 const reviewing = ref(false)
 const sending = ref(false)
@@ -208,7 +224,7 @@ async function review() {
   problem.value = ''
   done.value = ''
   sendProblem.value = ''
-  request = { templateId: templateId.value, emails: [...selected.value], subject: subject.value.trim() || null, requestId: crypto.randomUUID() }
+  request = { templateId: templateId.value, emails: [...selected.value], subject: subject.value.trim(), requestId: crypto.randomUUID() }
   try {
     const answer = await emailTemplateService.previewSend(request)
     plan.value = answer?.data ?? answer

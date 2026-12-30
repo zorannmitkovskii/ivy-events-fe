@@ -7,6 +7,7 @@ import en from '@/i18n/locales/en.json'
 
 const service = vi.hoisted(() => ({ getRecipients: vi.fn(), listAll: vi.fn(), previewSend: vi.fn(), send: vi.fn() }))
 vi.mock('@/services/emailTemplate.service', () => ({ emailTemplateService: service }))
+import { confirmState, settleConfirm } from '@/composables/useConfirm'
 const Page = (await import('@/pages/adminDashboard/AdminEmailSendPage.vue')).default
 
 const person = (email, consent = 'CONFIRMED', source = 'newsletter') => ({ email, consent, source, discountCode: null })
@@ -31,7 +32,7 @@ async function reviewed(wrapper) {
 beforeEach(() => {
   vi.clearAllMocks()
   service.getRecipients.mockImplementation(async (source) => (source === 'contact' ? [OTHERS[0]] : [...TWELVE, ...OTHERS]))
-  service.listAll.mockResolvedValue([{ id: 't-1', name: 'Spring' }])
+  service.listAll.mockResolvedValue([{ id: 't-1', name: 'Spring', subject: 'Offer' }, { id: 't-2', name: 'Autumn', subject: 'Leaves' }, { id: 't-3', name: 'Bare', subject: null }])
   service.previewSend.mockImplementation(async ({ emails }) => ({ templateName: 'Spring', subject: 'Offer', html: '<p>Hi</p>', requested: emails.length, recipients: emails, unsubscribed: 0, unconfirmed: 0, duplicates: 0 }))
   service.send.mockResolvedValue({ queued: 10, alreadyQueued: 0 })
 })
@@ -57,6 +58,52 @@ describe('who is selected', () => {
     expect(wrapper.get('tbody input[type="checkbox"]').attributes('disabled')).toBeDefined()
     expect(wrapper.text()).toContain('Unsubscribed')
     expect(at(wrapper, 'scope').text()).toContain('10 more selected in other lists')
+  })
+})
+
+describe('the subject (AD-15)', () => {
+  const subject = (wrapper) => wrapper.get('#send-subject').element.value
+  const choose = async (wrapper, id) => { await wrapper.get('#send-template').setValue(id); await flushPromises() }
+
+  it("follows the template, and never leaves another campaign's behind", async () => {
+    const wrapper = await open()
+    await at(wrapper, 'select-page').trigger('change')
+    await choose(wrapper, 't-1')
+    expect(subject(wrapper)).toBe('Offer')
+    await choose(wrapper, 't-2')
+    expect(subject(wrapper)).toBe('Leaves')
+    expect(confirmState.open).toBe(false)
+
+    await choose(wrapper, 't-3')
+    expect(subject(wrapper)).toBe('')
+    expect(at(wrapper, 'no-subject').exists()).toBe(true)
+    expect(at(wrapper, 'review').attributes('disabled')).toBeDefined()
+
+    await wrapper.get('#send-subject').setValue('Mine')
+    await at(wrapper, 'review').trigger('click')
+    await flushPromises()
+    expect(service.previewSend).toHaveBeenCalledWith(expect.objectContaining({ templateId: 't-3', subject: 'Mine' }))
+  })
+
+  it("asks before the admin's own subject is replaced", async () => {
+    const wrapper = await open()
+    await choose(wrapper, 't-1')
+    await wrapper.get('#send-subject').setValue('Mine')
+
+    await choose(wrapper, 't-2')
+    expect(confirmState.message).toContain('Mine')
+    settleConfirm(false)
+    await flushPromises()
+    expect(subject(wrapper)).toBe('Mine')
+
+    await choose(wrapper, 't-3')
+    expect(confirmState.open).toBe(false)
+    expect(subject(wrapper)).toBe('Mine')
+
+    await choose(wrapper, 't-1')
+    settleConfirm(true)
+    await flushPromises()
+    expect(subject(wrapper)).toBe('Offer')
   })
 })
 
