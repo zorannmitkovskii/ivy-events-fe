@@ -10,7 +10,7 @@ const auth = vi.hoisted(() => ({
   register: vi.fn(), loginWithCredentials: vi.fn(), requestPasswordReset: vi.fn(), confirmPasswordReset: vi.fn(),
 }))
 const draft = vi.hoisted(() => ({ waiting: false }))
-const google = vi.hoisted(() => ({ resumePendingGoogleSignIn: vi.fn(), startGoogleSignIn: vi.fn() }))
+const google = vi.hoisted(() => ({ pendingGoogleRedirect: () => '', resumePendingGoogleSignIn: vi.fn(), startGoogleSignIn: vi.fn() }))
 
 vi.mock('@/services/auth.service', () => auth)
 vi.mock('@/services/googleOAuth', () => google)

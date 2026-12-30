@@ -65,7 +65,7 @@ describe('a refused Google sign-in', () => {
 
     await wrapper.find('button').trigger('click')
 
-    expect(replace).toHaveBeenCalledWith({ name: 'signup', params: { lang: 'en' } })
+    expect(replace).toHaveBeenCalledWith({ name: 'signup', params: { lang: 'en' }, query: {} })
   })
 })
 

@@ -10,7 +10,7 @@ import { usePrivileges } from "@/composables/usePrivileges";
 import { resolveVendorHost, siteTarget } from "@/services/vendorHost";
 import { rememberEntry, showShortAddress } from "@/services/siteAddress";
 import { api } from "@/services/api";
-import { homeForCurrentUser } from "@/router/landing";
+import { homeForCurrentUser, worksInAnAgency } from "@/router/landing";
 import { paymentReturnRef } from "@/utils/publishOutcome";
 import { linkedEventId, selectEventFromLink, refuseEventLink, settleEventLinkNotice } from "@/services/eventSelection.service";
 
@@ -305,10 +305,17 @@ const routes = [
       },
 
       {
+        path: "agency-access",
+        name: "agency.no-access",
+        component: () => import("@/pages/auth/AgencyNoAccessPage.vue"),
+        meta: { requiresAuth: true },
+      },
+      {
         path: "agency",
         component: () => import("@/layouts/AgencyLayout.vue"),
-        meta: { requiresAuth: true, notForAdmin: true },
+        meta: { requiresAuth: true, notForAdmin: true, requiresAgencyStaff: true },
         children: [
+          { path: "", redirect: (to) => `/${to.params.lang || 'mk'}/agency/dashboard` },
           { path: "dashboard", name: "agency.dashboard", component: () => import("@/pages/dashboard/AgencyHomePage.vue") },
           { path: "settings", name: "agency.settings", component: () => import("@/pages/dashboard/AgencySettingsPage.vue") },
           // Who on the team may open what. Owner-only, and the page says so
@@ -664,6 +671,12 @@ router.beforeEach(async (to, from) => {
   // Admin-only routes
   if (to.meta.requiresAdmin && !hasRole("ADMIN")) {
     return homeForCurrentUser(lang);
+  }
+
+  // The agency workspace is for people who work in one (AG-38). Anybody else
+  // is told so, instead of being left on a screen of refused requests.
+  if (to.matched.some((record) => record.meta.requiresAgencyStaff) && !worksInAnAgency()) {
+    return { name: "agency.no-access", params: { lang }, replace: true };
   }
 
   // Agency-owner routes (IVY-1203). A platform administrator is let through

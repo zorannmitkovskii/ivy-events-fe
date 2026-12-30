@@ -79,6 +79,7 @@ import AuthInput from "@/components/auth/AuthInput.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import { changePassword, loginWithCredentials } from "@/services/auth.service";
 import { landingAfterAuth } from "@/router/landing";
+import { internalRedirect } from "@/utils/internalRedirect";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -127,7 +128,7 @@ async function onReset() {
     // Log in with new password
     await loginWithCredentials(tempEmail, password.value);
 
-    await router.push(await landingAfterAuth(lang.value));
+    await router.push(await landingAfterAuth(lang.value, internalRedirect(route.query).redirect));
   } catch (e) {
     formError.value = getErrorMessage(e, { 429: t("auth.tooManyAttempts") });
   } finally {

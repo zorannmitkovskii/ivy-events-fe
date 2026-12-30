@@ -10,6 +10,8 @@
       </template>
     </PageHead>
 
+    <DraftImportCard :is-owner="isOwner" />
+
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-else-if="loading && !home" class="loading">{{ t('common.loading') }}</p>
 
@@ -107,6 +109,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import EmptyDashboard from '@/components/dashboard/EmptyDashboard.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import DraftImportCard from '@/components/agency/DraftImportCard.vue'
 import AgencyAttentionPanel from '@/components/agency/AgencyAttentionPanel.vue'
 import AgencyDeadlinesPanel from '@/components/agency/AgencyDeadlinesPanel.vue'
 import AgencyEventsTable from '@/components/agency/AgencyEventsTable.vue'

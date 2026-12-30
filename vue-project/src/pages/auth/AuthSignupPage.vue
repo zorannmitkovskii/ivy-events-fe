@@ -5,7 +5,7 @@
     <p v-if="heading.subtitle" class="subtitle">{{ heading.subtitle }}</p>
 
     <!-- A business account is not where a private invitation is saved. -->
-    <template v-if="!business">
+    <template v-if="!business && !forAgency">
       <ChosenPlan v-if="!draftFirst" />
       <DraftAuthNotice new-account />
       <ChosenPlan v-if="draftFirst" />
@@ -279,7 +279,7 @@
 
       <p class="signin">
         {{ t('register.haveAccount') }}
-        <RouterLink :to="{ name: 'login', params: { lang } }">
+        <RouterLink :to="{ name: 'login', params: { lang }, query: internalRedirect(route.query) }">
           {{ t('register.signIn') }}
         </RouterLink>
       </p>
@@ -300,7 +300,8 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import { register, loginWithCredentials } from "@/services/auth.service";
 import { landingAfterAuth } from "@/router/landing";
 import { useDraftHeading } from "@/composables/useDraftHeading";
-import { resumeDraftAfterAuth } from "@/composables/useDraftSync";
+import { resumePersonalDraft } from "@/composables/usePersonalDraft";
+import { internalRedirect } from "@/utils/internalRedirect";
 import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 import { agencyRegistryService, stashApplication } from "@/services/agencyRegistry.service";
 import { resumePendingGoogleSignIn, startGoogleSignIn } from '@/services/googleOAuth';
@@ -331,9 +332,9 @@ const lang = computed(() => route.params.lang || "mk");
 
 // Auto-continue Google flow after Keycloak logout redirect
 let resumingGoogle = false;
-onMounted(() => resumePendingGoogleSignIn(() => {
+onMounted(() => resumePendingGoogleSignIn((kept) => {
   resumingGoogle = true;
-  onGoogle();
+  onGoogle(kept);
 }));
 
 // Personal by default. The safe reading of "they did not choose": an account
@@ -362,7 +363,7 @@ const accountType = ref(TYPE_FROM_LINK[route.query.type]
 /** What the business components call it; empty for a personal account. */
 const business = computed(() => ({ [VENDOR]: "vendor", [AGENCY]: "agency" }[accountType.value] ?? ""));
 
-const { draftFirst, designLine } = useDraftHeading();
+const { draftFirst, designLine, forAgency } = useDraftHeading();
 const rolesShown = ref(accountType.value !== "PERSONAL");
 
 const heading = computed(() => {
@@ -716,7 +717,8 @@ async function onRegister() {
     // code page, as before.
     await router.push({
       name: "AuthVerifyEmailPage",
-      params: { lang: lang.value }
+      params: { lang: lang.value },
+      query: internalRedirect(route.query)
     });
   } catch (e) {
     console.error('Registration error:', e);
@@ -756,9 +758,9 @@ async function signInAfterSignup(address, pw) {
   forgetSignupForm();
   const vendorPath = await resumeVendorSignup(lang.value);
   if (vendorPath) return { next: vendorPath };
-  const resume = await resumeDraftAfterAuth(lang.value);
+  const resume = await resumePersonalDraft(lang.value, route.query.redirect);
   if (resume) return { next: resume };
-  return { next: await landingAfterAuth(lang.value) };
+  return { next: await landingAfterAuth(lang.value, route.query.redirect) };
 }
 
 /**
@@ -790,11 +792,11 @@ function rememberVendorChoice(address) {
   else clearVendorDraft();
 }
 
-function onGoogle() {
+function onGoogle(kept) {
   // Returning from Keycloak's sign-out this runs again on a fresh page, where
   // the choice is only in the stored draft.
   if (!resumingGoogle) rememberVendorChoice(null);
-  startGoogleSignIn({ lang: lang.value, intent: 'signup', returnPath: 'auth/signup' });
+  startGoogleSignIn({ lang: lang.value, intent: 'signup', returnPath: 'auth/signup', redirect: kept?.redirect ?? internalRedirect(route.query).redirect });
 }
 
 </script>

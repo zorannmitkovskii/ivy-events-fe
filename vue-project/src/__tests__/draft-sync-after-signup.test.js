@@ -63,7 +63,7 @@ vi.mock('vue-router', async () => ({
   useRoute: () => route,
   useRouter: () => ({ push, replace }),
 }))
-vi.mock('@/router/landing', () => ({ landingAfterAuth: vi.fn(async () => ({ name: 'dashboard.overview' })) }))
+vi.mock('@/router/landing', () => ({ landingAfterAuth: vi.fn(async () => ({ name: 'dashboard.overview' })), worksInAnAgency: () => false }))
 
 const draft = await import('@/store/invitationDraft.store')
 const { onboardingStore, setEventId, setEmail, setTempPassword } = await import('@/store/onboarding.store')

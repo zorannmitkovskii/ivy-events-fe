@@ -17,6 +17,7 @@ import { keycloakClientConfig } from '@/services/keycloakClient'
 const VERIFIER_KEY = 'google_pkce_verifier'
 const INTENT_KEY = 'google_oauth_intent'
 const PENDING_KEY = 'google_oauth_pending'
+const REDIRECT_KEY = 'google_oauth_redirect'
 
 /** RFC 7636 allows 43–128 characters; 32 random bytes encode to 43. */
 const VERIFIER_BYTES = 32
@@ -81,11 +82,14 @@ export function takeCodeVerifier() {
  *
  * @param intent 'login' lands on the dashboard afterwards, 'signup' on event creation
  * @param returnPath the page to come back to after signing out, e.g. 'auth/login'
+ * @param redirect the page asked for before signing in; Google brings nothing back, so it waits here
  */
-export async function startGoogleSignIn({ lang, intent, returnPath }) {
+export async function startGoogleSignIn({ lang, intent, returnPath, redirect }) {
   const idToken = localStorage.getItem('id_token')
   TOKEN_KEYS.forEach((key) => localStorage.removeItem(key))
   sessionStorage.setItem(INTENT_KEY, intent)
+  if (redirect) sessionStorage.setItem(REDIRECT_KEY, redirect)
+  else sessionStorage.removeItem(REDIRECT_KEY)
 
   if (idToken) {
     const { keycloakUrl, realm } = keycloakClientConfig()
@@ -101,12 +105,28 @@ export async function startGoogleSignIn({ lang, intent, returnPath }) {
   window.location.href = await googleAuthUrl(lang)
 }
 
-/** Continues a Google sign-in that had to sign out first. */
+/** The page asked for, while a Google sign-in is between its sign-out and Google; "" otherwise. */
+export function pendingGoogleRedirect() {
+  return sessionStorage.getItem(PENDING_KEY) ? sessionStorage.getItem(REDIRECT_KEY) || '' : ''
+}
+
+/**
+ * Continues a Google sign-in that had to sign out first. `start` is given the
+ * page asked for: the sign-out came back without it in the address.
+ */
 export function resumePendingGoogleSignIn(start) {
   if (!sessionStorage.getItem(PENDING_KEY)) return false
+  const redirect = pendingGoogleRedirect()
   sessionStorage.removeItem(PENDING_KEY)
-  start()
+  start({ redirect })
   return true
+}
+
+/** The page asked for before the flow, read once when it returns; "" when there was none. */
+export function takeGoogleRedirect() {
+  const redirect = sessionStorage.getItem(REDIRECT_KEY) || ''
+  sessionStorage.removeItem(REDIRECT_KEY)
+  return redirect
 }
 
 /** 'login' or 'signup', read once when the flow returns. */

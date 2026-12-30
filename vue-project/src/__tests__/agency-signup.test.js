@@ -41,6 +41,8 @@ vi.mock('@/services/googleOAuth', () => ({
   resumePendingGoogleSignIn: vi.fn(),
   startGoogleSignIn: vi.fn(),
   takeGoogleIntent: vi.fn(),
+  takeGoogleRedirect: vi.fn(() => ''),
+  pendingGoogleRedirect: () => '',
 }))
 vi.mock('vue-router', async () => ({
   ...(await vi.importActual('vue-router')),
@@ -197,7 +199,7 @@ describe('landing after the email is verified', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(landing.landingAfterAuth).toHaveBeenCalledWith('mk')
+    expect(landing.landingAfterAuth).toHaveBeenCalledWith('mk', undefined)
     expect(push).toHaveBeenLastCalledWith('/mk/agency/dashboard')
   })
 })

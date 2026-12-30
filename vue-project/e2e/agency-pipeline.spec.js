@@ -79,7 +79,7 @@ async function stubApi(page, overrides = {}) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await signIn(page, { userId: USER, eventId: EVENT })
+  await signIn(page, { userId: USER, eventId: EVENT, roles: ['AGENCY', 'USER'] })
 })
 
 test('the board groups leads by stage and names what nobody is chasing', async ({ page }) => {

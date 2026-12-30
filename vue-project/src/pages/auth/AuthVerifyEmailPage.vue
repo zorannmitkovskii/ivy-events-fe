@@ -95,9 +95,11 @@ import { useI18n } from "vue-i18n";
 import { resendVerificationCode, verifyEmail, exchangeOAuthCode, assignRole, refreshAccessToken, loginWithCredentials, isAuthenticated } from "@/services/auth.service";
 import { landingAfterAuth } from "@/router/landing";
 import { pendingInvitePath } from "@/services/agencyInvite.service";
-import { takeGoogleIntent } from "@/services/googleOAuth";
+import { takeGoogleIntent, takeGoogleRedirect } from "@/services/googleOAuth";
 import { trackStep } from "@/composables/useSiteAnalytics";
-import { resumeDraftAfterAuth } from "@/composables/useDraftSync";
+import { resumePersonalDraft } from "@/composables/usePersonalDraft";
+import { agencyDestination } from "@/utils/agencyDestination";
+import { internalRedirect } from "@/utils/internalRedirect";
 import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 import { forgetSignupForm, rememberedSignupForm } from "@/store/signupForm.store";
 
@@ -125,7 +127,8 @@ const oauthError = computed(() => (route.query.error ? String(route.query.error_
 
 function backFromFailedGoogle() {
   const intent = takeGoogleIntent();
-  router.replace({ name: intent === "signup" ? "signup" : "login", params: { lang: lang.value } });
+  const query = internalRedirect({ redirect: takeGoogleRedirect() });
+  router.replace({ name: intent === "signup" ? "signup" : "login", params: { lang: lang.value }, query });
 }
 
 // Handle Google OAuth callback — exchange code and redirect to category page
@@ -160,6 +163,7 @@ onMounted(async () => {
     // Only on the way back from "sign up": a draft with no address left by
     // somebody else must not turn a plain sign-in into a vendor.
     const intent = takeGoogleIntent();
+    const redirect = takeGoogleRedirect();
     const vendorPath = await resumeVendorSignup(lang.value, { fromGoogle: intent === "signup" });
     if (vendorPath) {
       await router.replace(vendorPath);
@@ -169,14 +173,14 @@ onMounted(async () => {
 
     // A guest's invitation draft (INV-104) goes back to its editor: created
     // as the account's event, or with the choice when the account has one.
-    const resume = await resumeDraftAfterAuth(lang.value);
+    const resume = await resumePersonalDraft(lang.value, redirect);
 
     // Login → dashboard, Signup → event creation flow
     if (resume) {
       // Back to the invitation built before signing in
       await router.replace(resume);
-    } else if (intent === "login") {
-      await router.replace(await landingAfterAuth(lang.value));
+    } else if (intent === "login" || agencyDestination(redirect)) {
+      await router.replace(await landingAfterAuth(lang.value, redirect));
     } else {
       await router.replace(pendingInvitePath(lang.value)
         ?? { name: "EventCategoryPage", params: { lang: lang.value } });
@@ -217,7 +221,7 @@ async function onVerify() {
         }
 
         // The invitation built before signing up (INV-104), if any.
-        resume = await resumeDraftAfterAuth(lang.value);
+        resume = await resumePersonalDraft(lang.value, route.query.redirect);
       } catch (loginErr) {
         console.warn("[auto-login] failed after verify:", loginErr?.message);
       } finally {
@@ -236,7 +240,7 @@ async function onVerify() {
     // If we have no token (auto-login failed or credentials were lost),
     // send user to login page so they can authenticate before onboarding
     if (!isAuthenticated()) {
-      await router.push({ name: "login", params: { lang: lang.value }, query: { email: email.value } });
+      await router.push({ name: "login", params: { lang: lang.value }, query: { email: email.value, ...internalRedirect(route.query) } });
       return;
     }
 
@@ -258,7 +262,7 @@ async function onVerify() {
     // workspace, and a new couple with no event yet still lands on the first
     // onboarding step. Sending everybody to the category page put agencies in
     // the couple's flow on the first screen they ever saw.
-    await router.push(await landingAfterAuth(lang.value));
+    await router.push(await landingAfterAuth(lang.value, route.query.redirect));
   } catch (e) {
     error.value = getErrorMessage(e, {
       400: t("auth.verify.badCode"),

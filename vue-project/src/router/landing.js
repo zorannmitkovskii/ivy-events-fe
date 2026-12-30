@@ -1,6 +1,7 @@
 import { pendingInvitePath } from "@/services/agencyInvite.service";
 import { hasRole } from "@/services/auth.service";
 import { resolveCurrentEvent } from "@/services/eventSelection.service";
+import { agencyDestination } from "@/utils/agencyDestination";
 import { pendingStdPath } from "@/utils/saveTheDate";
 import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 
@@ -29,7 +30,7 @@ export function homeForCurrentUser(langParam) {
  * of it: the backend answers the same routes for them with their own events
  * only (see {@code AgencyWorkspaceReader}), and the sidebar draws their work.
  */
-function worksInAnAgency() {
+export function worksInAnAgency() {
   return hasRole("AGENCY") || hasRole("AGENCY_MEMBER");
 }
 
@@ -50,6 +51,10 @@ export async function landingAfterAuth(langParam, redirect) {
   if (invitation) return invitation;
 
   if (hasRole("ADMIN")) return `/${lang}/admin/dashboard`;
+  // An agency page they opened before signing in (AG-38). For everybody: the
+  // router explains to somebody without an agency why it does not open.
+  const agencyPage = agencyDestination(redirect);
+  if (agencyPage) return agencyPage;
   if ((hasRole("VENDOR") || hasRole("VENDOR_MEMBER"))) return `/${lang}/vendor/home`;
   // Made an account to share a "Save the Date" (TD-19): back to it, whoever they are.
   const saveTheDate = pendingStdPath(lang) || (redirect === `/${lang}/save-the-date` && redirect);

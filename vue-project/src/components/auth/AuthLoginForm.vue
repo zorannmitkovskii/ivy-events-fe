@@ -69,7 +69,7 @@ import GoogleButton from '@/components/auth/GoogleButton.vue';
 import ButtonMain from '@/components/generic/ButtonMain.vue';
 import { loginWithCredentials } from '@/services/auth.service';
 import { landingAfterAuth } from '@/router/landing';
-import { resumeDraftAfterAuth } from '@/composables/useDraftSync';
+import { resumePersonalDraft } from '@/composables/usePersonalDraft';
 import { resumePendingGoogleSignIn, startGoogleSignIn } from '@/services/googleOAuth';
 import { useI18n } from 'vue-i18n';
 import { getErrorMessage } from '@/services/apiError';
@@ -104,14 +104,14 @@ async function onSubmit() {
     if (loginData.mustChangePassword) {
       sessionStorage.setItem('temp_email', email.value.trim());
       sessionStorage.setItem('temp_password', password.value);
-      await router.push({ name: 'reset-password', params: { lang: lang.value }, query: { temp: '1' } });
+      await router.push({ name: 'reset-password', params: { lang: lang.value }, query: { temp: '1', ...internalRedirect(route.query) } });
       return;
     }
 
     // A guest's invitation draft (INV-104): created and reopened, or — if
     // this account already has an event — reopened with the choice. Never
     // created twice, never merged on its own.
-    const resume = await resumeDraftAfterAuth(lang.value);
+    const resume = await resumePersonalDraft(lang.value, route.query.redirect);
     if (resume) {
       await router.push(resume);
       return;
@@ -128,8 +128,10 @@ async function onSubmit() {
   }
 }
 
-function onGoogle() {
-  startGoogleSignIn({ lang: lang.value, intent: 'login', returnPath: 'auth/login' });
+/** `kept` is what a flow that had to sign out first remembered; from the button it is the click. */
+function onGoogle(kept) {
+  const redirect = kept?.redirect ?? internalRedirect(route.query).redirect;
+  startGoogleSignIn({ lang: lang.value, intent: 'login', returnPath: 'auth/login', redirect });
 }
 
 </script>

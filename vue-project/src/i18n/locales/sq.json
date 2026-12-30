@@ -454,7 +454,9 @@
       "eyebrow": "MIRË SE U KTHYET",
       "heading": "Identifikohu",
       "draftHeading": "Hyni për të vazhduar me ftesën",
-      "draftSubtitle": "Ftesa që krijuat ju pret."
+      "draftSubtitle": "Ftesa që krijuat ju pret.",
+      "agencyHeading": "Hyni në hapësirën e agjencisë",
+      "agencySubtitle": "Pas hyrjes hapim faqen që kërkuat."
     },
     "register": {
       "title": "Krijoni llogarinë tuaj",
@@ -1802,6 +1804,7 @@
     "isChild": "Fëmijë",
     "adults": "Të rritur",
     "children": "Fëmijë",
+    "note": "Shënim",
     "notePh": "Shënim opsional...",
     "totalGuests": "Totali i Mysafirëve",
     "rsvpEmpty": {
@@ -9404,5 +9407,34 @@
       }
     ],
     "link": "Udhëzues: të ftuar nga Excel, tavolina dhe QR në hyrje"
+  },
+  "agencyNoAccess": {
+    "title": "Kjo faqe është për agjenci",
+    "body": "Llogaria juaj nuk ka qasje në hapësirën e një agjencie. Asgjë nuk u krijua ose ndryshua.",
+    "signedInAs": "Keni hyrë si {email}.",
+    "ownSpace": "Te hapësira ime",
+    "continueDraft": "Vazhdo me ftesën",
+    "switchAccount": "Hyr me llogari tjetër"
+  },
+  "draftImport": {
+    "title": "Keni një ftesë të paruajtur",
+    "body": "“{name}” është vetëm në këtë shfletues dhe nuk është ngjarje e agjencisë.",
+    "unnamed": "Ftesë pa emër",
+    "action": "Importo draftin",
+    "dialogTitle": "Importo draftin",
+    "dialogBody": "Nga “{name}” do të krijohet një ngjarje në draft. Pa pagesë dhe pa publikim.",
+    "owner": "E kujt është ngjarja?",
+    "owners": {
+      "agency": {
+        "title": "E agjencisë",
+        "body": "E shohin administratori dhe organizatorët e caktuar."
+      },
+      "personal": {
+        "title": "Ngjarja ime personale",
+        "body": "Nuk hyn te ngjarjet e agjencisë."
+      }
+    },
+    "confirm": "Krijo ngjarjen",
+    "claimed": "Ky draft është ruajtur tashmë në një llogari tjetër nga ky shfletues. Konfirmoni edhe një herë nëse doni një ngjarje të veçantë edhe këtu."
   }
 }

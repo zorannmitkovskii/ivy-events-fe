@@ -1,6 +1,7 @@
 import {
   hasDraft, getDraftItems, getDraftFullPayload, getDraftClientRequestId, getDraftPendingFiles, clearDraft,
   draftStore, saveDraft, markDraftCreateSent, getDraftCreateSent, renewDraftClientRequestId,
+  setDraftFullPayload,
 } from "@/store/invitationDraft.store";
 import { eventsService } from "@/services/events.service";
 import { onboardingStore, setEventId } from "@/store/onboarding.store";
@@ -143,6 +144,31 @@ function pendingPhotoCount() {
   return p ? (p.hero || 0) + (p.story || 0) + (p.collage || 0) : 0;
 }
 
+/** The editor of the draft's design, with the photos to be picked again. */
+function draftEditor(lang) {
+  const path = `/${lang || "mk"}/invitations/${pendingDraftDesign()}`;
+  const photos = pendingPhotoCount();
+  return (extra) => ({ path, query: { edit: "true", ...(photos ? { photos: String(photos) } : {}), ...extra } });
+}
+
+/** The draft on this device, opened as it is; nothing is saved to the account. */
+export function draftEditorPath(lang) {
+  return draftEditor(lang)({ new: "1" });
+}
+
+/**
+ * Saves the draft to the account because the person said so, and says where
+ * its editor is (AG-38). `personal`: an agency's person keeps it as their own
+ * event; otherwise it is the agency's. Written into the draft first, so
+ * sending it again after a lost answer asks for the same owner.
+ */
+export async function importDraft(lang, { personal }) {
+  const editor = draftEditor(lang);
+  setDraftFullPayload({ ...getDraftFullPayload(), personal });
+  const { eventId } = await createEventFromDraft();
+  return editor({ eventId, saved: "1" });
+}
+
 /** Why the editor asks (`?conflict=`): the account has events, could not be checked, or the draft is another account's. */
 export const RESUME_CONFLICT = Object.freeze({ EVENTS: "events", UNCHECKED: "unchecked", CLAIMED: "claimed" });
 
@@ -169,10 +195,8 @@ export const RESUME_CONFLICT = Object.freeze({ EVENTS: "events", UNCHECKED: "unc
  */
 export async function resumeDraftAfterAuth(lang) {
   if (!hasPendingDraft()) return null;
-  const path = `/${lang || "mk"}/invitations/${pendingDraftDesign()}`;
-  const photos = pendingPhotoCount();
-  const query = (extra) => ({ edit: "true", ...(photos ? { photos: String(photos) } : {}), ...extra });
-  const choose = (conflict) => ({ path, query: query({ new: "1", resume: "choose", conflict }) });
+  const editor = draftEditor(lang);
+  const choose = (conflict) => editor({ new: "1", resume: "choose", conflict });
 
   const sent = getDraftCreateSent();
   const account = currentAccount();
@@ -191,10 +215,10 @@ export async function resumeDraftAfterAuth(lang) {
 
   try {
     const { eventId } = await createEventFromDraft();
-    return { path, query: query({ eventId, saved: "1" }) };
+    return editor({ eventId, saved: "1" });
   } catch (e) {
     if (e?.claimed) return choose(RESUME_CONFLICT.CLAIMED);
     console.error("[draftSync] creating the event from the draft failed:", e);
-    return { path, query: query({ new: "1", resume: "failed" }) };
+    return editor({ new: "1", resume: "failed" });
   }
 }
