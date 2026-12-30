@@ -39,6 +39,15 @@ describe('agency currency', () => {
     expect(text).not.toMatch(/ден|MKD/)
   })
 
+  it('keeps an event in its own currency after the agency chose another (AG-46)', async () => {
+    mocks.agencySettings.mockResolvedValue({ data: { currency: 'EUR' } })
+    BUDGET.events[0].currency = 'MKD'
+    const text = (await mountPanel()).text()
+    delete BUDGET.events[0].currency
+    expect(text).toMatch(/ден|MKD/)
+    expect(text).not.toContain('€')
+  })
+
   it('stays in denars when the agency has not chosen', async () => {
     mocks.agencySettings.mockResolvedValue({ data: null })
 

@@ -7491,7 +7491,11 @@
       "prefsSaved": "Cilësimet u ruajtën.",
       "planEventsOf": "{used} nga {limit}",
       "planDrafts": "Drafte",
-      "planRule": "Draftet dhe ngjarjet e arkivuara nuk zënë vend."
+      "planRule": "Draftet dhe ngjarjet e arkivuara nuk zënë vend.",
+      "originInherited": "Trashëguar nga Ivy",
+      "originChosen": "Zgjedhur nga agjencia",
+      "restore": "Rikthe të paracaktuarat",
+      "newEventsOnly": "Vlejnë për ngjarjet e reja. Ngjarjet ekzistuese ruajnë valutën dhe orën e tyre lokale."
     }
   },
   "workspaceSearch": {

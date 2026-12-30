@@ -30,8 +30,8 @@
         </div>
         <div class="kpi">
           <span>{{ t('agencyScreens.reports.kpiSpent') }}</span>
-          <strong class="money">{{ formatMoney(budget.spent, currency, locale) }}</strong>
-          <small>{{ t('agencyScreens.reports.kpiSpentNote', { amount: formatMoney(budget.planned, currency, locale) }) }}</small>
+          <strong class="money">{{ sums('spent') }}</strong>
+          <small>{{ t('agencyScreens.reports.kpiSpentNote', { amount: sums('planned') }) }}</small>
         </div>
       </div>
 
@@ -113,7 +113,7 @@ const MONTHS_SHOWN = 6
 
 const { t, locale } = useI18n()
 
-/** Amounts are drawn in the agency's own currency, from its settings. */
+/** Each currency has its own total; the agency's own stands in where none is known (AG-46). */
 const { currency, load: loadPreferences } = useAgencyPreferences()
 loadPreferences()
 const route = useRoute()
@@ -129,6 +129,8 @@ const unwrap = (response) => response?.data?.data ?? response?.data ?? response 
 
 const kpis = computed(() => home.value?.kpis ?? {})
 const budget = computed(() => home.value?.budget ?? { planned: 0, spent: 0 })
+const sums = (field) => (budget.value.totals?.length ? budget.value.totals : [budget.value])
+  .map((total) => formatMoney(total[field], total.currency || currency.value, locale.value)).join(' + ')
 const drafts = computed(() => rows.value.filter(isDraftEvent).length)
 
 /** Answered over invited, across every event shown — the list's own rule. */

@@ -63,7 +63,7 @@
           <td v-if="isOwner">
             <span v-if="!Number(row.plannedBudget)" class="pill slate">{{ t('agencyWork.budget.none') }}</span>
             <span v-else-if="overBy(row) > 0" class="pill red">
-              {{ t('agencyWork.budget.over', { amount: formatMoney(overBy(row), currency, locale) }) }}
+              {{ t('agencyWork.budget.over', { amount: formatMoney(overBy(row), row.currency || currency, locale) }) }}
             </span>
             <span v-else class="pill green">
               {{ t('agencyWork.budget.used', { n: percent(row.spentBudget, row.plannedBudget) }) }}
@@ -134,7 +134,7 @@ const ACTIONS = [
 
 const { t, locale } = useI18n()
 
-/** Amounts are drawn in the agency's own currency, from its settings. */
+/** An amount is drawn in its event's currency; the agency's own stands in where none is known (AG-46). */
 const { currency, load: loadPreferences } = useAgencyPreferences()
 loadPreferences()
 const { openEvent } = useOpenAgencyEvent()

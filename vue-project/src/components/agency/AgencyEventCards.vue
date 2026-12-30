@@ -10,7 +10,7 @@
         </div>
         <span v-if="isOwner && Number(row.plannedBudget)" :class="['pill', overBy(row) > 0 ? 'red' : 'green']">
           {{ overBy(row) > 0
-            ? t('agencyWork.budget.over', { amount: formatMoney(overBy(row), currency, locale) })
+            ? t('agencyWork.budget.over', { amount: formatMoney(overBy(row), row.currency || currency, locale) })
             : t('agencyWork.budget.used', { n: percent(row.spentBudget, row.plannedBudget) }) }}
         </span>
       </div>
@@ -66,7 +66,7 @@ defineProps({
 
 const { t, locale } = useI18n()
 
-/** Amounts are drawn in the agency's own currency, from its settings. */
+/** An amount is drawn in its event's currency; the agency's own stands in where none is known (AG-46). */
 const { currency, load: loadPreferences } = useAgencyPreferences()
 loadPreferences()
 const { openEvent } = useOpenAgencyEvent()

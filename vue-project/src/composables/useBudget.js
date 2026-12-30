@@ -1,6 +1,7 @@
 import i18n from '@/i18n';
 import { ref, computed } from "vue";
 import { budgetsService } from "@/services/budgets.service";
+import { eventsService } from "@/services/events.service";
 import { onboardingStore } from "@/store/onboarding.store";
 import { checkDraftLimit } from "@/utils/draftLimits";
 import { BUDGET_CATEGORIES } from "@/enums/BudgetCategory";
@@ -26,7 +27,12 @@ export function useBudget() {
       const data = await budgetsService.list(eventId);
       // /budgets/summary returns a single object (or an array for legacy compat)
       const budget = Array.isArray(data) ? data[0] : data;
-      if (!budget) return;
+      if (!budget) {
+        // No budget yet: it starts in the currency the event was made in (AG-46).
+        const event = await eventsService.getById(eventId);
+        currency.value = event?.currency || "MKD";
+        return;
+      }
       budgetId.value = budget.id;
       currency.value = budget.currency || "EUR";
 

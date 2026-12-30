@@ -7491,7 +7491,11 @@
       "prefsSaved": "Settings saved.",
       "planEventsOf": "{used} of {limit}",
       "planDrafts": "Drafts",
-      "planRule": "Drafts and archived events take no place."
+      "planRule": "Drafts and archived events take no place.",
+      "originInherited": "Inherited from Ivy",
+      "originChosen": "Chosen by the agency",
+      "restore": "Restore the defaults",
+      "newEventsOnly": "They apply to new events. Existing events keep their own currency and local time."
     }
   },
   "workspaceSearch": {

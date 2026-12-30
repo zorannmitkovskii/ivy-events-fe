@@ -58,6 +58,9 @@
  * (AG-07). Only the event by default: no design, no names, no price. With an
  * invitation, the same event goes on to choosing a design for it.
  *
+ * <p>Zone, currency and language are not asked for: the server takes them from
+ * the agency's settings, and the event keeps them (AG-46).
+ *
  * <p>A dialog, so closing it leaves the page and its filters as they were.
  */
 import { computed, reactive, ref, watch } from 'vue'
@@ -79,7 +82,7 @@ import { setInvitationName } from '@/store/onboarding.store'
 const props = defineProps({ open: { type: Boolean, default: false } })
 const emit = defineEmits(['close'])
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { isOwner } = useAgencyRole()
@@ -147,7 +150,6 @@ async function create() {
       date: form.date,
       status: 'DRAFT',
       username: getUsername(),
-      lang: locale.value,
       withInvitation: form.kind === 'INVITE',
       clientRequestId: requestId,
       ...(form.organizerId && form.organizerId !== getUserId() ? { organizerId: form.organizerId } : {}),

@@ -49,6 +49,7 @@
 
     <AddBudgetDialog
       :open="budgetDialogOpen"
+      :currency="currency"
       @close="budgetDialogOpen = false"
       @save="onCreateBudget"
     />

@@ -13,16 +13,16 @@
     <div v-if="featured" class="featured">
       <small>{{ t('agencyWork.budget.usedOf', { name: featured.name }) }}</small>
       <div class="large">
-        {{ formatMoney(featured.spent, currency, locale) }}
-        <span>/ {{ formatMoney(featured.planned, currency, locale) }}</span>
+        {{ formatMoney(featured.spent, money, locale) }}
+        <span>/ {{ formatMoney(featured.planned, money, locale) }}</span>
       </div>
       <div class="bar" :class="{ over: used > 100 }" aria-hidden="true">
         <span :style="{ width: `${Math.min(used, 100)}%` }"></span>
       </div>
       <div class="split">
         <span>{{ t('agencyWork.budget.used', { n: used }) }}</span>
-        <strong v-if="remaining >= 0">{{ t('agencyWork.budget.remaining', { amount: formatMoney(remaining, currency, locale) }) }}</strong>
-        <strong v-else class="warn">{{ t('agencyWork.budget.over', { amount: formatMoney(-remaining, currency, locale) }) }}</strong>
+        <strong v-if="remaining >= 0">{{ t('agencyWork.budget.remaining', { amount: formatMoney(remaining, money, locale) }) }}</strong>
+        <strong v-else class="warn">{{ t('agencyWork.budget.over', { amount: formatMoney(-remaining, money, locale) }) }}</strong>
       </div>
 
       <ul v-if="others.length" class="lines">
@@ -56,11 +56,12 @@ const props = defineProps({
 
 const { t, locale } = useI18n()
 
-/** Amounts are drawn in the agency's own currency, from its settings. */
+/** An amount is drawn in its event's currency; the agency's own stands in where none is known (AG-46). */
 const { currency, load: loadPreferences } = useAgencyPreferences()
 loadPreferences()
 
 const featured = computed(() => props.budget.events?.[0] || null)
+const money = computed(() => featured.value?.currency || currency.value)
 const others = computed(() => (props.budget.events || []).slice(1))
 const used = computed(() => percent(featured.value?.spent, featured.value?.planned) ?? 0)
 const remaining = computed(() => Number(featured.value?.planned || 0) - Number(featured.value?.spent || 0))

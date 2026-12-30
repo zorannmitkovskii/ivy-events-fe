@@ -155,3 +155,47 @@ describe('the working defaults and notifications', () => {
     expect(wrapper.find('.prefs-form button[type="submit"]').exists()).toBe(false)
   })
 })
+
+describe('inherited or chosen (AG-46)', () => {
+  const origin = (wrapper, field) => wrapper.find(`[data-testid="origin-${field}"]`).text()
+
+  it('says which values are the agency\'s own, and saves only those', async () => {
+    prefsMock.mockResolvedValue({ data: { ...PREFS, currency: 'EUR', inherited: ['language', 'timezone'] } })
+    savePrefsMock.mockResolvedValue({ data: { ...PREFS, currency: 'EUR', language: 'en', inherited: ['timezone'] } })
+    const wrapper = await render()
+    expect([origin(wrapper, 'timezone'), origin(wrapper, 'currency')]).toEqual(['Inherited from Ivy', 'Chosen by the agency'])
+
+    await wrapper.findAll('.prefs-form select').at(1).setValue('en')
+    expect(origin(wrapper, 'language')).toBe('Chosen by the agency')
+    await wrapper.find('.prefs-form').trigger('submit')
+    await flushPromises()
+    expect(savePrefsMock).toHaveBeenCalledWith(expect.objectContaining({ timezone: null, currency: 'EUR', language: 'en' }))
+  })
+
+  it('gives the defaults back, and puts the values back when that fails', async () => {
+    prefsMock.mockResolvedValue({ data: { ...PREFS, currency: 'EUR', inherited: ['language', 'timezone'] } })
+    savePrefsMock.mockRejectedValueOnce(new Error('down')).mockResolvedValue({ data: { ...PREFS, inherited: ['currency', 'language', 'timezone'] } })
+    const wrapper = await render()
+    const restore = () => wrapper.find('[data-testid="restore-defaults"]')
+    const currency = () => wrapper.findAll('.prefs-form select').at(0).element.value
+
+    await restore().trigger('click')
+    await flushPromises()
+    expect(currency()).toBe('EUR')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+
+    await restore().trigger('click')
+    await flushPromises()
+    expect(savePrefsMock).toHaveBeenLastCalledWith(expect.objectContaining({ timezone: null, currency: null, language: null, notifyRsvpReminders: false }))
+    expect(currency()).toBe('MKD')
+    expect(restore().exists()).toBe(false)
+  })
+
+  it('shows a member where the values come from, without the way to change them', async () => {
+    roles.clear()
+    roles.add('AGENCY_MEMBER')
+    const wrapper = await render()
+    expect(origin(wrapper, 'currency')).toBe('Chosen by the agency')
+    expect(wrapper.find('[data-testid="restore-defaults"]').exists()).toBe(false)
+  })
+})

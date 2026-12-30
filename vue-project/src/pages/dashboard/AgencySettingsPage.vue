@@ -50,27 +50,31 @@
           <div class="prefs-grid">
             <label class="field">
               <span>{{ t('agencyScreens.settings.timezone') }}</span>
-              <input v-model="prefs.timezone" list="agency-timezones" :disabled="!isOwner" required />
+              <input v-model="prefs.timezone" list="agency-timezones" :disabled="!isOwner" required @input="chosen('timezone')" />
               <datalist id="agency-timezones">
                 <option v-for="zone in TIMEZONES" :key="zone" :value="zone" />
               </datalist>
+              <small class="origin" data-testid="origin-timezone">{{ originOf('timezone') }}</small>
             </label>
             <label class="field">
               <span>{{ t('agencyScreens.settings.currency') }}</span>
-              <select v-model="prefs.currency" :disabled="!isOwner">
+              <select v-model="prefs.currency" :disabled="!isOwner" @change="chosen('currency')">
                 <option v-for="code in currencyOptions" :key="code" :value="code">{{ code }}</option>
               </select>
+              <small class="origin" data-testid="origin-currency">{{ originOf('currency') }}</small>
             </label>
             <label class="field">
               <span>{{ t('agencyScreens.settings.language') }}</span>
-              <select v-model="prefs.language" :disabled="!isOwner">
+              <select v-model="prefs.language" :disabled="!isOwner" @change="chosen('language')">
                 <option v-for="code in LANGUAGES" :key="code" :value="code">{{ t(`agencyScreens.settings.languages.${code}`) }}</option>
               </select>
+              <small class="origin" data-testid="origin-language">{{ originOf('language') }}</small>
             </label>
           </div>
+          <p class="hint">{{ t('agencyScreens.settings.newEventsOnly') }}</p>
           <div v-if="isOwner" class="field-row">
             <button type="submit" class="btn btn-primary btn-sm" :disabled="prefsSaving">{{ t('agencySettings.save') }}</button>
-            <span v-if="prefsDefault" class="inherited">{{ t('agencySettings.inherited') }}</span>
+            <button v-if="inherited.size < INHERITABLE.length" type="button" class="btn btn-ghost btn-sm" :disabled="prefsSaving" data-testid="restore-defaults" @click="restoreDefaults">{{ t('agencyScreens.settings.restore') }}</button>
           </div>
           <p v-else class="hint">{{ t('agencyScreens.settings.ownerOnly') }}</p>
         </form>
@@ -194,7 +198,10 @@ const plan = ref(null)
 const { isOwner } = useAgencyRole()
 const { load: reloadPreferences } = useAgencyPreferences()
 const prefs = reactive({ ...PREF_DEFAULTS })
-const prefsDefault = ref(true)
+/** What the platform gives until the agency chooses its own (AG-46). */
+const INHERITABLE = ['timezone', 'currency', 'language']
+const inherited = ref(new Set(INHERITABLE))
+const originOf = (field) => t(`agencyScreens.settings.${inherited.value.has(field) ? 'originInherited' : 'originChosen'}`)
 const prefsSaving = ref(false)
 const prefsSaved = ref(false)
 const prefsError = ref('')
@@ -249,7 +256,21 @@ async function save() {
 function applyPrefs(payload) {
   if (!payload) return
   Object.assign(prefs, Object.fromEntries(Object.keys(PREF_DEFAULTS).map((key) => [key, payload[key] ?? prefs[key]])))
-  prefsDefault.value = Boolean(payload.isDefault)
+  inherited.value = new Set(payload.inherited ?? (payload.isDefault ? INHERITABLE : []))
+}
+
+function chosen(field) {
+  inherited.value = new Set([...inherited.value].filter((one) => one !== field))
+}
+
+/** Back to the platform's values, at once; put back as typed when the save fails. */
+async function restoreDefaults() {
+  const typed = { values: { ...prefs }, inherited: inherited.value }
+  Object.assign(prefs, Object.fromEntries(INHERITABLE.map((field) => [field, PREF_DEFAULTS[field]])))
+  inherited.value = new Set(INHERITABLE)
+  if (await savePrefs()) return
+  Object.assign(prefs, typed.values)
+  inherited.value = typed.inherited
 }
 
 async function loadPrefs() {
@@ -262,17 +283,23 @@ async function loadPrefs() {
 
 /** One save for both tabs that edit the preferences: they are one record on the server. */
 async function savePrefs() {
-  if (prefsSaving.value) return
+  if (prefsSaving.value) return false
   prefsSaving.value = true
   prefsSaved.value = false
   prefsError.value = ''
   try {
-    applyPrefs(payloadOf(await crmService.saveAgencySettings({ ...prefs, timezone: prefs.timezone.trim() })))
+    applyPrefs(payloadOf(await crmService.saveAgencySettings({
+      ...prefs,
+      timezone: prefs.timezone.trim(),
+      ...Object.fromEntries([...inherited.value].map((field) => [field, null])),
+    })))
     prefsSaved.value = true
     // Every screen that draws an amount reads the currency from here.
     reloadPreferences({ force: true })
+    return true
   } catch (e) {
     prefsError.value = getErrorMessage(e)
+    return false
   } finally {
     prefsSaving.value = false
   }
@@ -302,6 +329,11 @@ onMounted(() => {
 <style scoped src="../../components/agency/agency-panels.css"></style>
 
 <style scoped>
+.origin {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
 .settings-card {
   padding: 0;
   overflow: hidden;

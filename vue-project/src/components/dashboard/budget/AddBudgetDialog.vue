@@ -57,7 +57,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, watch } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
@@ -66,11 +66,14 @@ const { t } = useI18n();
 
 const props = defineProps({
   open: Boolean,
+  /** What the event is planned in; an agency's event brings its own. */
+  currency: { type: String, default: "MKD" },
 });
 
 const emit = defineEmits(["close", "save"]);
 
-const currencies = ["MKD", "EUR", "USD"];
+const USUAL = ["MKD", "EUR", "USD"];
+const currencies = computed(() => (USUAL.includes(props.currency) ? USUAL : [props.currency, ...USUAL]));
 const draft = reactive({ name: "", description: "", amount: 0, currency: "MKD" });
 const error = ref("");
 const saving = ref(false);
@@ -82,7 +85,7 @@ watch(
     draft.name = "";
     draft.description = "";
     draft.amount = 0;
-    draft.currency = "MKD";
+    draft.currency = props.currency;
     error.value = "";
   }
 );
