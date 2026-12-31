@@ -18,7 +18,7 @@
           <tbody>
             <tr v-for="row in rows" :key="row.id">
               <td><a :href="`/${row.lang}/std/${row.code}`" target="_blank" rel="noopener">{{ row.firstName }} &amp; {{ row.secondName }}</a><span class="block small muted">{{ row.design }}</span></td>
-              <td class="nowrap">{{ row.date }}<span class="block small muted">{{ row.city }}</span></td>
+              <td class="nowrap">{{ day(row.date) }}<span class="block small muted">{{ row.city }}</span></td>
               <td>{{ row.message || '—' }}</td>
               <td>{{ t(`saveTheDate.admin.status.${row.status}`) }}</td>
               <td>
@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
@@ -48,6 +49,7 @@ import { saveTheDateService } from '@/services/saveTheDate.service'
 
 /** What couples shared (TD-19), and turning off a page that offends. */
 const { t } = useI18n()
+const { day } = useAdminNames()
 const q = ref('')
 const rows = ref([])
 const numbers = ref(null)

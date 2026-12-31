@@ -2550,7 +2550,9 @@
     "showingRange": "Showing {from}–{to} of {total}",
     "preview": "Preview",
     "menu": "Menu",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "yes": "Yes",
+    "no": "No"
   },
   "tables": {
     "title": "Tables & Seating",
@@ -5845,7 +5847,14 @@
       "ORGANIZER": "Organizer",
       "VENDOR": "Vendor"
     },
-    "confirmDelete": "Take \"{name}\" off sale? Nobody will be able to buy it. Packages already bought stay as they are."
+    "confirmDelete": "Take \"{name}\" off sale? Nobody will be able to buy it. Packages already bought stay as they are.",
+    "detailsFailed": "The package did not load. Try again.",
+    "need": {
+      "name": "Enter a name.",
+      "category": "Choose a category.",
+      "type": "Choose a type.",
+      "price": "The price must be 0 or more."
+    }
   },
   "adminEvents": {
     "loadFailed": "The events could not be loaded",
@@ -5901,7 +5910,19 @@
     "qrInvitation": "Invitation",
     "activateAssign": "Activate and assign a package",
     "activeNote": "The service is active: the invitation and the gallery work. The event itself may already be over.",
-    "past": "Past"
+    "past": "Past",
+    "storageLimit": "Storage",
+    "accessUntil": "Access until",
+    "editTitle": "Edit event",
+    "createTitle": "New event",
+    "selected": "Selected: {n}",
+    "detailsFailed": "The event did not load. Try again.",
+    "need": {
+      "name": "Enter a name.",
+      "category": "Choose a category.",
+      "package": "Choose a package."
+    },
+    "dateMask": "dd.mm.yyyy"
   },
   "agencySidebar": {
     "dashboard": "Agency dashboard",
@@ -10154,5 +10175,21 @@
     ],
     "pricesLine": "Do you run events for clients?",
     "pricesLink": "The workspace for agencies"
+  },
+  "adminNames": {
+    "eventStatus": {
+      "DRAFT": "Draft",
+      "PENDING": "Awaiting payment",
+      "ACTIVE": "Active",
+      "COMPLETED": "Completed",
+      "SUSPENDED": "Paused",
+      "ARCHIVED": "Archived"
+    },
+    "packageStatus": {
+      "ACTIVE": "Active",
+      "EXPIRED": "Expired",
+      "READ_ONLY": "Read only",
+      "GRACE": "Active, renewal is late"
+    }
   }
 }

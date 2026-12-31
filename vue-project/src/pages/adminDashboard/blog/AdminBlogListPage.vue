@@ -100,6 +100,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -124,7 +125,8 @@ const FILTER_KEYS = ['q', 'category', 'status', 'locale', 'seo', 'tag']
 const PAGE_SIZE = 20
 const TYPING_DELAY_MS = 300
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { momentDay: day } = useAdminNames()
 const route = useRoute()
 const router = useRouter()
 
@@ -186,7 +188,6 @@ function syncUrl() {
   router.replace({ query })
 }
 
-const day = (iso) => new Date(iso).toLocaleDateString(locale.value)
 
 /** Green for live, gold for on its way, red for taken down, plain for a draft. */
 function toneFor(state) {

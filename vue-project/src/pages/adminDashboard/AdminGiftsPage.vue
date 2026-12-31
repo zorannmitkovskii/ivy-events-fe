@@ -37,7 +37,7 @@
             <tr v-for="gift in rows" :key="gift.id" :data-testid="`gift-${gift.id}`">
               <td>{{ gift.buyerName || '—' }}<span class="block small muted">{{ gift.buyerEmail }}</span><span v-if="gift.paidAt" class="block small muted">{{ t('gift.admin.th.bought') }}: {{ giftDay(gift.paidAt) }}</span></td>
               <td>{{ gift.recipientNames || '—' }}<span class="block small muted">{{ gift.recipientEmail }}</span><span v-if="gift.sentAt || gift.sendOn" class="block small muted">{{ sentText(gift) }}</span></td>
-              <td>{{ gift.packageType }}<span class="block small muted">{{ giftMoney(gift.amount, gift.currency, locale) }}</span></td>
+              <td>{{ packageName(gift.packageType) }}<span class="block small muted">{{ giftMoney(gift.amount, gift.currency, locale) }}</span></td>
               <td class="nowrap"><code v-if="gift.codeEndsIn">••••{{ gift.codeEndsIn }}</code><template v-else>—</template></td>
               <td><span class="chip" :class="tone(gift.status)">{{ t(`gift.admin.status.${gift.status}`) }}</span><span v-if="gift.usedAt" class="block small muted">{{ giftDay(gift.usedAt) }}</span></td>
               <td class="nowrap">{{ giftDay(gift.validUntil) || '—' }}</td>
@@ -73,6 +73,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -91,6 +92,7 @@ const OPEN = ['ACTIVE', 'HELD', 'EXPIRED']
 const PAGE_SIZE = 25
 
 const { t, locale } = useI18n()
+const { packageName } = useAdminNames()
 const route = useRoute()
 const lang = computed(() => route.params.lang || 'mk')
 const { offer, load: loadOffer } = useGiftOffer()

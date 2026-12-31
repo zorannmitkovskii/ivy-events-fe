@@ -184,6 +184,7 @@
  * part only the administrator can move. An approval needs the owner to have
  * confirmed their email; the button says so instead of failing.
  */
+import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -204,7 +205,7 @@ const TONES = { PENDING: 'warn', ACTIVE: 'ok', SUSPENDED: 'error', REJECTED: 'ne
 const PAGE_SIZE = 20
 const SEARCH_DEBOUNCE_MS = 300
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -353,14 +354,7 @@ function websiteHref(value) {
   return `https://${text}`
 }
 
-function formatDate(value) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleDateString(locale.value === 'en' ? 'en-GB' : locale.value, {
-    day: 'numeric', month: 'short', year: 'numeric',
-  })
-}
+const { momentDay: formatDate } = useAdminNames()
 
 async function act(row, work, message) {
   busy.value = row.id

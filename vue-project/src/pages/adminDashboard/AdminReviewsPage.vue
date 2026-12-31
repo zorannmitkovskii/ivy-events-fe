@@ -49,6 +49,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import { useI18n } from 'vue-i18n'
@@ -124,10 +125,7 @@ const endIndex = computed(() =>
 );
 
 
-function formatDate(d) {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString();
-}
+const { momentDay: formatDate } = useAdminNames()
 </script>
 
 <style scoped>

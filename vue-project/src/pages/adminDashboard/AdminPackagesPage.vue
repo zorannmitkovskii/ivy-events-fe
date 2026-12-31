@@ -247,6 +247,7 @@
 </template>
 
 <script setup>
+import { readable, useAdminNames } from '@/composables/useAdminNames'
 import { confirmDialog } from "@/composables/useConfirm"
 import { getErrorMessage } from "@/services/apiError"
 import { useToast } from "@/composables/useToast"
@@ -285,10 +286,10 @@ const tab = ref("packages");
 const packageCategoryOptions = Object.values(PackageCategoryEnum);
 const packageTypeOptions = Object.values(PackageTypeEnum);
 
-// Codes in the page's language; a code with no name yet shows as it is.
+// Codes in the page's language.
 const { te } = useI18n();
-const categoryLabel = (code) => (te(`adminPackages.categories.${code}`) ? t(`adminPackages.categories.${code}`) : code);
-const typeLabel = (code) => (te(`adminRevenue.packages.${code}`) ? t(`adminRevenue.packages.${code}`) : code);
+const categoryLabel = (code) => (te(`adminPackages.categories.${code}`) ? t(`adminPackages.categories.${code}`) : readable(code));
+const { packageName: typeLabel } = useAdminNames();
 
 const packages = ref([]);
 const loading = ref(true);
@@ -404,7 +405,7 @@ async function openEdit(pkg) {
         : [],
     };
   } catch {
-    formError.value = "Failed to load package details";
+    formError.value = t("adminPackages.detailsFailed");
   }
 }
 
@@ -427,10 +428,10 @@ function addFeature() {
 async function save() {
   formError.value = "";
 
-  if (!form.value.name.trim()) { formError.value = "Name is required"; return; }
-  if (!form.value.packageCategory) { formError.value = "Category is required"; return; }
-  if (!form.value.packageType) { formError.value = "Type is required"; return; }
-  if (form.value.price == null || form.value.price < 0) { formError.value = "Price must be 0 or greater"; return; }
+  if (!form.value.name.trim()) { formError.value = t("adminPackages.need.name"); return; }
+  if (!form.value.packageCategory) { formError.value = t("adminPackages.need.category"); return; }
+  if (!form.value.packageType) { formError.value = t("adminPackages.need.type"); return; }
+  if (form.value.price == null || form.value.price < 0) { formError.value = t("adminPackages.need.price"); return; }
 
   const payload = {
     name: form.value.name.trim(),

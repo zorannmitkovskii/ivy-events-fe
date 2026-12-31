@@ -203,6 +203,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import TopTable from '@/components/admin/analytics/TopTable.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useAdminNames } from '@/composables/useAdminNames'
 import { siteAnalyticsService } from '@/services/siteAnalytics.service'
 import { getErrorMessage } from '@/services/apiError'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
@@ -226,6 +227,7 @@ const SOURCE_COLS = ['visitors', 'designs', 'editors', 'signups', 'checkouts', '
 const PATH_COLS = ['prices', 'chosen', 'started', 'saved', 'checkouts', 'published']
 
 const { t, te, locale } = useI18n()
+const { moment: time, momentDay } = useAdminNames()
 
 /** An occasion by its name; a package, device or language by its code. */
 function pathName({ by, name }) {
@@ -250,15 +252,12 @@ function unwrap(response) {
 
 const windowLabel = computed(() => {
   if (!report.value) return ''
-  const from = new Date(report.value.from)
-  const to = new Date(report.value.to)
-  const fmt = new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' })
-  return `${fmt.format(from)} – ${fmt.format(to)} (${report.value.zone})`
+  return `${momentDay(report.value.from)} – ${momentDay(report.value.to)} (${report.value.zone})`
 })
 
 /** The first day there is something to read: an empty week before it is not a week without visits. */
 const pathsSince = computed(() => (report.value?.pathsSince
-  ? t('siteAnalytics.paths.since', { date: new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(new Date(report.value.pathsSince)) })
+  ? t('siteAnalytics.paths.since', { date: momentDay(report.value.pathsSince) })
   : t('siteAnalytics.paths.empty')))
 
 function money(amount) {
@@ -289,12 +288,8 @@ const sessions = ref(null)
 
 const funnelStarted = computed(() => (funnel.value?.steps?.[0]?.reached ?? 0) > 0)
 
-function time(iso) {
-  return new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
-}
-
 function clock(iso) {
-  return new Intl.DateTimeFormat(locale.value, { timeStyle: 'medium' }).format(new Date(iso))
+  return time(iso, { seconds: true }).split(', ')[1]
 }
 
 onMounted(load)

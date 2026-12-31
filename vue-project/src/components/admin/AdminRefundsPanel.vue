@@ -31,10 +31,10 @@
             <td><code>{{ row.reference || '—' }}</code></td>
             <td><code>{{ row.providerTransactionRef || '—' }}</code></td>
             <td class="nowrap">{{ money(row.amount, row.currency) }}</td>
-            <td>{{ (row.packageTypes || []).join(', ') || '—' }}</td>
+            <td>{{ packageNames(row.packageTypes) }}</td>
             <td>{{ row.eventName || t('adminPayments.awaiting.noEvent') }}</td>
             <td>{{ row.customerEmail || '—' }}</td>
-            <td class="nowrap">{{ row.paidAt ? new Date(row.paidAt).toLocaleString(locale) : '—' }}</td>
+            <td class="nowrap">{{ moment(row.paidAt) }}</td>
             <td>
               <button type="button" class="act" :data-testid="`refund-${row.reference}`" @click="open(row)">
                 {{ t('adminPayments.refunds.record') }}
@@ -84,6 +84,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -102,6 +103,7 @@ const FIELDS = [
 ]
 
 const { t, locale } = useI18n()
+const { moment, packageNames } = useAdminNames()
 const rows = ref([])
 const total = ref(0)
 const page = ref(0)

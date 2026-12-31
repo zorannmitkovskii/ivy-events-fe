@@ -15,7 +15,7 @@
       <template #filters>
         <select v-model="selectedCategory" class="filter-select">
         <option value="">{{ t('adminEvents.allCategories') }}</option>
-        <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ cat }}</option>
+        <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ kindName(cat) }}</option>
         </select>
         <select v-model="selectedStatus" class="filter-select" :aria-label="t('adminEvents.status')" data-testid="status-filter">
           <option value="">{{ t('adminEvents.allStatuses') }}</option>
@@ -30,7 +30,7 @@
 <!-- Bulk Actions -->
     <Transition name="bulk-fade">
       <div v-if="selected.size > 0" class="bulk-bar">
-        <span class="bulk-count">{{ selected.size }} selected</span>
+        <span class="bulk-count">{{ t('adminEvents.selected', { n: selected.size }) }}</span>
         <button class="bulk-btn bulk-btn--danger" @click="bulkDelete">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           {{ $t('common.delete') }}
@@ -71,18 +71,18 @@
       </template>
 
       <template #cell-category="{ row }">
-        <StatusPill tone="info">{{ row.categoryType || '—' }}</StatusPill>
+        <StatusPill tone="info">{{ kindName(row.categoryType) }}</StatusPill>
       </template>
 
       <template #cell-date="{ row }">
-        <span>{{ row.date ? shortDay(row.date, t) : t('adminOverview.undated') }}</span>
+        <span>{{ row.date ? day(row.date) : t('adminOverview.undated') }}</span>
         <span v-if="isPast(row.date)" class="text-sub past" data-testid="past">{{ t('adminEvents.past') }}</span>
       </template>
 
       <template #cell-status="{ row }">
         <span class="status" :class="statusClass(row.status)">
         <span class="status-dot"></span>
-        {{ row.status ? t(`adminOverview.status.${row.status}`) : '—' }}
+        {{ eventStatus(row.status) }}
         </span>
       </template>
 
@@ -116,7 +116,7 @@
     <div v-if="detailOpen" class="dialog-overlay" @click.self="closeDetail">
       <div class="dialog dialog--wide">
         <div class="dialog-header">
-          <h3>{{ detail?.name || 'Event Detail' }}</h3>
+          <h3>{{ detail?.name || t('adminEvents.info') }}</h3>
           <button class="dialog-close" @click="closeDetail">&times;</button>
         </div>
 
@@ -129,10 +129,10 @@
           <div class="detail-section">
             <h4 class="detail-heading">{{ t('adminEvents.info') }}</h4>
             <div class="detail-grid">
-              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.category') }}</span><StatusPill tone="info">{{ detail.categoryType }}</StatusPill></div>
-              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.status') }}</span><span class="status" :class="statusClass(detail.status)"><span class="status-dot"></span>{{ detail.status }}</span></div>
-              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.date') }}</span><span>{{ detail.date ? shortDay(detail.date, t) : t('adminOverview.undated') }}</span></div>
-              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.adminCreated') }}</span><span>{{ detail.adminCreated ? 'Yes' : 'No' }}</span></div>
+              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.category') }}</span><StatusPill tone="info">{{ kindName(detail.categoryType) }}</StatusPill></div>
+              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.status') }}</span><span class="status" :class="statusClass(detail.status)"><span class="status-dot"></span>{{ eventStatus(detail.status) }}</span></div>
+              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.date') }}</span><span>{{ detail.date ? day(detail.date) : t('adminOverview.undated') }}</span></div>
+              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.adminCreated') }}</span><span>{{ t(detail.adminCreated ? 'common.yes' : 'common.no') }}</span></div>
               <div v-if="detail.groomName" class="detail-item"><span class="detail-label">{{ t('adminEvents.groom') }}</span><span>{{ detail.groomName }}</span></div>
               <div v-if="detail.brideName" class="detail-item"><span class="detail-label">{{ t('adminEvents.bride') }}</span><span>{{ detail.brideName }}</span></div>
             </div>
@@ -167,14 +167,14 @@
             <div v-else class="pkg-list">
               <div v-for="pkg in detail.packages" :key="pkg.id" class="pkg-card">
                 <div class="pkg-header">
-                  <StatusPill tone="info">{{ pkg.packageType }}</StatusPill>
+                  <StatusPill tone="info">{{ packageName(pkg.packageType) }}</StatusPill>
                   <span class="status" :class="pkg.status === 'ACTIVE' ? 'status--green' : 'status--red'">
-                    <span class="status-dot"></span>{{ pkg.status }}
+                    <span class="status-dot"></span>{{ packageStatus(pkg.status) }}
                   </span>
                 </div>
                 <div class="pkg-details">
-                  <span>Storage limit: {{ pkg.storageLimitFormatted }}</span>
-                  <span v-if="pkg.accessUntil">Access until: {{ formatDateTime(pkg.accessUntil) }}</span>
+                  <span>{{ t('adminEvents.storageLimit') }}: {{ pkg.storageLimitFormatted || '—' }}</span>
+                  <span v-if="pkg.accessUntil">{{ t('adminEvents.accessUntil') }}: {{ momentDay(pkg.accessUntil) }}</span>
                 </div>
               </div>
             </div>
@@ -218,7 +218,7 @@
             <label>{{ t('adminEvents.packageType') }} <span class="req">*</span></label>
             <select v-model="activatePackageType" class="form-input">
               <option value="" disabled>{{ t('adminEvents.selectPackage') }}</option>
-              <option v-for="pt in packageTypeOptions" :key="pt" :value="pt">{{ pt }}</option>
+              <option v-for="pt in packageTypeOptions" :key="pt" :value="pt">{{ packageName(pt) }}</option>
             </select>
           </div>
 
@@ -238,7 +238,7 @@
     <div v-if="dialogOpen" class="dialog-overlay" @click.self="closeDialog">
       <div class="dialog">
         <div class="dialog-header">
-          <h3>{{ editingId ? 'Edit Event' : 'Create Event' }}</h3>
+          <h3>{{ t(editingId ? 'adminEvents.editTitle' : 'adminEvents.createTitle') }}</h3>
           <button class="dialog-close" @click="closeDialog">&times;</button>
         </div>
 
@@ -252,7 +252,7 @@
               <label>{{ t('adminEvents.category') }} <span class="req">*</span></label>
               <select v-model="form.categoryType" class="form-input">
                 <option value="" disabled>{{ t('adminEvents.selectCategory') }}</option>
-                <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ cat }}</option>
+                <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ kindName(cat) }}</option>
               </select>
             </div>
             <div class="form-group">
@@ -260,7 +260,7 @@
               <input
                 v-model="form.dateDisplay"
                 type="text"
-                placeholder="dd/mm/yyyy"
+                :placeholder="t('adminEvents.dateMask')"
                 maxlength="10"
                 class="form-input"
                 @input="onDateInput"
@@ -298,7 +298,7 @@
         <div class="dialog-footer">
           <button class="btn-cancel" @click="closeDialog">{{ t('adminEvents.cancel') }}</button>
           <button class="btn-save" :disabled="saving" @click="save">
-            {{ saving ? 'Saving...' : (editingId ? 'Update' : 'Create') }}
+            {{ saving ? t('common.loading') : t(editingId ? 'adminEvents.save' : 'adminEvents.create') }}
           </button>
         </div>
       </div>
@@ -307,6 +307,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
@@ -327,12 +328,12 @@ const columns = computed(() => [
 ])
 
 const { t } = useI18n();
+const { kindName, eventStatus, packageName, packageStatus, day, momentDay } = useAdminNames();
 import { ref, reactive, computed, onBeforeUnmount, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { eventsService } from "@/services/events.service";
 import { adminEventsSource } from "@/services/pagedSources";
 import { invitationTemplateService } from "@/services/invitationTemplate.service";
-import { shortDay } from "@/utils/date";
 import { todayInSkopje } from "@/utils/gift";
 import { EventCategoryEnum } from "@/enums/EventCategory";
 import { getErrorMessage } from "@/services/apiError";
@@ -503,13 +504,13 @@ const defaultForm = () => ({
 function onDateInput(e) {
   let v = e.target.value.replace(/[^0-9]/g, "");
   if (v.length > 8) v = v.slice(0, 8);
-  // Auto-insert slashes: dd/mm/yyyy
-  if (v.length >= 5) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4);
-  else if (v.length >= 3) v = v.slice(0, 2) + "/" + v.slice(2);
+  // The dots come by themselves: dd.mm.yyyy
+  if (v.length >= 5) v = v.slice(0, 2) + "." + v.slice(2, 4) + "." + v.slice(4);
+  else if (v.length >= 3) v = v.slice(0, 2) + "." + v.slice(2);
   form.value.dateDisplay = v;
   // Parse to ISO when complete
   if (v.length === 10) {
-    const [dd, mm, yyyy] = v.split("/");
+    const [dd, mm, yyyy] = v.split(".");
     form.value.date = `${yyyy}-${mm}-${dd}`;
   } else {
     form.value.date = "";
@@ -550,7 +551,7 @@ async function openEdit(event) {
       name: full.name || "",
       categoryType: full.categoryType || "",
       date: isoDate,
-      dateDisplay: isoDate ? isoDate.slice(8, 10) + "/" + isoDate.slice(5, 7) + "/" + isoDate.slice(0, 4) : "",
+      dateDisplay: isoDate ? isoDate.slice(8, 10) + "." + isoDate.slice(5, 7) + "." + isoDate.slice(0, 4) : "",
       groomName: full.invitation?.groomName || "",
       brideName: full.invitation?.brideName || "",
       location: {
@@ -563,7 +564,7 @@ async function openEdit(event) {
       invitationName: full.invitation?.invitationName || "",
     };
   } catch {
-    formError.value = "Failed to load event details";
+    formError.value = t("adminEvents.detailsFailed");
   }
 }
 
@@ -576,8 +577,8 @@ function closeDialog() {
 async function save() {
   formError.value = "";
 
-  if (!form.value.name.trim()) { formError.value = "Event name is required"; return; }
-  if (!form.value.categoryType) { formError.value = "Category is required"; return; }
+  if (!form.value.name.trim()) { formError.value = t("adminEvents.need.name"); return; }
+  if (!form.value.categoryType) { formError.value = t("adminEvents.need.category"); return; }
 
   const loc = form.value.location || {};
   const hasLocation = loc.name || loc.address || loc.lat != null;
@@ -645,7 +646,7 @@ function closeActivateDialog() {
 async function activateEvent() {
   activateError.value = "";
   if (!activatePackageType.value) {
-    activateError.value = "Please select a package type";
+    activateError.value = t("adminEvents.need.package");
     return;
   }
 
@@ -719,10 +720,6 @@ function qrUrl(text) {
   return qrImages[text] || "";
 }
 
-function formatDateTime(dt) {
-  if (!dt) return "—";
-  return new Date(dt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
 
 /* ---- delete ---- */
 const deleteError = ref("");

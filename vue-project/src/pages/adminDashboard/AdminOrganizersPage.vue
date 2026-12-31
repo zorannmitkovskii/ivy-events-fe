@@ -50,7 +50,7 @@
             :aria-label="t('adminOrganizers.changeRole')"
             @change="changeRole(row, $event.target.value)"
           >
-            <option v-for="role in ROLE_OPTIONS" :key="role" :value="role">{{ role }}</option>
+            <option v-for="role in ROLE_OPTIONS" :key="role" :value="role">{{ roleName(role) }}</option>
           </select>
           <button type="button" class="action" @click="toggleStatus(row)">
             {{ row.status === 'ACTIVE' ? t('adminOrganizers.disable') : t('adminOrganizers.enable') }}
@@ -96,7 +96,7 @@
             <ul class="drill-list">
               <li v-for="ev in workload.events" :key="ev.eventId">
                 <span class="drill-name">{{ ev.name }}</span>
-                <span class="drill-meta">{{ ev.date || '—' }} · {{ ev.status }}</span>
+                <span class="drill-meta">{{ day(ev.date) }} · {{ eventStatus(ev.status) }}</span>
                 <span class="drill-meta">
                   {{ t('adminOrganizers.drillTasks', { overdue: ev.overdueTaskCount, open: ev.openTaskCount }) }}
                 </span>
@@ -126,6 +126,7 @@
  * would order the page rather than the platform, and the busiest organizer is
  * exactly the one who would stay hidden on page three.
  */
+import { useAdminNames } from '@/composables/useAdminNames'
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { organizersService } from '@/services/organizers.service'
@@ -141,6 +142,7 @@ const POPULATION_LIMIT = 500
 const SEARCH_DEBOUNCE_MS = 300
 
 const { t } = useI18n()
+const { day, eventStatus, roleName } = useAdminNames()
 
 const rows = ref([])
 const total = ref(0)

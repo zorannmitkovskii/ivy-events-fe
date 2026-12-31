@@ -93,7 +93,7 @@ describe('AD-08: an active service is not a coming event', () => {
     await flushPromises()
     expect(api.events.mock.calls[0][0]).toMatchObject({ status: 'ACTIVE' })
     expect(page.findAll('[data-testid="past"]')).toHaveLength(1)
-    expect(page.text()).toContain('10 јун 2027')
+    expect(page.text()).toContain('10.06.2027')
     expect(page.text()).toContain('Без датум')
     expect(page.find('[data-testid="active-note"]').exists()).toBe(true)
   })

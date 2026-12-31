@@ -16,7 +16,7 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['deskto
       const path = new URL(route.request().url()).pathname.replace('/v1/api', '')
       const respond = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
       if (path === '/admin/email-templates/recipients') return respond([...others, ...people])
-      if (path === '/admin/email-templates') return respond([{ id: 't-1', name: 'Пролетна понуда' }])
+      if (path === '/admin/email-templates') return respond([{ id: 't-1', name: 'Пролетна понуда', subject: 'Тема од шаблонот' }])
       if (path === '/admin/email-templates/send/preview') {
         const { emails, subject } = route.request().postDataJSON()
         return respond({ templateName: 'Пролетна понуда', subject: subject || 'Тема од шаблонот', html: '<h2>Здраво Ана</h2><p>Нови покани.</p>', requested: emails.length, recipients: emails, unsubscribed: 0, unconfirmed: 0, duplicates: 0 })

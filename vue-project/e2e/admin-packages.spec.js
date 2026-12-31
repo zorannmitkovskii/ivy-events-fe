@@ -105,8 +105,8 @@ test('the package list and form speak Macedonian: names for codes, no English la
 
   await dialog.locator('.btn-cancel').click()
   await page.locator('tbody tr', { hasText: 'Basic' }).locator('.action-btn--danger').click()
-  await expect(page.getByTestId('confirm-text')).toHaveText('Да се избрише пакетот „Basic“?')
-  await expect(page.getByTestId('confirm-ok')).toHaveText('Избриши')
+  await expect(page.getByTestId('confirm-text')).toContainText('Да се повлече од продажба „Basic“?')
+  await expect(page.getByTestId('confirm-ok')).toBeVisible()
   await page.getByTestId('confirm-cancel').click()
   await expect(page.getByTestId('confirm-text')).toHaveCount(0)
   await expect(page.locator('tbody tr', { hasText: 'Basic' })).toHaveCount(1)

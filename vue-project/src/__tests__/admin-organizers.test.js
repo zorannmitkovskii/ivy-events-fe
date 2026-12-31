@@ -158,7 +158,7 @@ describe('what it shows', () => {
 describe('what it changes', () => {
   it('offers only organization roles — never ADMIN', async () => {
     const wrapper = await render()
-    const options = wrapper.findAll('.role-select option').map((o) => o.text())
+    const options = wrapper.findAll('.role-select option').map((o) => o.element.value)
 
     expect(new Set(options)).toEqual(new Set(['AGENCY', 'AGENCY_MEMBER', 'USER']))
   })

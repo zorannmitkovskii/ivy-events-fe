@@ -117,6 +117,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getErrorMessage } from '@/services/apiError'
@@ -266,12 +267,9 @@ function pretty(details) {
   }
 }
 
-function when(value) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'medium' })
-}
+const { moment } = useAdminNames()
+/** To the second: the order of two actions in one minute is what a log is read for. */
+const when = (value) => moment(value, { seconds: true })
 </script>
 
 <style scoped>

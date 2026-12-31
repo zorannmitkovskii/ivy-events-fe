@@ -60,12 +60,13 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getErrorMessage } from '@/services/apiError'
 import { mailOutboxService } from '@/services/mailOutbox.service'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const STATUSES = ['PENDING', 'FAILED', 'SENT', 'SKIPPED']
 
@@ -101,12 +102,7 @@ async function retry(mail) {
   }
 }
 
-function when(value) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'short' })
-}
+const { moment: when } = useAdminNames()
 </script>
 
 <style scoped>

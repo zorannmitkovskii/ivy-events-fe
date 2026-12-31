@@ -120,7 +120,7 @@ test('awaiting confirmation: keyboard only — mark paid with the CPay reference
   await expect(filter).toHaveAttribute('aria-pressed', 'true')
   const row = page.getByTestId('awaiting-row-ab12cd34ef')
   await expect(row).toContainText('Нема повратен одговор од банка')
-  await expect(row).toContainText('INV_PRO')
+  await expect(row).toContainText('Покана Pro')
   await expect(row.getByRole('link', { name: /Свадба Ана и Марко/ })).toHaveAttribute('href', /\/mk\/admin\/events\?q=/)
   await expect(page.getByTestId('awaiting-row-ff00ee11dd')).toContainText('/ok без потврда на трансакција')
 

@@ -18,13 +18,13 @@
       </template>
       <template #cell-event="{ row }">
         {{ row.eventName || '—' }}
-        <div class="muted small">{{ row.eventDate ? date(row.eventDate) : t('adminAddOns.orders.noDate') }}</div>
+        <div class="muted small">{{ row.eventDate ? day(row.eventDate) : t('adminAddOns.orders.noDate') }}</div>
       </template>
       <template #cell-customer="{ row }">
         <a v-if="row.customerEmail" :href="`mailto:${row.customerEmail}`">{{ row.customerEmail }}</a>
         <template v-else>—</template>
       </template>
-      <template #cell-paid="{ row }">{{ date(row.paidAt) }}<div class="muted small">{{ row.price }} {{ row.currency }}</div></template>
+      <template #cell-paid="{ row }">{{ momentDay(row.paidAt) }}<div class="muted small">{{ row.price }} {{ row.currency }}</div></template>
       <template #cell-actions="{ row }">
         <button v-if="done" type="button" class="btn" :disabled="saving" @click="mark(row, false)">{{ t('adminAddOns.orders.reopen') }}</button>
         <button v-else type="button" class="btn-main" :data-testid="`order-done-${row.id}`" @click="finish(row)">{{ t('adminAddOns.orders.finish') }}</button>
@@ -54,6 +54,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -64,7 +65,8 @@ import { getErrorMessage } from '@/services/apiError'
 /** Manual services that were paid and somebody on the team has to do. */
 const PAGE_SIZE = 25
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { day, momentDay } = useAdminNames()
 const rows = ref([])
 const pages = ref(1)
 const page = ref(0)
@@ -133,9 +135,6 @@ async function mark(row, finished) {
   }
 }
 
-function date(value) {
-  return value ? new Date(value).toLocaleDateString(locale.value) : '—'
-}
 </script>
 
 <style scoped>

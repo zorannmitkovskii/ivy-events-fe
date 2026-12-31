@@ -165,6 +165,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
@@ -242,14 +243,7 @@ function truncate(str, len) {
   return str.length > len ? str.slice(0, len) + "…" : str;
 }
 
-function formatDate(dateStr) {
-  if (!dateStr) return "—";
-  try {
-    return new Date(dateStr).toLocaleDateString();
-  } catch {
-    return dateStr;
-  }
-}
+const { momentDay: formatDate } = useAdminNames()
 
 /* ---- create modal ---- */
 const createModalOpen = ref(false);

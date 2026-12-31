@@ -126,7 +126,7 @@ describe('CPay round 2 (5): awaiting confirmation', () => {
     expect(wrapper.get('[data-testid="filter-awaiting"]').attributes('aria-pressed')).toBe('true')
     const first = wrapper.get('[data-testid="awaiting-row-ab12cd34ef"]')
     expect(first.text()).toContain('ab12cd34ef')
-    expect(first.text()).toContain('INV_PRO')
+    expect(first.text()).toContain('Invitation Pro')
     expect(first.text()).toContain('ana@ivy.test')
     expect(first.text()).toContain('2 h')
     expect(first.text()).toContain('No answer from the bank')

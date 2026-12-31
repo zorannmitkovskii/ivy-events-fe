@@ -2382,7 +2382,9 @@
     "showingRange": "Duke shfaqur {from}–{to} nga {total}",
     "preview": "Parapamje",
     "menu": "Menyja",
-    "notifications": "Njoftimet"
+    "notifications": "Njoftimet",
+    "yes": "Po",
+    "no": "Jo"
   },
   "tables": {
     "title": "Tavolinat dhe Vendosja",
@@ -5845,7 +5847,14 @@
       "ORGANIZER": "Organizator",
       "VENDOR": "Profesionist"
     },
-    "confirmDelete": "Të hiqet nga shitja „{name}“? Askush nuk do të mund ta blejë. Paketat e blera mbeten siç janë."
+    "confirmDelete": "Të hiqet nga shitja „{name}“? Askush nuk do të mund ta blejë. Paketat e blera mbeten siç janë.",
+    "detailsFailed": "Paketa nuk u ngarkua. Provoni përsëri.",
+    "need": {
+      "name": "Shkruani emrin.",
+      "category": "Zgjidhni kategorinë.",
+      "type": "Zgjidhni llojin.",
+      "price": "Çmimi duhet të jetë 0 ose më shumë."
+    }
   },
   "adminEvents": {
     "loadFailed": "Ngjarjet nuk mund të ngarkoheshin",
@@ -5901,7 +5910,19 @@
     "qrInvitation": "Ftesa",
     "activateAssign": "Aktivizo dhe cakto një paketë",
     "activeNote": "Shërbimi është aktiv: ftesa dhe galeria funksionojnë. Vetë ngjarja mund të ketë kaluar.",
-    "past": "Ka kaluar"
+    "past": "Ka kaluar",
+    "storageLimit": "Hapësira",
+    "accessUntil": "Qasje deri më",
+    "editTitle": "Ndrysho ngjarjen",
+    "createTitle": "Ngjarje e re",
+    "selected": "Të zgjedhura: {n}",
+    "detailsFailed": "Ngjarja nuk u ngarkua. Provoni përsëri.",
+    "need": {
+      "name": "Shkruani emrin.",
+      "category": "Zgjidhni kategorinë.",
+      "package": "Zgjidhni paketën."
+    },
+    "dateMask": "dd.mm.vvvv"
   },
   "agencySidebar": {
     "dashboard": "Paneli i agjencisë",
@@ -10154,5 +10175,21 @@
     ],
     "pricesLine": "Organizoni ngjarje për klientë?",
     "pricesLink": "Hapësira e punës për agjenci"
+  },
+  "adminNames": {
+    "eventStatus": {
+      "DRAFT": "Draft",
+      "PENDING": "Në pritje të pagesës",
+      "ACTIVE": "Aktive",
+      "COMPLETED": "E përfunduar",
+      "SUSPENDED": "E pezulluar",
+      "ARCHIVED": "E arkivuar"
+    },
+    "packageStatus": {
+      "ACTIVE": "Aktive",
+      "EXPIRED": "E skaduar",
+      "READ_ONLY": "Vetëm për lexim",
+      "GRACE": "Aktive, rinovimi vonon"
+    }
   }
 }

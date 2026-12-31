@@ -71,7 +71,7 @@
       <template #cell-email="{ row }"><div class="cell-title">{{ row.email }}</div></template>
       <template #cell-consent="{ row }"><span :class="['consent', `consent--${row.consent}`]">{{ t(`marketingSend.consent.${row.consent}`) }}</span></template>
       <template #cell-discountCode="{ row }"><span class="text-sub">{{ row.discountCode || '—' }}</span></template>
-      <template #cell-source="{ row }"><span class="pill pill--gray">{{ t(`marketingSend.source.${row.source}`) }}</span></template>
+      <template #cell-source="{ row }"><span class="pill pill--gray">{{ sourceName(row.source) }}</span></template>
       <template v-if="filtered.length" #footer>
         <ListPager v-model:page="page" :total-pages="totalPages" :from="(page - 1) * PER_PAGE + 1" :to="Math.min(page * PER_PAGE, filtered.length)" :total="filtered.length" />
       </template>
@@ -109,6 +109,7 @@
  * one id made for a review is sent with every try, so a second click, or a try
  * after a lost answer, never writes to anybody twice.
  */
+import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -124,6 +125,7 @@ const SOURCES = ['newsletter', 'legacy_discount_signup', 'contact']
 const PER_PAGE = 10
 
 const { t } = useI18n()
+const { sourceName } = useAdminNames()
 
 const columns = computed(() => [
   { key: 'checkbox', label: '' },

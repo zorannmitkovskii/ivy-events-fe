@@ -86,9 +86,9 @@
 
       <template #cell-package="{ row }">
         <template v-if="row.packages && row.packages.length">
-          <span v-for="pt in row.packages" :key="pt" class="pill pill--gray pill--gap">{{ pt }}</span>
+          <span v-for="pt in row.packages" :key="pt" class="pill pill--gray pill--gap">{{ packageName(pt) }}</span>
         </template>
-        <span v-else class="pill pill--gray">{{ row.packageType || '—' }}</span>
+        <span v-else class="pill pill--gray">{{ packageName(row.packageType) }}</span>
       </template>
 
       <template #cell-status="{ row }">
@@ -213,7 +213,7 @@
               <div class="checkbox-group checkbox-group--wrap checkbox-group--scroll">
                 <label v-for="ev in filteredEvents" :key="ev.id" class="check-label">
                   <input type="checkbox" :value="ev.id" v-model="form.eventIds" />
-                  <span>{{ ev.name || t('userDirectory.unnamed') }} — {{ ev.categoryType || '' }}</span>
+                  <span>{{ ev.name || t('userDirectory.unnamed') }} — {{ kindName(ev.categoryType) }}</span>
                 </label>
                 <span v-if="eventSearch.length >= 3 && filteredEvents.length === 0" class="no-results">
                   {{ t('userDirectory.noEvents') }}
@@ -253,6 +253,7 @@
  * organization's users by passing a different value, because there is no value
  * to pass: the server reads it from the token.
  */
+import { useAdminNames } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
@@ -301,6 +302,7 @@ const columns = computed(() => [
 ])
 
 const { t } = useI18n()
+const { packageName, kindName } = useAdminNames()
 
 /** A role by its name in the page's language; the code itself stays on hover. */
 function roleLabel(role) {

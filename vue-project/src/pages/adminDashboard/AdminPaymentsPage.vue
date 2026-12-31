@@ -127,7 +127,7 @@
             <tr v-for="row in awaiting" :key="row.id" :data-testid="`awaiting-row-${row.reference}`">
               <td><code>{{ row.reference || '—' }}</code></td>
               <td class="nowrap">{{ money(row.amount, row.currency) }}</td>
-              <td>{{ (row.packageTypes || []).join(', ') || '—' }}</td>
+              <td>{{ packageNames(row.packageTypes) }}</td>
               <td>
                 <router-link
                   v-if="row.eventId"
@@ -203,7 +203,7 @@
                 <code v-else data-testid="cpay-ref">{{ payment.providerTransactionRef || '—' }}</code>
               </td>
               <td>{{ payment.customerEmail || '—' }}</td>
-              <td>{{ (payment.bought || []).join(', ') || payment.packageType || '—' }}</td>
+              <td>{{ payment.bought?.length ? packageNames(payment.bought) : packageName(payment.packageType) }}</td>
               <td class="nowrap">{{ money(payment.amount, payment.currency) }}</td>
               <td class="nowrap">{{ payment.paidAt ? when(payment.paidAt) : '—' }}</td>
               <td class="nowrap">{{ payment.createdAt ? when(payment.createdAt) : '—' }}</td>
@@ -301,6 +301,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
@@ -355,6 +356,7 @@ const EXPORT_PAGE_SIZE = 100
 const EXPORT_MAX_PAGES = 100
 
 const { t, locale } = useI18n()
+const { packageName, packageNames, moment: when } = useAdminNames()
 
 const payments = ref([])
 const awaiting = ref([])
@@ -504,7 +506,6 @@ function money(amount, currency) {
   }
 }
 
-const when = (iso) => new Date(iso).toLocaleString(locale.value)
 
 /** How long it has waited: minutes, then hours, then days. */
 function age(minutes) {

@@ -243,6 +243,7 @@
 </template>
 
 <script setup>
+import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
@@ -299,7 +300,8 @@ const EMPTY_POST = {
   firstPublishedAt: null,
 }
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { moment: when } = useAdminNames()
 const route = useRoute()
 const router = useRouter()
 
@@ -642,7 +644,6 @@ function flash(message) {
   }, NOTICE_MS)
 }
 
-const when = (iso) => new Date(iso).toLocaleString(locale.value)
 
 /** `datetime-local` wants local time without a zone. */
 function toInputValue(date) {
