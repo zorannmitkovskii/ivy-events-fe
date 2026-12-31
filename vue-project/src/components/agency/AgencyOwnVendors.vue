@@ -44,6 +44,9 @@
               <a v-if="vendor.phone" :href="`tel:${vendor.phone.replace(/[^+\d]/g, '')}`">{{ vendor.phone }}</a>
               <a v-if="vendor.email" :href="`mailto:${vendor.email}`">{{ vendor.email }}</a>
             </small>
+            <button v-if="ratedOf(vendor)" type="button" class="own__link own__rated" data-testid="own-vendor-rating" @click="ratingsOf = vendor">
+              {{ t('vendorRating.sum', { average: decimal(ratedOf(vendor).average), count: ratedOf(vendor).count }) }}, {{ period(ratedOf(vendor)) }}
+            </button>
             <small v-if="vendor.note" class="own__note">{{ vendor.note }}</small>
             <small v-if="vendor.profile">
               <router-link :to="profileTo(vendor.profile)">{{ t('ownVendors.profile', { name: vendor.profile.name }) }}</router-link>
@@ -62,6 +65,8 @@
     </template>
 
     <VendorPricesDialog :vendor="pricesOf" :may-change="isOwner || holds('agency:finance')" @close="pricesOf = null" />
+
+    <VendorRatingsDialog :vendor="ratingsOf" :summary="ratingsOf && ratedOf(ratingsOf)" @close="ratingsOf = null" />
 
     <BaseModal :open="formOpen" :title="t(editing ? 'ownVendors.edit' : 'ownVendors.add')" @close="formOpen = false">
       <form id="own-vendor-form" class="own-form" novalidate @submit.prevent="save">
@@ -109,20 +114,25 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import VendorPricesDialog from '@/components/agency/VendorPricesDialog.vue'
+import VendorRatingsDialog from '@/components/agency/VendorRatingsDialog.vue'
+import { dayText } from '@/composables/useAdminNames'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 import { usePrivileges } from '@/composables/usePrivileges'
 import { readableVendorType } from '@/enums/VendorType.js'
 import { agencyVendorsService } from '@/services/agencyVendors.service'
+import { vendorRatingsService } from '@/services/vendorRatings.service'
 import { getErrorMessage } from '@/services/apiError'
 
 defineProps({ typeCodes: { type: Array, default: () => [] } })
 const emit = defineEmits(['changed'])
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 
 const { isOwner } = useAgencyRole()
 const { holds } = usePrivileges()
 const pricesOf = ref(null)
+const ratingsOf = ref(null)
+const ratings = ref([])
 const vendors = ref([])
 const loaded = ref(false)
 const failed = ref(false)
@@ -153,6 +163,10 @@ const profileTo = (profile) => ({
   name: 'VendorProfile',
   params: { lang: route.params.lang || 'mk', category: String(profile.type || 'all').toLowerCase(), slug: profile.slug },
 })
+
+const ratedOf = (vendor) => ratings.value.find((one) => one.vendorId === vendor.id)
+const decimal = (n) => Number(n).toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const period = ({ from, to }) => [...new Set([from, to])].map((day) => dayText(day, locale.value)).join(' – ')
 
 async function load() {
   try {
@@ -214,7 +228,10 @@ async function save() {
   if (await change(() => agencyVendorsService.save(editing.value?.id, { ...form }))) formOpen.value = false
 }
 
-onMounted(load)
+onMounted(async () => {
+  load()
+  ratings.value = await vendorRatingsService.all().catch(() => [])
+})
 defineExpose({ addFrom })
 </script>
 
@@ -236,6 +253,7 @@ defineExpose({ addFrom })
 .own__note { white-space: pre-line; }
 .own__actions { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 0 12px; }
 .own__link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ivy, inherit); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.own__rated { justify-self: start; text-align: left; }
 .own__empty { margin: 10px 0 0; color: var(--ink-3); font-size: 13px; }
 .own__error { margin: 0; color: #a4312a; font-size: 14px; }
 .own-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }

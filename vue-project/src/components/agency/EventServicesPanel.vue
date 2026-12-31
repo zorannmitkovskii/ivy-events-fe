@@ -25,6 +25,9 @@
             </template>
           </div>
           <small v-else-if="row.advanceOutcome">{{ t(`serviceBudget.outcome.${row.advanceOutcome}`) }}</small>
+          <p v-if="orderOf(row)" class="term" data-testid="work-order-state">{{ t('workOrder.name') }}: <b>{{ t(`workOrder.state.${orderOf(row).state}`) }}</b></p>
+          <p v-if="orderOf(row)?.outdated && orderOf(row).token" class="warn">{{ t('workOrder.outdated') }}</p>
+          <p v-if="ratingOf(row)" class="term">{{ t('vendorRating.yours', ratingOf(row).marks) }}</p>
           <small>{{ t('vendorPrices.taken.on', { date: dayText(row.agreedOn, locale) }) }}</small>
           <small v-if="row.cancellationTerms" class="terms">{{ t('vendorPrices.cancellation') }}: {{ row.cancellationTerms }}</small>
         </div>
@@ -32,7 +35,9 @@
           <strong v-if="row.amount != null">{{ money(row.amount, row.currency) }}</strong>
           <button type="button" class="link" :aria-label="`${t('serviceBooking.open')}: ${row.vendorName}, ${row.service}`" data-testid="service-book" @click="booking = row">{{ t('serviceBooking.open') }}</button>
           <button v-if="mayChange && row.state === 'CONFIRMED' && row.budget?.agreed !== row.amount" type="button" class="link" :aria-label="`${t('serviceBudget.open')}: ${row.vendorName}, ${row.service}`" data-testid="service-to-budget" @click="budgeting = row">{{ t('serviceBudget.open') }}</button>
-          <button v-if="mayChange && !row.budget" type="button" class="link" :aria-label="`${t('common.delete')}: ${row.vendorName}, ${row.service}`" @click="remove(row)">{{ t('common.delete') }}</button>
+          <button v-if="mayChange && row.state !== 'CANCELLED'" type="button" class="link" :aria-label="`${t('workOrder.name')}: ${row.vendorName}, ${row.service}`" data-testid="work-order-open" @click="ordering = row">{{ t('workOrder.name') }}</button>
+          <button v-if="row.state === 'CONFIRMED' && row.date < localToday()" type="button" class="link" :aria-label="`${t('vendorRating.rate')}: ${row.vendorName}, ${row.service}`" data-testid="service-rate" @click="rating = row">{{ t('vendorRating.rate') }}</button>
+          <button v-if="mayChange && !row.budget && !KEPT.includes(row.state)" type="button" class="link" :aria-label="`${t('common.delete')}: ${row.vendorName}, ${row.service}`" @click="remove(row)">{{ t('common.delete') }}</button>
         </div>
       </li>
     </ul>
@@ -41,9 +46,13 @@
     </p>
     <p v-if="problem && !open" class="err" role="alert">{{ problem }}</p>
 
-    <ServiceBookingDialog :event-id="eventId" :event-date="eventDate" :service="booking" @close="booking = null" @saved="take" />
+    <ServiceBookingDialog :event-id="eventId" :event-date="eventDate" :service="booking" @close="booking = null" @saved="booked" />
 
     <ServiceToBudgetDialog :event-id="eventId" :service="budgeting" @close="budgeting = null" @saved="take" />
+
+    <WorkOrderDialog :event-id="eventId" :event-date="eventDate" :service="ordering" :desk="desk" @close="ordering = null" @changed="desk = $event" />
+
+    <ServiceRatingDialog :event-id="eventId" :service="rating" :rating="rating && ratingOf(rating)" @close="rating = null" @saved="ratings = $event; rating = null" />
 
     <BaseModal :open="open" :title="t('vendorPrices.taken.add')" @close="open = false">
       <form id="take-service" class="form" novalidate @submit.prevent="save">
@@ -70,11 +79,16 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
 import ServiceBookingDialog from '@/components/agency/ServiceBookingDialog.vue'
 import ServiceToBudgetDialog from '@/components/agency/ServiceToBudgetDialog.vue'
+import ServiceRatingDialog from '@/components/agency/ServiceRatingDialog.vue'
+import WorkOrderDialog from '@/components/agency/WorkOrderDialog.vue'
 import { dayText } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
+import { localToday } from '@/composables/useLeadPipeline'
 import { agencyVendorsService } from '@/services/agencyVendors.service'
 import { getErrorMessage } from '@/services/apiError'
 import { eventsService } from '@/services/events.service'
+import { vendorRatingsService } from '@/services/vendorRatings.service'
+import { workOrdersService } from '@/services/workOrders.service'
 import { bookingTerm } from '@/utils/bookingTerm'
 import { formatMoney } from '@/utils/agencyFormat'
 
@@ -88,6 +102,10 @@ const failed = ref(false)
 const open = ref(false)
 const booking = ref(null)
 const budgeting = ref(null)
+const ordering = ref(null)
+const rating = ref(null)
+const desk = ref({ orders: [], papers: [] })
+const ratings = ref([])
 const eventDate = ref('')
 const priceId = ref('')
 const quantity = ref(1)
@@ -99,8 +117,26 @@ const chosen = computed(() => valid.value.find((price) => price.id === priceId.v
 const money = (value, currency) => formatMoney(value, currency, locale.value)
 const line = (row) => row.unitPrice == null ? `× ${row.quantity}` : `${money(row.unitPrice, row.currency)} ${t(`vendorPrices.per.${row.unit}`)} × ${row.quantity}`
 
+/** What a vendor had agreed to stays written, also when it is cancelled (AG-89). */
+const KEPT = ['CONFIRMED', 'CANCELLED', 'DATE_CHANGED']
+const orderOf = (row) => desk.value.orders.find((order) => order.serviceId === row.id)
+const ratingOf = (row) => ratings.value.find((one) => one.serviceId === row.id)
 const termOf = (row) => [bookingTerm(row, locale.value), row.resource].filter(Boolean).join(' · ')
 const clashText = (clash) => t(clash.event ? 'serviceBooking.conflict' : 'serviceBooking.conflictOther', { event: clash.event, term: bookingTerm(clash, locale.value) })
+
+/** A cancelled service took its work order with it. */
+function booked(list) {
+  take(list)
+  return loadBeside(props.eventId)
+}
+
+/** The orders and marks are beside the services: without them the list still stands. */
+async function loadBeside(id) {
+  const [orders, mine] = await Promise.all([props.mayChange ? workOrdersService.all(id).catch(() => null) : null, vendorRatingsService.mine(id).catch(() => null)])
+  if (id !== props.eventId) return
+  desk.value = orders || { orders: [], papers: [] }
+  ratings.value = mine || []
+}
 
 function take(list) {
   rows.value = list
@@ -124,6 +160,7 @@ async function load() {
     prices.value = terms.map((price) => ({ ...price, vendorName: names.get(price.agencyVendorId) }))
     failed.value = false
     loaded.value = true
+    await loadBeside(id)
     const event = await eventsService.getById(id).catch(() => null)
     eventDate.value = (event?.data ?? event)?.date || ''
   } catch {
@@ -144,6 +181,7 @@ async function run(action) {
   problem.value = ''
   try {
     take(await action())
+    await loadBeside(props.eventId)
   } catch (failure) {
     problem.value = getErrorMessage(failure)
   } finally {
