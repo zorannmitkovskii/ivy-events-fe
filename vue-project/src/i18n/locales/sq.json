@@ -1895,7 +1895,7 @@
       "confirmed": "{name} e pranoi ftesën",
       "declined": "{name} e refuzoi ftesën",
       "replied": "{name} iu përgjigj ftesës",
-      "possibleDuplicate": "{name} është përgjigjur tashmë, dhe erdhi një përgjigje e re, e ndryshme me të njëjtin emër. Lista nuk u ndryshua — kontrollo nëse është i njëjti mysafir."
+      "possibleDuplicate": "Përgjigjja nga {name} pret kontroll: në listë ka tashmë një mysafir me atë emër. Hapni „Mysafirët“ dhe vendosni nëse është i njëjti person."
     },
     "taskActions": {
       "done": "E kryer",
@@ -10305,5 +10305,30 @@
     },
     "notSaved": "Nuk u ruajt. Provoni përsëri.",
     "notDeleted": "„{name}“ nuk u fshi. Provoni përsëri."
+  },
+  "waitingReplies": {
+    "title": "Përgjigje për t’u kontrolluar: {n}",
+    "lead": "Këto përgjigje erdhën përmes ftesës, por nuk është e sigurt nga kush janë. Lista nuk ndryshon derisa të vendosni.",
+    "reason": {
+      "SAME_NAME": "Në listë ka tashmë një mysafir me emrin {name}. A është i njëjti person?",
+      "ANSWERED_BEFORE": "{name} është përgjigjur tashmë, ndërsa tani erdhi një përgjigje tjetër.",
+      "GONE": "Mysafiri {name} ndërkohë është hequr nga lista."
+    },
+    "reply": "Përgjigje e re",
+    "listed": "Në listën tuaj",
+    "same": "I njëjti mysafir, përditëso",
+    "other": "Person tjetër, shto",
+    "drop": "Mos e merr parasysh",
+    "confirmDrop": "Përgjigjja nga {name} nuk do të merret parasysh. Lista mbetet siç është.",
+    "table": "Tavolina: {table}",
+    "allergies": "Alergji: {text}",
+    "people": "{n} persona",
+    "history": "Përgjigjet e mëparshme",
+    "status": {
+      "CONFIRMED": "Vjen",
+      "DECLINED": "Nuk vjen",
+      "PENDING": "Pa përgjigje",
+      "INVITED": "I ftuar, pa përgjigje"
+    }
   }
 }

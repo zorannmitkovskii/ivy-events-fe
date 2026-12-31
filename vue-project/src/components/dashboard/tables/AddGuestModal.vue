@@ -113,6 +113,7 @@
           rows="2"
         />
       </div>
+        <GuestAnswerHistory v-if="open && isEdit" :guest-id="String(guest.id)" />
       </template>
       <!-- A save the server refused stays visible here, beside the fields. -->
       <p v-if="error" class="err" role="alert">{{ error }}</p>
@@ -135,6 +136,7 @@ import { ref, watch, computed, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
+import GuestAnswerHistory from "@/components/dashboard/guests/GuestAnswerHistory.vue";
 import HouseholdFields from "@/components/dashboard/guests/HouseholdFields.vue";
 import { partySize } from "@/utils/partySize";
 import { DIETARY_CODES, emptyHousehold, householdBody, householdErrors, householdFrom, newMember } from "@/utils/householdForm";

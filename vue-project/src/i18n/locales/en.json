@@ -2075,7 +2075,7 @@
       "confirmed": "{name} accepted the invitation",
       "declined": "{name} declined the invitation",
       "replied": "{name} replied to the invitation",
-      "possibleDuplicate": "{name} has already replied, and a new, different reply came under the same name. The list was not changed — check whether it is the same guest."
+      "possibleDuplicate": "A reply from {name} is waiting to be checked: a guest with that name is already on the list. Open “Guests” and decide whether it is the same person."
     },
     "taskActions": {
       "done": "Done",
@@ -10305,5 +10305,30 @@
     },
     "notSaved": "Not saved. Try again.",
     "notDeleted": "“{name}” was not deleted. Try again."
+  },
+  "waitingReplies": {
+    "title": "Replies to check: {n}",
+    "lead": "These replies came through the invitation, but it is not certain who sent them. The list stays as it is until you decide.",
+    "reason": {
+      "SAME_NAME": "There is already a guest called {name} on the list. Is it the same person?",
+      "ANSWERED_BEFORE": "{name} has already replied, and now a different answer has arrived.",
+      "GONE": "The guest {name} has since been removed from the list."
+    },
+    "reply": "New reply",
+    "listed": "On your list",
+    "same": "Same guest, update",
+    "other": "Somebody else, add",
+    "drop": "Ignore it",
+    "confirmDrop": "The reply from {name} will not be used. The list stays as it is.",
+    "table": "Table: {table}",
+    "allergies": "Allergies: {text}",
+    "people": "{n} people",
+    "history": "Earlier answers",
+    "status": {
+      "CONFIRMED": "Coming",
+      "DECLINED": "Not coming",
+      "PENDING": "No answer",
+      "INVITED": "Invited, no answer"
+    }
   }
 }

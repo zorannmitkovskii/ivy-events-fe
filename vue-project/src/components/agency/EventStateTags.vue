@@ -9,7 +9,7 @@
         class="tag-add"
         :aria-label="`${t('agencyWork.invitation.add')}: ${row.name}`"
         data-testid="event-add-invitation"
-        @click.stop="openEvent(row, 'invitations')"
+        @click.stop="openEvent(row, 'invitations?then=edit')"
         @keydown.enter.stop
       >{{ t('agencyWork.invitation.add') }}</button>
     </template>

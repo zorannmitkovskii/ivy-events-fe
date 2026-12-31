@@ -168,7 +168,7 @@ test('"Add invitation" in the list opens the choice of design for that event', a
   await open(page)
   await page.goto('/mk/agency/events')
   await page.getByTestId('event-add-invitation').click()
-  await expect(page).toHaveURL(/events\/invitations$/)
+  await expect(page).toHaveURL(/events\/invitations\?then=edit$/)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('onboarding_state_v1')).eventId)).toBe(PLAN)
 })
 

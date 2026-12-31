@@ -27,7 +27,8 @@ export function useInvitationEditorLink() {
   const readFor = ref(null)
   let inFlight = null
 
-  const pickerTo = computed(() => ({ name: 'dashboard.invitations', params: { lang: lang.value }, query: { from: 'dashboard' } }))
+  const pickerTo = computed(() => ({ name: 'dashboard.invitations', params: { lang: lang.value }, // An invitation added to a planned event goes on in the editor (AG-12).
+    query: { from: 'dashboard', ...(withoutInvitation.value && { then: 'edit' }) } }))
 
   /** Reads the selected event's design once (again after a switch of event). */
   async function resolve() {

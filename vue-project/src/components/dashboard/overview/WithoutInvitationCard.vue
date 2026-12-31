@@ -13,7 +13,7 @@
       <router-link
         v-if="mayAddInvitation"
         class="btn btn-ghost btn-sm"
-        :to="{ name: 'dashboard.invitations', params: { lang }, query: { from: 'dashboard' } }"
+        :to="{ name: 'dashboard.invitations', params: { lang }, query: { from: 'dashboard', then: 'edit' } }"
         data-testid="without-add-invitation"
       >{{ t('agencyWork.invitation.add') }}</router-link>
     </div>
