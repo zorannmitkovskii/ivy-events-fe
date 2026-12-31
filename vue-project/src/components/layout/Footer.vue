@@ -81,7 +81,7 @@ const columns = computed(() => [
     links: [
       { labelKey: 'footer.links.designs', to: `/${lang.value}/designs` },
       ...(has.vendors ? [{ labelKey: 'footer.links.vendors', to: `/${lang.value}/vendors` }] : []),
-      { labelKey: 'footer.links.becomeVendor', to: `/${lang.value}/become-vendor` },
+      ...(has.intake ? [{ labelKey: 'footer.links.becomeVendor', to: `/${lang.value}/become-vendor` }] : []),
       { labelKey: 'footer.links.forAgencies', to: `/${lang.value}/za-agencii` },
       { labelKey: 'footer.links.pricing', to: `/${lang.value}/packages` },
       { labelKey: 'footer.links.qrGallery', to: `/${lang.value}/qr-galerija` },

@@ -5,7 +5,7 @@
       <div class="wrap">
         <!-- "Find a professional" is said once there is somebody to find (R30-15). -->
         <h1>{{ t(heading) }}</h1>
-        <p v-if="status !== 'loading'" class="lead">{{ t(status === 'empty' ? 'directory.vendorsLead' : 'directory.lead') }}</p>
+        <p v-if="status !== 'loading'" class="lead">{{ t(lead) }}</p>
       </div>
     </section>
 
@@ -56,14 +56,16 @@
       <button type="button" class="btn btn-ghost" @click="load">{{ t('directory.retry') }}</button>
     </div>
     <div v-else-if="status === 'empty'" class="state" data-testid="directory-empty">
-      <h2>{{ t('directory.stepsTitle') }}</h2>
-      <ol class="how-to">
-        <li v-for="step in ['step1', 'step2', 'step3']" :key="step">{{ t(`directory.${step}`) }}</li>
-      </ol>
+      <template v-if="has.directory && has.intake">
+        <h2>{{ t('directory.stepsTitle') }}</h2>
+        <ol class="how-to">
+          <li v-for="step in ['step1', 'step2', 'step3']" :key="step">{{ t(`directory.${step}`) }}</li>
+        </ol>
+      </template>
       <!-- Somebody signed in came from their own work and goes back to it; only
            a visitor is asked whether they are a vendor (VS-06). -->
       <router-link v-if="home" class="btn btn-primary" :to="home" data-testid="directory-back">{{ t(homeLabel) }}</router-link>
-      <router-link v-else class="btn btn-primary" :to="{ name: 'BecomeVendor' }">{{ t('directory.openProfile') }}</router-link>
+      <router-link v-else-if="has.intake" class="btn btn-primary" :to="{ name: 'BecomeVendor' }">{{ t('directory.openProfile') }}</router-link>
     </div>
     <div v-else-if="status === 'no-match'" class="state" data-testid="directory-no-match">
       <p>{{ t('directory.noResults') }}</p>
@@ -93,7 +95,7 @@
       </button>
     </nav>
 
-    <aside v-if="status !== 'empty'" class="join">
+    <aside v-if="status !== 'empty' && has.intake" class="join">
       <div>
         <h2>{{ t('vendorJoin.directoryTitle') }}</h2>
         <p>{{ t('vendorJoin.directoryText') }}</p>
@@ -117,6 +119,7 @@ import { tagsService } from '@/services/tags.service'
 import VendorDirectoryCard from '@/components/vendor/VendorDirectoryCard.vue'
 import { setNoindex } from '@/composables/useDocumentSeo'
 import { useVendorTypes } from '@/composables/usePublicCatalog'
+import { usePublicContent } from '@/composables/usePublicContent'
 
 /** Every trade the backend lists, so a vendor in any of them can be filtered for. */
 const { codes: TYPES, load: loadVendorTypes } = useVendorTypes()
@@ -129,6 +132,7 @@ const router = useRouter()
 const home = computed(() => (isAuthenticated() ? homeForCurrentUser(locale.value) : null))
 const homeLabel = computed(() => (home.value?.includes('/dashboard/events/') ? 'directory.backToEvent' : 'directory.backToPanel'))
 
+const { has, loadSurfaces } = usePublicContent()
 const results = ref([])
 const featured = ref([])
 const cities = ref([])
@@ -155,6 +159,7 @@ const filters = reactive({
 })
 
 onMounted(async () => {
+  loadSurfaces()
   loadCities()
   loadTags()
   await load()
@@ -175,6 +180,12 @@ watch(() => [route.query, route.params.category], () => {
 const heading = computed(() => ({
   loading: 'directory.neutral', empty: 'directory.vendorsHeading',
 }[status.value] || 'directory.heading'))
+
+const lead = computed(() => {
+  if (status.value !== 'empty') return 'directory.lead'
+  if (!has.directory) return 'directory.closedLead'
+  return has.intake ? 'directory.vendorsLead' : 'directory.emptyLead'
+})
 
 /** An empty directory, or a trade nobody is in, is not a search result; with the first profile it is again. */
 watch([status, () => route.fullPath, locale], ([now]) => {

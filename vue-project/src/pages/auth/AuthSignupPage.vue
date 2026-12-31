@@ -43,7 +43,7 @@
       -->
       <div class="segmented">
         <label
-          v-for="option in ACCOUNT_TYPES"
+          v-for="option in accountTypes"
           :key="option"
           class="segment"
           :class="{ picked: accountType === option }"
@@ -309,6 +309,7 @@ import { setEmail, setTempPassword, setTempUsername, clearTempCredentials } from
 import { forgetSignupForm, rememberedSignupForm, rememberSignupForm } from "@/store/signupForm.store";
 import { passwordProblems } from "@/utils/passwordRules";
 import { trackStep } from "@/composables/useSiteAnalytics";
+import { usePublicContent } from "@/composables/usePublicContent";
 import { ApiError } from "@/services/apiError";
 import { clearVendorDraft, emptyVendorBasics, stashVendorDraft, vendorBasicsComplete } from "@/services/vendorOnboarding.service";
 import { useI18n } from "vue-i18n";
@@ -351,6 +352,11 @@ const VENDOR = "VENDOR";
 const ACCOUNT_TYPES = ["PERSONAL", AGENCY, VENDOR];
 
 const { t: tApp } = useI18n();
+const { has: open, loadSurfaces } = usePublicContent();
+onMounted(loadSurfaces);
+/** No new vendors while sign-up for them is closed (VD-31). */
+const accountTypes = computed(() => ACCOUNT_TYPES.filter((type) => type !== VENDOR || open.intake));
+watch(() => open.intake, (intake) => { if (!intake && accountType.value === VENDOR) accountType.value = "PERSONAL"; });
 const typeLabel = (type) => (type === VENDOR ? tApp("vendorJoin.option") : t(`register.${type.toLowerCase()}`));
 const typeHint = (type) => (type === VENDOR ? tApp("vendorJoin.optionHint") : t(`register.${type.toLowerCase()}Hint`));
 

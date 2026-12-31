@@ -4889,7 +4889,9 @@
     "stepsTitle": "Si hapet një profil",
     "step1": "Hapni një llogari dhe shkruani emrin e biznesit, çfarë bëni, qytetin dhe telefonin.",
     "step2": "Plotësojeni profilin me përshkrim, foto dhe paketa. Derisa e rregulloni, e shihni vetëm ju.",
-    "step3": "Dërgojeni për miratim. Sapo ta miratojmë, çiftet dhe agjencitë e shohin në drejtori dhe ju shkruajnë drejtpërdrejt."
+    "step3": "Dërgojeni për miratim. Sapo ta miratojmë, çiftet dhe agjencitë e shohin në drejtori dhe ju shkruajnë drejtpërdrejt.",
+    "closedLead": "Drejtoria ende nuk është e hapur.",
+    "emptyLead": "Në drejtori ende nuk ka ofrues."
   },
   "vendorProfile": {
     "notFound": "Ky profil nuk është i disponueshëm.",
@@ -5165,7 +5167,8 @@
       "AGENCY_TRANSFER_ACCEPTED": "U pranua pronësia",
       "AGENCY_CLOSING_ASKED": "U kërkua mbyllja e agjencisë",
       "AGENCY_CLOSING_WITHDRAWN": "U tërhoq kërkesa për mbyllje",
-      "AGENCY_CLOSING_REFUSED": "U refuzua kërkesa për mbyllje"
+      "AGENCY_CLOSING_REFUSED": "U refuzua kërkesa për mbyllje",
+      "VENDOR_SURFACE_CHANGED": "U ndryshua dukshmëria e ofruesve"
     },
     "entities": {
       "event": "Ngjarje",
@@ -9247,7 +9250,9 @@
     "directoryTitle": "Ofroni shërbime për evente?",
     "directoryText": "Hapni një profil falas dhe merrni kërkesa nga çiftet.",
     "checkFailed": "Nuk mundëm të kontrollojmë nëse e keni tashmë një profil. Asgjë nuk u ndryshua.",
-    "checkAgain": "Kontrollo përsëri"
+    "checkAgain": "Kontrollo përsëri",
+    "closedTitle": "Tani nuk pranojmë ofrues të rinj",
+    "closedText": "Kush ka tashmë profil, hyn si më parë. Provoni përsëri më vonë."
   },
   "vendorStatus": {
     "DRAFT": {
@@ -12276,5 +12281,13 @@
     "close": "Mbylle agjencinë",
     "refuse": "Refuzo",
     "closeSure": "„{name}“ mbyllet dhe ekipi i saj nuk mund të kyçet më. Asgjë nuk fshihet."
+  },
+  "vendorSurfaces": {
+    "title": "Ofruesit në faqen publike",
+    "explain": "Ofruesit ekzistues hyjnë në panelin e tyre edhe kur të dyja janë të fikura.",
+    "directory": "Drejtoria mund të kërkohet",
+    "directoryHint": "E fikur: askush nuk shihet në kërkim, filtra dhe sugjerime. Lidhja e ndarë e një profili të miratuar hapet ende.",
+    "intake": "Pranohen ofrues të rinj",
+    "intakeHint": "E fikur: butonat për hapje profili mungojnë dhe serveri nuk hap të ri."
   }
 }

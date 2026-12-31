@@ -7,6 +7,11 @@
       <p class="error">{{ t('vendorJoin.checkFailed') }}</p>
       <ButtonMain :label="t('vendorJoin.checkAgain')" variant="main" class="cta" @click="findExisting" />
     </div>
+    <div v-else-if="!has.intake" data-testid="become-vendor-closed">
+      <h1 class="title">{{ t('vendorJoin.closedTitle') }}</h1>
+      <p class="subtitle">{{ t('vendorJoin.closedText') }}</p>
+      <button type="button" class="back" @click="leave">{{ t('vendorJoin.back') }}</button>
+    </div>
     <template v-else>
     <p class="tag">{{ t('vendorJoin.option') }}</p>
     <h1 class="title">{{ t('auth.signup.vendor.title') }}</h1>
@@ -47,6 +52,7 @@ import AuthShell from '@/components/auth/AuthShell.vue'
 import BusinessIntro from '@/components/auth/BusinessIntro.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
 import VendorBasicsFields from '@/components/vendor/VendorBasicsFields.vue'
+import { usePublicContent } from '@/composables/usePublicContent'
 import { useVendorProfile } from '@/composables/useVendorProfile'
 import { homeForCurrentUser } from '@/router/landing'
 import { hasRole } from '@/services/auth.service'
@@ -69,7 +75,9 @@ const worksForAVendor = () => hasRole('VENDOR') || hasRole('VENDOR_MEMBER')
 /** checking · failed · null: nothing found, the form is theirs to fill in */
 const existing = ref(worksForAVendor() ? 'checking' : null)
 
+const { has, loadSurfaces } = usePublicContent()
 onMounted(findExisting)
+onMounted(loadSurfaces)
 
 /** Somebody who already has a vendor profile has nothing to open. */
 async function findExisting() {

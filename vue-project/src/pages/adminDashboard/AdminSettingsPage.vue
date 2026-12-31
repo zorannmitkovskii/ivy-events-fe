@@ -70,6 +70,8 @@
       <p v-if="error" class="error" role="alert">{{ error }}</p>
     </section>
 
+    <VendorSurfacesPanel />
+
     <FlowPanel />
   </div>
 </template>
@@ -87,6 +89,7 @@
  * once the server has said whose window it is, and only the newest choice may
  * fill it: a slow answer about the agency picked before is dropped.
  */
+import VendorSurfacesPanel from '@/components/admin/VendorSurfacesPanel.vue'
 import FlowPanel from '@/components/admin/FlowPanel.vue'
 import { flowService } from '@/services/flow.service'
 import PageHeader from '@/components/ui/PageHeader.vue'
