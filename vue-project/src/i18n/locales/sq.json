@@ -7641,7 +7641,14 @@
         "INQUIRY_IN_CONVERSATION": "Vazhdo bisedën",
         "BOOKING_HELD": "Konfirmo datën",
         "UPCOMING": "Shiko datën e radhës"
-      }
+      },
+      "nextJob": "Angazhimi i radhës i konfirmuar",
+      "expiring": "Oferta që po skadojnë",
+      "noExpiring": "Asnjë ofertë nuk skadon së shpejti.",
+      "held": "Termine të mbajtura",
+      "noHeld": "Nuk ka termine të mbajtura.",
+      "noDeadline": "Pa afat, pret konfirmim",
+      "showAll": "Shfaq të gjitha ({n})"
     },
     "kpi": {
       "newInquiries": "Kërkesa të reja",
@@ -7652,7 +7659,11 @@
       "upcomingNote": "Në 60 ditët e ardhshme",
       "microsite": "Mikro-faqja",
       "micrositeLiveNote": "Shiko pamjen",
-      "micrositeDraftNote": "Përgatite dhe publikoje"
+      "micrositeDraftNote": "Përgatite dhe publikoje",
+      "expiring": "Oferta që po skadojnë",
+      "expiringNote": "Në 3 ditët e ardhshme",
+      "held": "Termine të mbajtura",
+      "heldNote": "Presin konfirmim"
     },
     "activity": {
       "title": {

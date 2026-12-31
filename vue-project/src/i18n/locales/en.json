@@ -7641,7 +7641,14 @@
         "INQUIRY_IN_CONVERSATION": "Continue the conversation",
         "BOOKING_HELD": "Confirm a date",
         "UPCOMING": "See the next date"
-      }
+      },
+      "nextJob": "Next confirmed job",
+      "expiring": "Offers about to expire",
+      "noExpiring": "No offer expires soon.",
+      "held": "Held dates",
+      "noHeld": "No held dates.",
+      "noDeadline": "No deadline, awaiting confirmation",
+      "showAll": "Show all ({n})"
     },
     "kpi": {
       "newInquiries": "New inquiries",
@@ -7652,7 +7659,11 @@
       "upcomingNote": "In the next 60 days",
       "microsite": "Microsite",
       "micrositeLiveNote": "Review how it looks",
-      "micrositeDraftNote": "Prepare and publish"
+      "micrositeDraftNote": "Prepare and publish",
+      "expiring": "Offers about to expire",
+      "expiringNote": "In the next 3 days",
+      "held": "Held dates",
+      "heldNote": "Awaiting confirmation"
     },
     "activity": {
       "title": {

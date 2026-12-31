@@ -25,11 +25,21 @@
           <strong>{{ home.kpis.awaitingReply }}</strong>
           <small>{{ t('vendorWork.kpi.awaitingReplyNote') }}</small>
         </RouterLink>
-        <RouterLink v-if="home.kpis.upcomingEngagements != null" class="kpi" :to="{ name: 'vendor.calendar' }">
+        <a v-if="home.kpis.upcomingEngagements != null" class="kpi" href="#upcoming">
           <span>{{ t('vendorWork.kpi.upcoming') }}</span>
           <strong>{{ home.kpis.upcomingEngagements }}</strong>
           <small>{{ t('vendorWork.kpi.upcomingNote') }}</small>
-        </RouterLink>
+        </a>
+        <a v-if="home.kpis.expiringQuotes != null" class="kpi" href="#expiring" data-testid="kpi-expiring">
+          <span>{{ t('vendorWork.kpi.expiring') }}</span>
+          <strong>{{ home.kpis.expiringQuotes }}</strong>
+          <small>{{ t('vendorWork.kpi.expiringNote') }}</small>
+        </a>
+        <a v-if="home.kpis.heldDates != null" class="kpi" href="#held" data-testid="kpi-held">
+          <span>{{ t('vendorWork.kpi.held') }}</span>
+          <strong>{{ home.kpis.heldDates }}</strong>
+          <small>{{ t('vendorWork.kpi.heldNote') }}</small>
+        </a>
         <RouterLink v-if="opens('vendor.microsite')" class="kpi" :to="{ name: 'vendor.microsite' }">
           <span>{{ t('vendorWork.kpi.microsite') }}</span>
           <strong>{{ home.kpis.micrositePublished ? t('vendorWork.microsite.live') : t('vendorWork.microsite.draft') }}</strong>
@@ -68,7 +78,38 @@
         </section>
       </div>
 
-      <div v-if="home.kpis.upcomingEngagements != null" class="section-line">
+      <p v-if="home.nextConfirmed" class="card next-job" data-testid="next-confirmed">
+        {{ t('vendorWork.home.nextJob') }}: <b>{{ momentText(home.nextConfirmed.startsAt, locale) }}</b> · {{ nameOf(home.nextConfirmed) }}
+      </p>
+
+      <div v-if="home.kpis.expiringQuotes != null || home.kpis.heldDates != null" class="two-col answers">
+        <section v-if="home.kpis.expiringQuotes != null" id="expiring" class="card" aria-labelledby="expiring-title">
+          <h3 id="expiring-title">{{ t('vendorWork.home.expiring') }}</h3>
+          <ul v-if="home.expiringQuotes?.length" class="lines" data-testid="expiring-list">
+            <li v-for="quote in home.expiringQuotes" :key="quote.quoteId" class="line">
+              <RouterLink class="activity" :to="{ name: 'vendor.inbox', query: { inquiry: quote.inquiryId } }">
+                <b>{{ quote.title || t('deals.quoteTitle') }} · {{ formatMoney(quote.total, quote.currency, locale) }}</b>
+                <small>{{ quote.clientName || t('inbox.someone') }} · {{ t('quotes.expires', { when: momentText(quote.expiresAt, locale) }) }}</small>
+              </RouterLink>
+            </li>
+          </ul>
+          <p v-else class="empty">{{ t('vendorWork.home.noExpiring') }}</p>
+        </section>
+        <section v-if="home.kpis.heldDates != null" id="held" class="card" aria-labelledby="held-title">
+          <h3 id="held-title">{{ t('vendorWork.home.held') }}</h3>
+          <ul v-if="home.heldDates?.length" class="lines" data-testid="held-list">
+            <li v-for="booking in home.heldDates" :key="booking.bookingId" class="line">
+              <div>
+                <b>{{ momentText(booking.startsAt, locale) }} · {{ nameOf(booking) }}</b>
+                <small>{{ booking.holdUntil ? t('deals.heldUntil', { when: momentText(booking.holdUntil, locale) }) : t('vendorWork.home.noDeadline') }}</small>
+              </div>
+            </li>
+          </ul>
+          <p v-else class="empty">{{ t('vendorWork.home.noHeld') }}</p>
+        </section>
+      </div>
+
+      <div v-if="home.kpis.upcomingEngagements != null" id="upcoming" class="section-line">
         <div>
           <h2>{{ t('vendorWork.home.upcoming') }}</h2>
           <p>{{ t('vendorWork.home.upcomingHint') }}</p>
@@ -78,7 +119,7 @@
 
       <section v-if="home.kpis.upcomingEngagements != null" class="card">
         <ul v-if="home.upcoming.length" class="lines">
-          <li v-for="booking in home.upcoming" :key="booking.bookingId" class="line">
+          <li v-for="booking in shownUpcoming" :key="booking.bookingId" class="line">
             <div>
               <b>{{ formatDay(booking.startsAt, locale) }} · {{ booking.title || booking.eventName || t('vendorPortal.untitled') }}</b>
               <small v-if="booking.eventName && booking.title">{{ booking.eventName }}</small>
@@ -89,6 +130,7 @@
           </li>
         </ul>
         <p v-else class="empty">{{ t('vendorWork.home.noUpcoming') }}</p>
+        <button v-if="home.upcoming.length > shownUpcoming.length" type="button" class="btn btn-ghost btn-sm" @click="allUpcoming = true">{{ t('vendorWork.home.showAll', { n: home.upcoming.length }) }}</button>
       </section>
     </template>
   </div>
@@ -108,7 +150,8 @@ import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import ReadinessMeter from '@/components/vendor/ReadinessMeter.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
-import { formatDay } from '@/utils/agencyFormat.js'
+import { momentText } from '@/composables/useAdminNames'
+import { formatDay, formatMoney } from '@/utils/agencyFormat.js'
 import { usePrivileges } from '@/composables/usePrivileges'
 import { privilegeForRoute } from '@/router/vendorTabs'
 
@@ -134,6 +177,10 @@ const DESTINATION = {
 const { t, locale } = useI18n()
 
 const home = ref(null)
+const FIRST_UPCOMING = 5
+const allUpcoming = ref(false)
+const shownUpcoming = computed(() => (allUpcoming.value ? home.value.upcoming : home.value.upcoming.slice(0, FIRST_UPCOMING)))
+const nameOf = (booking) => booking.title || booking.eventName || t('vendorPortal.untitled')
 const error = ref('')
 
 onMounted(load)
@@ -189,6 +236,8 @@ function activitySubline(activity) {
 <style scoped src="../../components/agency/agency-panels.css"></style>
 
 <style scoped>
+.next-job { margin: 18px 0 0; overflow-wrap: anywhere; }
+.answers { margin-top: 18px; }
 /* `.kpis`, `.kpi` and `.card` are the design's, in `ivy/dash.css`. */
 .kpi {
   text-decoration: none;

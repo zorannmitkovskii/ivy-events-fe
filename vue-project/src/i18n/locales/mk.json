@@ -7641,7 +7641,14 @@
         "INQUIRY_IN_CONVERSATION": "Продолжи разговор",
         "BOOKING_HELD": "Потврди термин",
         "UPCOMING": "Види следен термин"
-      }
+      },
+      "nextJob": "Следен потврден ангажман",
+      "expiring": "Понуди што истекуваат",
+      "noExpiring": "Ниту една понуда не истекува наскоро.",
+      "held": "Задржани термини",
+      "noHeld": "Нема задржани термини.",
+      "noDeadline": "Без рок, чека потврда",
+      "showAll": "Прикажи ги сите ({n})"
     },
     "kpi": {
       "newInquiries": "Нови барања",
@@ -7652,7 +7659,11 @@
       "upcomingNote": "Во наредните 60 дена",
       "microsite": "Микро-сајт",
       "micrositeLiveNote": "Прегледај го изгледот",
-      "micrositeDraftNote": "Подготви и објави"
+      "micrositeDraftNote": "Подготви и објави",
+      "expiring": "Понуди што истекуваат",
+      "expiringNote": "Во следните 3 дена",
+      "held": "Задржани термини",
+      "heldNote": "Чекаат потврда"
     },
     "activity": {
       "title": {
