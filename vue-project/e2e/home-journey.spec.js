@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { openPrices, stubPackages } from './support/packages.js'
 
 /** The home page's own links and menus (UI/UX tasks 05–07 and the header). */
 test.beforeEach(async ({ page }) => {
@@ -15,6 +16,41 @@ test('the occasion chosen in the hero leads to its designs, example and price', 
   await expect(page.getByTestId('hero-price')).toContainText('790')
   await expect(page.getByTestId('hero-choose')).toHaveAttribute('href', '/mk/designs/prom')
   await expect(page.getByTestId('hero-example')).toHaveAttribute('href', '/mk/invitations/prom-red-carpet')
+})
+
+for (const [occasion, line] of Object.entries({
+  wedding: 'Свадбена покана од', birthday: 'Роденденска покана од', prom: 'Матурска покана од', graduation: 'Покана за дипломирање од', corporate: 'Деловна покана од',
+})) {
+  test(`${occasion}: the hero's price is the one on its first card, and Back finds the same occasion`, async ({ page }) => {
+    await openPrices(page, 'mk', occasion, 1280)
+    const cheapest = (await page.getByTestId('plan').first().locator('.price').innerText()).match(/[\d.]+/)[0]
+    await page.goto('/mk')
+    await page.locator(`[data-track=home-occasion-${occasion}]`).click()
+    const same = async () => {
+      await expect(page.getByTestId('hero-price')).toHaveText(`${line} ${cheapest} ден. · Плаќате при објавување.`)
+      await expect(page.locator(`[data-track=home-occasion-${occasion}]`)).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByTestId('hero-choose')).toHaveAttribute('href', `/mk/designs/${occasion}`)
+    }
+    await same()
+    const example = await page.getByTestId('hero-example').getAttribute('href')
+    await page.getByTestId('hero-choose').click()
+    await expect(page).toHaveURL(new RegExp(`/mk/designs/${occasion}`))
+    await page.goBack()
+    await same()
+    await expect(page.getByTestId('hero-example')).toHaveAttribute('href', example)
+  })
+}
+
+test('while a price is read no other occasion’s price is shown', async ({ page }) => {
+  await stubPackages(page)
+  let answer
+  await page.route('**/public/packages/category/PROM', async (route) => { await new Promise((ok) => { answer = ok }); await route.fallback() })
+  await page.goto('/mk?occasion=wedding')
+  await expect(page.getByTestId('hero-price')).toContainText('2.999')
+  await page.locator('[data-track=home-occasion-prom]').click()
+  await expect(page.getByTestId('hero-price')).toHaveText('Уредувајте бесплатно · Плаќате при објавување.')
+  answer()
+  await expect(page.getByTestId('hero-price')).toContainText('790')
 })
 
 test('a header menu opens, closes with Escape and gives the keyboard back', async ({ page }) => {

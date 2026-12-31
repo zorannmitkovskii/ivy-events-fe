@@ -23,7 +23,7 @@
 
         <!-- The line keeps its place while the price is read. -->
         <p class="price-line" data-testid="hero-price" aria-live="polite">
-          {{ price ? $t('home.hero.price', { price }) : $t('home.hero.priceUnknown') }}
+          {{ price ? $t('home.hero.price', { invitation, price }) : $t('home.hero.priceUnknown') }}
         </p>
       </div>
 
@@ -43,7 +43,7 @@ import { cheapestPackage, loadPackages, priceText } from '@/composables/usePacka
 import { categorySlug } from '@/utils/designSeo'
 
 const route = useRoute()
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const lang = computed(() => route.params.lang || 'mk')
 
 const current = defineModel({ type: Object, default: () => HOME_EXAMPLES[0] })
@@ -54,6 +54,7 @@ const categoryTo = computed(() => ({
 const exampleTo = computed(() => `/${lang.value}/invitations/${current.value.design}`)
 
 watch(current, (item) => loadPackages(item.category).catch(() => {}), { immediate: true })
+const invitation = computed(() => t(`home.examples.${current.value.category}.invitation`))
 const price = computed(() => priceText(cheapestPackage(current.value.category), locale.value))
 </script>
 

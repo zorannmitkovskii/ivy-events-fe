@@ -26,7 +26,8 @@
 </template>
 
 <script setup>
-import { shallowRef } from 'vue'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import SaveTheDateBand from '@/components/save-the-date/SaveTheDateBand.vue'
 import Header from '@/components/header/Header.vue'
 import Footer from '@/components/layout/Footer.vue'
@@ -39,8 +40,21 @@ import HomepageFaq from '@/components/landingPage/HomepageFaq.vue'
 import FinalCtaSection from '@/components/landingPage/FinalCtaSection.vue'
 import { HOME_EXAMPLES } from '@/config/homeExamples'
 
-/** The occasion chosen at the top; the example to try below is for the same one. */
-const example = shallowRef(HOME_EXAMPLES[0])
+import { categoryOfSlug, categorySlug } from '@/utils/designSeo'
+
+const route = useRoute()
+const router = useRouter()
+
+/**
+ * The occasion chosen at the top; the example to try below is for the same one.
+ * It is in the address (?occasion=prom), so Back from its designs finds it.
+ */
+const example = computed({
+  get: () => HOME_EXAMPLES.find((item) => item.category === categoryOfSlug(route.query.occasion)) ?? HOME_EXAMPLES[0],
+  set: (item) => router.replace({
+    params: route.params, query: { ...route.query, occasion: categorySlug(item.category) }, state: { keepPlace: true },
+  }),
+})
 </script>
 
 <style scoped>

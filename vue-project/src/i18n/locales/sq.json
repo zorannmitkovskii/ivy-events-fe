@@ -1524,8 +1524,8 @@
       "occasion": "Zgjidhni rastin",
       "choose": "Zgjidh dizajnin",
       "openExample": "Hap një shembull",
-      "price": "Redaktoni falas. Publikimi nga {price} për një ngjarje, pa abonim.",
-      "priceUnknown": "Redaktoni falas. Paguani vetëm kur publikoni, pa abonim."
+      "price": "{invitation} nga {price} · Paguani kur ta publikoni.",
+      "priceUnknown": "Redaktoni falas · Paguani kur ta publikoni."
     },
     "howItWorks": {
       "title": "Nga ideja te ftesa e dërguar brenda një pasditeje",
@@ -1693,7 +1693,8 @@
           "and": "Nikolla",
           "place": "Hotel Inex Gorica, Ohër",
           "seal": "EN"
-        }
+        },
+        "invitation": "Ftesë dasme"
       },
       "BIRTHDAY": {
         "occasion": "Ditëlindje",
@@ -1704,7 +1705,8 @@
           "and": "",
           "place": "Kënd lojërash, Shkup",
           "seal": "L"
-        }
+        },
+        "invitation": "Ftesë ditëlindjeje"
       },
       "PROM": {
         "occasion": "Maturë",
@@ -1715,7 +1717,8 @@
           "and": "",
           "place": "Sallë solemne, Shkup",
           "seal": "M"
-        }
+        },
+        "invitation": "Ftesë për maturë"
       },
       "GRADUATION": {
         "occasion": "Diplomim",
@@ -1726,7 +1729,8 @@
           "and": "",
           "place": "Restorant, Manastir",
           "seal": "S"
-        }
+        },
+        "invitation": "Ftesë diplomimi"
       },
       "CORPORATE": {
         "occasion": "Ngjarje biznesi",
@@ -1737,7 +1741,8 @@
           "and": "",
           "place": "Sallë konferencash, Shkup",
           "seal": "T"
-        }
+        },
+        "invitation": "Ftesë biznesi"
       }
     },
     "demo": {
