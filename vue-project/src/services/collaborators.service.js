@@ -7,14 +7,17 @@ import { api } from "@/services/api";
 // event yet, which is the whole point, so the server protects that call with
 // the code rather than with event access.
 export const collaboratorsService = {
-  /**
-   * @param role OWNER | ADMIN | MEMBER — stored and passed to the organization
-   *   service. It does not change what the collaborator may do in Ivy yet;
-   *   per-event scopes are IVY-106.
-   */
+  /** @param role MEMBER looks, ADMIN changes: the preset is what the server gives the person (US-10) */
   async invite(eventId, { role = "MEMBER", ttlDays } = {}) {
-    const res = await api.post(`/events/${encodeURIComponent(eventId)}/invites`, { role, ttlDays });
+    const res = await api.post(`/events/${encodeURIComponent(eventId)}/invites`, {
+      role, ttlDays, preset: role === "ADMIN" ? "PLANNER" : "VIEWER",
+    });
     return res?.data ?? res;
+  },
+
+  /** Takes back a code nobody has used yet. */
+  withdraw(eventId, code) {
+    return api.del(`/events/${encodeURIComponent(eventId)}/invites/${encodeURIComponent(code)}`);
   },
 
   async list(eventId) {

@@ -4266,8 +4266,6 @@
     "role": "Roli",
     "create": "Krijo kod",
     "shareHint": "Dërgoja këtë kod bashkëpunëtorit.",
-    "claimed": "i përdorur",
-    "pending": "në pritje",
     "empty": "Ende nuk ka ftesa për këtë ngjarje.",
     "roles": {
       "member": "Anëtar — shikon",
@@ -4278,6 +4276,18 @@
       "subtitle": "Vendosni kodin që ju dërgoi organizatori.",
       "code": "Kodi i ftesës",
       "submit": "Prano"
+    },
+    "readOnly": "Mund ta shihni vetëm këtë ngjarje. Bashkëpunëtorë shton pronari i ngjarjes ose dikush që mund ta ndryshojë.",
+    "unnamed": "Bashkëpunëtor",
+    "remove": "Hiqni qasjen",
+    "withdraw": "Tërhiqni kodin",
+    "removeAsk": "{name} do ta humbë menjëherë qasjen në këtë ngjarje. Të vazhdojmë?",
+    "withdrawAsk": "Kodi do të pushojë së vlejturi menjëherë. Të vazhdojmë?",
+    "state": {
+      "OPEN": "në pritje, vlen deri më {day}",
+      "EXPIRED": "kod i skaduar",
+      "ACTIVE": "ka qasje",
+      "REMOVED": "qasja u hoq"
     }
   },
   "organizerOverview": {

@@ -7,7 +7,8 @@
       </p>
     </header>
 
-    <div class="collab-form">
+    <p v-if="!mayManage" class="collab-empty" data-testid="collab-readonly">{{ $t('collaborators.readOnly') }}</p>
+    <div v-else class="collab-form">
       <label class="collab-label" for="collab-role">{{ $t('collaborators.role') }}</label>
       <select id="collab-role" v-model="role" class="collab-select" :disabled="creating">
         <option value="MEMBER">{{ $t('collaborators.roles.member') }}</option>
@@ -37,17 +38,19 @@
     <p v-if="error" class="collab-error">{{ error }}</p>
 
     <ul v-if="invites.length" class="collab-list">
-      <li v-for="i in invites" :key="i.code" class="collab-item">
-        <span class="collab-code-sm">{{ i.code }}</span>
-        <span class="collab-role">{{ i.role }}</span>
-        <span :class="['collab-state', i.claimed ? 'is-claimed' : 'is-open']">
-          {{ i.claimed
-            ? ($t('collaborators.claimed'))
-            : ($t('collaborators.pending')) }}
+      <li v-for="i in invites" :key="i.code || i.userId + i.claimedAt + i.expiresAt" class="collab-item">
+        <span v-if="i.state === 'OPEN'" class="collab-code-sm">{{ i.code }}</span>
+        <span v-else-if="i.claimed" class="collab-name">{{ i.name || $t('collaborators.unnamed') }}</span>
+        <span v-if="i.state !== 'REMOVED'" class="collab-role">{{ $t(i.mayEdit ? 'collaborators.roles.admin' : 'collaborators.roles.member') }}</span>
+        <span :class="['collab-state', i.state === 'OPEN' || i.state === 'ACTIVE' ? 'is-open' : 'is-claimed']">
+          {{ $t(`collaborators.state.${i.state}`, { day: dayOf(i.expiresAt) }) }}
         </span>
+        <button v-if="i.state === 'ACTIVE' || i.state === 'OPEN'" type="button" class="collab-remove" :disabled="busy" @click="takeBack(i)">
+          {{ $t(i.state === 'ACTIVE' ? 'collaborators.remove' : 'collaborators.withdraw') }}
+        </button>
       </li>
     </ul>
-    <p v-else-if="!loading" class="collab-empty">
+    <p v-else-if="!loading && mayManage && !error" class="collab-empty">
       {{ $t('collaborators.empty') }}
     </p>
   </section>
@@ -55,6 +58,9 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { confirmDialog } from '@/composables/useConfirm';
+import { formatCalendarDate } from '@/utils/creationDraft';
 import { collaboratorsService } from '@/services/collaborators.service';
 import { getErrorMessage } from '@/services/apiError';
 
@@ -62,7 +68,11 @@ const props = defineProps({
   eventId: { type: String, default: '' },
 });
 
+const { t, locale } = useI18n();
 const role = ref('MEMBER');
+// Who may only look at the event gives nobody access to it, and sees no codes.
+const mayManage = ref(true);
+const busy = ref(false);
 const invites = ref([]);
 const freshCode = ref('');
 const copied = ref(false);
@@ -75,9 +85,14 @@ async function load() {
   loading.value = true;
   error.value = '';
   try {
-    invites.value = (await collaboratorsService.list(props.eventId)) || [];
+    invites.value = ((await collaboratorsService.list(props.eventId)) || [])
+      // A server from before the states says only whether the code was used.
+      .map((invite) => ({ ...invite, state: invite.state || (invite.claimed ? 'ACTIVE' : 'OPEN') }));
+    mayManage.value = true;
   } catch (e) {
-    error.value = getErrorMessage(e);
+    invites.value = [];
+    if (e?.status === 403) mayManage.value = false;
+    else error.value = getErrorMessage(e);
   } finally {
     loading.value = false;
   }
@@ -98,6 +113,26 @@ async function create() {
   }
 }
 
+const dayOf = (moment) => (moment ? formatCalendarDate(String(moment).slice(0, 10), locale.value) : '');
+
+/** An unused code stops working; a person loses the event at once. */
+async function takeBack(invite) {
+  const active = invite.state === 'ACTIVE';
+  const question = active ? t('collaborators.removeAsk', { name: invite.name || t('collaborators.unnamed') }) : t('collaborators.withdrawAsk');
+  if (!(await confirmDialog(question, { danger: true, confirmLabel: t(active ? 'collaborators.remove' : 'collaborators.withdraw') }))) return;
+  busy.value = true;
+  try {
+    if (active) await collaboratorsService.revoke(props.eventId, invite.userId);
+    else await collaboratorsService.withdraw(props.eventId, invite.code);
+    if (freshCode.value === invite.code) freshCode.value = '';
+    await load();
+  } catch (e) {
+    error.value = getErrorMessage(e);
+  } finally {
+    busy.value = false;
+  }
+}
+
 async function copy(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -109,7 +144,11 @@ async function copy(text) {
 }
 
 onMounted(load);
-watch(() => props.eventId, load);
+watch(() => props.eventId, () => {
+  freshCode.value = '';
+  invites.value = [];
+  load();
+});
 </script>
 
 <style scoped>
@@ -150,11 +189,16 @@ watch(() => props.eventId, load);
 
 .collab-list { list-style: none; margin: 1.25rem 0 0; padding: 0; }
 .collab-item {
-  display: flex; gap: 1rem; align-items: center;
+  display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center;
   padding: 0.625rem 0; border-top: 1px solid var(--border, #eee);
 }
 .collab-code-sm {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.1em;
+}
+.collab-name { font-weight: 600; overflow-wrap: anywhere; }
+.collab-remove {
+  min-height: 44px; padding: 0 0.5rem; border: 0; background: none;
+  color: var(--danger, #b3261e); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
 }
 .collab-role { font-size: 0.8125rem; opacity: 0.75; }
 .collab-state { margin-left: auto; font-size: 0.8125rem; }

@@ -4514,8 +4514,6 @@
     "role": "Role",
     "create": "Create code",
     "shareHint": "Send this code to your collaborator.",
-    "claimed": "used",
-    "pending": "pending",
     "empty": "No invitations for this event yet.",
     "roles": {
       "member": "Member — can view",
@@ -4526,6 +4524,18 @@
       "subtitle": "Enter the code the organiser sent you.",
       "code": "Invitation code",
       "submit": "Accept"
+    },
+    "readOnly": "You can only view this event. The event owner, or someone who can edit it, adds collaborators.",
+    "unnamed": "Collaborator",
+    "remove": "Remove access",
+    "withdraw": "Withdraw code",
+    "removeAsk": "{name} will lose access to this event at once. Continue?",
+    "withdrawAsk": "The code will stop working at once. Continue?",
+    "state": {
+      "OPEN": "waiting, valid until {day}",
+      "EXPIRED": "expired code",
+      "ACTIVE": "has access",
+      "REMOVED": "access removed"
     }
   },
   "seating": {
