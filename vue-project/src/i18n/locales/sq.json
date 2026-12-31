@@ -5082,7 +5082,8 @@
       "CRM_CLIENT_MERGED": "Klientë të bashkuar",
       "AGENCY_MEMBER_DEACTIVATED": "Anëtar i çaktivizuar",
       "AGENCY_PLANNING_PAUSED": "Planifikimi pa ftesë u ndal",
-      "AGENCY_PLANNING_RESUMED": "Planifikimi pa ftesë u rinis"
+      "AGENCY_PLANNING_RESUMED": "Planifikimi pa ftesë u rinis",
+      "AGENCY_CALENDAR_EXPORTED": "U shkarkua kalendari"
     },
     "entities": {
       "event": "Ngjarje",
@@ -6420,6 +6421,15 @@
       },
       "drafts": "Shfaq draftet",
       "clear": "Pastro filtrat"
+    },
+    "export": {
+      "open": "Eksporto",
+      "title": "Eksporto kalendarin",
+      "explain": "Një skedar .ics për Google, Apple ose Outlook, me filtrat e ekranit. Pagesat, mysafirët dhe shënimet nuk përfshihen. Importi i përsëritur përditëson ndryshimet.",
+      "from": "Nga",
+      "to": "Deri",
+      "period": "Zgjidh fillimin dhe fundin; fundi nuk mund të jetë para fillimit.",
+      "download": "Shkarko .ics"
     }
   },
   "agencyTasks": {

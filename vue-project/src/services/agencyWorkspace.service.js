@@ -41,6 +41,13 @@ export const agencyWorkspaceService = {
     return api.get("/analytics/agency/calendar");
   },
 
+  /** What the calendar's filters leave of a period, as an .ics file (AG-61). Payments never are in it. */
+  exportCalendar({ from, to }, { kind, eventId, person, due, drafts } = {}) {
+    const params = { from, to, drafts: drafts !== false };
+    for (const [key, value] of Object.entries({ kind, eventId, person, due: due?.toUpperCase() })) if (value) params[key] = value;
+    return api.get("/analytics/agency/calendar/export", { params, responseType: "blob" });
+  },
+
   /**
    * @param filters q, status, withinDays, and leadId (owner) or myRole (member).
    *     Empty values are left out: a blank enum reaches Spring as a 400.

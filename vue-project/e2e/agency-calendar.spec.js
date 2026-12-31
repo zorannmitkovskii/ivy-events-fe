@@ -56,6 +56,15 @@ for (const width of [1280, 375]) {
     await page.goBack()
     await expect(page).toHaveURL(/view=week&kind=TASK/)
     await expect(page.locator('.week-item')).toHaveCount(1)
+    await page.getByTestId('calendar-export-open').click()
+    const [asked, file] = await Promise.all([
+      page.waitForRequest((request) => request.url().includes('/agency/calendar/export')),
+      page.waitForEvent('download'),
+      page.getByTestId('calendar-export-go').click(),
+    ])
+    expect(Object.fromEntries(new URL(asked.url()).searchParams)).toEqual({ from: '2027-06-10', to: '2027-06-16', drafts: 'true', kind: 'TASK' })
+    expect(file.suggestedFilename()).toBe('ivy-calendar-2027-06-10_2027-06-16.ics')
+    await expect(page.getByTestId('calendar-export')).toHaveCount(0)
     await page.getByTestId('filter-kind').selectOption('')
     await expect(page.locator('.week-item').filter({ hasText: 'Бенд Ноќ' })).toHaveCount(1)
   })

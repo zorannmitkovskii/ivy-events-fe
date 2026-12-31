@@ -155,6 +155,7 @@ export const AUDIT_ACTIONS = [
   'EVENT_REINSTATED',
   'event.guests.exported',
   'AGENCY_EVENTS_EXPORTED',
+  'AGENCY_CALENDAR_EXPORTED',
 ]
 
 /** What an action was done to, as `auditLog.entities.<key>`; the server's search ignores the case. */

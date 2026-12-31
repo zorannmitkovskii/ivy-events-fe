@@ -5082,7 +5082,8 @@
       "CRM_CLIENT_MERGED": "Clients merged",
       "AGENCY_MEMBER_DEACTIVATED": "Member deactivated",
       "AGENCY_PLANNING_PAUSED": "Planning without invitation paused",
-      "AGENCY_PLANNING_RESUMED": "Planning without invitation resumed"
+      "AGENCY_PLANNING_RESUMED": "Planning without invitation resumed",
+      "AGENCY_CALENDAR_EXPORTED": "Calendar downloaded"
     },
     "entities": {
       "event": "Event",
@@ -6420,6 +6421,15 @@
       },
       "drafts": "Show drafts",
       "clear": "Clear filters"
+    },
+    "export": {
+      "open": "Export",
+      "title": "Export the calendar",
+      "explain": "An .ics file for Google, Apple or Outlook, with the filters on the screen. Payments, guests and notes are left out. Importing again updates what has changed.",
+      "from": "From",
+      "to": "To",
+      "period": "Choose a start and an end; the end cannot be before the start.",
+      "download": "Download .ics"
     }
   },
   "agencyTasks": {

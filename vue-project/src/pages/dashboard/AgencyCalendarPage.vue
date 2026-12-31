@@ -8,6 +8,7 @@
         <button class="btn btn-ghost btn-sm" type="button" @click="step(-1)">{{ t('agencyCalendar.previous') }}</button>
         <button class="btn btn-ghost btn-sm" type="button" data-testid="calendar-today" @click="anchor = today">{{ t('agencyCalendar.today') }}</button>
         <button class="btn btn-ghost btn-sm" type="button" data-testid="calendar-next" @click="step(1)">{{ t('agencyCalendar.next') }}</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-testid="calendar-export-open" :disabled="!loaded || filters.kind === 'PAYMENT'" @click="exporting = true">{{ t('agencyCalendar.export.open') }}</button>
       </template>
     </PageHead>
 
@@ -115,6 +116,7 @@
       </p>
     </section>
 
+    <CalendarExportDialog v-model="exporting" :period="period" :filters="filters" />
     <CreateEventOnDayModal
       :open="creating"
       :day="creatingDay"
@@ -129,6 +131,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import CalendarExportDialog from '@/components/agency/CalendarExportDialog.vue'
 import CreateEventOnDayModal from '@/components/modals/CreateEventOnDayModal.vue'
 import { selectEvent } from '@/services/eventSelection.service'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
@@ -241,9 +244,11 @@ const weekDeadlines = computed(() => entries.value
   .filter((entry) => isDeadline(entry) && isWithin(entry, today.value, plusDays(today.value, WEEK_DAYS - 1))).length)
 
 const monthEnd = computed(() => dayKey(new Date(month.value.getFullYear(), month.value.getMonth() + 1, 0)))
-const inPeriod = (entry) => (view.value === 'week'
-  ? isWithin(entry, shownDay.value, plusDays(shownDay.value, WEEK_DAYS - 1))
-  : isWithin(entry, dayKey(month.value), monthEnd.value))
+const period = computed(() => (view.value === 'week'
+  ? { from: shownDay.value, to: plusDays(shownDay.value, WEEK_DAYS - 1) }
+  : { from: dayKey(month.value), to: monthEnd.value }))
+const inPeriod = (entry) => isWithin(entry, period.value.from, period.value.to)
+const exporting = ref(false)
 const listed = computed(() => entries.value.filter(inPeriod))
 const eventsThisMonth = computed(() => going.value.filter((entry) => isWithin(entry, dayKey(month.value), monthEnd.value)).length)
 
