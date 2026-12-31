@@ -5441,14 +5441,24 @@
       "item": "Item {n}",
       "description": "Description",
       "quantity": "Quantity",
-      "price": "Price (MKD)",
+      "price": "Price",
       "addItem": "Add item",
       "validUntil": "Valid until",
       "note": "Note",
       "send": "Send quote",
       "titleMissing": "Enter a title for the quote.",
       "itemMissing": "Every item needs a description, a quantity and a price.",
-      "depositTooLarge": "The deposit cannot be larger than the total."
+      "depositTooLarge": "The deposit cannot be larger than the total.",
+      "unit": "Unit",
+      "unitHint": "hour, guest, piece",
+      "currency": "Currency",
+      "startsAt": "Start of the job",
+      "endsAt": "End of the job",
+      "termsHint": "What is included, cancelling, when to pay…",
+      "termWrong": "Enter both a start and an end, the end after the start.",
+      "preview": "Review before sending",
+      "previewHint": "This is what the client will see.",
+      "backToEdit": "Back to editing"
     },
     "noDirectoryBody": "The vendor directory is still being prepared. Offers you receive will show up here.",
     "backToEvent": "Back to the event",
@@ -5456,7 +5466,12 @@
       "title": "Conversation",
       "none": "No messages yet.",
       "write": "Message to {vendor}"
-    }
+    },
+    "travel": "Travel",
+    "discount": "Discount",
+    "tax": "Tax",
+    "term": "Date and time",
+    "terms": "Terms"
   },
   "eventTransfer": {
     "title": "Hand the event to the client",

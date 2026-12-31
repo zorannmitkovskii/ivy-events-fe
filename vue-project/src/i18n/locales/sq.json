@@ -5441,14 +5441,24 @@
       "item": "Zëri {n}",
       "description": "Përshkrimi",
       "quantity": "Sasia",
-      "price": "Çmimi (MKD)",
+      "price": "Çmimi",
       "addItem": "Shto zë",
       "validUntil": "Vlen deri më",
       "note": "Shënim",
       "send": "Dërgo ofertën",
       "titleMissing": "Shkruani titullin e ofertës.",
       "itemMissing": "Çdo zë kërkon përshkrim, sasi dhe çmim.",
-      "depositTooLarge": "Paradhënia nuk mund të jetë më e madhe se totali."
+      "depositTooLarge": "Paradhënia nuk mund të jetë më e madhe se totali.",
+      "unit": "Njësia",
+      "unitHint": "orë, mysafir, copë",
+      "currency": "Valuta",
+      "startsAt": "Fillimi i terminit",
+      "endsAt": "Mbarimi i terminit",
+      "termsHint": "Çfarë përfshihet, anulimi, afati i pagesës…",
+      "termWrong": "Shkruani fillimin dhe mbarimin, mbarimi pas fillimit.",
+      "preview": "Shiko para dërgimit",
+      "previewHint": "Kështu do ta shohë klienti ofertën.",
+      "backToEdit": "Kthehu te ndryshimi"
     },
     "noDirectoryBody": "Lista e ofruesve ende po përgatitet. Ofertat që do të merrni do të shfaqen këtu.",
     "backToEvent": "Kthehu te ngjarja",
@@ -5456,7 +5466,12 @@
       "title": "Biseda",
       "none": "Ende nuk ka mesazhe.",
       "write": "Mesazh për {vendor}"
-    }
+    },
+    "travel": "Transporti",
+    "discount": "Zbritja",
+    "tax": "Tatimi",
+    "term": "Termini",
+    "terms": "Kushtet"
   },
   "eventTransfer": {
     "title": "Dorëzoje ngjarjen te klienti",

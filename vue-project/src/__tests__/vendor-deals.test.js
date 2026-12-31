@@ -5,7 +5,7 @@ import mk from '@/i18n/locales/mk.json'
 import { ApiError } from '@/services/apiError'
 
 const m = vi.hoisted(() => ({
-  quotes: { create: vi.fn(), revise: vi.fn(), history: vi.fn(), compare: vi.fn(), accept: vi.fn(), decline: vi.fn() },
+  quotes: { preview: vi.fn(), create: vi.fn(), revise: vi.fn(), history: vi.fn(), compare: vi.fn(), accept: vi.fn(), decline: vi.fn() },
   bookings: { deals: vi.fn(), forInquiry: vi.fn(), confirmAsVendor: vi.fn(), cancel: vi.fn(), schedule: vi.fn(), buildSchedule: vi.fn(), recordPayment: vi.fn() },
   transfer: { preview: vi.fn(), transfer: vi.fn() },
   agency: vi.fn(),
@@ -121,11 +121,18 @@ describe('the vendor and an inquiry', () => {
     await wrapper.get('[data-testid="quote-name"]').setValue('Цел ден')
     await wrapper.get('[data-testid="item-description-0"]').setValue('Фотографија')
     await wrapper.get('[data-testid="item-price-0"]').setValue('30000')
+    await wrapper.get('[data-testid="quote-travel"]').setValue('500')
+    m.quotes.preview.mockResolvedValue(ok({ subtotal: 30500, tax: 0, total: 30500 }))
     await wrapper.get('form.editor').trigger('submit')
+    await flushPromises()
+    // What the client will read, with the server's sums, before anything is sent.
+    expect(m.quotes.create).not.toHaveBeenCalled()
+    expect(wrapper.get('[data-testid="offer-total"]').text()).toContain('30.500')
+    await wrapper.get('[data-testid="send-quote"]').trigger('click')
     await flushPromises()
     const [inquiry, body] = m.quotes.create.mock.calls[0]
     expect(inquiry).toBe('i-1')
-    expect(body).toMatchObject({ title: 'Цел ден', items: [{ description: 'Фотографија', quantity: 1, unitPrice: 30000, optionalAddOn: false }], expiresAt: null })
+    expect(body).toMatchObject({ title: 'Цел ден', items: [{ description: 'Фотографија', quantity: 1, unit: null, unitPrice: 30000, optionalAddOn: false }], travelAmount: 500, currency: 'MKD', startsAt: null, expiresAt: null })
     expect(body).not.toHaveProperty('total')
   })
 

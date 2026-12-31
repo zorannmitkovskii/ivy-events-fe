@@ -13,6 +13,11 @@ export const quotesService = {
     return api.post(`/inquiries/${encodeURIComponent(inquiryId)}/quotes`, draft);
   },
 
+  /** What the server makes of the numbers, before anything is sent: `{ subtotal, tax, total }`. */
+  preview(draft) {
+    return api.post("/vendor-portal/quotes/preview", draft);
+  },
+
   /** A revision. The previous version is kept and marked superseded — "we
    *  agreed 60,000" has to still be provable three months later. */
   revise(quoteId, draft) {
