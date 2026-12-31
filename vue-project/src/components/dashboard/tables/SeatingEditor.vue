@@ -135,6 +135,7 @@
               <template #item="{ element }">
                 <div class="guest seated-guest" :data-guest-id="element.id">
                   <span class="guest-name">{{ element.name }}</span>
+                  <span v-if="element.inviteStatus === 'DECLINED'" class="declined">{{ t('guestStatus.DECLINED') }}</span>
                   <span v-if="partySize(element) > 1" class="party">×{{ partySize(element) }}</span>
                   <button
                     class="remove"
@@ -360,6 +361,7 @@ const errorMessage = computed(() =>
 .guest:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 .guest.selected { background: #eef2ec; border-color: var(--brand); }
 .guest-name { flex: 1; }
+.declined { font-size: 11px; font-weight: 700; color: #b3261e; }
 .party { font-size: 11px; font-weight: 700; color: var(--ink-3); }
 /* A button, but it reads as the label it replaced. */
 .household {

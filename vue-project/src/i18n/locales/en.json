@@ -2694,7 +2694,9 @@
       }
     },
     "listView": "List",
-    "planView": "Floor plan"
+    "planView": "Floor plan",
+    "toFree": "{n} not coming | {n} not coming",
+    "toFreeNote": "{n} person who is not coming still has a seat. | {n} people who are not coming still have a seat."
   },
   "budget": {
     "title": "Budget",

@@ -15,8 +15,8 @@
 
     <td>
       <StatusPill
-        :status="guest.status"
-        :label="guest.status === 'confirmed' ? t('tables.confirmed') : t('tables.pending')"
+        :tone="TONES[guest.status] || 'warn'"
+        :label="t(`guestStatus.${guest.status.toUpperCase()}`)"
       />
     </td>
 
@@ -31,6 +31,7 @@ import { useI18n } from "vue-i18n";
 import StatusPill from "@/components/ui/StatusPill.vue";
 
 const { t } = useI18n();
+const TONES = { confirmed: "ok", declined: "error" };
 const props = defineProps({
   guest: Object,
   tables: Array

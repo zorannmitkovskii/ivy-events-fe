@@ -18,6 +18,11 @@
       >{{ t("tables.planView") }}</button>
     </div>
 
+    <div v-if="view === 'list' && toFree.length" class="to-free" role="status" data-testid="to-free">
+      <span>{{ t("tables.toFreeNote", { n: toFreePeople }, toFreePeople) }}</span>
+      <button v-for="table in toFree" :key="table.id" type="button" @click="selectedTableId = table.id">{{ table.name }} ({{ table.declined }})</button>
+    </div>
+
     <SeatingEditor v-if="view === 'plan' && eventId" :event-id="eventId" />
 
     <TablesLayout v-else>
@@ -113,7 +118,7 @@ const sending = ref(false);
 const exporting = ref(false);
 
 const {
-  loading, error, tables, guests, selectedTableId,
+  loading, error, tables, guests, unassignedPeople, selectedTableId,
   load, addTable, addGuest, updateGuest, changeTable, removeGuest
 } = useTablesSeating();
 
@@ -133,17 +138,19 @@ async function onChangeTable(change) {
   await changeTable(change);
 }
 
+/** Tables where somebody who will not come still has a place. */
+const toFree = computed(() => tables.value.filter((table) => table.declined));
+const toFreePeople = computed(() => toFree.value.reduce((sum, table) => sum + table.declined, 0));
+
 const nextTableNumber = computed(() => tables.value.length + 1);
 
 const tablesForList = computed(() => {
-  const unassignedCount = guests.value.filter(g => !g.tableId).reduce((sum, g) => sum + g.people, 0);
-
   return [
     {
       id: "unassigned",
       name: t("tables.unassigned"),
-      capacity: Math.max(unassignedCount, 1),
-      assigned: unassignedCount
+      capacity: Math.max(unassignedPeople.value, 1),
+      assigned: unassignedPeople.value
     },
     ...tables.value
   ];
@@ -216,6 +223,8 @@ async function sendNotification() {
 </script>
 
 <style scoped>
+.to-free { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; background: #fff4e5; color: #6b4300; font-size: 14px; line-height: 1.4; }
+.to-free button { min-height: 44px; padding: 0 16px; border: 1px solid currentColor; border-radius: 999px; background: #fff; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .view-switch { display: flex; gap: 6px; margin-bottom: 16px; }
 .view-switch button {
   padding: 7px 16px; border: 1px solid var(--line); border-radius: 20px;

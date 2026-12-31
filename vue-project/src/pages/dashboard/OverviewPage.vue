@@ -82,6 +82,7 @@
         :total="overview.tablesTotal"
         :assigned-guests="overview.assignedGuests"
         :total-guests="overview.totalGuests"
+        :declined-guests="overview.rsvp?.declined || 0"
         :tables="overview.tablesRaw"
       />
     </div>

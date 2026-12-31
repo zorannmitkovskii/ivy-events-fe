@@ -11,6 +11,8 @@ function mapTable(dto) {
     name: dto.title,
     capacity: dto.maxGuest,
     assigned: dto.assignedGuests || 0,
+    // Said they will not come, but still hold a place.
+    declined: dto.declinedGuests || 0,
   };
 }
 
@@ -31,6 +33,8 @@ export function useTablesSeating() {
 
   const tables = ref([]);
   const guests = ref([]);
+  /** People still to be seated; kept while another table's guests are listed. */
+  const unassignedPeople = ref(0);
   const selectedTableId = ref(null);
 
   async function load() {
@@ -74,6 +78,10 @@ export function useTablesSeating() {
       dietaryPreferences: dto.dietaryPreferences ?? null,
       _raw: dto,
     }));
+    if (tableId) return;
+    // Who declined needs no table: nothing is left to do for them here.
+    guests.value = guests.value.filter(g => g.status !== "declined");
+    unassignedPeople.value = guests.value.reduce((sum, g) => sum + g.people, 0);
   }
 
   // Reload guests when selected table changes
@@ -149,6 +157,7 @@ export function useTablesSeating() {
     error,
     tables,
     guests,
+    unassignedPeople,
     selectedTableId,
     load,
     addTable,

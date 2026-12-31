@@ -20,6 +20,7 @@
         </div>
         <span class="count">{{ table.assigned }}/{{ table.capacity }}</span>
       </div>
+      <div v-if="table.declined" class="meta to-free" data-testid="table-declined">{{ t("tables.toFree", { n: table.declined }, table.declined) }}</div>
     </template>
   </button>
 </template>
@@ -81,6 +82,7 @@ const pct = computed(() => {
   white-space: nowrap;
 }
 .meta{ font-size: 12px; color: var(--dash-muted); }
+.to-free{ margin-top: 6px; color: var(--danger, #b3261e); font-weight: 600; }
 .progress{ display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .bar{ flex: 1; height: 6px; background: var(--dash-sage-ghost); border-radius: 999px; overflow: hidden; }
 .fill{ height: 100%; background: linear-gradient(90deg, var(--dash-sage-light), var(--dash-sage)); border-radius: 999px; transition: width 0.4s ease; }

@@ -19,6 +19,8 @@
       </div>
     </div>
 
+    <router-link v-if="declinedSeated" :to="tablesLink" class="to-free" data-testid="overview-to-free">{{ t("tables.toFreeNote", { n: declinedSeated }, declinedSeated) }}</router-link>
+
     <div class="mini-stats">
       <div class="mini-stat">
         <div class="mini-stat-num" style="color: var(--dash-sage);">{{ assignedGuests }}</div>
@@ -51,10 +53,14 @@ const props = defineProps({
   total: Number,
   assignedGuests: { type: Number, default: 0 },
   totalGuests: { type: Number, default: 0 },
+  declinedGuests: { type: Number, default: 0 },
   tables: { type: Array, default: () => [] }
 });
 
-const unseated = computed(() => Math.max((props.totalGuests || 0) - (props.assignedGuests || 0), 0));
+const declinedSeated = computed(() => props.tables.reduce((sum, table) => sum + (table.declinedGuests || 0), 0));
+// Who declined needs no place, whether they still hold one or not.
+const unseated = computed(() => Math.max(
+  (props.totalGuests || 0) - (props.declinedGuests || 0) - (props.assignedGuests || 0) + declinedSeated.value, 0));
 
 const GRADIENTS = [
   "linear-gradient(90deg, var(--dash-sage-light), var(--dash-sage))",
@@ -83,6 +89,14 @@ const displayTables = computed(() => {
 
 <style scoped>
 /* The rest of the card is styled in dashboard.css (.seating-visual, .mini-stat). */
+.to-free {
+  display: block;
+  margin: 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #8a4b00;
+}
 .seating-empty {
   display: flex;
   flex-direction: column;

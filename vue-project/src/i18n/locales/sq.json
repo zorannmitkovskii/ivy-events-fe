@@ -2514,7 +2514,9 @@
       }
     },
     "listView": "Listë",
-    "planView": "Plani i sallës"
+    "planView": "Plani i sallës",
+    "toFree": "{n} nuk vjen | {n} nuk vijnë",
+    "toFreeNote": "{n} person që nuk vjen ka ende vend në tavolinë. | {n} persona që nuk vijnë kanë ende vend në tavolinë."
   },
   "budget": {
     "title": "Buxheti",
