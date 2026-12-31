@@ -41,6 +41,8 @@ const NOTICES = {
   VENDOR_APPLICATION_SUBMITTED: ['REQUEST', () => ({ path: 'admin/vendor-queue' })],
   APPROVAL_GIVEN: ['APPROVAL', inEvent('approvals')],
   APPROVAL_REFUSED: ['APPROVAL', inEvent('approvals')],
+  OFFER_ACCEPTED: ['APPROVAL', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],
+  OFFER_RETURNED: ['APPROVAL', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],
   QUOTE_ACCEPTED: ['APPROVAL', vendorInbox],
   QUOTE_DECLINED: ['APPROVAL', vendorInbox],
   BOOKING_CONFIRMED_VENDOR: ['APPROVAL', vendorInbox],

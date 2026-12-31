@@ -13,6 +13,8 @@
             <p v-if="offer.agencyFee != null" class="sum">{{ money(offer.agencyFee, offer.currency) }}</p>
             <p v-if="offer.totals?.cost > 0" class="quiet">{{ t('offers.cost') }}: {{ money(offer.totals.cost, offer.currency) }} · {{ t('offers.inside') }}</p>
             <p v-if="offer.validUntil" class="quiet">{{ t('offers.validUntil') }}: {{ dayText(offer.validUntil, locale) }}</p>
+            <p v-if="offer.decidedAt" class="quiet" data-testid="offer-answer">{{ t(offer.status === 'ACCEPTED' ? 'clientSpace.acceptedBy' : 'clientSpace.returnedBy', { name: offer.decidedBy || t('contracts.former'), at: momentText(offer.decidedAt, locale) }) }}</p>
+            <p v-if="offer.decisionComment" class="said">{{ offer.decisionComment }}</p>
             <p class="acts">
               <template v-if="offer.agencyFee != null">
                 <button type="button" class="dialog-btn" :disabled="busy" @click="paper(offer, true)">{{ t('offers.preview') }}</button>
@@ -68,7 +70,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
-import { dayText } from '@/composables/useAdminNames'
+import { dayText, momentText } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import { saveBlob } from '@/composables/useGuestImport'
 import { localToday } from '@/composables/useLeadPipeline'
@@ -226,6 +228,7 @@ async function paper(offer, look) {
 </script>
 
 <style scoped>
+.said { padding-left: 12px; border-left: 3px solid var(--line, #ddd); white-space: pre-line; overflow-wrap: anywhere; }
 .offers { display: grid; gap: 14px; color: var(--ink); }
 .offers p { margin: 0; overflow-wrap: anywhere; }
 .quiet, small { color: var(--ink-3); font-size: 13.5px; }

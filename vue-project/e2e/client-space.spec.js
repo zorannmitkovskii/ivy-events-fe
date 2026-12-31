@@ -136,3 +136,51 @@ test('an invitation to a space opens it, and somebody with no event of their own
   await expect(page).toHaveURL(/\/mk\/shared\/s-1$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Свадба на Мира')
 })
+
+for (const width of [360, 1280]) {
+  test(`an offer is sent back with a comment, and its next version is accepted (${width})`, async ({ page }) => {
+    const offer = structuredClone(OFFER)
+    let returned
+    let refuse = false
+    await prepare(page, width, (path, method, request) => {
+      const view = () => ({ ...FULL, offers: [offer] })
+      if (path === '/client-spaces') return [{ id: 's-1', title: 'Свадба на Мира', date: null, agency: 'Бела' }]
+      if (path === '/client-spaces/s-1/offers/o-2/return') {
+        returned = request.postDataJSON().comment
+        Object.assign(offer, { status: 'DECLINED', open: false, answeredBy: 'Мира', answeredAt: '2026-12-31T10:00:00Z', comment: returned })
+        return view()
+      }
+      if (path === '/client-spaces/s-1/offers/o-3/accept') {
+        if (refuse) return { status: 422, body: '{"success":false,"message":"ne"}' }
+        Object.assign(offer, { status: 'ACCEPTED', open: false, answeredBy: 'Мира', answeredAt: '2026-12-31T11:00:00Z' })
+        return view()
+      }
+      return path === '/client-spaces/s-1' ? view() : null
+    })
+    await signIn(page, { userId: USER, eventId: 'none', lang: 'mk', roles: ['USER'] })
+    await page.goto('/mk/shared/s-1')
+
+    await page.getByTestId('offer-return').click()
+    await expect(page.getByTestId('return-send')).toBeDisabled()
+    await page.getByTestId('return-comment').fill('Без осветлување')
+    await page.getByTestId('return-send').click()
+    await expect(page.getByTestId('offer-answer')).toContainText('Побарана измена од Мира')
+    expect(returned).toBe('Без осветлување')
+    await expect(page.getByTestId('offer-accept')).toHaveCount(0)
+
+    Object.assign(offer, structuredClone(OFFER), { answeredBy: null, answeredAt: null, comment: null })
+    Object.assign(offer.offer, { id: 'o-3', version: 3 })
+    await page.reload()
+    refuse = true
+    await page.getByTestId('offer-accept').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Прифати понуда' }).click()
+    await expect(page.getByRole('alert')).toContainText('Одговорот не е зачуван')
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/offer-answer-${width}.png`, fullPage: true })
+    refuse = false
+    await page.getByTestId('offer-accept').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Прифати понуда' }).click()
+    await expect(page.getByTestId('offer-answer')).toContainText('Прифатено од Мира')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    expect(await fits(page)).toBe(true)
+  })
+}

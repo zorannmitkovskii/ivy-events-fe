@@ -19,7 +19,7 @@
 
     <section v-for="one in view.offers" :key="one.offer.id" class="card" data-testid="space-offer">
       <h2>{{ offerName(one) }}</h2>
-      <p class="quiet">{{ [t('offers.version', { n: one.offer.version }), t(`offers.status.${one.status}`), one.offer.validUntil && `${t('offers.validUntil')}: ${dayText(one.offer.validUntil, locale)}`].filter(Boolean).join(' · ') }}</p>
+      <p class="quiet">{{ [t('offers.version', { n: one.offer.version }), t(one.status === 'DECLINED' ? 'clientSpace.returned' : `offers.status.${one.status}`), one.offer.validUntil && `${t('offers.validUntil')}: ${dayText(one.offer.validUntil, locale)}`].filter(Boolean).join(' · ') }}</p>
       <p v-if="one.offer.scope" class="long">{{ one.offer.scope }}</p>
       <ul>
         <li v-for="(line, index) in one.offer.lines" :key="index">

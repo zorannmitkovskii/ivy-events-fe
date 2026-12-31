@@ -5117,7 +5117,8 @@
       "PROPOSAL_SENT": "Offer delivered to a client",
       "AGENCY_CONTRACT_SIGNED": "Client contract signed",
       "CRM_CLIENTS_IMPORTED": "Clients imported",
-      "CRM_CLIENTS_EXPORTED": "Clients exported"
+      "CRM_CLIENTS_EXPORTED": "Clients exported",
+      "PROPOSAL_RETURNED": "Offer sent back for changes"
     },
     "entities": {
       "event": "Event",
@@ -8125,7 +8126,9 @@
       "TASK_OVERDUE": "Past its deadline: {taskTitle} ({eventName})",
       "TASK_MENTION": "You were mentioned in a task: {taskTitle} ({eventName})",
       "LEAD_FOLLOW_UP": "Next contact with {name}: {action}",
-      "CONTRACT_ENDING": "The contract “{title}” with {name} is valid until {date}"
+      "CONTRACT_ENDING": "The contract “{title}” with {name} is valid until {date}",
+      "OFFER_ACCEPTED": "Offer accepted: {name}, version {version}",
+      "OFFER_RETURNED": "The client asks for changes to the offer: {name}, version {version}"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -11322,7 +11325,7 @@
       "DRAFT": "Draft",
       "SENT": "Delivered",
       "ACCEPTED": "Accepted",
-      "DECLINED": "Declined",
+      "DECLINED": "Changes requested",
       "SUPERSEDED": "Replaced",
       "EXPIRED": "Expired"
     }
@@ -11463,7 +11466,19 @@
     "cancelled": "The event has been cancelled.",
     "goneTitle": "This space is closed",
     "goneBody": "The agency closed the access or its time ran out. Ask them for a new one.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "accept": "Accept the offer",
+    "askChange": "Ask for changes",
+    "acceptMeans": "You are accepting version {n}. This does not sign a contract.",
+    "confirmAccept": "You are accepting version {n} of the offer. The contract is signed separately.",
+    "whatToChange": "What should be changed?",
+    "sendBack": "Send back to the agency",
+    "onlyLook": "Your access is for viewing only. Contact the agency about a decision.",
+    "acceptedBy": "Accepted by {name}, {at}",
+    "returnedBy": "Changes requested by {name}, {at}",
+    "returned": "Changes requested",
+    "you": "the client",
+    "changedMeanwhile": "Your answer was not saved. Below is how things stand now; check it and try again."
   },
   "clientSpaces": {
     "title": "Client space",

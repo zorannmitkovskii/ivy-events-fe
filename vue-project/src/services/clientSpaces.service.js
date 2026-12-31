@@ -20,4 +20,6 @@ export const clientSpacesService = {
   open: (id) => api.get(mine(id)),
   document: (id, documentId, signed) => api.get(`${mine(id)}/documents/${encodeURIComponent(documentId)}`, { params: { signed }, responseType: 'blob' }),
   offerPdf: (id, offerId) => api.get(`${mine(id)}/offers/${encodeURIComponent(offerId)}/pdf`, { responseType: 'blob' }),
+  acceptOffer: (id, offerId) => api.post(`${mine(id)}/offers/${encodeURIComponent(offerId)}/accept`, {}),
+  returnOffer: (id, offerId, comment) => api.post(`${mine(id)}/offers/${encodeURIComponent(offerId)}/return`, { comment }),
 }

@@ -5117,7 +5117,8 @@
       "PROPOSAL_SENT": "Oferta iu dorëzua klientit",
       "AGENCY_CONTRACT_SIGNED": "Kontrata me klientin u nënshkrua",
       "CRM_CLIENTS_IMPORTED": "Klientë të importuar",
-      "CRM_CLIENTS_EXPORTED": "Klientë të eksportuar"
+      "CRM_CLIENTS_EXPORTED": "Klientë të eksportuar",
+      "PROPOSAL_RETURNED": "Oferta u kthye për ndryshim"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8125,7 +8126,9 @@
       "TASK_OVERDUE": "Kaloi afati: {taskTitle} ({eventName})",
       "TASK_MENTION": "Ju përmendën në një detyrë: {taskTitle} ({eventName})",
       "LEAD_FOLLOW_UP": "Kontakti i radhës me {name}: {action}",
-      "CONTRACT_ENDING": "Kontrata „{title}“ me {name} vlen deri më {date}"
+      "CONTRACT_ENDING": "Kontrata „{title}“ me {name} vlen deri më {date}",
+      "OFFER_ACCEPTED": "Oferta u pranua: {name}, versioni {version}",
+      "OFFER_RETURNED": "Klienti kërkon ndryshim të ofertës: {name}, versioni {version}"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -11322,7 +11325,7 @@
       "DRAFT": "Draft",
       "SENT": "E dorëzuar",
       "ACCEPTED": "E pranuar",
-      "DECLINED": "E refuzuar",
+      "DECLINED": "Kthyer për ndryshim",
       "SUPERSEDED": "E zëvendësuar",
       "EXPIRED": "E skaduar"
     }
@@ -11463,7 +11466,19 @@
     "cancelled": "Ngjarja është anuluar.",
     "goneTitle": "Hapësira është e mbyllur",
     "goneBody": "Agjencia e mbylli qasjen ose afati skadoi. Kërkoni një të re prej saj.",
-    "signOut": "Dilni"
+    "signOut": "Dilni",
+    "accept": "Prano ofertën",
+    "askChange": "Kërko ndryshim",
+    "acceptMeans": "Po pranoni versionin {n}. Kjo nuk është nënshkrim i kontratës.",
+    "confirmAccept": "Po pranoni versionin {n} të ofertës. Kontrata nënshkruhet veçmas.",
+    "whatToChange": "Çfarë duhet ndryshuar?",
+    "sendBack": "Ktheja agjencisë",
+    "onlyLook": "Qasja juaj është vetëm për shikim. Për vendim kontaktoni agjencinë.",
+    "acceptedBy": "Pranuar nga {name}, {at}",
+    "returnedBy": "Ndryshim i kërkuar nga {name}, {at}",
+    "returned": "Kthyer për ndryshim",
+    "you": "klienti",
+    "changedMeanwhile": "Përgjigjja nuk u ruajt. Më poshtë është gjendja tani; kontrollojeni dhe provoni përsëri."
   },
   "clientSpaces": {
     "title": "Hapësira për klientin",

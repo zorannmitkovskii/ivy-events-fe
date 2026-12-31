@@ -1,5 +1,5 @@
 <template>
-  <div class="client-page">
+  <div class="client-page ivy-site">
     <header>
       <RouterLink :to="`/${locale}/shared`" class="home"><span class="ivy-logo" role="img" aria-label="Ivy Events"></span></RouterLink>
       <button type="button" class="btn btn-ghost btn-sm" @click="leave">{{ t('clientSpace.signOut') }}</button>
@@ -21,7 +21,9 @@
         <template v-else-if="view">
           <h1>{{ view.title }}</h1>
           <p v-if="view.date" class="when">{{ dayText(view.date, locale) }}</p>
-          <ClientSpaceView :view="view" :busy="busy" @offer="offer" @document="document" />
+          <ClientSpaceView :view="view" :busy="busy" @offer="offer" @document="document">
+            <template #offer="{ one }"><OfferAnswer :key="one.offer.id" :one="one" :may="view.level === 'DECIDE'" :busy="busy" @accept="accept" @return="giveBack" /></template>
+          </ClientSpaceView>
         </template>
         <p v-else-if="!error" role="status">{{ t('common.loading') }}</p>
       </template>
@@ -40,8 +42,10 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ClientSpaceView from '@/components/clientspace/ClientSpaceView.vue'
+import OfferAnswer from '@/components/clientspace/OfferAnswer.vue'
 import SharedWithMe from '@/components/clientspace/SharedWithMe.vue'
 import { dayText } from '@/composables/useAdminNames'
+import { confirmDialog } from '@/composables/useConfirm'
 import { saveBlob } from '@/composables/useGuestImport'
 import { getErrorMessage } from '@/services/apiError'
 import { logout } from '@/services/auth.service'
@@ -92,17 +96,39 @@ function refused(failure) {
   }
 }
 
-async function take(ask, name) {
+async function run(ask, done) {
   busy.value = true
   error.value = ''
   try {
-    saveBlob(await ask(), name)
+    done(await ask())
   } catch (failure) {
     refused(failure)
   } finally {
     busy.value = false
   }
 }
+
+const take = (ask, name) => run(ask, (blob) => saveBlob(blob, name))
+const answered = (answer) => { view.value = answer.data }
+
+/** A newer version may have come meanwhile: then this one is refused and the page shows the new one. */
+async function answer(ask) {
+  const asked = spaceId.value
+  await run(async () => {
+    try {
+      return await ask()
+    } catch (failure) {
+      const now = await clientSpacesService.open(asked)
+      if (asked === spaceId.value) view.value = now.data
+      throw Object.assign(new Error(t('clientSpace.changedMeanwhile')), { cause: failure })
+    }
+  }, (data) => { if (asked === spaceId.value) answered(data) })
+}
+
+async function accept(one) {
+  if (await confirmDialog(t('clientSpace.confirmAccept', { n: one.version }), { confirmLabel: t('clientSpace.accept') })) await answer(() => clientSpacesService.acceptOffer(spaceId.value, one.id))
+}
+const giveBack = (one, comment) => answer(() => clientSpacesService.returnOffer(spaceId.value, one.id, comment))
 
 const offer = (one) => take(() => clientSpacesService.offerPdf(spaceId.value, one.id), `ponuda-v${one.version}.pdf`)
 const document = (paper, signed) => take(() => clientSpacesService.document(spaceId.value, paper.id, signed), signed ? paper.signedName : paper.fileName)

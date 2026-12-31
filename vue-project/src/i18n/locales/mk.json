@@ -5117,7 +5117,8 @@
       "PROPOSAL_SENT": "Доставена понуда на клиент",
       "AGENCY_CONTRACT_SIGNED": "Потпишан договор со клиент",
       "CRM_CLIENTS_IMPORTED": "Увезени клиенти",
-      "CRM_CLIENTS_EXPORTED": "Извезени клиенти"
+      "CRM_CLIENTS_EXPORTED": "Извезени клиенти",
+      "PROPOSAL_RETURNED": "Понуда вратена за измена"
     },
     "entities": {
       "event": "Настан",
@@ -8125,7 +8126,9 @@
       "TASK_OVERDUE": "Помина рокот: {taskTitle} ({eventName})",
       "TASK_MENTION": "Ве спомнаа во задача: {taskTitle} ({eventName})",
       "LEAD_FOLLOW_UP": "Следен контакт со {name}: {action}",
-      "CONTRACT_ENDING": "Договорот „{title}“ со {name} важи до {date}"
+      "CONTRACT_ENDING": "Договорот „{title}“ со {name} важи до {date}",
+      "OFFER_ACCEPTED": "Прифатена понуда: {name}, верзија {version}",
+      "OFFER_RETURNED": "Клиентот бара измена на понудата: {name}, верзија {version}"
     },
     "kinds": {
       "ASSIGNMENT": "Доделено",
@@ -11322,7 +11325,7 @@
       "DRAFT": "Нацрт",
       "SENT": "Доставена",
       "ACCEPTED": "Прифатена",
-      "DECLINED": "Одбиена",
+      "DECLINED": "Вратена за измена",
       "SUPERSEDED": "Заменета",
       "EXPIRED": "Истечена"
     }
@@ -11463,7 +11466,19 @@
     "cancelled": "Настанот е откажан.",
     "goneTitle": "Просторот е затворен",
     "goneBody": "Агенцијата го затвори пристапот или истече рокот. Обратете се кај неа за нов.",
-    "signOut": "Одјави се"
+    "signOut": "Одјави се",
+    "accept": "Прифати понуда",
+    "askChange": "Побарај измена",
+    "acceptMeans": "Ја прифаќате верзија {n}. Ова не е потпишување договор.",
+    "confirmAccept": "Ја прифаќате верзија {n} на понудата. Договорот се потпишува посебно.",
+    "whatToChange": "Што да се измени?",
+    "sendBack": "Врати на агенцијата",
+    "onlyLook": "Вашиот пристап е само за гледање. За одлука обратете се кај агенцијата.",
+    "acceptedBy": "Прифатено од {name}, {at}",
+    "returnedBy": "Побарана измена од {name}, {at}",
+    "returned": "Вратена за измена",
+    "you": "клиентот",
+    "changedMeanwhile": "Одговорот не е зачуван. Подолу е состојбата во моментов, проверете ја и обидете се повторно."
   },
   "clientSpaces": {
     "title": "Простор за клиентот",
