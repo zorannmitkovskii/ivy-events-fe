@@ -21,8 +21,10 @@
       row-key="id"
       :loading="loading"
       :loading-label="$t('admin.contacts.loading') "
-      :empty-title="$t('admin.contacts.empty')"
     >
+      <template #empty>
+        <AdminListNothing :failed="failed" :filtered="hasFilters" :empty="$t('admin.contacts.none')" @retry="fetchData" @clear="clearFilters" />
+      </template>
       <template #cell-contact="{ row }">
         <div class="cell-main">
         <div>
@@ -50,14 +52,18 @@
 
       <template #cell-actions="{ row }">
         <div class="actions">
-        <button class="action-btn action-btn--edit" @click="viewMessage(row)" :title="$t('admin.contacts.view')">
+        <button type="button" class="action-btn action-btn--edit" @click="viewMessage(row)" :title="$t('admin.contacts.view')" :aria-label="$t('admin.contacts.viewOf', { name: nameOf(row) })">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
         <button
+        type="button"
         class="action-btn"
+        data-testid="toggle-status"
+        :disabled="changing === row.id"
         :class="row.status === 'RESOLVED' ? 'action-btn--reopen' : 'action-btn--resolve'"
         @click="toggleStatus(row)"
         :title="row.status === 'RESOLVED' ? $t('admin.contacts.reopen') : $t('admin.contacts.resolve')"
+        :aria-label="$t(row.status === 'RESOLVED' ? 'admin.contacts.reopenOf' : 'admin.contacts.resolveOf', { name: nameOf(row) })"
         >
         <svg v-if="row.status !== 'RESOLVED'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2v6h6"/><path d="M2.5 8a10 10 0 0 1 19 2"/><path d="M21.5 22v-6h-6"/><path d="M21.5 16a10 10 0 0 1-19-2"/></svg>
@@ -94,7 +100,7 @@
         </div>
       </div>
       <template #footer>
-        <button class="btn-cancel" @click="modalOpen = false">{{ $t('common.cancel') }}</button>
+        <button class="btn-cancel" @click="modalOpen = false">{{ $t('common.close') }}</button>
       </template>
     </BaseModal>
   </div>
@@ -102,17 +108,21 @@
 
 <script setup>
 import { useAdminNames } from '@/composables/useAdminNames'
+import AdminListNothing from '@/components/admin/AdminListNothing.vue'
+import { hasText, useAdminList } from '@/composables/useAdminList'
+import { useToast } from '@/composables/useToast'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import { useI18n } from 'vue-i18n'
 import StatusPill from '@/components/ui/StatusPill.vue'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed } from "vue";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import { contactService } from "@/services/contact.service";
 
 const { t: tt } = useI18n()
+const toast = useToast()
 
 const columns = computed(() => [
   { key: 'contact', label: tt('admin.contacts.thContact') },
@@ -123,60 +133,14 @@ const columns = computed(() => [
   { key: 'actions', label: tt('admin.contacts.thActions'), align: 'right' },
 ])
 
-const contacts = ref([]);
-const loading = ref(true);
-
-async function fetchData() {
-  loading.value = true;
-  try {
-    const data = await contactService.listAll();
-    contacts.value = Array.isArray(data) ? data : [];
-  } catch (e) {
-    console.error("Failed to load contacts:", e);
-    contacts.value = [];
-  } finally {
-    loading.value = false;
-  }
-}
-
-onMounted(fetchData);
-
-/* ---- filters ---- */
+/* ---- list ---- */
 const search = ref("");
 const statusFilter = ref("");
 
-watch([search, statusFilter], () => { page.value = 1; });
-
-const filtered = computed(() => {
-  let result = contacts.value;
-  if (search.value) {
-    const q = search.value.toLowerCase();
-    result = result.filter(r =>
-      (r.name || "").toLowerCase().includes(q) ||
-      (r.email || "").toLowerCase().includes(q) ||
-      (r.subject || "").toLowerCase().includes(q)
-    );
-  }
-  if (statusFilter.value) {
-    result = result.filter(r => r.status === statusFilter.value);
-  }
-  return result;
-});
-
-/* ---- pagination ---- */
-const page = ref(1);
-const perPage = 10;
-
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / perPage)));
-const paginated = computed(() =>
-  filtered.value.slice((page.value - 1) * perPage, page.value * perPage)
-);
-const startIndex = computed(() =>
-  filtered.value.length === 0 ? 0 : (page.value - 1) * perPage + 1
-);
-const endIndex = computed(() =>
-  Math.min(page.value * perPage, filtered.value.length)
-);
+const {
+  loading, failed, reload: fetchData, hasFilters, clearFilters, filtered, page, totalPages, paginated, startIndex, endIndex,
+} = useAdminList(() => contactService.listAll(), { search, statusFilter }, (row) =>
+  hasText(search.value, row.name, row.email, row.subject) && (!statusFilter.value || row.status === statusFilter.value));
 
 
 /* ---- modal ---- */
@@ -189,13 +153,21 @@ function viewMessage(row) {
 }
 
 /* ---- status toggle ---- */
+const changing = ref(null);
+const nameOf = (row) => row.name || row.email || row.subject || "—";
+
 async function toggleStatus(row) {
+  if (changing.value) return;
+  changing.value = row.id;
   const newStatus = row.status === "RESOLVED" ? "IN_REVIEW" : "RESOLVED";
   try {
     await contactService.update(row.id, { ...row, status: newStatus });
     row.status = newStatus;
   } catch (e) {
     console.error("Failed to update status:", e);
+    toast.error(tt("admin.contacts.notChanged", { name: nameOf(row) }));
+  } finally {
+    changing.value = null;
   }
 }
 

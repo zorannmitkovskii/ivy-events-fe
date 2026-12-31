@@ -2177,9 +2177,14 @@
       "thActions": "Veprimet",
       "empty": "Nuk u gjetën mesazhe kontakti",
       "view": "Shiko",
-      "resolve": "Zgjidh",
-      "reopen": "Rihap",
-      "viewTitle": "Detajet e Mesazhit"
+      "resolve": "Shëno si të zgjidhur",
+      "reopen": "Ktheje në shqyrtim",
+      "viewTitle": "Detajet e Mesazhit",
+      "viewOf": "Shiko mesazhin nga {name}",
+      "resolveOf": "Shëno si të zgjidhur: {name}",
+      "reopenOf": "Ktheje në shqyrtim: {name}",
+      "notChanged": "Statusi i „{name}“ nuk ndryshoi. Provoni përsëri.",
+      "none": "Ende nuk ka mesazhe kontakti"
     },
     "faq": {
       "title": "Menaxhimi i FAQ",
@@ -2234,7 +2239,8 @@
       "on": "Aktive",
       "off": "Joaktive",
       "toggle": "Ftesa „{name}“: e disponueshme për çiftet",
-      "toggleFailed": "„{name}“ nuk u ndryshua. Provoni përsëri."
+      "toggleFailed": "„{name}“ nuk u ndryshua. Provoni përsëri.",
+      "none": "Ende nuk ka shabllone për ftesa"
     },
     "emailTemplates": {
       "title": "Shabllonet Email",
@@ -2260,7 +2266,8 @@
       "deleteConfirm": "Fshi \"{name}\"?",
       "previewTitle": "Parashikimi i Emailit",
       "noHtml": "Nuk ka përmbajtje HTML",
-      "uploadHtml": "Ngarko HTML"
+      "uploadHtml": "Ngarko HTML",
+      "none": "Ende nuk ka shabllone për e-mail"
     },
     "emailSend": {
       "title": "Dërgo Email",
@@ -10231,5 +10238,19 @@
       "READ_ONLY": "Vetëm për lexim",
       "GRACE": "Aktive, rinovimi vonon"
     }
+  },
+  "adminList": {
+    "failed": "Nuk u ngarkua",
+    "retry": "Provo përsëri",
+    "noMatch": "Asgjë nuk përputhet me filtrin",
+    "clear": "Pastro filtrat",
+    "actions": {
+      "preview": "Shiko „{name}“",
+      "edit": "Ndrysho „{name}“",
+      "upload": "Zëvendëso skedarin HTML të „{name}“",
+      "delete": "Fshi „{name}“"
+    },
+    "notSaved": "Nuk u ruajt. Provoni përsëri.",
+    "notDeleted": "„{name}“ nuk u fshi. Provoni përsëri."
   }
 }

@@ -29,8 +29,10 @@
       row-key="id"
       :loading="loading"
       :loading-label="$t('admin.invitationTemplates.loading') "
-      :empty-title="$t('admin.invitationTemplates.empty')"
     >
+      <template #empty>
+        <AdminListNothing :failed="failed" :filtered="hasFilters" :empty="$t('admin.invitationTemplates.none')" @retry="fetchData" @clear="clearFilters" />
+      </template>
       <template #cell-thumbnail="{ row }">
         <img
         v-if="row.thumbnailImage"
@@ -68,10 +70,10 @@
 
       <template #cell-actions="{ row }">
         <div class="actions">
-        <button class="action-btn action-btn--edit" @click="openEdit(row)" :title="$t('common.edit')">
+        <button type="button" class="action-btn action-btn--edit" @click="openEdit(row)" :title="$t('common.edit')" :aria-label="$t('adminList.actions.edit', { name: row.name })">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
-        <button class="action-btn action-btn--delete" @click="confirmDelete(row)" :title="$t('common.delete')">
+        <button type="button" class="action-btn action-btn--delete" @click="confirmDelete(row)" :title="$t('common.delete')" :aria-label="$t('adminList.actions.delete', { name: row.name })">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
         </div>
@@ -139,6 +141,9 @@
 
 <script setup>
 import { confirmDialog } from '@/composables/useConfirm'
+import AdminListNothing from '@/components/admin/AdminListNothing.vue'
+import { hasText, useAdminList } from '@/composables/useAdminList'
+import { useToast } from '@/composables/useToast'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import { useI18n } from 'vue-i18n'
@@ -146,7 +151,7 @@ import StatusPill from '@/components/ui/StatusPill.vue'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import PremiumBadge from '@/components/ui/PremiumBadge.vue'
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed } from "vue";
 import { useRoute } from "vue-router";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import { invitationTemplateService } from "@/services/invitationTemplate.service";
@@ -154,6 +159,7 @@ import { EventCategoryEnum } from "@/enums/EventCategory";
 import { publicImageUrl } from "@/utils/publicImage";
 
 const { t: tt } = useI18n()
+const toast = useToast()
 
 const columns = computed(() => [
   { key: 'thumbnail', label: tt('admin.invitationTemplates.thThumbnail') },
@@ -169,59 +175,14 @@ const lang = computed(() => route.params.lang || "mk");
 
 const categories = Object.values(EventCategoryEnum);
 
-const items = ref([]);
-const loading = ref(true);
-
-async function fetchData() {
-  loading.value = true;
-  try {
-    const data = await invitationTemplateService.listAll();
-    items.value = Array.isArray(data) ? data : [];
-  } catch (e) {
-    console.error("Failed to load invitation templates:", e);
-    items.value = [];
-  } finally {
-    loading.value = false;
-  }
-}
-
-onMounted(fetchData);
-
-/* ---- filters ---- */
+/* ---- list ---- */
 const search = ref("");
 const categoryFilter = ref("");
 
-watch([search, categoryFilter], () => { page.value = 1; });
-
-const filtered = computed(() => {
-  let result = items.value;
-  if (search.value) {
-    const q = search.value.toLowerCase();
-    result = result.filter(r =>
-      (r.name || "").toLowerCase().includes(q) ||
-      (r.path || "").toLowerCase().includes(q)
-    );
-  }
-  if (categoryFilter.value) {
-    result = result.filter(r => r.eventCategory === categoryFilter.value);
-  }
-  return result;
-});
-
-/* ---- pagination ---- */
-const page = ref(1);
-const perPage = 10;
-
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / perPage)));
-const paginated = computed(() =>
-  filtered.value.slice((page.value - 1) * perPage, page.value * perPage)
-);
-const startIndex = computed(() =>
-  filtered.value.length === 0 ? 0 : (page.value - 1) * perPage + 1
-);
-const endIndex = computed(() =>
-  Math.min(page.value * perPage, filtered.value.length)
-);
+const {
+  loading, failed, reload: fetchData, hasFilters, clearFilters, filtered, page, totalPages, paginated, startIndex, endIndex,
+} = useAdminList(() => invitationTemplateService.listAll(), { search, categoryFilter }, (row) =>
+  hasText(search.value, row.name, row.path) && (!categoryFilter.value || row.eventCategory === categoryFilter.value));
 
 
 /* ---- path helper ---- */
@@ -313,6 +274,7 @@ async function saveForm() {
     await fetchData();
   } catch (e) {
     console.error("Failed to save invitation template:", e);
+    toast.error(tt("adminList.notSaved"));
   } finally {
     saving.value = false;
   }
@@ -352,6 +314,7 @@ async function confirmDelete(row) {
     await fetchData();
   } catch (e) {
     console.error("Failed to delete invitation template:", e);
+    toast.error(tt("adminList.notDeleted", { name: row.name }));
   }
 }
 </script>

@@ -20,8 +20,10 @@
       row-key="id"
       :loading="loading"
       :loading-label="$t('admin.emailTemplates.loading') "
-      :empty-title="$t('admin.emailTemplates.empty')"
     >
+      <template #empty>
+        <AdminListNothing :failed="failed" :filtered="hasFilters" :empty="$t('admin.emailTemplates.none')" @retry="fetchData" @clear="clearFilters" />
+      </template>
       <template #cell-name="{ row }">
         <div class="cell-title">{{ row.name || '—' }}</div>
       </template>
@@ -40,16 +42,16 @@
 
       <template #cell-actions="{ row }">
         <div class="actions">
-        <button class="action-btn action-btn--view" @click="openPreview(row)" :title="$t('common.preview')">
+        <button type="button" class="action-btn action-btn--view" @click="openPreview(row)" :title="$t('common.preview')" :aria-label="$t('adminList.actions.preview', { name: row.name })">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
-        <button class="action-btn action-btn--edit" @click="openEdit(row)" :title="$t('common.edit')">
+        <button type="button" class="action-btn action-btn--edit" @click="openEdit(row)" :title="$t('common.edit')" :aria-label="$t('adminList.actions.edit', { name: row.name })">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
-        <button class="action-btn action-btn--upload" @click="openUpload(row)" :title="$t('admin.emailTemplates.uploadHtml')">
+        <button type="button" class="action-btn action-btn--upload" @click="openUpload(row)" :title="$t('admin.emailTemplates.uploadHtml')" :aria-label="$t('adminList.actions.upload', { name: row.name })">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </button>
-        <button class="action-btn action-btn--delete" @click="confirmDelete(row)" :title="$t('common.delete')">
+        <button type="button" class="action-btn action-btn--delete" @click="confirmDelete(row)" :title="$t('common.delete')" :aria-label="$t('adminList.actions.delete', { name: row.name })">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
         </div>
@@ -167,16 +169,20 @@
 <script setup>
 import { useAdminNames } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
+import AdminListNothing from '@/components/admin/AdminListNothing.vue'
+import { hasText, useAdminList } from '@/composables/useAdminList'
+import { useToast } from '@/composables/useToast'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import { useI18n } from 'vue-i18n'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed } from "vue";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import { emailTemplateService } from "@/services/emailTemplate.service";
 
 const { t: tt } = useI18n()
+const toast = useToast()
 
 const columns = computed(() => [
   { key: 'name', label: tt('admin.emailTemplates.thName') },
@@ -186,55 +192,13 @@ const columns = computed(() => [
   { key: 'actions', label: tt('admin.emailTemplates.thActions'), align: 'right' },
 ])
 
-const items = ref([]);
-const loading = ref(true);
-
-async function fetchData() {
-  loading.value = true;
-  try {
-    const data = await emailTemplateService.listAll();
-    items.value = Array.isArray(data) ? data : [];
-  } catch (e) {
-    console.error("Failed to load email templates:", e);
-    items.value = [];
-  } finally {
-    loading.value = false;
-  }
-}
-
-onMounted(fetchData);
-
-/* ---- filters ---- */
+/* ---- list ---- */
 const search = ref("");
 
-watch(search, () => { page.value = 1; });
-
-const filtered = computed(() => {
-  let result = items.value;
-  if (search.value) {
-    const q = search.value.toLowerCase();
-    result = result.filter(r =>
-      (r.name || "").toLowerCase().includes(q) ||
-      (r.subject || "").toLowerCase().includes(q)
-    );
-  }
-  return result;
-});
-
-/* ---- pagination ---- */
-const page = ref(1);
-const perPage = 10;
-
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / perPage)));
-const paginated = computed(() =>
-  filtered.value.slice((page.value - 1) * perPage, page.value * perPage)
-);
-const startIndex = computed(() =>
-  filtered.value.length === 0 ? 0 : (page.value - 1) * perPage + 1
-);
-const endIndex = computed(() =>
-  Math.min(page.value * perPage, filtered.value.length)
-);
+const {
+  loading, failed, reload: fetchData, hasFilters, clearFilters, filtered, page, totalPages, paginated, startIndex, endIndex,
+} = useAdminList(() => emailTemplateService.listAll(), { search }, (row) =>
+  hasText(search.value, row.name, row.subject));
 
 
 /* ---- helpers ---- */
@@ -278,6 +242,7 @@ async function saveCreate() {
     await fetchData();
   } catch (e) {
     console.error("Failed to create email template:", e);
+    toast.error(tt("adminList.notSaved"));
   } finally {
     saving.value = false;
   }
@@ -313,6 +278,7 @@ async function saveEdit() {
     await fetchData();
   } catch (e) {
     console.error("Failed to update email template:", e);
+    toast.error(tt("adminList.notSaved"));
   } finally {
     saving.value = false;
   }
@@ -345,6 +311,7 @@ async function saveUpload() {
     await fetchData();
   } catch (e) {
     console.error("Failed to upload HTML:", e);
+    toast.error(tt("adminList.notSaved"));
   } finally {
     saving.value = false;
   }
@@ -367,6 +334,7 @@ async function confirmDelete(row) {
     await fetchData();
   } catch (e) {
     console.error("Failed to delete email template:", e);
+    toast.error(tt("adminList.notDeleted", { name: row.name }));
   }
 }
 </script>

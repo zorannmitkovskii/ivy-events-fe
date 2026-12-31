@@ -2357,9 +2357,14 @@
       "thActions": "Actions",
       "empty": "No contact messages found",
       "view": "View",
-      "resolve": "Resolve",
-      "reopen": "Reopen",
-      "viewTitle": "Message Details"
+      "resolve": "Mark as resolved",
+      "reopen": "Return to review",
+      "viewTitle": "Message Details",
+      "viewOf": "View the message from {name}",
+      "resolveOf": "Mark as resolved: {name}",
+      "reopenOf": "Return to review: {name}",
+      "notChanged": "The status of “{name}” did not change. Try again.",
+      "none": "No contact messages yet"
     },
     "faq": {
       "title": "FAQ Management",
@@ -2414,7 +2419,8 @@
       "on": "On",
       "off": "Off",
       "toggle": "Design “{name}”: offered to couples",
-      "toggleFailed": "“{name}” was not changed. Try again."
+      "toggleFailed": "“{name}” was not changed. Try again.",
+      "none": "No invitation templates yet"
     },
     "emailTemplates": {
       "title": "Email Templates",
@@ -2440,7 +2446,8 @@
       "deleteConfirm": "Delete \"{name}\"?",
       "previewTitle": "Email Preview",
       "noHtml": "No HTML content",
-      "uploadHtml": "Upload HTML"
+      "uploadHtml": "Upload HTML",
+      "none": "No email templates yet"
     },
     "emailSend": {
       "title": "Send Emails",
@@ -10231,5 +10238,19 @@
       "READ_ONLY": "Read only",
       "GRACE": "Active, renewal is late"
     }
+  },
+  "adminList": {
+    "failed": "Could not be loaded",
+    "retry": "Try again",
+    "noMatch": "Nothing matches the filter",
+    "clear": "Clear the filters",
+    "actions": {
+      "preview": "Preview “{name}”",
+      "edit": "Edit “{name}”",
+      "upload": "Replace the HTML file of “{name}”",
+      "delete": "Delete “{name}”"
+    },
+    "notSaved": "Not saved. Try again.",
+    "notDeleted": "“{name}” was not deleted. Try again."
   }
 }
