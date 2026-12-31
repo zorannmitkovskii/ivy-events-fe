@@ -182,3 +182,38 @@ test('a tag leads to its topic page', async ({ page }) => {
 
   await expect(page.locator('.am-tags a')).toHaveAttribute('href', '/en/tags/konferencii')
 })
+
+test('the whole request can be made from the keyboard, and what was typed survives a failure (AG-117)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.addInitScript(() => { localStorage.setItem('cookie_consent', 'declined'); localStorage.setItem('cookie_consent_version', '2') })
+  const sent = []
+  await stubSite(page, 'CLASSIC', sent)
+  let failing = true
+  await page.route('**/public/agencies/ivena/inquiries', (route) => (failing ? route.fulfill({ status: 500, json: { success: false } }) : route.fallback()))
+  await page.goto('/en/a/ivena')
+
+  const type = async (text) => { await page.keyboard.type(text); await page.keyboard.press('Tab') }
+  await page.locator('#am-contact input[name="name"]').focus()
+  await type('Ana Petrova')
+  await type('ana@example.com')
+  await type('Conference')
+  await type('070123456')
+  // The day's own parts and its button: on to the next field, whatever the browser puts between.
+  while (await page.evaluate(() => document.activeElement.name) === 'wantedDate') await page.keyboard.press('Tab')
+  await type('12 October')
+  await type('Skopje')
+  await type('80')
+  await type('Annual partner conference.')
+  await expect(page.locator('#am-contact input[name="consent"]')).toBeFocused()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#am-contact .am-error')).toBeVisible()
+  await expect(page.locator('#am-contact textarea')).toHaveValue('Annual partner conference.')
+
+  failing = false
+  await page.locator('#am-contact form button[type="submit"]').press('Enter')
+  await expect(page.locator('.am-form-success')).toBeVisible()
+  expect(sent).toHaveLength(1)
+  expect(sent[0]).toMatchObject({ type: 'Conference', eventType: 'CORPORATE', city: 'Skopje', guests: 80, website: '' })
+})
