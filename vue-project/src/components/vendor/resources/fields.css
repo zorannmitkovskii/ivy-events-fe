@@ -1,0 +1,8 @@
+.fields { display: grid; gap: 14px; }
+.fields fieldset { margin: 0; padding: 0; border: 0; }
+.fields legend { margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 600; }
+.fields .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: end; gap: 10px; margin-bottom: 10px; }
+.fields label { display: grid; gap: 5px; }
+.fields label > span { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.fields input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
+.fields .hint { margin: 0; color: var(--ink-3); font-size: 13px; }
