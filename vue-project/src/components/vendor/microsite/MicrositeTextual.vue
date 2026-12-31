@@ -70,6 +70,7 @@
       :title="say(intro('contact').title, 'contactTitle')"
       :text="say(intro('contact').text, 'contactText')"
       :slug="slug"
+      :offers="vendor.services"
       :form-disabled="formDisabled"
     />
 

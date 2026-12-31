@@ -12328,5 +12328,41 @@
       "services": "Services",
       "photos": "Photos"
     }
+  },
+  "vendorServices": {
+    "title": "Services and prices",
+    "help": "They are public as soon as you save them. Only you see the internal price.",
+    "empty": "Add at least one service. The profile cannot be submitted without one.",
+    "add": "Add a service",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "Archived ({n})",
+    "save": "Save service",
+    "name": "Name",
+    "basis": "How it is priced",
+    "price": "Price",
+    "basisOf": {
+      "FIXED": "Fixed price",
+      "HOUR": "Per hour",
+      "PERSON": "Per person",
+      "PIECE": "Per piece",
+      "AGREEMENT": "By agreement"
+    },
+    "per": {
+      "HOUR": "per hour",
+      "PERSON": "per person",
+      "PIECE": "per piece"
+    },
+    "byAgreement": "By agreement",
+    "onRequest": "Price on request",
+    "pricePublic": "Show the price in public",
+    "notPublic": "not public",
+    "internalPrice": "Internal price",
+    "minimum": "Minimum order",
+    "minimumOf": "at least {n}",
+    "duration": "Duration",
+    "durationHint": "Example: 8 hours",
+    "included": "What is included"
   }
 }

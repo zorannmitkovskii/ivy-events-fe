@@ -13,6 +13,7 @@
         </p>
       </div>
       <div class="ms-form">
+        <ServicePrices :services="offers" />
         <PublicInquiryForm v-if="slug" :slug="slug" :disabled="formDisabled" />
       </div>
     </div>
@@ -21,9 +22,12 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n'
+import ServicePrices from '@/components/vendor/ServicePrices.vue'
 import PublicInquiryForm from '@/components/vendor/PublicInquiryForm.vue'
 
 defineProps({
+  /** What the vendor offers now, with the public prices. */
+  offers: { type: Array, default: () => [] },
   id: { type: String, required: true },
   eyebrow: { type: String, default: '' },
   title: { type: String, default: '' },

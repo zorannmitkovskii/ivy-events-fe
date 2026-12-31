@@ -12328,5 +12328,41 @@
       "services": "Shërbimet",
       "photos": "Fotografitë"
     }
+  },
+  "vendorServices": {
+    "title": "Shërbime dhe çmime",
+    "help": "Janë publike sapo t’i ruani. Çmimin e brendshëm e shihni vetëm ju.",
+    "empty": "Shtoni të paktën një shërbim. Pa të profili nuk mund të dërgohet.",
+    "add": "Shto shërbim",
+    "edit": "Ndrysho",
+    "archive": "Arkivo",
+    "restore": "Rikthe",
+    "archived": "Të arkivuara ({n})",
+    "save": "Ruaj shërbimin",
+    "name": "Emri",
+    "basis": "Si paguhet",
+    "price": "Çmimi",
+    "basisOf": {
+      "FIXED": "Çmim fiks",
+      "HOUR": "Për orë",
+      "PERSON": "Për person",
+      "PIECE": "Për copë",
+      "AGREEMENT": "Sipas marrëveshjes"
+    },
+    "per": {
+      "HOUR": "për orë",
+      "PERSON": "për person",
+      "PIECE": "për copë"
+    },
+    "byAgreement": "Sipas marrëveshjes",
+    "onRequest": "Çmimi me kërkesë",
+    "pricePublic": "Shfaqe çmimin publikisht",
+    "notPublic": "jo publik",
+    "internalPrice": "Çmimi i brendshëm",
+    "minimum": "Porosia minimale",
+    "minimumOf": "të paktën {n}",
+    "duration": "Kohëzgjatja",
+    "durationHint": "Shembull: 8 orë",
+    "included": "Çfarë përfshihet"
   }
 }

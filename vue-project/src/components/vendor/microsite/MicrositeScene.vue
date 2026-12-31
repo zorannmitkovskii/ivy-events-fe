@@ -65,6 +65,7 @@
       :place="place"
       :email="email"
       :slug="slug"
+      :offers="vendor.services"
       :form-disabled="formDisabled"
     />
 

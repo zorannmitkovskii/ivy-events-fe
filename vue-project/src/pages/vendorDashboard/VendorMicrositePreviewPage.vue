@@ -76,7 +76,7 @@ function unwrap(response) {
 
 /** Exactly what visitors will get: the server's view, content gaps filled. */
 function show(view) {
-  vendor.value = { ...view.profile, canonicalUrl: view.canonicalUrl }
+  vendor.value = { ...view.profile, canonicalUrl: view.canonicalUrl, services: view.services ?? [] }
   media.value = view.media ?? []
   content.value = view.content ?? {}
   details.value = view.details ?? {}

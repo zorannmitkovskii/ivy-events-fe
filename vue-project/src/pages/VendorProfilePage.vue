@@ -30,6 +30,11 @@
         <p class="description">{{ vendor.description }}</p>
       </section>
 
+      <section v-if="vendor.services?.length" class="block">
+        <h2>{{ t('vendorServices.title') }}</h2>
+        <ServicePrices :services="vendor.services" />
+      </section>
+
       <!-- The fields come from the server with the data, so one page renders
            any vendor type and the two cannot drift apart. -->
       <section v-if="detailFields.length" class="block">
@@ -160,6 +165,7 @@ import { inquiriesService } from '@/services/inquiries.service'
 import { isAuthenticated } from '@/services/auth.service'
 import { eventsService } from '@/services/events.service'
 import { vendorSearchEvent } from '@/composables/useVendorSearch'
+import ServicePrices from '@/components/vendor/ServicePrices.vue'
 import PublicInquiryForm from '@/components/vendor/PublicInquiryForm.vue'
 import { publicImageUrl } from '@/utils/publicImage'
 import { applySeo } from '@/composables/useDocumentSeo'

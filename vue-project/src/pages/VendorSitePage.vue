@@ -106,6 +106,7 @@ onMounted(async () => {
       ...view.profile,
       tags: view.tags ?? [],
       relatedPosts: view.relatedPosts ?? [],
+      services: view.services ?? [],
       canonicalUrl: view.canonicalUrl,
     }
     theme.value = view.theme || 'CLASSIC'

@@ -19,6 +19,9 @@
           >{{ tabLabel(tab) }}</button>
         </div>
 
+        <!-- Its own forms, so it stands outside this one. -->
+        <VendorServicesEditor v-show="active === 'services'" @changed="reloadApplication" />
+
         <form class="profile-form" @submit.prevent="save">
           <p v-if="locked" class="help" data-testid="profile-locked">{{ t('vendorStatus.locked') }}</p>
           <fieldset class="lockable" :disabled="locked">
@@ -117,6 +120,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import ReadinessMeter from '@/components/vendor/ReadinessMeter.vue'
+import VendorServicesEditor from '@/components/vendor/VendorServicesEditor.vue'
 import VendorTagPicker from '@/components/vendor/VendorTagPicker.vue'
 import { tagsService } from '@/services/tags.service'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
