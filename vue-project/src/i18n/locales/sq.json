@@ -5101,7 +5101,9 @@
       "AGENCY_PLANNING_PAUSED": "Planifikimi pa ftesë u ndal",
       "AGENCY_PLANNING_RESUMED": "Planifikimi pa ftesë u rinis",
       "AGENCY_CALENDAR_EXPORTED": "U shkarkua kalendari",
-      "SCHEDULE_OVERLAP_KEPT": "U mbajt një orar që mbivendoset"
+      "SCHEDULE_OVERLAP_KEPT": "U mbajt një orar që mbivendoset",
+      "EVENT_TEMPLATE_APPLIED": "U përdor shabllon për ngjarje",
+      "EVENT_TEMPLATE_SAVED": "U ruajt shabllon për ngjarje"
     },
     "entities": {
       "event": "Ngjarje",
@@ -10248,14 +10250,34 @@
     "serviceReadOnly": "{name}, vetëm për lexim"
   },
   "taskPlan": {
-    "title": "Detyra të sugjeruara",
-    "intro": "Kemi një listë me {n} detyra të zakonshme për një ngjarje të tillë. Derisa ta zgjidhni, ato nuk janë në listën tuaj dhe nuk kanë afate as kujtesa.",
+    "title": "Shablloni për ngjarjen",
+    "intro": "Zgjidhni me çfarë fillon ngjarja. Derisa të zgjidhni, asgjë nuk shkruhet dhe nuk ka afate as kujtesa. Zgjedhja bëhet një herë.",
     "introEmpty": "Për një ngjarje të tillë nuk kemi listë të gatshme. Filloni me një plan bosh dhe shtoni detyrat tuaja.",
-    "show": "Shiko sugjerimet",
-    "useTemplate": "Shto të {n} detyrat",
+    "show": "Shiko detyrat dhe afatet",
+    "useTemplate": "Shto të zgjedhurat",
     "useEmpty": "Fillo me plan bosh",
     "draft": "Plani zgjidhet pasi ngjarja të aktivizohet për planifikim. Detyrat që i shtoni vetë janë menjëherë në listë.",
-    "toActivate": "Te aktivizimi"
+    "toActivate": "Te aktivizimi",
+    "template": "Shablloni",
+    "own": "Shabllonet tuaja",
+    "ours": "Shabllone nga Ivy",
+    "kind": {
+      "WEDDING": "Dasmë",
+      "BIRTHDAY": "Ditëlindje",
+      "CORPORATE": "Ngjarje korporative",
+      "EMPTY": "Shabllon bosh"
+    },
+    "otherKind": "Ky shabllon është bërë për një lloj tjetër ngjarjeje.",
+    "parts": "Çfarë të shtohet",
+    "part": {
+      "TASKS": "Detyra: {n}",
+      "BUDGET": "Kategori të buxhetit: {n}",
+      "AGENDA": "Pika në program: {n}"
+    },
+    "teamOnly": "I sheh vetëm ekipi derisa t'i publikoni.",
+    "showProgram": "Shiko programin",
+    "drop": "Fshi shabllonin",
+    "confirmDrop": "Të fshihet shablloni “{name}”? Ngjarjet që e kanë përdorur mbeten njësoj."
   },
   "leadOrganizer": {
     "title": "Organizatori kryesor",
@@ -11069,5 +11091,23 @@
     "noteHint": "E shohin vetëm pronari dhe personi që mungon.",
     "period": "Zgjidh kush, fillimin dhe fundin; fundi nuk mund të jetë para fillimit.",
     "confirmEnd": "Të fshihet mungesa {when}?"
+  },
+  "keepTemplate": {
+    "open": "Ruaj si shabllon",
+    "title": "Ruaj si shabllon",
+    "never": "Ruhen titujt, afatet në ditë, oraret dhe kategoritë. Shumat, mysafirët dhe kontaktet nuk barten.",
+    "leftOut": "Të lëna jashtë sepse përmendin një mysafir: {n}",
+    "name": "Emri i shabllonit",
+    "nameHint": "I njëjti emër krijon version të ri. Ngjarjet ekzistuese nuk ndryshojnë.",
+    "tasks": "Detyra: {n} nga {all}",
+    "program": "Programi: {n} nga {all}",
+    "categories": "Kategori të buxhetit: {n} nga {all}",
+    "all": "Zgjidh të gjitha",
+    "sameDay": "Në ditën e ngjarjes",
+    "before": "Ditë para ngjarjes: {n}",
+    "after": "Ditë pas ngjarjes: {n}",
+    "nameNeeded": "Shkruani emrin e shabllonit.",
+    "nothing": "Zgjidhni të paktën një zë.",
+    "saved": "Shablloni “{name}” u ruajt, versioni {version}."
   }
 }

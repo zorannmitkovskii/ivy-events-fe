@@ -29,6 +29,9 @@
         <ButtonMain variant="outline" @click="openReminderModal">
           {{ t('tables.tasks.setReminder') }}
         </ButtonMain>
+        <ButtonMain v-if="agency && tasks.length" variant="outline" data-testid="keep-template" @click="keeping = true">
+          {{ t('keepTemplate.open') }}
+        </ButtonMain>
       </template>
     </DashboardToolbar>
 
@@ -60,6 +63,7 @@
       />
     </template>
 
+    <KeepTemplateDialog v-if="agency && onboardingStore.eventId" :open="keeping" :event-id="String(onboardingStore.eventId)" @close="keeping = false" />
     <AddTaskModal
       :open="modalOpen"
       :type="modalType"
@@ -86,6 +90,7 @@ import { useRoute, useRouter } from 'vue-router';
 import DashboardToolbar from '@/components/dashboard/DashboardToolbar.vue';
 import ButtonMain from '@/components/generic/ButtonMain.vue';
 import TaskPlanCard from '@/components/agency/TaskPlanCard.vue';
+import KeepTemplateDialog from '@/components/agency/KeepTemplateDialog.vue';
 import CatchUpPanel from '@/components/dashboard/tables/CatchUpPanel.vue';
 import TasksPanel from '@/components/dashboard/tables/TasksPanel.vue';
 import TaskBoard from '@/components/dashboard/tables/TaskBoard.vue';
@@ -93,7 +98,7 @@ import { taskBoardService } from '@/services/taskBoard.service';
 import AddTaskModal from '@/components/dashboard/tables/AddTaskModal.vue';
 import { useTasks } from '@/composables/useTasks';
 import { isTaskConflict, useTaskEdit } from '@/composables/useTaskEdit';
-import { getUserId } from '@/services/auth.service';
+import { getUserId, hasRole } from '@/services/auth.service';
 import { wholeColumn } from '@/utils/taskState';
 import { onboardingStore } from '@/store/onboarding.store';
 import { confirmDialog } from '@/composables/useConfirm';
@@ -161,6 +166,8 @@ async function clearCatchUp(taskIds, done) {
 }
 
 const assignees = ref([]);
+const agency = hasRole('AGENCY') || hasRole('AGENCY_MEMBER');
+const keeping = ref(false);
 
 /*
   Who a task can be given to, for the list, the board and the form. An event with no agency behind

@@ -30,9 +30,9 @@ test('a suggested task counts nowhere, an accepted one everywhere, a finished on
     }
     if (path === '/tasks') return route.fulfill(json(tasks))
     if (path === '/tasks/t-1/status') { tasks[0].status = request.postDataJSON().status; return route.fulfill(json(tasks[0])) }
-    if (path.endsWith('/task-plan')) {
+    if (path.endsWith('/templates')) {
       if (request.method() === 'POST') tasks = structuredClone(TEMPLATE)
-      return route.fulfill(json({ success: true, data: { asked: !tasks.length, active: true, suggestions: tasks.length ? [] : TEMPLATE.map(({ title, date }) => ({ title, usualDay: date.slice(0, 10) })) } }))
+      return route.fulfill(json({ success: true, data: { asked: !tasks.length, active: true, parts: ['TASKS'], filled: [], options: [{ key: 'WEDDING', name: null, fits: true, categories: [], program: [], tasks: TEMPLATE.map(({ title, date }) => ({ title, date: date.slice(0, 10) })) }] } }))
     }
     if (path.endsWith('/calendar')) {
       return route.fulfill(json({ currency: 'MKD', items: dated.map((task) => ({ id: task.id, kind: 'TASK', title: task.title, day: task.date.slice(0, 10), done: task.status === 'DONE' })) }))

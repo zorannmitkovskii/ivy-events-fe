@@ -5101,7 +5101,9 @@
       "AGENCY_PLANNING_PAUSED": "Planning without invitation paused",
       "AGENCY_PLANNING_RESUMED": "Planning without invitation resumed",
       "AGENCY_CALENDAR_EXPORTED": "Calendar downloaded",
-      "SCHEDULE_OVERLAP_KEPT": "Overlapping time kept"
+      "SCHEDULE_OVERLAP_KEPT": "Overlapping time kept",
+      "EVENT_TEMPLATE_APPLIED": "Event template applied",
+      "EVENT_TEMPLATE_SAVED": "Event template saved"
     },
     "entities": {
       "event": "Event",
@@ -10248,14 +10250,34 @@
     "serviceReadOnly": "{name}, read only"
   },
   "taskPlan": {
-    "title": "Suggested tasks",
-    "intro": "We have a list of {n} usual tasks for an event like this. Until you choose it, they are not on your list and have no deadlines or reminders.",
+    "title": "Template for the event",
+    "intro": "Choose what the event starts with. Until you do, nothing is written and there are no deadlines or reminders. The choice is made once.",
     "introEmpty": "We have no ready list for an event like this. Start with an empty plan and add your own tasks.",
-    "show": "See the suggestions",
-    "useTemplate": "Add all {n} tasks",
+    "show": "See the tasks and deadlines",
+    "useTemplate": "Add what is chosen",
     "useEmpty": "Start with an empty plan",
     "draft": "The plan is chosen once the event is activated for planning. Tasks you add yourself are on the list at once.",
-    "toActivate": "Go to activation"
+    "toActivate": "Go to activation",
+    "template": "Template",
+    "own": "Your templates",
+    "ours": "Templates from Ivy",
+    "kind": {
+      "WEDDING": "Wedding",
+      "BIRTHDAY": "Birthday",
+      "CORPORATE": "Corporate event",
+      "EMPTY": "Empty template"
+    },
+    "otherKind": "This template was made for another kind of event.",
+    "parts": "What to add",
+    "part": {
+      "TASKS": "Tasks: {n}",
+      "BUDGET": "Budget categories: {n}",
+      "AGENDA": "Programme items: {n}"
+    },
+    "teamOnly": "Only the team sees them until you publish them.",
+    "showProgram": "See the programme",
+    "drop": "Delete the template",
+    "confirmDrop": "Delete the template “{name}”? Events that used it stay as they are."
   },
   "leadOrganizer": {
     "title": "Lead organizer",
@@ -11069,5 +11091,23 @@
     "noteHint": "Only the owner and the person away see it.",
     "period": "Choose who, a start and an end; the end cannot be before the start.",
     "confirmEnd": "Delete the absence {when}?"
+  },
+  "keepTemplate": {
+    "open": "Save as template",
+    "title": "Save as template",
+    "never": "Titles, deadlines in days, times and categories are saved. Amounts, guests and contacts are not carried over.",
+    "leftOut": "Left out because they name a guest: {n}",
+    "name": "Template name",
+    "nameHint": "The same name makes a new version. Existing events do not change.",
+    "tasks": "Tasks: {n} of {all}",
+    "program": "Programme: {n} of {all}",
+    "categories": "Budget categories: {n} of {all}",
+    "all": "Select all",
+    "sameDay": "On the day of the event",
+    "before": "Days before the event: {n}",
+    "after": "Days after the event: {n}",
+    "nameNeeded": "Enter a name for the template.",
+    "nothing": "Choose at least one item.",
+    "saved": "Template “{name}” saved, version {version}."
   }
 }
