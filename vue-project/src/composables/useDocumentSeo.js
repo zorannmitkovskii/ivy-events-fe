@@ -87,6 +87,11 @@ function setStructuredData(data) {
   document.head.appendChild(script)
 }
 
+/** For a page that learns only from its content whether it is worth finding. The next page starts over. */
+export function setNoindex(noindex) {
+  setMeta('name', 'robots', noindex ? 'noindex, follow' : null)
+}
+
 /** Writes one kind of a page's own data in place of what there was of that kind. */
 export function setPageSchema(key, data, page) {
   document.head.querySelectorAll(`script[${SCHEMA}="${key}"]`).forEach((tag) => tag.remove())

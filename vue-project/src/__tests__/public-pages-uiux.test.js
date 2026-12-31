@@ -50,6 +50,8 @@ async function show(component, path) {
     history: createMemoryHistory(),
     routes: [
       { path: '/:lang/here', component: Empty },
+      { path: '/:lang/vendors', name: 'VendorDirectory', component: Empty },
+      { path: '/:lang/vendors/:category', name: 'VendorCategory', component: Empty },
       ...['BecomeVendor', 'designs', 'faq', 'contact', 'packages'].map((name) => ({ path: `/:lang/${name}`, name, component: Empty })),
     ],
   })
@@ -77,7 +79,9 @@ describe('the vendor directory', () => {
   it('with nobody in it says it is being prepared, with no filters', async () => {
     directory.search.mockResolvedValue(none)
     const { wrapper } = await show(page.directory, '/mk/here')
-    expect(testid(wrapper, 'directory-empty').text()).toContain(mk.directory.preparing)
+    expect(testid(wrapper, 'directory-empty').text()).toContain(mk.directory.step1)
+    expect(wrapper.get('h1').text()).toBe(mk.directory.vendorsHeading)
+    expect(document.head.querySelector('meta[name=robots]')?.content).toBe('noindex, follow')
     expect(testid(wrapper, 'directory-filters').exists()).toBe(false)
   })
 
@@ -114,6 +118,20 @@ describe('the vendor directory', () => {
     expect(router.currentRoute.value.query).toEqual({})
     expect(testid(wrapper, 'directory-results').exists()).toBe(true)
     expect(wrapper.find('input[type="search"]').exists()).toBe(true)
+  })
+
+  it('is found by search engines as soon as somebody is in it, but not in a trade nobody has', async () => {
+    const robots = () => document.head.querySelector('meta[name=robots]')?.content
+    directory.search.mockImplementation(async ({ type }) => (type === 'BAR_SERVICE' ? none : some))
+    const { wrapper, router } = await show(page.directory, '/mk/vendors/bar-service')
+    expect(testid(wrapper, 'directory-no-match').exists()).toBe(true)
+    expect(robots()).toBe('noindex, follow')
+
+    await testid(wrapper, 'directory-no-match').get('button').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/mk/vendors')
+    expect(wrapper.get('h1').text()).toBe(mk.directory.heading)
+    expect(robots()).toBeUndefined()
   })
 
   it('tells a failure apart from an empty list, and tries again', async () => {

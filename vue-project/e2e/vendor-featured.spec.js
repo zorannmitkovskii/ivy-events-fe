@@ -114,3 +114,21 @@ for (const [name, viewport] of [['computer', { width: 1280, height: 900 }], ['ph
     })
   }
 }
+
+/** R30-15: with nobody in it the directory is the way in for vendors, and is kept out of search results. */
+for (const [name, viewport] of [['computer', { width: 1280, height: 900 }], ['phone', { width: 375, height: 812 }]]) {
+  for (const lang of ['mk', 'sq', 'en']) {
+    test(`${name}, ${lang}: an empty directory says how to open a profile`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      const t = texts(lang).directory
+      await stub(page, { 'GET /public/vendors': { totalPages: 0, content: [] }, 'GET /public/vendors/featured': [], 'GET /public/vendors/cities': [] })
+      await page.goto(`/${lang}/vendors`)
+      await expect(page.locator('h1')).toHaveText(t.vendorsHeading)
+      await expect(page.getByTestId('directory-empty').getByRole('listitem')).toHaveText([t.step1, t.step2, t.step3])
+      await expect(page.getByTestId('directory-empty').getByRole('link')).toHaveAttribute('href', `/${lang}/become-vendor`)
+      await expect(page.getByTestId('directory-filters')).toHaveCount(0)
+      await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, follow')
+      expect(await wide(page)).toBeLessThanOrEqual(0)
+    })
+  }
+}

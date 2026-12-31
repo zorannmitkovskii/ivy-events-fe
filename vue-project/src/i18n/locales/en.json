@@ -4716,14 +4716,19 @@
     "featuredPaid": "Paid placement",
     "heading": "Find a professional",
     "lead": "A photographer, venue, band or decorator for your event.",
-    "preparing": "We are preparing the directory",
-    "preparingText": "Do you offer services for events?",
     "openProfile": "Open a profile",
     "clearFilters": "Clear the filters",
     "loadError": "We could not load the list.",
     "retry": "Try again",
     "backToEvent": "Back to the event",
-    "backToPanel": "Back to my panel"
+    "backToPanel": "Back to my panel",
+    "neutral": "Event vendors",
+    "vendorsHeading": "For vendors",
+    "vendorsLead": "The directory opens with the first approved profiles. Do you offer event services? Open a free profile and be among the first.",
+    "stepsTitle": "How to open a profile",
+    "step1": "Create an account and enter your business name, what you do, your city and phone.",
+    "step2": "Add a description, photos and packages. While you work on it, only you can see it.",
+    "step3": "Send it for approval. Once we approve it, couples and agencies see it in the directory and write to you directly."
   },
   "vendorProfile": {
     "notFound": "This profile is not available.",

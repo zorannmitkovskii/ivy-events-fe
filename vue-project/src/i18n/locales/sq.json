@@ -4716,14 +4716,19 @@
     "featuredPaid": "Vend i paguar",
     "heading": "Gjej një profesionist",
     "lead": "Fotograf, restorant, bend ose dekorator për ngjarjen tuaj.",
-    "preparing": "Po e përgatisim listën",
-    "preparingText": "Ofroni shërbime për evente?",
     "openProfile": "Hap profil",
     "clearFilters": "Pastro filtrat",
     "loadError": "Nuk arritëm ta ngarkojmë listën.",
     "retry": "Provo përsëri",
     "backToEvent": "Kthehu te ngjarja",
-    "backToPanel": "Kthehu te paneli im"
+    "backToPanel": "Kthehu te paneli im",
+    "neutral": "Ofrues për ngjarje",
+    "vendorsHeading": "Për ofruesit",
+    "vendorsLead": "Drejtoria hapet me profilet e para të miratuara. Ofroni shërbime për ngjarje? Hapni një profil falas dhe bëhuni ndër të parët.",
+    "stepsTitle": "Si hapet një profil",
+    "step1": "Hapni një llogari dhe shkruani emrin e biznesit, çfarë bëni, qytetin dhe telefonin.",
+    "step2": "Plotësojeni profilin me përshkrim, foto dhe paketa. Derisa e rregulloni, e shihni vetëm ju.",
+    "step3": "Dërgojeni për miratim. Sapo ta miratojmë, çiftet dhe agjencitë e shohin në drejtori dhe ju shkruajnë drejtpërdrejt."
   },
   "vendorProfile": {
     "notFound": "Ky profil nuk është i disponueshëm.",

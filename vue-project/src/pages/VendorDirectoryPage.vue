@@ -3,8 +3,9 @@
   <div class="directory-page">
     <section class="page-hero">
       <div class="wrap">
-        <h1>{{ t('directory.heading') }}</h1>
-        <p class="lead">{{ t('directory.lead') }}</p>
+        <!-- "Find a professional" is said once there is somebody to find (R30-15). -->
+        <h1>{{ t(heading) }}</h1>
+        <p v-if="status !== 'loading'" class="lead">{{ t(status === 'empty' ? 'directory.vendorsLead' : 'directory.lead') }}</p>
       </div>
     </section>
 
@@ -55,8 +56,10 @@
       <button type="button" class="btn btn-ghost" @click="load">{{ t('directory.retry') }}</button>
     </div>
     <div v-else-if="status === 'empty'" class="state" data-testid="directory-empty">
-      <h2>{{ t('directory.preparing') }}</h2>
-      <p>{{ t('directory.preparingText') }}</p>
+      <h2>{{ t('directory.stepsTitle') }}</h2>
+      <ol class="how-to">
+        <li v-for="step in ['step1', 'step2', 'step3']" :key="step">{{ t(`directory.${step}`) }}</li>
+      </ol>
       <!-- Somebody signed in came from their own work and goes back to it; only
            a visitor is asked whether they are a vendor (VS-06). -->
       <router-link v-if="home" class="btn btn-primary" :to="home" data-testid="directory-back">{{ t(homeLabel) }}</router-link>
@@ -112,6 +115,7 @@ import { homeForCurrentUser } from '@/router/landing'
 import { vendorDirectoryService } from '@/services/vendorDirectory.service'
 import { tagsService } from '@/services/tags.service'
 import VendorDirectoryCard from '@/components/vendor/VendorDirectoryCard.vue'
+import { setNoindex } from '@/composables/useDocumentSeo'
 import { useVendorTypes } from '@/composables/usePublicCatalog'
 
 /** Every trade the backend lists, so a vendor in any of them can be filtered for. */
@@ -140,9 +144,12 @@ const showFilters = computed(() => baseHasVendors.value === true)
 const hasResults = computed(() => results.value.length > 0 || featured.value.length > 0)
 const tagChips = computed(() => tags.value.filter((tag) => tag.vendorCount > 0))
 
+/** /vendors/photography is the directory of that trade; a choice in the filter goes before it. */
+const typeFromAddress = () => String(route.query.type || route.params.category || '').toUpperCase().replace(/-/g, '_')
+
 const filters = reactive({
   q: route.query.q || '',
-  type: route.query.type || '',
+  type: typeFromAddress(),
   city: route.query.city || '',
   tag: route.query.tag || '',
 })
@@ -156,14 +163,24 @@ onMounted(async () => {
 // A filter change is a new URL, so a filtered list can be linked to and
 // shared. The pagination and filters stay in the query string rather than in
 // component state alone.
-watch(() => route.query, () => {
+watch(() => [route.query, route.params.category], () => {
   filters.q = route.query.q || ''
-  filters.type = route.query.type || ''
+  filters.type = typeFromAddress()
   filters.city = route.query.city || ''
   filters.tag = route.query.tag || ''
   page.value = Number(route.query.page || 0)
   load()
 })
+
+const heading = computed(() => ({
+  loading: 'directory.neutral', empty: 'directory.vendorsHeading',
+}[status.value] || 'directory.heading'))
+
+/** An empty directory, or a trade nobody is in, is not a search result; with the first profile it is again. */
+watch([status, () => route.fullPath, locale], ([now]) => {
+  if (now === 'loading' || now === 'error') return
+  setNoindex(now === 'empty' || (now === 'no-match' && !!route.params.category))
+}, { flush: 'post' })
 
 async function loadCities() {
   try {
@@ -255,7 +272,8 @@ function pushQuery() {
   if (filters.city) query.city = filters.city
   if (filters.tag) query.tag = filters.tag
   if (page.value > 0) query.page = page.value
-  router.push({ query })
+  // A trade in the path is one of the filters: leaving it out of the query takes it away.
+  router.push(route.params.category ? { name: 'VendorDirectory', params: { lang: route.params.lang }, query } : { query })
 }
 
 function readable(type) {
@@ -264,6 +282,7 @@ function readable(type) {
 </script>
 
 <style scoped>
+.how-to {display:grid;gap:12px;max-width:62ch;margin:16px auto 24px;padding-left:24px;text-align:left}
 .directory-page { display: flex; flex-direction: column; min-height: 100vh; }
 .directory-page > .directory { flex: 1; }
 .directory { max-width: 1080px; margin: 0 auto; padding: 24px 16px; }
