@@ -1,0 +1,104 @@
+<template>
+  <div class="space" data-testid="client-space">
+    <p v-if="view.cancelled" class="warn">{{ t('clientSpace.cancelled') }}</p>
+
+    <section v-if="waiting.length" class="card waiting">
+      <h2>{{ t('clientSpace.waiting') }}</h2>
+      <ul><li v-for="one in waiting" :key="one.offer.id">{{ offerName(one) }}<small v-if="one.offer.validUntil">{{ t('offers.validUntil') }}: {{ dayText(one.offer.validUntil, locale) }}</small></li></ul>
+    </section>
+
+    <section v-if="view.tasks.length" class="card">
+      <h2>{{ t('clientSpace.dates') }}</h2>
+      <ul>
+        <li v-for="task in tasks" :key="task.id" :class="{ done: task.done }">
+          <span>{{ task.title }}</span>
+          <small>{{ task.done ? t('clientSpace.done') : task.date ? dayText(task.date, locale) : t('clientSpace.noDate') }}</small>
+        </li>
+      </ul>
+    </section>
+
+    <section v-for="one in view.offers" :key="one.offer.id" class="card" data-testid="space-offer">
+      <h2>{{ offerName(one) }}</h2>
+      <p class="quiet">{{ [t('offers.version', { n: one.offer.version }), t(`offers.status.${one.status}`), one.offer.validUntil && `${t('offers.validUntil')}: ${dayText(one.offer.validUntil, locale)}`].filter(Boolean).join(' · ') }}</p>
+      <p v-if="one.offer.scope" class="long">{{ one.offer.scope }}</p>
+      <ul>
+        <li v-for="(line, index) in one.offer.lines" :key="index">
+          <span>{{ line.name }}<small v-if="line.extra"> · {{ t('clientSpace.extra') }}</small></span>
+          <b>{{ formatMoney(line.amount, one.offer.currency, locale) }}</b>
+        </li>
+      </ul>
+      <p class="total"><span>{{ t('offers.total') }}</span><b>{{ formatMoney(one.offer.total, one.offer.currency, locale) }}</b></p>
+      <p v-if="one.offer.terms" class="long quiet">{{ one.offer.terms }}</p>
+      <button v-if="!preview" type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="$emit('offer', one.offer)">{{ t('offers.download') }}</button>
+      <slot name="offer" :one="one" />
+    </section>
+
+    <section v-if="view.documents.length" class="card">
+      <h2>{{ t('clientSpace.documents') }}</h2>
+      <ul>
+        <li v-for="paper in view.documents" :key="paper.id" class="paper">
+          <span>{{ paper.title }}<small>{{ [paper.annex && t('contracts.annex'), t(`contracts.status.${paper.status}`), paper.signedOn && dayText(paper.signedOn, locale), paper.endsOn && `${t('contracts.endsOn')}: ${dayText(paper.endsOn, locale)}`].filter(Boolean).join(' · ') }}</small></span>
+          <span v-if="!preview" class="acts">
+            <button v-if="paper.fileName" type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="$emit('document', paper, false)">{{ paper.fileName }}</button>
+            <button v-if="paper.signedName" type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="$emit('document', paper, true)">{{ t('contracts.signedCopy') }}</button>
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <slot />
+
+    <section class="card" data-testid="space-contact">
+      <h2>{{ empty ? t('clientSpace.nothing') : t('clientSpace.contact') }}</h2>
+      <p v-if="empty" class="quiet">{{ t('clientSpace.nothingYet') }}</p>
+      <p><b>{{ view.agency.name }}</b><template v-if="view.organizer"> · {{ view.organizer }}</template></p>
+      <p class="reach">
+        <a v-if="view.agency.phone" :href="`tel:${view.agency.phone.replace(/[^+\d]/g, '')}`">{{ view.agency.phone }}</a>
+        <a v-if="view.agency.email" :href="`mailto:${view.agency.email}`">{{ view.agency.email }}</a>
+      </p>
+    </section>
+  </div>
+</template>
+
+<script setup>
+/** What a client sees of their event. The agency looks at the same thing before sharing it (AG-76). */
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { dayText } from '@/composables/useAdminNames'
+import { formatMoney } from '@/utils/agencyFormat.js'
+
+const props = defineProps({
+  view: { type: Object, required: true },
+  /** Only looked at by the agency: nothing to press. */
+  preview: { type: Boolean, default: false },
+  busy: { type: Boolean, default: false },
+})
+defineEmits(['offer', 'document'])
+const { t, locale } = useI18n()
+
+const waiting = computed(() => props.view.offers.filter((one) => one.open))
+const empty = computed(() => !props.view.tasks.length && !props.view.offers.length && !props.view.documents.length)
+/** What is ahead first, by day; what is finished last. */
+const tasks = computed(() => [...props.view.tasks].sort((a, b) => a.done - b.done || (a.date ?? '9').localeCompare(b.date ?? '9')))
+const offerName = (one) => one.offer.title || t('clientSpace.offer')
+</script>
+
+<style scoped>
+.space { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.space p { margin: 0; overflow-wrap: anywhere; }
+.card { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line, #ddd); border-radius: 16px; background: var(--card); }
+.waiting { border-color: var(--brand); }
+.card h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.card ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.card li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line, #ddd); overflow-wrap: anywhere; }
+.card li:last-child { padding-bottom: 0; border-bottom: 0; }
+.card li.done > span { color: var(--ink-3); }
+.paper > span:first-child small { display: block; }
+.card .btn { justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
+.acts, .reach { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.reach a { display: inline-flex; align-items: center; min-height: 40px; }
+.total { display: flex; justify-content: space-between; gap: 12px; font-size: 17px; }
+.long { white-space: pre-line; }
+.quiet, small { color: var(--ink-3); font-size: 14px; }
+.warn { padding: 12px 16px; border: 1px solid var(--error); border-radius: 12px; color: var(--error); font-weight: 600; }
+</style>
