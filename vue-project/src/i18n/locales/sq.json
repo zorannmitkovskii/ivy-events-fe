@@ -5545,7 +5545,9 @@
         "DECLINED": "nuk u pranua",
         "WITHDRAWN": "tërhequr"
       }
-    }
+    },
+    "pdf": "Shkarko PDF",
+    "pdfName": "Oferta"
   },
   "eventTransfer": {
     "title": "Dorëzoje ngjarjen te klienti",

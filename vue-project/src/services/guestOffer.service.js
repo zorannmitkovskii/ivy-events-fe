@@ -8,6 +8,7 @@ const at = (token) => `/public/offers/${encodeURIComponent(token)}`
  */
 export const guestOfferService = {
   read: (token) => api.get(at(token)),
+  pdf: (token, quoteId, lang) => api.get(`${at(token)}/${encodeURIComponent(quoteId)}/pdf`, { params: { lang }, responseType: 'blob' }),
   accept: (token, quoteId) => api.post(`${at(token)}/accept`, { quoteId, note: null }),
   decline: (token, quoteId, note) => api.post(`${at(token)}/decline`, { quoteId, note }),
   correction: (token, quoteId, note) => api.post(`${at(token)}/correction`, { quoteId, note }),

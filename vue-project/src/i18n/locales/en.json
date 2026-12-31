@@ -5545,7 +5545,9 @@
         "DECLINED": "not accepted",
         "WITHDRAWN": "taken back"
       }
-    }
+    },
+    "pdf": "Download PDF",
+    "pdfName": "Offer"
   },
   "eventTransfer": {
     "title": "Hand the event to the client",

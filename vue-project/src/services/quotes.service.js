@@ -35,6 +35,11 @@ export const quotesService = {
     return api.get("/quotes/compare");
   },
 
+  /** The version as it was sent, on paper: a PDF. */
+  pdf(quoteId, lang) {
+    return api.get(`/quotes/${encodeURIComponent(quoteId)}/pdf`, { params: { lang }, responseType: "blob" });
+  },
+
   accept(quoteId) {
     return api.post(`/quotes/${encodeURIComponent(quoteId)}/accept`);
   },

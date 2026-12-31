@@ -13,7 +13,7 @@
 
       <template v-if="latest">
         <p class="standing" role="status" data-testid="offer-status">{{ t(`deals.quoteStatus.${latest.status}`) }}<template v-if="latest.status === 'SENT' && holdUntil">. {{ t('deals.heldUntil', { when: momentText(holdUntil, locale) }) }}</template></p>
-        <OfferSheet :quote="latest" />
+        <OfferSheet :quote="latest" :read="(id, lang) => guestOfferService.pdf(token, id, lang)" />
         <p v-if="latest.status === 'SENT'" class="quiet">{{ t('deals.priceIsNotDate') }}</p>
         <OfferDecision :quote-id="latest.id" :status="latest.status" :vendor="view.vendorName || ''" :total="formatMoney(latest.total, latest.currency, locale)" :busy="busy"
           @accept="(id) => act(() => guestOfferService.accept(token, id))"
