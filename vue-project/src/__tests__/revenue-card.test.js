@@ -56,8 +56,16 @@ describe('the revenue card', () => {
     expect(wrapper.find('.figure').text()).toBe(denars(12998))
     expect(wrapper.findAll('.rows dt').map((dt) => dt.text())).toEqual(['Invitation Pro', 'Invitation Premium'])
     expect(wrapper.findAll('.rows dd').map((dd) => dd.text())).toEqual([denars(4999), denars(7999)])
-    expect(wrapper.find('.revenue-meta').text()).toContain('2 payments')
+    expect(wrapper.find('.revenue-meta').text()).toContain('2 successful payments')
     expect(wrapper.find('.revenue-meta').text()).toContain(`${denars(1000)} refunded`)
+  })
+
+  it('gives money paid for no package its own line, so the lines add up', async () => {
+    adminRevenue.mockResolvedValue(answer({ net: 13998, withoutPackage: { packageType: null, net: 1000, gross: 1200, refunded: 200, payments: 1 } }))
+    const wrapper = await render()
+
+    expect(wrapper.findAll('.rows dt').at(-1).text()).toBe('No package (vendor plan)')
+    expect(wrapper.findAll('.rows dd').at(-1).text()).toBe(denars(1000))
   })
 
   it('narrows the figure to one package and keeps the breakdown', async () => {

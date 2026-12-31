@@ -49,7 +49,7 @@ const props = defineProps({
 })
 
 /** Mirrors the backend's `PackageType`. */
-const PACKAGE_TYPES = ['INV_BASIC', 'INV_PRO', 'INV_PREMIUM', 'GALLERY_BASIC', 'GALLERY_PREMIUM']
+const PACKAGE_TYPES = ['INV_BASIC', 'INV_PRO', 'INV_PREMIUM', 'GALLERY_BASIC', 'GALLERY_PREMIUM', 'ADVANCED_CHECKIN']
 
 const { t, locale } = useI18n()
 
@@ -74,6 +74,8 @@ const rows = computed(() => {
     .map((entry) => ({ label: t(`adminRevenue.packages.${entry.packageType}`), value: money(entry.net) }))
   const addOns = revenue.value?.addOns
   if (addOns?.payments > 0) earned.push({ label: t('adminAddOns.title'), value: money(addOns.net) })
+  const other = revenue.value?.withoutPackage
+  if (other?.payments > 0) earned.push({ label: t('adminRevenue.withoutPackage'), value: money(other.net) })
   return earned
 })
 

@@ -6378,7 +6378,7 @@
     "title": "Payments",
     "subtitle": "Every payment attempt and what became of it.",
     "filterLabel": "Filter by status",
-    "allStatuses": "All",
+    "allStatuses": "All attempts",
     "count": "{n} payments",
     "reference": "Reference",
     "customer": "Customer",
@@ -6761,11 +6761,11 @@
     "removed": "Deleted “{tag}”."
   },
   "adminRevenue": {
-    "title": "Revenue",
+    "title": "Revenue (net)",
     "hint": "Successful payments less refunds, in MKD, by payment date within the selected range.",
     "package": "Package",
     "allPackages": "All packages",
-    "payments": "{n} payments",
+    "payments": "{n} successful payments",
     "refunded": "{amount} refunded",
     "error": "Revenue could not be loaded.",
     "packages": {
@@ -6775,7 +6775,8 @@
       "GALLERY_BASIC": "Gallery Basic",
       "GALLERY_PREMIUM": "Gallery Premium",
       "ADVANCED_CHECKIN": "Advanced check-in (QR)"
-    }
+    },
+    "withoutPackage": "No package (vendor plan)"
   },
   "cookieConsent": {
     "title": "Analytics cookies",
@@ -6807,7 +6808,7 @@
     "pageViews": "Page views",
     "clicks": "Clicks",
     "purchases": "Purchases",
-    "revenue": "Revenue",
+    "revenue": "Charged (gross)",
     "conversion": "Conversion",
     "timeOnSite": "Time on site",
     "median": "median",
@@ -6909,7 +6910,8 @@
     "visitsHint": "A visit is one open tab, from opening to closing. The same person coming back, or opening a second tab, is a new visit. How many different people came is not measured, because we keep nothing that recognises them.",
     "previousPage": "Previous page",
     "previousPageHint": "The address that was open before our page, for every page load. “ivyevents.mk” means a refresh or a return from our own site, not a new visitor. What brought the visit is under “Where they come from and how far they get”.",
-    "noPreviousPage": "No previous page recorded."
+    "noPreviousPage": "No previous page recorded.",
+    "purchasesHint": "“Purchases” and “Charged” are all successful payments in the period, before refunds, including visitors who declined cookies. The table by source holds only the purchases seen by a visit that accepted cookies, so its sum can be lower. The difference is not filled in."
   },
   "eventSite": {
     "notFound": "This invitation is not here.",

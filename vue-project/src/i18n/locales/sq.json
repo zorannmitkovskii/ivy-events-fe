@@ -6378,7 +6378,7 @@
     "title": "Pagesat",
     "subtitle": "Çdo tentativë pagese dhe çfarë ndodhi me të.",
     "filterLabel": "Filtro sipas statusit",
-    "allStatuses": "Të gjitha",
+    "allStatuses": "Të gjitha tentativat",
     "count": "{n} pagesa",
     "reference": "Referenca",
     "customer": "Klienti",
@@ -6761,11 +6761,11 @@
     "removed": "U fshi „{tag}“."
   },
   "adminRevenue": {
-    "title": "Të ardhurat",
+    "title": "Të ardhurat (neto)",
     "hint": "Pagesat e suksesshme minus rimbursimet, në MKD, sipas datës së pagesës në periudhën e zgjedhur.",
     "package": "Paketa",
     "allPackages": "Të gjitha paketat",
-    "payments": "{n} pagesa",
+    "payments": "{n} pagesa të suksesshme",
     "refunded": "{amount} të rimbursuara",
     "error": "Të ardhurat nuk u ngarkuan.",
     "packages": {
@@ -6775,7 +6775,8 @@
       "GALLERY_BASIC": "Galeri Basic",
       "GALLERY_PREMIUM": "Galeri Premium",
       "ADVANCED_CHECKIN": "Regjistrim i avancuar (QR)"
-    }
+    },
+    "withoutPackage": "Pa paketë (plan i furnitorit)"
   },
   "cookieConsent": {
     "title": "Cookie për statistika",
@@ -6807,7 +6808,7 @@
     "pageViews": "Shikime",
     "clicks": "Klikime",
     "purchases": "Blerje",
-    "revenue": "Të ardhura",
+    "revenue": "E arkëtuar (bruto)",
     "conversion": "Konvertim",
     "timeOnSite": "Koha në faqe",
     "median": "mesatarja e mesme",
@@ -6909,7 +6910,8 @@
     "visitsHint": "Një vizitë është një skedë e hapur, nga hapja deri në mbyllje. Kur i njëjti person kthehet ose hap një skedë të dytë, kjo është vizitë e re. Sa persona të ndryshëm erdhën nuk matet, sepse nuk ruajmë asgjë që i njeh.",
     "previousPage": "Faqja e mëparshme",
     "previousPageHint": "Adresa që ishte hapur para faqes sonë, për çdo ngarkim. „ivyevents.mk“ do të thotë rifreskim ose kthim nga faqja jonë, jo vizitor i ri. Çfarë e solli vizitën është te „Nga vijnë dhe deri ku arrijnë“.",
-    "noPreviousPage": "Nuk ka faqe të mëparshme të regjistruar."
+    "noPreviousPage": "Nuk ka faqe të mëparshme të regjistruar.",
+    "purchasesHint": "„Blerje“ dhe „E arkëtuar“ janë të gjitha pagesat e suksesshme në periudhë, para rimbursimit, edhe të vizitorëve që nuk pranuan cookie. Në tabelën sipas burimit janë vetëm blerjet e parë nga një vizitë që pranoi cookie, prandaj shuma atje mund të jetë më e vogël. Diferenca nuk plotësohet."
   },
   "eventSite": {
     "notFound": "Kjo ftesë nuk është këtu.",

@@ -290,7 +290,7 @@ function flash(message) {
   transform: translateY(-50%);
   font-size: 11px;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--ink-3);
   pointer-events: none;
 }
 

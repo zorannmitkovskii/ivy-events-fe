@@ -51,7 +51,7 @@ function share(total) {
 .hint {
   margin: 0 0 8px;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--ink-3);
 }
 
 .top-table h2 {

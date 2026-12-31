@@ -63,6 +63,7 @@
       </dl>
 
       <p class="muted hint" data-testid="traffic-visits-hint">{{ t('siteAnalytics.visitsHint') }}</p>
+      <p class="muted hint">{{ t('siteAnalytics.purchasesHint') }}</p>
 
       <!--
         Median beside the average, never instead of it. One tab left open over a
@@ -528,7 +529,7 @@ async function load() {
 }
 
 .visit .from {
-  color: var(--muted);
+  color: var(--ink-3);
   overflow-wrap: anywhere;
 }
 
