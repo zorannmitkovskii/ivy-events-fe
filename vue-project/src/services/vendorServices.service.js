@@ -1,7 +1,7 @@
 import { api } from '@/services/api'
 
 /** What the caller's own business offers (VD-09). Every answer is the whole list. */
-export const BASES = ['FIXED', 'HOUR', 'PERSON', 'PIECE', 'AGREEMENT']
+export const BASES = ['FIXED', 'HOUR', 'PERSON', 'PORTION', 'KILOGRAM', 'PIECE', 'AGREEMENT']
 
 export const vendorServicesService = {
   /** The same list for whoever writes the offers, without the archived. */

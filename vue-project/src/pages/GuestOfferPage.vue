@@ -28,6 +28,8 @@
         <p v-if="view.booking.stage !== 'CANCELLED' && view.booking.stage !== 'EXPIRED' && !view.booking.vendorConfirmedAt" class="quiet">{{ t('deals.waitingVendor') }}</p>
         <p v-if="view.booking.stage === 'CANCELLED'">{{ t('deals.cancelledBecause', { reason: view.booking.cancellationReason || '—' }) }}</p>
         <DateChanges v-else class="other-dates" :changes="view.dateChanges ?? []" side="client" :term="view.booking" :busy="busy" @answer="(yes) => act(() => guestOfferService.answerDate(token, yes, null))" />
+        <AmountList v-if="view.amounts?.amounts.length && !['CANCELLED', 'EXPIRED'].includes(view.booking.stage)" :key="turn" :amounts="view.amounts.amounts" side="client" :busy="busy"
+          @ask="(id, what) => act(() => guestOfferService.askAmount(token, id, what))" @answer="(id, yes, note) => act(() => guestOfferService.answerAmount(token, id, yes, note))" />
       </section>
 
       <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
@@ -39,9 +41,10 @@
 
 <script setup>
 /** The offer a client without an account opens from the e-mail (VD-20). The link is the key to it. */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import AmountList from '@/components/deals/AmountList.vue'
 import DateChanges from '@/components/deals/DateChanges.vue'
 import OfferDecision from '@/components/deals/OfferDecision.vue'
 import OfferSheet from '@/components/deals/OfferSheet.vue'
@@ -58,6 +61,9 @@ const state = ref('loading')
 const view = ref(null)
 const busy = ref(false)
 const problem = ref('')
+/** A fresh list after every answer. */
+const turn = ref(0)
+watch(view, () => { turn.value++ })
 
 const latest = computed(() => view.value?.versions?.[0] ?? null)
 const holdUntil = computed(() => (view.value?.booking?.holdReleasedAt ? null : view.value?.booking?.holdUntil))

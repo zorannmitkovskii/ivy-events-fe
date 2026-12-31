@@ -52,6 +52,7 @@ const { whenOf } = useRuleWords()
 const services = ref([])
 const chosenId = ref('')
 const quantity = ref('')
+const COUNTED = ['HOUR', 'PERSON', 'PORTION', 'KILOGRAM', 'PIECE']
 const added = reactive({})
 const day = ref('')
 const city = ref('')
@@ -61,11 +62,11 @@ const error = ref('')
 
 const chosen = computed(() => services.value.find((service) => service.id === chosenId.value))
 /** What is counted, when anything is. */
-const unit = computed(() => chosen.value?.covered?.unit ?? (['HOUR', 'PERSON', 'PIECE'].includes(chosen.value?.basis) ? chosen.value.basis : ''))
+const unit = computed(() => chosen.value?.covered?.unit ?? (COUNTED.includes(chosen.value?.basis) ? chosen.value.basis : ''))
 const money = (value) => formatMoney(value, priced.value.currency, locale.value)
 const nameOf = (line) => (line.kind === 'MORE' ? t(`servicePackage.moreOf.${line.unit}`, { name: line.name })
   : line.kind === 'MINIMUM' ? t('servicePackage.toMinimum') : line.name)
-const unitName = (value) => (['HOUR', 'PERSON', 'PIECE'].includes(value) ? t(`servicePackage.oneOf.${value}`) : value || '')
+const unitName = (value) => (COUNTED.includes(value) ? t(`servicePackage.oneOf.${value}`) : value || '')
 
 onMounted(async () => {
   try {
@@ -78,7 +79,7 @@ onMounted(async () => {
 
 watch(chosenId, () => {
   Object.keys(added).forEach((name) => delete added[name])
-  quantity.value = unit.value === 'PERSON' && props.job.guests ? props.job.guests : (chosen.value?.covered?.quantity ?? 1)
+  quantity.value = ['PERSON', 'PORTION'].includes(unit.value) && props.job.guests ? props.job.guests : (chosen.value?.covered?.quantity ?? 1)
   day.value = props.job.day || ''
   city.value = props.job.city || ''
 })
