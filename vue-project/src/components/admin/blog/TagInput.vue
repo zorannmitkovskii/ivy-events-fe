@@ -16,7 +16,7 @@
         @blur="commit"
       />
       <datalist :id="suggestionsId">
-        <option v-for="suggestion in availableSuggestions" :key="suggestion" :value="suggestion" />
+        <option v-for="[name, slug] in offered" :key="name" :value="name">{{ name === slug ? '' : slug }}</option>
       </datalist>
     </div>
     <p v-if="error" class="field-error" role="alert">{{ error }}</p>
@@ -27,7 +27,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MAX_TAGS, addTags } from '@/utils/blogTags'
+import { MAX_TAGS, addTags, tagsByName } from '@/utils/blogTags'
 
 /**
  * A post's tags as chips (IVY-906).
@@ -40,7 +40,7 @@ const model = defineModel({ type: Array, default: () => [] })
 
 const props = defineProps({
   inputId: { type: String, required: true },
-  /** Tags other posts already use, offered while typing so one topic is not spelled three ways. */
+  /** The tags there are, `{ slug, names }`, offered by any of their names so one topic is not spelled three ways. */
   suggestions: { type: Array, default: () => [] },
 })
 
@@ -51,11 +51,12 @@ const error = ref('')
 const input = ref(null)
 
 const suggestionsId = computed(() => `${props.inputId}-suggestions`)
-const availableSuggestions = computed(() => props.suggestions.filter((tag) => !model.value.includes(tag)))
+const known = computed(() => tagsByName(props.suggestions))
+const offered = computed(() => Object.entries(known.value).filter(([, slug]) => !model.value.includes(slug)))
 
 function commit() {
   if (!draft.value.trim()) return
-  const result = addTags(model.value, draft.value)
+  const result = addTags(model.value, draft.value, known.value)
   model.value = result.tags
   if (result.error) {
     error.value = t(`adminBlog.tags.${result.error.key}`, { max: result.error.max })

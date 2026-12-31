@@ -7905,7 +7905,8 @@
       "newName": "Emri i etiketës ({language})",
       "create": "Shto etiketë",
       "created": "Etiketa „{tag}“ u shtua.",
-      "vendors": "Furnitorë"
+      "vendors": "Furnitorë",
+      "twoWays": "Shtoni një etiketë këtu ose gjatë redaktimit të një postimi."
     },
     "picker": {
       "tab": "Etiketa",

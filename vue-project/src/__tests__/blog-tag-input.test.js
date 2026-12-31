@@ -8,11 +8,12 @@ import en from '@/i18n/locales/en.json'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
-function render(tags = []) {
+function render(tags = [], suggestions = []) {
   const wrapper = mount(TagInput, {
     props: {
       modelValue: tags,
       inputId: 'tags',
+      suggestions,
       'onUpdate:modelValue': (next) => wrapper.setProps({ modelValue: next }),
     },
     global: { plugins: [i18n] },
@@ -29,6 +30,17 @@ describe('TagInput', () => {
 
     expect(wrapper.props('modelValue')).toEqual(['свадба', 'мала сала'])
     expect(wrapper.find('input').element.value).toBe('')
+  })
+
+  it('uses the tag there is when any of its names is typed, instead of adding a second one', async () => {
+    const wrapper = render([], [{ slug: 'сала', names: { mk: 'Сала', en: 'Venue' } }, { slug: 'venue rental', names: {} }])
+    expect(wrapper.findAll('option').map((option) => option.element.value)).toEqual(['сала', 'venue', 'venue rental'])
+
+    await wrapper.find('input').setValue('VENUE, Сала, garden')
+    await wrapper.find('input').trigger('keydown', { key: 'Enter' })
+
+    expect(wrapper.props('modelValue')).toEqual(['сала', 'garden'])
+    expect(wrapper.findAll('option').map((option) => option.element.value)).toEqual(['venue rental'])
   })
 
   it('takes the last chip back with Backspace in an empty field', async () => {

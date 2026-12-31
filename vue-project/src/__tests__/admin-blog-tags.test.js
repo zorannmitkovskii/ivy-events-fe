@@ -116,6 +116,16 @@ describe('the tags page', () => {
     expect(nameInputs(wrapper, 'сала')[2].element.value).toBe('sallë')
   })
 
+  it('keeps the language in sight by each name, also once something is typed', async () => {
+    const wrapper = await render()
+    const fresh = wrapper.findAll('[data-testid="new-tag"] label')
+    await fresh[1].find('input').setValue('Garden')
+
+    expect(fresh.map((label) => label.text())).toEqual([en.adminBlog.locales.mk, en.adminBlog.locales.en, en.adminBlog.locales.sq])
+    expect(row(wrapper, 'сала').findAll('.name-lang').map((mark) => mark.text())).toEqual(['MK', 'EN', 'SQ'])
+    expect(wrapper.text()).toContain(en.tags.admin.twoWays)
+  })
+
   it('gives every tag back with one press when nothing matches', async () => {
     const wrapper = await render()
     await wrapper.find('input[type="search"]').setValue('nothing like it')

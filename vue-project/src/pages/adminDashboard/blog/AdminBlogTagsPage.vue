@@ -20,15 +20,16 @@
 
     <form class="card new-tag" data-testid="new-tag" @submit.prevent="create">
       <strong class="new-tag-title">{{ t('tags.admin.newTitle') }}</strong>
-      <input
-        v-for="code in LOCALES"
-        :key="code"
-        v-model="newNames[code]"
-        type="text"
-        :maxlength="MAX_NAME_LENGTH"
-        :placeholder="t(`adminBlog.locales.${code}`)"
-        :aria-label="t('tags.admin.newName', { language: t(`adminBlog.locales.${code}`) })"
-      />
+      <p class="new-tag-hint muted small">{{ t('tags.admin.twoWays') }}</p>
+      <label v-for="code in LOCALES" :key="code" class="new-tag-name">
+        <span>{{ t(`adminBlog.locales.${code}`) }}</span>
+        <input
+          v-model="newNames[code]"
+          type="text"
+          :maxlength="MAX_NAME_LENGTH"
+          :aria-label="t('tags.admin.newName', { language: t(`adminBlog.locales.${code}`) })"
+        />
+      </label>
       <button type="submit" class="btn btn-primary btn-sm" :disabled="!newNames.mk.trim() || creating">
         {{ t('tags.admin.create') }}
       </button>
@@ -53,7 +54,9 @@
         <tbody>
           <tr v-for="tag in shown" :key="tag.id" :data-slug="tag.slug">
             <td class="slug">#{{ tag.slug }}</td>
-            <td v-for="code in LOCALES" :key="code">
+            <td v-for="code in LOCALES" :key="code" class="name">
+              <!-- The heading scrolls away in a long list; the language stays by the name. -->
+              <span class="name-lang" aria-hidden="true">{{ code.toUpperCase() }}</span>
               <input
                 v-model="drafts[tag.id][code]"
                 type="text"
@@ -251,14 +254,44 @@ function flash(message) {
 .new-tag {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 8px;
   margin-bottom: 12px;
 }
 
-.new-tag input {
+.new-tag-name {
+  display: flex;
   flex: 1 1 140px;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.new-tag-name input {
+  min-height: 40px;
+  padding: 0 10px;
+}
+
+.new-tag-hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.name {
+  position: relative;
+}
+
+.name-lang {
+  position: absolute;
+  top: 50%;
+  left: 22px;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
 }
 
 .new-tag-title {
@@ -286,6 +319,7 @@ function flash(message) {
 .tbl input[type='text'] {
   width: 100%;
   min-width: 120px;
+  padding-left: 36px;
 }
 
 .tbl input.missing {

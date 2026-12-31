@@ -430,7 +430,8 @@ function fillDrafts() {
  *  to load them leaves the field working. */
 async function loadKnownTags() {
   try {
-    knownTags.value = (unwrap(await contentService.tags()) || []).map((tag) => tag.slug)
+    const list = unwrap(await contentService.tags())
+    knownTags.value = Array.isArray(list) ? list : []
   } catch {
     knownTags.value = []
   }

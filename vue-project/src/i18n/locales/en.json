@@ -7905,7 +7905,8 @@
       "newName": "Tag name ({language})",
       "create": "Add tag",
       "created": "Tag \"{tag}\" added.",
-      "vendors": "Vendors"
+      "vendors": "Vendors",
+      "twoWays": "Add a tag here or while editing a post."
     },
     "picker": {
       "tab": "Tags",
