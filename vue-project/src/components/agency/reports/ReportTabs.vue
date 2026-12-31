@@ -14,6 +14,7 @@ import { RouterLink, useRoute } from 'vue-router'
 const REPORTS = [
   { name: 'agency.reports', label: 'agencyFigures.events' },
   { name: 'agency.reports.requests', label: 'agencyFigures.requests.tab' },
+  { name: 'agency.reports.team', label: 'agencyFigures.team.tab' },
 ]
 defineProps({ current: { type: String, required: true } })
 

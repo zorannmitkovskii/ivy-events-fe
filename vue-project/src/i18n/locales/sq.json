@@ -12123,6 +12123,24 @@
       "averageDays": "Mesatarja e ditëve deri në vendim",
       "came": "pranuar më {day}",
       "decided": "mbyllur më {day}"
+    },
+    "team": {
+      "tab": "Ekipi",
+      "title": "Puna sipas organizatorit",
+      "subtitle": "Sa punë ka secili në ekip dhe çfarë është me vonesë.",
+      "explained": "Ngjarjet llogariten sipas datës së tyre, kurse detyrat e hapura sipas afatit, vetëm nëse bien në periudhë. Ngjarja e përbashkët është te secili që punon në të, kurse në total një herë. Ditë e lirë është pa ngjarje, takim ose mungesë.",
+      "empty": "Nuk ka anëtarë në ekip.",
+      "events": "Ngjarje",
+      "tasks": "Detyra të hapura",
+      "late": "Me vonesë",
+      "freeDays": "Ditë të lira",
+      "unassigned": "Pa caktuar",
+      "others": "Caktuar jashtë ekipit",
+      "event": "Ngjarje",
+      "due": "afati {day}",
+      "wasDue": "me vonesë, afati ishte {day}",
+      "away": "Mungon {from} – {until}",
+      "undated": "Detyra të hapura pa afat, që nuk hyjnë në asnjë periudhë: {n}."
     }
   }
 }

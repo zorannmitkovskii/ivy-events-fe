@@ -53,13 +53,14 @@ import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import ReportTable from '@/components/agency/reports/ReportTable.vue'
 import ReportTabs from '@/components/agency/reports/ReportTabs.vue'
 import { requestsReport } from '@/components/agency/reports/requestsReport.js'
+import { teamReport } from '@/components/agency/reports/teamReport.js'
 import { saveBlob } from '@/composables/useGuestImport'
 import { localToday } from '@/composables/useLeadPipeline'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
 import { formatDay, formatMoney } from '@/utils/agencyFormat.js'
 
-const REPORTS = { requests: requestsReport }
+const REPORTS = { requests: requestsReport, team: teamReport }
 const props = defineProps({ kind: { type: String, required: true } })
 const report = REPORTS[props.kind]
 

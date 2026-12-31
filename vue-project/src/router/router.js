@@ -350,7 +350,7 @@ const routes = [
           { path: "tasks", name: "agency.tasks", component: () => import("@/pages/dashboard/AgencyTasksPage.vue") },
           { path: "vendors", name: "agency.vendors", component: () => import("@/pages/dashboard/AgencyVendorsPage.vue") },
           { path: "reports", name: "agency.reports", component: () => import("@/pages/dashboard/AgencyReportsPage.vue"), meta: { requiresAgency: true } },
-          ...["requests"].map((kind) => ({
+          ...["requests", "team"].map((kind) => ({
             path: `reports/${kind}`, name: `agency.reports.${kind}`, props: { kind },
             component: () => import("@/pages/dashboard/AgencyFiguresPage.vue"), meta: { requiresAgency: true },
           })),

@@ -38,6 +38,11 @@ export const agencyWorkspaceService = {
     return api.get("/analytics/agency/reports/conversion", { params: filled(period) });
   },
 
+  /** Owner only: what each of the team carries between two days (AG-121). */
+  teamReport(period) {
+    return api.get("/analytics/agency/reports/team", { params: period });
+  },
+
   /** Every task on the viewer's agency events, with who has each one, the team and the events. */
   tasks() {
     return api.get("/analytics/agency/tasks");

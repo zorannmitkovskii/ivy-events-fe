@@ -12123,6 +12123,24 @@
       "averageDays": "Average days to decide",
       "came": "received {day}",
       "decided": "decided {day}"
+    },
+    "team": {
+      "tab": "Team",
+      "title": "Work by organizer",
+      "subtitle": "How much work each person carries and what is late.",
+      "explained": "Events count by their date and open tasks by their deadline, only when they fall in the period. A shared event stands with everybody who works on it, and once in the total. A free day has no event, meeting or absence.",
+      "empty": "There is nobody in the team.",
+      "events": "Events",
+      "tasks": "Open tasks",
+      "late": "Late",
+      "freeDays": "Free days",
+      "unassigned": "Not assigned",
+      "others": "Assigned outside the team",
+      "event": "Event",
+      "due": "due {day}",
+      "wasDue": "late, was due {day}",
+      "away": "Away {from} – {until}",
+      "undated": "Open tasks without a deadline, which no period includes: {n}."
     }
   }
 }
