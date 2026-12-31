@@ -1,0 +1,86 @@
+/* global process */
+import { test, expect } from '@playwright/test'
+import { signIn } from './support/session.js'
+
+/** An agency's own prices: an expired one is marked, an event keeps what was agreed, a client gets nothing (AG-84). */
+const EVENT = '8924484d-ff82-43f2-b8e2-405813312db9'
+const VENDOR = { id: 'v1', name: 'Кетеринг Вкус', type: 'CATERING', city: 'Скопје', favourite: false, archived: false, vendorId: null, profile: null }
+const price = (over) => ({ id: 'p1', agencyVendorId: 'v1', service: 'Мени по гостин', unit: 'PERSON', price: 1200, currency: 'MKD', minimum: 50,
+  validFrom: null, validUntil: '2099-12-31', cancellationTerms: 'Без надомест до 30 дена пред настанот', state: 'VALID', ...over })
+
+async function open(page, path, roles, width) {
+  await page.setViewportSize({ width, height: 900 })
+  const state = { prices: [price({}), price({ id: 'p2', service: 'Коктел', state: 'EXPIRED', validUntil: '2026-01-31' })], taken: [], asked: [] }
+  await page.addInitScript(() => { localStorage.setItem('cookie_consent', 'declined'); localStorage.setItem('cookie_consent_version', '2') })
+  await page.route('**/v1/api/**', (route) => {
+    const request = route.request()
+    const url = new URL(request.url()).pathname.replace('/v1/api', '')
+    const method = request.method()
+    state.asked.push(url)
+    const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+    const ok = (data) => json({ success: true, data })
+    if (url === '/agency/vendors') return ok([VENDOR])
+    if (url === '/agency/vendors/prices') return ok(state.prices)
+    if (url === '/agency/vendors/v1/prices') { state.prices.push(price({ id: 'p3', ...request.postDataJSON() })); return ok(state.prices.at(-1)) }
+    if (url.endsWith('/agency-services') && method === 'POST') {
+      const { quantity } = request.postDataJSON()
+      state.taken.push({ id: 't1', vendorName: VENDOR.name, service: 'Мени по гостин', unit: 'PERSON', unitPrice: 1200, quantity, amount: 1200 * quantity, currency: 'MKD', cancellationTerms: null, agreedOn: '2026-12-31' })
+      return ok(state.taken[0])
+    }
+    if (url.endsWith('/agency-services')) return ok(state.taken)
+    if (url === `/events/${EVENT}`) return json({ id: EVENT, name: 'Ана & Марко', status: 'ACTIVE', categoryType: 'WEDDING', date: '2099-06-12' })
+    if (url === '/public/vendors') return ok({ content: [], totalElements: 0 })
+    if (url === '/analytics/agency/vendors') return ok({ engagements: [] })
+    return ok(url === '/events' || url === '/public/vendor-types' ? [] : null)
+  })
+  await signIn(page, { userId: '11111111-1111-1111-1111-111111111111', eventId: EVENT, roles, packages: ['INV_PREMIUM'] })
+  await page.goto(path)
+  return state
+}
+const fits = (page, width) => page.evaluate(() => document.documentElement.scrollWidth).then((all) => expect(all).toBeLessThanOrEqual(width))
+const shot = async (page, name) => { if (process.env.SHOTS) { await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }) } }
+
+for (const width of [1280, 375]) {
+  test(`the price list marks what expired and takes a new price (${width})`, async ({ page }) => {
+    const state = await open(page, '/mk/agency/vendors', ['AGENCY', 'USER'], width)
+    await page.getByTestId('own-vendor-prices').click()
+    const dialog = page.locator('.ivy-modal')
+    await expect(dialog.getByTestId('vendor-price').filter({ hasText: 'Коктел' })).toContainText('Истечена')
+    await expect(dialog.getByTestId('vendor-price').filter({ hasText: 'Мени по' })).not.toContainText('Истечена')
+    await shot(page, `prices-${width}`)
+    await dialog.getByTestId('price-add').click()
+    await dialog.locator('#price-service').fill('Кафе служба')
+    await dialog.locator('#price-price').fill('90')
+    await dialog.locator('#price-unit').selectOption('PERSON')
+    await shot(page, `price-form-${width}`)
+    await dialog.getByRole('button', { name: 'Зачувај' }).click()
+    await expect(dialog.getByTestId('vendor-price')).toHaveCount(3)
+    expect(state.prices[2]).toMatchObject({ price: 90, minimum: null, validUntil: null })
+    await fits(page, width)
+  })
+
+  test(`only a valid price is taken for an event, from its minimum up (${width})`, async ({ page }) => {
+    await open(page, '/mk/dashboard/events/quotes', ['AGENCY', 'USER'], width)
+    await page.getByTestId('service-take').click()
+    const dialog = page.locator('.ivy-modal')
+    await expect(dialog.locator('#take-price option')).toHaveCount(1)
+    await expect(dialog.locator('#take-quantity')).toHaveValue('50')
+    await dialog.locator('#take-quantity').fill('40')
+    await dialog.getByRole('button', { name: 'Зачувај' }).click()
+    await expect(dialog.getByRole('alert')).toContainText('50')
+    await dialog.locator('#take-quantity').fill('80')
+    await expect(dialog.getByTestId('take-total')).toContainText('96.000')
+    await dialog.getByRole('button', { name: 'Зачувај' }).click()
+    await expect(page.getByTestId('agency-service')).toContainText('96.000')
+    await fits(page, width)
+    await shot(page, `event-services-${width}`)
+  })
+}
+
+test('a couple on the same page neither sees nor asks for them', async ({ page }) => {
+  const state = await open(page, '/mk/dashboard/events/quotes', ['USER'], 1280)
+  await expect(page.locator('.comparison h1')).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(page.getByTestId('agency-services')).toHaveCount(0)
+  expect(state.asked.filter((url) => /agency-services|agency\/vendors/.test(url))).toEqual([])
+})

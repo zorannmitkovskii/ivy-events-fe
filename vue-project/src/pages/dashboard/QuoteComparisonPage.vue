@@ -5,6 +5,8 @@
       <p class="sub">{{ t('deals.subtitle') }}</p>
     </header>
 
+    <EventServicesPanel v-if="keepsVendors && onboardingStore.eventId" :event-id="String(onboardingStore.eventId)" :may-change="isOwner || holds('agency:finance')" />
+
     <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
     <EmptyState v-else-if="!error && !deals.length" :title="t('deals.emptyTitle')" :body="has.vendors === false ? t('deals.noDirectoryBody') : t('deals.emptyBody')">
       <template #action>
@@ -93,8 +95,12 @@
 import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import EventServicesPanel from '@/components/agency/EventServicesPanel.vue'
+import { useAgencyRole } from '@/composables/useAgencyRole'
+import { usePrivileges } from '@/composables/usePrivileges'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import BookingCard from '@/components/deals/BookingCard.vue'
+import { hasRole } from '@/services/auth.service'
 import { quotesService } from '@/services/quotes.service'
 import { usePublicContent } from '@/composables/usePublicContent'
 import { bookingsService } from '@/services/bookings.service'
@@ -109,6 +115,11 @@ import { formatDay, formatMoney } from '@/utils/agencyFormat'
 
 const { t, locale } = useI18n()
 const { has, load: askWhatIsPublic } = usePublicContent()
+
+const { isOwner } = useAgencyRole()
+const { holds } = usePrivileges()
+/** The agency's own prices are for its staff; a couple reads this page too. */
+const keepsVendors = computed(() => hasRole('AGENCY') || (hasRole('AGENCY_MEMBER') && holds('agency:vendors')))
 
 const rows = ref([])
 const deals = ref([])

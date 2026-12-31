@@ -50,6 +50,7 @@
             </small>
           </div>
           <div class="own__actions">
+            <button type="button" class="own__link" :aria-label="t('vendorPrices.title', { name: vendor.name })" data-testid="own-vendor-prices" @click="pricesOf = vendor">{{ t('vendorPrices.open') }}</button>
             <button v-if="!vendor.archived" type="button" class="own__link" :disabled="busy" @click="openForm(vendor)">{{ t('ownVendors.edit') }}</button>
             <button type="button" class="own__link" :disabled="busy" @click="change(() => agencyVendorsService.archive(vendor.id, !vendor.archived))">
               {{ t(vendor.archived ? 'ownVendors.restore' : 'ownVendors.archive') }}
@@ -59,6 +60,8 @@
       </ul>
       <p v-else class="own__empty">{{ t(vendors.length ? 'ownVendors.noMatch' : 'ownVendors.none') }}</p>
     </template>
+
+    <VendorPricesDialog :vendor="pricesOf" :may-change="isOwner || holds('agency:finance')" @close="pricesOf = null" />
 
     <BaseModal :open="formOpen" :title="t(editing ? 'ownVendors.edit' : 'ownVendors.add')" @close="formOpen = false">
       <form id="own-vendor-form" class="own-form" novalidate @submit.prevent="save">
@@ -105,6 +108,9 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import VendorPricesDialog from '@/components/agency/VendorPricesDialog.vue'
+import { useAgencyRole } from '@/composables/useAgencyRole'
+import { usePrivileges } from '@/composables/usePrivileges'
 import { readableVendorType } from '@/enums/VendorType.js'
 import { agencyVendorsService } from '@/services/agencyVendors.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -114,6 +120,9 @@ const emit = defineEmits(['changed'])
 const { t } = useI18n()
 const route = useRoute()
 
+const { isOwner } = useAgencyRole()
+const { holds } = usePrivileges()
+const pricesOf = ref(null)
 const vendors = ref([])
 const loaded = ref(false)
 const failed = ref(false)

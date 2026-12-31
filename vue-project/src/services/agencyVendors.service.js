@@ -15,6 +15,26 @@ export const agencyVendorsService = {
   async favourite(id, on) {
     return unwrap(await api.put(`${at(id)}/favourite`, { on }));
   },
+  /** What the vendors charge this agency; `price` is null for somebody who may not see amounts (AG-84). */
+  async prices() {
+    return unwrap(await api.get("/agency/vendors/prices")) || [];
+  },
+  async savePrice(vendorId, id, terms) {
+    return unwrap(id ? await api.put(`/agency/vendors/prices/${encodeURIComponent(id)}`, terms) : await api.post(`${at(vendorId)}/prices`, terms));
+  },
+  removePrice(id) {
+    return api.del(`/agency/vendors/prices/${encodeURIComponent(id)}`);
+  },
+  /** Taken for one event, on the terms of the day it was agreed. */
+  async taken(eventId) {
+    return unwrap(await api.get(`/events/${encodeURIComponent(eventId)}/agency-services`)) || [];
+  },
+  async take(eventId, priceId, quantity) {
+    return unwrap(await api.post(`/events/${encodeURIComponent(eventId)}/agency-services`, { priceId, quantity }));
+  },
+  giveUp(eventId, id) {
+    return api.del(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}`);
+  },
   async archive(id, on) {
     return unwrap(await api.put(`${at(id)}/archived`, { on }));
   },

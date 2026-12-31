@@ -56,7 +56,7 @@ describe('the list', () => {
     await city.setValue('')
     await show.setValue('ARCHIVED')
     expect(names(wrapper)).toEqual(['Стар бенд'])
-    await wrapper.find('.own__actions .own__link').trigger('click')
+    await wrapper.findAll('.own__actions .own__link').at(-1).trigger('click')
     expect(own.archive).toHaveBeenCalledWith('c', false)
   })
 

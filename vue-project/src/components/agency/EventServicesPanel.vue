@@ -1,0 +1,147 @@
+<template>
+  <section class="panel" aria-labelledby="event-services" data-testid="agency-services">
+    <div class="head">
+      <h2 id="event-services">{{ t('vendorPrices.taken.title') }}</h2>
+      <ButtonMain v-if="mayChange && valid.length" variant="outline" type="button" data-testid="service-take" @click="openForm">{{ t('vendorPrices.taken.add') }}</ButtonMain>
+    </div>
+    <p class="hint">{{ t('vendorPrices.taken.hint') }}</p>
+    <p v-if="failed" role="alert">{{ t('vendorPrices.failed') }} <button type="button" class="link" @click="load">{{ t('directory.retry') }}</button></p>
+    <ul v-else-if="rows.length" class="rows">
+      <li v-for="row in rows" :key="row.id" data-testid="agency-service">
+        <div>
+          <b>{{ row.vendorName }}</b> · {{ row.service }}
+          <small>{{ line(row) }}</small>
+          <small>{{ t('vendorPrices.taken.on', { date: dayText(row.agreedOn, locale) }) }}</small>
+          <small v-if="row.cancellationTerms" class="terms">{{ t('vendorPrices.cancellation') }}: {{ row.cancellationTerms }}</small>
+        </div>
+        <div class="end">
+          <strong v-if="row.amount != null">{{ money(row.amount, row.currency) }}</strong>
+          <button v-if="mayChange" type="button" class="link" :aria-label="`${t('common.delete')}: ${row.vendorName}, ${row.service}`" @click="remove(row)">{{ t('common.delete') }}</button>
+        </div>
+      </li>
+    </ul>
+    <p v-else-if="loaded">{{ t(mayChange && !valid.length ? 'vendorPrices.taken.noPrices' : 'vendorPrices.taken.none') }}
+      <router-link v-if="mayChange && !valid.length" :to="{ name: 'agency.vendors', params: { lang: locale } }">{{ t('vendorPrices.taken.toPrices') }}</router-link>
+    </p>
+    <p v-if="problem && !open" class="err" role="alert">{{ problem }}</p>
+
+    <BaseModal :open="open" :title="t('vendorPrices.taken.add')" @close="open = false">
+      <form id="take-service" class="form" novalidate @submit.prevent="save">
+        <label class="wide"><span>{{ t('vendorPrices.service') }}</span>
+          <select id="take-price" v-model="priceId" class="input"><option v-for="price in valid" :key="price.id" :value="price.id">{{ price.vendorName }} · {{ price.service }}</option></select>
+        </label>
+        <label><span>{{ t('vendorPrices.taken.quantity') }}</span><input id="take-quantity" v-model="quantity" class="input" type="number" min="1" step="1" inputmode="numeric" /></label>
+        <p v-if="chosen" class="wide">{{ money(chosen.price, chosen.currency) }} {{ t(`vendorPrices.per.${chosen.unit}`) }} × {{ quantity || 0 }} = <b data-testid="take-total">{{ money(chosen.price * (quantity || 0), chosen.currency) }}</b></p>
+        <p v-if="problem" class="err wide" role="alert">{{ problem }}</p>
+      </form>
+      <template #footer>
+        <ButtonMain variant="outline" type="button" @click="open = false">{{ t('common.cancel') }}</ButtonMain>
+        <ButtonMain variant="main" type="submit" form="take-service" :loading="busy">{{ t('common.save') }}</ButtonMain>
+      </template>
+    </BaseModal>
+  </section>
+</template>
+
+<script setup>
+/** What the agency took for this event from its own vendors. For its staff alone: a client's page never mounts it (AG-84). */
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import BaseModal from '@/components/ui/BaseModal.vue'
+import ButtonMain from '@/components/generic/ButtonMain.vue'
+import { dayText } from '@/composables/useAdminNames'
+import { confirmDialog } from '@/composables/useConfirm'
+import { agencyVendorsService } from '@/services/agencyVendors.service'
+import { getErrorMessage } from '@/services/apiError'
+import { formatMoney } from '@/utils/agencyFormat'
+
+const props = defineProps({ eventId: { type: String, required: true }, mayChange: Boolean })
+const { t, locale } = useI18n()
+
+const rows = ref([])
+const prices = ref([])
+const loaded = ref(false)
+const failed = ref(false)
+const open = ref(false)
+const priceId = ref('')
+const quantity = ref(1)
+const busy = ref(false)
+const problem = ref('')
+
+const valid = computed(() => prices.value.filter((price) => price.state === 'VALID' && price.vendorName))
+const chosen = computed(() => valid.value.find((price) => price.id === priceId.value))
+const money = (value, currency) => formatMoney(value, currency, locale.value)
+const line = (row) => row.unitPrice == null ? `× ${row.quantity}` : `${money(row.unitPrice, row.currency)} ${t(`vendorPrices.per.${row.unit}`)} × ${row.quantity}`
+
+watch(() => props.eventId, load, { immediate: true })
+watch(priceId, () => { quantity.value = chosen.value?.minimum || 1 })
+
+async function load() {
+  const id = props.eventId
+  try {
+    const [taken, terms, vendors] = await Promise.all([agencyVendorsService.taken(id),
+      props.mayChange ? agencyVendorsService.prices() : [], props.mayChange ? agencyVendorsService.list() : []])
+    if (id !== props.eventId) return
+    // An archived vendor is out of the usual choice (AG-83).
+    const names = new Map(vendors.filter((vendor) => !vendor.archived).map((vendor) => [vendor.id, vendor.name]))
+    rows.value = taken
+    prices.value = terms.map((price) => ({ ...price, vendorName: names.get(price.agencyVendorId) }))
+    failed.value = false
+    loaded.value = true
+  } catch {
+    failed.value = true
+  }
+}
+
+function openForm() {
+  priceId.value = valid.value[0].id
+  quantity.value = valid.value[0].minimum || 1
+  problem.value = ''
+  open.value = true
+}
+
+async function run(action) {
+  if (busy.value) return
+  busy.value = true
+  problem.value = ''
+  try {
+    await action()
+    open.value = false
+    await load()
+  } catch (failure) {
+    problem.value = getErrorMessage(failure)
+  } finally {
+    busy.value = false
+  }
+}
+
+function save() {
+  const wanted = Number(quantity.value)
+  if (!Number.isInteger(wanted) || wanted < (chosen.value.minimum || 1)) {
+    problem.value = t('vendorPrices.taken.tooFew', { n: chosen.value.minimum || 1 })
+    return
+  }
+  return run(() => agencyVendorsService.take(props.eventId, priceId.value, wanted))
+}
+
+async function remove(row) {
+  if (await confirmDialog(t('vendorPrices.taken.confirmRemove', { vendor: row.vendorName, service: row.service }), { danger: true })) {
+    await run(() => agencyVendorsService.giveUp(props.eventId, row.id))
+  }
+}
+</script>
+
+<style scoped src="../dashboard/budget/budget-form.css"></style>
+<style scoped>
+.panel { padding: 18px; border: 1px solid var(--line, #ddd); border-radius: 14px; background: var(--card); }
+.panel p { margin: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.head h2 { margin: 0; font-size: 18px; }
+.panel .hint { margin: 4px 0 8px; font-size: 14px; opacity: 0.85; }
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding: 12px 0; border-top: 1px solid var(--line, #ddd); }
+.rows li > div { min-width: 0; overflow-wrap: anywhere; }
+.rows small { display: block; font-size: 14px; opacity: 0.85; }
+.terms { white-space: pre-line; }
+.end { display: flex; align-items: center; gap: 16px; }
+.link { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+</style>
