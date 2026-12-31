@@ -110,6 +110,7 @@ import { isAuthenticated, refreshAccessToken } from "@/services/auth.service";
 import { getErrorMessage } from "@/services/apiError";
 import { onboardingStore, setChosenPackage, setEventId, setEventStatus } from "@/store/onboarding.store";
 import { usePublishConfirmation } from "@/composables/usePublishConfirmation";
+import { forgetSentCart } from "@/utils/sentCart";
 import { trackPaid } from "@/composables/useSiteAnalytics";
 import { safeAddressUrl, safePublicUrl, editorLocation } from "@/utils/publishOutcome";
 import PublishedInvitation from "@/components/payment/PublishedInvitation.vue";
@@ -277,6 +278,7 @@ watch(phase, async (now, before) => {
     trackPaid(orderRef.value, now === "published");
     // Bought: the next event starts without it.
     setChosenPackage("", "");
+    forgetSentCart();
   }
   if (now === before || now === "loading" || now === "confirming") return;
   await nextTick();

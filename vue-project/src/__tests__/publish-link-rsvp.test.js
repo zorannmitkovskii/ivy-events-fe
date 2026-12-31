@@ -107,6 +107,7 @@ describe('Packages checkout: safe retry and a clear answer', () => {
   }
 
   beforeEach(() => {
+    sessionStorage.clear()
     clearOnboarding()
     initPayment.mockReset()
     getById.mockReset()

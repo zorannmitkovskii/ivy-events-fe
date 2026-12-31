@@ -32,6 +32,7 @@ import PricingFeature from "@/components/cards/PricingFeature.vue";
 import PaymentStatusCheck from "@/components/payment/PaymentStatusCheck.vue";
 import { paymentCheckOutcome, lastOrderRef, forgetLastOrderRef, LAST_ORDER_REF_KEY } from "@/utils/paymentCheck";
 import { eventsService } from "@/services/events.service";
+import { forgetSentCart, rememberSentCart, sentCart } from "@/utils/sentCart";
 import {
   serverPublishProblems, publishFailureKind,
   serverPrice, retryAfterTime,
@@ -192,6 +193,31 @@ function putChosenInCart() {
   if (chosen) addToCart(chosen);
 }
 
+/** After a payment that did not go through: all that was in the cart, at today's prices. */
+let puttingBack = false;
+async function putSentBack() {
+  const sent = sentCart(eventId.value || authEventId.value);
+  if (!sent || cart.value.length) return;
+  // Another package picked on the price list since then: that one it is.
+  if (chosenPackageCategory() === ownCategory.value
+    && !sent.items.some(item => item.packageType === onboardingStore.selectedPackageType)) return forgetSentCart();
+  puttingBack = true;
+  for (const { id, category, addOn } of sent.items) {
+    if (addOn) {
+      const service = offered.value.find(each => each.id === id);
+      if (service) toggleAddOn(service);
+      continue;
+    }
+    const pkg = await loadPackages(category).then(() => packagesOf(category).find(each => each.id === id), () => null);
+    if (pkg && !eventHas(pkg.packageType)) addToCart(pkg, category);
+  }
+  puttingBack = false;
+  if (sent.code && cart.value.length) {
+    discountCode.value = sent.code;
+    await validateDiscount();
+  }
+}
+
 /** Picked for another occasion than this event's: it is for a new event, and is said, not dropped. */
 const chosenForAnother = computed(() => {
   const category = chosenPackageCategory();
@@ -203,6 +229,7 @@ const chosenForAnother = computed(() => {
 function addToCart(pkg, category = tabCategory.value) {
   if (tooLowForDesign(pkg) || isNotSold(pkg) || galleryInPackage(pkg)) return;
   if (cart.value.some(c => c.id === pkg.id)) return;
+  if (!puttingBack) forgetSentCart();
   const replaced = replacedBy(pkg.packageType);
   if (category === ownCategory.value) setChosenPackage(pkg.packageType, category);
   cart.value = cart.value.filter(item => !replaced.includes(item));
@@ -241,6 +268,7 @@ const offered = computed(() => {
 
 function toggleAddOn(addOn) {
   if (isInCart(addOn.id)) return removeFromCart(addOn.id);
+  if (!puttingBack) forgetSentCart();
   cart.value.push({
     id: addOn.id,
     addOn: true,
@@ -279,6 +307,7 @@ watch(offered, (list) => {
 });
 
 function removeFromCart(id) {
+  forgetSentCart();
   // Taken out by hand: it does not come back by itself.
   if (cart.value.some(c => c.id === id && c.packageType === onboardingStore.selectedPackageType)) setChosenPackage("", "");
   cart.value = cart.value.filter(c => c.id !== id);
@@ -383,6 +412,7 @@ async function redeemGift() {
     await router.push({ name: "PaymentResult", params: { lang: locale.value }, query: { ref: answer.reference } });
     return;
   }
+  rememberSentCart(eventId.value || authEventId.value, cart.value);
   trackCheckout(answer.reference, gift.value.due, gift.value.currency, cartDetails());
   redirectToCpay(answer.redirect.paymentUrl, answer.redirect.fields);
 }
@@ -475,6 +505,7 @@ async function checkout() {
     const orderRef = fields?.Details2 || fields?.details2 || "";
     if (orderRef) sessionStorage.setItem(LAST_ORDER_REF_KEY, orderRef);
 
+    rememberSentCart(payload.eventId, cart.value, appliedDiscountCode.value);
     trackCheckout(orderRef, cartTotal.value, cartCurrency.value, cartDetails());
     redirectToCpay(paymentUrl, fields);
   } catch (e) {
@@ -541,6 +572,7 @@ async function reloadEntitlements() {
 }
 
 async function onPaymentPaid() {
+  forgetSentCart();
   pendingSettled.value = true;
   forgetLastOrderRef();
   cart.value = [];
@@ -587,6 +619,7 @@ async function lookForPendingPayment() {
     else if (outcome === "paid") {
       // Paid while the buyer was away from this page: show what it bought.
       forgetLastOrderRef();
+      forgetSentCart();
       await reloadEntitlements();
     } else if (outcome === "failed") forgetLastOrderRef();
   } catch {
@@ -719,7 +752,7 @@ watch(hasTopInvitation, (top) => {
 });
 onMounted(async () => {
   loadGiftOffer();
-  lookForPendingPayment();
+  const looked = lookForPendingPayment();
   // Both before the list: what the event has decides which packages it is shown.
   await Promise.all([fetchAddOns(), loadEventCategory()]);
   if (!isGalleryEvent.value) loadPackages("GALLERY").catch(() => {});
@@ -728,6 +761,9 @@ onMounted(async () => {
   const chosen = chosenPackageCategory();
   if (chosen && chosen !== ownCategory.value) loadPackages(chosen).catch(() => {});
   await fetchPackages();
+  // Paid meanwhile, nothing of it may be offered again.
+  await looked;
+  await putSentBack();
   putChosenInCart();
 });
 </script>

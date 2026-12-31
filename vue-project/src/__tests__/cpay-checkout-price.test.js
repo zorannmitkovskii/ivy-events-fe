@@ -89,6 +89,7 @@ async function checkout(w) {
 }
 
 beforeEach(() => {
+  sessionStorage.clear()
   clearOnboarding()
   held = []
   rest = {}
@@ -271,6 +272,19 @@ describe('the package chosen on the price list', () => {
     w.unmount()
     w = await mountPage()
     expect(w.findAll('.cart-item')).toHaveLength(0)
+    w.unmount()
+  })
+
+  it('another package picked after a payment that failed wins over what was sent then', async () => {
+    let w = await open('WEDDING', ['INV_PRO', 'WEDDING'])
+    await checkout(w)
+    w.unmount()
+    w = await mountPage()
+    expect(w.get('.cart-total-amount').text()).toBe('4999 MKD')
+    w.unmount()
+    setChosenPackage('INV_BASIC', 'WEDDING')
+    w = await mountPage()
+    expect(w.get('.cart-total-amount').text()).toBe('2999 MKD')
     w.unmount()
   })
 
