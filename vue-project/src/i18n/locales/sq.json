@@ -2572,7 +2572,10 @@
       "ATTIRE": "Veshja",
       "TRANSPORTATION": "Transporti",
       "OTHER": "Tjetër"
-    }
+    },
+    "loadFailed": "Buxheti nuk u ngarkua. Kontrolloni lidhjen dhe provoni përsëri.",
+    "over": "Shpenzimet e kalojnë buxhetin",
+    "shareOfBudget": "Pjesa e buxhetit"
   },
   "gallery": {
     "title": "Galeria",

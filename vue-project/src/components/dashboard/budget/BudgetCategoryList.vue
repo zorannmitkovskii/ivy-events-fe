@@ -3,9 +3,8 @@
     <template #head>
       <th>{{ title }}</th>
       <th>{{ t('budget.totalSpent') }}</th>
-      <th>{{ t('budget.totalBudget') }}</th>
-      <th>{{ t('budget.progress') }}</th>
-      <th>{{ t('budget.remaining') }}</th>
+      <th>{{ t('budget.shareOfBudget') }}</th>
+      <th></th>
     </template>
 
     <template #body>
@@ -15,10 +14,11 @@
         :currency="currency"
         :code="c.code"
         :spent="c.spent"
+        :percent="c.percent"
       />
 
       <tr v-if="categories.length === 0">
-        <td colspan="5" class="empty-cell">{{ t('budget.noExpenses') }}</td>
+        <td colspan="4" class="empty-cell">{{ t('budget.noExpenses') }}</td>
       </tr>
 
       <!--
@@ -32,7 +32,7 @@
             <span class="expense-cat">{{ t(`budget.categoryNames.${e.category}`) }}</span>
           </td>
           <td class="money-cell">{{ money(e.amount) }}</td>
-          <td colspan="2" class="expense-date">{{ e.dueDate ? date(e.dueDate) : '' }}</td>
+          <td class="expense-date">{{ e.dueDate ? date(e.dueDate) : '' }}</td>
           <td>
             <button class="remove-link" type="button" @click="$emit('deleteExpense', e)">
               {{ t('common.delete') }}
@@ -53,6 +53,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatMoney } from "@/utils/agencyFormat";
 import { formatLocalDate } from "@/utils/localeDate";
 import DashboardTable from "@/components/dashboard/DashboardTable.vue";
 import BudgetCategoryRow from "./BudgetCategoryRow.vue";
@@ -73,10 +74,7 @@ defineEmits(["deleteExpense"]);
 const expenses = computed(() => props.categories.flatMap((c) =>
   (c.expenses || []).map((e) => ({ ...e, category: e.category || c.code }))));
 
-function money(v) {
-  try { return new Intl.NumberFormat(locale.value, { style: "currency", currency: props.currency, maximumFractionDigits: 0 }).format(Number(v) || 0); }
-  catch { return `${v || 0} ${props.currency}`; }
-}
+const money = (v) => formatMoney(v, props.currency, locale.value);
 
 function date(iso) {
   try { return formatLocalDate(iso, locale.value, { dateStyle: "medium" }); }

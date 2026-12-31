@@ -14,7 +14,7 @@
     <!-- Budget breakdown bars -->
     <div class="budget-bars">
       <div v-for="(item, i) in budget.items" :key="item.name" class="budget-bar-row">
-        <div class="bb-label">{{ item.name }}</div>
+        <div class="bb-label">{{ t(`budget.categoryNames.${item.name}`) }}</div>
         <div class="bb-track">
           <div class="bb-fill" :style="{ width: barWidth(item), background: catColor(i) }"></div>
         </div>
@@ -76,7 +76,7 @@ function barWidth(item) {
 
 const remainPct = computed(() => {
   const total = props.budget?.total || 1;
-  return Math.round((props.budget?.remaining || 0) / total * 100);
+  return Math.max(0, Math.round((props.budget?.remaining || 0) / total * 100));
 });
 </script>
 

@@ -16,7 +16,12 @@
       @create-budget="budgetDialogOpen = true"
     />
 
-    <section v-if="hasBudget" class="content">
+    <div v-if="loadFailed" class="empty-card" role="alert" data-testid="budget-load-failed">
+      <p class="empty-sub">{{ t('budget.loadFailed') }}</p>
+      <ButtonMain variant="main" @click="loadBudget">{{ t('directory.retry') }}</ButtonMain>
+    </div>
+
+    <section v-else-if="hasBudget" class="content">
       <BudgetSummaryCards
         :currency="currency"
         :totalBudget="summary.totalBudget"
@@ -50,6 +55,8 @@
     <AddBudgetDialog
       :open="budgetDialogOpen"
       :currency="currency"
+      :failure="saveError"
+      :saving="saving"
       @close="budgetDialogOpen = false"
       @save="onCreateBudget"
     />
@@ -61,6 +68,8 @@
       :saveLabel="t('common.save')"
       :currency="currency"
       :categories="allCategories"
+      :failure="saveError"
+      :saving="saving"
       @save="onCreateExpense"
     />
   </div>
@@ -70,7 +79,7 @@
 import { confirmDialog } from '@/composables/useConfirm'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import PlanningNotice from '@/components/dashboard/packages/PlanningNotice.vue'
-import { computed, ref, onMounted } from "vue";
+import { computed, ref, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import BudgetHeader from "@/components/dashboard/budget/BudgetHeader.vue";
@@ -80,6 +89,7 @@ import AddExpenseDialog from "@/components/dashboard/budget/AddExpenseDialog.vue
 import AddBudgetDialog from "@/components/dashboard/budget/AddBudgetDialog.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 
+import { getErrorMessage } from "@/services/apiError";
 import { useBudget } from "@/composables/useBudget";
 import { exportBudgetToCsv } from "@/utils/budgetExport";
 
@@ -91,9 +101,28 @@ const budgetDialogOpen = ref(false);
 // fixed "October 2023".
 const subtitle = computed(() => t("budget.subtitle"));
 
-const { currency, summary, categories, allCategories, hasBudget, loadBudget, createBudget, createExpense, deleteExpense } = useBudget();
+const { currency, loadFailed, summary, categories, allCategories, hasBudget, loadBudget, createBudget, createExpense, deleteExpense } = useBudget();
 
 onMounted(loadBudget);
+
+const saving = ref(false);
+const saveError = ref("");
+watch([addDialogOpen, budgetDialogOpen], () => { saveError.value = ""; });
+
+/** The dialog stays open with what was typed until the server has it. */
+async function keep(action, dialog) {
+  if (saving.value) return;
+  saving.value = true;
+  saveError.value = "";
+  try {
+    await action();
+    dialog.value = false;
+  } catch (e) {
+    saveError.value = getErrorMessage(e);
+  } finally {
+    saving.value = false;
+  }
+}
 
 function onOpenAdd() {
   addDialogOpen.value = true;
@@ -104,15 +133,8 @@ async function onDeleteExpense(expense) {
   await deleteExpense(expense.id);
 }
 
-async function onCreateBudget(payload) {
-  await createBudget(payload);
-  budgetDialogOpen.value = false;
-}
-
-async function onCreateExpense(payload) {
-  await createExpense(payload);
-  addDialogOpen.value = false;
-}
+const onCreateBudget = (payload) => keep(() => createBudget(payload), budgetDialogOpen);
+const onCreateExpense = (payload) => keep(() => createExpense(payload), addDialogOpen);
 
 function onExport() {
   exportBudgetToCsv({

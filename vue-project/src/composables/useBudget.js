@@ -18,11 +18,14 @@ export function useBudget() {
   });
 
   const categories = ref([]);
+  /** Not read is not "no budget yet": that would offer to make a second one. */
+  const loadFailed = ref(false);
 
   async function loadBudget() {
     const eventId = onboardingStore.eventId;
     if (!eventId) return;
 
+    loadFailed.value = false;
     try {
       const data = await budgetsService.list(eventId);
       // /budgets/summary returns a single object (or an array for legacy compat)
@@ -34,7 +37,7 @@ export function useBudget() {
         return;
       }
       budgetId.value = budget.id;
-      currency.value = budget.currency || "EUR";
+      currency.value = budget.currency || "MKD";
 
       const totalBudget = Number(budget.amount || 0);
       const remaining = Number(budget.remainAmount || 0);
@@ -51,11 +54,13 @@ export function useBudget() {
           id: cat.category,
           code: cat.category,
           spent,
+          percent: totalBudget > 0 ? Math.round((spent / totalBudget) * 100) : 0,
           expenses: cat.expenses || [],
         };
       });
     } catch (e) {
       console.warn("[useBudget] failed to load", e);
+      loadFailed.value = true;
     }
   }
 
@@ -104,5 +109,5 @@ export function useBudget() {
   // (budget.categoryNames). They used to reach the page as English words.
   const allCategories = BUDGET_CATEGORIES.map(c => ({ id: c, code: c }));
 
-  return { currency, summary, categories, allCategories, budgetId, hasBudget, loadBudget, createBudget, createExpense, deleteExpense };
+  return { currency, loadFailed, summary, categories, allCategories, budgetId, hasBudget, loadBudget, createBudget, createExpense, deleteExpense };
 }

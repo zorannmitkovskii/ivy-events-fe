@@ -10,25 +10,24 @@
       </div>
     </td>
 
-    <td class="money-cell">{{ formatMoney(spent) }}</td>
-    <td class="money-cell budget-val">{{ formatMoney(budget) }}</td>
+    <td class="money-cell">{{ money(spent) }}</td>
 
     <td>
       <div class="progress-cell">
-        <span class="percent">{{ safePercent }}%</span>
+        <span class="percent">{{ Math.round(percent) }}%</span>
         <div class="bar">
           <div class="fill" :style="{ width: safePercent + '%' }"></div>
         </div>
       </div>
     </td>
-
-    <td class="left-cell">{{ leftLabel || '—' }}</td>
+    <td></td>
   </tr>
 </template>
 
 <script setup>
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatMoney } from "@/utils/agencyFormat";
 
 const { t, locale } = useI18n();
 
@@ -37,9 +36,8 @@ const props = defineProps({
   code: { type: String, required: true },
   description: { type: String, default: "" },
   spent: { type: Number, default: 0 },
-  budget: { type: Number, default: 0 },
+  /** Its share of the whole budget; a category has no budget of its own. */
   percent: { type: Number, default: 0 },
-  leftLabel: { type: String, default: "" }
 });
 
 const safePercent = computed(() => Math.max(0, Math.min(100, Math.round(props.percent || 0))));
@@ -50,13 +48,7 @@ const ICONS = {
 };
 const iconChar = computed(() => ICONS[props.code] || "●");
 
-function formatMoney(v) {
-  try {
-    return new Intl.NumberFormat(locale.value, { style: "currency", currency: props.currency, maximumFractionDigits: 0 }).format(v || 0);
-  } catch {
-    return `${v || 0} ${props.currency}`;
-  }
-}
+const money = (v) => formatMoney(v, props.currency, locale.value);
 </script>
 
 <style scoped>
@@ -97,10 +89,6 @@ function formatMoney(v) {
   white-space: nowrap;
 }
 
-.budget-val {
-  color: var(--dash-light);
-}
-
 .progress-cell {
   display: flex;
   align-items: center;
@@ -129,9 +117,4 @@ function formatMoney(v) {
   background: linear-gradient(90deg, var(--dash-gold), var(--dash-gold-light));
 }
 
-.left-cell {
-  font-size: 12px;
-  color: var(--dash-muted);
-  white-space: nowrap;
-}
 </style>

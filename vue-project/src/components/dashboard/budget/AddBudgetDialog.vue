@@ -42,7 +42,7 @@
         </div>
       </div>
 
-      <div v-if="error" class="err">{{ error }}</div>
+      <div v-if="error || failure" class="err" role="alert">{{ error || failure }}</div>
     </form>
 
     <template #footer>
@@ -66,6 +66,9 @@ const { t } = useI18n();
 
 const props = defineProps({
   open: Boolean,
+  /** What the server answered, and whether it still is. */
+  failure: { type: String, default: "" },
+  saving: Boolean,
   /** What the event is planned in; an agency's event brings its own. */
   currency: { type: String, default: "MKD" },
 });
@@ -76,7 +79,6 @@ const USUAL = ["MKD", "EUR", "USD"];
 const currencies = computed(() => (USUAL.includes(props.currency) ? USUAL : [props.currency, ...USUAL]));
 const draft = reactive({ name: "", description: "", amount: 0, currency: "MKD" });
 const error = ref("");
-const saving = ref(false);
 
 watch(
   () => props.open,

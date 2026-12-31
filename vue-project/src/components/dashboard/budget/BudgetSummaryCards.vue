@@ -17,7 +17,7 @@
     <BudgetStatCard
       :label="t('budget.remaining')"
       :value="money(remaining)"
-      :hint="t('budget.safeToSpend')"
+      :hint="t(remaining < 0 ? 'budget.over' : 'budget.safeToSpend')"
       variant="dark"
     />
   </section>
@@ -25,6 +25,7 @@
 
 <script setup>
 import { useI18n } from "vue-i18n";
+import { formatMoney } from "@/utils/agencyFormat";
 import BudgetStatCard from "./BudgetStatCard.vue";
 
 const { t, locale } = useI18n();
@@ -37,10 +38,7 @@ const props = defineProps({
   spentPercent: { type: Number, required: true }
 });
 
-function money(v){
-  try { return new Intl.NumberFormat(locale.value,{style:"currency",currency:props.currency,maximumFractionDigits:0}).format(v||0); }
-  catch { return `${v||0} ${props.currency}`; }
-}
+const money = (v) => formatMoney(v, props.currency, locale.value);
 </script>
 
 <style scoped>

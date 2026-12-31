@@ -2752,7 +2752,10 @@
       "ATTIRE": "Attire",
       "TRANSPORTATION": "Transportation",
       "OTHER": "Other"
-    }
+    },
+    "loadFailed": "The budget did not load. Check your connection and try again.",
+    "over": "Expenses are over the budget",
+    "shareOfBudget": "Share of budget"
   },
   "gallery": {
     "title": "Gallery",

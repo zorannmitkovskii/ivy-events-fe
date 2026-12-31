@@ -52,14 +52,14 @@
         </div>
       </div>
 
-      <div v-if="error" class="err">{{ error }}</div>
+      <div v-if="error || failure" class="err" role="alert">{{ error || failure }}</div>
     </form>
 
     <template #footer>
       <ButtonMain variant="outline" type="button" @click="close">
         {{ cancelLabel }}
       </ButtonMain>
-      <ButtonMain variant="main" type="button" @click="submit">
+      <ButtonMain variant="main" type="button" :loading="saving" @click="submit">
         {{ saveLabel }}
       </ButtonMain>
     </template>
@@ -71,12 +71,16 @@ import { reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
+import { todayISO } from "@/utils/date.js";
 import DateInput from "@/components/generic/DateInput.vue";
 
 const { t } = useI18n();
 
 const props = defineProps({
   open: Boolean,
+  /** What the server answered, and whether it still is. */
+  failure: { type: String, default: "" },
+  saving: Boolean,
   title: String,
   cancelLabel: String,
   saveLabel: String,
@@ -100,7 +104,7 @@ watch(
   () => props.open,
   (v) => {
     if (!v) return;
-    draft.date = new Date().toISOString().slice(0, 10);
+    draft.date = todayISO();
     draft.category = "";
     draft.merchant = "";
     draft.amount = 0;
@@ -132,7 +136,6 @@ function submit() {
     amount: draft.amount,
     note: draft.note.trim() || null
   });
-  emit("update:open", false);
 }
 </script>
 
