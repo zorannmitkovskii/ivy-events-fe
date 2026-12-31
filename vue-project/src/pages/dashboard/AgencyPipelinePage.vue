@@ -46,7 +46,7 @@
       <button v-for="one in ['requests', 'clients']" :key="one" type="button" :class="{ on: tab === one }" :aria-pressed="tab === one" :data-testid="`tab-${one}`" @click="tab = one">{{ t(`clientCard.tabs.${one}`) }}</button>
     </div>
 
-    <ClientDirectory v-if="tab === 'clients'" ref="directory" @open="showCard" />
+    <ClientDirectory v-if="tab === 'clients'" ref="directory" :may-edit="mayEditClients" :is-owner="isOwner" @open="showCard" />
     <ClientCardDialog
       :client-id="cardId" :creating="newClient" :may-edit="mayEditClients" :may-create-events="mayCreateEvents" :sees-amounts="seesAmounts" :people="people"
       @close="closeCard" @opened="showCard" @changed="refresh" @request="askAgain" @event="planAgain"

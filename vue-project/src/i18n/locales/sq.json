@@ -5115,7 +5115,9 @@
       "TASK_FILE_ADDED": "U shtua skedar në detyrë",
       "TASK_FILE_DELETED": "U hoq skedar nga detyra",
       "PROPOSAL_SENT": "Oferta iu dorëzua klientit",
-      "AGENCY_CONTRACT_SIGNED": "Kontrata me klientin u nënshkrua"
+      "AGENCY_CONTRACT_SIGNED": "Kontrata me klientin u nënshkrua",
+      "CRM_CLIENTS_IMPORTED": "Klientë të importuar",
+      "CRM_CLIENTS_EXPORTED": "Klientë të eksportuar"
     },
     "entities": {
       "event": "Ngjarje",
@@ -11363,6 +11365,80 @@
       "SIGNED": "E nënshkruar",
       "ENDED": "E përfunduar",
       "DOWNLOADED": "Dokumenti u shkarkua"
+    }
+  },
+  "clientFiles": {
+    "title": "Importo klientë",
+    "import": "Importo nga skedari",
+    "export": "Eksporto në Excel ({n})",
+    "withNotes": "Me shënimet e brendshme",
+    "file": "klientet",
+    "templateFile": "klientet-shembull",
+    "intro": "Skedari shton vetëm klientë dhe personat e tyre të kontaktit. Nuk krijon mysafirë dhe nuk dërgon ftesa. Kompania me dy persona ka dy rreshta me të njëjtin emër kompanie.",
+    "choose": "Zgjidh skedarin",
+    "template": "Shkarko tabelën shembull",
+    "summary": "Të rinj: {fresh} · Ndoshta i keni tashmë: {known} · Me gabim: {wrong}",
+    "knownHint": "Klientët ekzistues nuk ndryshohen nëse nuk zgjidhni.",
+    "linkAll": "Shto personat e rinj te të gjithë klientët ekzistues",
+    "row": "Rreshti {n}",
+    "sameAs": "Tashmë keni klientin „{name}“ (njësoj: {by}).",
+    "whatToDo": "Çfarë të bëhet me {name}",
+    "more": "Shfaq më shumë ({n})",
+    "confirm": "Importo {n} klient | Importo {n} klientë",
+    "done": "Klientë të shtuar: {created}. Persona të shtuar te ekzistuesit: {people}.",
+    "left": "Të anashkaluar: {skipped}. Me gabim: {rejected}.",
+    "status": {
+      "NEW": "I ri",
+      "EXISTS": "Ndoshta ekziston",
+      "ERROR": "Gabim"
+    },
+    "by": {
+      "NAME": "emri",
+      "EMAIL": "e-mail",
+      "PHONE": "telefoni"
+    },
+    "choice": {
+      "SKIP": "Anashkalo",
+      "NOTHING": "Anashkalo, nuk ka asgjë të re",
+      "LINK": "Shto {n} person të ri te ekzistuesi | Shto {n} persona të rinj te ekzistuesi",
+      "ADD": "Shto si klient tjetër"
+    },
+    "issues": {
+      "NAME_MISSING": "mungon emri",
+      "NAME_TOO_LONG": "emri është shumë i gjatë",
+      "KIND_UNKNOWN": "lloji duhet të jetë „Kompani“ ose „Person“",
+      "ROLE_TOO_LONG": "roli ka më shumë se 80 shenja",
+      "EMAIL_INVALID": "e-mail i pavlefshëm",
+      "PHONE_TOO_LONG": "telefoni ka më shumë se 40 shenja",
+      "NOTES_TOO_LONG": "shënimi ka më shumë se 4000 shenja",
+      "TOO_MANY_CONTACTS": "më shumë se 50 persona kontakti"
+    },
+    "errors": {
+      "EMPTY": "Skedari është bosh.",
+      "TOO_LARGE": "Skedari është më i madh se 5 MB.",
+      "TYPE_UNSUPPORTED": "Zgjidhni skedar .xlsx ose .csv.",
+      "UNREADABLE": "Skedari nuk mund të lexohet. Hapeni në Excel dhe ruajeni përsëri.",
+      "NO_HEADER": "Skedari është bosh.",
+      "NO_NAME_COLUMN": "Duhet një kolonë me klientin ose personin e kontaktit. Shihni tabelën shembull.",
+      "MANY_SHEETS": "Skedari ka disa fletë me të dhëna. Lini vetëm një.",
+      "TOO_MANY_ROWS": "Skedari ka më shumë se 5.000 rreshta. Ndajeni.",
+      "NO_ROWS": "Skedari ka vetëm tituj."
+    },
+    "columns": {
+      "title": "Kolona të panjohura",
+      "body": "Tregoni çfarë përmbajnë, ose lërini.",
+      "needName": "Zgjidhni cila kolonë është klienti ose personi i kontaktit.",
+      "sample": "p.sh. {value}",
+      "skip": "Mos importo",
+      "fields": {
+        "CLIENT": "Klienti ose kompania",
+        "KIND": "Lloji (kompani ose person)",
+        "CONTACT": "Personi i kontaktit",
+        "ROLE": "Roli",
+        "EMAIL": "E-mail",
+        "PHONE": "Telefoni",
+        "NOTES": "Shënim i brendshëm"
+      }
     }
   }
 }

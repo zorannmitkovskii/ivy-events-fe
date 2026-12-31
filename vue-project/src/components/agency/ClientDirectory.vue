@@ -7,6 +7,14 @@
       </label>
       <label v-if="doubles" class="check"><input v-model="onlyDoubles" type="checkbox" /> {{ t('clientCard.onlyDoubles', { n: doubles }) }}</label>
     </div>
+    <div class="files">
+      <button v-if="mayEdit" type="button" class="btn btn-ghost btn-sm" data-testid="clients-import" @click="importing = true">{{ t('clientFiles.import') }}</button>
+      <template v-if="shown.length">
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="exporting" data-testid="clients-export" @click="download">{{ t('clientFiles.export', { n: shown.length }) }}</button>
+        <label v-if="isOwner" class="check"><input v-model="withNotes" type="checkbox" data-testid="export-notes" /> {{ t('clientFiles.withNotes') }}</label>
+      </template>
+    </div>
+    <ClientImportDialog :open="importing" @close="importing = false" @imported="load" />
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <ul v-if="shown.length" class="lines">
       <li v-for="client in shown" :key="client.id" class="line">
@@ -29,10 +37,18 @@
 /** Everybody the agency works or worked for, who asked last first (AG-68). */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ClientImportDialog from '@/components/agency/ClientImportDialog.vue'
+import { saveBlob } from '@/composables/useGuestImport'
+import { clientFilesService } from '@/services/clientFiles.service'
 import { crmService } from '@/services/crm.service'
 import { getErrorMessage } from '@/services/apiError'
 import { dayText } from '@/composables/useAdminNames'
 
+defineProps({
+  mayEdit: { type: Boolean, default: false },
+  /** The internal notes leave the program only with the owner. */
+  isOwner: { type: Boolean, default: false },
+})
 defineEmits(['open'])
 const { t, locale } = useI18n()
 
@@ -41,6 +57,9 @@ const loaded = ref(false)
 const error = ref('')
 const query = ref('')
 const onlyDoubles = ref(false)
+const importing = ref(false)
+const exporting = ref(false)
+const withNotes = ref(false)
 
 async function load() {
   try {
@@ -67,6 +86,20 @@ const shown = computed(() => {
       || (number.length > 2 && client.contacts.some((person) => digits(person.phone).includes(number)))
   })
 })
+
+/** Who is on the screen, in this order. */
+async function download() {
+  exporting.value = true
+  error.value = ''
+  try {
+    const ids = shown.value.map((client) => client.id)
+    saveBlob(await clientFilesService.export(ids, withNotes.value, locale.value), `${t('clientFiles.file')}.xlsx`)
+  } catch (failure) {
+    error.value = getErrorMessage(failure)
+  } finally {
+    exporting.value = false
+  }
+}
 const peopleOf = (client) => client.contacts
   .map((person) => [person.name !== client.name && person.name, person.phone || person.email].filter(Boolean).join(' '))
   .filter(Boolean).slice(0, 3).join(' · ')
@@ -84,6 +117,7 @@ const countsOf = (client) => [
 .find input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; font: inherit; font-size: 16px; }
 .check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
 .check input { width: 18px; height: 18px; }
+.files { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
 .open { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; }
 .open:hover b { text-decoration: underline; }
 .pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }

@@ -5115,7 +5115,9 @@
       "TASK_FILE_ADDED": "File added to a task",
       "TASK_FILE_DELETED": "File removed from a task",
       "PROPOSAL_SENT": "Offer delivered to a client",
-      "AGENCY_CONTRACT_SIGNED": "Client contract signed"
+      "AGENCY_CONTRACT_SIGNED": "Client contract signed",
+      "CRM_CLIENTS_IMPORTED": "Clients imported",
+      "CRM_CLIENTS_EXPORTED": "Clients exported"
     },
     "entities": {
       "event": "Event",
@@ -11363,6 +11365,80 @@
       "SIGNED": "Signed",
       "ENDED": "Ended",
       "DOWNLOADED": "Document downloaded"
+    }
+  },
+  "clientFiles": {
+    "title": "Import clients",
+    "import": "Import from a file",
+    "export": "Export to Excel ({n})",
+    "withNotes": "With the internal notes",
+    "file": "clients",
+    "templateFile": "clients-sample",
+    "intro": "The file only adds clients and their contact people. It makes no guests and sends no invitations. A company with two people has two rows with the same company name.",
+    "choose": "Choose a file",
+    "template": "Download a sample table",
+    "summary": "New: {fresh} · You may have them already: {known} · With an error: {wrong}",
+    "knownHint": "Those you have are not changed unless you choose so.",
+    "linkAll": "Add the new people to all existing clients",
+    "row": "Row {n}",
+    "sameAs": "You already have the client “{name}” (same: {by}).",
+    "whatToDo": "What to do with {name}",
+    "more": "Show more ({n})",
+    "confirm": "Import {n} client | Import {n} clients",
+    "done": "Clients added: {created}. People added to existing clients: {people}.",
+    "left": "Skipped: {skipped}. With an error: {rejected}.",
+    "status": {
+      "NEW": "New",
+      "EXISTS": "May exist",
+      "ERROR": "Error"
+    },
+    "by": {
+      "NAME": "name",
+      "EMAIL": "email",
+      "PHONE": "phone"
+    },
+    "choice": {
+      "SKIP": "Skip",
+      "NOTHING": "Skip, there is nothing new",
+      "LINK": "Add {n} new person to the existing client | Add {n} new people to the existing client",
+      "ADD": "Add as another client"
+    },
+    "issues": {
+      "NAME_MISSING": "the name is missing",
+      "NAME_TOO_LONG": "the name is too long",
+      "KIND_UNKNOWN": "the type must be “Company” or “Person”",
+      "ROLE_TOO_LONG": "the role is longer than 80 characters",
+      "EMAIL_INVALID": "the email is not valid",
+      "PHONE_TOO_LONG": "the phone is longer than 40 characters",
+      "NOTES_TOO_LONG": "the note is longer than 4000 characters",
+      "TOO_MANY_CONTACTS": "more than 50 contact people"
+    },
+    "errors": {
+      "EMPTY": "The file is empty.",
+      "TOO_LARGE": "The file is larger than 5 MB.",
+      "TYPE_UNSUPPORTED": "Choose an .xlsx or .csv file.",
+      "UNREADABLE": "The file cannot be read. Open it in Excel and save it again.",
+      "NO_HEADER": "The file is empty.",
+      "NO_NAME_COLUMN": "A column with the client or the contact person is needed. See the sample table.",
+      "MANY_SHEETS": "The file has several sheets with data. Leave only one.",
+      "TOO_MANY_ROWS": "The file has more than 5,000 rows. Split it.",
+      "NO_ROWS": "The file has only headers."
+    },
+    "columns": {
+      "title": "Unrecognised columns",
+      "body": "Say what they hold, or leave them.",
+      "needName": "Choose which column is the client or the contact person.",
+      "sample": "e.g. {value}",
+      "skip": "Do not import",
+      "fields": {
+        "CLIENT": "Client or company",
+        "KIND": "Type (company or person)",
+        "CONTACT": "Contact person",
+        "ROLE": "Role",
+        "EMAIL": "Email",
+        "PHONE": "Phone",
+        "NOTES": "Internal note"
+      }
     }
   }
 }

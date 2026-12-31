@@ -1,22 +1,22 @@
 <template>
   <!-- Only for columns whose header says nothing the import knows. -->
   <fieldset v-if="open.length" class="columns" :disabled="disabled" data-testid="import-columns">
-    <legend>{{ t("guestImport.columns.title") }}</legend>
+    <legend>{{ t(`${texts}.title`) }}</legend>
     <p :class="{ missing: hasName === false }" :role="hasName === false ? 'alert' : undefined">
-      {{ hasName === false ? t("guestImport.columns.needName") : t("guestImport.columns.body") }}
+      {{ hasName === false ? t(`${texts}.needName`) : t(`${texts}.body`) }}
     </p>
     <label v-for="column in open" :key="column.index" class="column">
       <span class="header">
         <b>{{ column.header }}</b>
-        <span v-if="column.sample" class="sample">{{ t("guestImport.columns.sample", { value: column.sample }) }}</span>
+        <span v-if="column.sample" class="sample">{{ t(`${texts}.sample`, { value: column.sample }) }}</span>
       </span>
       <select
         :value="chosen[column.index] ?? ''"
         :data-testid="`import-column-${column.index}`"
         @change="$emit('choose', column.index, $event.target.value)"
       >
-        <option value="">{{ t("guestImport.columns.skip") }}</option>
-        <option v-for="field in free(column)" :key="field" :value="field">{{ t(`guestImport.columns.fields.${field}`) }}</option>
+        <option value="">{{ t(`${texts}.skip`) }}</option>
+        <option v-for="field in free(column)" :key="field" :value="field">{{ t(`${texts}.fields.${field}`) }}</option>
       </select>
     </label>
   </fieldset>
@@ -26,7 +26,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-const FIELDS = [
+const GUEST_FIELDS = [
   "NAME", "LAST_NAME", "PHONE", "EMAIL", "HOUSEHOLD", "COMPANIONS", "TABLE", "REPLY", "CHILD", "DIETARY", "NOTES",
 ];
 
@@ -37,6 +37,10 @@ const props = defineProps({
   chosen: { type: Object, default: () => ({}) },
   hasName: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
+  /** What a column can be, in the import that asks; a guest's when it does not say. */
+  fields: { type: Array, default: null },
+  /** Where its words are. */
+  texts: { type: String, default: "guestImport.columns" },
 });
 defineEmits(["choose"]);
 
@@ -47,7 +51,7 @@ const open = computed(() => (props.columns ?? []).filter((column) => !column.fie
 /** One field, one column. */
 function free(column) {
   const taken = new Set(props.columns.filter((other) => other.index !== column.index).map((other) => other.field));
-  return FIELDS.filter((field) => !taken.has(field));
+  return (props.fields ?? GUEST_FIELDS).filter((field) => !taken.has(field));
 }
 </script>
 
