@@ -67,7 +67,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { formatLocalDate } from '@/utils/localeDate'
+import { eventDay, formatLocalDate } from '@/utils/localeDate'
 
 /**
  * The agency's events as one sortable list.
@@ -133,7 +133,7 @@ function ariaSort(key) {
 function dateOf(event) {
   const raw = event.date || event.eventDate
   if (!raw) return null
-  const time = new Date(raw).getTime()
+  const time = eventDay(raw).getTime()
   return Number.isNaN(time) ? null : time
 }
 

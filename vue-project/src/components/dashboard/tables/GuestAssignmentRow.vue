@@ -5,7 +5,7 @@
     </td>
 
     <td>
-      <select class="table-select" :value="guest.tableId || 'unassigned'" @change="onChange" @click.stop>
+      <select class="table-select" :aria-label="`${t('guests.thTable')}: ${guest.name}`" :value="guest.tableId || 'unassigned'" @change="onChange" @click.stop>
         <option value="unassigned">{{ t("tables.unassigned") }}</option>
         <option v-for="tb in tables" :key="tb.id" :value="tb.id">
           {{ tb.name }}

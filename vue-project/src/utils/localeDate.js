@@ -186,3 +186,12 @@ export function __setRuntimeSupport(lang, supported) {
   if (supported === undefined) supportCache.delete(lang)
   else supportCache.set(lang, supported)
 }
+
+/**
+ * The day an event is on, as a Date at its midnight here. "2027-06-12" is a day
+ * and not a moment: read as one it is UTC midnight, still the 11th in America.
+ */
+export function eventDay(value) {
+  const [, y, m, d] = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? '')) ?? []
+  return y ? new Date(Number(y), Number(m) - 1, Number(d)) : new Date(value ?? NaN)
+}

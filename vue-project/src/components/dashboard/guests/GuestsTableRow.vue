@@ -16,6 +16,7 @@
     <td>
       <select
         class="status-select"
+        :aria-label="`${t('guests.thRsvp')}: ${guest.name}`"
         :class="pillClass"
         :value="guest.status"
         @change="onChangeStatus($event.target.value)"
@@ -35,6 +36,7 @@
     <td>
       <select
         class="table-select"
+        :aria-label="`${t('guests.thTable')}: ${guest.name}`"
         :value="tableSelectValue"
         :disabled="isDeclined"
         @change="onChangeTable($event.target.value)"

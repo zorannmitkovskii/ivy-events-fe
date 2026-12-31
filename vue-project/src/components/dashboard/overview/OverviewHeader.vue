@@ -49,8 +49,9 @@
 </template>
 
 <script setup>
-import { computed, reactive, onMounted, onUnmounted } from "vue";
+import { computed, reactive, onMounted, onUnmounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { eventDay } from "@/utils/localeDate";
 
 const { t, te } = useI18n();
 
@@ -90,7 +91,7 @@ const separator = computed(() => eventNameParts.value.sep);
 function calc() {
   const raw = props.event.rawDate;
   if (!raw) return;
-  const diff = new Date(raw) - new Date();
+  const diff = eventDay(raw) - new Date();
   if (diff <= 0) {
     countdown.days = 0; countdown.hours = 0; countdown.mins = 0; countdown.secs = 0;
     return;
@@ -104,9 +105,11 @@ function calc() {
 // The day count beside the date and the countdown under it read from the same
 // clock. They used to be computed apart (calendar days vs whole days left),
 // so the header said 174 days while the countdown said 173.
-const countdownStarted = computed(() => !!props.event.rawDate && new Date(props.event.rawDate) > new Date());
+const countdownStarted = computed(() => !!props.event.rawDate && eventDay(props.event.rawDate) > new Date());
 function pad(n) { return String(n).padStart(2, "0"); }
 
+// The event arrives after the page: without this its first second reads "0 days".
+watch(() => props.event.rawDate, calc);
 onMounted(() => { calc(); timer = setInterval(calc, 1000); });
 onUnmounted(() => { if (timer) clearInterval(timer); });
 </script>

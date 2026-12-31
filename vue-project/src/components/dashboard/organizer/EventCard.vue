@@ -64,6 +64,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { eventDay } from '@/utils/localeDate'
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -93,7 +94,7 @@ const eventDate = computed(() => props.event.date || props.event.eventDate || nu
 
 const formattedDate = computed(() => {
   if (!eventDate.value) return t('organizerOverview.noDate')
-  return new Date(eventDate.value).toLocaleDateString(locale.value, {
+  return eventDay(eventDate.value).toLocaleDateString(locale.value, {
     day: 'numeric', month: 'long', year: 'numeric',
   })
 })
@@ -105,7 +106,7 @@ const locationName = computed(() =>
  *  hour somebody happens to open the page. */
 const daysLeft = computed(() => {
   if (!eventDate.value) return null
-  const day = new Date(eventDate.value)
+  const day = eventDay(eventDate.value)
   day.setHours(0, 0, 0, 0)
   const today = new Date()
   today.setHours(0, 0, 0, 0)

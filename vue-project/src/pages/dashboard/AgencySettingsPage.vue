@@ -515,6 +515,7 @@ onMounted(() => {
 .field-row {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }

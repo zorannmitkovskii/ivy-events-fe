@@ -13,11 +13,11 @@
     <!-- Toolbar -->
     <Toolbar v-model:search="searchQuery" :search-placeholder="t('userDirectory.search')">
       <template #filters>
-        <select v-model="roleFilter" class="filter-select">
+        <select v-model="roleFilter" class="filter-select" :aria-label="t('userDirectory.allRoles')">
         <option value="">{{ t('userDirectory.allRoles') }}</option>
         <option v-for="role in roleOptions" :key="role" :value="role">{{ roleLabel(role) }}</option>
         </select>
-        <select v-if="showPackages" v-model="packageFilter" class="filter-select">
+        <select v-if="showPackages" v-model="packageFilter" class="filter-select" :aria-label="t('userDirectory.allPackages')">
         <option value="">{{ t('userDirectory.allPackages') }}</option>
         <option v-for="pt in packageTypeOptions" :key="pt" :value="pt">{{ pt }}</option>
         </select>

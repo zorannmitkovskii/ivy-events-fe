@@ -21,19 +21,20 @@
       <input
         type="text"
         class="filter-input"
+        :aria-label="t('guests.searchPlaceholder')"
         :placeholder="t('guests.searchPlaceholder')"
         :value="modelValue.q"
         @input="update('q', $event.target.value)"
       />
 
-      <select class="filter-select" :value="modelValue.rsvp" @change="update('rsvp', $event.target.value)">
+      <select class="filter-select" :aria-label="t('guests.thRsvp')" :value="modelValue.rsvp" @change="update('rsvp', $event.target.value)">
         <option value="all">{{ t("guests.allRsvp") }}</option>
         <option value="confirmed">{{ t("guests.confirmed") }}</option>
         <option value="pending">{{ t("guests.pending") }}</option>
         <option value="declined">{{ t("guests.declined") }}</option>
       </select>
 
-      <select class="filter-select" :value="modelValue.table" @change="update('table', $event.target.value)">
+      <select class="filter-select" :aria-label="t('guests.thTable')" :value="modelValue.table" @change="update('table', $event.target.value)">
         <option value="all">{{ t("guests.allTables") }}</option>
         <option value="unassigned">{{ t("guests.unassigned") }}</option>
         <option v-for="tbl in tableOptions" :key="tbl.id" :value="tbl.id">

@@ -12,6 +12,7 @@ import { plannedWithoutInvitation } from "@/utils/withoutInvitation";
 import { clientLine } from "@/utils/agencyFormat";
 import { galleryPage } from "@/utils/galleryItems";
 import i18n from "@/i18n";
+import { eventDay } from "@/utils/localeDate";
 
 export function useOverview() {
   const eventId = computed(() => onboardingStore.eventId);
@@ -51,7 +52,7 @@ export function useOverview() {
       if (ev.date || ev.eventDate) {
         const dateStr = ev.date || ev.eventDate;
         event.value.rawDate = dateStr;
-        const d = new Date(dateStr);
+        const d = eventDay(dateStr);
         event.value.date = d.toLocaleDateString(i18n.global.locale.value, { year: "numeric", month: "long", day: "numeric" });
 
         const now = new Date();

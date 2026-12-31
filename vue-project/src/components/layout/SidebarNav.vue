@@ -116,6 +116,7 @@ import { eventsQuery } from '@/utils/agencyEventsQuery'
 import { leadOrganizerService } from '@/services/leadOrganizer.service'
 import { showWorkspace, workspaceHeader } from '@/store/workspaceHeader.store'
 import useWorkspaceEvents from '@/composables/useWorkspaceEvents'
+import { eventDay } from '@/utils/localeDate'
 
 /** The switcher shows a short head of the list; the rest is one click away. */
 const MAX_UNPINNED_IN_SWITCHER = 6
@@ -274,7 +275,7 @@ async function loadEvent(id) {
     eventName.value = ev.name || ev.title || ''
     workspaceHeader.event = eventName.value
     if (ev.date || ev.eventDate) {
-      const d = new Date(ev.date || ev.eventDate)
+      const d = eventDay(ev.date || ev.eventDate)
       eventDate.value = d.toLocaleDateString(locale.value, {
         day: 'numeric',
         month: 'short',

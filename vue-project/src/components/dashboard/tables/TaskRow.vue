@@ -5,6 +5,7 @@
         <input
           type="checkbox"
           class="task-checkbox"
+          :aria-label="`${t('tables.tasks.completed')}: ${task.title}`"
           :checked="task.status === 'DONE'"
           @change="$emit('toggle-task', task.id)"
           @click.stop
@@ -28,6 +29,7 @@
     <td>
       <select
         class="priority-select"
+        :aria-label="`${t('tables.tasks.form.priority')}: ${task.title}`"
         :class="priorityClass"
         :value="task.priority || 'MEDIUM'"
         @change="$emit('change-priority', task.id, $event.target.value)"
@@ -47,6 +49,7 @@
     <td>
       <select
         class="status-select"
+        :aria-label="`${t('tables.tasks.form.status')}: ${task.title}`"
         :class="statusClass"
         :value="task.status"
         @change="$emit('change-status', task.id, $event.target.value)"

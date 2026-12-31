@@ -255,6 +255,7 @@ import { hasRole, logout } from '@/services/auth.service';
 import { selectEvent } from '@/services/eventSelection.service';
 import { clearOnboarding } from '@/store/onboarding.store';
 import useWorkspaceEvents from '@/composables/useWorkspaceEvents';
+import { eventDay } from '@/utils/localeDate';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -430,7 +431,7 @@ const searched = computed(() => {
 function daysUntilEvent(ev) {
   const raw = ev.date || ev.eventDate;
   if (!raw) return null;
-  const day = new Date(raw);
+  const day = eventDay(raw);
   day.setHours(0, 0, 0, 0);
   const today = new Date();
   today.setHours(0, 0, 0, 0);

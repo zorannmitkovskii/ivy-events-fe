@@ -419,6 +419,7 @@ function setView(next) {
 .view-switch,
 .scope-buttons {
   display: inline-flex;
+  flex: none;
   border: 1px solid var(--line);
   border-radius: 9px;
   overflow: hidden;

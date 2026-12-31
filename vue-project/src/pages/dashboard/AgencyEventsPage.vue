@@ -384,6 +384,7 @@ function setView(next) {
 
 .view-toggle {
   display: flex;
+  flex: none;
   border: 1px solid var(--line);
   border-radius: 9px;
   overflow: hidden;
