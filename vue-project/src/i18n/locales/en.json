@@ -1996,7 +1996,8 @@
       "glutenFree": "Gluten Free",
       "fish": "Fish",
       "chicken": "Chicken",
-      "other": "Other"
+      "other": "Other",
+      "none": "No special requests"
     },
     "isChild": "Child",
     "adults": "Adults",
@@ -2026,7 +2027,10 @@
       "ONLINE": "replied to the invitation"
     },
     "tableFull": "“{table}” has {capacity} places and {assigned} are taken. This guest needs {people} more. Seat them anyway?",
-    "tableFullConfirm": "Seat anyway"
+    "tableFullConfirm": "Seat anyway",
+    "dietaryUnknown": "Not said",
+    "allergies": "Allergies",
+    "allergiesPh": "e.g. nuts, milk"
   },
   "households": {
     "kind": "Who are you adding",
@@ -10404,5 +10408,22 @@
     "reinstate": "Bring the event back",
     "confirmReinstate": "Bring the event back? Automatic messages go on. Announcements whose time has passed will not be sent.",
     "changedMeanwhile": "Someone else has changed the date meanwhile. Refresh the page."
+  },
+  "menuReport": {
+    "title": "Menu by table",
+    "basis": "Confirmed guests only. It changes with every reply.",
+    "empty": "No confirmed guests yet.",
+    "meals": "Meals",
+    "unknown": "Choice unknown",
+    "unknownHint": "For some guests nobody has said what they eat. Add it in the guest list.",
+    "toGuests": "Open guests",
+    "byTable": "Choices by table",
+    "table": "Table",
+    "noTable": "No table",
+    "choice": "Choice",
+    "requests": "Special requests",
+    "noNames": "Only the organizer sees the guests’ names.",
+    "pdf": "Download PDF",
+    "xlsx": "Download Excel"
   }
 }

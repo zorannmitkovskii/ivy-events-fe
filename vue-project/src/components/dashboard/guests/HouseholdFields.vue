@@ -33,9 +33,9 @@
             :placeholder="t('tables.form.namePh')"
           />
           <select v-model="member.dietary" class="select member-diet" :aria-label="t('guests.dietary')">
-            <option value="">{{ t("guests.noDietaryRestrictions") }}</option>
+            <option value="">{{ t("guests.dietaryUnknown") }}</option>
             <option v-for="code in DIETARY_CODES" :key="code" :value="code">
-              {{ t(`guests.dietaryOptions.${DIETARY_KEYS[code]}`) }}
+              {{ dietaryLabel(t, code) }}
             </option>
           </select>
           <button
@@ -96,6 +96,7 @@
 import { computed, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import { confirmDialog } from "@/composables/useConfirm";
+import { dietaryLabel } from "@/utils/dietary";
 import { DIETARY_CODES, MAX_MEMBERS, makePrimary, newMember, primaryOf, removeMember } from "@/utils/householdForm";
 
 const { t } = useI18n();
@@ -104,10 +105,6 @@ const id = useId();
 /** The form's own object, edited in place; see utils/householdForm. */
 const household = defineModel({ type: Object, required: true });
 defineProps({ errors: { type: Object, default: () => ({}) } });
-
-const DIETARY_KEYS = {
-  VEGETARIAN: "vegetarian", VEGAN: "vegan", GLUTEN_FREE: "glutenFree", FISH: "fish", CHICKEN: "chicken", OTHER: "other",
-};
 
 const primary = computed(() => primaryOf(household.value));
 

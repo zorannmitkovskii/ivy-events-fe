@@ -18,6 +18,7 @@ const FORM = {
   phone: '070111222',
   email: 'ana@example.com',
   note: 'доаѓа со пријател',
+  allergies: 'ореви',
   inviteStatus: 'CONFIRMED',
   isChild: false,
   dietary: { name: 'OTHER', description: 'без лук' },
@@ -31,6 +32,7 @@ describe('guestCreateBody', () => {
       phoneNumber: '070111222',
       email: 'ana@example.com',
       note: 'доаѓа со пријател',
+      allergies: 'ореви',
       inviteStatus: 'CONFIRMED',
       isChild: false,
       numOfGuests: 1,
@@ -52,6 +54,7 @@ describe('guestUpdateBody', () => {
     const body = guestUpdateBody(FORM)
 
     expect(body.names).toEqual(['Ана Петрова'])
+    expect(body.allergies).toBe('ореви')
     expect(body.phoneNumber).toBe('070111222')
     expect(body.dieatary).toEqual({ name: 'OTHER', description: 'без лук' })
     expect(body).not.toHaveProperty('phone')

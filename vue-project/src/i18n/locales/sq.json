@@ -1816,7 +1816,8 @@
       "glutenFree": "Pa Gluten",
       "fish": "Peshk",
       "chicken": "Pulë",
-      "other": "Tjetër"
+      "other": "Tjetër",
+      "none": "Pa kërkesa të veçanta"
     },
     "isChild": "Fëmijë",
     "adults": "Të rritur",
@@ -1846,7 +1847,10 @@
       "ONLINE": "përgjigje në ftesë"
     },
     "tableFull": "„{table}“ ka {capacity} vende dhe {assigned} janë të zëna. I ftuari zë edhe {people}. Ta vendosim gjithsesi?",
-    "tableFullConfirm": "Vendose gjithsesi"
+    "tableFullConfirm": "Vendose gjithsesi",
+    "dietaryUnknown": "Nuk është thënë",
+    "allergies": "Alergji",
+    "allergiesPh": "p.sh. arra, qumësht"
   },
   "households": {
     "kind": "Kë po shtoni",
@@ -10404,5 +10408,22 @@
     "reinstate": "Ktheje ngjarjen",
     "confirmReinstate": "Ta kthejmë ngjarjen? Mesazhet automatike vazhdojnë. Njoftimet, koha e të cilave ka kaluar, nuk do të dërgohen.",
     "changedMeanwhile": "Dikush tjetër e ka ndryshuar datën ndërkohë. Rifreskoni faqen."
+  },
+  "menuReport": {
+    "title": "Menyja sipas tavolinës",
+    "basis": "Vetëm mysafirët e konfirmuar. Ndryshon me çdo përgjigje.",
+    "empty": "Ende nuk ka mysafirë të konfirmuar.",
+    "meals": "Racione",
+    "unknown": "Zgjedhje e panjohur",
+    "unknownHint": "Për disa mysafirë nuk është thënë çfarë hanë. Shtojeni në listë.",
+    "toGuests": "Hap mysafirët",
+    "byTable": "Zgjedhjet sipas tavolinës",
+    "table": "Tavolina",
+    "noTable": "Pa tavolinë",
+    "choice": "Zgjedhja",
+    "requests": "Kërkesa të veçanta",
+    "noNames": "Emrat e mysafirëve i sheh vetëm organizatori.",
+    "pdf": "Shkarko PDF",
+    "xlsx": "Shkarko Excel"
   }
 }

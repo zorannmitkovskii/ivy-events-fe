@@ -59,6 +59,8 @@
         </li>
       </ul>
     </template>
+
+    <MenuReport v-if="eventId" :event-id="String(eventId)" />
   </section>
 </template>
 
@@ -68,6 +70,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuthUser } from "@/composables/useAuthUser";
+import MenuReport from "@/components/dashboard/MenuReport.vue";
 import { eventCateringService } from "@/services/vendorPortal.service";
 
 const { t, locale } = useI18n();

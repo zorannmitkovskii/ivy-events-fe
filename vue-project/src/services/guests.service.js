@@ -22,6 +22,7 @@ export function guestCreateBody(form, eventId) {
     phoneNumber: form.phone || null,
     email: form.email || null,
     note: form.note || null,
+    allergies: form.allergies || null,
     inviteStatus: form.inviteStatus,
     isChild: form.isChild ?? false,
     numOfGuests: 1 + (form.companions || 0),
@@ -40,6 +41,7 @@ export function guestUpdateBody(form) {
     phoneNumber: form.phone || "",
     email: form.email || "",
     note: form.note || "",
+    allergies: form.allergies || "",
     inviteStatus: form.inviteStatus,
     isChild: form.isChild ?? false,
     // Left out when it did not change: the guest's own count of adults and children stays.

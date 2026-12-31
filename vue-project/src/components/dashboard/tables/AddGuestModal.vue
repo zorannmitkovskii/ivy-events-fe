@@ -48,13 +48,8 @@
         <div class="field">
           <label>{{ t("guests.dietary") }}</label>
           <select class="select" v-model="dietaryValue">
-            <option value="">{{ t("guests.noDietaryRestrictions") }}</option>
-            <option value="VEGETARIAN">{{ t("guests.dietaryOptions.vegetarian") }}</option>
-            <option value="VEGAN">{{ t("guests.dietaryOptions.vegan") }}</option>
-            <option value="GLUTEN_FREE">{{ t("guests.dietaryOptions.glutenFree") }}</option>
-            <option value="FISH">{{ t("guests.dietaryOptions.fish") }}</option>
-            <option value="CHICKEN">{{ t("guests.dietaryOptions.chicken") }}</option>
-            <option value="OTHER">{{ t("guests.dietaryOptions.other") }}</option>
+            <option value="">{{ t("guests.dietaryUnknown") }}</option>
+            <option v-for="code in DIETARY_CODES" :key="code" :value="code">{{ dietaryLabel(t, code) }}</option>
           </select>
         </div>
 
@@ -75,6 +70,11 @@
           v-model="dietaryDescription"
           :placeholder="t('guests.dietaryDescriptionPh')"
         />
+      </div>
+
+      <div class="field">
+        <label :for="`${companionsId}-allergies`">{{ t("guests.allergies") }}</label>
+        <input :id="`${companionsId}-allergies`" v-model="allergies" class="input" maxlength="500" :placeholder="t('guests.allergiesPh')" data-testid="guest-allergies" />
       </div>
 
       <div class="field">
@@ -139,6 +139,7 @@ import ButtonMain from "@/components/generic/ButtonMain.vue";
 import GuestAnswerHistory from "@/components/dashboard/guests/GuestAnswerHistory.vue";
 import HouseholdFields from "@/components/dashboard/guests/HouseholdFields.vue";
 import { partySize } from "@/utils/partySize";
+import { dietaryLabel } from "@/utils/dietary";
 import { DIETARY_CODES, emptyHousehold, householdBody, householdErrors, householdFrom, newMember } from "@/utils/householdForm";
 
 const { t } = useI18n();
@@ -173,6 +174,7 @@ const email = ref("");
 const status = ref("PENDING");
 const dietaryValue = ref("");
 const dietaryDescription = ref("");
+const allergies = ref("");
 const isChild = ref(false);
 const note = ref("");
 const noteId = useId();
@@ -202,6 +204,7 @@ watch(
         note.value = raw.note || "";
         isChild.value = !!raw.isChild;
         companions.value = Math.max(0, partySize(raw) - 1);
+        allergies.value = raw.allergies || "";
         const dp = raw.dietaryPreferences;
         const code = String(dp?.name || dp?.value || "").toUpperCase();
         if (DIETARY_CODES.includes(code)) {
@@ -219,6 +222,7 @@ watch(
         status.value = "PENDING";
         dietaryValue.value = "";
         dietaryDescription.value = "";
+        allergies.value = "";
         isChild.value = false;
         companions.value = 0;
         note.value = "";
@@ -282,6 +286,7 @@ function submit() {
     inviteStatus: status.value,
     isChild: isChild.value,
     note: note.value.trim() || null,
+    allergies: allergies.value.trim() || null,
     dietary: dietaryValue.value
       ? { name: dietaryValue.value, description: dietaryValue.value === "OTHER" ? dietaryDescription.value.trim() || null : null }
       : null

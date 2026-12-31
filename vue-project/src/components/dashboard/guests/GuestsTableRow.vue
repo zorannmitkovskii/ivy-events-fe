@@ -71,6 +71,7 @@
 </template>
 
 <script setup>
+import { dietaryLabel as dietaryLabelOf } from "@/utils/dietary";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { nextMessageFor } from "@/utils/guestReplies";
@@ -120,22 +121,12 @@ const plusLabel = computed(() => {
 
 const tableSelectValue = computed(() => props.guest.tableId || "unassigned");
 
-const DIETARY_KEYS = {
-  VEGETARIAN: "vegetarian",
-  VEGAN: "vegan",
-  GLUTEN_FREE: "glutenFree",
-  FISH: "fish",
-  CHICKEN: "chicken",
-  OTHER: "other",
-};
-
 // In the page's language, with the guest's own words for "other". A code this
 // list does not know (an older reply) shows as it was stored.
 const dietaryLabel = computed(() => {
   const dietary = props.guest.dietary;
   if (!dietary) return "—";
-  const key = DIETARY_KEYS[dietary.code];
-  const label = key ? t(`guests.dietaryOptions.${key}`) : dietary.code;
+  const label = dietaryLabelOf(t, dietary.code);
   return dietary.description ? `${label} — ${dietary.description}` : label;
 });
 

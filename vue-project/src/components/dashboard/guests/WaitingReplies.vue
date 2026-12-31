@@ -27,6 +27,7 @@
 /** Online replies that may be from somebody on the list (AG-12): the host says whose they are. */
 import { nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { dietaryLabel } from '@/utils/dietary'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
 import { confirmDialog } from '@/composables/useConfirm'
 import { getErrorMessage } from '@/services/apiError'
@@ -53,13 +54,11 @@ watch(() => props.eventId, async (id) => {
 
 const sidesOf = (one) => [['reply', one.reply], ...(one.listed ? [['listed', one.listed]] : [])]
 
-const DIETARY = { VEGETARIAN: 'vegetarian', VEGAN: 'vegan', GLUTEN_FREE: 'glutenFree', FISH: 'fish', CHICKEN: 'chicken', OTHER: 'other' }
 function detailsOf(person) {
-  const meal = DIETARY[String(person.dietary || '').toUpperCase()]
   return [
     person.email, person.phone,
     person.table && t('waitingReplies.table', { table: person.table }),
-    meal && t(`guests.dietaryOptions.${meal}`),
+    person.dietary && dietaryLabel(t, person.dietary),
     person.allergies && t('waitingReplies.allergies', { text: person.allergies }),
     person.note,
   ].filter(Boolean)

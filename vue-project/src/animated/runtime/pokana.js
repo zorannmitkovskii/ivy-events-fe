@@ -302,8 +302,8 @@
       setCap(l, cap); return l;
     };
     const options = (l, list, val) => { const f = l.querySelector('select'); f.innerHTML = ''; list.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = tr(t); f.appendChild(o); }); f.value = val || list[0][0]; return l; };
-    const DIET = [['', 'Без посебни барања'], ['vegetarian', 'Вегетаријанска'], ['vegan', 'Веганска'], ['chicken', 'Пилешко'], ['fish', 'Риба'], ['gluten_free', 'Без глутен'], ['other', 'Друго']];
-    const diet = (l, k, p) => R.meals === false ? [] : [options(clone(selL, 'Исхрана', 'd' + k), DIET, p && DIET.some(x => x[0] === p.dietary) ? p.dietary : ''), (() => { const a = clone(dietL, 'Алергии (ако има)', 'al' + k); a.querySelector('input').value = (p && p.allergies) || ''; return a; })()];
+    const DIET = [['no_restrictions', 'Без посебни барања'], ['vegetarian', 'Вегетаријанска'], ['vegan', 'Веганска'], ['chicken', 'Пилешко'], ['fish', 'Риба'], ['gluten_free', 'Без глутен'], ['other', 'Друго']];
+    const diet = (l, k, p) => R.meals === false ? [] : [options(clone(selL, 'Исхрана', 'd' + k), DIET, p && DIET.some(x => x[0] === p.dietary) ? p.dietary : 'no_restrictions'), (() => { const a = clone(dietL, 'Алергии (ако има)', 'al' + k); a.querySelector('input').value = (p && p.allergies) || ''; return a; })()];
     const head = t => { const h = document.createElement('p'); h.className = 'pk-who'; h.textContent = t; h.style.cssText = 'margin:22px 0 -6px;font-weight:600;font-size:1.05em'; return h; };
     const box = document.createElement('div');
     let err = null;

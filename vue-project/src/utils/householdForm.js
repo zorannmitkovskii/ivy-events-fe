@@ -5,8 +5,10 @@
  * and sent: handing the role over must not overwrite somebody's own number.
  */
 
+import { DIETARY_CODES } from "@/utils/dietary";
+
 export const MAX_MEMBERS = 50;
-export const DIETARY_CODES = ["VEGETARIAN", "VEGAN", "GLUTEN_FREE", "FISH", "CHICKEN", "OTHER"];
+export { DIETARY_CODES };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 let nextUid = 1;
@@ -34,7 +36,7 @@ export function emptyHousehold() {
 /** Guests as the list holds them, the primary first. */
 export function householdFrom(guests) {
   const members = guests.map((guest) => {
-    const code = String(guest.dietary?.code || "");
+    const code = String(guest.dietary?.code || "").toUpperCase();
     return newMember({
       id: guest.id,
       name: guest.name || "",

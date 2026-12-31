@@ -126,7 +126,7 @@
 
               <ul v-if="summaries[booking.id].dietary.length" class="dietary">
                 <li v-for="entry in summaries[booking.id].dietary" :key="entry.name">
-                  {{ entry.name }}: <strong>{{ entry.guests }}</strong>
+                  {{ dietaryLabel(t, entry.name) }}: <strong>{{ entry.guests }}</strong>
                 </li>
               </ul>
             </div>
@@ -179,6 +179,7 @@
 </template>
 
 <script setup>
+import { dietaryLabel } from "@/utils/dietary";
 import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, reactive, ref } from "vue";
