@@ -1,3 +1,4 @@
+import { onAccountChange } from "@/services/accountState";
 import { computed, ref } from "vue";
 import { unwrapPlan, vendorPlanService } from "@/services/vendorPlan.service";
 
@@ -62,3 +63,5 @@ export function useVendorPlan() {
 
   return { plan, loading, load, reset, banner };
 }
+
+onAccountChange(() => useVendorPlan().reset());

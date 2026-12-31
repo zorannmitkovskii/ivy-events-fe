@@ -12,6 +12,9 @@
 import { getRuntimeEnv, detectDefaultEnvFromLocation, computeKeycloakBaseUrl } from '@/services/env'
 import { decodeJwtPayload } from '@/services/jwt'
 import { clearOnboarding } from '@/store/onboarding.store'
+import { resetAccountState } from '@/services/accountState'
+import { rememberAccount } from '@/services/accountWatch'
+import { markDraftOwner } from '@/services/draftOwner'
 
 /** Everything in localStorage that belongs to the signed-in person. */
 const SESSION_KEYS = [
@@ -24,6 +27,8 @@ const SESSION_KEYS = [
   // whose state is already gone and skips a clear it no longer needs.
   'onboarding_owner_v1',
   'ivy_vendor_signup',
+  // An agency application that could not be sent; the next account must not send it as its own.
+  'ivy_pending_agency_application',
 ]
 
 /** Who the unsent check-in arrivals left on this device belong to. */
@@ -143,6 +148,7 @@ function silentKeycloakLogout(idToken) {
  */
 export function endSession({ reason = 'logout' } = {}) {
   const owner = currentSubject()
+  markDraftOwner(owner)
 
   if (reason === 'logout') {
     let idToken = null
@@ -159,6 +165,9 @@ export function endSession({ reason = 'logout' } = {}) {
   // (sign-out does not reload) would still hold the previous person's event.
   try { clearOnboarding() } catch { /* the storage half is already done */ }
   try { localStorage.removeItem('onboarding_state_v1') } catch { /* no storage */ }
+
+  resetAccountState()
+  rememberAccount()
 
   return releaseCheckInDevice(owner)
 }

@@ -6,6 +6,10 @@
 
     <template #top="{ toggle }">
       <DashTopBar current="event" :search-hint="t('dash.searchEvent')" @toggle="toggle">
+        <!-- Somebody of an agency moves between its events, clients and tasks from here too (AG-125). -->
+        <template v-if="inAgency" #search>
+          <WorkspaceSearch :search="search" :recent="recent" :placeholder="t('dash.searchAgency')" @select="open" />
+        </template>
         <template v-if="!onAccountPage()" #action>
           <!-- While nobody can open the invitation, publishing is the main thing to do. -->
           <router-link
@@ -32,6 +36,13 @@
           >{{ t('overview.editInvitation') }}</a>
         </template>
       </DashTopBar>
+      <WorkspaceStrip
+        v-if="!onAccountPage()"
+        :kind="workspaceHeader.agency ? 'agency' : 'personal'"
+        :agency="workspaceHeader.agency"
+        :event="workspaceHeader.event"
+        :lead="workspaceHeader.lead"
+      />
     </template>
 
     <!--
@@ -60,6 +71,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import DashShell from '@/components/dashboard/shell/DashShell.vue'
 import DashTopBar from '@/components/dashboard/shell/DashTopBar.vue'
+import WorkspaceSearch from '@/components/dashboard/shell/WorkspaceSearch.vue'
+import WorkspaceStrip from '@/components/dashboard/shell/WorkspaceStrip.vue'
 import SidebarNav from '@/components/layout/SidebarNav.vue'
 import AgencyApplicationBanner from '@/components/agency/AgencyApplicationBanner.vue'
 import EmailVerifyBanner from '@/components/auth/EmailVerifyBanner.vue'
@@ -67,6 +80,9 @@ import { onboardingStore } from '@/store/onboarding.store'
 import { hasRole, isAuthenticated } from '@/services/auth.service'
 import { resolveCurrentEvent, eventLinkNotice, dismissEventLinkNotice } from '@/services/eventSelection.service'
 import { EventCategoryEnum } from '@/enums/EventCategory.js'
+import { workspaceHeader } from '@/store/workspaceHeader.store'
+import { worksInAnAgency } from '@/router/landing'
+import { useAgencySearch } from '@/composables/useAgencySearch'
 import { canOfferPublish } from '@/utils/publishStep'
 import { useInvitationEditorLink } from '@/composables/useInvitationEditorLink'
 
@@ -77,6 +93,8 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const lang = computed(() => route.params.lang || 'mk')
+const { search, recent, open } = useAgencySearch()
+const inAgency = worksInAnAgency()
 const { editorHref, openEditor, pickerTo, withoutInvitation } = useInvitationEditorLink()
 
 const isGallery = computed(() => onboardingStore.selectedCategory === EventCategoryEnum.GALLERY)

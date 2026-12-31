@@ -10,6 +10,11 @@ export const leadOrganizerService = {
     return unwrap(await api.get(at(eventId)));
   },
 
+  /** The agency planning the event and its lead, by name, for its members too; null without an agency (AG-125). */
+  async workspace(eventId) {
+    return unwrap(await api.get(`${at(eventId)}/workspace`));
+  },
+
   /** Everybody of the caller's agency who could lead an event that is not there yet. */
   async team() {
     return unwrap(await api.get("/agency/organizers/choices")) || [];

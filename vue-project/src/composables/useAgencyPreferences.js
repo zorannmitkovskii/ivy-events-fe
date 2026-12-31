@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { onAccountChange } from '@/services/accountState'
 import { crmService } from '@/services/crm.service'
 import { DEFAULT_CURRENCY } from '@/utils/agencyFormat.js'
 
@@ -48,9 +49,11 @@ export function useAgencyPreferences() {
   return { preferences, currency, loaded, load }
 }
 
-/** Test seam: drops the shared state so one test cannot colour the next. */
+/** Drops the shared state: when the account changes, and between tests. */
 export function __resetAgencyPreferences() {
   preferences.value = { ...DEFAULTS }
   loaded.value = false
   inFlight = null
 }
+
+onAccountChange(__resetAgencyPreferences)

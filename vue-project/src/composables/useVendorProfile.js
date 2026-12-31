@@ -1,3 +1,4 @@
+import { onAccountChange } from "@/services/accountState";
 import { readonly, ref } from "vue";
 import { vendorPortalService } from "@/services/vendorPortal.service";
 
@@ -62,3 +63,5 @@ function reset() {
 export function useVendorProfile() {
   return { profile: readonly(profile), notLinked: readonly(notLinked), load, can, reset };
 }
+
+onAccountChange(reset);

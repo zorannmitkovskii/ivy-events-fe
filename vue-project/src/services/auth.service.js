@@ -9,6 +9,9 @@ import { decodeJwtPayload } from '@/services/jwt';
 import { takeCodeVerifier } from '@/services/googleOAuth';
 import { refreshTokens } from '@/services/tokenRefresh';
 import { endSession, claimCheckInQueueFor } from '@/services/session';
+import { resetAccountState } from '@/services/accountState';
+import { checkAccount, rememberAccount } from '@/services/accountWatch';
+import { claimDraftFor } from '@/services/draftOwner';
 
 export function isAuthenticated() {
   return !!localStorage.getItem("access_token");
@@ -103,6 +106,17 @@ export async function resendVerificationCode(email) {
   return res?.data || res;
 }
 
+/** Whichever way somebody signed in, nothing another account left on this browser is theirs. */
+function claimThisBrowser() {
+  const userId = getUserId();
+  claimOnboardingFor(userId);
+  claimDraftFor(userId);
+  // Unsent check-in arrivals left by another account go; one's own stay.
+  claimCheckInQueueFor(userId);
+  resetAccountState();
+  rememberAccount();
+}
+
 // Login via BE – BE calls Keycloak token endpoint on our behalf
 export async function loginWithCredentials(email, password) {
   const res = await iamApi.post("/public/users/login", { username: email, password });
@@ -122,9 +136,7 @@ export async function loginWithCredentials(email, password) {
   // so any session ending another way — an expired token, a closed browser, a
   // second account on the same machine — handed the next person the previous
   // one's eventId, and their first save went to somebody else's event.
-  claimOnboardingFor(getUserId());
-  // Unsent check-in arrivals left by another account go; one's own stay.
-  claimCheckInQueueFor(getUserId());
+  claimThisBrowser();
 
   scheduleProactiveRefresh();
   return data;
@@ -158,6 +170,7 @@ export async function assignRole(email, role = "USER") {
 // Refresh tokens via Keycloak so the new role appears in the JWT
 export async function refreshAccessToken() {
   const data = await refreshTokens();
+  checkAccount();
   tokenVersion.value++;
   scheduleProactiveRefresh();
   return data;
@@ -226,8 +239,7 @@ export async function exchangeOAuthCode(code, redirectUri) {
   if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
   if (data.id_token) localStorage.setItem('id_token', data.id_token);
 
-  // As after a password sign-in: another account's unsent arrivals go.
-  claimCheckInQueueFor(getUserId());
+  claimThisBrowser();
 
   scheduleProactiveRefresh();
   return data;

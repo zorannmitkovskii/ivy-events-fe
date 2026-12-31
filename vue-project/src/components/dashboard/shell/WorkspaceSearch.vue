@@ -296,6 +296,15 @@ onBeforeUnmount(() => {
   color: var(--ink-3);
 }
 
+/* The pill around it is the field; the site-wide input frame would draw a second one. */
+.wsearch .search input.wsearch-input[type='search'][role='combobox'],
+.wsearch .search input.wsearch-input[type='search'][role='combobox']:focus {
+  border: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .wsearch-input::-webkit-search-cancel-button {
   display: none;
 }

@@ -62,6 +62,7 @@ import { DashIcons } from '@/utils/dashIcons.js'
 import { getFullName, getUserId, logout } from '@/services/auth.service'
 import { unsentCheckInCount } from '@/services/session'
 import { crmService } from '@/services/crm.service'
+import { showWorkspace } from '@/store/workspaceHeader.store'
 import { usePrivileges } from '@/composables/usePrivileges'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
@@ -209,12 +210,14 @@ async function loadAgencyName() {
   try {
     const agency = unwrap(await agencyRegistryService.myAgency())
     agencyName.value = agency?.name || ''
+    showWorkspace({ agency: agencyName.value })
   } catch {
     agencyName.value = ''
   }
 }
 
 onMounted(async () => {
+  showWorkspace()
   loadPrivileges()
   loadOverdueCount()
   loadAgencyName()

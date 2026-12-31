@@ -10425,5 +10425,12 @@
     "noNames": "Emrat e mysafirëve i sheh vetëm organizatori.",
     "pdf": "Shkarko PDF",
     "xlsx": "Shkarko Excel"
+  },
+  "workspaceStrip": {
+    "agency": "Agjenci",
+    "personal": "Ngjarje personale",
+    "back": "Të gjitha ngjarjet",
+    "lead": "Përgjegjës: {name}",
+    "noLead": "Pa përgjegjës"
   }
 }

@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { onAccountChange } from '@/services/accountState'
 import { privilegesService } from '@/services/privileges.service'
 
 /**
@@ -104,10 +105,12 @@ export function usePrivileges() {
   }
 }
 
-/** Test seam: drops the shared state so one test cannot colour the next. */
+/** Drops the shared state: when the account changes, and between tests. */
 export function __resetPrivileges() {
   workspaces.value = []
   loaded.value = false
   failed.value = false
   inFlight = null
 }
+
+onAccountChange(__resetPrivileges)

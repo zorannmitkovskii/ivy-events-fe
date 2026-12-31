@@ -113,6 +113,8 @@ import { agencyInviteService } from '@/services/agencyInvite.service'
 import { selectEvent } from '@/services/eventSelection.service'
 import { plannedWithoutInvitation } from '@/utils/withoutInvitation'
 import { eventsQuery } from '@/utils/agencyEventsQuery'
+import { leadOrganizerService } from '@/services/leadOrganizer.service'
+import { showWorkspace, workspaceHeader } from '@/store/workspaceHeader.store'
 import useWorkspaceEvents from '@/composables/useWorkspaceEvents'
 
 /** The switcher shows a short head of the list; the rest is one click away. */
@@ -257,6 +259,7 @@ async function loadEvent(id) {
   hasAgency.value = false
   withoutInvitation.value = false
   sold.value = []
+  showWorkspace()
   loadEventPackages(id)
   if (!id || id === 'demo') return
   /** An answer about an event that is no longer the selected one is dropped. */
@@ -269,6 +272,7 @@ async function loadEvent(id) {
     // An event without a category is a wedding, as on the server.
     loadPremiumSold(ev.categoryType || 'WEDDING', current)
     eventName.value = ev.name || ev.title || ''
+    workspaceHeader.event = eventName.value
     if (ev.date || ev.eventDate) {
       const d = new Date(ev.date || ev.eventDate)
       eventDate.value = d.toLocaleDateString(locale.value, {
@@ -283,7 +287,11 @@ async function loadEvent(id) {
 
   quotesService.compare().then((offers) => { if (current()) counts.value = { ...counts.value, quotes: (offers?.data ?? []).length } }, () => {})
 
-  if (!isAgencyStaff.value) {
+  if (isAgencyStaff.value) {
+    leadOrganizerService.workspace(id).then((found) => {
+      if (current() && found?.agencyName) Object.assign(workspaceHeader, { agency: found.agencyName, lead: found.leadName || '' })
+    }, () => {})
+  } else {
     agencyInviteService.eventAgency(id).then((agency) => { if (current()) hasAgency.value = !!agency }, () => {})
   }
 

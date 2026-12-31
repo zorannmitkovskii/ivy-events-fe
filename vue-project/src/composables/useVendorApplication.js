@@ -1,3 +1,4 @@
+import { onAccountChange } from "@/services/accountState";
 import { computed, readonly, ref } from "vue";
 import { vendorApplicationService } from "@/services/vendorDirectory.service";
 
@@ -46,3 +47,5 @@ const locked = computed(() => application.value?.editable === false);
 export function useVendorApplication() {
   return { application: readonly(application), locked, load, submit, restart, replace, reset };
 }
+
+onAccountChange(reset);

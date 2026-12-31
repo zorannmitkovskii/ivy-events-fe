@@ -1,5 +1,5 @@
 <template>
-  <header class="top">
+  <header class="top" :class="{ 'top--full': $slots.search && $slots.action }">
     <div class="mtop">
       <button class="icon-btn" type="button" :aria-label="$t('header.menu.openMenu')" @click="$emit('toggle')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -155,6 +155,11 @@ const showSwitch = computed(() =>
 
   .ivy-dash .top .acts {
     gap: 4px;
+  }
+
+  /* A search and an action leave no room for the mark; the menu carries it too. */
+  .ivy-dash .top--full .brand {
+    display: none;
   }
 }
 </style>

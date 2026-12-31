@@ -1,3 +1,4 @@
+import { checkAccount } from "@/services/accountWatch";
 import axios from "axios";
 import { decodeJwtPayload } from "@/services/jwt";
 import { baseUrl } from "./baseUrl";
@@ -48,6 +49,7 @@ function processQueue(error, token) {
 
 async function refreshAccessToken() {
   const data = await refreshTokens();
+  checkAccount();
   scheduleProactiveRefresh();
   return data.access_token;
 }
@@ -161,8 +163,9 @@ scheduleProactiveRefresh();
 
 // Re-schedule when another tab updates tokens
 window.addEventListener("storage", (e) => {
-  if (e.key === "access_token") {
-    scheduleProactiveRefresh();
+  // A cleared storage names no key.
+  if (e.key === "access_token" || e.key === null) {
+    if (!checkAccount()) scheduleProactiveRefresh();
   }
 });
 

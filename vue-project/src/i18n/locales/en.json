@@ -10425,5 +10425,12 @@
     "noNames": "Only the organizer sees the guests’ names.",
     "pdf": "Download PDF",
     "xlsx": "Download Excel"
+  },
+  "workspaceStrip": {
+    "agency": "Agency",
+    "personal": "Personal event",
+    "back": "All events",
+    "lead": "Lead: {name}",
+    "noLead": "No lead yet"
   }
 }
