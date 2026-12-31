@@ -43,6 +43,8 @@
 
     <BookingAmounts v-if="booking.clientConfirmedAt && !ended" :booking-id="booking.id" :side="side" />
 
+    <BookingPapers v-if="booking.clientConfirmedAt && (side === 'client' || can('vendor:quotes'))" :booking-id="booking.id" :side="side" />
+
     <DateChanges v-if="booking.clientConfirmedAt && !ended && booking.stage !== 'COMPLETED'" :changes="changes" :side="side" :term="booking" can-ask :busy="busy" @ask="askDate" @answer="answerDate" />
 
     <p v-if="error" class="booking__error" role="alert">{{ error }}</p>
@@ -82,6 +84,7 @@
 import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BookingAmounts from '@/components/deals/BookingAmounts.vue'
+import BookingPapers from '@/components/deals/BookingPapers.vue'
 import DateChanges from '@/components/deals/DateChanges.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BookingPlan from '@/components/vendor/resources/BookingPlan.vue'

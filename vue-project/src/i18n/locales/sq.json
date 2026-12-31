@@ -5202,7 +5202,9 @@
       "VENDOR_AMOUNT_ASKED": "U kërkua sasi e re",
       "VENDOR_AMOUNT_ACCEPTED": "U pranua sasia e re",
       "VENDOR_AMOUNT_DECLINED": "U refuzua sasia e re",
-      "VENDOR_AMOUNT_WITHDRAWN": "U tërhoq kërkesa për sasi"
+      "VENDOR_AMOUNT_WITHDRAWN": "U tërhoq kërkesa për sasi",
+      "VENDOR_CONTRACT_SIGNED": "U nënshkrua kontrata e furnitorit",
+      "VENDOR_CONTRACT_ENDED": "Përfundoi kontrata e furnitorit"
     },
     "entities": {
       "event": "Ngjarje",
@@ -12918,6 +12920,18 @@
       "ACCEPTED": "u pranua",
       "DECLINED": "nuk u pranua",
       "WITHDRAWN": "u tërhoq"
+    }
+  },
+  "bookingPapers": {
+    "show": "Tregoja klientit",
+    "signHint": "Shtoni kopjen e nënshkruar ose një dëshmi për marrëveshjen. Pas kësaj kontrata nuk ndryshohet, vetëm shtohet aneks.",
+    "proof": "Çfarë është dokumenti (nëse nuk është kopje e nënshkruar)",
+    "why": "Pse përfundon",
+    "forVersion": "oferta, versioni {n}",
+    "ownerOnly": "vetëm për pronarin",
+    "by": {
+      "VENDOR": "furnitori",
+      "CLIENT": "klienti"
     }
   }
 }

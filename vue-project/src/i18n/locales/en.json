@@ -5202,7 +5202,9 @@
       "VENDOR_AMOUNT_ASKED": "New quantity asked for",
       "VENDOR_AMOUNT_ACCEPTED": "New quantity accepted",
       "VENDOR_AMOUNT_DECLINED": "New quantity declined",
-      "VENDOR_AMOUNT_WITHDRAWN": "Quantity request withdrawn"
+      "VENDOR_AMOUNT_WITHDRAWN": "Quantity request withdrawn",
+      "VENDOR_CONTRACT_SIGNED": "Vendor's contract signed",
+      "VENDOR_CONTRACT_ENDED": "Vendor's contract ended"
     },
     "entities": {
       "event": "Event",
@@ -12918,6 +12920,18 @@
       "ACCEPTED": "accepted",
       "DECLINED": "not accepted",
       "WITHDRAWN": "withdrawn"
+    }
+  },
+  "bookingPapers": {
+    "show": "Show it to the client",
+    "signHint": "Add the signed copy or a proof of what was agreed. After that the contract is not changed, only an annex is added.",
+    "proof": "What the document is (if not a signed copy)",
+    "why": "Why it ends",
+    "forVersion": "offer, version {n}",
+    "ownerOnly": "for the owner only",
+    "by": {
+      "VENDOR": "vendor",
+      "CLIENT": "client"
     }
   }
 }
