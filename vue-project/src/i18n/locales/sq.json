@@ -8670,7 +8670,8 @@
       "BR_AGENCY_EVENT_NOT_ACTIVATED": "Ngjarja është draft. Aktivizojeni për planifikim për të shtuar mysafirë.",
       "BR_AGENCY_EVENT_LIMIT": "Të gjitha vendet për ngjarje aktive janë zënë. Arkivoni një ngjarje të përfunduar ose kërkoni një paketë më të madhe.",
       "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi.",
-      "TOO_MANY_PEOPLE": "Të ftuarit bashkë me shoqëruesit janë më shumë se 5.000 persona. Ndajeni skedarin në disa pjesë."
+      "TOO_MANY_PEOPLE": "Të ftuarit bashkë me shoqëruesit janë më shumë se 5.000 persona. Ndajeni skedarin në disa pjesë.",
+      "MANY_SHEETS": "Skedari ka disa fletë me të dhëna. Lini vetëm fletën me të ftuarit dhe ngarkojeni përsëri."
     },
     "downloadErrors": "Shkarko rreshtat me gabim",
     "errorsFile": "te-ftuarit-me-gabim",

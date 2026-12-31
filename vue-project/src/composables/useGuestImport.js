@@ -6,7 +6,7 @@ export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 /** The server's reasons for refusing a whole file; anything else is a failure to say plainly. */
 const FILE_CODES = new Set([
   "EMPTY", "TOO_LARGE", "TYPE_UNSUPPORTED", "UNREADABLE",
-  "NO_HEADER", "NO_NAME_COLUMN", "TOO_MANY_ROWS", "TOO_MANY_PEOPLE", "NO_ROWS",
+  "NO_HEADER", "NO_NAME_COLUMN", "MANY_SHEETS", "TOO_MANY_ROWS", "TOO_MANY_PEOPLE", "NO_ROWS",
 ]);
 
 /** Reasons an agency's draft was not activated for the import (AG-05); nothing was written. */

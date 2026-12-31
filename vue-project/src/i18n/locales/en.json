@@ -8670,7 +8670,8 @@
       "BR_AGENCY_EVENT_NOT_ACTIVATED": "The event is a draft. Activate it for planning to add guests.",
       "BR_AGENCY_EVENT_LIMIT": "All places for active events are taken. Archive a finished event or ask for a larger package.",
       "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first.",
-      "TOO_MANY_PEOPLE": "The guests and their companions are more than 5,000 people. Split the file into parts."
+      "TOO_MANY_PEOPLE": "The guests and their companions are more than 5,000 people. Split the file into parts.",
+      "MANY_SHEETS": "The file has several sheets with data. Keep only the one with your guests and upload it again."
     },
     "downloadErrors": "Download the rows with errors",
     "errorsFile": "guests-with-errors",
