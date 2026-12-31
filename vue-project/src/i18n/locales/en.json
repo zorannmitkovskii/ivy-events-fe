@@ -4578,7 +4578,12 @@
     "agreed": {
       "note": "This date was agreed with the client through an offer.",
       "open": "Open the inquiry"
-    }
+    },
+    "rights": "I have the right to show these photos in public, and the people in them agree.",
+    "notAccepted": "Not accepted: {names}. JPG, PNG, WEBP and GIF up to 15 MB are allowed.",
+    "describe": "Edit description: {title}",
+    "mediaAlt": "What the photo shows",
+    "mediaAltHelp": "For people who use a screen reader."
   },
   "catering": {
     "title": "The venue’s menu",

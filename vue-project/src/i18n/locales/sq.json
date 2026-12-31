@@ -4330,7 +4330,12 @@
     "agreed": {
       "note": "Kjo datë është dakorduar me klientin përmes ofertës.",
       "open": "Hap kërkesën"
-    }
+    },
+    "rights": "Kam të drejtë t’i tregoj publikisht këto foto dhe njerëzit në to janë dakord.",
+    "notAccepted": "Nuk u pranuan: {names}. Lejohen JPG, PNG, WEBP dhe GIF deri në 15 MB.",
+    "describe": "Ndrysho përshkrimin: {title}",
+    "mediaAlt": "Çfarë shihet në foto",
+    "mediaAltHelp": "Për njerëzit që përdorin lexues ekrani."
   },
   "catering": {
     "title": "Menuja e restorantit",

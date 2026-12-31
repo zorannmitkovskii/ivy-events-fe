@@ -138,6 +138,7 @@ describe('uploading over a connection that drops', () => {
   const store = (file, title) => { media.rows = [...media.rows, { id: `m-${media.rows.length + 1}`, kind: 'IMAGE', url: '/p.jpg', title }] }
 
   async function pick(wrapper, ...files) {
+    await wrapper.get('[data-testid="media-rights"]').setValue(true)
     const input = wrapper.get('input[type="file"]')
     Object.defineProperty(input.element, 'files', { value: files, configurable: true })
     await input.trigger('change')
@@ -170,6 +171,17 @@ describe('uploading over a connection that drops', () => {
     await pick(wrapper, photo('one.jpg'))
     expect(wrapper.find('[data-testid="upload-retry"]').exists()).toBe(false)
     expect(wrapper.findAll('.grid .cell')).toHaveLength(1)
+  })
+
+  it('sends nothing without the word that it may be shown, nor what is not a picture (VD-08)', async () => {
+    media.upload.mockImplementation(async (f, t) => store(f, t))
+    const wrapper = render()
+    await flushPromises()
+    expect(wrapper.get('input[type="file"]').attributes('disabled')).toBeDefined()
+    await pick(wrapper, photo('one.jpg'), new File(['x'], 'list.pdf', { type: 'application/pdf' }))
+    expect(media.upload).toHaveBeenCalledTimes(1)
+    expect(media.upload.mock.calls[0][2]).toBe(true)
+    expect(wrapper.get('[role="alert"]').text()).toContain('list.pdf')
   })
 
   it('does not call a portfolio it could not read empty', async () => {

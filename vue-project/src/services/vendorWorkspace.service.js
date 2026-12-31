@@ -51,6 +51,11 @@ export const vendorWorkspaceService = {
     return api.put("/vendor-portal/media/order", { ids });
   },
 
+  /** The words of one item: under it, and for whoever cannot see it. */
+  describeMedia(mediaId, { title, alt }) {
+    return api.put(`/vendor-portal/media/${encodeURIComponent(mediaId)}`, { title, alt });
+  },
+
   setCover(mediaId) {
     return api.put(`/vendor-portal/media/${encodeURIComponent(mediaId)}/cover`);
   },

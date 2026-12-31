@@ -29,8 +29,9 @@
 
     <p v-if="locked" class="empty" data-testid="portfolio-locked">{{ t('vendorStatus.locked') }}</p>
     <div v-else class="add-row">
-      <label class="upload">
-        <input type="file" accept="image/*" multiple :disabled="busy" @change="onPick" />
+      <label class="rights"><input v-model="rights" type="checkbox" data-testid="media-rights" /> {{ t('vendorPortal.rights') }}</label>
+      <label class="upload" :class="{ off: !rights }">
+        <input type="file" :accept="TYPES.join(',')" multiple :disabled="busy || !rights" @change="onPick" />
         <span>{{ busy ? t('vendorPortal.uploading') : t('vendorPortal.addPhotos') }}</span>
       </label>
 
@@ -66,7 +67,7 @@
           <img
             v-if="item.kind === 'IMAGE'"
             :src="item.thumbnailUrl || item.url"
-            :alt="item.title || ''"
+            :alt="item.alt || item.title || ''"
             loading="lazy"
           />
           <span v-else class="cell-link">
@@ -86,6 +87,7 @@
              named on its tile; the rest can be made the cover or moved. -->
         <span v-if="item.cover" class="cell-cover">{{ t('vendorWork.portfolio.cover') }}</span>
         <div v-if="!locked" class="cell-tools">
+          <button type="button" class="cell-tool" :disabled="busy" :aria-label="t('vendorPortal.describe', { title: item.title || '' })" data-testid="describe" @click="words = { id: item.id, title: item.title || '', alt: item.alt || '' }">✎</button>
           <button
             v-if="item.kind === 'IMAGE' && !item.cover"
             type="button"
@@ -111,6 +113,13 @@
       </li>
     </ul>
 
+    <form v-if="words" class="words" data-testid="media-words" @submit.prevent="saveWords">
+      <label>{{ t('vendorPortal.mediaTitle') }}<input v-model="words.title" maxlength="160" /></label>
+      <label>{{ t('vendorPortal.mediaAlt') }}<input v-model="words.alt" maxlength="200" /><small>{{ t('vendorPortal.mediaAltHelp') }}</small></label>
+      <div><button type="submit" class="btn-primary" :disabled="busy">{{ t('vendorPortal.save') }}</button>
+        <button type="button" class="words-cancel" @click="words = null">{{ t('vendorPortal.cancel') }}</button></div>
+    </form>
+
     <!-- Opened from a tile: the full picture, and the arrows to walk the grid. -->
     <div v-if="lightbox !== null" class="lightbox" role="dialog" aria-modal="true" @click.self="closeLightbox">
       <button class="lb-close" :aria-label="t('vendorPortal.close')" @click="closeLightbox">×</button>
@@ -120,7 +129,7 @@
         <img
           v-if="current.kind === 'IMAGE'"
           :src="current.url"
-          :alt="current.title || ''"
+          :alt="current.alt || current.title || ''"
         />
         <a v-else :href="current.url" target="_blank" rel="noopener" class="lb-external">
           {{ current.title || current.url }}
@@ -243,10 +252,28 @@ async function reload() {
  * halfway leaves the owner guessing which photos arrived, and the endpoint
  * takes a single file.
  */
+const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const MAX_BYTES = 15 * 1024 * 1024;
+/** A picture from somebody's event is published only on the owner's word (VD-08). */
+const rights = ref(false);
+/** The item whose words are being changed. */
+const words = ref(null);
+
 async function onPick(event) {
   const files = Array.from(event.target.files ?? []);
   event.target.value = "";
-  if (files.length) await upload(files);
+  const fit = files.filter((file) => TYPES.includes(file.type) && file.size <= MAX_BYTES);
+  if (fit.length) await upload(fit);
+  if (fit.length < files.length) {
+    const names = files.filter((file) => !fit.includes(file)).map((file) => file.name).join(", ");
+    error.value = [error.value, t("vendorPortal.notAccepted", { names })].filter(Boolean).join(" ");
+  }
+}
+
+/** Saves the words of the chosen item. */
+async function saveWords() {
+  await rearrange(() => vendorWorkspaceService.describeMedia(words.value.id, words.value));
+  if (!error.value) words.value = null;
 }
 
 const titleOf = (file) => file.name.replace(/\.[^.]+$/, "");
@@ -260,7 +287,7 @@ async function upload(files) {
   let failure = null;
   while (left.length && !failure) {
     try {
-      await vendorPortalService.uploadMedia(left[0], titleOf(left[0]));
+      await vendorPortalService.uploadMedia(left[0], titleOf(left[0]), rights.value);
       arrived.push(titleOf(left.shift()));
     } catch (e) {
       failure = e;
@@ -462,6 +489,14 @@ function message(e) {
   align-items: center;
   margin-bottom: 1.25rem;
 }
+
+.rights { display: flex; align-items: flex-start; gap: 8px; flex-basis: 100%; font-size: 0.875rem; }
+.upload.off span { opacity: 0.45; cursor: not-allowed; }
+.words { display: grid; gap: 10px; max-width: 520px; margin-top: 1rem; padding: 14px; border: 1px solid var(--line, #e8e4dc); border-radius: 10px; }
+.words label { display: grid; gap: 4px; font-size: 0.875rem; }
+.words input { min-height: 40px; padding: 0.45rem 0.6rem; border: 1px solid var(--line, #e8e4dc); border-radius: 8px; background: var(--card, #fff); color: inherit; font: inherit; }
+.words small { color: var(--ink-3, #6b6b6b); }
+.words-cancel { padding: 0.5rem 1rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 
 .upload input { display: none; }
 

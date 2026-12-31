@@ -55,9 +55,11 @@ export const vendorPortalService = {
     return api.get("/vendor-portal/media");
   },
 
-  uploadMedia(file, title) {
+  /** @param rights the owner's word that the picture may be shown in public (VD-08) */
+  uploadMedia(file, title, rights) {
     const form = new FormData();
     form.append("file", file);
+    form.append("rights", rights === true);
     if (title) form.append("title", title);
     // Content-Type is left to the browser: it has to add the multipart
     // boundary, and setting the header by hand drops it.
