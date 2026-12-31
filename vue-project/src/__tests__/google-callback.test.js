@@ -19,6 +19,7 @@ const auth = vi.hoisted(() => ({
   verifyEmail: vi.fn(),
   loginWithCredentials: vi.fn(),
   isAuthenticated: vi.fn(() => false),
+  hasRole: vi.fn(() => false),
 }))
 const route = vi.hoisted(() => ({ params: { lang: 'en' }, query: {} }))
 const replace = vi.hoisted(() => vi.fn())
