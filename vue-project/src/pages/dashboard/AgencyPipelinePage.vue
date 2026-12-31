@@ -48,7 +48,7 @@
 
     <ClientDirectory v-if="tab === 'clients'" ref="directory" @open="showCard" />
     <ClientCardDialog
-      :client-id="cardId" :creating="newClient" :may-edit="mayEditClients" :may-create-events="mayCreateEvents"
+      :client-id="cardId" :creating="newClient" :may-edit="mayEditClients" :may-create-events="mayCreateEvents" :sees-amounts="seesAmounts" :people="people"
       @close="closeCard" @opened="showCard" @changed="refresh" @request="askAgain" @event="planAgain"
     />
 

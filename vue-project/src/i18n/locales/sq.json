@@ -5114,7 +5114,8 @@
       "TASK_COMMENT_DELETED": "Komenti i detyrës u fshi",
       "TASK_FILE_ADDED": "U shtua skedar në detyrë",
       "TASK_FILE_DELETED": "U hoq skedar nga detyra",
-      "PROPOSAL_SENT": "Oferta iu dorëzua klientit"
+      "PROPOSAL_SENT": "Oferta iu dorëzua klientit",
+      "AGENCY_CONTRACT_SIGNED": "Kontrata me klientin u nënshkrua"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8121,7 +8122,8 @@
       "ACCESS_GONE": "Nuk keni më qasje në përmbajtjen e këtij njoftimi.",
       "TASK_OVERDUE": "Kaloi afati: {taskTitle} ({eventName})",
       "TASK_MENTION": "Ju përmendën në një detyrë: {taskTitle} ({eventName})",
-      "LEAD_FOLLOW_UP": "Kontakti i radhës me {name}: {action}"
+      "LEAD_FOLLOW_UP": "Kontakti i radhës me {name}: {action}",
+      "CONTRACT_ENDING": "Kontrata „{title}“ me {name} vlen deri më {date}"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -11316,6 +11318,51 @@
       "DECLINED": "E refuzuar",
       "SUPERSEDED": "E zëvendësuar",
       "EXPIRED": "E skaduar"
+    }
+  },
+  "contracts": {
+    "title": "Kontratat",
+    "none": "Ende nuk ka kontrata.",
+    "annex": "Aneks",
+    "signedCopy": "Kopja e nënshkruar",
+    "ownerOnlyNote": "Dokumentin e shkarkon vetëm pronari.",
+    "noRight": "Për dokumentin duhet leja për financa.",
+    "replace": "Ndërro dokumentin",
+    "attach": "Shto dokument",
+    "markSent": "Shëno si të dërguar",
+    "markSigned": "Shëno si të nënshkruar",
+    "addAnnex": "Shto aneks",
+    "markEnded": "Shëno si të përfunduar",
+    "signedOn": "Nënshkruar më",
+    "history": "Historia",
+    "former": "ish-anëtar",
+    "name": "Titulli i kontratës",
+    "annexName": "Titulli i aneksit",
+    "fromOffer": "Përgatit draft nga oferta",
+    "withoutOffer": "Pa draft, do të shtoj vetë dokument",
+    "fromOfferHint": "Drafti është dokument Word që mund ta plotësoni. Jepjani një juristi para nënshkrimit.",
+    "parties": "Palët (nëse nuk janë agjencia dhe klienti)",
+    "endsOn": "Vlen deri më",
+    "responsible": "Përgjegjës",
+    "agency": "Agjencia",
+    "ownerOnly": "Dokumentet i shkarkon vetëm pronari",
+    "add": "Shto kontratë",
+    "confirmEnd": "Të shënohet „{name}“ si e përfunduar?",
+    "confirmRemove": "„{name}“ dhe dokumenti i saj do të fshihen.",
+    "status": {
+      "DRAFT": "Draft",
+      "SENT": "E dërguar",
+      "SIGNED": "E nënshkruar",
+      "ENDED": "E përfunduar"
+    },
+    "did": {
+      "CREATED": "E shtuar",
+      "CHANGED": "E ndryshuar",
+      "FILE": "Dokument i ri",
+      "SENT": "E dërguar",
+      "SIGNED": "E nënshkruar",
+      "ENDED": "E përfunduar",
+      "DOWNLOADED": "Dokumenti u shkarkua"
     }
   }
 }

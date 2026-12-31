@@ -87,6 +87,8 @@
           <p v-if="!card.events.length" class="none">{{ t('clientCard.noEvents') }}</p>
         </section>
 
+        <ClientContracts :client-id="card.id" :may-write="mayEdit && seesAmounts" :people="people" />
+
         <section>
           <h4>{{ t('clientCard.requests') }}</h4>
           <ul>
@@ -117,6 +119,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import ClientContracts from '@/components/agency/ClientContracts.vue'
 import ContactFields from '@/components/agency/ContactFields.vue'
 import { crmService } from '@/services/crm.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -129,6 +132,9 @@ const props = defineProps({
   creating: { type: Boolean, default: false },
   mayEdit: { type: Boolean, default: false },
   mayCreateEvents: { type: Boolean, default: false },
+  seesAmounts: { type: Boolean, default: false },
+  /** Who may answer for a client's papers. */
+  people: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['close', 'changed', 'opened', 'request', 'event'])
 const { t, locale } = useI18n()

@@ -5114,7 +5114,8 @@
       "TASK_COMMENT_DELETED": "Task comment deleted",
       "TASK_FILE_ADDED": "File added to a task",
       "TASK_FILE_DELETED": "File removed from a task",
-      "PROPOSAL_SENT": "Offer delivered to a client"
+      "PROPOSAL_SENT": "Offer delivered to a client",
+      "AGENCY_CONTRACT_SIGNED": "Client contract signed"
     },
     "entities": {
       "event": "Event",
@@ -8121,7 +8122,8 @@
       "ACCESS_GONE": "You no longer have access to what this notification is about.",
       "TASK_OVERDUE": "Past its deadline: {taskTitle} ({eventName})",
       "TASK_MENTION": "You were mentioned in a task: {taskTitle} ({eventName})",
-      "LEAD_FOLLOW_UP": "Next contact with {name}: {action}"
+      "LEAD_FOLLOW_UP": "Next contact with {name}: {action}",
+      "CONTRACT_ENDING": "The contract “{title}” with {name} is valid until {date}"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -11316,6 +11318,51 @@
       "DECLINED": "Declined",
       "SUPERSEDED": "Replaced",
       "EXPIRED": "Expired"
+    }
+  },
+  "contracts": {
+    "title": "Contracts",
+    "none": "There are no contracts yet.",
+    "annex": "Annex",
+    "signedCopy": "Signed copy",
+    "ownerOnlyNote": "Only the owner can download this document.",
+    "noRight": "The document needs the finance permission.",
+    "replace": "Replace document",
+    "attach": "Add document",
+    "markSent": "Mark as sent",
+    "markSigned": "Mark as signed",
+    "addAnnex": "Add an annex",
+    "markEnded": "Mark as ended",
+    "signedOn": "Signed on",
+    "history": "History",
+    "former": "former member",
+    "name": "Contract title",
+    "annexName": "Annex title",
+    "fromOffer": "Make a draft from an offer",
+    "withoutOffer": "No draft, I will add a document",
+    "fromOfferHint": "The draft is a Word document you can complete. Have a lawyer read it before signing.",
+    "parties": "Parties (if not the agency and the client)",
+    "endsOn": "Valid until",
+    "responsible": "Responsible",
+    "agency": "The agency",
+    "ownerOnly": "Only the owner can download the documents",
+    "add": "Add a contract",
+    "confirmEnd": "Mark “{name}” as ended?",
+    "confirmRemove": "“{name}” and its document will be deleted.",
+    "status": {
+      "DRAFT": "Draft",
+      "SENT": "Sent",
+      "SIGNED": "Signed",
+      "ENDED": "Ended"
+    },
+    "did": {
+      "CREATED": "Added",
+      "CHANGED": "Changed",
+      "FILE": "New document",
+      "SENT": "Sent",
+      "SIGNED": "Signed",
+      "ENDED": "Ended",
+      "DOWNLOADED": "Document downloaded"
     }
   }
 }
