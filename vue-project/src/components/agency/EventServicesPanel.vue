@@ -11,11 +11,17 @@
         <div>
           <b>{{ row.vendorName }}</b> · {{ row.service }}
           <small>{{ line(row) }}</small>
+          <p class="term"><b class="state" :class="row.state">{{ t(`serviceBooking.state.${row.state}`) }}</b> {{ termOf(row) }}</p>
+          <small v-if="row.state === 'CONFIRMED'">{{ t('serviceBooking.by', { name: row.confirmedBy, date: dayText(row.confirmedAt, locale) }) }}</small>
+          <small v-if="row.state === 'HELD'">{{ t('serviceBooking.until', { date: dayText(row.holdUntil, locale) }) }}</small>
+          <p v-if="row.state === 'DATE_CHANGED'" class="warn">{{ t('serviceBooking.askAgain') }}</p>
+          <p v-for="(clash, i) in row.conflicts" :key="i" class="warn" data-testid="service-conflict">{{ clashText(clash) }}</p>
           <small>{{ t('vendorPrices.taken.on', { date: dayText(row.agreedOn, locale) }) }}</small>
           <small v-if="row.cancellationTerms" class="terms">{{ t('vendorPrices.cancellation') }}: {{ row.cancellationTerms }}</small>
         </div>
         <div class="end">
           <strong v-if="row.amount != null">{{ money(row.amount, row.currency) }}</strong>
+          <button type="button" class="link" :aria-label="`${t('serviceBooking.open')}: ${row.vendorName}, ${row.service}`" data-testid="service-book" @click="booking = row">{{ t('serviceBooking.open') }}</button>
           <button v-if="mayChange" type="button" class="link" :aria-label="`${t('common.delete')}: ${row.vendorName}, ${row.service}`" @click="remove(row)">{{ t('common.delete') }}</button>
         </div>
       </li>
@@ -24,6 +30,8 @@
       <router-link v-if="mayChange && !valid.length" :to="{ name: 'agency.vendors', params: { lang: locale } }">{{ t('vendorPrices.taken.toPrices') }}</router-link>
     </p>
     <p v-if="problem && !open" class="err" role="alert">{{ problem }}</p>
+
+    <ServiceBookingDialog :event-id="eventId" :event-date="eventDate" :service="booking" @close="booking = null" @saved="take" />
 
     <BaseModal :open="open" :title="t('vendorPrices.taken.add')" @close="open = false">
       <form id="take-service" class="form" novalidate @submit.prevent="save">
@@ -48,10 +56,13 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
+import ServiceBookingDialog from '@/components/agency/ServiceBookingDialog.vue'
 import { dayText } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import { agencyVendorsService } from '@/services/agencyVendors.service'
 import { getErrorMessage } from '@/services/apiError'
+import { eventsService } from '@/services/events.service'
+import { bookingTerm } from '@/utils/bookingTerm'
 import { formatMoney } from '@/utils/agencyFormat'
 
 const props = defineProps({ eventId: { type: String, required: true }, mayChange: Boolean })
@@ -62,6 +73,8 @@ const prices = ref([])
 const loaded = ref(false)
 const failed = ref(false)
 const open = ref(false)
+const booking = ref(null)
+const eventDate = ref('')
 const priceId = ref('')
 const quantity = ref(1)
 const busy = ref(false)
@@ -71,6 +84,15 @@ const valid = computed(() => prices.value.filter((price) => price.state === 'VAL
 const chosen = computed(() => valid.value.find((price) => price.id === priceId.value))
 const money = (value, currency) => formatMoney(value, currency, locale.value)
 const line = (row) => row.unitPrice == null ? `× ${row.quantity}` : `${money(row.unitPrice, row.currency)} ${t(`vendorPrices.per.${row.unit}`)} × ${row.quantity}`
+
+const termOf = (row) => [bookingTerm(row, locale.value), row.resource].filter(Boolean).join(' · ')
+const clashText = (clash) => t(clash.event ? 'serviceBooking.conflict' : 'serviceBooking.conflictOther', { event: clash.event, term: bookingTerm(clash, locale.value) })
+
+function take(list) {
+  rows.value = list
+  open.value = false
+  booking.value = null
+}
 
 watch(() => props.eventId, load, { immediate: true })
 watch(priceId, () => { quantity.value = chosen.value?.minimum || 1 })
@@ -87,6 +109,8 @@ async function load() {
     prices.value = terms.map((price) => ({ ...price, vendorName: names.get(price.agencyVendorId) }))
     failed.value = false
     loaded.value = true
+    const event = await eventsService.getById(id).catch(() => null)
+    eventDate.value = (event?.data ?? event)?.date || ''
   } catch {
     failed.value = true
   }
@@ -104,9 +128,7 @@ async function run(action) {
   busy.value = true
   problem.value = ''
   try {
-    await action()
-    open.value = false
-    await load()
+    take(await action())
   } catch (failure) {
     problem.value = getErrorMessage(failure)
   } finally {
@@ -120,7 +142,7 @@ function save() {
     problem.value = t('vendorPrices.taken.tooFew', { n: chosen.value.minimum || 1 })
     return
   }
-  return run(() => agencyVendorsService.take(props.eventId, priceId.value, wanted))
+  return run(() => agencyVendorsService.take(props.eventId, { priceId: priceId.value, quantity: wanted }))
 }
 
 async function remove(row) {
@@ -143,6 +165,11 @@ async function remove(row) {
 .rows li > div { min-width: 0; overflow-wrap: anywhere; }
 .rows small { display: block; font-size: 14px; opacity: 0.85; }
 .terms { white-space: pre-line; }
+.rows .term { margin: 6px 0 2px; font-size: 14px; }
+.state { padding: 2px 10px; border: 1px solid currentColor; border-radius: 999px; }
+.state.CONFIRMED { color: var(--green-ink, #245c3f); }
+.state.HOLD_EXPIRED, .state.DATE_CHANGED, .rows .warn { color: var(--rose-ink, #a4312a); }
+.rows .warn { margin: 4px 0; font-size: 14px; font-weight: 600; }
 .end { display: flex; align-items: center; gap: 16px; }
 .link { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 </style>

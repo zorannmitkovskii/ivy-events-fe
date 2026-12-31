@@ -32,6 +32,7 @@
             <td v-else colspan="3">{{ t(`agencyQuotes.state.${quote.answer || 'WAITING'}`) }}</td>
             <td class="do">
               <button v-if="mayChange" type="button" class="link" :disabled="busy" :aria-label="t('agencyQuotes.answerOf', { name: quote.vendorName })" @click="open(request, quote)">{{ t(quote.answer ? 'ownVendors.edit' : 'agencyQuotes.enter') }}</button>
+              <button v-if="mayChange && quote.answer === 'OFFERED' && !quote.expired" type="button" class="link" :disabled="busy" :aria-label="`${t('agencyQuotes.agree')}: ${quote.vendorName}`" @click="agree(request, quote)">{{ t('agencyQuotes.agree') }}</button>
               <button v-if="quote.answer === 'OFFERED'" type="button" class="link" :disabled="busy" :aria-pressed="quote.favourite" @click="favourite(request, quote)">{{ t(quote.favourite ? 'agencyQuotes.unfavourite' : 'agencyQuotes.choose') }}</button>
             </td>
           </tr>
@@ -59,6 +60,7 @@ import { getErrorMessage } from '@/services/apiError'
 import { formatMoney } from '@/utils/agencyFormat'
 
 const props = defineProps({ eventId: { type: String, required: true }, mayChange: Boolean })
+const emit = defineEmits(['agreed'])
 const { t, locale } = useI18n()
 
 const requests = ref([])
@@ -117,6 +119,15 @@ async function run(action) {
 }
 
 const favourite = (request, quote) => run(() => agencyVendorsService.favouriteQuote(props.eventId, request.id, quote.id, !quote.favourite))
+
+async function agree(request, quote) {
+  if (!(await confirmDialog(t('agencyQuotes.confirmAgree', { vendor: quote.vendorName, service: request.service })))) return
+  await run(async () => {
+    await agencyVendorsService.take(props.eventId, { quoteId: quote.id })
+    emit('agreed')
+    return requests.value
+  })
+}
 
 async function remove(request) {
   if (await confirmDialog(t('agencyQuotes.confirmRemove', { service: request.service }), { danger: true })) {

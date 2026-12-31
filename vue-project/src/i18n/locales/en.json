@@ -10800,7 +10800,9 @@
     "notBooked": "The favourite is only your mark. Nothing is booked and the vendor is not told.",
     "confirmRemove": "Delete the request for “{service}” with all entered answers?",
     "back": "Back",
-    "vendor": "Vendor"
+    "vendor": "Vendor",
+    "agree": "Agree",
+    "confirmAgree": "Record “{service}” by {vendor} as an agreed service? The booking will wait for confirmation."
   },
   "duplicateEvent": {
     "action": "Duplicate",
@@ -10825,5 +10827,36 @@
     "noDate": "no date",
     "past": "Tasks whose date has already passed: {n}",
     "create": "Create draft"
+  },
+  "serviceBooking": {
+    "open": "Booking",
+    "title": "Booking with {vendor}",
+    "status": "Status",
+    "state": {
+      "ASKED": "Asked",
+      "HELD": "On hold",
+      "CONFIRMED": "Confirmed",
+      "CANCELLED": "Cancelled",
+      "HOLD_EXPIRED": "The hold has expired",
+      "DATE_CHANGED": "Not confirmed for the new date"
+    },
+    "date": "Service date",
+    "resource": "What is booked",
+    "resourceHint": "A hall or a crew, for example. Empty if the vendor has only one.",
+    "from": "From",
+    "to": "To",
+    "wholeDay": "Without a time, the whole day is taken.",
+    "holdUntil": "The vendor holds it until",
+    "confirmedBy": "Who confirmed the service",
+    "needHold": "Enter until when the vendor holds the date.",
+    "needBy": "Enter who at the vendor confirmed.",
+    "needDate": "Enter the service date.",
+    "by": "Confirmed by: {name}, {date}",
+    "until": "Held until {date}, then the slot is freed",
+    "askAgain": "The event date has changed. Ask the vendor to confirm again.",
+    "conflict": "Conflict: already taken for “{event}”, {term}",
+    "conflictOther": "Conflict: already taken for another event of the agency, {term}",
+    "unconfirmed": "Vendor bookings not confirmed",
+    "toVendors": "To the vendors"
   }
 }

@@ -38,6 +38,7 @@ for (const width of [1280, 375]) {
         else Object.assign(quote, request.postDataJSON(), { expired: request.postDataJSON().validUntil < '2026-12-31' && !!request.postDataJSON().validUntil })
       }
       if (url.startsWith(quotes)) return ok(state.requests)
+      if (url.endsWith('/agency-services') && method === 'POST') state.agreed = request.postDataJSON()
       if (url === `/events/${EVENT}`) return json({ id: EVENT, name: 'Ана & Марко', status: 'ACTIVE', categoryType: 'WEDDING', date: '2099-06-12', location: { name: 'Хотел Парк' } })
       return ok(url === '/public/vendors' ? { content: [], totalElements: 0 } : [])
     })
@@ -76,6 +77,10 @@ for (const width of [1280, 375]) {
     await expect(first).toContainText('Фаворит')
     await expect(page.getByTestId('quote-request')).toContainText('Ништо не е резервирано')
     expect(state.writes.filter((write) => write.includes('agency-services') || write.includes('booking'))).toEqual([])
+
+    await first.getByRole('button', { name: 'Договори' }).click()
+    await page.getByTestId('confirm-ok').click()
+    await expect.poll(() => state.agreed).toEqual({ quoteId: 'q-v1' })
 
     await page.getByTestId('quote-row').filter({ hasText: 'Сонце' }).getByRole('button', { name: 'Одговор од' }).click()
     await dialog.locator('#answer-kind').selectOption('DECLINED')

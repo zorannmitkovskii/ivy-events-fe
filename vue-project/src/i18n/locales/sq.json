@@ -10800,7 +10800,9 @@
     "notBooked": "I preferuari është vetëm shenja juaj. Asgjë nuk është rezervuar dhe ofruesi nuk njoftohet.",
     "confirmRemove": "Të fshihet kërkesa për „{service}“ me të gjitha përgjigjet?",
     "back": "Prapa",
-    "vendor": "Ofruesi"
+    "vendor": "Ofruesi",
+    "agree": "Dakordo",
+    "confirmAgree": "Të shënohet „{service}“ nga {vendor} si shërbim i dakorduar? Termini do të presë konfirmim."
   },
   "duplicateEvent": {
     "action": "Dupliko",
@@ -10825,5 +10827,36 @@
     "noDate": "pa datë",
     "past": "Detyra me datë tashmë të kaluar: {n}",
     "create": "Krijo draft"
+  },
+  "serviceBooking": {
+    "open": "Termini",
+    "title": "Termini te {vendor}",
+    "status": "Gjendja",
+    "state": {
+      "ASKED": "E pyetur",
+      "HELD": "E rezervuar përkohësisht",
+      "CONFIRMED": "E konfirmuar",
+      "CANCELLED": "E anuluar",
+      "HOLD_EXPIRED": "Afati i ruajtjes skadoi",
+      "DATE_CHANGED": "E pakonfirmuar për datën e re"
+    },
+    "date": "Data e shërbimit",
+    "resource": "Çfarë rezervohet",
+    "resourceHint": "Për shembull sallë ose ekip. Bosh nëse ofruesi ka vetëm një.",
+    "from": "Nga",
+    "to": "Deri",
+    "wholeDay": "Pa orë, zihet e gjithë dita.",
+    "holdUntil": "Ofruesi e ruan deri më",
+    "confirmedBy": "Kush e konfirmoi shërbimin",
+    "needHold": "Shkruani deri kur ofruesi e ruan terminin.",
+    "needBy": "Shkruani kush te ofruesi konfirmoi.",
+    "needDate": "Shkruani datën e shërbimit.",
+    "by": "Konfirmoi: {name}, {date}",
+    "until": "Ruhet deri më {date}, pastaj termini lirohet",
+    "askAgain": "Data e eventit ka ndryshuar. Kërkoni konfirmim të ri nga ofruesi.",
+    "conflict": "Konflikt: e njëjta është zënë për „{event}“, {term}",
+    "conflictOther": "Konflikt: e njëjta është zënë për një event tjetër të agjencisë, {term}",
+    "unconfirmed": "Termine të pakonfirmuara te ofruesit",
+    "toVendors": "Te ofruesit"
   }
 }

@@ -6,6 +6,7 @@
       </template>
     </PageHeader>
     <PlanningNotice management />
+    <UnconfirmedTerms :event-id="String(eventId || '')" />
 
     <section class="card">
       <div class="month-head">
@@ -75,6 +76,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
+import UnconfirmedTerms from '@/components/agency/UnconfirmedTerms.vue'
 import PlanningNotice from '@/components/dashboard/packages/PlanningNotice.vue'
 import CalendarEntryModal from '@/components/dashboard/planning/CalendarEntryModal.vue'
 import { eventCalendarService } from '@/services/planning.service'

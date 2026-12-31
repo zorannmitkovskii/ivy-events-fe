@@ -22,10 +22,15 @@ async function open(page, path, roles, width) {
     if (url === '/agency/vendors') return ok([VENDOR])
     if (url === '/agency/vendors/prices') return ok(state.prices)
     if (url === '/agency/vendors/v1/prices') { state.prices.push(price({ id: 'p3', ...request.postDataJSON() })); return ok(state.prices.at(-1)) }
+    if (url.endsWith('/booking')) {
+      const { status, ...rest } = request.postDataJSON()
+      Object.assign(state.taken[0], rest, { state: status, confirmedAt: status === 'CONFIRMED' ? '2026-12-31T10:00:00Z' : null })
+      return ok(state.taken)
+    }
     if (url.endsWith('/agency-services') && method === 'POST') {
       const { quantity } = request.postDataJSON()
-      state.taken.push({ id: 't1', vendorName: VENDOR.name, service: 'Мени по гостин', unit: 'PERSON', unitPrice: 1200, quantity, amount: 1200 * quantity, currency: 'MKD', cancellationTerms: null, agreedOn: '2026-12-31' })
-      return ok(state.taken[0])
+      state.taken.push({ id: 't1', vendorName: VENDOR.name, service: 'Мени по гостин', unit: 'PERSON', unitPrice: 1200, quantity, amount: 1200 * quantity, currency: 'MKD', cancellationTerms: null, agreedOn: '2026-12-31', state: 'ASKED', date: '2099-06-12', conflicts: [] })
+      return ok(state.taken)
     }
     if (url.endsWith('/agency-services')) return ok(state.taken)
     if (url === `/events/${EVENT}`) return json({ id: EVENT, name: 'Ана & Марко', status: 'ACTIVE', categoryType: 'WEDDING', date: '2099-06-12' })
@@ -74,6 +79,34 @@ for (const width of [1280, 375]) {
     await expect(page.getByTestId('agency-service')).toContainText('96.000')
     await fits(page, width)
     await shot(page, `event-services-${width}`)
+  })
+
+  test(`a term is held, confirmed and asked for again (${width})`, async ({ page }) => {
+    const state = await open(page, '/mk/dashboard/events/quotes', ['AGENCY', 'USER'], width)
+    state.taken.push({ id: 't1', vendorName: 'Студио Кадар', service: 'Фотографија', unit: 'PACKAGE', unitPrice: 30000, quantity: 1, amount: 30000, currency: 'MKD', cancellationTerms: null, agreedOn: '2026-12-31',
+      state: 'DATE_CHANGED', date: '2099-05-01', from: '18:00:00', to: '02:00:00', resource: 'Екипа 1', confirmedBy: 'Петар', conflicts: [{ event: null, date: '2099-05-01', from: '20:00:00', to: '23:00:00' }] })
+    await page.goto('/mk/dashboard/events/calendar')
+    await expect(page.getByTestId('unconfirmed-terms')).toContainText('Непотврдено за новиот датум')
+    await page.getByRole('link', { name: 'Кон добавувачите' }).click()
+    const row = page.getByTestId('agency-service')
+    await expect(row).toContainText('Побарајте повторна потврда')
+    await expect(row.getByTestId('service-conflict')).toContainText('друг настан на агенцијата, 01.05.2099, 20:00–23:00')
+    await shot(page, `booking-row-${width}`)
+    await row.getByTestId('service-book').click()
+    const dialog = page.locator('.ivy-modal')
+    await expect(dialog.locator('#booking-date')).toHaveValue('12/06/2099')
+    await dialog.locator('#booking-status').selectOption('CONFIRMED')
+    await dialog.getByRole('button', { name: 'Зачувај' }).click()
+    await expect(dialog.getByRole('alert')).toContainText('кој кај добавувачот')
+    await dialog.locator('#booking-by').fill('Марта')
+    await shot(page, `booking-form-${width}`)
+    await dialog.getByRole('button', { name: 'Зачувај' }).click()
+    await expect(row).toContainText('Потврди: Марта')
+    expect(state.taken[0]).toMatchObject({ date: '2099-06-12', from: '18:00', to: '02:00', holdUntil: null })
+    await fits(page, width)
+    await page.goto('/mk/dashboard/events/calendar')
+    await expect(page.locator('.month-head')).toBeVisible()
+    await expect(page.getByTestId('unconfirmed-terms')).toHaveCount(0)
   })
 }
 

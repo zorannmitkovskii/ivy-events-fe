@@ -31,11 +31,16 @@ export const agencyVendorsService = {
   async taken(eventId) {
     return unwrap(await api.get(`/events/${encodeURIComponent(eventId)}/agency-services`)) || [];
   },
-  async take(eventId, priceId, quantity) {
-    return unwrap(await api.post(`/events/${encodeURIComponent(eventId)}/agency-services`, { priceId, quantity }));
+  /** @param source `{ priceId, quantity }`, or `{ quoteId }`; every change answers with the whole list */
+  async take(eventId, source) {
+    return unwrap(await api.post(`/events/${encodeURIComponent(eventId)}/agency-services`, source));
   },
-  giveUp(eventId, id) {
-    return api.del(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}`);
+  /** Where the vendor stands with the term (AG-86). */
+  async book(eventId, id, booking) {
+    return unwrap(await api.put(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}/booking`, booking));
+  },
+  async giveUp(eventId, id) {
+    return unwrap(await api.del(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}`));
   },
   /** Quotes asked of the agency's own vendors for one event (AG-85). Every change answers with the whole list. */
   async quotes(eventId) {

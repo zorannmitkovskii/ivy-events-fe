@@ -6,8 +6,8 @@
     </header>
 
     <template v-if="keepsVendors && onboardingStore.eventId">
-      <AgencyQuotesPanel :event-id="String(onboardingStore.eventId)" :may-change="isOwner || holds('agency:finance')" />
-      <EventServicesPanel :event-id="String(onboardingStore.eventId)" :may-change="isOwner || holds('agency:finance')" />
+      <AgencyQuotesPanel :event-id="String(onboardingStore.eventId)" :may-change="seesPrices" @agreed="agreed++" />
+      <EventServicesPanel :key="agreed" :event-id="String(onboardingStore.eventId)" :may-change="seesPrices" />
     </template>
 
     <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
@@ -101,11 +101,9 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AgencyQuotesPanel from '@/components/agency/AgencyQuotesPanel.vue'
 import EventServicesPanel from '@/components/agency/EventServicesPanel.vue'
-import { useAgencyRole } from '@/composables/useAgencyRole'
-import { usePrivileges } from '@/composables/usePrivileges'
+import { useKeepsVendors } from '@/composables/useKeepsVendors'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import BookingCard from '@/components/deals/BookingCard.vue'
-import { hasRole } from '@/services/auth.service'
 import { quotesService } from '@/services/quotes.service'
 import { usePublicContent } from '@/composables/usePublicContent'
 import { bookingsService } from '@/services/bookings.service'
@@ -121,10 +119,10 @@ import { formatDay, formatMoney } from '@/utils/agencyFormat'
 const { t, locale } = useI18n()
 const { has, load: askWhatIsPublic } = usePublicContent()
 
-const { isOwner } = useAgencyRole()
-const { holds } = usePrivileges()
 /** The agency's own prices are for its staff; a couple reads this page too. */
-const keepsVendors = computed(() => hasRole('AGENCY') || (hasRole('AGENCY_MEMBER') && holds('agency:vendors')))
+const { keepsVendors, seesPrices } = useKeepsVendors()
+/** Read again once an offer became an agreed service. */
+const agreed = ref(0)
 
 const rows = ref([])
 const deals = ref([])
