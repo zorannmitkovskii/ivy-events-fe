@@ -25,6 +25,7 @@ export const AUDIT_ACTIONS = [
   'PROPOSAL_ACCEPTED',
   'MARKETING_MAIL_SENT',
   'ANNOUNCEMENT_PUBLISHED',
+  'ANNOUNCEMENT_RETRIED',
   'ANNOUNCEMENT_WITHDRAWN',
   'event.built_from_blueprint',
   'event.duplicated',

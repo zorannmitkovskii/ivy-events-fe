@@ -6,7 +6,10 @@
       <template v-else>
         <section v-if="withEmail.length" class="block">
           <p>{{ t('guestLink.remind.byEmail', { n: withEmail.length }) }}</p>
-          <ButtonMain variant="main" :disabled="sending" data-testid="remind-email" @click="sendEmails">
+          <MailPreview v-if="preview?.open && preview.samples.length" :preview="preview" />
+          <p v-if="preview && !preview.open" role="status">{{ t('guestMail.closed') }}</p>
+          <button v-if="preview?.open && preview.failed" type="button" class="again" :disabled="sending" data-testid="remind-again" @click="again">{{ t('guestMail.retry', { n: preview.failed }) }}</button>
+          <ButtonMain variant="main" :disabled="sending || preview?.open === false" data-testid="remind-email" @click="sendEmails">
             {{ sending ? t('overview.sending') : t('guestLink.remind.sendEmails') }}
           </ButtonMain>
           <p v-if="result" role="status" data-testid="remind-result">{{ result }}</p>
@@ -34,6 +37,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
+import MailPreview from '@/components/dashboard/guests/MailPreview.vue'
 import { getErrorMessage } from '@/services/apiError'
 import { guestLinksService } from '@/services/guestLinks.service'
 import { awaitingReply } from '@/utils/guestReplies'
@@ -56,7 +60,36 @@ const unanswered = computed(() => awaitingReply(props.guests))
 const withEmail = computed(() => unanswered.value.filter((g) => g.email))
 const withoutEmail = computed(() => unanswered.value.filter((g) => !g.email))
 
-watch(() => props.open, () => { result.value = ''; error.value = '' })
+/** What is sent and to whom, as the server sees it now. The form works without it. */
+const preview = ref(null)
+
+watch(() => props.open, (open) => {
+  result.value = ''
+  error.value = ''
+  preview.value = null
+  if (open) look()
+}, { immediate: true })
+
+async function look() {
+  try {
+    preview.value = await guestLinksService.remindPreview(props.eventId)
+  } catch {
+    preview.value = null
+  }
+}
+
+async function again() {
+  sending.value = true
+  error.value = ''
+  try {
+    result.value = t('guestLink.remind.sent', { n: await guestLinksService.remindAgain(props.eventId) })
+    await look()
+  } catch (e) {
+    error.value = getErrorMessage(e)
+  } finally {
+    sending.value = false
+  }
+}
 
 async function sendEmails() {
   sending.value = true
@@ -67,6 +100,7 @@ async function sendEmails() {
     result.value = t('guestLink.remind.sent', { n: sent })
       + (recentlyReminded ? ` ${t('guestLink.remind.recently', { n: recentlyReminded })}` : '')
     emit('sent')
+    await look()
   } catch (e) {
     error.value = getErrorMessage(e)
   } finally {
@@ -89,7 +123,7 @@ li {
   padding: 6px 0;
   border-bottom: 1px solid var(--dash-cream-border);
 }
-li button {
+li button, .again {
   min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--dash-cream-border);

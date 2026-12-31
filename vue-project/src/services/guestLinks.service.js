@@ -32,6 +32,16 @@ export const guestLinksService = {
     return unwrap(await api.post(`/events/${encodeURIComponent(eventId)}/rsvp-reminders/send-now`))
   },
 
+  /** Who a reminder would go to now and what they would read (AG-102). */
+  async remindPreview(eventId) {
+    return unwrap(await api.get(`/events/${encodeURIComponent(eventId)}/rsvp-reminders/preview`))
+  },
+
+  /** Again to those a reminder did not reach. */
+  async remindAgain(eventId) {
+    return unwrap(await api.post(`/events/${encodeURIComponent(eventId)}/rsvp-reminders/retry`))
+  },
+
   // ── the guest ──────────────────────────────────────────────────────
 
   async open(code) {
@@ -40,6 +50,11 @@ export const guestLinksService = {
 
   async reply(code, reply) {
     return unwrap(await api.post('/public/guest-link/reply', { code, ...reply }))
+  },
+
+  /** No more mail about the event. */
+  mailOff(code) {
+    return api.post('/public/guest-link/mail-off', { code })
   },
 
   async entry(code) {

@@ -4754,19 +4754,29 @@
     "newTitle": "Titulli",
     "newBody": "Mesazhi",
     "audience": "Për kë",
-    "urgent": "Urgjente — kërko njoftim",
     "publish": "Publiko",
     "withdraw": "Tërhiq",
     "withdrawn": "e tërhequr",
     "scheduled": "e planifikuar",
     "expired": "e skaduar",
-    "notified": "e dërguar",
     "empty": "Ende nuk ka njoftime.",
     "audienceEVERYONE": "Të gjithë",
     "audienceCONFIRMED": "Që vijnë",
     "audienceAWAITING_REPLY": "Pa përgjigje",
     "audienceVIP": "VIP",
-    "urgentHint": "Urgjentja kërkon njoftim menjëherë. Nëse gjithçka është urgjente, mysafirët i fikin njoftimet."
+    "notPublic": "Ftesa nuk është publikuar, prandaj mysafirët nuk mund të njoftohen me e-mail.",
+    "toLinks": "Shiko çfarë mungon",
+    "addLanguage": "Shto tekst {language}",
+    "languageHint": "Mysafiri pa tekst në gjuhën e tij merr atë kryesor.",
+    "byEmail": "Dërgo edhe me e-mail",
+    "byEmailHint": "Pa këtë, njoftimi shihet vetëm në faqen e mysafirëve.",
+    "look": "Shiko paraprakisht",
+    "lookTitle": "Pamja para publikimit",
+    "who": "{audience}: {n}",
+    "onlyPage": "Shihet në faqen e mysafirëve. Nuk dërgohet e-mail.",
+    "back": "Kthehu",
+    "publishAndSend": "Publiko dhe dërgo ({n})",
+    "needTitle": "Shkruani një titull."
   },
   "contributions": {
     "title": "Kontributet e mysafirëve",
@@ -4978,6 +4988,7 @@
       "PROPOSAL_ACCEPTED": "Oferta e agjencisë u pranua",
       "MARKETING_MAIL_SENT": "Email masiv i dërguar",
       "ANNOUNCEMENT_PUBLISHED": "Njoftimi u publikua",
+      "ANNOUNCEMENT_RETRIED": "Njoftimi u dërgua përsëri te ata që nuk u arritën",
       "ANNOUNCEMENT_WITHDRAWN": "Njoftimi u tërhoq",
       "event_built_from_blueprint": "Ngjarje nga shablloni",
       "event_duplicated": "Ngjarja u kopjua",
@@ -11817,5 +11828,36 @@
     "needAll": "Jepni notë nga 1 deri në 5 për të trija.",
     "yours": "Vlerësimi juaj: saktësia {punctuality}, cilësia {quality}, çmimi {price}",
     "sum": "Vlerësimi {average} nga 5 ({count})"
+  },
+  "guestMail": {
+    "reach": "Do të marrin e-mail: {n}",
+    "withoutEmail": "Pa e-mail: {n}. Shkruajuni vetë.",
+    "off": "I kanë çaktivizuar mesazhet: {n}. Nuk marrin.",
+    "language": "Gjuha",
+    "lang": {
+      "mk": "maqedonisht",
+      "sq": "shqip",
+      "en": "anglisht"
+    },
+    "subject": "Titulli",
+    "content": "Përmbajtja e mesazhit",
+    "retry": "Dërgo përsëri te ata që nuk u arritën ({n})",
+    "sent": "Dërguar: {n}",
+    "waiting": "Në pritje: {n}",
+    "failed": "Nuk arritën: {n}",
+    "skipped": "Kapërcyer: {n}",
+    "closed": "Ftesa nuk është publikuar, prandaj nuk dërgohen kujtesa.",
+    "offPage": {
+      "title": "Të mos dërgojmë më mesazhe për këtë ngjarje?",
+      "body": "Ftesa dhe përgjigjja juaj mbeten, linku punon si më parë.",
+      "done": "Nuk do të merrni më e-mail për këtë ngjarje."
+    }
+  },
+  "shareHow": {
+    "language": "Gjuha e ftesës",
+    "asInvitation": "Siç është bërë",
+    "who": "Doni të zgjidhni marrësit?",
+    "each": "Dërgo mysafir pas mysafiri",
+    "announce": "Shkruaj njoftim"
   }
 }

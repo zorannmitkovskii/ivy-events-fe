@@ -52,13 +52,26 @@
         </div>
       </div>
 
-      <div v-else class="links-grid">
+      <template v-else>
+      <section v-if="!isGallery" class="s-card s-card-pad share-how" data-testid="share-how">
+        <label v-if="languages.length">{{ t('shareHow.language') }}
+          <select v-model="shareLang" data-testid="share-language">
+            <option value="">{{ t('shareHow.asInvitation') }}</option>
+            <option v-for="code in languages" :key="code" :value="code">{{ t(`guestMail.lang.${code}`) }}</option>
+          </select>
+        </label>
+        <p>{{ t('shareHow.who') }}
+          <router-link :to="{ name: 'dashboard.guests', params: { lang: locale } }">{{ t('shareHow.each') }}</router-link>
+          <router-link :to="{ name: 'dashboard.announcements', params: { lang: locale } }">{{ t('shareHow.announce') }}</router-link>
+        </p>
+      </section>
+      <div class="links-grid">
         <!-- Regular Invitation (hidden for Gallery) -->
         <LinkCard
           v-if="!isGallery"
           :title="t('invitationLinks.regular')"
           :description="t('invitationLinks.regularDesc')"
-          :url="regularUrl"
+          :url="inLanguage(regularUrl)"
           share
           qr-file-name="invitation-qr-code.png"
         />
@@ -75,7 +88,7 @@
           v-if="!isGallery"
           :title="t('invitationLinks.closeFriends')"
           :description="t('invitationLinks.closeFriendsDesc')"
-          :url="closeFriendsUrl"
+          :url="inLanguage(closeFriendsUrl)"
           share
           qr-file-name="close-friends-qr-code.png"
         />
@@ -134,6 +147,8 @@
         </LinkCard>
       </div>
 
+      </template>
+
       <PrintCardDialog v-if="cardKind" :event-id="String(eventId)" :kind="cardKind" @close="cardKind = null" />
     </template>
   </div>
@@ -173,6 +188,12 @@ const event = ref(null);
 const address = ref(null);
 const regularUrl = computed(() => invitationLinkFor(address.value, event.value?.invitationUrl));
 const loading = ref(false);
+
+/** The language the guests read the invitation in; it is written in the address, when that one has it. */
+const LANG_IN_PATH = /^(https?:\/\/[^/]+)?\/(mk|sq|en)(?=[/?#]|$)/;
+const shareLang = ref("");
+const languages = computed(() => (LANG_IN_PATH.test(regularUrl.value || "") ? ["mk", "sq", "en"] : []));
+const inLanguage = (url) => (shareLang.value ? String(url).replace(LANG_IN_PATH, `$1/${shareLang.value}`) : url);
 const error = ref(null);
 
 const eventId = ref(onboardingStore.eventId);
@@ -341,6 +362,11 @@ onMounted(loadEvent);
 </script>
 
 <style scoped>
+.share-how { display: grid; gap: 10px; margin-bottom: 16px; }
+.share-how label { display: grid; gap: 6px; max-width: 320px; font-size: 14px; font-weight: 600; }
+.share-how select { min-height: 44px; padding: 0 12px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: var(--card); color: inherit; font: inherit; font-size: 16px; }
+.share-how p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0; font-size: 14px; }
+.share-how a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
 .card-btn {
   display: inline-flex;
   align-items: center;

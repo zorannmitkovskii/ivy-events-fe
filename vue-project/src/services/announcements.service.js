@@ -18,6 +18,16 @@ export const announcementsService = {
       { title, body, titleI18n, bodyI18n, audience, urgent, publishAt, expiresAt });
   },
 
+  /** Who would get it by mail and what each language reads; publishes nothing (AG-102). */
+  preview(eventId, draft) {
+    return api.post(`/events/${encodeURIComponent(eventId)}/announcements/preview`, draft);
+  },
+
+  /** Again to those the mail did not reach, and to nobody else. */
+  retry(eventId, announcementId) {
+    return api.post(`/events/${encodeURIComponent(eventId)}/announcements/${encodeURIComponent(announcementId)}/retry`);
+  },
+
   /** Withdrawn, not deleted: what was said that day stays on record. */
   withdraw(eventId, announcementId) {
     return api.del(`/events/${encodeURIComponent(eventId)}/announcements/${encodeURIComponent(announcementId)}`);

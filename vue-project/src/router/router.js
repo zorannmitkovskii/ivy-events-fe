@@ -133,6 +133,7 @@ const routes = [
       // TD-19: a free "Save the Date", and what its guests open.
       { path: "save-the-date", name: "saveTheDate", component: () => import("@/pages/save-the-date/SaveTheDatePage.vue") },
       { path: "std/:code", name: "stdGuest", component: () => import("@/pages/save-the-date/GuestSaveTheDatePage.vue"), meta: { seo: "private" } },
+      { path: "guest-mail/off", name: "GuestMailOff", component: () => import("@/pages/GuestMailOffPage.vue"), meta: { seo: "private" } },
       { path: "std-mail/off", name: "SaveTheDateMailOff", component: () => import("@/pages/save-the-date/SaveTheDateMailOffPage.vue"), meta: { seo: "private" } },
       { path: "about", name: "about", component: () => import("@/pages/AboutUsPage.vue") },
       { path: "terms", name: "terms", component: () => import("@/pages/TermsAndConditionsPage.vue") },

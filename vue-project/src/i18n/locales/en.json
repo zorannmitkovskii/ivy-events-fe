@@ -4754,19 +4754,29 @@
     "newTitle": "Title",
     "newBody": "Message",
     "audience": "Audience",
-    "urgent": "Urgent — request a notification",
     "publish": "Publish",
     "withdraw": "Withdraw",
     "withdrawn": "withdrawn",
     "scheduled": "scheduled",
     "expired": "expired",
-    "notified": "sent",
     "empty": "No announcements yet.",
     "audienceEVERYONE": "Everyone",
     "audienceCONFIRMED": "Coming",
     "audienceAWAITING_REPLY": "Not replied",
     "audienceVIP": "VIP",
-    "urgentHint": "Urgent asks for a notification now. If everything is urgent, guests turn notifications off."
+    "notPublic": "The invitation is not published, so guests cannot be notified by e-mail.",
+    "toLinks": "See what is missing",
+    "addLanguage": "Add text in {language}",
+    "languageHint": "A guest without text in their language gets the main one.",
+    "byEmail": "Send by e-mail too",
+    "byEmailHint": "Without this, the announcement shows only on the guest page.",
+    "look": "Preview",
+    "lookTitle": "Preview before publishing",
+    "who": "{audience}: {n}",
+    "onlyPage": "Shown on the guest page. No e-mail is sent.",
+    "back": "Back",
+    "publishAndSend": "Publish and send ({n})",
+    "needTitle": "Write a title."
   },
   "contributions": {
     "title": "Guest contributions",
@@ -4978,6 +4988,7 @@
       "PROPOSAL_ACCEPTED": "Agency proposal accepted",
       "MARKETING_MAIL_SENT": "Bulk email sent",
       "ANNOUNCEMENT_PUBLISHED": "Announcement published",
+      "ANNOUNCEMENT_RETRIED": "Announcement sent again to those not reached",
       "ANNOUNCEMENT_WITHDRAWN": "Announcement withdrawn",
       "event_built_from_blueprint": "Event made from a template",
       "event_duplicated": "Event copied",
@@ -11817,5 +11828,36 @@
     "needAll": "Give a mark from 1 to 5 for all three.",
     "yours": "Your rating: punctuality {punctuality}, quality {quality}, price {price}",
     "sum": "Rated {average} of 5 ({count})"
+  },
+  "guestMail": {
+    "reach": "Will get an e-mail: {n}",
+    "withoutEmail": "Without e-mail: {n}. Write to them yourself.",
+    "off": "Turned messages off: {n}. They get none.",
+    "language": "Language",
+    "lang": {
+      "mk": "Macedonian",
+      "sq": "Albanian",
+      "en": "English"
+    },
+    "subject": "Subject",
+    "content": "Message content",
+    "retry": "Send again to those not reached ({n})",
+    "sent": "Sent: {n}",
+    "waiting": "Waiting: {n}",
+    "failed": "Not delivered: {n}",
+    "skipped": "Skipped: {n}",
+    "closed": "The invitation is not published, so no reminders are sent.",
+    "offPage": {
+      "title": "No more messages about this event?",
+      "body": "The invitation and your answer stay, and the link keeps working.",
+      "done": "You will get no more e-mails about this event."
+    }
+  },
+  "shareHow": {
+    "language": "Invitation language",
+    "asInvitation": "As it was made",
+    "who": "Want to choose who gets it?",
+    "each": "Send guest by guest",
+    "announce": "Write an announcement"
   }
 }
