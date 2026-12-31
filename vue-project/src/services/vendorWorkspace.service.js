@@ -23,6 +23,11 @@ export const vendorWorkspaceService = {
     return api.get("/vendor-portal/inbox/page", { params: compact({ ...asked(filters), page, size }) });
   },
 
+  /** Saved, or answered with whom the contact already belongs to (`known`). */
+  enterInquiry(entry) {
+    return api.post("/vendor-portal/inbox", entry);
+  },
+
   metrics() {
     return api.get("/vendor-portal/inbox/metrics");
   },

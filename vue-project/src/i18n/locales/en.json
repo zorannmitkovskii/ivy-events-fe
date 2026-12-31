@@ -5190,7 +5190,8 @@
       "VENDOR_DATE_CHANGE_ASKED": "Another date suggested",
       "VENDOR_DATE_CHANGE_ACCEPTED": "New date accepted",
       "VENDOR_DATE_CHANGE_DECLINED": "New date declined",
-      "VENDOR_DATE_CHANGE_WITHDRAWN": "Date suggestion taken back"
+      "VENDOR_DATE_CHANGE_WITHDRAWN": "Date suggestion taken back",
+      "VENDOR_INQUIRY_ENTERED": "The vendor wrote down a request"
     },
     "entities": {
       "event": "Event",
@@ -7746,7 +7747,10 @@
     "source": {
       "MICROSITE": "Microsite",
       "DIRECTORY": "Ivy profile",
-      "IVY": "Ivy Events"
+      "IVY": "Ivy Events",
+      "PHONE": "Phone",
+      "REFERRAL": "Referral",
+      "OTHER": "Other"
     },
     "inbox": {
       "title": "Inquiries",
@@ -8079,6 +8083,30 @@
       "periodHint": "Example: the end of May",
       "flexible": "I have no exact date",
       "notConfirmed": "The date is not confirmed until the vendor answers you."
+    },
+    "entry": {
+      "open": "Add a request",
+      "title": "A request by phone or referral",
+      "hint": "Only your team sees it. Nothing is sent to the client.",
+      "source": "How it came",
+      "name": "Client",
+      "phone": "Phone",
+      "email": "E-mail",
+      "details": "What they need",
+      "save": "Save the request",
+      "known": "You already have this contact. Is it the same client?",
+      "same": "Yes, the same client",
+      "separate": "No, this is someone else",
+      "ownEntry": "Your team wrote this request down."
+    },
+    "clients": {
+      "kindLabel": "Type",
+      "kind": {
+        "PERSON": "Private person",
+        "COMPANY": "Company",
+        "AGENCY": "Agency"
+      },
+      "requests": "requests: {n}"
     }
   },
   "agencyScreens": {

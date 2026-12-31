@@ -1,6 +1,11 @@
 <template>
   <div class="vendor-inbox">
-    <PageHead :title="t('vendorWork.inbox.title')" :subtitle="t('vendorWork.inbox.subtitle')" />
+    <PageHead :title="t('vendorWork.inbox.title')" :subtitle="t('vendorWork.inbox.subtitle')">
+      <template #actions>
+        <button type="button" class="btn btn-primary btn-sm" data-testid="enter-inquiry" @click="entering = true">{{ t('vendorWork.entry.open') }}</button>
+      </template>
+    </PageHead>
+    <InquiryEntry :open="entering" :services="services" @close="entering = false" @saved="entered" />
 
     <div class="kpis">
       <div class="kpi">
@@ -110,11 +115,16 @@
             <div><dt>{{ t('vendorWork.inbox.guests') }}</dt><dd>{{ selected.guestCount || t('vendorWork.inbox.notGiven') }}</dd></div>
           </dl>
 
-          <p class="to-whom" data-testid="reply-recipient">
+          <p v-if="isByHand(selected)" class="to-whom" data-testid="own-entry">
+            {{ t('vendorWork.entry.ownEntry') }}
+            <template v-if="selected.contactPhone"> <a :href="`tel:${selected.contactPhone.replace(/[^+\d]/g, '')}`">{{ selected.contactPhone }}</a></template>
+            <template v-if="selected.requirements"><br />{{ selected.requirements }}</template>
+          </p>
+          <p v-if="mayWrite" class="to-whom" data-testid="reply-recipient">
             {{ t('vendorWork.inbox.recipient') }}: <b>{{ selected.organizerName || t('inbox.someone') }}</b>, {{ t(`vendorWork.inbox.askedBy.${selected.askedBy || 'ORGANIZER'}`) }}
           </p>
 
-          <InquiryThread :inquiry-id="selected.id" :messages="thread" mine-role="VENDOR" :opening="selected.requirements || ''">
+          <InquiryThread :inquiry-id="selected.id" :messages="thread" mine-role="VENDOR" :opening="isByHand(selected) ? '' : selected.requirements || ''">
             <template #after="{ message }">
               <!-- A visitor who wrote from a public page has no account: the e-mail is the
                    only way the reply reaches them, so say whether it went. -->
@@ -130,6 +140,7 @@
           </InquiryThread>
 
           <form class="reply" @submit.prevent="sendReply">
+            <template v-if="mayWrite">
             <label class="field">
               <span>{{ t('vendorWork.inbox.replyTo', { email: selected.contactEmail || selected.organizerName || '' }) }}</span>
               <textarea v-model="replyBody" rows="4" maxlength="4000" :placeholder="t('vendorWork.inbox.replyPlaceholder')"></textarea>
@@ -145,6 +156,7 @@
               </label>
             </div>
             <p v-if="proposedDate" class="note">{{ t('vendorWork.inbox.otherDateNote') }}</p>
+            </template>
             <div class="reply-actions">
               <div class="status-actions">
                 <template v-if="awaitsDecision">
@@ -160,11 +172,11 @@
                   @click="status === 'CLOSED' ? askWhy('CLOSED') : moveTo(status)"
                 >{{ t(selected.workflowStatus === 'CLOSED' && status === 'IN_CONVERSATION' ? 'vendorWork.inbox.reopen' : `vendorWork.inbox.markAs.${status}`) }}</button>
               </div>
-              <button type="submit" class="btn btn-primary btn-xs" :disabled="!hasReply || sending">
+              <button v-if="mayWrite" type="submit" class="btn btn-primary btn-xs" :disabled="!hasReply || sending">
                 {{ t('vendorWork.inbox.send') }}
               </button>
             </div>
-            <p class="note">{{ t('vendorWork.inbox.replyNote') }}</p>
+            <p v-if="mayWrite" class="note">{{ t('vendorWork.inbox.replyNote') }}</p>
           </form>
 
           <!-- A client without an account answers the offer on its own link. -->
@@ -215,18 +227,20 @@ import { useRoute, useRouter } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import InquiryThread from '@/components/deals/InquiryThread.vue'
+import InquiryEntry from '@/components/vendor/InquiryEntry.vue'
 import InquiryHistory from '@/components/vendor/InquiryHistory.vue'
 import VendorQuotePanel from '@/components/deals/VendorQuotePanel.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { vendorInboxSource } from '@/services/pagedSources'
 import { getErrorMessage } from '@/services/apiError'
 import { inquiriesService } from '@/services/inquiries.service'
+import { INQUIRY_SOURCES, isByHand } from '@/config/inquirySources.js'
 import { usePrivileges } from '@/composables/usePrivileges'
 import { formatDay } from '@/utils/agencyFormat.js'
 
 /** The five stages of a request (VD-15). An answered one is still a conversation, so it is no filter of its own. */
 const WORKFLOW = ['NEW', 'IN_CONVERSATION', 'QUOTED', 'BOOKED', 'CLOSED']
-const SOURCES = ['MICROSITE', 'DIRECTORY', 'IVY']
+const SOURCES = INQUIRY_SOURCES
 const TONE = { NEW: 'red', IN_CONVERSATION: 'amber', ANSWERED: 'green', QUOTED: 'amber', BOOKED: 'green', CLOSED: 'slate' }
 const SEARCH_DEBOUNCE_MS = 250
 /** A screenful and a half; the rest comes with "show more" (IVA-12.4). */
@@ -277,6 +291,13 @@ const savingNote = ref(false)
 const loading = ref(false)
 const sending = ref(false)
 const error = ref('')
+
+const entering = ref(false)
+async function entered(inquiry) {
+  entering.value = false
+  selectedId.value = inquiry.id
+  await refresh()
+}
 
 /** What clients asked for, as they wrote it; the server lists each once. */
 const services = computed(() => metrics.value?.services ?? [])
@@ -490,6 +511,9 @@ async function saveNote() {
  */
 /** Sent without an account: replies go by e-mail, offers by a link of their own. */
 const isAnonymous = (inquiry) => (inquiry.source || 'IVY') !== 'IVY'
+
+/** Somebody the vendor wrote down without an e-mail can only be called. */
+const mayWrite = computed(() => !isByHand(selected.value) || !!selected.value?.contactEmail)
 
 const awaitsDecision = computed(() => selected.value?.source === 'IVY' && selected.value?.status === 'SENT')
 

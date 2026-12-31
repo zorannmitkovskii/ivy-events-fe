@@ -81,11 +81,12 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
+import { INQUIRY_SOURCES } from '@/config/inquirySources.js'
 import { getErrorMessage } from '@/services/apiError'
 import { usePublicContent } from '@/composables/usePublicContent'
 
 const WINDOWS = [30, 90, 365]
-const SOURCES = ['MICROSITE', 'DIRECTORY', 'IVY']
+const SOURCES = INQUIRY_SOURCES
 const WORKFLOW = ['NEW', 'IN_CONVERSATION', 'ANSWERED', 'BOOKED', 'CLOSED']
 
 const { t, locale } = useI18n()

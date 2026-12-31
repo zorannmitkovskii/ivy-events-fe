@@ -5190,7 +5190,8 @@
       "VENDOR_DATE_CHANGE_ASKED": "U propozua termin i ri",
       "VENDOR_DATE_CHANGE_ACCEPTED": "Termini i ri u pranua",
       "VENDOR_DATE_CHANGE_DECLINED": "Termini i ri u refuzua",
-      "VENDOR_DATE_CHANGE_WITHDRAWN": "Propozimi i terminit u tërhoq"
+      "VENDOR_DATE_CHANGE_WITHDRAWN": "Propozimi i terminit u tërhoq",
+      "VENDOR_INQUIRY_ENTERED": "Ofruesi shënoi një kërkesë"
     },
     "entities": {
       "event": "Ngjarje",
@@ -7746,7 +7747,10 @@
     "source": {
       "MICROSITE": "Mikro-faqja",
       "DIRECTORY": "Profili në Ivy",
-      "IVY": "Ivy Events"
+      "IVY": "Ivy Events",
+      "PHONE": "Telefon",
+      "REFERRAL": "Rekomandim",
+      "OTHER": "Tjetër"
     },
     "inbox": {
       "title": "Kërkesat",
@@ -8079,6 +8083,30 @@
       "periodHint": "Shembull: fundi i majit",
       "flexible": "Nuk kam datë të saktë",
       "notConfirmed": "Data nuk është e konfirmuar derisa ofruesi t’ju përgjigjet."
+    },
+    "entry": {
+      "open": "Shto kërkesë",
+      "title": "Kërkesë me telefon ose rekomandim",
+      "hint": "E sheh vetëm ekipi juaj. Klientit nuk i dërgohet asgjë.",
+      "source": "Si erdhi",
+      "name": "Klienti",
+      "phone": "Telefoni",
+      "email": "E-mail",
+      "details": "Çfarë kërkon",
+      "save": "Ruaje kërkesën",
+      "known": "Këtë kontakt e keni tashmë. A është i njëjti klient?",
+      "same": "Po, i njëjti klient",
+      "separate": "Jo, ky është klient tjetër",
+      "ownEntry": "Këtë kërkesë e shënoi ekipi juaj."
+    },
+    "clients": {
+      "kindLabel": "Lloji",
+      "kind": {
+        "PERSON": "Person privat",
+        "COMPANY": "Kompani",
+        "AGENCY": "Agjenci"
+      },
+      "requests": "kërkesa: {n}"
     }
   },
   "agencyScreens": {

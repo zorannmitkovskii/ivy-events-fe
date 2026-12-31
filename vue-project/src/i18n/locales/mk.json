@@ -5190,7 +5190,8 @@
       "VENDOR_DATE_CHANGE_ASKED": "Предложен нов термин",
       "VENDOR_DATE_CHANGE_ACCEPTED": "Прифатен нов термин",
       "VENDOR_DATE_CHANGE_DECLINED": "Одбиен нов термин",
-      "VENDOR_DATE_CHANGE_WITHDRAWN": "Повлечен предлог за термин"
+      "VENDOR_DATE_CHANGE_WITHDRAWN": "Повлечен предлог за термин",
+      "VENDOR_INQUIRY_ENTERED": "Добавувачот внел барање"
     },
     "entities": {
       "event": "Настан",
@@ -7746,7 +7747,10 @@
     "source": {
       "MICROSITE": "Микро-сајт",
       "DIRECTORY": "Профил на Ivy",
-      "IVY": "Ivy Events"
+      "IVY": "Ivy Events",
+      "PHONE": "Телефон",
+      "REFERRAL": "Препорака",
+      "OTHER": "Друго"
     },
     "inbox": {
       "title": "Барања",
@@ -8079,6 +8083,30 @@
       "periodHint": "Пример: крајот на мај",
       "flexible": "Немам точен датум",
       "notConfirmed": "Терминот не е потврден додека добавувачот не ви одговори."
+    },
+    "entry": {
+      "open": "Внеси барање",
+      "title": "Барање по телефон или препорака",
+      "hint": "Го гледа само вашиот тим. На клиентот не му се праќа ништо.",
+      "source": "Како стигна",
+      "name": "Клиент",
+      "phone": "Телефон",
+      "email": "Е-пошта",
+      "details": "Што бара",
+      "save": "Зачувај барање",
+      "known": "Овој контакт веќе го имате. Дали е истиот клиент?",
+      "same": "Да, истиот клиент",
+      "separate": "Не, ова е друг клиент",
+      "ownEntry": "Барањето го внесе вашиот тим."
+    },
+    "clients": {
+      "kindLabel": "Вид",
+      "kind": {
+        "PERSON": "Приватно лице",
+        "COMPANY": "Фирма",
+        "AGENCY": "Агенција"
+      },
+      "requests": "барања: {n}"
     }
   },
   "agencyScreens": {
