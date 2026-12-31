@@ -259,3 +259,22 @@
 .am-corporate .am-capability{min-height:auto}
 .am-corporate .am-format-grid .am-photo{height:240px}
 }
+
+/* The albums and the recommendations, the same in every layout: they take its colours. */
+.agency-site .am-albums,.agency-site .am-testimonials{padding:70px 0;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.agency-site .am-albums h2,.agency-site .am-testimonials h2{font-size:clamp(28px,3.6vw,46px);line-height:1.15;margin:0 0 24px}
+.agency-site .am-album-filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.agency-site .am-album-filter button{min-height:40px;padding:8px 16px;border:1px solid currentColor;border-radius:999px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.agency-site .am-album-filter button[aria-pressed="true"]{font-weight:700;box-shadow:inset 0 0 0 1px currentColor}
+.agency-site .am-album{margin-bottom:44px}
+.agency-site .am-album h3{font-size:22px;margin:0 0 4px}
+.agency-site .am-album p{font-size:15px;line-height:1.7;max-width:70ch;margin:0 0 10px;color:inherit}
+.agency-site .am-album .am-album-meta{font-size:13px;opacity:.8}
+.agency-site .am-album-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}
+.agency-site .am-album-photos figure{margin:0}
+.agency-site .am-album-photos img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.agency-site .am-album-photos figcaption{font-size:13px;line-height:1.5;margin-top:6px;opacity:.85}
+.agency-site .am-quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.agency-site .am-quotes figure{margin:0}
+.agency-site .am-quotes blockquote{margin:0 0 10px;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
+.agency-site .am-quotes figcaption{font-size:14px;font-weight:600}

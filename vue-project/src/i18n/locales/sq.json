@@ -8481,7 +8481,8 @@
         "content": "Përmbajtja",
         "projects": "Projektet",
         "tags": "Etiketat",
-        "publish": "SEO dhe publikimi"
+        "publish": "SEO dhe publikimi",
+        "testimonials": "Rekomandime"
       },
       "unsavedNote": "Faqja ende nuk është ruajtur. Filloni nga përmbajtja shembull — ndryshojeni dhe ruajeni.",
       "contentHint": "Shfaqen pjesët që përdor modeli i zgjedhur. Të tjerat ruhen dhe kthehen nëse ndërroni modelin.",
@@ -8523,7 +8524,14 @@
         "seoTitle": "Titulli SEO",
         "seoDescription": "Përshkrimi SEO",
         "cities": "Qytetet ku punoni",
-        "languages": "Gjuhët në të cilat punoni"
+        "languages": "Gjuhët në të cilat punoni",
+        "category": "Albumi",
+        "photoCaption": "Titulli nën foto",
+        "photoAlt": "Përshkrimi për ata që nuk e shohin foton",
+        "approval": "Kush e lejoi publikimin dhe si",
+        "quote": "Rekomandimi",
+        "author": "Kush e dha",
+        "about": "Për cilën ngjarje"
       },
       "keywordsHint": "Të ndara me presje, më së shumti {max}.",
       "addItem": "Shto",
@@ -8566,7 +8574,36 @@
       "savedDraft": "U ruajt si draft. Vizitorët do ta shohin pasi t’i publikoni ndryshimet.",
       "changedHint": "Ka ndryshime që ende nuk janë publikuar.",
       "publishChanges": "Publiko ndryshimet",
-      "willBeAt": "Do të jetë në adresën {address}."
+      "willBeAt": "Do të jetë në adresën {address}.",
+      "noCategory": "Pa album",
+      "approvalPlaceholder": "P.sh. Mira, mesazh më 12.10.2026",
+      "approvalHint": "Pa këtë nuk publikohet. E shihni vetëm ju.",
+      "photoPublic": "E lejuar për publikim · {day}",
+      "photoHidden": "Nuk shihet në faqe: shënoni kush e ka lejuar.",
+      "withdraw": "Hiqe nga faqja",
+      "testimonialsHint": "Rekomandimet e klientëve shihen në faqe vetëm kur është shënuar kush i ka lejuar.",
+      "newTestimonial": "Rekomandim i ri",
+      "addTestimonial": "Shto rekomandim",
+      "testimonialPublic": "E lejuar për publikim.",
+      "testimonialHidden": "Nuk shihet në faqe: shënoni kush e ka lejuar.",
+      "removeTestimonialAsk": "Të fshihet rekomandimi?"
+    },
+    "albums": {
+      "title": "Foto nga ngjarjet tona",
+      "filter": "Zgjidhni llojin e ngjarjes",
+      "all": "Të gjitha",
+      "categories": {
+        "WEDDING": "Dasma",
+        "ENGAGEMENT": "Fejesa",
+        "BIRTHDAY": "Ditëlindje",
+        "GRADUATION": "Diplomime",
+        "CORPORATE": "Ngjarje korporative",
+        "CONFERENCE": "Konferenca",
+        "OTHER": "Të tjera"
+      }
+    },
+    "testimonials": {
+      "title": "Çfarë thonë klientët tanë"
     }
   },
   "vendorOwner": {

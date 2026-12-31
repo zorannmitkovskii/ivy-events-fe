@@ -8481,7 +8481,8 @@
         "content": "Content",
         "projects": "Projects",
         "tags": "Tags",
-        "publish": "SEO & publishing"
+        "publish": "SEO & publishing",
+        "testimonials": "Recommendations"
       },
       "unsavedNote": "The site has not been saved yet. You are starting from sample copy — change it and save.",
       "contentHint": "Showing the sections the chosen layout uses. The others are kept and come back if you switch layout.",
@@ -8523,7 +8524,14 @@
         "seoTitle": "SEO title",
         "seoDescription": "SEO description",
         "cities": "Cities you work in",
-        "languages": "Languages you work in"
+        "languages": "Languages you work in",
+        "category": "Album",
+        "photoCaption": "Caption under the photo",
+        "photoAlt": "Description for those who cannot see the photo",
+        "approval": "Who allowed it to be published, and how",
+        "quote": "Recommendation",
+        "author": "Given by",
+        "about": "About which event"
       },
       "keywordsHint": "Comma-separated, at most {max}.",
       "addItem": "Add",
@@ -8566,7 +8574,36 @@
       "savedDraft": "Saved as a draft. Visitors will see it once you publish the changes.",
       "changedHint": "There are changes that are not published yet.",
       "publishChanges": "Publish the changes",
-      "willBeAt": "It will be at {address}."
+      "willBeAt": "It will be at {address}.",
+      "noCategory": "No album",
+      "approvalPlaceholder": "E.g. Mira, message of 12.10.2026",
+      "approvalHint": "It is not published without this. Only you see it.",
+      "photoPublic": "Allowed to be published · {day}",
+      "photoHidden": "Not on the site: enter who allowed it.",
+      "withdraw": "Take off the site",
+      "testimonialsHint": "Client recommendations are on the site only when it is written down who allowed them.",
+      "newTestimonial": "New recommendation",
+      "addTestimonial": "Add recommendation",
+      "testimonialPublic": "Allowed to be published.",
+      "testimonialHidden": "Not on the site: enter who allowed it.",
+      "removeTestimonialAsk": "Delete the recommendation?"
+    },
+    "albums": {
+      "title": "Photos from our events",
+      "filter": "Choose a kind of event",
+      "all": "All",
+      "categories": {
+        "WEDDING": "Weddings",
+        "ENGAGEMENT": "Engagements",
+        "BIRTHDAY": "Birthdays",
+        "GRADUATION": "Graduations",
+        "CORPORATE": "Corporate events",
+        "CONFERENCE": "Conferences",
+        "OTHER": "Other"
+      }
+    },
+    "testimonials": {
+      "title": "What our clients say"
     }
   },
   "vendorOwner": {

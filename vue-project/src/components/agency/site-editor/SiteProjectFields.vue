@@ -5,6 +5,13 @@
       <input v-model="project.title" maxlength="120" required />
     </label>
     <label class="se-field">
+      <span>{{ t('agencySite.editor.fields.category') }}</span>
+      <select v-model="project.category">
+        <option :value="null">{{ t('agencySite.editor.noCategory') }}</option>
+        <option v-for="key in PROJECT_CATEGORIES" :key="key" :value="key">{{ t(`agencySite.albums.categories.${key}`) }}</option>
+      </select>
+    </label>
+    <label class="se-field">
       <span>{{ t('agencySite.editor.fields.eventType') }}</span>
       <input v-model="project.eventType" maxlength="60" />
     </label>
@@ -26,6 +33,7 @@
 <script setup>
 /** A project's words: title, kind, place, description — and whether it is shown. */
 import { useI18n } from 'vue-i18n'
+import { PROJECT_CATEGORIES } from './portfolio'
 
 const project = defineModel({ type: Object, required: true })
 
@@ -52,6 +60,7 @@ const { t } = useI18n()
 }
 
 .se-field input:not([type='checkbox']),
+.se-field select,
 .se-field textarea {
   width: 100%;
   min-height: 36px;

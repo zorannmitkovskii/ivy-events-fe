@@ -57,7 +57,7 @@
       </div>
       <div class="am-case-grid">
         <div v-for="(project, i) in projects.slice(0, MAX_CASES)" :key="project.id">
-          <AmPhoto :url="firstPhoto(project)" :tint="i + 2" :label="project.title" />
+          <AmPhoto :url="firstPhoto(project)" :tint="i + 2" :label="project.media?.[0]?.alt || project.title" />
           <h3>{{ project.title }}</h3>
           <p>{{ projectMeta(project) }}</p>
         </div>
@@ -79,6 +79,9 @@
     </div>
   </section>
 
+  <SiteAlbums :site="site" />
+  <SiteTestimonials :site="site" />
+
   <section id="am-contact" class="am-contact">
     <div class="am-inner am-contact-grid">
       <div>
@@ -98,7 +101,9 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AmPhoto from './AmPhoto.vue'
 import AgencyInquiryForm from './AgencyInquiryForm.vue'
+import SiteAlbums from './SiteAlbums.vue'
 import SiteContact from './SiteContact.vue'
+import SiteTestimonials from './SiteTestimonials.vue'
 import { firstPhoto, imageOf, jumpTo, pad, projectMeta } from './siteView'
 
 const props = defineProps({

@@ -28,7 +28,7 @@
     <span v-if="content.projects?.eyebrow" class="am-eyebrow" style="color:#c6a46c">{{ content.projects.eyebrow }}</span>
     <h2>{{ content.projects?.title }}</h2>
     <div class="am-tiles">
-      <AmPhoto v-for="(tile, i) in tiles" :key="i" :url="tile.url" :tint="i" :label="tile.title">
+      <AmPhoto v-for="(tile, i) in tiles" :key="i" :url="tile.url" :tint="i" :label="tile.alt">
         <span>{{ tile.title }} / {{ pad(i) }}</span>
       </AmPhoto>
     </div>
@@ -43,6 +43,9 @@
       <p>{{ service.description }}</p>
     </div>
   </section>
+
+  <SiteAlbums :site="site" />
+  <SiteTestimonials :site="site" />
 
   <section id="am-contact" class="am-contact">
     <div class="am-inner am-contact-grid">
@@ -63,7 +66,9 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AmPhoto from './AmPhoto.vue'
 import AgencyInquiryForm from './AgencyInquiryForm.vue'
+import SiteAlbums from './SiteAlbums.vue'
 import SiteContact from './SiteContact.vue'
+import SiteTestimonials from './SiteTestimonials.vue'
 import { firstPhoto, imageOf, jumpTo, pad } from './siteView'
 
 const props = defineProps({
@@ -99,6 +104,7 @@ const tiles = computed(() => {
     (project.media?.length ? project.media : [{ url: null }]).map((media) => ({
       url: media.url,
       title: media.caption || project.title,
+      alt: media.alt || media.caption || project.title,
     })))
   return photos.slice(0, TILE_COUNT)
 })

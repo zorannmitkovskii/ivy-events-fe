@@ -20,6 +20,7 @@ const service = vi.hoisted(() => ({
   tagCatalog: vi.fn(),
   uploadImage: vi.fn(),
   createProject: vi.fn(),
+  updateProjectPhoto: vi.fn(),
 }))
 vi.mock('@/services/agencySite.service', () => ({ agencySiteService: service }))
 
@@ -59,7 +60,7 @@ describe('the agency site editor', () => {
   it('opens on the saved site, with a live preview in its layout', async () => {
     const wrapper = await render()
 
-    expect(wrapper.findAll('.se-tabs button').map((b) => b.text())).toEqual(['Layout', 'Content', 'Projects', 'Tags', 'SEO & publishing'])
+    expect(wrapper.findAll('.se-tabs button').map((b) => b.text())).toEqual(['Layout', 'Content', 'Projects', 'Recommendations', 'Tags', 'SEO & publishing'])
     expect(wrapper.find('.se-preview .agency-site').classes()).toContain('am-classic')
     expect(wrapper.find('.se-preview').text()).toContain('a clear plan.')
   })
@@ -123,6 +124,33 @@ describe('the agency site editor', () => {
     await flushPromises()
 
     expect(service.setTags).toHaveBeenCalledWith(['konferencii', 'svadbi'])
+  })
+
+  it('previews only the photos and recommendations somebody allowed', async () => {
+    service.view.mockResolvedValue(saved({
+      projects: [{ id: 'p1', title: 'Vineyard wedding', published: true, category: 'WEDDING', media: [
+        { id: 'm1', url: '/yes.jpg', alt: 'A table', approval: 'Mira' }, { id: 'm2', url: '/no.jpg' }] }],
+      testimonials: [{ id: 't1', quote: 'On time.', author: 'Mira', approval: 'Mira' }, { id: 't2', quote: 'Secret.', author: 'Petar' }],
+    }))
+    const preview = (await render()).find('.se-preview')
+
+    expect(preview.findAll('.am-album img').map((img) => [img.attributes('src'), img.attributes('alt')])).toEqual([['/yes.jpg', 'A table']])
+    expect(preview.find('.am-testimonials').text()).toContain('On time.')
+    expect(preview.text()).not.toContain('Secret.')
+  })
+
+  it('takes a photo off the site by clearing who allowed it', async () => {
+    const project = { id: 'p1', title: 'Vineyard wedding', published: true, media: [{ id: 'm1', url: '/yes.jpg', alt: 'A table', approval: 'Mira', approvedAt: '2026-10-12T10:00:00Z' }] }
+    service.view.mockResolvedValue(saved({ projects: [project] }))
+    service.updateProjectPhoto.mockResolvedValue({ ...project, media: [{ id: 'm1', url: '/yes.jpg', alt: 'A table' }] })
+    const wrapper = await render()
+    await tab(wrapper, 'Projects').trigger('click')
+    await wrapper.findAll('.se-project-head button').at(-1).trigger('click')
+    await wrapper.findAll('.se-photo-card button').find((b) => b.text() === 'Take off the site').trigger('click')
+    await flushPromises()
+
+    expect(service.updateProjectPhoto).toHaveBeenCalledWith('p1', 'm1', { caption: '', alt: 'A table', approval: '' })
+    expect(wrapper.find('.se-preview .am-album').exists()).toBe(false)
   })
 
   it('publishes, and then links to the live site', async () => {

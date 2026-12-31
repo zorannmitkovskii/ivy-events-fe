@@ -16,17 +16,23 @@
 
       <div v-if="openId === project.id" class="se-project-body">
         <ProjectFields v-model="drafts[project.id]" />
-        <div class="se-photos">
-          <figure v-for="media in project.media" :key="media.id">
-            <div class="se-photo" :style="{ backgroundImage: `url(&quot;${media.url}&quot;)` }"></div>
-            <figcaption>{{ media.caption }}</figcaption>
-            <button type="button" class="btn btn-ghost btn-sm" @click="removePhoto(project, media)">{{ t('agencySite.editor.remove') }}</button>
-          </figure>
-          <label v-if="project.media.length < MAX_PHOTOS" class="btn btn-ghost btn-sm se-upload">
-            + {{ t('agencySite.editor.addPhoto') }}
-            <input type="file" accept="image/jpeg,image/png,image/webp" @change="addPhoto(project, $event)" />
-          </label>
-        </div>
+        <ul v-if="project.media.length" class="se-photos">
+          <SitePhotoCard
+            v-for="(media, at) in project.media"
+            :key="media.id"
+            :photo="media"
+            :busy="busy"
+            :first="at === 0"
+            :last="at === project.media.length - 1"
+            @save="(words) => savePhoto(project, media, words)"
+            @move="(step) => movePhoto(project, at, step)"
+            @remove="removePhoto(project, media)"
+          />
+        </ul>
+        <label v-if="project.media.length < MAX_PHOTOS" class="btn btn-ghost btn-sm se-upload">
+          + {{ t('agencySite.editor.addPhoto') }}
+          <input type="file" accept="image/jpeg,image/png,image/webp" @change="addPhoto(project, $event)" />
+        </label>
         <div class="se-row">
           <button type="button" class="btn btn-ghost btn-sm se-danger" :disabled="busy" @click="remove(project)">{{ t('agencySite.editor.deleteProject') }}</button>
           <span class="se-spacer"></span>
@@ -60,6 +66,7 @@
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ProjectFields from './SiteProjectFields.vue'
+import SitePhotoCard from './SitePhotoCard.vue'
 import { agencySiteService } from '@/services/agencySite.service'
 import { getErrorMessage } from '@/services/apiError'
 
@@ -68,12 +75,14 @@ const MAX_PHOTOS = 12
 
 const projects = defineModel('projects', { type: Array, required: true })
 
+const emit = defineEmits(['changed'])
+
 const { t } = useI18n()
 const busy = ref(false)
 const error = ref('')
 const openId = ref(null)
 const drafts = reactive({})
-const blank = () => ({ title: '', eventType: '', city: '', description: '', published: true })
+const blank = () => ({ title: '', eventType: '', city: '', description: '', category: null, published: true })
 const fresh = ref(blank())
 
 function toggle(id) {
@@ -87,6 +96,7 @@ function toggle(id) {
     eventType: project.eventType || '',
     city: project.city || '',
     description: project.description || '',
+    category: project.category || null,
     published: project.published,
   }
   openId.value = id
@@ -101,6 +111,7 @@ async function run(action) {
   error.value = ''
   try {
     await action()
+    emit('changed')
   } catch (e) {
     error.value = getErrorMessage(e)
   } finally {
@@ -135,6 +146,15 @@ function addPhoto(project, event) {
   if (!file) return
   run(async () => replace(await agencySiteService.addProjectPhoto(project.id, file)))
 }
+
+const savePhoto = (project, media, words) => run(async () => replace(await agencySiteService.updateProjectPhoto(project.id, media.id, words)))
+
+const movePhoto = (project, index, step) => run(async () => {
+  const ids = project.media.map((media) => media.id)
+  const [id] = ids.splice(index, 1)
+  ids.splice(index + step, 0, id)
+  replace(await agencySiteService.reorderProjectPhotos(project.id, ids))
+})
 
 const removePhoto = (project, media) => run(async () => replace(await agencySiteService.removeProjectPhoto(project.id, media.id)))
 </script>
@@ -188,23 +208,9 @@ const removePhoto = (project, media) => run(async () => replace(await agencySite
 }
 
 .se-photos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.se-photos figure {
-  margin: 0;
-  width: 110px;
-  font-size: 11px;
-}
-
-.se-photo {
-  height: 74px;
-  border-radius: 8px;
-  background: center / cover no-repeat;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .se-upload {

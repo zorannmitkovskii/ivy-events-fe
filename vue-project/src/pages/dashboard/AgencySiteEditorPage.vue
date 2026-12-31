@@ -39,7 +39,9 @@
             @save="saveContent"
           />
 
-          <SiteProjectsEditor v-else-if="active === 'projects'" v-model:projects="projects" />
+          <SiteProjectsEditor v-else-if="active === 'projects'" v-model:projects="projects" @changed="portfolioChanged" />
+
+          <SiteTestimonialsEditor v-else-if="active === 'testimonials'" v-model:testimonials="testimonials" @changed="portfolioChanged" />
 
           <SiteTagsPicker v-else-if="active === 'tags'" :model-value="tagSlugs" :busy="busy" @save="saveTags" />
 
@@ -84,7 +86,7 @@
 /**
  * The agency's public site, for its owner (2026 agency microsite designs).
  *
- * <p>Five tabs, each saving to its own endpoint, and a live preview beside
+ * <p>Six tabs, each saving to its own endpoint, and a live preview beside
  * them drawn by the same component the public page uses. The preview follows
  * the draft, so the owner sees an edit before saving it.
  */
@@ -96,14 +98,15 @@ import AgencyMicrosite from '@/components/agency/microsite/AgencyMicrosite.vue'
 import SiteModelPicker from '@/components/agency/site-editor/SiteModelPicker.vue'
 import SiteContentEditor from '@/components/agency/site-editor/SiteContentEditor.vue'
 import SiteProjectsEditor from '@/components/agency/site-editor/SiteProjectsEditor.vue'
+import SiteTestimonialsEditor from '@/components/agency/site-editor/SiteTestimonialsEditor.vue'
 import SiteTagsPicker from '@/components/agency/site-editor/SiteTagsPicker.vue'
 import SitePublishPanel from '@/components/agency/site-editor/SitePublishPanel.vue'
-import { publicFields } from '@/components/agency/microsite/siteView'
+import { publicFields, publicPortfolio } from '@/components/agency/microsite/siteView'
 import { normalizeContent } from '@/components/agency/site-editor/normalizeContent'
 import { agencySiteService } from '@/services/agencySite.service'
 import { getErrorMessage } from '@/services/apiError'
 
-const TABS = ['model', 'content', 'projects', 'tags', 'publish']
+const TABS = ['model', 'content', 'projects', 'testimonials', 'tags', 'publish']
 const SETTINGS_FIELDS = ['slug', 'name', 'email', 'phone', 'address', 'city', 'seoTitle', 'seoDescription']
 
 const { t } = useI18n()
@@ -123,6 +126,7 @@ const model = ref('CLASSIC')
 const content = ref(normalizeContent({}))
 const imageUrls = ref({})
 const projects = ref([])
+const testimonials = ref([])
 const settings = ref({})
 
 const tagSlugs = computed(() => (view.value?.tags || []).map((tag) => tag.slug))
@@ -135,7 +139,7 @@ const previewSite = computed(() => ({
   model: model.value,
   content: content.value,
   imageUrls: imageUrls.value,
-  projects: projects.value.filter((project) => project.published),
+  ...publicPortfolio(projects.value, testimonials.value),
 }))
 
 /** Takes the server's answer as the new truth, drafts included. */
@@ -145,6 +149,7 @@ function adopt(next) {
   content.value = normalizeContent(next.content)
   imageUrls.value = { ...(next.imageUrls || {}) }
   projects.value = [...(next.projects || [])]
+  testimonials.value = [...(next.testimonials || [])]
   settings.value = Object.fromEntries(SETTINGS_FIELDS.map((field) => [field, next[field] || '']))
 }
 
@@ -159,6 +164,16 @@ async function run(action, doneMessage) {
     error.value = getErrorMessage(e)
   } finally {
     busy.value = false
+  }
+}
+
+/** The portfolio saves itself piece by piece; only whether it is all published is asked again. */
+async function portfolioChanged() {
+  try {
+    const next = await agencySiteService.view()
+    view.value = { ...view.value, changed: next.changed }
+  } catch {
+    // The status line waits for the next save; what was saved is saved.
   }
 }
 

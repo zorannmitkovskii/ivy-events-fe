@@ -41,6 +41,16 @@ export function publicFields(draft) {
   return Object.fromEntries(PUBLIC_FIELDS.map((field) => [field, draft?.[field]]))
 }
 
+/** The portfolio as a visitor gets it: shown projects, and of each only what somebody allowed. */
+export function publicPortfolio(projects, testimonials) {
+  const allowed = (items) => (items || []).filter((item) => item.approval)
+  return {
+    projects: (projects || []).filter((project) => project.published)
+      .map((project) => ({ ...project, media: allowed(project.media) })),
+    testimonials: allowed(testimonials),
+  }
+}
+
 /** "sq" → "албански", in the reader's language. */
 export function languageName(code, locale) {
   try {

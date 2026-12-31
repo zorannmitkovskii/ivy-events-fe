@@ -66,8 +66,28 @@ export const agencySiteService = {
     return api.put(`${SITE}/projects/order`, { ids }).then(unwrap)
   },
 
-  addProjectPhoto(id, file, caption) {
-    return upload(`${SITE}/projects/${encodeURIComponent(id)}/media`, file, { caption })
+  addProjectPhoto(id, file, words = {}) {
+    return upload(`${SITE}/projects/${encodeURIComponent(id)}/media`, file, words)
+  },
+
+  updateProjectPhoto(id, mediaId, words) {
+    return api.put(`${SITE}/projects/${encodeURIComponent(id)}/media/${encodeURIComponent(mediaId)}`, words).then(unwrap)
+  },
+
+  reorderProjectPhotos(id, ids) {
+    return api.put(`${SITE}/projects/${encodeURIComponent(id)}/media/order`, { ids }).then(unwrap)
+  },
+
+  createTestimonial(testimonial) {
+    return api.post(`${SITE}/testimonials`, testimonial).then(unwrap)
+  },
+
+  updateTestimonial(id, testimonial) {
+    return api.put(`${SITE}/testimonials/${encodeURIComponent(id)}`, testimonial).then(unwrap)
+  },
+
+  deleteTestimonial(id) {
+    return api.del(`${SITE}/testimonials/${encodeURIComponent(id)}`)
   },
 
   removeProjectPhoto(id, mediaId) {
