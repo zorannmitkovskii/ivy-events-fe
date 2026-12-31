@@ -8119,7 +8119,8 @@
       "APPROVAL_REFUSED": "The client did not approve: {title} ({eventName})",
       "ACCESS_GONE": "You no longer have access to what this notification is about.",
       "TASK_OVERDUE": "Past its deadline: {taskTitle} ({eventName})",
-      "TASK_MENTION": "You were mentioned in a task: {taskTitle} ({eventName})"
+      "TASK_MENTION": "You were mentioned in a task: {taskTitle} ({eventName})",
+      "LEAD_FOLLOW_UP": "Next contact with {name}: {action}"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -11244,5 +11245,26 @@
     "removeFile": "Delete the file {name}",
     "confirmComment": "Delete the comment?",
     "confirmFile": "Delete the file {name}?"
+  },
+  "leadTalks": {
+    "title": "Talks: {name}",
+    "internal": "Only your agency team sees them. The client does not.",
+    "agreed": "Agreed next",
+    "kind": "Kind",
+    "on": "When",
+    "body": "What you talked about",
+    "stepDone": "The previous step is done, nothing new for now",
+    "add": "Write down",
+    "none": "No talks written down yet.",
+    "then": "Next",
+    "needBoth": "For the next step enter both a description and a date.",
+    "open": "Talks and next contact",
+    "today": "Today",
+    "kinds": {
+      "CALL": "Call",
+      "MEETING": "Meeting",
+      "MESSAGE": "Message",
+      "NOTE": "Note"
+    }
   }
 }

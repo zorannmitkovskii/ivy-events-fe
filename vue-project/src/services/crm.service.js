@@ -55,6 +55,15 @@ export const crmService = {
     return api.post(`/crm/leads/${encodeURIComponent(leadId)}/owner`, { ownerId });
   },
 
+  /** What was talked about for one request, newest first (AG-69). Writing answers with the whole list. */
+  talks(leadId) {
+    return api.get(`/crm/leads/${encodeURIComponent(leadId)}/talks`);
+  },
+
+  writeTalk(leadId, talk) {
+    return api.post(`/crm/leads/${encodeURIComponent(leadId)}/talks`, talk);
+  },
+
   lossReasons() {
     return api.get("/crm/leads/loss-reasons");
   },

@@ -31,6 +31,7 @@ const NOTICES = {
   TASK_TODAY: ['DEADLINE', task],
   TASK_OVERDUE: ['DEADLINE', task],
   AGENCY_TASKS_OVERDUE: ['DEADLINE', () => ({ path: 'agency/tasks' })],
+  LEAD_FOLLOW_UP: ['DEADLINE', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],
   AGENCY_EVENT_DEADLINE: ['DEADLINE', overview],
   AGENCY_SITE_INQUIRY: ['REQUEST', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],
   EVENT_CONNECTED_AGENCY: ['REQUEST', overview],

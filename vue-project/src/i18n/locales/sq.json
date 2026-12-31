@@ -8119,7 +8119,8 @@
       "APPROVAL_REFUSED": "Klienti nuk miratoi: {title} ({eventName})",
       "ACCESS_GONE": "Nuk keni më qasje në përmbajtjen e këtij njoftimi.",
       "TASK_OVERDUE": "Kaloi afati: {taskTitle} ({eventName})",
-      "TASK_MENTION": "Ju përmendën në një detyrë: {taskTitle} ({eventName})"
+      "TASK_MENTION": "Ju përmendën në një detyrë: {taskTitle} ({eventName})",
+      "LEAD_FOLLOW_UP": "Kontakti i radhës me {name}: {action}"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -11244,5 +11245,26 @@
     "removeFile": "Fshi skedarin {name}",
     "confirmComment": "Të fshihet komenti?",
     "confirmFile": "Të fshihet skedari {name}?"
+  },
+  "leadTalks": {
+    "title": "Bisedat: {name}",
+    "internal": "I sheh vetëm ekipi i agjencisë. Klienti nuk i sheh.",
+    "agreed": "Hapi i rënë dakord",
+    "kind": "Lloji",
+    "on": "Kur",
+    "body": "Për çfarë biseduat",
+    "stepDone": "Hapi i mëparshëm u krye, për tani s’ka hap të ri",
+    "add": "Shëno",
+    "none": "Ende nuk ka biseda të shënuara.",
+    "then": "Më pas",
+    "needBoth": "Për hapin tjetër shkruani edhe përshkrimin edhe datën.",
+    "open": "Bisedat dhe kontakti i radhës",
+    "today": "Sot",
+    "kinds": {
+      "CALL": "Telefonatë",
+      "MEETING": "Takim",
+      "MESSAGE": "Mesazh",
+      "NOTE": "Shënim"
+    }
   }
 }
