@@ -57,6 +57,18 @@
       </ul>
     </section>
 
+    <section v-if="view.files?.length" class="card" data-testid="space-files">
+      <h2>{{ t('clientSpace.files') }}</h2>
+      <ul>
+        <li v-for="paper in view.files" :key="paper.id" class="paper">
+          <span>{{ paper.title }}<small>{{ [t(`eventPapers.kind.${paper.category}`), t('offers.version', { n: paper.version }), paper.openUntil && t('eventPapers.openUntil', { date: dayText(paper.openUntil, locale) })].filter(Boolean).join(' · ') }}</small></span>
+          <button v-if="!preview" type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="$emit('file', paper)">{{ paper.fileName }}</button>
+        </li>
+      </ul>
+    </section>
+
+    <ClientGuestList v-if="view.guests" :guests="view.guests" :may="!preview && view.level === 'DECIDE'" :busy="busy" @ask="(id, wish) => $emit('askGuest', id, wish)" @withdraw="$emit('withdrawGuest', $event)" />
+
     <slot />
 
     <section class="card" data-testid="space-contact">
@@ -76,6 +88,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ApprovalContent from '@/components/clientspace/ApprovalContent.vue'
+import ClientGuestList from '@/components/clientspace/ClientGuestList.vue'
 import { dayText, momentText } from '@/composables/useAdminNames'
 import { formatMoney } from '@/utils/agencyFormat.js'
 
@@ -85,16 +98,16 @@ const props = defineProps({
   preview: { type: Boolean, default: false },
   busy: { type: Boolean, default: false },
 })
-defineEmits(['offer', 'document'])
+defineEmits(['offer', 'document', 'file', 'askGuest', 'withdrawGuest'])
 const { t, locale } = useI18n()
 
 const waiting = computed(() => props.view.offers.filter((one) => one.open))
 const approvals = computed(() => props.view.approvals ?? [])
 const asked = computed(() => approvals.value.filter((one) => one.open))
-const empty = computed(() => !approvals.value.length && !props.view.tasks.length && !props.view.offers.length && !props.view.documents.length)
+const empty = computed(() => !approvals.value.length && !props.view.tasks.length && !props.view.offers.length && !props.view.documents.length && !props.view.files?.length && !props.view.guests)
 /** What is ahead first, by day; what is finished last. */
 const tasks = computed(() => [...props.view.tasks].sort((a, b) => a.done - b.done || (a.date ?? '9').localeCompare(b.date ?? '9')))
-const approvalName = (one) => (one.kind ? t(`approvals.kind.${one.kind}`) : one.title)
+const approvalName = (one) => (one.kind === 'CONCEPT' ? `${t('approvals.kind.CONCEPT')}: ${one.title}` : one.kind ? t(`approvals.kind.${one.kind}`) : one.title)
 const offerName = (one) => one.offer.title || t('clientSpace.offer')
 </script>
 

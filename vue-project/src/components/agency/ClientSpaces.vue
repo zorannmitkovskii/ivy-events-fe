@@ -73,7 +73,7 @@ import { inviteLink } from '@/services/agencyInvite.service'
 import { getErrorMessage } from '@/services/apiError'
 import { clientSpacesService } from '@/services/clientSpaces.service'
 
-const KINDS = ['OFFER', 'CONTRACT', 'TASK']
+const KINDS = ['OFFER', 'CONTRACT', 'FILE', 'GUEST_COUNTS', 'GUEST_LIST', 'TASK']
 
 const props = defineProps({
   /** The client's card: people, requests and events. */
@@ -106,7 +106,7 @@ const unseen = computed(() => desk.value.shared.filter((one) => !desk.value.choi
 const items = () => desk.value.choices.filter((one) => picked.value.includes(keyOf(one))).map(({ kind, id }) => ({ kind, id }))
 
 function detail(choice) {
-  if (choice.kind === 'OFFER') return t('offers.version', { n: choice.detail })
+  if (choice.kind === 'OFFER' || choice.kind === 'FILE') return t('offers.version', { n: choice.detail })
   return choice.kind === 'CONTRACT' ? t(`contracts.status.${choice.detail}`) : dayText(choice.detail, locale.value)
 }
 

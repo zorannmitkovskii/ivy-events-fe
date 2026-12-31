@@ -2124,7 +2124,8 @@
     "upgradeTo": "Kaloni në „{plan}“",
     "upgradeToBody": "Me galeri QR Premium për fotot e mysafirëve. Paguani vetëm diferencën.",
     "calendar": "Kalendari",
-    "moodboard": "Frymëzime"
+    "moodboard": "Frymëzime",
+    "documents": "Dokumentet"
   },
   "admin": {
     "sidebar": {
@@ -5129,7 +5130,8 @@
       "CRM_CLIENTS_IMPORTED": "Klientë të importuar",
       "CRM_CLIENTS_EXPORTED": "Klientë të eksportuar",
       "PROPOSAL_RETURNED": "Oferta u kthye për ndryshim",
-      "event_day_pack_taken": "U shkarkua fleta për ditën e eventit"
+      "event_day_pack_taken": "U shkarkua fleta për ditën e eventit",
+      "event_guest_proposal_decided": "U përgjigj propozimit për të ftuarin"
     },
     "entities": {
       "event": "Ngjarje",
@@ -5520,7 +5522,7 @@
   },
   "approvals": {
     "title": "Miratimet",
-    "subtitle": "Menyja, programi, buxheti dhe ftesa që klienti duhet t'i miratojë.",
+    "subtitle": "Menyja, programi, buxheti, ftesa dhe koncepti që klienti duhet t’i miratojë.",
     "ask": "Kërko miratim",
     "what": "Çfarë miratohet",
     "whom": "Kush miraton",
@@ -5537,7 +5539,8 @@
       "MENU": "Menyja",
       "PROGRAMME": "Programi",
       "BUDGET": "Buxheti",
-      "INVITATION": "Ftesa"
+      "INVITATION": "Ftesa",
+      "CONCEPT": "Koncepti"
     },
     "emptyMENU": "Shkruani menynë më lart.",
     "emptyPROGRAMME": "Programi ende s'ka pika të publikuara. Pikat vetëm për ekipin nuk dërgohen.",
@@ -5566,7 +5569,10 @@
     "empty": "Ende s'ka kërkesa.",
     "openInvitation": "Hape ftesën",
     "emptyINVITATION": "Për këtë event ende s'është zgjedhur dizajni i ftesës.",
-    "leftOutINVITATION": "Miratimi nuk e paguan dhe nuk e publikon ftesën. Nëse më vonë ndryshoni datën, adresën ose dizajnin, duhet miratim i ri."
+    "leftOutINVITATION": "Miratimi nuk e paguan dhe nuk e publikon ftesën. Nëse më vonë ndryshoni datën, adresën ose dizajnin, duhet miratim i ri.",
+    "concept": "Cili koleksion",
+    "emptyCONCEPT": "Ende nuk ka koleksion. Krijojeni te tabela e frymëzimit.",
+    "leftOutCONCEPT": "Klienti sheh vetëm këtë koleksion, siç është tani. Ndryshimet e mëvonshme nuk i shfaqen."
   },
   "blog": {
     "title": "Blogu",
@@ -8171,7 +8177,8 @@
       "CONTRACT_ENDING": "Kontrata „{title}“ me {name} vlen deri më {date}",
       "OFFER_ACCEPTED": "Oferta u pranua: {name}, versioni {version}",
       "OFFER_RETURNED": "Klienti kërkon ndryshim të ofertës: {name}, versioni {version}",
-      "CLIENT_MESSAGE": "{name} ju shkroi për „{title}“"
+      "CLIENT_MESSAGE": "{name} ju shkroi për „{title}“",
+      "CLIENT_GUEST_CHANGE": "{name} propozon ndryshim te të ftuarit e „{eventName}“"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -11523,7 +11530,8 @@
     "returnedBy": "Ndryshim i kërkuar nga {name}, {at}",
     "returned": "Kthyer për ndryshim",
     "you": "klienti",
-    "changedMeanwhile": "Përgjigjja nuk u ruajt. Më poshtë është gjendja tani; kontrollojeni dhe provoni përsëri."
+    "changedMeanwhile": "Përgjigjja nuk u ruajt. Më poshtë është gjendja tani; kontrollojeni dhe provoni përsëri.",
+    "files": "Dokumentet e ngjarjes"
   },
   "clientSpaces": {
     "title": "Hapësira për klientin",
@@ -11564,7 +11572,10 @@
     "kind": {
       "OFFER": "Ofertat",
       "CONTRACT": "Kontratat dhe anekset",
-      "TASK": "Detyrat dhe afatet"
+      "TASK": "Detyrat dhe afatet",
+      "FILE": "Dokumentet",
+      "GUEST_COUNTS": "Të ftuarit: vetëm numrat",
+      "GUEST_LIST": "Të ftuarit: lista me emra"
     }
   },
   "clientTalks": {
@@ -11666,5 +11677,86 @@
     "contactPhone": "Telefoni",
     "contactAdd": "Shto kontakt",
     "contactRemove": "Të fshihet kontakti “{name}”?"
+  },
+  "clientGuests": {
+    "title": "Të ftuarit",
+    "confirmed": "Vijnë",
+    "waiting": "Pa përgjigje",
+    "declined": "Nuk vijnë",
+    "total": "Gjithsej",
+    "find": "Kërko sipas emrit",
+    "people": "{n} persona",
+    "noTable": "Pa tavolinë",
+    "suggest": "Propozo ndryshim",
+    "name": "Emri",
+    "comes": "Pjesëmarrja",
+    "table": "Tavolina",
+    "free": "{n} vende të lira",
+    "note": "Mesazh për agjencinë",
+    "means": "Ky është propozim. Lista ndryshon vetëm kur agjencia ta pranojë.",
+    "send": "Dërgo propozimin",
+    "withdraw": "Tërhiq propozimin",
+    "more": "Shfaq më shumë ({n})",
+    "status": {
+      "PENDING": "Ende i paftuar",
+      "INVITED": "Pret përgjigje",
+      "CONFIRMED": "Vjen",
+      "DECLINED": "Nuk vjen"
+    },
+    "state": {
+      "WAITING": "Pret agjencinë",
+      "ACCEPTED": "Pranuar",
+      "REFUSED": "Refuzuar"
+    }
+  },
+  "guestWishes": {
+    "title": "Propozime nga klienti",
+    "moved": "I ftuari ka ndryshuar pasi u dërgua propozimi:",
+    "why": "Arsyeja (klienti e sheh)",
+    "accept": "Prano",
+    "refuse": "Refuzo",
+    "answered": "Të përgjigjura ({n})"
+  },
+  "eventPapers": {
+    "title": "Dokumentet",
+    "subtitle": "Kontrata, plane dhe skica për ngjarjen. Klienti sheh vetëm atë që ndani.",
+    "add": "Shto dokument",
+    "name": "Titulli",
+    "category": "Lloji",
+    "until": "Klienti mund ta hapë deri më",
+    "file": "Skedari",
+    "hint": "Dokumentin e ri e sheh vetëm ekipi juaj. Deri në 15 MB.",
+    "openUntil": "I disponueshëm deri më {date}",
+    "internal": "E sheh vetëm ekipi",
+    "seenBy": "E sheh: {names}",
+    "share": "Ndaje me klientin",
+    "who": "Kush do ta shohë „{title}“, versioni {n}?",
+    "replaces": "Secili sheh vetëm një version. Ky zëvendëson versionin që shihte deri tani.",
+    "newVersion": "Shto version",
+    "empty": "Nuk ka dokumente",
+    "emptyBody": "Ngarkoni një kontratë, plan salle ose skicë.",
+    "nobody": "Nuk ka me kë të ndahet. Te „Klientët“ ftojeni klientin në një hapësirë për këtë ngjarje.",
+    "confirmDelete": "„{title}“ dhe të gjitha versionet e tij do të fshihen dhe klienti nuk do t’i shohë më.",
+    "tooLarge": "Skedari është më i madh se 15 MB.",
+    "kind": {
+      "CONTRACT": "Kontrata",
+      "VENUE": "Vendi",
+      "VENDOR": "Furnitorë",
+      "DESIGN": "Dizajni",
+      "GUESTS": "Të ftuarit",
+      "OTHER": "Tjetër"
+    }
+  },
+  "collections": {
+    "title": "Koleksionet",
+    "lead": "Mblidhni foto, ngjyra dhe lidhje në një ide për klientin.",
+    "add": "Koleksion i ri",
+    "name": "Emri",
+    "description": "Përshkrimi",
+    "pick": "Çfarë përfshihet",
+    "picture": "Foto",
+    "source": "Burimi",
+    "send": "Dërgo për miratim",
+    "confirmDelete": "Koleksioni „{name}“ do të fshihet. Fotot mbeten në tabelë, ndërsa versionet e dërguara te klienti."
   }
 }

@@ -47,6 +47,8 @@
 
       <WaitingReplies v-if="!isDemo" :event-id="String(eventId || '')" @changed="run" />
 
+      <GuestWishes v-if="isStaff && !isDemo" :event-id="String(eventId || '')" @changed="run" />
+
       <GuestsToolbar
         v-model="filters"
         :tables="tables"
@@ -199,6 +201,7 @@ import { onboardingStore } from "@/store/onboarding.store";
 
 import GuestsToolbar from "@/components/dashboard/guests/GuestsToolbar.vue";
 import GuestsTable from "@/components/dashboard/guests/GuestsTable.vue";
+import GuestWishes from "@/components/dashboard/guests/GuestWishes.vue";
 import WaitingReplies from "@/components/dashboard/guests/WaitingReplies.vue";
 import GuestImportModal from "@/components/dashboard/guests/GuestImportModal.vue";
 import RemindModal from "@/components/dashboard/guests/RemindModal.vue";

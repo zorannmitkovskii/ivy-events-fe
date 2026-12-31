@@ -39,6 +39,7 @@ export const AUDIT_ACTIONS = [
   'event.household.deleted',
   'event.catering_report.downloaded',
   'event.day_pack.taken',
+  'event.guest_proposal.decided',
   'EVENT_OWNERSHIP_TRANSFERRED',
   'EVENT_PRIMARY_ORGANIZER_ASSIGNED',
   'POST_EVENT_PACKAGE_CANCELLED',

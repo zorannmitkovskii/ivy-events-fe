@@ -2304,7 +2304,8 @@
     "upgradeTo": "Upgrade to “{plan}”",
     "upgradeToBody": "With a Premium QR gallery for your guests’ photos. You pay only the difference.",
     "calendar": "Calendar",
-    "moodboard": "Moodboard"
+    "moodboard": "Moodboard",
+    "documents": "Documents"
   },
   "admin": {
     "sidebar": {
@@ -5129,7 +5130,8 @@
       "CRM_CLIENTS_IMPORTED": "Clients imported",
       "CRM_CLIENTS_EXPORTED": "Clients exported",
       "PROPOSAL_RETURNED": "Offer sent back for changes",
-      "event_day_pack_taken": "Day sheet downloaded"
+      "event_day_pack_taken": "Day sheet downloaded",
+      "event_guest_proposal_decided": "Answered a guest suggestion"
     },
     "entities": {
       "event": "Event",
@@ -5520,7 +5522,7 @@
   },
   "approvals": {
     "title": "Approvals",
-    "subtitle": "The menu, programme, budget and invitation your client should approve.",
+    "subtitle": "The menu, programme, budget, invitation and concept your client should approve.",
     "ask": "Ask for approval",
     "what": "What is approved",
     "whom": "Who approves",
@@ -5537,7 +5539,8 @@
       "MENU": "Menu",
       "PROGRAMME": "Programme",
       "BUDGET": "Budget",
-      "INVITATION": "Invitation"
+      "INVITATION": "Invitation",
+      "CONCEPT": "Concept"
     },
     "emptyMENU": "Write the menu above.",
     "emptyPROGRAMME": "The programme has no published items yet. Team-only items are not sent.",
@@ -5566,7 +5569,10 @@
     "empty": "No requests yet.",
     "openInvitation": "Open the invitation",
     "emptyINVITATION": "No invitation design has been chosen for this event yet.",
-    "leftOutINVITATION": "Approving does not pay for or publish the invitation. If you later change the date, address or design, a new approval is needed."
+    "leftOutINVITATION": "Approving does not pay for or publish the invitation. If you later change the date, address or design, a new approval is needed.",
+    "concept": "Which collection",
+    "emptyCONCEPT": "There is no collection yet. Make one on the inspiration board.",
+    "leftOutCONCEPT": "The client sees only this collection, as it is now. Later changes do not reach them."
   },
   "blog": {
     "title": "Blog",
@@ -8171,7 +8177,8 @@
       "CONTRACT_ENDING": "The contract “{title}” with {name} is valid until {date}",
       "OFFER_ACCEPTED": "Offer accepted: {name}, version {version}",
       "OFFER_RETURNED": "The client asks for changes to the offer: {name}, version {version}",
-      "CLIENT_MESSAGE": "{name} wrote to you about “{title}”"
+      "CLIENT_MESSAGE": "{name} wrote to you about “{title}”",
+      "CLIENT_GUEST_CHANGE": "{name} suggests a change to the guests of “{eventName}”"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -11523,7 +11530,8 @@
     "returnedBy": "Changes requested by {name}, {at}",
     "returned": "Changes requested",
     "you": "the client",
-    "changedMeanwhile": "Your answer was not saved. Below is how things stand now; check it and try again."
+    "changedMeanwhile": "Your answer was not saved. Below is how things stand now; check it and try again.",
+    "files": "Event documents"
   },
   "clientSpaces": {
     "title": "Client space",
@@ -11564,7 +11572,10 @@
     "kind": {
       "OFFER": "Offers",
       "CONTRACT": "Contracts and annexes",
-      "TASK": "Tasks and dates"
+      "TASK": "Tasks and dates",
+      "FILE": "Documents",
+      "GUEST_COUNTS": "Guests: numbers only",
+      "GUEST_LIST": "Guests: list with names"
     }
   },
   "clientTalks": {
@@ -11666,5 +11677,86 @@
     "contactPhone": "Phone",
     "contactAdd": "Add contact",
     "contactRemove": "Delete the contact “{name}”?"
+  },
+  "clientGuests": {
+    "title": "Guests",
+    "confirmed": "Coming",
+    "waiting": "No answer yet",
+    "declined": "Not coming",
+    "total": "Total",
+    "find": "Search by name",
+    "people": "{n} people",
+    "noTable": "No table",
+    "suggest": "Suggest a change",
+    "name": "Name",
+    "comes": "Attendance",
+    "table": "Table",
+    "free": "{n} free seats",
+    "note": "Message to the agency",
+    "means": "This is a suggestion. The list changes only once the agency accepts it.",
+    "send": "Send suggestion",
+    "withdraw": "Withdraw suggestion",
+    "more": "Show more ({n})",
+    "status": {
+      "PENDING": "Not invited yet",
+      "INVITED": "Waiting for an answer",
+      "CONFIRMED": "Coming",
+      "DECLINED": "Not coming"
+    },
+    "state": {
+      "WAITING": "Waiting for the agency",
+      "ACCEPTED": "Accepted",
+      "REFUSED": "Declined"
+    }
+  },
+  "guestWishes": {
+    "title": "Suggestions from the client",
+    "moved": "The guest has changed since this was suggested:",
+    "why": "Reason (the client sees it)",
+    "accept": "Accept",
+    "refuse": "Decline",
+    "answered": "Answered ({n})"
+  },
+  "eventPapers": {
+    "title": "Documents",
+    "subtitle": "Contracts, plans and drafts for the event. The client sees only what you share.",
+    "add": "Add a document",
+    "name": "Title",
+    "category": "Type",
+    "until": "The client can open it until",
+    "file": "File",
+    "hint": "A new document is visible to your team only. Up to 15 MB.",
+    "openUntil": "Available until {date}",
+    "internal": "Only the team sees it",
+    "seenBy": "Seen by: {names}",
+    "share": "Share with a client",
+    "who": "Who will see “{title}”, version {n}?",
+    "replaces": "Each person sees one version only. This replaces the version they saw before.",
+    "newVersion": "Add a version",
+    "empty": "No documents",
+    "emptyBody": "Upload a contract, a floor plan or a draft.",
+    "nobody": "There is nobody to share with. In “Clients”, invite the client to a space for this event.",
+    "confirmDelete": "“{title}” and all its versions will be deleted, and the client will no longer see them.",
+    "tooLarge": "The file is larger than 15 MB.",
+    "kind": {
+      "CONTRACT": "Contracts",
+      "VENUE": "Venue",
+      "VENDOR": "Vendors",
+      "DESIGN": "Design",
+      "GUESTS": "Guests",
+      "OTHER": "Other"
+    }
+  },
+  "collections": {
+    "title": "Collections",
+    "lead": "Put pictures, colours and links together as one idea for the client.",
+    "add": "New collection",
+    "name": "Name",
+    "description": "Description",
+    "pick": "What goes in",
+    "picture": "Picture",
+    "source": "Source",
+    "send": "Send for approval",
+    "confirmDelete": "The collection “{name}” will be deleted. The pictures stay on the board, and the versions already sent stay with the client."
   }
 }

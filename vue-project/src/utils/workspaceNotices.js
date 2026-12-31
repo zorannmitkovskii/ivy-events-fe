@@ -36,6 +36,7 @@ const NOTICES = {
   AGENCY_EVENT_DEADLINE: ['DEADLINE', overview],
   AGENCY_SITE_INQUIRY: ['REQUEST', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],
   CLIENT_MESSAGE: ['REQUEST', (params) => ({ path: 'agency/pipeline', query: { view: 'clients', client: params.clientId } })],
+  CLIENT_GUEST_CHANGE: ['REQUEST', inEvent('guests')],
   EVENT_CONNECTED_AGENCY: ['REQUEST', overview],
   QUOTE_RECEIVED: ['REQUEST', inEvent('quotes')],
   VENDOR_INQUIRY_RECEIVED: ['REQUEST', vendorInbox],

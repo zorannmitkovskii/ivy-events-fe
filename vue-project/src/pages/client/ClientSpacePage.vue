@@ -21,7 +21,7 @@
         <template v-else-if="view">
           <h1>{{ view.title }}</h1>
           <p v-if="view.date" class="when">{{ dayText(view.date, locale) }}</p>
-          <ClientSpaceView :view="view" :busy="busy" @offer="offer" @document="document">
+          <ClientSpaceView :view="view" :busy="busy" @offer="offer" @document="document" @file="file" @ask-guest="askGuest" @withdraw-guest="withdrawGuest">
             <template #offer="{ one }"><OfferAnswer :key="one.offer.id" :one="one" :may="view.level === 'DECIDE'" :busy="busy" @accept="accept" @return="giveBack" /></template>
             <template #approval="{ one }"><ApprovalAnswer v-if="one.open" :key="one.id" :may="view.level === 'DECIDE'" :busy="busy" @answer="(yes, comment) => decide(one, yes, comment)" /></template>
             <SpaceTalks :space-id="spaceId" />
@@ -138,6 +138,11 @@ const decide = (one, yes, comment) => answer(() => clientSpacesService.decide(sp
 
 const offer = (one) => take(() => clientSpacesService.offerPdf(spaceId.value, one.id), `ponuda-v${one.version}.pdf`)
 const document = (paper, signed) => take(() => clientSpacesService.document(spaceId.value, paper.id, signed), signed ? paper.signedName : paper.fileName)
+
+const file = (paper) => take(() => clientSpacesService.file(spaceId.value, paper.id), paper.fileName)
+
+const askGuest = (id, wish) => run(() => clientSpacesService.askGuest(spaceId.value, id, wish), answered)
+const withdrawGuest = (id) => answer(() => clientSpacesService.withdrawGuest(spaceId.value, id))
 
 function leave() {
   logout()
