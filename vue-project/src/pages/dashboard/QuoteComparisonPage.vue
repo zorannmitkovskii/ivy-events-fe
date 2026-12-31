@@ -53,14 +53,14 @@
             <td class="money muted">{{ row.depositAmount ? money(row.depositAmount, row.currency) : '—' }}</td>
 
             <td class="actions">
-              <button type="button" class="deal-btn deal-btn--main" :disabled="busy" :data-testid="`accept-${row.quoteId}`" @click="accept(row)">{{ t('quotes.accept') }}</button>
-              <button type="button" class="deal-btn deal-btn--quiet" :disabled="busy" @click="decline(row)">{{ t('quotes.decline') }}</button>
+              <OfferDecision :quote-id="row.quoteId" status="SENT" :vendor="row.vendorName" :total="money(row.total, row.currency)" :busy="busy" v-on="answers" />
             </td>
           </tr>
         </tbody>
       </table>
       </div>
 
+      <p class="explain">{{ t('deals.priceIsNotDate') }}</p>
       <p class="explain">{{ t('quotes.comparableExplain') }}</p>
 
       <section class="details">
@@ -89,6 +89,8 @@
           </div>
           <p class="deal__asked">{{ t('deals.askedOn', { date: formatDay(deal.askedAt, locale) }) }}<template v-if="deal.quote"> · {{ money(deal.quote.total, deal.quote.currency) }}</template></p>
           <BookingCard v-if="deal.booking" side="client" :booking="deal.booking" :currency="deal.quote?.currency" @changed="load" />
+          <OfferDecision v-if="deal.quote?.status === 'EXPIRED'" :quote-id="deal.quote.id" status="EXPIRED" :vendor="deal.vendorName || ''" :busy="busy" v-on="answers" />
+          <OfferVersions v-if="deal.quote" :key="`${deal.quote.id}-${deal.quote.status}`" :inquiry-id="deal.inquiryId" />
           <DealThread :inquiry-id="deal.inquiryId" :vendor-name="deal.vendorName || ''" />
         </li>
       </ul>
@@ -108,12 +110,13 @@ import EventServicesPanel from '@/components/agency/EventServicesPanel.vue'
 import { useKeepsVendors } from '@/composables/useKeepsVendors'
 import EventVendorContacts from '@/components/vendor/EventVendorContacts.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import OfferDecision from '@/components/deals/OfferDecision.vue'
+import OfferVersions from '@/components/deals/OfferVersions.vue'
 import DealThread from '@/components/deals/DealThread.vue'
 import BookingCard from '@/components/deals/BookingCard.vue'
 import { quotesService } from '@/services/quotes.service'
 import { usePublicContent } from '@/composables/usePublicContent'
 import { bookingsService } from '@/services/bookings.service'
-import { confirmDialog } from '@/composables/useConfirm'
 import { onboardingStore } from '@/store/onboarding.store'
 import { formatDay, formatMoney } from '@/utils/agencyFormat'
 
@@ -181,15 +184,11 @@ async function decide(action) {
   busy.value = false
 }
 
-async function accept(row) {
-  const question = t('deals.acceptConfirm', { vendor: row.vendorName, total: money(row.total, row.currency) })
-  if (await confirmDialog(question, { confirmLabel: t('quotes.accept') })) await decide(() => quotesService.accept(row.quoteId))
-}
-
-async function decline(row) {
-  if (await confirmDialog(t('deals.declineConfirm', { vendor: row.vendorName }), { danger: true, confirmLabel: t('quotes.decline') })) {
-    await decide(() => quotesService.decline(row.quoteId, null))
-  }
+/** The offer's own buttons ask and explain; this page only carries the answer. */
+const answers = {
+  accept: (id) => decide(() => quotesService.accept(id)),
+  decline: (id, reason) => decide(() => quotesService.decline(id, reason)),
+  correction: (id, note) => decide(() => quotesService.correction(id, note)),
 }
 
 /** The one line that says what happens next. */

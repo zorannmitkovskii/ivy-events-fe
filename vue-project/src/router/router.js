@@ -130,6 +130,9 @@ const routes = [
       // AG-88: what a vendor of an agency has to do; its link is the key to it.
       { path: "work-order/:token", name: "workOrder", component: () => import("@/pages/WorkOrderPage.vue"), meta: { seo: "private" },
         beforeEnter: () => { window.ivyDisableAnalytics?.(); } },
+      // VD-20: an offer to a client without an account; its link is the key to it.
+      { path: "offer/:token", name: "guestOffer", component: () => import("@/pages/GuestOfferPage.vue"), meta: { seo: "private" },
+        beforeEnter: () => { window.ivyDisableAnalytics?.(); } },
       // TD-19: a free "Save the Date", and what its guests open.
       { path: "save-the-date", name: "saveTheDate", component: () => import("@/pages/save-the-date/SaveTheDatePage.vue") },
       { path: "std/:code", name: "stdGuest", component: () => import("@/pages/save-the-date/GuestSaveTheDatePage.vue"), meta: { seo: "private" } },

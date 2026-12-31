@@ -167,8 +167,8 @@
             <p class="note">{{ t('vendorWork.inbox.replyNote') }}</p>
           </form>
 
-          <!-- Only somebody with an account can accept a quote; a microsite visitor gets it in the reply. -->
-          <VendorQuotePanel v-if="!isAnonymous(selected) && selected.status !== 'DECLINED'" :inquiry-id="selected.id" :may-write="can('vendor:quotes')" @changed="refresh" />
+          <!-- A client without an account answers the offer on its own link. -->
+          <VendorQuotePanel v-if="selected.status !== 'DECLINED'" :inquiry-id="selected.id" :offer-path="selected.offerPath || ''" :may-write="can('vendor:quotes')" @changed="refresh" />
           <form class="own-note" @submit.prevent="saveNote">
             <label class="field">
               <span>{{ t('vendorWork.inbox.ownNote') }}</span>
@@ -488,7 +488,7 @@ async function saveNote() {
  * organizer's side as well. Microsite inquiries have nobody signed in to
  * receive one, so they get the pipeline alone.
  */
-/** Sent without an account: replies go by e-mail and there is nobody to accept a quote. */
+/** Sent without an account: replies go by e-mail, offers by a link of their own. */
 const isAnonymous = (inquiry) => (inquiry.source || 'IVY') !== 'IVY'
 
 const awaitsDecision = computed(() => selected.value?.source === 'IVY' && selected.value?.status === 'SENT')

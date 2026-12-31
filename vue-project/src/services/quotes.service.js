@@ -42,4 +42,9 @@ export const quotesService = {
   decline(quoteId, reason) {
     return api.post(`/quotes/${encodeURIComponent(quoteId)}/decline`, { reason });
   },
+
+  /** Sends the offer back with what should be different; an expired one can only be asked for again. */
+  correction(quoteId, note) {
+    return api.post(`/quotes/${encodeURIComponent(quoteId)}/correction`, { note });
+  },
 };

@@ -5430,7 +5430,8 @@
       "ACCEPTED": "Accepted",
       "DECLINED": "Declined",
       "EXPIRED": "Expired",
-      "SUPERSEDED": "Replaced"
+      "SUPERSEDED": "Replaced",
+      "CORRECTION": "Change requested"
     },
     "quoteTitle": "Quote",
     "writeQuote": "Write a quote",
@@ -5471,7 +5472,27 @@
     "discount": "Discount",
     "tax": "Tax",
     "term": "Date and time",
-    "terms": "Terms"
+    "terms": "Terms",
+    "answer": {
+      "correction": "Ask for a change",
+      "correctionEffect": "The offer goes back to {vendor} and cannot be accepted until a new version arrives. This does not hold the date.",
+      "correctionWords": "What should change?",
+      "again": "Ask for a new offer",
+      "againEffect": "The offer has expired. {vendor} will be told that you want a new one.",
+      "againWords": "Message to the vendor",
+      "decline": "Decline the offer",
+      "declineEffect": "{vendor} will know that you decline. If the date was held for you, it becomes free.",
+      "declineWords": "Reason (optional)",
+      "send": "Send"
+    },
+    "priceIsNotDate": "Accepting agrees to the price. The date counts once the vendor confirms it.",
+    "versions": "Versions of the offer",
+    "sentAt": "Sent by {who}, {when}",
+    "heldUntil": "The date is held until {when}",
+    "linkMailed": "The client got the offer by e-mail, with a link to answer.",
+    "linkNotMailed": "The e-mail was not sent. Send the client the link yourself.",
+    "copyLink": "Copy the client's link",
+    "copyFailed": "The link was not copied."
   },
   "eventTransfer": {
     "title": "Hand the event to the client",
@@ -12512,5 +12533,14 @@
     "check": "Check if it is free",
     "free": "Free in this period. The date counts once the vendor confirms it.",
     "taken": "Not free in this period. You can still ask about another time."
+  },
+  "guestOffer": {
+    "for": "Offer for {name}",
+    "none": "There is no offer yet.",
+    "closed": "The offer is not available",
+    "closedHint": "The link is wrong or no longer valid. Contact the vendor.",
+    "failed": "The offer did not load",
+    "failedHint": "Check your connection and try again.",
+    "private": "Whoever has this link can answer the offer. Do not share it."
   }
 }

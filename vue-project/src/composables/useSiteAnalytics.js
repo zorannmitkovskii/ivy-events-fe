@@ -117,7 +117,7 @@ function sessionId() {
 
 /** A gift's own page (TD-21) and a "Save the Date" (TD-19) have their key in the address: counted, but without it. */
 export function withoutGiftKey(address) {
-  return address == null ? address : String(address).replace(/(\/(?:gift|std|work-order)\/)[^/?#]+/g, '$1{id}')
+  return address == null ? address : String(address).replace(/(\/(?:gift|std|work-order|offer)\/)[^/?#]+/g, '$1{id}')
 }
 
 function currentPath() {

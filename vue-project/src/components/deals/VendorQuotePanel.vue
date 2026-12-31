@@ -11,8 +11,14 @@
           <span>{{ t(`deals.quoteStatus.${latest.status}`) }} · {{ t('quotes.version', { n: latest.version }) }}</span>
         </div>
         <OfferSheet :quote="latest" />
+        <div v-if="offerPath" class="link">
+          <p class="quiet">{{ t(latest.emailedAt ? 'deals.linkMailed' : 'deals.linkNotMailed') }}</p>
+          <button type="button" class="deal-btn" data-testid="copy-offer-link" @click="copyLink">{{ t(copied ? 'vendorPortal.feed.copied' : 'deals.copyLink') }}</button>
+        </div>
         <p v-if="latest.decisionNote" class="quiet" data-testid="decision-note">{{ t('deals.declinedBecause', { reason: latest.decisionNote }) }}</p>
       </div>
+
+      <OfferVersions v-if="versions.length > 1 && !editing" :given="versions" />
 
       <BookingCard v-if="booking" side="vendor" :booking="booking" :currency="latest?.currency" @changed="load" />
 
@@ -65,6 +71,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import OfferVersions from '@/components/deals/OfferVersions.vue'
 import OfferSheet from '@/components/deals/OfferSheet.vue'
 import BookingCard from '@/components/deals/BookingCard.vue'
 import { bookingsService } from '@/services/bookings.service'
@@ -77,10 +84,23 @@ const props = defineProps({
   inquiryId: { type: String, required: true },
   /** Staff may read the negotiation without being allowed to name a price. */
   mayWrite: { type: Boolean, default: true },
+  /** Where a client without an account reads the offer; empty for everybody else. */
+  offerPath: { type: String, default: '' },
 })
 const emit = defineEmits(['changed'])
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const copied = ref(false)
+
+async function copyLink() {
+  try {
+    await navigator.clipboard.writeText(`${window.location.origin}/${locale.value}${props.offerPath}`)
+    copied.value = true
+  } catch {
+    error.value = t('deals.copyFailed')
+  }
+}
+
 const versions = ref([])
 const booking = ref(null)
 const loading = ref(true)
@@ -99,7 +119,7 @@ const preview = ref(null)
 
 const latest = computed(() => versions.value[0] || null)
 // What was accepted is an agreement; changing the price afterwards is not the vendor's alone to do.
-const canWrite = computed(() => props.mayWrite && latest.value?.status !== 'ACCEPTED')
+const canWrite = computed(() => props.mayWrite && (latest.value?.status !== 'ACCEPTED' || ['CANCELLED', 'EXPIRED'].includes(booking.value?.stage)))
 
 async function load() {
   const inquiryId = props.inquiryId
@@ -229,6 +249,7 @@ watch(() => props.inquiryId, () => {
 .quiet { color: var(--ink-2); font-size: 14px; }
 .failed { color: #a4312a; font-size: 14px; }
 .latest { display: grid; gap: 8px; }
+.link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .latest__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
 .editor { display: grid; gap: 12px; }
 .fld { display: grid; gap: 4px; font-size: 14px; }

@@ -5430,7 +5430,8 @@
       "ACCEPTED": "Pranuar",
       "DECLINED": "Refuzuar",
       "EXPIRED": "Skaduar",
-      "SUPERSEDED": "Zëvendësuar"
+      "SUPERSEDED": "Zëvendësuar",
+      "CORRECTION": "U kërkua ndryshim"
     },
     "quoteTitle": "Oferta",
     "writeQuote": "Shkruaj ofertë",
@@ -5471,7 +5472,27 @@
     "discount": "Zbritja",
     "tax": "Tatimi",
     "term": "Termini",
-    "terms": "Kushtet"
+    "terms": "Kushtet",
+    "answer": {
+      "correction": "Kërko ndryshim",
+      "correctionEffect": "Oferta i kthehet {vendor} dhe nuk mund të pranohet derisa të vijë version i ri. Kjo nuk e mban terminin.",
+      "correctionWords": "Çfarë duhet ndryshuar?",
+      "again": "Kërko ofertë të re",
+      "againEffect": "Afati i ofertës kaloi. {vendor} do të njoftohet se dëshironi një të re.",
+      "againWords": "Mesazh për ofruesin",
+      "decline": "Refuzo ofertën",
+      "declineEffect": "{vendor} do ta marrë vesh që e refuzoni. Nëse termini mbahej për ju, lirohet.",
+      "declineWords": "Arsyeja (jo e detyrueshme)",
+      "send": "Dërgo"
+    },
+    "priceIsNotDate": "Me pranimin pajtoheni me çmimin. Termini vlen kur ta konfirmojë ofruesi.",
+    "versions": "Versionet e ofertës",
+    "sentAt": "Dërguar nga {who}, {when}",
+    "heldUntil": "Termini mbahet deri më {when}",
+    "linkMailed": "Klienti e mori ofertën me e-mail, me link për përgjigje.",
+    "linkNotMailed": "E-maili nuk u dërgua. Dërgojani linkun klientit vetë.",
+    "copyLink": "Kopjo linkun e klientit",
+    "copyFailed": "Linku nuk u kopjua."
   },
   "eventTransfer": {
     "title": "Dorëzoje ngjarjen te klienti",
@@ -12512,5 +12533,14 @@
     "check": "Kontrollo nëse është i lirë",
     "free": "I lirë në këtë periudhë. Data vlen pasi ta konfirmojë ofruesi.",
     "taken": "Nuk është i lirë në këtë periudhë. Prapë mund të pyesësh për një kohë tjetër."
+  },
+  "guestOffer": {
+    "for": "Ofertë për {name}",
+    "none": "Ende nuk ka ofertë.",
+    "closed": "Oferta nuk është e disponueshme",
+    "closedHint": "Linku është i gabuar ose nuk vlen më. Kontaktoni ofruesin.",
+    "failed": "Oferta nuk u ngarkua",
+    "failedHint": "Kontrolloni lidhjen dhe provoni përsëri.",
+    "private": "Kush e ka këtë link mund t'i përgjigjet ofertës. Mos e shpërndani."
   }
 }
