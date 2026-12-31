@@ -5114,6 +5114,7 @@
       "RSVP_RECEIVED": "New reply from a guest",
       "VENDOR_PLAN": "Vendor plan",
       "SAVE_THE_DATE": "Save the date",
+      "QUOTE_REQUEST": "Quote request",
       "MARKETING": "Marketing e-mail"
     },
     "th": {
@@ -10760,5 +10761,45 @@
       "tooFew": "The minimum quantity is {n}.",
       "confirmRemove": "Remove “{service}” by {vendor} from this event?"
     }
+  },
+  "agencyQuotes": {
+    "title": "Quotes from your vendors",
+    "ask": "Ask for quotes",
+    "none": "You have not asked for a quote for this event yet.",
+    "noVendors": "To ask for quotes, first add a vendor.",
+    "date": "Event date",
+    "guests": "Number of guests",
+    "place": "Place",
+    "answerBy": "Answer by",
+    "message": "Message to the vendors",
+    "whom": "Whom to ask",
+    "noEmail": "No e-mail, ask them yourself",
+    "need": "Enter a service and choose at least one vendor.",
+    "preview": "Review before sending",
+    "shared": "Each vendor gets only this. The event name, the client, the budget and who else was asked are not shared.",
+    "mailed": "Will get an e-mail, each their own",
+    "byHand": "No e-mail, ask them yourself",
+    "send": "Send request",
+    "write": "Save request",
+    "guestCount": "guests: {n}",
+    "until": "answer by {date}",
+    "answer": "Answer",
+    "answerOf": "Answer from {name}",
+    "enter": "Enter answer",
+    "includes": "Included",
+    "note": "Note",
+    "needPrice": "Enter a price.",
+    "state": {
+      "WAITING": "Waiting for an answer",
+      "OFFERED": "Made an offer",
+      "DECLINED": "Declined"
+    },
+    "favourite": "Favourite",
+    "choose": "Mark as favourite",
+    "unfavourite": "Remove favourite",
+    "notBooked": "The favourite is only your mark. Nothing is booked and the vendor is not told.",
+    "confirmRemove": "Delete the request for “{service}” with all entered answers?",
+    "back": "Back",
+    "vendor": "Vendor"
   }
 }

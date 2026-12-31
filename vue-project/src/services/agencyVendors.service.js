@@ -3,6 +3,8 @@ import { unwrap } from "@/services/agencyRegistry.service";
 
 const at = (id) => `/agency/vendors/${encodeURIComponent(id)}`;
 
+const quotesOf = (eventId) => `/events/${encodeURIComponent(eventId)}/agency-quotes`;
+
 /** The agency's own vendors, private to it. The public directory is `vendorDirectory.service` (AG-83). */
 export const agencyVendorsService = {
   /** Archived ones included, marked `archived`. */
@@ -34,6 +36,26 @@ export const agencyVendorsService = {
   },
   giveUp(eventId, id) {
     return api.del(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}`);
+  },
+  /** Quotes asked of the agency's own vendors for one event (AG-85). Every change answers with the whole list. */
+  async quotes(eventId) {
+    return unwrap(await api.get(quotesOf(eventId))) || [];
+  },
+  /** What each vendor would read; sends nothing. */
+  async previewQuotes(eventId, ask) {
+    return unwrap(await api.post(`${quotesOf(eventId)}/preview`, ask));
+  },
+  async askQuotes(eventId, ask) {
+    return unwrap(await api.post(quotesOf(eventId), ask));
+  },
+  async answerQuote(eventId, requestId, quoteId, answer) {
+    return unwrap(await api.put(`${quotesOf(eventId)}/${requestId}/quotes/${quoteId}`, answer));
+  },
+  async favouriteQuote(eventId, requestId, quoteId, on) {
+    return unwrap(await api.put(`${quotesOf(eventId)}/${requestId}/quotes/${quoteId}/favourite`, { on }));
+  },
+  async removeQuotes(eventId, requestId) {
+    return unwrap(await api.del(`${quotesOf(eventId)}/${requestId}`));
   },
   async archive(id, on) {
     return unwrap(await api.put(`${at(id)}/archived`, { on }));

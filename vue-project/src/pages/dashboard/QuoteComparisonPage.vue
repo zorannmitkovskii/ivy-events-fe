@@ -5,10 +5,14 @@
       <p class="sub">{{ t('deals.subtitle') }}</p>
     </header>
 
-    <EventServicesPanel v-if="keepsVendors && onboardingStore.eventId" :event-id="String(onboardingStore.eventId)" :may-change="isOwner || holds('agency:finance')" />
+    <template v-if="keepsVendors && onboardingStore.eventId">
+      <AgencyQuotesPanel :event-id="String(onboardingStore.eventId)" :may-change="isOwner || holds('agency:finance')" />
+      <EventServicesPanel :event-id="String(onboardingStore.eventId)" :may-change="isOwner || holds('agency:finance')" />
+    </template>
 
     <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
-    <EmptyState v-else-if="!error && !deals.length" :title="t('deals.emptyTitle')" :body="has.vendors === false ? t('deals.noDirectoryBody') : t('deals.emptyBody')">
+    <!-- An agency has its own vendors above; "you have asked nobody" would deny them. -->
+    <EmptyState v-else-if="!error && !deals.length && (has.vendors || !keepsVendors)" :title="t('deals.emptyTitle')" :body="has.vendors === false ? t('deals.noDirectoryBody') : t('deals.emptyBody')">
       <template #action>
         <!-- An empty directory only asks to open a vendor's profile, which is
              not what somebody planning an event came for (VS-06). -->
@@ -95,6 +99,7 @@
 import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AgencyQuotesPanel from '@/components/agency/AgencyQuotesPanel.vue'
 import EventServicesPanel from '@/components/agency/EventServicesPanel.vue'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 import { usePrivileges } from '@/composables/usePrivileges'

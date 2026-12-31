@@ -134,6 +134,7 @@ async function remove(row) {
 <style scoped>
 .panel { padding: 18px; border: 1px solid var(--line, #ddd); border-radius: 14px; background: var(--card); }
 .panel p { margin: 0; }
+.panel a { text-decoration: underline; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .head h2 { margin: 0; font-size: 18px; }
 .panel .hint { margin: 4px 0 8px; font-size: 14px; opacity: 0.85; }

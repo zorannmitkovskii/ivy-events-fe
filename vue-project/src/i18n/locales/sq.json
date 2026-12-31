@@ -5114,6 +5114,7 @@
       "RSVP_RECEIVED": "Konfirmim i ri nga mysafiri",
       "VENDOR_PLAN": "Plani i ofruesit",
       "SAVE_THE_DATE": "Ruaje datën",
+      "QUOTE_REQUEST": "Kërkesë për ofertë",
       "MARKETING": "E-postë marketingu"
     },
     "th": {
@@ -10760,5 +10761,45 @@
       "tooFew": "Sasia minimale është {n}.",
       "confirmRemove": "Të hiqet „{service}“ nga {vendor} për këtë event?"
     }
+  },
+  "agencyQuotes": {
+    "title": "Oferta nga ofruesit tuaj",
+    "ask": "Kërko oferta",
+    "none": "Ende nuk keni kërkuar ofertë për këtë event.",
+    "noVendors": "Për të kërkuar oferta, shtoni së pari një ofrues.",
+    "date": "Data e eventit",
+    "guests": "Numri i të ftuarve",
+    "place": "Vendi",
+    "answerBy": "Përgjigje deri më",
+    "message": "Mesazh për ofruesit",
+    "whom": "Kë të pyesim",
+    "noEmail": "Pa e-mail, pyeteni vetë",
+    "need": "Shkruani shërbimin dhe zgjidhni të paktën një ofrues.",
+    "preview": "Shiko para dërgimit",
+    "shared": "Çdo ofrues merr vetëm këtë. Emri i eventit, klienti, buxheti dhe të pyeturit e tjerë nuk ndahen.",
+    "mailed": "Do të marrin e-mail, secili veç",
+    "byHand": "Pa e-mail, pyetini vetë",
+    "send": "Dërgo kërkesën",
+    "write": "Ruaj kërkesën",
+    "guestCount": "të ftuar: {n}",
+    "until": "përgjigje deri më {date}",
+    "answer": "Përgjigja",
+    "answerOf": "Përgjigja nga {name}",
+    "enter": "Shkruaj përgjigjen",
+    "includes": "Përfshihet",
+    "note": "Shënim",
+    "needPrice": "Shkruani çmimin.",
+    "state": {
+      "WAITING": "Pret përgjigje",
+      "OFFERED": "Dha ofertë",
+      "DECLINED": "Refuzoi"
+    },
+    "favourite": "I preferuari",
+    "choose": "Zgjidh si të preferuar",
+    "unfavourite": "Hiqe nga i preferuari",
+    "notBooked": "I preferuari është vetëm shenja juaj. Asgjë nuk është rezervuar dhe ofruesi nuk njoftohet.",
+    "confirmRemove": "Të fshihet kërkesa për „{service}“ me të gjitha përgjigjet?",
+    "back": "Prapa",
+    "vendor": "Ofruesi"
   }
 }
