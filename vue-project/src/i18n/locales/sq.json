@@ -10096,7 +10096,7 @@
   },
   "leadOrganizer": {
     "title": "Organizatori kryesor",
-    "hint": "Përgjigjet për ngjarjen dhe mund ta hapë. Organizatori i mëparshëm e humb qasjen, përveç nëse i është dhënë edhe veçmas.",
+    "hint": "Një person përgjigjet për ngjarjen dhe punon me gjithçka.",
     "label": "Anëtar i ekipit",
     "none": "Askush nuk është zgjedhur",
     "save": "Ruaj organizatorin",
@@ -10432,5 +10432,34 @@
     "back": "Të gjitha ngjarjet",
     "lead": "Përgjegjës: {name}",
     "noLead": "Pa përgjegjës"
+  },
+  "eventTeam": {
+    "title": "Bashkëpunëtorët në ngjarje",
+    "empty": "Ende askush tjetër nuk punon në ngjarje.",
+    "openTasks": "Detyra të hapura: {n}",
+    "workOf": "Çfarë bën {name}",
+    "work": {
+      "PLANNER": "Gjithçka në ngjarje",
+      "GUEST_MANAGER": "Mysafirët dhe tavolinat",
+      "CHECK_IN_STAFF": "Pritja e mysafirëve",
+      "VIEWER": "Vetëm shikon",
+      "OTHER": "Qasje e veçantë"
+    },
+    "person": "Anëtar i ekipit",
+    "does": "Çfarë do të bëjë",
+    "pick": "Zgjidhni",
+    "add": "Shto në ngjarje",
+    "saved": "Bashkëpunëtorët u ruajtën.",
+    "remove": "Hiq",
+    "removeTitle": "Hiq: {name}",
+    "removeHint": "E humb menjëherë qasjen në këtë ngjarje. Mbetet në ekip.",
+    "remaining": "Detyra të mbetura: {n}",
+    "transfer": "Kush i merr detyrat",
+    "nobody": "Askush, mbeten pa përgjegjës",
+    "removeConfirm": "Hiq nga ngjarja",
+    "removed": "U hoq nga ngjarja.",
+    "leadTasks": "{name} ka detyra të hapura: {n}",
+    "moveToLead": "Kaloji te organizatori i ri",
+    "keepWithLead": "Mbeten te {name}, që vazhdon si bashkëpunëtor"
   }
 }

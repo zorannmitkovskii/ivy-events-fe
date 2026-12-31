@@ -10096,7 +10096,7 @@
   },
   "leadOrganizer": {
     "title": "Lead organizer",
-    "hint": "Answers for the event and can open it. The previous organizer loses access, unless it was also given separately.",
+    "hint": "One person answers for the event and works on all of it.",
     "label": "Team member",
     "none": "Nobody chosen",
     "save": "Save organizer",
@@ -10432,5 +10432,34 @@
     "back": "All events",
     "lead": "Lead: {name}",
     "noLead": "No lead yet"
+  },
+  "eventTeam": {
+    "title": "Others on this event",
+    "empty": "Nobody else works on this event yet.",
+    "openTasks": "Open tasks: {n}",
+    "workOf": "What {name} does",
+    "work": {
+      "PLANNER": "Everything on the event",
+      "GUEST_MANAGER": "Guests and tables",
+      "CHECK_IN_STAFF": "Guest check-in",
+      "VIEWER": "View only",
+      "OTHER": "Custom access"
+    },
+    "person": "Team member",
+    "does": "What they will do",
+    "pick": "Choose",
+    "add": "Add to the event",
+    "saved": "The event team is saved.",
+    "remove": "Remove",
+    "removeTitle": "Remove {name}",
+    "removeHint": "They lose this event at once and stay on the team.",
+    "remaining": "Remaining tasks: {n}",
+    "transfer": "Who takes over the tasks",
+    "nobody": "Nobody, leave them unassigned",
+    "removeConfirm": "Remove from the event",
+    "removed": "Removed from the event.",
+    "leadTasks": "{name} has open tasks: {n}",
+    "moveToLead": "Move them to the new lead",
+    "keepWithLead": "They stay with {name}, who remains on the event"
   }
 }
