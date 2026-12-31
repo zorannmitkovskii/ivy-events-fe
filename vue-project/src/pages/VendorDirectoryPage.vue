@@ -116,12 +116,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import SitePage from '@/layouts/SitePage.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { hasRole, isAuthenticated } from '@/services/auth.service'
-import { lastVendorSearch, rememberVendorSearch, vendorSearchEvent } from '@/composables/useVendorSearch'
+import { lastVendorSearch, rememberVendorScroll, rememberVendorSearch, vendorSearchEvent } from '@/composables/useVendorSearch'
 import { homeForCurrentUser } from '@/router/landing'
 import { vendorDirectoryService } from '@/services/vendorDirectory.service'
 import { tagsService } from '@/services/tags.service'
@@ -179,7 +179,7 @@ const filters = reactive({
 
 onMounted(async () => {
   // Back in the directory without filters: the ones from before, in this tab.
-  const last = lastVendorSearch().filters
+  const { filters: last, scroll } = lastVendorSearch()
   if (!Object.keys(route.query).some((key) => key !== 'event') && !route.params.category && Object.keys(last).length) {
     router.replace({ query: { ...last, ...route.query } })
   }
@@ -188,7 +188,14 @@ onMounted(async () => {
   loadCities()
   loadTags()
   await load()
+  // Back from a profile: the same place on the list, once there is a list.
+  if (scroll > 0 && status.value === 'ready') {
+    await nextTick()
+    window.scrollTo({ top: scroll, behavior: 'instant' })
+  }
 })
+
+onBeforeUnmount(() => rememberVendorScroll(window.scrollY))
 
 // A filter change is a new URL, so a filtered list can be linked to and
 // shared. The pagination and filters stay in the query string rather than in

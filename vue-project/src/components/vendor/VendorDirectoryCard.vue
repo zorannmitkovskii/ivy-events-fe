@@ -1,6 +1,7 @@
 <template>
   <div class="dir-card" :class="{ paid: featured }">
-    <router-link class="card" :to="to">
+    <router-link class="card" :class="{ tall: vendor.coverKey }" :to="to">
+      <img v-if="vendor.coverKey" class="cover" :src="publicImageUrl(vendor.coverKey)" alt="" loading="lazy" />
       <img v-if="vendor.logoKey" class="logo" :src="publicImageUrl(vendor.logoKey)" :alt="vendor.name" />
       <div v-else class="logo logo-placeholder" aria-hidden="true">
         {{ vendor.name.charAt(0) }}
@@ -12,6 +13,10 @@
         <p class="meta">
           {{ t(`vendorType.${vendor.type}`, readable(vendor.type)) }}
           <template v-if="vendor.city"> · {{ vendor.city }}</template>
+        </p>
+        <p v-if="regions" class="meta" data-testid="card-regions">{{ t('directory.alsoWorksIn', { places: regions }) }}</p>
+        <p v-if="vendor.service" class="service" data-testid="card-service">
+          {{ vendor.service.name }} · <strong>{{ servicePrice(vendor.service, t, locale) }}</strong>
         </p>
         <p v-if="vendor.description" class="blurb">{{ vendor.description }}</p>
         <!-- No rating shown when there is none. A zero renders as one star,
@@ -35,6 +40,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { publicImageUrl } from '@/utils/publicImage'
+import { servicePrice } from '@/utils/servicePrice'
 
 const props = defineProps({
   vendor: { type: Object, required: true },
@@ -54,6 +60,13 @@ const to = computed(() => {
   return { path: `/${locale.value}/vendors/${category}/${props.vendor.slug}`, query: props.eventId ? { event: props.eventId } : {} }
 })
 
+/** Where else they work; a long list is cut, the profile has it whole. */
+const regions = computed(() => {
+  const places = (props.vendor.serviceArea || '').split(',').map((one) => one.trim())
+    .filter((one) => one && one !== props.vendor.city)
+  return places.length > 4 ? `${places.slice(0, 4).join(', ')} +${places.length - 4}` : places.join(', ')
+})
+
 function readable(type) {
   return (type || '').toLowerCase().replace(/_/g, ' ')
 }
@@ -63,6 +76,10 @@ function readable(type) {
 .dir-card { position: relative; height: 100%; }
 .card { display: flex; gap: 14px; height: 100%; padding: 14px; border-radius: 12px; box-sizing: border-box;
   background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: inherit; }
+.tall { flex-wrap: wrap; align-content: flex-start; }
+.cover { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; object-fit: cover; }
+.tall .card-body { flex: 1 1 0; }
+.service { margin: 8px 0 0; font-size: 14px; overflow-wrap: anywhere; }
 .card:hover { border-color: var(--ink-4); }
 .paid .card { padding-top: 50px; border-color: #d9b65c; }
 

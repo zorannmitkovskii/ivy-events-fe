@@ -16,6 +16,15 @@ export function rememberVendorSearch(query, scroll = 0) {
   }
 }
 
+/** Where on the list they were when they opened a profile (VD-11). */
+export function rememberVendorScroll(scroll) {
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify({ ...lastVendorSearch(), scroll }))
+  } catch {
+    /* the list opens at its top */
+  }
+}
+
 export function lastVendorSearch() {
   try {
     return { filters: {}, scroll: 0, eventId: null, ...JSON.parse(sessionStorage.getItem(KEY) || '{}') }

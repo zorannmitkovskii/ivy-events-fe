@@ -4898,7 +4898,8 @@
     "closedLead": "Drejtoria ende nuk është e hapur.",
     "emptyLead": "Në drejtori ende nuk ka ofrues.",
     "ownContact": "Shto një kontakt që e kam",
-    "kept": "Kriteret ruhen derisa kjo skedë është e hapur."
+    "kept": "Kriteret ruhen derisa kjo skedë është e hapur.",
+    "alsoWorksIn": "Punon edhe në: {places}"
   },
   "vendorProfile": {
     "notFound": "Ky profil nuk është i disponueshëm.",

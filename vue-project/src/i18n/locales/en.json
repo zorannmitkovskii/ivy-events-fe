@@ -4898,7 +4898,8 @@
     "closedLead": "The directory is not open yet.",
     "emptyLead": "There are no vendors in the directory yet.",
     "ownContact": "Add a contact I have",
-    "kept": "Your criteria are kept while this tab is open."
+    "kept": "Your criteria are kept while this tab is open.",
+    "alsoWorksIn": "Also works in: {places}"
   },
   "vendorProfile": {
     "notFound": "This profile is not available.",
