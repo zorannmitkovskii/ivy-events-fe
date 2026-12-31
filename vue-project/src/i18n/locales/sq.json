@@ -8434,9 +8434,12 @@
         "corporate": "Event korporativ",
         "conference": "Konferencë",
         "private": "Event privat",
-        "other": "Tjetër"
+        "other": "Tjetër",
+        "wedding": "Dasmë",
+        "engagement": "Fejesë",
+        "birthday": "Ditëlindje"
       },
-      "date": "Data ose periudha",
+      "date": "Ose një periudhë, nëse data nuk është caktuar",
       "datePlaceholder": "P.sh. 12 tetor / tetor",
       "city": "Vendi",
       "cityPlaceholder": "Qyteti / lokacioni",
@@ -8451,8 +8454,10 @@
       "sentBody": "Agjencia do ta shqyrtojë dhe do t'ju përgjigjet në emailin që dhatë.",
       "again": "Kërkesë e re",
       "previewNote": "Parapamje: formulari këtu nuk dërgon asgjë.",
-      "missing": "Plotësoni fushat e detyrueshme dhe konfirmoni pëlqimin.",
-      "failed": "Kërkesa nuk u dërgua. Provoni përsëri."
+      "missing": "Plotësoni fushat e shënuara. Mjafton një datë ose një periudhë.",
+      "failed": "Kërkesa nuk u dërgua. Provoni përsëri.",
+      "phone": "Telefoni",
+      "wantedDate": "Data e dëshiruar"
     },
     "models": {
       "CLASSIC": {

@@ -8434,9 +8434,12 @@
         "corporate": "Corporate event",
         "conference": "Conference",
         "private": "Private event",
-        "other": "Other"
+        "other": "Other",
+        "wedding": "Wedding",
+        "engagement": "Engagement",
+        "birthday": "Birthday"
       },
-      "date": "Date or period",
+      "date": "Or a period, if the date is not set",
       "datePlaceholder": "E.g. 12 October / October",
       "city": "Place",
       "cityPlaceholder": "City / venue",
@@ -8451,8 +8454,10 @@
       "sentBody": "The agency will review it and reply to the email address you gave.",
       "again": "New request",
       "previewNote": "Preview: the form sends nothing here.",
-      "missing": "Fill in the required fields and confirm your consent.",
-      "failed": "The request was not sent. Please try again."
+      "missing": "Fill in the marked fields. A date or a period is enough.",
+      "failed": "The request was not sent. Please try again.",
+      "phone": "Phone",
+      "wantedDate": "Preferred date"
     },
     "models": {
       "CLASSIC": {

@@ -39,7 +39,7 @@
 
 /* The form's honeypot: off-screen rather than display:none, which bots skip. */
 .agency-site .am-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-.agency-site .am-request-form .am-consent { flex-direction: row; align-items: flex-start; gap: 8px; font-weight: 400; font-size: 11px; color: #607263; }
+.agency-site .am-request-form .am-consent { flex-direction: row; align-items: flex-start; gap: 8px; font-weight: 400; font-size: 13px; color: #4f6152; }
 .agency-site .am-request-form .am-consent input { width: auto; min-height: 0; margin-top: 2px; }
 .agency-site .am-request-form .am-error { color: #a33a2b; font-size: 12px; margin: 10px 0 0; }
 .agency-site .am-request-form button:disabled { opacity: .6; cursor: not-allowed; }
@@ -62,16 +62,16 @@
 .am-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(150deg,#d9c5aa18,#122d234b);pointer-events:none}
 .am-request-form{background:#fff;color:#24372b;padding:28px;box-shadow:0 12px 45px #0f2e2321;border:1px solid #dbe4d8}
 .am-request-form h3{font:26px Georgia,serif;margin:0 0 8px}
-.am-request-form .am-form-help{font-size:12px;color:#607263;line-height:1.65;margin:0 0 20px}
+.am-request-form .am-form-help{font-size:13px;color:#607263;line-height:1.65;margin:0 0 20px}
 .am-request-form .am-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.am-request-form label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700}
+.am-request-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
 .am-request-form label.am-wide{grid-column:1/-1}
-.am-request-form input,.am-request-form select,.am-request-form textarea{border:1px solid #cbd8cb;border-radius:3px;background:white;color:#293f30;padding:10px 11px;min-height:42px;width:100%;font-size:12px}
+.am-request-form input,.am-request-form select,.am-request-form textarea{border:1px solid #cbd8cb;border-radius:3px;background:white;color:#293f30;padding:10px 11px;min-height:44px;width:100%;font-size:16px}
 .am-request-form textarea{min-height:89px;resize:vertical}
 .am-request-form .am-privacy{margin:13px 0;font-size:10px;color:#758576;line-height:1.55}
-.am-request-form button{background:#1f3d2b;color:#fff;border:0;width:100%;padding:14px;font-size:12px;font-weight:700}
+.am-request-form button{background:#1f3d2b;color:#fff;border:0;width:100%;padding:14px;min-height:48px;font-size:14px;font-weight:700}
 .am-request-form button:hover{background:#315842}
-.am-form-success{background:#e9f2e6;color:#1c4a30;border:1px solid #c9ddcb;padding:24px;font-size:13px;line-height:1.7}
+.am-form-success{background:#e9f2e6;color:#1c4a30;border:1px solid #c9ddcb;padding:24px;font-size:15px;line-height:1.7}
 .am-form-success button{display:block;margin-top:14px;background:#1f3d2b;border:0;color:white;padding:10px 14px}
 /* 1 · Класичен */
 .am-classic{background:#faf9f4;color:#213d2d}
@@ -278,3 +278,12 @@
 .agency-site .am-quotes figure{margin:0}
 .agency-site .am-quotes blockquote{margin:0 0 10px;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
 .agency-site .am-quotes figcaption{font-size:14px;font-weight:600}
+.am-request-form [aria-invalid="true"]{border-color:#a33a2b;outline:1px solid #a33a2b}
+/* The form keeps its own colours inside a dark contact section. */
+.agency-site .am-contact .am-request-form .am-form-help,.agency-site .am-contact .am-request-form .am-privacy{color:#4f6152}
+.agency-site .am-contact .am-request-form .am-error{color:#a33a2b}
+@media(max-width:860px){
+/* A row gap in percent is not counted into the section's height: the form ran over what follows. */
+.agency-site .am-contact-grid{row-gap:32px}
+.am-portfolio .am-work{padding-left:20px;padding-right:20px}
+}

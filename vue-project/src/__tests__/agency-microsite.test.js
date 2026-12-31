@@ -132,7 +132,7 @@ describe('the request form', () => {
   function fill(wrapper) {
     wrapper.find('input[name="name"]').setValue('Ana Petrova')
     wrapper.find('input[name="email"]').setValue('ana@example.com')
-    wrapper.find('select[name="type"]').setValue('Conference')
+    wrapper.find('select[name="type"]').setValue('conference')
     wrapper.find('input[name="date"]').setValue('12 October')
     wrapper.find('input[name="city"]').setValue('Skopje')
     wrapper.find('textarea[name="message"]').setValue('Annual partner conference.')
@@ -163,6 +163,7 @@ describe('the request form', () => {
 
     expect(sendInquiry).not.toHaveBeenCalled()
     expect(wrapper.find('.am-error').exists()).toBe(true)
+    expect(wrapper.find('[name="wantedDate"]').attributes('aria-invalid')).toBe('true')
   })
 
   it('sends nothing from the editor preview', async () => {
@@ -185,5 +186,6 @@ describe('the request form', () => {
 
     expect(wrapper.find('.am-error').exists()).toBe(true)
     expect(wrapper.find('.am-form-success').exists()).toBe(false)
+    expect(wrapper.find('[name="message"]').element.value).not.toBe('')
   })
 })

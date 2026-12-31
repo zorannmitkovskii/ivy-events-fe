@@ -51,8 +51,15 @@ export function publicPortfolio(projects, testimonials) {
   }
 }
 
+/** Browsers do not name languages in Macedonian and answer in English. */
+const IN_MACEDONIAN = {
+  mk: 'македонски', sq: 'албански', en: 'англиски', sr: 'српски', de: 'германски', tr: 'турски',
+  bg: 'бугарски', hr: 'хрватски', it: 'италијански', fr: 'француски', el: 'грчки',
+}
+
 /** "sq" → "албански", in the reader's language. */
 export function languageName(code, locale) {
+  if (locale === 'mk' && IN_MACEDONIAN[code]) return IN_MACEDONIAN[code]
   try {
     return new Intl.DisplayNames([locale], { type: 'language' }).of(code) || code
   } catch {
