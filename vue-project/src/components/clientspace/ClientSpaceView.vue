@@ -1,5 +1,6 @@
 <template>
-  <div class="space" data-testid="client-space">
+  <div class="space" :class="{ branded: view.brand }" :style="look" data-testid="client-space">
+    <div v-if="view.brand" class="agency-band" data-testid="space-brand"><AgencyMark :logo="view.brand.logoUrl" :name="view.agency.name" /></div>
     <p v-if="view.cancelled" class="warn">{{ t('clientSpace.cancelled') }}</p>
 
     <section v-if="waiting.length || asked.length" class="card waiting">
@@ -93,8 +94,10 @@
 /** What a client sees of their event. The agency looks at the same thing before sharing it (AG-76). */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AgencyMark from '@/components/agency/AgencyMark.vue'
 import ApprovalContent from '@/components/clientspace/ApprovalContent.vue'
 import ClientGuestList from '@/components/clientspace/ClientGuestList.vue'
+import { textOn } from '@/composables/useBrandContrast'
 import { dayText, momentText } from '@/composables/useAdminNames'
 import { formatMoney } from '@/utils/agencyFormat.js'
 
@@ -107,6 +110,17 @@ const props = defineProps({
 defineEmits(['offer', 'document', 'file', 'askGuest', 'withdrawGuest'])
 const { t, locale } = useI18n()
 
+/** The agency's colours where its plan includes them; without them the page keeps the standard look (AG-114). */
+const look = computed(() => {
+  const brand = props.view.brand
+  return brand && {
+    '--agency': brand.primaryColor,
+    '--on-agency': textOn(brand.primaryColor),
+    '--agency-accent': brand.accentColor || brand.primaryColor,
+    '--agency-ground': brand.surfaceColor,
+    '--agency-text': brand.textColor,
+  }
+})
 const waiting = computed(() => props.view.offers.filter((one) => one.open))
 const approvals = computed(() => props.view.approvals ?? [])
 const asked = computed(() => approvals.value.filter((one) => one.open))
@@ -122,6 +136,8 @@ const offerName = (one) => one.offer.title || t('clientSpace.offer')
 .space p { margin: 0; overflow-wrap: anywhere; }
 .card { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line, #ddd); border-radius: 16px; background: var(--card); }
 .waiting { border-color: var(--brand); }
+.agency-band { padding: 16px 18px; border-radius: 16px; border-bottom: 3px solid var(--agency-accent); background: var(--agency-ground); color: var(--agency-text); font-size: 20px; }
+.branded :deep(.btn-primary) { border-color: var(--agency); background: var(--agency); color: var(--on-agency); }
 .card h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
 .card ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .card li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line, #ddd); overflow-wrap: anywhere; }

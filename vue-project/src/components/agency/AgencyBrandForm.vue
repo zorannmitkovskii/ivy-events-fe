@@ -33,7 +33,13 @@
         <li v-for="warning in warnings" :key="warning">{{ warning }}</li>
       </ul>
     </section>
-    <!-- where -->
+    <section class="wide" data-testid="brand-where">
+      <h3>{{ t('agencyBrand.where.title') }}</h3>
+      <ul class="where">
+        <li v-for="place in ['space', 'offers', 'messages']" :key="place">{{ t(`agencyBrand.where.${place}`) }}</li>
+      </ul>
+      <p class="quiet">{{ t('agencyBrand.where.rule') }}</p>
+    </section>
 
     <div v-if="editable" class="field-row">
       <button type="submit" class="btn btn-primary btn-sm" :disabled="saving || uploading || !readable">{{ t('agencySettings.save') }}</button>
@@ -164,6 +170,7 @@ async function save() {
 .mark { font-size: 20px; }
 .sample-button { padding: 10px 18px; border-radius: 999px; font-size: 14px; }
 .warnings { display: grid; gap: 6px; margin: 12px 0 0; padding: 12px 12px 12px 30px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+.where { display: grid; gap: 6px; margin: 0 0 8px; padding-left: 20px; }
 .note { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
 .quiet, small { color: var(--ink-3); font-size: 13px; }
 .ground small { color: inherit; }

@@ -12002,6 +12002,13 @@
     "weakAccent": {
       "light": "Theksi shihet dobët në sfond të çelët.",
       "dark": "Theksi shihet dobët në sfond të errët."
+    },
+    "where": {
+      "title": "Ku përdoret",
+      "space": "Hapësira e klientit: logoja, ngjyrat dhe e-maili për përgjigje.",
+      "offers": "Ofertat në PDF: logoja dhe ngjyra kryesore, me emrin dhe numrin tatimor të agjencisë.",
+      "messages": "E-mailet për klientin rreth bisedave dhe miratimeve: logoja, ngjyra dhe emri i dërguesit.",
+      "rule": "Oferta e ruan pamjen që kishte kur u dorëzua. Faturat që i lëshon Ivy nuk ndryshojnë. Kur paketa skadon, pamjet e reja janë me pamjen standarde."
     }
   }
 }

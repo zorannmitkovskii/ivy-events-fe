@@ -295,7 +295,7 @@ describe('settings', () => {
   it('saves the brand to the agency\'s branding', async () => {
     roles.add('AGENCY')
     const wrapper = await render(AgencySettingsPage)
-    await wrapper.findAll('.settings-tabs button').at(1).trigger('click')
+    await wrapper.findAll('.settings-tabs button').at(2).trigger('click')
 
     await wrapper.find('.brand-form input').setValue('Ивена Агенција')
     await wrapper.find('.brand-form').trigger('submit')

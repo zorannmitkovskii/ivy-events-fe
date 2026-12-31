@@ -15,6 +15,7 @@ const OFFER = {
     lines: [{ name: 'Организација', amount: 80000, extra: false }, { name: 'Осветлување', amount: 10000, extra: true }],
   },
 }
+const BRAND = { logoUrl: null, primaryColor: '#662244', accentColor: '#c9a227', surfaceColor: '#fff7f0', textColor: '#33111f' }
 const FULL = {
   ...EMPTY, offers: [OFFER],
   tasks: [{ id: 't-1', title: 'Проба на менито', date: '2027-02-10', done: false }, { id: 't-2', title: 'Избор на сала', date: '2026-12-01', done: true }],
@@ -93,7 +94,7 @@ for (const width of [360, 1280]) {
       if (path === '/client-spaces') return closed ? [] : [{ id: 's-1', title: 'Свадба на Мира', date: '2027-06-12', agency: 'Бела' }, { id: 's-2', title: 'Крштевка', date: null, agency: 'Бела' }]
       if (closed) return { status: 404, body: '{"success":false,"message":"nema"}' }
       if (path === '/client-spaces/s-1/offers/o-2/pdf') return { status: 200, contentType: 'application/pdf', body: Buffer.from('x') }
-      if (path === '/client-spaces/s-1') return FULL
+      if (path === '/client-spaces/s-1') return { ...FULL, brand: BRAND }
       if (path === '/client-spaces/s-2') return { ...EMPTY, id: 's-2', title: 'Крштевка' }
       return null
     })
@@ -103,6 +104,8 @@ for (const width of [360, 1280]) {
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Свадба на Мира')
     await expect(page.getByTestId('client-space')).toContainText('Чека ваш одговор')
+    await expect(page.getByTestId('space-brand')).toHaveText('Бела')
+    await expect(page.locator('[data-testid="client-space"] .btn-primary').first()).toHaveCSS('background-color', 'rgb(102, 34, 68)')
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Преземи PDF' }).click()
     expect((await download).suggestedFilename()).toBe('ponuda-v2.pdf')
@@ -112,6 +115,7 @@ for (const width of [360, 1280]) {
     await page.getByTestId('space-choice').selectOption('s-2')
     await expect(page.getByTestId('space-contact')).toContainText('Сè уште нема споделени информации')
     await expect(page.getByTestId('space-contact')).toContainText('070 111 222')
+    await expect(page.getByTestId('space-brand')).toHaveCount(0)
 
     await page.getByTestId('space-choice').selectOption('s-1')
     await expect(page.getByTestId('space-offer')).toBeVisible()

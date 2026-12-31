@@ -12002,6 +12002,13 @@
     "weakAccent": {
       "light": "The accent is hard to see on light.",
       "dark": "The accent is hard to see on dark."
+    },
+    "where": {
+      "title": "Where it is used",
+      "space": "Client space: logo, colours and the reply e-mail.",
+      "offers": "Offers in PDF: logo and main colour, with the name and tax number of the agency.",
+      "messages": "E-mails to the client about conversations and approvals: logo, colour and sender name.",
+      "rule": "An offer keeps the look it had when it was given. Invoices issued by Ivy do not change. When the plan runs out, new views use the standard look."
     }
   }
 }
