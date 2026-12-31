@@ -87,20 +87,10 @@
         <KeepAlive><AgencyProfileForm v-if="active === 'profile'" /></KeepAlive>
       </div>
 
-      <!-- Brand: saved to the agency's branding, which invitations and
-           emails sent in its name read. -->
-      <form v-show="active === 'brand'" class="pane brand-form" @submit.prevent="saveBrand">
-        <label class="field"><span>{{ t('agencyScreens.settings.senderName') }}</span><input v-model="brand.senderName" maxlength="120" /></label>
-        <label class="field"><span>{{ t('agencyScreens.settings.replyTo') }}</span><input v-model="brand.replyToEmail" type="email" maxlength="200" /></label>
-        <label class="field color"><span>{{ t('agencyScreens.settings.primaryColor') }}</span><input v-model="brand.primaryColor" type="color" /></label>
-        <label class="field color"><span>{{ t('agencyScreens.settings.surfaceColor') }}</span><input v-model="brand.surfaceColor" type="color" /></label>
-        <label class="field color"><span>{{ t('agencyScreens.settings.textColor') }}</span><input v-model="brand.textColor" type="color" /></label>
-        <div class="field-row">
-          <button type="submit" class="btn btn-primary btn-sm" :disabled="brandSaving">{{ t('agencySettings.save') }}</button>
-          <span v-if="brandSaved" class="saved" role="status">{{ t('agencyScreens.settings.brandSaved') }}</span>
-          <span v-if="brandError" class="error" role="alert">{{ brandError }}</span>
-        </div>
-      </form>
+      <!-- Kept when another tab is opened, with what was chosen. -->
+      <div v-show="active === 'brand'" class="pane">
+        <KeepAlive><AgencyBrandForm v-if="active === 'brand'" /></KeepAlive>
+      </div>
 
       <!-- Notifications: one switch per kind, saved with the preferences. -->
       <form v-show="active === 'notifications'" class="pane" @submit.prevent="savePrefs">
@@ -160,6 +150,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
+import AgencyBrandForm from '@/components/agency/AgencyBrandForm.vue'
 import AgencyProfileForm from '@/components/agency/AgencyProfileForm.vue'
 import ReminderRules from '@/components/agency/ReminderRules.vue'
 import MyNotifications from '@/components/agency/MyNotifications.vue'
@@ -192,8 +183,6 @@ const PREF_DEFAULTS = {
   timezone: 'Europe/Skopje', currency: 'MKD', language: 'mk',
   notifyOverdueTasks: true, notifyEventDeadlines: true, notifyRsvpReminders: true, notifyVendorConfirmations: true,
 }
-const DEFAULT_COLORS = { primaryColor: '#1f3d2b', surfaceColor: '#fdfbf7', textColor: '#1d1b18' }
-
 const { t, locale } = useI18n()
 const route = useRoute()
 
@@ -205,10 +194,6 @@ const saving = ref(false)
 const saved = ref(false)
 const error = ref('')
 
-const brand = reactive({ senderName: '', replyToEmail: '', logoKey: null, ...DEFAULT_COLORS })
-const brandSaving = ref(false)
-const brandSaved = ref(false)
-const brandError = ref('')
 
 const plan = ref(null)
 
@@ -239,17 +224,9 @@ async function loadWindow() {
   }
 }
 
-/** Branding and plan are other tabs; a failure there must not blank the window form. */
-async function loadBrandAndPlan() {
-  const [branding, currentPlan] = await Promise.all([
-    crmService.branding().catch(() => null),
-    crmService.plan().catch(() => null),
-  ])
-  const found = payloadOf(branding)
-  if (found) {
-    Object.assign(brand, Object.fromEntries(Object.entries(found).filter(([, value]) => value != null)))
-  }
-  plan.value = payloadOf(currentPlan) || null
+/** The plan is another tab; a failure there must not blank the window form. */
+async function loadPlan() {
+  plan.value = payloadOf(await crmService.plan().catch(() => null)) || null
 }
 
 async function save() {
@@ -321,24 +298,10 @@ async function savePrefs() {
   }
 }
 
-async function saveBrand() {
-  brandSaving.value = true
-  brandSaved.value = false
-  brandError.value = ''
-  try {
-    await crmService.saveBranding({ ...brand })
-    brandSaved.value = true
-  } catch (e) {
-    brandError.value = getErrorMessage(e)
-  } finally {
-    brandSaving.value = false
-  }
-}
-
 onMounted(() => {
   loadWindow()
   loadPrefs()
-  loadBrandAndPlan()
+  loadPlan()
 })
 </script>
 
@@ -455,20 +418,11 @@ onMounted(() => {
   font-weight: 600;
 }
 
-.brand-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
 
 .field input {
   width: 100%;
 }
 
-.field.color input {
-  width: 64px;
-  padding: 2px;
-}
 
 .prefs-form {
   margin-top: 22px;
@@ -537,8 +491,7 @@ onMounted(() => {
 
 @media (max-width: 760px) {
   .readonly,
-  .prefs-grid,
-  .brand-form {
+  .prefs-grid {
     grid-template-columns: 1fr;
   }
 }

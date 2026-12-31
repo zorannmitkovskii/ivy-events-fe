@@ -11977,5 +11977,31 @@
     "given": "Given. The client sees it in their space.",
     "confirm": "{names} will get access to: {what}. Give it?",
     "openGallery": "Open the gallery"
+  },
+  "agencyBrand": {
+    "locked": "Your own look comes with the paid agency plan. Until then clients see the standard Ivy look.",
+    "logo": "Logo",
+    "logoHint": "PNG or JPG, up to 1 MB. A transparent background works best.",
+    "noLogo": "Without a logo the name of the agency is written.",
+    "removeLogo": "Remove logo",
+    "primaryColor": "Main colour",
+    "accentColor": "Accent",
+    "surfaceColor": "Background colour",
+    "textColor": "Text colour",
+    "preview": "Preview",
+    "light": "On light",
+    "dark": "On dark",
+    "yourAgency": "Your agency",
+    "sample": "This is how a client reads the text.",
+    "sampleButton": "View offer",
+    "weakText": "The text is hard to read on this background ({ratio}:1, it needs 4.5:1). Change one of the two colours.",
+    "weakPrimary": {
+      "light": "The main colour is hard to see on light.",
+      "dark": "The main colour is hard to see on dark."
+    },
+    "weakAccent": {
+      "light": "The accent is hard to see on light.",
+      "dark": "The accent is hard to see on dark."
+    }
   }
 }

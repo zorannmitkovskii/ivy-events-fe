@@ -11977,5 +11977,31 @@
     "given": "U dorëzua. Klienti e sheh në hapësirën e tij.",
     "confirm": "{names} do të ketë qasje në: {what}. Të dorëzohet?",
     "openGallery": "Hape galerinë"
+  },
+  "agencyBrand": {
+    "locked": "Pamja juaj vjen me paketën me pagesë për agjenci. Deri atëherë klientët shohin pamjen standarde të Ivy.",
+    "logo": "Logoja",
+    "logoHint": "PNG ose JPG, deri në 1 MB. Më e mira është me sfond transparent.",
+    "noLogo": "Pa logo shkruhet emri i agjencisë.",
+    "removeLogo": "Hiqe logon",
+    "primaryColor": "Ngjyra kryesore",
+    "accentColor": "Theksi",
+    "surfaceColor": "Ngjyra e sfondit",
+    "textColor": "Ngjyra e tekstit",
+    "preview": "Pamja paraprake",
+    "light": "Në sfond të çelët",
+    "dark": "Në sfond të errët",
+    "yourAgency": "Agjencia juaj",
+    "sample": "Kështu e lexon klienti tekstin.",
+    "sampleButton": "Shiko ofertën",
+    "weakText": "Teksti lexohet dobët në këtë sfond ({ratio}:1, duhet 4.5:1). Ndryshoni njërën nga dy ngjyrat.",
+    "weakPrimary": {
+      "light": "Ngjyra kryesore shihet dobët në sfond të çelët.",
+      "dark": "Ngjyra kryesore shihet dobët në sfond të errët."
+    },
+    "weakAccent": {
+      "light": "Theksi shihet dobët në sfond të çelët.",
+      "dark": "Theksi shihet dobët në sfond të errët."
+    }
   }
 }

@@ -185,6 +185,12 @@ export const crmService = {
     return api.get("/crm/agency/branding");
   },
 
+  uploadLogo(file) {
+    const form = new FormData();
+    form.append("file", file);
+    return api.post("/crm/agency/branding/logo", form);
+  },
+
   saveBranding(branding) {
     return api.put("/crm/agency/branding", branding);
   },

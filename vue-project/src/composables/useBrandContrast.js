@@ -53,4 +53,9 @@ export function checkContrast(foreground, background) {
   }
 }
 
+/** What can be read on a coloured button: white, unless the colour is too light for it. */
+export function textOn(background) {
+  return checkContrast('#ffffff', background).passes ? '#ffffff' : '#1f2a24'
+}
+
 export { AA_NORMAL_TEXT }
