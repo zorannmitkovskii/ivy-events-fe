@@ -7051,7 +7051,8 @@
       "PENDING": "Në pritje të pagesës",
       "COMPLETED": "Përfunduar",
       "SUSPENDED": "Pezulluar",
-      "ARCHIVED": "I arkivuar"
+      "ARCHIVED": "I arkivuar",
+      "CANCELLED": "Anuluar"
     },
     "table": {
       "event": "Ngjarja / klienti",
@@ -10342,5 +10343,54 @@
       "PENDING": "Pa përgjigje",
       "INVITED": "I ftuar, pa përgjigje"
     }
+  },
+  "eventChange": {
+    "title": "Ndryshime në plan",
+    "hint": "Zhvendoseni ngjarjen në një datë tjetër ose anulojeni. Para se ta ruani, shihni çfarë preket.",
+    "postpone": "Ndrysho datën",
+    "cancel": "Anulo ngjarjen",
+    "postponeTitle": "Datë e re për ngjarjen",
+    "now": "Tani: {date}",
+    "newDate": "Data e re",
+    "sameDate": "Kjo është data që ngjarja e ka tashmë.",
+    "pastDate": "Data është në të kaluarën.",
+    "loading": "Po kontrollojmë çfarë preket…",
+    "relative": "Afate që varen nga data",
+    "relativeHint": "Të shënuarat zhvendosen bashkë me ngjarjen. Hiqni shenjën për ato që duhet të mbeten.",
+    "replyDeadline": "Afati i përgjigjes për mysafirët",
+    "menuDeadline": "Afati për zgjedhjen e menysë",
+    "tasksChosen": "Detyra: {chosen} nga {total}",
+    "showTasks": "Shfaq detyrat",
+    "fixed": "Detyra me datë të vetën",
+    "fixedHint": "Mbeten siç janë. Nëse duhet, ndryshojini te Detyrat.",
+    "bookings": "Rezervime te ofruesit",
+    "bookingsHint": "Nuk ndryshojnë nga këtu. Merruni vesh me secilin ofrues.",
+    "booking": {
+      "HELD": "pret konfirmim",
+      "CONFIRMED": "e konfirmuar"
+    },
+    "payments": "Këste të papaguara",
+    "messages": "Njoftime të planifikuara me kohën e vet. Kontrollojini.",
+    "messagesStop": "Njoftime të planifikuara që nuk do të dërgohen",
+    "reminders": "Kujtesa për përgjigje në pritje: {count}. Ato ndjekin afatin e përgjigjes.",
+    "remindersStop": "Kujtesa për përgjigje që nuk do të dërgohen: {count}",
+    "publicPostpone": "Ftesa është e publikuar. Mysafirët do ta shohin datën e re në të. Kontrolloni në ftesë tekstin që e keni shkruar vetë.",
+    "publicCancel": "Ftesa mbetet e hapur për mysafirët dhe nuk tregon që ngjarja është anuluar.",
+    "noMessage": "Mysafirët dhe ofruesit nuk marrin mesazh për ndryshimin. Njoftojini vetë.",
+    "postponeSave": "Ruaj datën e re",
+    "saving": "Po ruhet…",
+    "cancelTitle": "Anulimi i ngjarjes",
+    "cancelKeeps": "Mysafirët, kontratat, rezervimet dhe pagesat ruhen. Ngjarjen mund ta ktheni.",
+    "cancelSilent": "Mesazhet automatike ndalen. Nuk i dërgojmë askujt mesazh që ngjarja është anuluar.",
+    "reason": "Arsyeja (jo e detyrueshme, e sheh vetëm ekipi)",
+    "sure": "Dua ta anuloj ngjarjen",
+    "keep": "Mos e anulo",
+    "cancelSave": "Anulo ngjarjen",
+    "cancelled": "Ngjarja është anuluar ({date}).",
+    "reasonWas": "Arsyeja: {reason}",
+    "cancelledHint": "Gjithçka është ruajtur dhe mesazhet automatike janë ndalur.",
+    "reinstate": "Ktheje ngjarjen",
+    "confirmReinstate": "Ta kthejmë ngjarjen? Mesazhet automatike vazhdojnë. Njoftimet, koha e të cilave ka kaluar, nuk do të dërgohen.",
+    "changedMeanwhile": "Dikush tjetër e ka ndryshuar datën ndërkohë. Rifreskoni faqen."
   }
 }

@@ -55,6 +55,7 @@
         @edit-in-invitation="editInvitation('info')"
         @go-packages="goToPackages"
       />
+      <EventChangeCard v-if="eventId && !isGallery" ref="changeCard" :event-id="String(eventId)" @changed="onChanged" @closed="savesAfterMove = false" />
       <EventAddressSection v-if="!isGallery && eventId" :event-id="String(eventId)" />
       <AgencyPlanningCard v-if="eventId" :event-id="String(eventId)" />
       <LeadOrganizerCard v-if="eventId && isAgencyOwner" :event-id="String(eventId)" />
@@ -74,6 +75,7 @@ import { onboardingStore, setSelectedCategory } from "@/store/onboarding.store";
 import { EventCategoryEnum } from "@/enums/EventCategory";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import SettingsDetailsTab from "@/components/dashboard/settings/SettingsDetailsTab.vue";
+import EventChangeCard from "@/components/dashboard/change/EventChangeCard.vue";
 import AgencyPlanningCard from "@/components/agency/AgencyPlanningCard.vue";
 import LeadOrganizerCard from "@/components/agency/LeadOrganizerCard.vue";
 import { useAgencyRole } from "@/composables/useAgencyRole";
@@ -175,8 +177,26 @@ async function loadEvent() {
   }
 }
 
+// Another date is first shown with what follows it (AG-48); the rest of the form is saved after it.
+const changeCard = ref(null);
+const savesAfterMove = ref(false);
+
+function onChanged({ impact, moved }) {
+  if (!moved || !form.value) return;
+  form.value.date = impact.date;
+  event.value = { ...event.value, date: impact.date };
+  if (savesAfterMove.value) {
+    savesAfterMove.value = false;
+    saveEvent();
+  }
+}
+
 async function saveEvent() {
   if (!form.value || saving.value) return;
+  if (changeCard.value?.takeOver(form.value.date)) {
+    savesAfterMove.value = true;
+    return;
+  }
   saving.value = true;
   saveSuccess.value = false;
   saveError.value = null;

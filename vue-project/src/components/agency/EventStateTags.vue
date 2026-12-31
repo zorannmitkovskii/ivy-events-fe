@@ -29,7 +29,8 @@ const { openEvent } = useOpenAgencyEvent()
 
 /** Planning decides, except where the event itself has stopped, ended or waits to be paid. */
 const state = computed(() => {
-  const { status, planning } = props.row
+  const { status, planning, cancelled } = props.row
+  if (cancelled) return t('agencyWork.status.CANCELLED')
   if (['PENDING', 'COMPLETED', 'SUSPENDED'].includes(status) || !planning) return t(`agencyWork.status.${status}`)
   return t(`agencyWork.status.${planning === 'DRAFT' ? 'DRAFT' : 'ACTIVE'}`)
 })

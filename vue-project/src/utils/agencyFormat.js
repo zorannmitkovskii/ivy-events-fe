@@ -62,4 +62,4 @@ export const isDraftEvent = (row) => (row.planning ? row.planning === 'DRAFT' : 
 
 /** In work: activated, and neither finished nor stopped. The same rule as the server's counts. */
 export const isRunningEvent = (row) =>
-  (row.planning ? row.planning === 'ACTIVE' : row.status === 'ACTIVE') && !['COMPLETED', 'SUSPENDED'].includes(row.status)
+  (row.planning ? row.planning === 'ACTIVE' : row.status === 'ACTIVE') && !row.cancelled && !['COMPLETED', 'SUSPENDED'].includes(row.status)

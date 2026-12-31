@@ -7051,7 +7051,8 @@
       "PENDING": "Awaiting payment",
       "COMPLETED": "Completed",
       "SUSPENDED": "Suspended",
-      "ARCHIVED": "Archived"
+      "ARCHIVED": "Archived",
+      "CANCELLED": "Cancelled"
     },
     "table": {
       "event": "Event / client",
@@ -10342,5 +10343,54 @@
       "PENDING": "No answer",
       "INVITED": "Invited, no answer"
     }
+  },
+  "eventChange": {
+    "title": "Changes to the plan",
+    "hint": "Move the event to another date or cancel it. You see what is affected before you save.",
+    "postpone": "Change date",
+    "cancel": "Cancel event",
+    "postponeTitle": "A new date for the event",
+    "now": "Now: {date}",
+    "newDate": "New date",
+    "sameDate": "This is the date the event already has.",
+    "pastDate": "The date is in the past.",
+    "loading": "Checking what is affected…",
+    "relative": "Deadlines that follow the date",
+    "relativeHint": "The ticked ones move with the event. Untick what should stay.",
+    "replyDeadline": "Reply deadline for guests",
+    "menuDeadline": "Menu choice deadline",
+    "tasksChosen": "Tasks: {chosen} of {total}",
+    "showTasks": "Show the tasks",
+    "fixed": "Tasks with a date of their own",
+    "fixedHint": "They stay as they are. Change them in Tasks if needed.",
+    "bookings": "Bookings with vendors",
+    "bookingsHint": "They do not change from here. Agree with each vendor.",
+    "booking": {
+      "HELD": "awaiting confirmation",
+      "CONFIRMED": "confirmed"
+    },
+    "payments": "Unpaid instalments",
+    "messages": "Scheduled announcements with a time of their own. Check them.",
+    "messagesStop": "Scheduled announcements that will not be sent",
+    "reminders": "Reply reminders waiting: {count}. They follow the reply deadline.",
+    "remindersStop": "Reply reminders that will not be sent: {count}",
+    "publicPostpone": "The invitation is published. Guests will see the new date on it. Check any text you wrote yourself in the invitation.",
+    "publicCancel": "The invitation stays open to guests and does not say the event is cancelled.",
+    "noMessage": "Guests and vendors get no message about the change. Let them know yourself.",
+    "postponeSave": "Save new date",
+    "saving": "Saving…",
+    "cancelTitle": "Cancel the event",
+    "cancelKeeps": "Guests, contracts, bookings and payments are kept. You can bring the event back.",
+    "cancelSilent": "Automatic messages stop. We do not tell anyone that the event is cancelled.",
+    "reason": "Reason (optional, only the team sees it)",
+    "sure": "I want to cancel the event",
+    "keep": "Keep the event",
+    "cancelSave": "Cancel the event",
+    "cancelled": "The event is cancelled ({date}).",
+    "reasonWas": "Reason: {reason}",
+    "cancelledHint": "Everything is kept and automatic messages are stopped.",
+    "reinstate": "Bring the event back",
+    "confirmReinstate": "Bring the event back? Automatic messages go on. Announcements whose time has passed will not be sent.",
+    "changedMeanwhile": "Someone else has changed the date meanwhile. Refresh the page."
   }
 }
