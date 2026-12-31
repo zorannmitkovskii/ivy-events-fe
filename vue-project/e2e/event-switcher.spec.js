@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { signIn } from './support/session.js'
+import { fakeToken, signIn } from './support/session.js'
 
 /**
  * IVY-104 — switching events must not leave the previous event's data on screen.
@@ -73,6 +73,14 @@ async function stubApi(page) {
   })
 }
 
+async function signInOnce(page) {
+  await page.goto('/mk/faq')
+  await page.evaluate((token) => {
+    localStorage.setItem('access_token', token)
+    localStorage.setItem('refresh_token', 'refresh-not-used')
+  }, fakeToken({ sub: USER, roles: ['USER'] }))
+}
+
 test.beforeEach(async ({ page }) => {
   await stubApi(page)
   await signIn(page, { userId: USER, eventId: WEDDING })
@@ -89,6 +97,26 @@ test('switching events replaces the guest list instead of leaving the old one', 
   await expect(page.getByText('Роденденски гостин')).toBeVisible()
   await expect(page.getByText('Свадбен гостин'))
     .toBeHidden({ timeout: 5000 })
+})
+
+test('each tab keeps its own event, also after a refresh', async ({ context }) => {
+  // Seeded once, not on every load as signIn does: a refresh has to find what the app itself stored.
+  const first = await context.newPage()
+  await stubApi(first)
+  await signInOnce(first)
+  await first.goto(`/mk/dashboard/events/guests?eventId=${WEDDING}`)
+  await expect(first.getByText('Свадбен гостин').first()).toBeVisible()
+
+  const second = await context.newPage()
+  await stubApi(second)
+  await second.goto(`/mk/dashboard/events/guests?eventId=${BIRTHDAY}`)
+  await expect(second.getByText('Роденденски гостин').first()).toBeVisible()
+
+  await first.reload()
+  await expect(first.getByText('Свадбен гостин').first()).toBeVisible()
+  await expect(first.getByText('Роденденски гостин')).toHaveCount(0)
+  await second.reload()
+  await expect(second.getByText('Роденденски гостин').first()).toBeVisible()
 })
 
 test('switching stays on the section you were looking at', async ({ page }) => {

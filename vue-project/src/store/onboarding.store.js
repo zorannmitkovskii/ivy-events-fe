@@ -107,11 +107,47 @@ export function claimOnboardingFor(userId) {
 
   try {
     localStorage.setItem(OWNER_KEY, userId);
+    rememberForTab();
   } catch {
     // A browser refusing storage still got the clearing above, which is the
     // half that matters.
   }
   return discarded;
+}
+
+/**
+ * The event open in this tab, kept for the tab alone (US-02).
+ *
+ * <p>The state is shared by every tab of the browser, so an event opened in a
+ * second one used to replace the first tab's event on its next refresh: the
+ * guests on screen became another couple's without a word. A new tab still
+ * starts from the shared state, the event opened last.
+ */
+const TAB_KEY = 'onboarding_tab_event_v1';
+const TAB_FIELDS = ['eventId', 'selectedCategory', 'selectedTypeCode', 'invitationName', 'invitationPath'];
+
+function ownerNow() {
+  try { return localStorage.getItem(OWNER_KEY) || ''; } catch { return ''; }
+}
+
+function rememberForTab() {
+  try {
+    if (!onboardingStore.eventId) {
+      sessionStorage.removeItem(TAB_KEY);
+      return;
+    }
+    const event = Object.fromEntries(TAB_FIELDS.map((field) => [field, onboardingStore[field]]));
+    sessionStorage.setItem(TAB_KEY, JSON.stringify({ ...event, owner: ownerNow() }));
+  } catch { /* storage refused: the tab follows the shared state, as before */ }
+}
+
+/** Not when somebody else signed in from another tab meanwhile: the event is not theirs. */
+function restoreForTab() {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(TAB_KEY) || 'null');
+    if (!kept?.eventId || kept.owner !== ownerNow()) return;
+    for (const field of TAB_FIELDS) onboardingStore[field] = str(kept[field]);
+  } catch { /* unreadable: the shared state stands */ }
 }
 
 // INV-302: the saved onboarding could not be read on this load (it was set
@@ -147,6 +183,8 @@ export function initOnboarding() {
     onboardingStore.selectedPackageType = str(saved.selectedPackageType);
     onboardingStore.selectedPackageCategory = str(saved.selectedPackageCategory);
     onboardingStore.packagePickedLast = !!saved.packagePickedLast;
+    restoreForTab();
+    rememberForTab();
   } catch (e) {
     console.warn('[onboarding] failed to parse saved state; it was removed', e);
     loadIssue = 'unreadable';
@@ -208,6 +246,7 @@ function persist() {
     selectedPackageCategory: onboardingStore.selectedPackageCategory,
     packagePickedLast: onboardingStore.packagePickedLast,
   }));
+  rememberForTab();
 }
 
 // In-memory only – never persisted to localStorage

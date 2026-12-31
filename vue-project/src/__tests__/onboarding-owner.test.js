@@ -94,3 +94,34 @@ describe('claiming onboarding for a user', () => {
     expect(localStorage.getItem(OWNER)).toBe('user-a')
   })
 })
+
+describe('the event of one tab (US-02)', () => {
+  /** What another tab does: it writes the state all tabs share. */
+  const anotherTabOpens = (eventId, owner = 'user-a') => {
+    localStorage.setItem(STATE, JSON.stringify({ eventId, selectedCategory: 'BIRTHDAY', isEmailVerified: true }))
+    localStorage.setItem(OWNER, owner)
+  }
+
+  it('stays open after a refresh, whatever another tab opened meanwhile', () => {
+    claimOnboardingFor('user-a')
+    setEventId('event-of-this-tab')
+    anotherTabOpens('event-of-another-tab')
+
+    initOnboarding()
+
+    expect(onboardingStore.eventId).toBe('event-of-this-tab')
+    expect(onboardingStore.selectedCategory).toBe('')
+    // Only the event is the tab's own; the rest is still shared.
+    expect(onboardingStore.isEmailVerified).toBe(true)
+  })
+
+  it('is dropped when somebody else signed in from another tab', () => {
+    claimOnboardingFor('user-a')
+    setEventId('event-of-a')
+    anotherTabOpens('event-of-b', 'user-b')
+
+    initOnboarding()
+
+    expect(onboardingStore.eventId).toBe('event-of-b')
+  })
+})
