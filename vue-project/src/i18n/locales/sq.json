@@ -5154,7 +5154,11 @@
       "AGENCY_TEMPLATE_PUBLISHED": "U publikua shablloni i mesazhit",
       "AGENCY_DOMAIN_CONNECTED": "U konfirmua domeni i vet",
       "AGENCY_DOMAIN_RELEASED": "U çaktivizua domeni i vet",
-      "AGENCY_VENDORS_EXPORTED": "U shkarkua krahasimi i ofruesve"
+      "AGENCY_VENDORS_EXPORTED": "U shkarkua krahasimi i ofruesve",
+      "AGENCY_DATA_EXPORT_APPROVED": "U miratua eksporti i të dhënave",
+      "AGENCY_DATA_EXPORTED": "U shkarkuan të dhënat e agjencisë",
+      "AGENCY_RETENTION_CONFIRMED": "U konfirmua afati i ruajtjes",
+      "AGENCY_RECORDS_CLEANED": "U fshinë regjistrime të vjetra"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8075,7 +8079,8 @@
         "profile": "Profili",
         "history": "Historiku",
         "reminders": "Kujtesat",
-        "messages": "Mesazhet"
+        "messages": "Mesazhet",
+        "data": "Të dhënat"
       },
       "timezone": "Zona kohore",
       "currency": "Monedha e buxhetit",
@@ -12167,5 +12172,57 @@
         "CANCELLED": "E anuluar"
       }
     }
+  },
+  "agencyData": {
+    "keepTitle": "Sa gjatë i ruani",
+    "keepHint": "Asgjë nuk fshihet vetvetiu. Konfirmoni afatin, shihni çfarë përfshin, pastaj vendosni.",
+    "notConfirmed": "Afati nuk është konfirmuar.",
+    "confirmed": "{months} muaj, konfirmoi {name} më {day}",
+    "months": "Muaj (6–120)",
+    "preview": "Shiko",
+    "confirm": "Konfirmo afatin",
+    "before": "Regjistrime para {day}:",
+    "due": "Për fshirje: {n}",
+    "kept": "Mbeten: {n}",
+    "confirmFirst": "Për të fshirë, së pari konfirmoni këtë afat.",
+    "clean": "Fshiji përgjithmonë ({n})",
+    "cleanSure": "Do të fshihen {n} regjistrime përgjithmonë. Kjo nuk mund të kthehet.",
+    "cleaned": "Të fshira: {n}",
+    "kind": {
+      "LOST_REQUEST": {
+        "name": "Kërkesa të humbura",
+        "from": "Llogaritet nga dita kur është mbyllur kërkesa. Me të fshihen ofertat dhe shënimet e saj; klienti mbetet."
+      },
+      "EVENT_DOCUMENT": {
+        "name": "Dokumente nga ngjarje të kaluara",
+        "from": "Llogaritet nga data e ngjarjes. Fshihen edhe skedarët, me të gjitha versionet."
+      },
+      "QUOTE_REQUEST": {
+        "name": "Kërkesa për oferta te ofruesit",
+        "from": "Llogaritet nga data e ngjarjes. Fshihen edhe përgjigjet; shërbimet e dakorduara mbeten."
+      }
+    },
+    "reason": {
+      "MONEY": "ka shuma të shënuara ose të papaguara",
+      "CONTRACT": "kontratë",
+      "CLIENT_ACCESS": "klienti ka ose ka pasur qasje",
+      "CLIENTS_EVENT": "ngjarja është e klientit",
+      "NOT_OVER": "ngjarja nuk ka përfunduar"
+    },
+    "exportTitle": "Eksporti i të dhënave",
+    "exportHint": "ZIP me tabela vetëm nga agjencia juaj. Mund të merret 7 ditë pas miratimit. Të ftuarit shkarkohen nga vetë ngjarja.",
+    "section": {
+      "CLIENTS": "Klientë dhe kontakte",
+      "REQUESTS": "Kërkesa",
+      "OFFERS": "Oferta",
+      "EVENTS": "Ngjarje",
+      "VENDORS": "Ofruesit e mi",
+      "SERVICES": "Shërbime të dakorduara"
+    },
+    "approve": "Mirato eksportin",
+    "askedBy": "Kërkoi {name} më {day}",
+    "openUntil": "mund të merret deri më {day}",
+    "closed": "skadoi më {day}",
+    "take": "Shkarko"
   }
 }

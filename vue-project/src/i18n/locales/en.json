@@ -5154,7 +5154,11 @@
       "AGENCY_TEMPLATE_PUBLISHED": "Message template published",
       "AGENCY_DOMAIN_CONNECTED": "Own domain confirmed",
       "AGENCY_DOMAIN_RELEASED": "Own domain turned off",
-      "AGENCY_VENDORS_EXPORTED": "Vendor comparison exported"
+      "AGENCY_VENDORS_EXPORTED": "Vendor comparison exported",
+      "AGENCY_DATA_EXPORT_APPROVED": "Data export approved",
+      "AGENCY_DATA_EXPORTED": "Agency data downloaded",
+      "AGENCY_RETENTION_CONFIRMED": "Retention term confirmed",
+      "AGENCY_RECORDS_CLEANED": "Old records removed"
     },
     "entities": {
       "event": "Event",
@@ -8075,7 +8079,8 @@
         "profile": "Profile",
         "history": "History",
         "reminders": "Reminders",
-        "messages": "Messages"
+        "messages": "Messages",
+        "data": "Data"
       },
       "timezone": "Time zone",
       "currency": "Budget currency",
@@ -12167,5 +12172,57 @@
         "CANCELLED": "Cancelled"
       }
     }
+  },
+  "agencyData": {
+    "keepTitle": "How long you keep records",
+    "keepHint": "Nothing is deleted by itself. Confirm a term, look at what it covers, then decide.",
+    "notConfirmed": "The term is not confirmed.",
+    "confirmed": "{months} months, confirmed by {name} on {day}",
+    "months": "Months (6–120)",
+    "preview": "Preview",
+    "confirm": "Confirm term",
+    "before": "Records before {day}:",
+    "due": "To delete: {n}",
+    "kept": "Staying: {n}",
+    "confirmFirst": "To delete, first confirm this term.",
+    "clean": "Delete permanently ({n})",
+    "cleanSure": "{n} records will be deleted permanently. This cannot be undone.",
+    "cleaned": "Deleted: {n}",
+    "kind": {
+      "LOST_REQUEST": {
+        "name": "Lost requests",
+        "from": "Counts from the day the request was closed. Its offers and notes go with it; the client stays."
+      },
+      "EVENT_DOCUMENT": {
+        "name": "Documents of past events",
+        "from": "Counts from the date of the event. The files go too, with every version."
+      },
+      "QUOTE_REQUEST": {
+        "name": "Quote requests to vendors",
+        "from": "Counts from the date of the event. The recorded answers go too; agreed services stay."
+      }
+    },
+    "reason": {
+      "MONEY": "has recorded or unpaid amounts",
+      "CONTRACT": "contract",
+      "CLIENT_ACCESS": "the client has or had access",
+      "CLIENTS_EVENT": "the event is the client’s own",
+      "NOT_OVER": "the event is not over"
+    },
+    "exportTitle": "Export of your data",
+    "exportHint": "A ZIP of tables from your agency only. It can be taken for 7 days after approval. Guests are downloaded from the event itself.",
+    "section": {
+      "CLIENTS": "Clients and contacts",
+      "REQUESTS": "Requests",
+      "OFFERS": "Offers",
+      "EVENTS": "Events",
+      "VENDORS": "My vendors",
+      "SERVICES": "Agreed services"
+    },
+    "approve": "Approve export",
+    "askedBy": "Asked by {name} on {day}",
+    "openUntil": "can be taken until {day}",
+    "closed": "expired on {day}",
+    "take": "Download"
   }
 }
