@@ -5080,7 +5080,9 @@
       "event_guests_exported": "Guest list downloaded",
       "AGENCY_EVENTS_EXPORTED": "Event list downloaded",
       "CRM_CLIENT_MERGED": "Clients merged",
-      "AGENCY_MEMBER_DEACTIVATED": "Member deactivated"
+      "AGENCY_MEMBER_DEACTIVATED": "Member deactivated",
+      "AGENCY_PLANNING_PAUSED": "Planning without invitation paused",
+      "AGENCY_PLANNING_RESUMED": "Planning without invitation resumed"
     },
     "entities": {
       "event": "Event",
@@ -8537,10 +8539,12 @@
       "BR_AGENCY_EVENT_NOT_ACTIVATED": "The event is a draft. Activate it for planning to add guests.",
       "BR_AGENCY_EVENT_LIMIT": "All places for active events are taken. Archive a finished event or ask for a larger package.",
       "BR_AGENCY_EVENT_NOT_FINISHED": "Only a finished event with no guest replies still open can be archived.",
-      "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first."
+      "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first.",
+      "BR_AGENCY_PLANNING_PAUSED": "New events without an invitation and new guest imports are paused for your agency for now. Your existing events and guests stay available."
     },
     "BR_SAVE_THE_DATE_LIMIT": "You already have 3 active pages. Delete one of them to make a new one.",
-    "SAVE_THE_DATE_GONE": "This page is no longer available."
+    "SAVE_THE_DATE_GONE": "This page is no longer available.",
+    "reference": "Support reference: {reference}"
   },
   "uploadErrors": {
     "tooLarge": "The image is too large to upload. Please choose a smaller image.",
@@ -8807,7 +8811,8 @@
       "BR_AGENCY_EVENT_LIMIT": "All places for active events are taken. Archive a finished event or ask for a larger package.",
       "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first.",
       "TOO_MANY_PEOPLE": "The guests and their companions are more than 5,000 people. Split the file into parts.",
-      "MANY_SHEETS": "The file has several sheets with data. Keep only the one with your guests and upload it again."
+      "MANY_SHEETS": "The file has several sheets with data. Keep only the one with your guests and upload it again.",
+      "BR_AGENCY_PLANNING_PAUSED": "New events without an invitation and new guest imports are paused for your agency for now. Your existing events and guests stay available."
     },
     "downloadErrors": "Download the rows with errors",
     "errorsFile": "guests-with-errors",
@@ -10966,5 +10971,26 @@
       "vendor": "The vendor “{value}” has two activities: {a} and {b}",
       "guests": "The guests have two activities: {a} and {b}"
     }
+  },
+  "flowWatch": {
+    "title": "Planning without an invitation",
+    "explain": "What worked and what did not, by step and version. The reference the person saw finds the problem; names and contacts are not kept.",
+    "window": "Last {days} days. Version {version} is running now.",
+    "created": "New events without an invitation",
+    "imported": "Successful imports",
+    "faults": "of these our faults: {n}",
+    "step": {
+      "EVENT_CREATE": "Refused creations",
+      "PLANNING_ACTIVATE": "Refused activations",
+      "GUEST_IMPORT": "Failed imports",
+      "SIGN_IN_RETURN": "No access after signing in"
+    },
+    "overQuota": "Agencies over their limit",
+    "overQuotaNone": "None. Every agency's active events fit its package.",
+    "overQuotaLine": "{name}: {used} active, the package allows {limit}",
+    "latest": "Latest problems",
+    "latestNone": "No problems recorded.",
+    "switch": "Planning without an invitation is on",
+    "switchHint": "Off: no new events without an invitation and no new imports. Existing events and guests stay available."
   }
 }

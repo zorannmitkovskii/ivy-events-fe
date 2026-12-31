@@ -84,6 +84,8 @@ export const AUDIT_ACTIONS = [
   'WORKSPACE_PRIVILEGES_SET',
   'WORKSPACE_MEMBER_REMOVED',
   'AGENCY_MEMBER_DEACTIVATED',
+  'AGENCY_PLANNING_PAUSED',
+  'AGENCY_PLANNING_RESUMED',
   'user.created',
   'user.updated',
   'user.enabled',

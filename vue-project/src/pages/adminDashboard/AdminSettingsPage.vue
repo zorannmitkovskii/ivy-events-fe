@@ -60,11 +60,17 @@
           </button>
         </div>
         <p id="window-rule" class="explain" :class="{ wrong: !valid }">{{ t('adminSettings.windowRule') }}</p>
+        <label class="flow-switch">
+          <input type="checkbox" :checked="planningOn" :disabled="planningOn === null || switching" data-testid="planning-on" @change="switchPlanning($event.target)" />
+          <span>{{ t('flowWatch.switch') }}<small>{{ t('flowWatch.switchHint') }}</small></span>
+        </label>
       </form>
 
       <p v-if="saved" class="saved" role="status">{{ t('adminSettings.saved') }}</p>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
     </section>
+
+    <FlowPanel />
   </div>
 </template>
 
@@ -81,6 +87,8 @@
  * once the server has said whose window it is, and only the newest choice may
  * fill it: a slow answer about the agency picked before is dropped.
  */
+import FlowPanel from '@/components/admin/FlowPanel.vue'
+import { flowService } from '@/services/flow.service'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -181,6 +189,35 @@ function choose(agency) {
 
 onMounted(() => (orgId.value ? load() : null))
 
+/** Planning without an invitation for the chosen agency; null, and the box disabled, until the server has said (AG-129). */
+const planningOn = ref(null)
+const switching = ref(false)
+
+async function loadPlanning(turn) {
+  planningOn.value = null
+  const answer = unwrap(await flowService.agency(orgId.value))
+  if (turn === choice) planningOn.value = answer.on
+}
+
+async function switchPlanning(box) {
+  const turn = choice
+  const wanted = box.checked
+  switching.value = true
+  error.value = ''
+  saved.value = false
+  try {
+    const answer = unwrap(await flowService.setAgency(orgId.value, wanted))
+    if (turn !== choice) return
+    planningOn.value = answer.on
+    saved.value = true
+  } catch (e) {
+    box.checked = !wanted
+    if (turn === choice) error.value = getErrorMessage(e)
+  } finally {
+    switching.value = false
+  }
+}
+
 function show(answer) {
   current.value = answer
   days.value = answer.riskWindowDays
@@ -197,6 +234,8 @@ async function load() {
   try {
     const answer = unwrap(await analyticsService.riskWindow(orgId.value))
     if (turn === choice) show(answer)
+    // By itself: the window does not wait for it, and stays usable without it.
+    if (turn === choice) loadPlanning(turn).catch(() => {})
   } catch (e) {
     if (turn === choice) error.value = getErrorMessage(e)
   } finally {
@@ -269,6 +308,9 @@ async function save() {
 .found button[aria-pressed="true"] { border-color: var(--brand-main); font-weight: 600; }
 .chosen { margin-top: 18px; }
 .chosen h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.flow-switch { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; margin: 16px 0 12px; font-size: 14px; }
+.flow-switch input { width: 20px; height: 20px; flex: none; }
+.flow-switch small { display: block; color: var(--ink-3); font-size: 12.5px; }
 .chosen .wrong { color: #dc2626; }
 .saved { margin-top: 12px; color: #059669; font-size: 13px; font-weight: 500; }
 .error {

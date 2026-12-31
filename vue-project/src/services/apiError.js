@@ -20,6 +20,8 @@ export class ApiError extends Error {
     this.detail = apiData.detail || null;
     this.validationErrors = apiData.validationErrors || null;
     this.timestamp = apiData.timestamp;
+    /** Eight signs to read out to support; on the server's log lines too (AG-129). */
+    this.reference = apiData.reference || null;
     this.originalError = originalError;
   }
 }
@@ -76,6 +78,7 @@ const CODES = [
   "BR_AGENCY_EVENT_LIMIT",
   "BR_AGENCY_EVENT_NOT_FINISHED",
   "BR_AGENCY_EVENT_ARCHIVED",
+  "BR_AGENCY_PLANNING_PAUSED",
 ];
 
 /** Errors the server wrote for the person reading them, not for a developer. */
@@ -93,6 +96,11 @@ function byStatus(status) {
   if (status >= 500) return t("server");
   if (status >= 400) return t("invalid");
   return t("unknown");
+}
+
+/** For a fault of ours the person can do nothing but ask, so they get what to ask with. */
+export function withReference(text, error) {
+  return error?.reference && error.status >= 500 ? `${text} ${i18n.global.t("errors.reference", { reference: error.reference })}` : text;
 }
 
 /** The server writes in Macedonian or in English; anybody else gets the translated text. */
@@ -118,7 +126,7 @@ export function getErrorMessage(error, texts = {}) {
   if (error instanceof ApiError) {
     if (WRITTEN_FOR_PEOPLE.test(error.errorCode || "") && inReadersLanguage(error.detail)) return error.detail;
     if (CODES.includes(error.errorCode)) return t(`codes.${error.errorCode}`);
-    return byStatus(error.status);
+    return withReference(byStatus(error.status), error);
   }
   if (error?.response) {
     const apiError = extractApiError(error);

@@ -11,7 +11,7 @@ const FILE_CODES = new Set([
 
 /** Reasons an agency's draft was not activated for the import (AG-05); nothing was written. */
 const PLANNING_CODES = new Set([
-  "BR_AGENCY_EVENT_NOT_ACTIVATED", "BR_AGENCY_EVENT_LIMIT", "BR_AGENCY_EVENT_ARCHIVED",
+  "BR_AGENCY_EVENT_NOT_ACTIVATED", "BR_AGENCY_EVENT_LIMIT", "BR_AGENCY_EVENT_ARCHIVED", "BR_AGENCY_PLANNING_PAUSED",
 ]);
 
 export function saveBlob(blob, filename) {
@@ -46,6 +46,15 @@ export function useGuestImport(eventId, lang) {
   const busy = ref("");
   /** A code of `guestImport.errors`, or "". */
   const errorCode = ref("");
+  /** What to give support when the server could not read or save the file; "" when it said why. */
+  const errorReference = ref("");
+
+  function failed(failure, otherwise) {
+    const code = failure?.validationErrors?.file;
+    const planning = PLANNING_CODES.has(failure?.errorCode) ? failure.errorCode : "";
+    errorCode.value = planning || (FILE_CODES.has(code) ? code : otherwise);
+    errorReference.value = errorCode.value === otherwise ? failure?.reference ?? "" : "";
+  }
 
   // A file chosen and then replaced (or a dialog closed) must not be
   // overwritten by the first file's late answer.
@@ -100,8 +109,7 @@ export function useGuestImport(eventId, lang) {
       show(result);
     } catch (failure) {
       if (mine !== attempt) return;
-      const code = failure?.validationErrors?.file;
-      errorCode.value = FILE_CODES.has(code) ? code : "FAILED";
+      failed(failure, "FAILED");
     } finally {
       if (mine === attempt) busy.value = "";
     }
@@ -123,8 +131,7 @@ export function useGuestImport(eventId, lang) {
       show(result);
     } catch (failure) {
       if (mine !== attempt) return;
-      const code = failure?.validationErrors?.file;
-      errorCode.value = FILE_CODES.has(code) ? code : "FAILED";
+      failed(failure, "FAILED");
     } finally {
       if (mine === attempt) busy.value = "";
     }
@@ -138,8 +145,7 @@ export function useGuestImport(eventId, lang) {
     try {
       return await guestImportService.confirm(eventId.value, file.value, lang.value, columns.value, decisions.value, importId);
     } catch (failure) {
-      const code = failure?.validationErrors?.file;
-      errorCode.value = PLANNING_CODES.has(failure?.errorCode) ? failure.errorCode : FILE_CODES.has(code) ? code : "IMPORT_FAILED";
+      failed(failure, "IMPORT_FAILED");
       return null;
     } finally {
       busy.value = "";
@@ -166,7 +172,7 @@ export function useGuestImport(eventId, lang) {
     download("errors", () => guestImportService.errors(eventId.value, file.value, lang.value, columns.value), filename);
 
   return {
-    file, preview, columns, decisions, busy, errorCode, step, importable,
+    file, preview, columns, decisions, busy, errorCode, errorReference, step, importable,
     reset, choose, nameColumn, decide, confirm, downloadTemplate, downloadErrors,
   };
 }

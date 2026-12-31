@@ -5080,7 +5080,9 @@
       "event_guests_exported": "U shkarkua lista e mysafirëve",
       "AGENCY_EVENTS_EXPORTED": "U shkarkua lista e eventeve",
       "CRM_CLIENT_MERGED": "Klientë të bashkuar",
-      "AGENCY_MEMBER_DEACTIVATED": "Anëtar i çaktivizuar"
+      "AGENCY_MEMBER_DEACTIVATED": "Anëtar i çaktivizuar",
+      "AGENCY_PLANNING_PAUSED": "Planifikimi pa ftesë u ndal",
+      "AGENCY_PLANNING_RESUMED": "Planifikimi pa ftesë u rinis"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8537,10 +8539,12 @@
       "BR_AGENCY_EVENT_NOT_ACTIVATED": "Ngjarja është draft. Aktivizojeni për planifikim për të shtuar mysafirë.",
       "BR_AGENCY_EVENT_LIMIT": "Të gjitha vendet për ngjarje aktive janë zënë. Arkivoni një ngjarje të përfunduar ose kërkoni një paketë më të madhe.",
       "BR_AGENCY_EVENT_NOT_FINISHED": "Mund të arkivohet vetëm një ngjarje e përfunduar pa përgjigje të hapura nga mysafirët.",
-      "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi."
+      "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi.",
+      "BR_AGENCY_PLANNING_PAUSED": "Ngjarjet e reja pa ftesë dhe importet e reja të mysafirëve janë ndalur përkohësisht për agjencinë tuaj. Ngjarjet dhe mysafirët ekzistues mbeten të qasshëm."
     },
     "BR_SAVE_THE_DATE_LIMIT": "Tashmë keni 3 faqe aktive. Për një të re, fshini njërën prej tyre.",
-    "SAVE_THE_DATE_GONE": "Kjo faqe nuk është më në dispozicion."
+    "SAVE_THE_DATE_GONE": "Kjo faqe nuk është më në dispozicion.",
+    "reference": "Referenca për mbështetje: {reference}"
   },
   "uploadErrors": {
     "tooLarge": "Fotoja është shumë e madhe për t'u ngarkuar. Zgjidhni një foto më të vogël.",
@@ -8807,7 +8811,8 @@
       "BR_AGENCY_EVENT_LIMIT": "Të gjitha vendet për ngjarje aktive janë zënë. Arkivoni një ngjarje të përfunduar ose kërkoni një paketë më të madhe.",
       "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi.",
       "TOO_MANY_PEOPLE": "Të ftuarit bashkë me shoqëruesit janë më shumë se 5.000 persona. Ndajeni skedarin në disa pjesë.",
-      "MANY_SHEETS": "Skedari ka disa fletë me të dhëna. Lini vetëm fletën me të ftuarit dhe ngarkojeni përsëri."
+      "MANY_SHEETS": "Skedari ka disa fletë me të dhëna. Lini vetëm fletën me të ftuarit dhe ngarkojeni përsëri.",
+      "BR_AGENCY_PLANNING_PAUSED": "Ngjarjet e reja pa ftesë dhe importet e reja të mysafirëve janë ndalur përkohësisht për agjencinë tuaj. Ngjarjet dhe mysafirët ekzistues mbeten të qasshëm."
     },
     "downloadErrors": "Shkarko rreshtat me gabim",
     "errorsFile": "te-ftuarit-me-gabim",
@@ -10966,5 +10971,26 @@
       "vendor": "Furnitori “{value}” ka dy aktivitete: {a} dhe {b}",
       "guests": "Të ftuarit kanë dy aktivitete: {a} dhe {b}"
     }
+  },
+  "flowWatch": {
+    "title": "Planifikimi pa ftesë",
+    "explain": "Çfarë funksionoi dhe çfarë jo, sipas hapit dhe versionit. Me referencën që e pa përdoruesi gjendet problemi; emrat dhe kontaktet nuk ruhen.",
+    "window": "{days} ditët e fundit. Tani punon versioni {version}.",
+    "created": "Ngjarje të reja pa ftesë",
+    "imported": "Importe të suksesshme",
+    "faults": "prej tyre gabime tona: {n}",
+    "step": {
+      "EVENT_CREATE": "Krijime të refuzuara",
+      "PLANNING_ACTIVATE": "Aktivizime të refuzuara",
+      "GUEST_IMPORT": "Importe të dështuara",
+      "SIGN_IN_RETURN": "Pa qasje pas kyçjes"
+    },
+    "overQuota": "Agjenci mbi kufirin",
+    "overQuotaNone": "Asnjë. Ngjarjet aktive të çdo agjencie janë brenda paketës së saj.",
+    "overQuotaLine": "{name}: {used} aktive, paketa lejon {limit}",
+    "latest": "Problemet e fundit",
+    "latestNone": "Nuk ka probleme të regjistruara.",
+    "switch": "Planifikimi pa ftesë është i ndezur",
+    "switchHint": "I fikur: pa ngjarje të reja pa ftesë dhe pa importe të reja. Ngjarjet dhe mysafirët ekzistues mbeten të qasshëm."
   }
 }

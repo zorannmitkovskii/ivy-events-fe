@@ -58,7 +58,7 @@
         </button>
       </template>
 
-      <p v-if="errorCode" class="err" role="alert" data-testid="import-error">{{ t(`guestImport.errors.${errorCode}`) }}</p>
+      <p v-if="errorCode" class="err" role="alert" data-testid="import-error">{{ t(`guestImport.errors.${errorCode}`) }}<template v-if="errorReference"> {{ t('errors.reference', { reference: errorReference }) }}</template></p>
     </div>
 
     <template #footer>
@@ -103,7 +103,7 @@ const emit = defineEmits(["close", "imported"]);
 const { t, locale } = useI18n();
 const dragging = ref(false);
 const {
-  file, preview, columns, decisions, busy, errorCode, step, importable,
+  file, preview, columns, decisions, busy, errorCode, errorReference, step, importable,
   reset, choose, nameColumn, decide, confirm, downloadTemplate, downloadErrors,
 } = useGuestImport(toRef(props, "eventId"), locale);
 

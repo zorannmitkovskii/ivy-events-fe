@@ -8,6 +8,7 @@
           <span><b>{{ t(`newAgencyEvent.kind.${option}.title`) }}</b><small>{{ t(`newAgencyEvent.kind.${option}.body`) }}</small></span>
         </label>
       </fieldset>
+      <p v-if="paused" class="nae__note" data-testid="nae-paused">{{ t('errors.codes.BR_AGENCY_PLANNING_PAUSED') }}</p>
 
       <template v-if="form.kind === 'EXISTING'">
         <label v-if="existing.length">
@@ -96,6 +97,7 @@ import { useEventCategories } from '@/composables/usePublicCatalog'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 import { leadOrganizerService } from '@/services/leadOrganizer.service'
 import { crmService } from '@/services/crm.service'
+import { flowService } from '@/services/flow.service'
 import { eventsService } from '@/services/events.service'
 import { formatDay } from '@/utils/agencyFormat.js'
 import { getUserId, getUsername } from '@/services/auth.service'
@@ -146,8 +148,16 @@ const types = computed(() => PLANNED_CATEGORIES
       : [{ key: category, category, code: null, label }]
   }))
 
+/** Planning without an invitation was stopped for this agency (AG-129): only an invitation can be started. */
+const paused = ref(false)
+async function askPlanning() {
+  const answer = await flowService.own().catch(() => null)
+  paused.value = (answer?.data?.data ?? answer?.data)?.on === false
+  if (paused.value && form.kind === 'PLAN') form.kind = 'INVITE'
+}
+
 const kinds = computed(() => [
-  ...(!props.client || mayCreateEvents.value ? ['PLAN', 'INVITE'] : []),
+  ...(!props.client || mayCreateEvents.value ? [...(paused.value ? [] : ['PLAN']), 'INVITE'] : []),
   ...(props.client ? ['EXISTING'] : []),
 ])
 
@@ -186,6 +196,7 @@ watch(() => props.open, async (open) => {
   tried.value = false
   error.value = ''
   loadCategories()
+  askPlanning()
   if (props.client) fillFromClient(props.client)
   // Without the list the person making it leads it, as before.
   if (isOwner.value) team.value = await leadOrganizerService.team().catch(() => [])
