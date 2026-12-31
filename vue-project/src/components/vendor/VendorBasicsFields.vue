@@ -25,7 +25,8 @@
         </svg>
       </template>
     </AuthInput>
-    <AuthInput v-model="basics.phone" :label="t('vendorJoin.phone')" type="tel" autocomplete="tel">
+    <AuthInput v-model="basics.phone" :label="t('vendorJoin.phone')" type="tel" autocomplete="tel"
+               :invalid="badPhone" described-by="vendor-phone-help" @focusout="left = true">
       <template #icon>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -33,6 +34,10 @@
         </svg>
       </template>
     </AuthInput>
+    <p id="vendor-phone-help" :class="{ bad: badPhone }" :role="badPhone ? 'alert' : undefined">
+      {{ t(badPhone ? 'vendorJoin.badPhone' : 'vendorJoin.phoneHelp') }}
+    </p>
+    <p class="known" data-testid="vendor-basics-public">{{ t('vendorJoin.whatIsPublic') }}</p>
   </div>
 </template>
 
@@ -41,15 +46,19 @@
  * What a vendor says about the business before there is a profile. The same
  * four fields at signup and on "Become a vendor".
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AuthInput from '@/components/auth/AuthInput.vue'
 import { useVendorTypes } from '@/composables/usePublicCatalog'
+import { isPhone } from '@/services/vendorOnboarding.service'
 
 /** { name, type, city, phone }, edited in place. */
 const basics = defineModel({ type: Object, required: true })
 
 const { t, locale } = useI18n()
+/** Said under the field, once they have left it. */
+const left = ref(false)
+const badPhone = computed(() => left.value && Boolean(basics.value.phone?.trim()) && !isPhone(basics.value.phone))
 const { codes, load } = useVendorTypes()
 load()
 
@@ -86,4 +95,7 @@ const sortedTypes = computed(() => codes.value
   color: var(--ink-1, #1f2a24);
   background: var(--surface, #fff);
 }
+#vendor-phone-help, .known { margin: -6px 0 0; color: var(--ink-3, #5d6b63); font-size: 13px; }
+#vendor-phone-help.bad { color: var(--rose-ink, #9b2c2c); }
+.known { margin: 0; }
 </style>

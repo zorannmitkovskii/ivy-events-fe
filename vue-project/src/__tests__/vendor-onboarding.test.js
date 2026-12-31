@@ -16,7 +16,7 @@ vi.mock('@/services/vendorDirectory.service', () => ({ vendorApplicationService:
 vi.mock('@/composables/usePrivileges', () => ({ usePrivileges: () => privileges }))
 vi.mock('@/composables/useVendorProfile', () => ({ useVendorProfile: () => profile }))
 
-const { pendingVendorDraft, resumeVendorSignup, stashVendorDraft, vendorBasicsComplete } =
+const { cleanPhone, isPhone, pendingVendorDraft, resumeVendorSignup, stashVendorDraft, vendorBasicsComplete } =
   await import('@/services/vendorOnboarding.service')
 
 const BASICS = { name: 'Фото Ана', type: 'PHOTOGRAPHY', city: 'Скопје', phone: '070123456' }
@@ -90,5 +90,18 @@ describe('what the form needs', () => {
     expect(vendorBasicsComplete(BASICS)).toBe(true)
     expect(vendorBasicsComplete({ ...BASICS, type: '' })).toBe(false)
     expect(vendorBasicsComplete({ ...BASICS, phone: '070' })).toBe(false)
+  })
+})
+
+describe('the phone (VD-04)', () => {
+  it('has one spelling and no made-up country code', () => {
+    expect(cleanPhone('070 123-456')).toBe('070123456')
+    expect(cleanPhone('00389 (70) 123.456')).toBe('+38970123456')
+    expect(isPhone('+389 70/123 456')).toBe(true)
+  })
+
+  it.each(['12345', '070 abc 123', '070123456 / 071123456', ''])('does not take "%s"', (typed) => {
+    expect(isPhone(typed)).toBe(false)
+    expect(vendorBasicsComplete({ ...BASICS, phone: typed })).toBe(false)
   })
 })

@@ -17,15 +17,23 @@ const DRAFT_KEY = "ivy_vendor_signup";
 
 /** The four things a vendor profile starts with. */
 export const VENDOR_BASICS = ["name", "type", "city", "phone"];
-const MIN_PHONE = 6;
+const PHONE = /^\+?\d{6,15}$/;
 
 export function emptyVendorBasics() {
   return { name: "", type: "", city: "", phone: "" };
 }
 
+/** The same number however it was typed; no country code is made up (VD-04). */
+export function cleanPhone(typed) {
+  const bare = String(typed ?? "").replace(/[\s()./\-–]/g, "");
+  return bare.startsWith("00") ? `+${bare.slice(2)}` : bare;
+}
+
+export const isPhone = (typed) => PHONE.test(cleanPhone(typed));
+
 export function vendorBasicsComplete(basics) {
   return VENDOR_BASICS.every((key) => String(basics?.[key] ?? "").trim())
-    && String(basics.phone).trim().length >= MIN_PHONE;
+    && isPhone(basics.phone);
 }
 
 /** @param email null while it is not known: the person is on their way to Google */

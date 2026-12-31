@@ -9257,7 +9257,11 @@
     "checkFailed": "Nuk mundëm të kontrollojmë nëse e keni tashmë një profil. Asgjë nuk u ndryshua.",
     "checkAgain": "Kontrollo përsëri",
     "closedTitle": "Tani nuk pranojmë ofrues të rinj",
-    "closedText": "Kush ka tashmë profil, hyn si më parë. Provoni përsëri më vonë."
+    "closedText": "Kush ka tashmë profil, hyn si më parë. Provoni përsëri më vonë.",
+    "badPhone": "Shkruani telefon me 6 deri 15 shifra, për shembull 070 123 456.",
+    "phoneHelp": "Me ose pa +389.",
+    "whatIsPublic": "Pas miratimit publike janë emri, veprimtaria dhe qyteti. Telefoni shihet vetëm në faqen tuaj, nëse e publikoni.",
+    "continue": "Vazhdo me profilin"
   },
   "vendorStatus": {
     "DRAFT": {

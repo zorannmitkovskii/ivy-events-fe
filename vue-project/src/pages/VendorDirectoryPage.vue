@@ -100,7 +100,10 @@
       </button>
     </nav>
 
-    <aside v-if="status !== 'empty' && has.intake" class="join">
+    <aside v-if="isVendor" class="join">
+      <router-link class="join-link" :to="{ name: 'vendor.home' }" data-testid="directory-my-profile">{{ t('vendorJoin.continue') }}</router-link>
+    </aside>
+    <aside v-else-if="status !== 'empty' && has.intake" class="join">
       <div>
         <h2>{{ t('vendorJoin.directoryTitle') }}</h2>
         <p>{{ t('vendorJoin.directoryText') }}</p>
@@ -138,6 +141,7 @@ const router = useRouter()
 /** The event they came from ("Find vendors" on its page), in this tab. */
 const eventId = computed(() => (isAuthenticated() ? vendorSearchEvent(route.query) : null))
 const planner = computed(() => Boolean(eventId.value) && !['VENDOR', 'VENDOR_MEMBER', 'ADMIN'].some(hasRole))
+const isVendor = isAuthenticated() && (hasRole('VENDOR') || hasRole('VENDOR_MEMBER'))
 const quotes = (query) => ({ name: 'dashboard.quotes', params: { lang: locale.value }, query: { eventId: eventId.value, ...query } })
 const home = computed(() => {
   if (!isAuthenticated()) return null

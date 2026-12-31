@@ -9257,7 +9257,11 @@
     "checkFailed": "We could not check whether you already have a profile. Nothing was changed.",
     "checkAgain": "Check again",
     "closedTitle": "We are not taking new vendors right now",
-    "closedText": "Whoever already has a profile signs in as before. Try again later."
+    "closedText": "Whoever already has a profile signs in as before. Try again later.",
+    "badPhone": "Enter a phone with 6 to 15 digits, for example 070 123 456.",
+    "phoneHelp": "With or without +389.",
+    "whatIsPublic": "After approval the name, trade and city are public. The phone is shown only on your own page, if you publish it.",
+    "continue": "Continue with your profile"
   },
   "vendorStatus": {
     "DRAFT": {
