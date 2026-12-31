@@ -15,6 +15,7 @@
         <span v-if="pending.length" class="pill pill-pending">
         {{ t('checkin.waitingToSync', { n: pending.length }) }}
         </span>
+        <span v-if="ready !== null" class="pill" :class="ready ? 'pill-online' : 'pill-offline'" data-testid="offline-ready">{{ ready ? t('checkin.ready', { at: momentText(new Date(rosterAt).toISOString(), locale) }) : t('checkin.notReady') }}</span>
         <span v-if="syncing" class="pill">{{ t('checkin.syncing') }}</span>
         </div>
       </template>
@@ -46,6 +47,18 @@
           <button class="link-btn" @click="discardFailure(failure.clientActionId)">
             {{ t('checkin.discard') }}
           </button>
+        </li>
+      </ul>
+    </section>
+
+    <!-- The guest is in once; whoever marked them second hears it. -->
+    <section v-if="conflicts.length" class="failures" role="status" data-testid="conflicts">
+      <h2>{{ t('checkin.conflicts') }}</h2>
+      <ul>
+        <li v-for="one in conflicts" :key="one.id">
+          <span class="failure-name">{{ one.name }}</span>
+          <span class="failure-reason">{{ one.counted ? t('checkin.onlyRest', { n: one.counted }) : t('checkin.inBefore', { at: momentText(one.at, locale) }) }}</span>
+          <button class="link-btn" @click="dismissConflict(one.id)">{{ t('checkin.understood') }}</button>
         </li>
       </ul>
     </section>
@@ -160,6 +173,7 @@ import QrCameraScanner from '@/components/dashboard/checkin/QrCameraScanner.vue'
 import CredentialPanel from '@/components/dashboard/checkin/CredentialPanel.vue'
 import { useGuestMessages } from '@/composables/useGuestMessages'
 import { guestsService } from '@/services/guests.service'
+import { momentText } from '@/composables/useAdminNames'
 import { useAuthUser } from '@/composables/useAuthUser'
 
 const { t, locale } = useI18n()
@@ -169,7 +183,7 @@ const eventId = currentEventId.value
 
 const {
   roster, visibleRoster, hiddenBySearch, search, setRoster,
-  pending, failures, queuedGuestIds, summary,
+  pending, failures, conflicts, dismissConflict, rosterAt, queuedGuestIds, summary,
   online, syncing, lastScan,
   load, scan, arrive, discardFailure,
 } = useCheckIn(eventId)
@@ -197,9 +211,14 @@ const scanMessage = computed(() => {
   return t(`checkin.outcome.${outcome}`, t('checkin.outcome.NOT_GENUINE'))
 })
 
+/** Unknown until the list was asked for: a page that is still loading is not a warning. */
+const asked = ref(false)
+const ready = computed(() => (rosterAt.value ? true : asked.value ? false : null))
+
 onMounted(async () => {
   await load()
   await loadRoster()
+  asked.value = true
   scanInput.value?.focus()
 })
 

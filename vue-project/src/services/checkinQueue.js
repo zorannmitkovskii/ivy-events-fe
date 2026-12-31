@@ -154,6 +154,7 @@ export const checkinQueue = {
       partySize: g.partySize ?? g.numOfGuests ?? 1,
       tableNumber: g.tableNumber ?? null,
       householdName: g.householdName ?? null,
+      arrived: g.arrived === true,
     }))
     return tx(STORE_ROSTER, 'readwrite', store =>
       store.put({ eventId, guests: safe, cachedAt: Date.now() }))

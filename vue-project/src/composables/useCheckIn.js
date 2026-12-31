@@ -2,6 +2,9 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { checkinService } from '@/services/checkin.service'
 import { checkinQueue } from '@/services/checkinQueue'
 
+/** Longer than this on the device, and it was recorded without a network. */
+const WAITED_MS = 30_000
+
 function unwrap(response) {
   return response?.data ?? response ?? null
 }
@@ -25,6 +28,10 @@ export default function useCheckIn(eventId) {
   /** Actions the server refused, waiting for a person to decide. */
   const failures = ref([])
   const summary = ref(null)
+  /** Marked here and already in from another device, or fewer of them than were marked (AG-106). */
+  const conflicts = ref([])
+  /** When this device last took the guest list; null and it cannot work without a network. */
+  const rosterAt = ref(null)
   const online = ref(navigator.onLine)
   const syncing = ref(false)
   const error = ref(null)
@@ -70,7 +77,10 @@ export default function useCheckIn(eventId) {
     failures.value = await checkinQueue.failures(eventId)
 
     const cached = await checkinQueue.roster(eventId)
-    if (cached) roster.value = cached.guests
+    if (cached) {
+      roster.value = cached.guests
+      rosterAt.value = cached.cachedAt
+    }
 
     try {
       summary.value = unwrap(await checkinService.summary(eventId))
@@ -91,6 +101,7 @@ export default function useCheckIn(eventId) {
   async function setRoster(guests) {
     roster.value = guests || []
     await checkinQueue.saveRoster(eventId, roster.value)
+    rosterAt.value = Date.now()
   }
 
   // ── scanning ─────────────────────────────────────────────────────────
@@ -160,11 +171,11 @@ export default function useCheckIn(eventId) {
 
     syncing.value = true
     try {
-      await checkinService.record(eventId, waiting.map(toArrival))
+      const answer = unwrap(await checkinService.record(eventId, waiting.map(toArrival)))
       for (const action of waiting) {
         await checkinQueue.remove(action.clientActionId)
       }
-      markIn(waiting)
+      markIn(waiting, answer)
     } catch (e) {
       if (isNetworkFailure(e)) {
         // Stays queued whole. This is the case the design is for.
@@ -180,8 +191,22 @@ export default function useCheckIn(eventId) {
     }
   }
 
-  /** The list says who is in as soon as the server has it. */
-  function markIn(actions) {
+  /**
+   * The list says who is in as soon as the server has it.
+   *
+   * <p>One entry stands for a guest marked on two devices. The device that
+   * came second is told, with the time that counts: whoever is at the door
+   * knows whether that is one guest or two with the same code.
+   */
+  function markIn(actions, answer) {
+    actions.forEach((action, i) => {
+      const counted = Array.isArray(answer) ? answer[i] : null
+      const elsewhere = counted?.replayed && counted.clientActionId && counted.clientActionId !== action.clientActionId
+      const fewer = counted && !counted.replayed && action.arrivedCount > counted.arrivedCount
+      if (elsewhere || fewer) {
+        conflicts.value = [...conflicts.value, { id: action.clientActionId, name: action.guestName, at: counted.arrivedAt, counted: elsewhere ? 0 : counted.arrivedCount }]
+      }
+    })
     const ids = new Set(actions.map(a => a.guestId))
     roster.value = roster.value.map(guest => (ids.has(guest.id) ? { ...guest, arrived: true } : guest))
   }
@@ -190,9 +215,9 @@ export default function useCheckIn(eventId) {
   async function drainOneByOne(waiting) {
     for (const action of waiting) {
       try {
-        await checkinService.record(eventId, [toArrival(action)])
+        const answer = unwrap(await checkinService.record(eventId, [toArrival(action)]))
         await checkinQueue.remove(action.clientActionId)
-        markIn([action])
+        markIn([action], answer)
       } catch (e) {
         if (isNetworkFailure(e)) {
           error.value = e
@@ -228,15 +253,18 @@ export default function useCheckIn(eventId) {
     failures.value = await checkinQueue.failures(eventId)
   }
 
+  /** Its own time only for an arrival that had to wait: one sent at once happens now, and needs no add-on. */
   function toArrival(action) {
     return {
       guestId: action.guestId,
       arrivedCount: action.arrivedCount,
       credentialId: action.credentialId,
-      arrivedAt: action.arrivedAt,
+      arrivedAt: Date.now() - action.queuedAt > WAITED_MS ? action.arrivedAt : null,
       clientActionId: action.clientActionId,
     }
   }
+
+  const dismissConflict = (id) => { conflicts.value = conflicts.value.filter(one => one.id !== id) }
 
   async function undo(checkInId) {
     try {
@@ -264,7 +292,7 @@ export default function useCheckIn(eventId) {
 
   return {
     roster, visibleRoster, hiddenBySearch, search, setRoster,
-    pending, failures, queuedGuestIds, summary,
+    pending, failures, conflicts, dismissConflict, rosterAt, queuedGuestIds, summary,
     online, syncing, error, lastScan,
     load, scan, arrive, drain, undo, discardFailure,
   }

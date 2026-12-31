@@ -58,6 +58,23 @@ for (const width of [360, 1280]) {
   })
 }
 
+test('a guest marked on another device first, and a device that never took the list', async ({ page }) => {
+  await open(page, 360, '/mk/dashboard/events/check-in', (path) => {
+    if (path === '/guests') return [{ id: 'g-1', name: 'Ана', numOfGuests: 1, checkInStatus: false }]
+    if (path.endsWith('/check-in/arrivals')) return [{ replayed: true, clientActionId: 'other/1', arrivedCount: 1, arrivedAt: '2026-12-31T18:02:00Z' }]
+    return base(path)
+  })
+  await expect(page.getByTestId('offline-ready')).toContainText('Подготвено за работа без интернет')
+  await page.getByRole('button', { name: 'Пристигна', exact: true }).click()
+  await expect(page.getByTestId('conflicts')).toContainText('Веќе е внатре од')
+
+  await page.evaluate(() => new Promise((done) => { const gone = indexedDB.deleteDatabase('ivy-checkin'); gone.onsuccess = done; gone.onblocked = done }))
+  await page.route('**/v1/api/guests**', (route) => route.abort())
+  await page.reload()
+  await expect(page.getByTestId('offline-ready')).toContainText('Не е подготвено')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
 test('the spreadsheet comes with the paid plan, and without it that is said', async ({ page }) => {
   let paid = false
   await open(page, 1280, '/mk/dashboard/events/guests', (path) => {

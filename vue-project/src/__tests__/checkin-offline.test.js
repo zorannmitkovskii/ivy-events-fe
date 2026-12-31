@@ -75,7 +75,7 @@ describe('the queue', () => {
 
     // A venue tablet left on a table is not a copy of the guest list.
     expect(cached.guests[0]).toEqual({
-      id: 'g-1', name: 'Ана', partySize: 2, tableNumber: null, householdName: null,
+      id: 'g-1', name: 'Ана', partySize: 2, tableNumber: null, householdName: null, arrived: false,
     })
   })
 
@@ -130,6 +130,41 @@ describe('draining', () => {
 
     expect(record).not.toHaveBeenCalled()
     expect(await checkinQueue.pending(EVENT)).toHaveLength(1)
+  })
+})
+
+describe('the same guest on two devices', () => {
+  it('tells the second device, once, when the entry that counts was made', async () => {
+    record.mockResolvedValue({ data: [{ replayed: true, clientActionId: 'other-device/1', arrivedCount: 1, arrivedAt: '2026-12-31T19:02:00Z' }] })
+    const door = useCheckIn(EVENT)
+    await door.setRoster([{ id: 'g-1', name: 'Ана' }])
+    await (await door.arrive([{ guestId: 'g-1', arrivedCount: 1, guestName: 'Ана' }])).synced
+
+    expect(await checkinQueue.pending(EVENT)).toHaveLength(0)
+    expect(door.roster.value[0].arrived).toBe(true)
+    expect(door.conflicts.value).toMatchObject([{ name: 'Ана', at: '2026-12-31T19:02:00Z', counted: 0 }])
+    door.dismissConflict(door.conflicts.value[0].id)
+    expect(door.conflicts.value).toHaveLength(0)
+  })
+
+  it('is no conflict when the server only repeats what this device sent', async () => {
+    record.mockImplementation(async (event, [one]) => ({ data: [{ replayed: true, clientActionId: one.clientActionId, arrivedCount: 1 }] }))
+    const door = useCheckIn(EVENT)
+    await (await door.arrive([{ guestId: 'g-1', arrivedCount: 1, guestName: 'Ана' }])).synced
+    expect(door.conflicts.value).toHaveLength(0)
+  })
+
+  it('sends its own time only when it waited for the network', async () => {
+    const door = useCheckIn(EVENT)
+    await (await door.arrive([{ guestId: 'g-1', arrivedCount: 1 }])).synced
+    expect(record.mock.calls[0][1][0].arrivedAt).toBeNull()
+
+    record.mockRejectedValueOnce(networkFailure())
+    await (await door.arrive([{ guestId: 'g-2', arrivedCount: 1 }])).synced
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000)
+    await door.drain()
+    now.mockRestore()
+    expect(record.mock.calls.at(-1)[1][0].arrivedAt).toBeTruthy()
   })
 })
 

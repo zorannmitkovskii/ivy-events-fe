@@ -4720,7 +4720,13 @@
     },
     "seeAddOn": "See add-ons",
     "allIn": "Everybody with this code is already recorded.",
-    "isIn": "already in"
+    "isIn": "already in",
+    "ready": "Ready to work without internet · {at}",
+    "notReady": "Not ready to work without internet: the list is not downloaded",
+    "conflicts": "Already recorded",
+    "inBefore": "Already in since {at}. Not counted again.",
+    "onlyRest": "Part of the party was already in. {n} more added.",
+    "understood": "OK"
   },
   "hub": {
     "loading": "Loading…",

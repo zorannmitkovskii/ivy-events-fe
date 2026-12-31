@@ -4720,7 +4720,13 @@
     },
     "seeAddOn": "Shiko shtesat",
     "allIn": "Të gjithë me këtë kod janë regjistruar tashmë.",
-    "isIn": "tashmë brenda"
+    "isIn": "tashmë brenda",
+    "ready": "Gati për punë pa internet · {at}",
+    "notReady": "Nuk është gati për punë pa internet: lista nuk është shkarkuar",
+    "conflicts": "Të regjistruar tashmë",
+    "inBefore": "Është brenda që nga {at}. Nuk u numërua përsëri.",
+    "onlyRest": "Një pjesë e grupit ishte brenda. U shtuan edhe {n}.",
+    "understood": "Në rregull"
   },
   "hub": {
     "loading": "Duke u ngarkuar…",
