@@ -28,6 +28,7 @@
     <AdminOrganizersPage v-if="view === 'people'" class="people-view" />
 
     <template v-else>
+      <AgencyClosings @changed="load()" />
       <div class="status-tabs" role="tablist" :aria-label="t('adminAgencies.statusLabel')">
         <button
           v-for="tab in TABS"
@@ -193,6 +194,7 @@ import Toolbar from '@/components/ui/Toolbar.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
+import AgencyClosings from '@/components/admin/AgencyClosings.vue'
 import AdminOrganizersPage from '@/pages/adminDashboard/AdminOrganizersPage.vue'
 import { agencyRegistryService } from '@/services/agencyRegistry.service'
 import { agencyRegistrySource } from '@/services/pagedSources'

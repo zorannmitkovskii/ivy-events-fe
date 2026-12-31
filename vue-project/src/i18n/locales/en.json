@@ -5158,7 +5158,14 @@
       "AGENCY_DATA_EXPORT_APPROVED": "Data export approved",
       "AGENCY_DATA_EXPORTED": "Agency data downloaded",
       "AGENCY_RETENTION_CONFIRMED": "Retention term confirmed",
-      "AGENCY_RECORDS_CLEANED": "Old records removed"
+      "AGENCY_RECORDS_CLEANED": "Old records removed",
+      "AGENCY_TRANSFER_OFFERED": "Ownership offered",
+      "AGENCY_TRANSFER_WITHDRAWN": "Ownership offer withdrawn",
+      "AGENCY_TRANSFER_DECLINED": "Ownership declined",
+      "AGENCY_TRANSFER_ACCEPTED": "Ownership accepted",
+      "AGENCY_CLOSING_ASKED": "Agency closing requested",
+      "AGENCY_CLOSING_WITHDRAWN": "Closing request withdrawn",
+      "AGENCY_CLOSING_REFUSED": "Closing request refused"
     },
     "entities": {
       "event": "Event",
@@ -8080,7 +8087,8 @@
         "history": "History",
         "reminders": "Reminders",
         "messages": "Messages",
-        "data": "Data"
+        "data": "Data",
+        "owner": "Ownership"
       },
       "timezone": "Time zone",
       "currency": "Budget currency",
@@ -12224,5 +12232,49 @@
     "openUntil": "can be taken until {day}",
     "closed": "expired on {day}",
     "take": "Download"
+  },
+  "agencyTransfer": {
+    "title": "Transfer of ownership",
+    "hint": "Somebody of the team can take over the agency. It changes hands only when they accept; until then you are the owner. After that you become a member, and the new owner gives you your rights.",
+    "waiting": "Waiting for {name} to answer, until {day}.",
+    "withdraw": "Withdraw",
+    "nobody": "There is nobody in the team to take it over. Invite a member first.",
+    "to": "New owner",
+    "choose": "Choose",
+    "offer": "Offer ownership",
+    "sure": "{name} will be able to take over the agency, with all rights and data. Offer it?",
+    "askedTitle": "You are offered the ownership of “{agency}”",
+    "askedText": "{name} offers you the agency. If you accept, you answer for its events, clients, team and payments. The offer is open until {day}.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "acceptSure": "You become the owner of the agency at once. Continue?"
+  },
+  "agencyClosing": {
+    "title": "Closing the agency",
+    "hint": "An IvyEvents administrator looks at the request. Nothing is deleted: clients’ events, purchases and documents stay. After closing, the team cannot sign in.",
+    "activeEvents": "Active events",
+    "clientsEvents": "Of those, the clients’ own",
+    "openRequests": "Open requests",
+    "clients": "Clients",
+    "documents": "Documents",
+    "contracts": "Contracts in force",
+    "owedByClients": "Owed by clients",
+    "owedToVendors": "Owed to vendors",
+    "paidServices": "Paid packages still running",
+    "plan": "Subscription",
+    "stillOpen": "Some things are still open, so the request goes to a review first.",
+    "reason": "Reason (optional)",
+    "ask": "Ask for closing",
+    "sure": "Send a request to close the agency?",
+    "review": "The request of {day} is under review, as some things are still open. The agency works as before.",
+    "sent": "The request of {day} waits for a decision. The agency works as before.",
+    "withdraw": "Withdraw request",
+    "refused": "The previous request was refused: {note}",
+    "adminTitle": "Requests to close an agency",
+    "reviewed": "I looked at what is still open",
+    "note": "Note to the owner",
+    "close": "Close the agency",
+    "refuse": "Refuse",
+    "closeSure": "“{name}” will be closed and its team can no longer sign in. Nothing is deleted."
   }
 }

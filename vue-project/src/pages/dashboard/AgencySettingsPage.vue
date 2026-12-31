@@ -137,6 +137,7 @@
       </div>
 
       <div v-if="active === 'data'" class="pane"><AgencyData /></div>
+      <div v-if="active === 'owner'" class="pane"><AgencyHandover /></div>
       <div v-if="active === 'history'" class="pane"><AgencyHistory /></div>
     </section>
   </div>
@@ -161,6 +162,7 @@ import MessageTemplates from '@/components/agency/MessageTemplates.vue'
 import ReminderRules from '@/components/agency/ReminderRules.vue'
 import MyNotifications from '@/components/agency/MyNotifications.vue'
 import AgencyData from '@/components/agency/AgencyData.vue'
+import AgencyHandover from '@/components/agency/AgencyHandover.vue'
 import AgencyHistory from '@/components/agency/AgencyHistory.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { analyticsService } from '@/services/analytics.service'
@@ -172,7 +174,7 @@ import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 
 const { isOwner } = useAgencyRole()
 /** The business profile and the history are the owner's alone. */
-const TABS = computed(() => ['general', ...(isOwner.value ? ['profile'] : []), 'brand', 'notifications', ...(isOwner.value ? ['reminders', 'messages'] : []), 'plan', ...(isOwner.value ? ['data', 'history'] : [])])
+const TABS = computed(() => ['general', ...(isOwner.value ? ['profile'] : []), 'brand', 'notifications', ...(isOwner.value ? ['reminders', 'messages'] : []), 'plan', ...(isOwner.value ? ['data', 'owner', 'history'] : [])])
 /** Each switch on the notifications tab, and the field it saves to. */
 const NOTIFICATIONS = [
   { key: 'overdue', field: 'notifyOverdueTasks' },

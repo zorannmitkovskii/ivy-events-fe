@@ -10,6 +10,7 @@
       </template>
     </PageHead>
 
+    <TransferOffer v-if="!isOwner" />
     <DraftImportCard :for-agency="mayCreateEvents" />
     <NewAgencyEventDialog v-if="mayCreateEvents" :open="creating" @close="creating = false" />
 
@@ -130,6 +131,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import EmptyDashboard from '@/components/dashboard/EmptyDashboard.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import TransferOffer from '@/components/agency/TransferOffer.vue'
 import DraftImportCard from '@/components/agency/DraftImportCard.vue'
 import NewAgencyEventDialog from '@/components/agency/NewAgencyEventDialog.vue'
 import AgencyToday from '@/components/agency/AgencyToday.vue'

@@ -5158,7 +5158,14 @@
       "AGENCY_DATA_EXPORT_APPROVED": "U miratua eksporti i të dhënave",
       "AGENCY_DATA_EXPORTED": "U shkarkuan të dhënat e agjencisë",
       "AGENCY_RETENTION_CONFIRMED": "U konfirmua afati i ruajtjes",
-      "AGENCY_RECORDS_CLEANED": "U fshinë regjistrime të vjetra"
+      "AGENCY_RECORDS_CLEANED": "U fshinë regjistrime të vjetra",
+      "AGENCY_TRANSFER_OFFERED": "U ofrua pronësia",
+      "AGENCY_TRANSFER_WITHDRAWN": "U tërhoq oferta e pronësisë",
+      "AGENCY_TRANSFER_DECLINED": "U refuzua pronësia",
+      "AGENCY_TRANSFER_ACCEPTED": "U pranua pronësia",
+      "AGENCY_CLOSING_ASKED": "U kërkua mbyllja e agjencisë",
+      "AGENCY_CLOSING_WITHDRAWN": "U tërhoq kërkesa për mbyllje",
+      "AGENCY_CLOSING_REFUSED": "U refuzua kërkesa për mbyllje"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8080,7 +8087,8 @@
         "history": "Historiku",
         "reminders": "Kujtesat",
         "messages": "Mesazhet",
-        "data": "Të dhënat"
+        "data": "Të dhënat",
+        "owner": "Pronësia"
       },
       "timezone": "Zona kohore",
       "currency": "Monedha e buxhetit",
@@ -12224,5 +12232,49 @@
     "openUntil": "mund të merret deri më {day}",
     "closed": "skadoi më {day}",
     "take": "Shkarko"
+  },
+  "agencyTransfer": {
+    "title": "Bartja e pronësisë",
+    "hint": "Agjencinë mund ta marrë një anëtar i ekipit. Bartja vlen vetëm kur ai e pranon; deri atëherë ju jeni pronari. Pastaj bëheni anëtar, kurse të drejtat jua jep pronari i ri.",
+    "waiting": "Pret përgjigje nga {name}, deri më {day}.",
+    "withdraw": "Tërhiq",
+    "nobody": "Në ekip nuk ka kush ta marrë. Së pari ftoni një anëtar.",
+    "to": "Pronari i ri",
+    "choose": "Zgjidhni",
+    "offer": "Ofro pronësinë",
+    "sure": "{name} do të mund ta marrë agjencinë, me të gjitha të drejtat dhe të dhënat. Ta ofrojmë?",
+    "askedTitle": "Ju ofrohet pronësia e „{agency}“",
+    "askedText": "{name} ju ofron agjencinë. Nëse pranoni, ju përgjigjeni për ngjarjet, klientët, ekipin dhe pagesat. Oferta vlen deri më {day}.",
+    "accept": "Prano",
+    "decline": "Refuzo",
+    "acceptSure": "Bëheni pronar i agjencisë menjëherë. Të vazhdojmë?"
+  },
+  "agencyClosing": {
+    "title": "Mbyllja e agjencisë",
+    "hint": "Kërkesën e shqyrton administratori i IvyEvents. Asgjë nuk fshihet: ngjarjet e klientëve, shërbimet e blera dhe dokumentet mbeten. Pas mbylljes ekipi nuk mund të kyçet.",
+    "activeEvents": "Ngjarje aktive",
+    "clientsEvents": "Prej tyre, të vetë klientëve",
+    "openRequests": "Kërkesa të hapura",
+    "clients": "Klientë",
+    "documents": "Dokumente",
+    "contracts": "Kontrata në fuqi",
+    "owedByClients": "Borxhi i klientëve",
+    "owedToVendors": "Borxhi ndaj ofruesve",
+    "paidServices": "Paketa të paguara në fuqi",
+    "plan": "Abonimi",
+    "stillOpen": "Ka detyrime të hapura, prandaj kërkesa shkon së pari në shqyrtim.",
+    "reason": "Arsyeja (jo e detyrueshme)",
+    "ask": "Kërko mbylljen",
+    "sure": "Ta dërgojmë kërkesën për mbylljen e agjencisë?",
+    "review": "Kërkesa e datës {day} është në shqyrtim, sepse ka detyrime të hapura. Agjencia punon si më parë.",
+    "sent": "Kërkesa e datës {day} pret vendim. Agjencia punon si më parë.",
+    "withdraw": "Tërhiq kërkesën",
+    "refused": "Kërkesa e mëparshme u refuzua: {note}",
+    "adminTitle": "Kërkesa për mbyllje të agjencisë",
+    "reviewed": "I shqyrtova detyrimet e hapura",
+    "note": "Shënim për pronarin",
+    "close": "Mbylle agjencinë",
+    "refuse": "Refuzo",
+    "closeSure": "„{name}“ mbyllet dhe ekipi i saj nuk mund të kyçet më. Asgjë nuk fshihet."
   }
 }
