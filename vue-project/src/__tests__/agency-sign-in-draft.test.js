@@ -117,6 +117,14 @@ describe('the vendor panel', () => {
     expect(await landingAfterAuth('mk', '/mk/vendors')).toBe('/mk/vendor/home')
   })
 
+  it.each(['VENDOR', 'VENDOR_MEMBER'])('leaves the draft alone for %s with no page asked for (VD-03)', async (role) => {
+    guestDraft()
+    roles.add(role)
+    expect(await resumePersonalDraft('mk')).toBeNull()
+    expect(createFull).not.toHaveBeenCalled()
+    expect(draft.getDraftFullPayload()).not.toBeNull()
+  })
+
   it('does not turn a draft in this browser into an event on the way there', async () => {
     guestDraft()
     roles.add('VENDOR')

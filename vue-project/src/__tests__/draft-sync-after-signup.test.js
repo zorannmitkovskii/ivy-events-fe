@@ -46,6 +46,7 @@ const auth = vi.hoisted(() => ({
   exchangeOAuthCode: vi.fn(),
   isAuthenticated: vi.fn(() => true),
   getUsername: () => null,
+  hasRole: () => false,
 }))
 vi.mock('@/services/auth.service', () => auth)
 
