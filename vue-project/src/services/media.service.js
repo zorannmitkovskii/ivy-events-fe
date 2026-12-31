@@ -91,11 +91,7 @@ async function postMediaUpload(formData, eventId, fileList, access) {
     return res.data;
   } catch (err) {
     if (err.code === "ERR_NETWORK" || err.message === "Network Error") {
-      const totalSize = fileList.reduce((sum, f) => sum + (f.size || 0), 0);
-      const sizeMB = (totalSize / (1024 * 1024)).toFixed(1);
-      const e = new Error(
-        `Upload failed (${sizeMB} MB). Check your internet connection or try uploading fewer/smaller files.`
-      );
+      const e = new Error(i18n.global.t("galleryUpload.noConnection"));
       e.cause = err;
       throw e;
     }
@@ -123,6 +119,14 @@ export const mediaService = {
         headers: access.headers,
       });
       return res.data;
+    });
+  },
+
+  /** Whose gallery it is and whether it takes photos now: `{ eventName, closed, uploadUntil }` (US-12). */
+  async about(eventId, { token } = {}) {
+    return withGallery(eventId, token, async (access) => {
+      const res = await backendApi.get("/public/media/gallery", { params: access.params, headers: access.headers });
+      return res.data?.data ?? null;
     });
   },
 

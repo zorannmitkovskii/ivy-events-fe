@@ -6,7 +6,8 @@ import { getErrorMessage } from "@/services/apiError";
  * (TD-10 §7), in the reader's language, with the general wording for the rest.
  */
 export const GALLERY_ERROR_CODES = ["GALLERY_LINK_INVALID", "RATE_LIMITED", "GALLERY_ZIP_BUSY", "BR_GALLERY_ZIP_TOO_LARGE",
-  "BR_GALLERY_FULL", "BR_GALLERY_UPLOAD_CLOSED"];
+  "BR_GALLERY_FULL", "BR_GALLERY_UPLOAD_CLOSED",
+  "BR_GALLERY_EXPIRED", "BR_GALLERY_NOT_OPEN"];
 
 export function galleryErrorCode(error) {
   const code = error?.errorCode || error?.response?.data?.data?.errorCode || error?.response?.data?.errorCode || "";
@@ -34,6 +35,10 @@ export function galleryErrorMessage(error, { host = false } = {}) {
       return t("galleryAccess.full");
     case "BR_GALLERY_UPLOAD_CLOSED":
       return t("galleryAccess.uploadClosed");
+    case "BR_GALLERY_EXPIRED":
+      return t("galleryAccess.expired");
+    case "BR_GALLERY_NOT_OPEN":
+      return t("galleryAccess.notOpen");
     case "BR_GALLERY_ZIP_TOO_LARGE": {
       const details = error?.validationErrors || error?.response?.data?.data?.validationErrors || {};
       const max = megabytes(details.maxBytes);

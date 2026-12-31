@@ -15,6 +15,11 @@
       <progress :value="usage.share" max="1" :aria-label="t('gallery.usage', { used: usage.used, limit: usage.limit })"></progress>
     </div>
 
+    <div v-if="period" class="period" :class="{ 'period--over': period.key !== 'open' }" data-testid="gallery-period">
+      <p>{{ period.text }}</p>
+      <ButtonMain v-if="period.key === 'expired'" variant="outline" @click="goToPackages">{{ t('gallery.lockedAction') }}</ButtonMain>
+    </div>
+
     <DashboardToolbar v-if="hasGalleryAccess && images.length > 0">
       <template #actions>
         <ButtonMain
@@ -170,6 +175,7 @@
 <script setup>
 import { confirmDialog } from "@/composables/useConfirm";
 import { galleryErrorMessage } from "@/utils/galleryErrors";
+import { formatCalendarDate } from "@/utils/creationDraft";
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -195,6 +201,17 @@ const usage = computed(() => {
   if (!hasGalleryAccess.value || !read?.limitBytes) return null;
   const inGb = (bytes) => new Intl.NumberFormat(lang.value === "en" ? "en-US" : "de-DE", { maximumFractionDigits: 1 }).format(bytes / 1024 ** 3);
   return { used: inGb(read.usedBytes), limit: inGb(read.limitBytes), share: Math.min(1, read.usedBytes / read.limitBytes), full: read.usedBytes >= read.limitBytes };
+});
+
+/** Until when guests add photos and the gallery lasts, and what to do once that is over (US-12). */
+const PERIODS = { BR_GALLERY_UPLOAD_CLOSED: "uploadClosed", BR_GALLERY_EXPIRED: "expired", BR_GALLERY_NOT_OPEN: "notOpen" };
+const period = computed(() => {
+  const read = eventPackages.galleryPeriod;
+  if (!hasGalleryAccess.value || !read) return null;
+  const key = read.closed ? PERIODS[read.closed] : "open";
+  const access = formatCalendarDate(read.accessUntil, lang.value);
+  if (!key || (key !== "notOpen" && !access) || (key === "open" && !read.uploadUntil)) return null;
+  return { key, text: t(`gallery.period.${key}`, { upload: formatCalendarDate(read.uploadUntil, lang.value), access }) };
 });
 
 function goToPackages() {
@@ -699,6 +716,9 @@ onBeforeUnmount(() => {
     gap: 8px;
   }
 }
+.period { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; font-size: 15px; color: var(--dash-charcoal); }
+.period p { margin: 0; flex: 1 1 260px; }
+.period--over { padding: 12px 16px; border-radius: 12px; background: var(--dash-cream, #f6f1e6); }
 .usage {display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px;font-size:16px}
 .usage progress {flex:1 1 160px;max-width:320px;height:8px;accent-color:var(--ivy)}
 .usage--full {color:var(--error);font-weight:600}

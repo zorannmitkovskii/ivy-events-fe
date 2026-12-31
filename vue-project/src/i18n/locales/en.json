@@ -2783,7 +2783,13 @@
     "lockedAction": "See the packages",
     "usage": "{used} of {limit} GB used",
     "count": "Photos and videos in total: {count}",
-    "moreFailed": "The rest did not load."
+    "moreFailed": "The rest did not load.",
+    "period": {
+      "open": "Guests can upload until {upload}. The gallery is available until {access}.",
+      "uploadClosed": "The upload period ended on {upload}. The photos are available until {access}, so download them by then.",
+      "expired": "Access to the gallery ended on {access}. Download the photos now. To extend it, get a new gallery.",
+      "notOpen": "Guests will be able to upload once you publish the event."
+    }
   },
   "settings": {
     "title": "Event Settings",
@@ -3489,7 +3495,9 @@
     "renewHint": "If the link reached somebody who should not see the gallery, renew it. Old links and QR codes will stop working.",
     "legacyNote": "This is an older link: it works without a secret code. For a safer gallery, renew it and share the new one.",
     "full": "The gallery does not have enough free space for these files. Try fewer or smaller ones, or let the hosts know.",
-    "uploadClosed": "The time for uploading photos is over. The photos already uploaded stay in the gallery."
+    "uploadClosed": "The time for uploading photos is over. The photos already uploaded stay in the gallery.",
+    "expired": "This gallery's period is over and it takes no more photos. Please contact the hosts.",
+    "notOpen": "The gallery is not taking photos yet. Try again later or contact the hosts."
   },
   "galleryUpload": {
     "title": "Share Your Moments",
@@ -3499,7 +3507,11 @@
     "upload": "Upload {count} file(s)",
     "uploading": "Uploading...",
     "success": "Photos uploaded successfully! Thank you!",
-    "error": "Upload failed. Please try again."
+    "error": "Upload failed. Please try again.",
+    "noConnection": "The upload failed. Check your internet connection or try with fewer files.",
+    "until": "Upload until {day}.",
+    "fileTooLarge": "“{name}” is too large. One file can be at most {max}.",
+    "tooMuchAtOnce": "You picked {size}, and at most {max} can be sent at once. Remove some files and upload them afterwards."
   },
   "invitation": {
     "madeBy": "Made by",

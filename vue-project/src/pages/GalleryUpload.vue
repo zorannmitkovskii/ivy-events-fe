@@ -3,6 +3,7 @@
     <div class="upload-card">
       <div class="header">
         <h1 class="title">{{ t('galleryUpload.title') }}</h1>
+        <p v-if="gallery?.eventName" class="event-name" data-testid="gallery-event">{{ gallery.eventName }}</p>
         <p class="subtitle">{{ t('galleryUpload.subtitle') }}</p>
       </div>
 
@@ -13,7 +14,11 @@
         <p>{{ t('galleryAccess.linkInvalid') }}</p>
       </div>
 
+      <!-- Closed is said before anybody picks thirty photos (US-12). -->
+      <p v-else-if="closed" class="link-invalid" role="status" data-testid="gallery-closed">{{ closed }}</p>
+
       <template v-else>
+      <p v-if="gallery?.uploadUntil" class="until">{{ t('galleryUpload.until', { day: formatCalendarDate(gallery.uploadUntil, locale) }) }}</p>
       <div
         class="dropzone"
         :class="{ active: isDragging }"
@@ -36,7 +41,7 @@
         ref="fileInput"
         type="file"
         multiple
-        accept="image/*,video/*,.heic,.heif"
+        accept="image/*,video/mp4,video/quicktime,.heic,.heif"
         class="hidden"
         @change="onFileSelect"
       />
@@ -90,9 +95,9 @@ import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { mediaService } from '@/services/media.service';
-import { DRAFT_LIMITS } from '@/utils/draftLimits';
+import { formatCalendarDate } from '@/utils/creationDraft';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 
 const eventId = computed(() => route.query.eventId || '');
@@ -107,8 +112,9 @@ const isDragging = ref(false);
 const uploading = ref(false);
 const success = ref(false);
 const error = ref('');
-const existingImageCount = ref(0);
-const isDraft = ref(false);
+/** What the server says of this gallery: { eventName, closed, uploadUntil }; null until, or unless, it answers. */
+const gallery = ref(null);
+const closed = computed(() => (gallery.value?.closed ? galleryErrorMessage({ errorCode: gallery.value.closed }) : ''));
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB per file
 const MAX_TOTAL_SIZE = 100 * 1024 * 1024; // 100 MB total per upload
@@ -122,8 +128,8 @@ function addFiles(files) {
   const list = Array.from(files);
   const rejected = [];
 
-  const ALLOWED_TYPES = /^(image\/(jpeg|png|gif|webp|heic|heif|svg\+xml)|video\/(mp4|quicktime|webm|x-msvideo|x-matroska))$/i;
-  const ALLOWED_EXT = /\.(jpg|jpeg|png|gif|webp|heic|heif|svg|mp4|mov|webm|avi|mkv|m4v)$/i;
+  const ALLOWED_TYPES = /^(image\/(jpeg|png|gif|webp|heic|heif)|video\/(mp4|quicktime))$/i;
+  const ALLOWED_EXT = /\.(jpg|jpeg|png|gif|webp|heic|heif|mp4|mov|m4v)$/i;
 
   list.forEach(f => {
     // Validate file type
@@ -132,7 +138,7 @@ function addFiles(files) {
       return;
     }
     if (f.size > MAX_FILE_SIZE) {
-      rejected.push(`"${f.name}" (${formatSize(f.size)}) exceeds ${formatSize(MAX_FILE_SIZE)} limit`);
+      rejected.push(t('galleryUpload.fileTooLarge', { name: f.name, max: formatSize(MAX_FILE_SIZE) }));
       return;
     }
     selectedFiles.value.push(f);
@@ -171,14 +177,12 @@ function removeFile(index) {
 }
 
 onMounted(async () => {
-  if (!eventId.value) return;
+  // Half of a link names no gallery: nothing could be sent anywhere.
+  if (!eventId.value) { linkInvalid.value = true; return; }
   try {
-    const data = await mediaService.list(eventId.value, { page: 0, size: 1, token: galleryToken.value });
-    const inner = data?.data ?? data;
-    existingImageCount.value = inner?.totalElements ?? 0;
-    isDraft.value = inner?.eventStatus === "DRAFT";
+    gallery.value = await mediaService.about(eventId.value, { token: galleryToken.value });
   } catch (e) {
-    // Anything but a refused link: proceed without limit info.
+    // Anything but a refused link: the upload itself says what is wrong.
     if (galleryErrorCode(e) === 'GALLERY_LINK_INVALID') linkInvalid.value = true;
   }
 });
@@ -186,17 +190,9 @@ onMounted(async () => {
 async function upload() {
   if (!selectedFiles.value.length || !eventId.value) return;
 
-  if (isDraft.value) {
-    const total = existingImageCount.value + selectedFiles.value.length;
-    if (total > DRAFT_LIMITS.galleryImages) {
-      error.value = `Draft limit: maximum ${DRAFT_LIMITS.galleryImages} gallery images. Upgrade your plan to add more.`;
-      return;
-    }
-  }
-
   const totalSize = selectedFiles.value.reduce((sum, f) => sum + (f.size || 0), 0);
   if (totalSize > MAX_TOTAL_SIZE) {
-    error.value = `Total upload size (${formatSize(totalSize)}) exceeds ${formatSize(MAX_TOTAL_SIZE)} limit. Remove some files and try again.`;
+    error.value = t('galleryUpload.tooMuchAtOnce', { size: formatSize(totalSize), max: formatSize(MAX_TOTAL_SIZE) });
     return;
   }
 
@@ -250,6 +246,8 @@ async function upload() {
   margin: 0 0 6px;
 }
 
+.event-name { margin: 0 0 6px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.until { margin: 0 0 12px; font-size: 14px; text-align: center; }
 .subtitle {
   font-size: 14px;
   color: var(--neutral-500, #888);

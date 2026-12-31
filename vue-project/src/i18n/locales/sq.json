@@ -2603,7 +2603,13 @@
     "lockedAction": "Shiko paketat",
     "usage": "Të përdorura {used} nga {limit} GB",
     "count": "Foto dhe video gjithsej: {count}",
-    "moreFailed": "Pjesa tjetër nuk u ngarkua."
+    "moreFailed": "Pjesa tjetër nuk u ngarkua.",
+    "period": {
+      "open": "Mysafirët ngarkojnë deri më {upload}. Galeria është e qasshme deri më {access}.",
+      "uploadClosed": "Afati për ngarkim mbaroi më {upload}. Fotot janë të qasshme deri më {access}, shkarkojini deri atëherë.",
+      "expired": "Qasja në galeri mbaroi më {access}. Shkarkojini fotot tani. Për ta vazhduar, merrni një galeri të re.",
+      "notOpen": "Mysafirët do të mund të ngarkojnë sapo ta publikoni ngjarjen."
+    }
   },
   "settings": {
     "title": "Cilësimet e Ngjarjes",
@@ -3309,7 +3315,9 @@
     "renewHint": "Nëse linku ka arritur te dikush që nuk duhet ta shohë galerinë, përtërijeni. Linqet e vjetra dhe kodet QR nuk do të funksionojnë më.",
     "legacyNote": "Ky është një link i llojit të vjetër: funksionon pa kod sekret. Për një galeri më të sigurt, përtërijeni dhe ndani të riun.",
     "full": "Galeria nuk ka hapësirë të mjaftueshme për këto skedarë. Provoni me më pak ose më të vegjël, ose njoftoni mikpritësit.",
-    "uploadClosed": "Afati për ngarkimin e fotove ka kaluar. Fotot e ngarkuara mbeten në galeri."
+    "uploadClosed": "Afati për ngarkimin e fotove ka kaluar. Fotot e ngarkuara mbeten në galeri.",
+    "expired": "Periudha e kësaj galerie ka mbaruar dhe nuk pranon më foto. Kontaktoni mikpritësit.",
+    "notOpen": "Galeria ende nuk pranon foto. Provoni më vonë ose kontaktoni mikpritësit."
   },
   "galleryUpload": {
     "title": "Ndani Momentet Tuaja",
@@ -3319,7 +3327,11 @@
     "upload": "Ngarko {count} skedar(ë)",
     "uploading": "Duke ngarkuar...",
     "success": "Fotot u ngarkuan me sukses! Faleminderit!",
-    "error": "Ngarkimi dështoi. Ju lutem provoni përsëri."
+    "error": "Ngarkimi dështoi. Ju lutem provoni përsëri.",
+    "noConnection": "Ngarkimi dështoi. Kontrolloni lidhjen me internetin ose provoni me më pak skedarë.",
+    "until": "Ngarkoni deri më {day}.",
+    "fileTooLarge": "„{name}“ është shumë i madh. Një skedar mund të ketë më së shumti {max}.",
+    "tooMuchAtOnce": "Keni zgjedhur {size}, ndërsa njëherësh dërgohen më së shumti {max}. Hiqni disa skedarë dhe ngarkojini më pas."
   },
   "invitation": {
     "madeBy": "Krijuar nga",
