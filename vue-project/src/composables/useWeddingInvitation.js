@@ -203,7 +203,8 @@ export function useWeddingInvitation(preset) {
     await refreshAllData();
 
     // Always load theme (colors, fonts, families) — both view and edit mode
-    const invConfig = await fetchInvitationConfig();
+    // A version to approve brought its own look with it (AG-27).
+    const invConfig = route.query.approval ? null : await fetchInvitationConfig();
     if (invConfig) loadThemeFromDraft(invConfig);
     else if (!editEventId.value && !eventId) {
       // No event behind this page: it is the visitor's own draft — in the

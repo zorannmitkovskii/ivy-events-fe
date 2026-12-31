@@ -72,7 +72,10 @@ export function useInvitationData() {
     }
     loading.value = true;
     try {
-      const result = await invitationPageService.getByEventId(eventId);
+      const { approval, space } = route.query;
+      const result = approval
+        ? await invitationPageService.getVersion(eventId, approval, space)
+        : await invitationPageService.getByEventId(eventId);
       if (await leaves?.(result)) return null;
       data.value = result;
       return result;

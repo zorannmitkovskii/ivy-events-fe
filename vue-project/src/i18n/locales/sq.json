@@ -5508,7 +5508,7 @@
   },
   "approvals": {
     "title": "Miratimet",
-    "subtitle": "Menyja, programi dhe buxheti që klienti duhet t'i miratojë.",
+    "subtitle": "Menyja, programi, buxheti dhe ftesa që klienti duhet t'i miratojë.",
     "ask": "Kërko miratim",
     "what": "Çfarë miratohet",
     "whom": "Kush miraton",
@@ -5524,7 +5524,8 @@
     "kind": {
       "MENU": "Menyja",
       "PROGRAMME": "Programi",
-      "BUDGET": "Buxheti"
+      "BUDGET": "Buxheti",
+      "INVITATION": "Ftesa"
     },
     "emptyMENU": "Shkruani menynë më lart.",
     "emptyPROGRAMME": "Programi ende s'ka pika të publikuara. Pikat vetëm për ekipin nuk dërgohen.",
@@ -5550,7 +5551,10 @@
     "askChange": "Kërko ndryshim",
     "sendChange": "Dërgo",
     "nobody": "Askush s'mund të miratojë ende. Te Klientët hapni klientin dhe ftojeni në një hapësirë për këtë event me të drejtë vendimi.",
-    "empty": "Ende s'ka kërkesa."
+    "empty": "Ende s'ka kërkesa.",
+    "openInvitation": "Hape ftesën",
+    "emptyINVITATION": "Për këtë event ende s'është zgjedhur dizajni i ftesës.",
+    "leftOutINVITATION": "Miratimi nuk e paguan dhe nuk e publikon ftesën. Nëse më vonë ndryshoni datën, adresën ose dizajnin, duhet miratim i ri."
   },
   "blog": {
     "title": "Blogu",

@@ -12,8 +12,8 @@
       <h2>{{ approvalName(one) }}</h2>
       <p class="quiet">{{ [t('offers.version', { n: one.version }), t(`approvals.status${one.status}`), one.answeredAt && momentText(one.answeredAt, locale), one.open && one.dueDate && t('approvals.dueOn', { date: dayText(one.dueDate, locale) })].filter(Boolean).join(' · ') }}</p>
       <p v-if="one.note" class="long">{{ one.note }}</p>
-      <ApprovalContent v-if="one.open && one.content" :kind="one.kind" :content="one.content" />
-      <details v-else-if="one.content"><summary>{{ t('approvals.look') }}</summary><ApprovalContent :kind="one.kind" :content="one.content" /></details>
+      <ApprovalContent v-if="one.open && one.content" :kind="one.kind" :content="one.content" :approval="one.id" :space="preview ? null : view.id" />
+      <details v-else-if="one.content"><summary>{{ t('approvals.look') }}</summary><ApprovalContent :kind="one.kind" :content="one.content" :approval="one.id" :space="preview ? null : view.id" /></details>
       <p v-if="one.comment" class="comment">{{ one.comment }}</p>
       <slot name="approval" :one="one" />
     </section>

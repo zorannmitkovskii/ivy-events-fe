@@ -17,6 +17,8 @@
       </li>
     </ol>
 
+    <InvitationVersion v-else-if="kind === 'INVITATION'" :content="content" :approval="approval" :space="space" />
+
     <template v-else-if="kind === 'BUDGET'">
       <section v-for="(plan, index) in content.plans" :key="index">
         <p class="total"><span>{{ plan.name }}</span><b>{{ money(plan.amount, plan) }}</b></p>
@@ -34,11 +36,15 @@
 <script setup>
 /** One version of what is approved, as it was when it was sent (AG-77). */
 import { useI18n } from 'vue-i18n'
+import InvitationVersion from '@/components/clientspace/InvitationVersion.vue'
 import { formatMoney } from '@/utils/agencyFormat.js'
 
 defineProps({
   kind: { type: String, default: null },
   content: { type: Object, required: true },
+  /** Which request, for what is drawn by a page of its own. */
+  approval: { type: String, default: 'draft' },
+  space: { type: String, default: null },
 })
 const { t, te, locale } = useI18n()
 const money = (amount, plan) => (amount == null ? '' : formatMoney(amount, plan.currency, locale.value))

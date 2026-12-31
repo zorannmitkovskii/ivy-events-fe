@@ -320,7 +320,7 @@ export function createInvitationContent(ctx) {
   // The organiser's preview of an event not published yet still shows the
   // example times: it asks above the invitation to change, confirm or hide them.
   const asksAboutExamples = computed(() =>
-    route.query.preview === '1' && ['DRAFT', 'PENDING'].includes(backendData.value?.event?.status || 'DRAFT'));
+    route.query.preview === '1' && !route.query.approval && ['DRAFT', 'PENDING'].includes(backendData.value?.event?.status || 'DRAFT'));
 
   /** The ceremony and reception cards of the other designs: never an example time for guests. */
   const shownDetails = computed(() =>
@@ -517,7 +517,8 @@ export function createInvitationContent(ctx) {
   /* ================================================================ */
 
   async function loadGalleryImages() {
-    if (!eventId) return;
+    // A version to approve shows what was sent with it, not the photos of today.
+    if (!eventId || route.query.approval) return;
     try {
       const raw = await mediaService.list(eventId, { page: 0, size: 30 });
       const items = Array.isArray(raw?.content) ? raw.content : Array.isArray(raw) ? raw : [];

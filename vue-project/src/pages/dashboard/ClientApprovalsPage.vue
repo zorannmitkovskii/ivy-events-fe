@@ -20,7 +20,7 @@
         <p class="quiet">{{ facts(item) }}</p>
         <p v-if="item.comment" class="comment">{{ item.comment }}</p>
 
-        <ApprovalContent v-if="shown[item.id]" :kind="item.kind" :content="shown[item.id]" />
+        <ApprovalContent v-if="shown[item.id]" :kind="item.kind" :content="shown[item.id]" :approval="item.id" />
         <p class="acts">
           <button v-if="item.kind" type="button" class="btn btn-ghost btn-sm" :disabled="busy" :aria-expanded="!!shown[item.id]" @click="look(item)">{{ t(shown[item.id] ? 'approvals.hide' : 'approvals.look') }}</button>
           <button v-if="isAgencyStaff && item.kind && again(item)" type="button" class="btn btn-ghost btn-sm" :disabled="busy || !approvers.length" @click="ask(item)">{{ t('approvals.newVersion') }}</button>

@@ -5508,7 +5508,7 @@
   },
   "approvals": {
     "title": "Approvals",
-    "subtitle": "The menu, programme and budget your client should approve.",
+    "subtitle": "The menu, programme, budget and invitation your client should approve.",
     "ask": "Ask for approval",
     "what": "What is approved",
     "whom": "Who approves",
@@ -5524,7 +5524,8 @@
     "kind": {
       "MENU": "Menu",
       "PROGRAMME": "Programme",
-      "BUDGET": "Budget"
+      "BUDGET": "Budget",
+      "INVITATION": "Invitation"
     },
     "emptyMENU": "Write the menu above.",
     "emptyPROGRAMME": "The programme has no published items yet. Team-only items are not sent.",
@@ -5550,7 +5551,10 @@
     "askChange": "Ask for a change",
     "sendChange": "Send",
     "nobody": "Nobody can approve yet. In Clients, open the client and invite them to a space for this event with the right to decide.",
-    "empty": "No requests yet."
+    "empty": "No requests yet.",
+    "openInvitation": "Open the invitation",
+    "emptyINVITATION": "No invitation design has been chosen for this event yet.",
+    "leftOutINVITATION": "Approving does not pay for or publish the invitation. If you later change the date, address or design, a new approval is needed."
   },
   "blog": {
     "title": "Blog",

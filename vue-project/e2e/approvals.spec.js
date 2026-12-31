@@ -112,6 +112,44 @@ for (const width of [360, 1280]) {
   })
 }
 
+test('the client opens the very version of the invitation they are asked about', async ({ page }) => {
+  const content = {
+    event: { id: EVENT, name: 'Свадба', nameI18n: null, date: '2027-06-12', startDate: '2027-06-12T16:00:00Z', endDate: null, eventCategory: 'WEDDING', coupleNames: { groom: 'Иван', bride: 'Мирјанка' }, message: 'Дојдете', messageI18n: null, heroImageUrl: null, lang: 'mk', timezone: 'Europe/Skopje' },
+    location: { venueName: 'Езерски двор', address: 'Кеј 1', city: 'Охрид' }, ourStory: [], ourStoryImages: [], collageImages: [], weddingDetails: [], agenda: [],
+    rsvpConfig: null, entry: null, theme: null, sectionOrder: null, sectionVisibility: null, sectionLayouts: null, invitationName: process.env.DESIGN || 'ohrid', companyInfo: null, schoolInfo: null, celebratedAge: null,
+  }
+  const asked = []
+  await prepare(page, 390, (url) => {
+    const path = url.pathname.replace('/v1/api', '')
+    asked.push(path)
+    if (path === '/client-spaces') return [{ id: 's-1', title: 'Свадба', date: null, agency: 'Бела' }]
+    if (path === '/client-spaces/s-1/approvals/a-1') return content
+    if (path === '/client-spaces/s-1') {
+      return { id: 's-1', title: 'Свадба', date: null, cancelled: false, level: 'DECIDE', until: null, organizer: null, agency: { name: 'Бела', phone: null, email: null }, tasks: [], documents: [], offers: [],
+        approvals: [{ id: 'a-1', kind: 'INVITATION', version: 1, title: 'Покана', note: null, dueDate: null, status: 'PENDING', open: true, answeredAt: null, comment: null, content }] }
+    }
+    return null
+  })
+  await signIn(page, { userId: USER, eventId: 'none', roles: ['USER'] })
+  await page.goto('/mk/shared/s-1')
+  await expect(page.getByTestId('invitation-version')).toContainText('Мирјанка & Иван · 12.06.2027 · Езерски двор, Кеј 1, Охрид')
+  await page.getByTestId('invitation-open').click()
+  const inside = page.frameLocator('[data-testid=invitation-version] iframe')
+  // An animated design is drawn in a frame or a shadow root of its own.
+  await expect.poll(async () => {
+    const texts = await Promise.all(page.frames().map((frame) => frame.evaluate(() => {
+      const read = (root) => [root.textContent, ...[...root.querySelectorAll('*')].filter((one) => one.shadowRoot).map((one) => read(one.shadowRoot))].join(' ')
+      return read(document.body)
+    }).catch(() => '')))
+    return texts.slice(1).join(' ')
+  }, { timeout: 15000 }).toContain('Мирјанка')
+  await expect(inside.getByTestId('sample-preview-badge')).toHaveCount(0)
+  await page.waitForTimeout(2500)
+  await shot(page, 'appr-invite')
+  expect(asked).toContain('/client-spaces/s-1/approvals/a-1')
+  expect(asked.filter((path) => path.startsWith('/public/invitation-page') || path === `/events/${EVENT}` || path === '/public/media' || path.includes('view'))).toEqual([])
+})
+
 test('the couple whose event it is answers on their own page, and cannot ask', async ({ page }) => {
   let said
   await prepare(page, 390, (url, request) => {

@@ -9,7 +9,7 @@
     <h1 v-if="demoHeading" class="sr-only" data-testid="design-demo-heading">{{ demoHeading }}</h1>
     <!-- INV-202: inside the catalogue's preview — says what is only an example -->
     <InvitationLanguageSwitch v-if="!isEditMode && !isEmbedPreview && !isGuestPreview && !isVideo" />
-    <p v-if="isEmbedPreview" class="sample-preview-badge" data-testid="sample-preview-badge">
+    <p v-if="isEmbedPreview && !route.query.approval" class="sample-preview-badge" data-testid="sample-preview-badge">
       {{ t('editSection.samplePreview.badge') }}
     </p>
 
