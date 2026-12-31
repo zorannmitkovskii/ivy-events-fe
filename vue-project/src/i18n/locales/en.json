@@ -8496,7 +8496,10 @@
       "INQUIRY_FOLLOW_UP": "Next contact with {who}",
       "BOOKING_AMOUNT_ASKED": "{who} asks for a new quantity: {what} ({title})",
       "BOOKING_AMOUNT_ACCEPTED": "{who} accepted the new quantity: {what} ({title})",
-      "BOOKING_AMOUNT_DECLINED": "{who} did not accept the new quantity: {what} ({title})"
+      "BOOKING_AMOUNT_DECLINED": "{who} did not accept the new quantity: {what} ({title})",
+      "AGENCY_PARTNER_INVITED": "The agency {who} invites you to work together",
+      "VENDOR_PARTNER_ACCEPTED": "{who} accepted your invitation to work together",
+      "VENDOR_PARTNER_DECLINED": "{who} did not accept your invitation to work together"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -12950,5 +12953,31 @@
     "mark": "Outside Ivy: {source}",
     "counts": "Work agreed outside Ivy",
     "countsHint": "Written down by your team. Not part of the numbers above; private blocks are not counted."
+  },
+  "partnership": {
+    "INVITED": "Invited to work together, waiting for an answer",
+    "ACCEPTED": "You work together on Ivy",
+    "DECLINED": "Did not accept the invitation",
+    "WITHDRAWN": "The invitation was taken back",
+    "ENDED": "No longer working together on Ivy",
+    "invite": "Invite to work together",
+    "withdraw": "Take the invitation back",
+    "end": "Stop working together",
+    "confirmInvite": "Invite “{name}” to work together? They will see only your agency’s name. Your notes, ratings and prices stay with you.",
+    "confirmEnd": "Stop working with “{name}” on Ivy? The contact and what was agreed stay."
+  },
+  "vendorAgencies": {
+    "nav": "Agencies",
+    "title": "Agencies",
+    "subtitle": "The agencies you work with on Ivy.",
+    "partners": "Working together",
+    "none": "You do not work with an agency yet. An invitation will appear here.",
+    "invited": "Invited you on {date}",
+    "since": "Working together since {date}",
+    "means": "If you accept, the agency can send you quote requests on Ivy.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "end": "Stop working together",
+    "confirmEnd": "Stop working with “{name}”? What was already agreed stays."
   }
 }

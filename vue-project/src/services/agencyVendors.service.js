@@ -70,6 +70,16 @@ export const agencyVendorsService = {
   async removeQuotes(eventId, requestId) {
     return unwrap(await api.del(`${quotesOf(eventId)}/${requestId}`));
   },
+  /** Working together on Ivy, by card (VD-46): `{ agencyVendorId, status, since }`, the latest of each. */
+  async partnerships() {
+    return unwrap(await api.get("/agency/vendors/partnerships")) || [];
+  },
+  async invite(id) {
+    return unwrap(await api.post(`${at(id)}/partnership`)) || [];
+  },
+  async endPartnership(id) {
+    return unwrap(await api.del(`${at(id)}/partnership`)) || [];
+  },
   async archive(id, on) {
     return unwrap(await api.put(`${at(id)}/archived`, { on }));
   },

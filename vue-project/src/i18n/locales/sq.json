@@ -8496,7 +8496,10 @@
       "INQUIRY_FOLLOW_UP": "Kontakti i radhës me {who}",
       "BOOKING_AMOUNT_ASKED": "{who} kërkon sasi të re: {what} ({title})",
       "BOOKING_AMOUNT_ACCEPTED": "{who} e pranoi sasinë e re: {what} ({title})",
-      "BOOKING_AMOUNT_DECLINED": "{who} nuk e pranoi sasinë e re: {what} ({title})"
+      "BOOKING_AMOUNT_DECLINED": "{who} nuk e pranoi sasinë e re: {what} ({title})",
+      "AGENCY_PARTNER_INVITED": "Agjencia {who} ju fton për bashkëpunim",
+      "VENDOR_PARTNER_ACCEPTED": "{who} e pranoi ftesën për bashkëpunim",
+      "VENDOR_PARTNER_DECLINED": "{who} nuk e pranoi ftesën për bashkëpunim"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -12950,5 +12953,31 @@
     "mark": "Jashtë Ivy: {source}",
     "counts": "Punë e rënë dakord jashtë Ivy",
     "countsHint": "E shënuar nga ekipi juaj. Nuk hyn në numrat më sipër; bllokimet private nuk numërohen."
+  },
+  "partnership": {
+    "INVITED": "I ftuar për bashkëpunim, në pritje të përgjigjes",
+    "ACCEPTED": "Bashkëpunoni përmes Ivy",
+    "DECLINED": "Nuk e pranoi ftesën",
+    "WITHDRAWN": "Ftesa u tërhoq",
+    "ENDED": "Bashkëpunimi përmes Ivy ka përfunduar",
+    "invite": "Fto për bashkëpunim",
+    "withdraw": "Tërhiqe ftesën",
+    "end": "Përfundo bashkëpunimin",
+    "confirmInvite": "Të dërgohet ftesë për bashkëpunim te “{name}”? Do të shohin vetëm emrin e agjencisë suaj. Shënimet, vlerësimet dhe çmimet mbeten te ju.",
+    "confirmEnd": "Të përfundohet bashkëpunimi përmes Ivy me “{name}”? Kontakti dhe shërbimet e dakorduara mbeten."
+  },
+  "vendorAgencies": {
+    "nav": "Agjencitë",
+    "title": "Agjencitë",
+    "subtitle": "Agjencitë me të cilat bashkëpunoni përmes Ivy.",
+    "partners": "Bashkëpunimi",
+    "none": "Ende nuk bashkëpunoni me ndonjë agjenci. Ftesa do të shfaqet këtu.",
+    "invited": "Ju ftoi më {date}",
+    "since": "Bashkëpunoni që nga {date}",
+    "means": "Nëse pranoni, agjencia mund t’ju dërgojë kërkesa për ofertë përmes Ivy.",
+    "accept": "Prano",
+    "decline": "Refuzo",
+    "end": "Përfundo bashkëpunimin",
+    "confirmEnd": "Të përfundohet bashkëpunimi me “{name}”? Ajo që është dakorduar mbetet."
   }
 }

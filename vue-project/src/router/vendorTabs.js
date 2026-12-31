@@ -26,6 +26,7 @@ export const VENDOR_TABS = [
   // inbox is not something a capability should be able to hide.
   { name: "vendor.inbox", group: "work", privilege: "vendor:inquiries", label: "vendorWork.nav.inbox", capability: null },
   { name: "vendor.clients", group: "work", privilege: "vendor:inquiries", label: "vendorWork.nav.clients", capability: null },
+  { name: "vendor.agencies", group: "work", privilege: "vendor:quotes", label: "vendorAgencies.nav", capability: null },
   { name: "vendor.calendar", group: "work", privilege: "vendor:calendar", label: "vendorWork.nav.calendar", capability: "CALENDAR" },
   { name: "vendor.resources", group: "work", privilege: "vendor:calendar", label: "resources.nav", capability: "CALENDAR" },
 

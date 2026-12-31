@@ -482,6 +482,7 @@ const routes = [
           { path: "portfolio", name: "vendor.portfolio", component: VendorPortfolioPage },
           { path: "inbox", name: "vendor.inbox", component: () => import("@/pages/vendorDashboard/VendorInboxPage.vue") },
           { path: "clients", name: "vendor.clients", component: () => import("@/pages/vendorDashboard/VendorClientsPage.vue") },
+          { path: "agencies", name: "vendor.agencies", component: () => import("@/pages/vendorDashboard/VendorAgenciesPage.vue") },
           { path: "application", name: "vendor.application", component: () => import("@/pages/vendorDashboard/VendorApplicationPage.vue") },
           { path: "microsite", name: "vendor.microsite", component: () => import("@/pages/vendorDashboard/VendorMicrositePage.vue") },
           { path: "calendar", name: "vendor.calendar", component: VendorCalendarPage },

@@ -51,9 +51,12 @@
             <small v-if="vendor.profile">
               <router-link :to="profileTo(vendor.profile)">{{ t('ownVendors.profile', { name: vendor.profile.name }) }}</router-link>
             </small>
+            <small v-if="standing(vendor)" data-testid="own-vendor-standing">{{ t(`partnership.${standing(vendor)}`) }}</small>
           </div>
           <div class="own__actions">
             <button type="button" class="own__link" :aria-label="t('vendorPrices.title', { name: vendor.name })" data-testid="own-vendor-prices" @click="pricesOf = vendor">{{ t('vendorPrices.open') }}</button>
+            <button v-if="vendor.profile && !vendor.archived && !LIVE.includes(standing(vendor))" type="button" class="own__link" :disabled="busy" data-testid="own-vendor-invite" @click="invite(vendor)">{{ t('partnership.invite') }}</button>
+            <button v-if="LIVE.includes(standing(vendor))" type="button" class="own__link" :disabled="busy" data-testid="own-vendor-end" @click="endWith(vendor)">{{ t(standing(vendor) === 'INVITED' ? 'partnership.withdraw' : 'partnership.end') }}</button>
             <button v-if="!vendor.archived" type="button" class="own__link" :disabled="busy" @click="openForm(vendor)">{{ t('ownVendors.edit') }}</button>
             <button type="button" class="own__link" :disabled="busy" @click="change(() => agencyVendorsService.archive(vendor.id, !vendor.archived))">
               {{ t(vendor.archived ? 'ownVendors.restore' : 'ownVendors.archive') }}
@@ -116,6 +119,7 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import VendorPricesDialog from '@/components/agency/VendorPricesDialog.vue'
 import VendorRatingsDialog from '@/components/agency/VendorRatingsDialog.vue'
 import { dayText } from '@/composables/useAdminNames'
+import { confirmDialog } from '@/composables/useConfirm'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 import { usePrivileges } from '@/composables/usePrivileges'
 import { readableVendorType } from '@/enums/VendorType.js'
@@ -168,8 +172,21 @@ const ratedOf = (vendor) => ratings.value.find((one) => one.vendorId === vendor.
 const decimal = (n) => Number(n).toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const period = ({ from, to }) => [...new Set([from, to])].map((day) => dayText(day, locale.value)).join(' – ')
 
+const LIVE = ['INVITED', 'ACCEPTED']
+const partnerships = ref([])
+const standing = (vendor) => partnerships.value.find((one) => one.agencyVendorId === vendor.id)?.status
+
+async function invite(vendor) {
+  if (await confirmDialog(t('partnership.confirmInvite', { name: vendor.profile.name }))) await change(() => agencyVendorsService.invite(vendor.id))
+}
+
+async function endWith(vendor) {
+  if (await confirmDialog(t('partnership.confirmEnd', { name: vendor.name }), { danger: true })) await change(() => agencyVendorsService.endPartnership(vendor.id))
+}
+
 async function load() {
   try {
+    partnerships.value = await agencyVendorsService.partnerships().catch(() => [])
     vendors.value = await agencyVendorsService.list()
     failed.value = false
     loaded.value = true

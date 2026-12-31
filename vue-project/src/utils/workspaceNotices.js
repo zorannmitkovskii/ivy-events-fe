@@ -10,6 +10,7 @@ export const KINDS = ['ASSIGNMENT', 'SCHEDULE', 'DEADLINE', 'REQUEST', 'APPROVAL
 const inEvent = (section) => (params) => (params.eventId ? { path: `dashboard/events/${section}`, query: { eventId: params.eventId } } : null)
 const overview = inEvent('overview')
 const task = (params) => (params.taskId ? { path: 'agency/tasks', query: { task: params.taskId } } : inEvent('tasks')(params))
+const vendorAgencies = () => ({ path: 'vendor/agencies' })
 const vendorInbox = (params) => ({ path: 'vendor/inbox', ...(params?.inquiryId && { query: { inquiry: params.inquiryId } }) })
 /** The same news goes to either side of a deal; each opens it on its own screen (VD-26). */
 const deal = (params) => (params.forVendor ? vendorInbox(params) : inEvent('quotes')(params))
@@ -42,6 +43,9 @@ const NOTICES = {
   CLIENT_MESSAGE: ['REQUEST', (params) => ({ path: 'agency/pipeline', query: { view: 'clients', client: params.clientId } })],
   CLIENT_GUEST_CHANGE: ['REQUEST', inEvent('guests')],
   EVENT_CONNECTED_AGENCY: ['REQUEST', overview],
+  AGENCY_PARTNER_INVITED: ['REQUEST', vendorAgencies],
+  VENDOR_PARTNER_ACCEPTED: ['APPROVAL', () => ({ path: 'agency/vendors' })],
+  VENDOR_PARTNER_DECLINED: ['APPROVAL', () => ({ path: 'agency/vendors' })],
   QUOTE_RECEIVED: ['REQUEST', inEvent('quotes')],
   VENDOR_INQUIRY_RECEIVED: ['REQUEST', vendorInbox],
   VENDOR_APPLICATION_SUBMITTED: ['REQUEST', () => ({ path: 'admin/vendor-queue' })],
