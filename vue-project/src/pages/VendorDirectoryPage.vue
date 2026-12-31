@@ -64,12 +64,17 @@
       </template>
       <!-- Somebody signed in came from their own work and goes back to it; only
            a visitor is asked whether they are a vendor (VS-06). -->
-      <router-link v-if="home" class="btn btn-primary" :to="home" data-testid="directory-back">{{ t(homeLabel) }}</router-link>
+      <template v-if="home">
+        <router-link class="btn btn-primary" :to="home" data-testid="directory-back">{{ t(homeLabel) }}</router-link>
+        <router-link v-if="ownContact" class="btn btn-ghost" :to="ownContact" data-testid="directory-own-contact">{{ t('directory.ownContact') }}</router-link>
+        <p v-else-if="isFiltered()" class="kept">{{ t('directory.kept') }}</p>
+      </template>
       <router-link v-else-if="has.intake" class="btn btn-primary" :to="{ name: 'BecomeVendor' }">{{ t('directory.openProfile') }}</router-link>
     </div>
     <div v-else-if="status === 'no-match'" class="state" data-testid="directory-no-match">
       <p>{{ t('directory.noResults') }}</p>
       <button type="button" class="btn btn-ghost" @click="clearFilters">{{ t('directory.clearFilters') }}</button>
+      <router-link v-if="ownContact" class="btn btn-ghost" :to="ownContact">{{ t('directory.ownContact') }}</router-link>
     </div>
     <template v-else>
       <!-- Paid places, on the first page only, and said so on every badge (TD-13). -->
@@ -112,7 +117,8 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import SitePage from '@/layouts/SitePage.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { isAuthenticated } from '@/services/auth.service'
+import { hasRole, isAuthenticated } from '@/services/auth.service'
+import { lastVendorSearch, rememberVendorSearch, vendorSearchEvent } from '@/composables/useVendorSearch'
 import { homeForCurrentUser } from '@/router/landing'
 import { vendorDirectoryService } from '@/services/vendorDirectory.service'
 import { tagsService } from '@/services/tags.service'
@@ -129,8 +135,17 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const home = computed(() => (isAuthenticated() ? homeForCurrentUser(locale.value) : null))
-const homeLabel = computed(() => (home.value?.includes('/dashboard/events/') ? 'directory.backToEvent' : 'directory.backToPanel'))
+/** The event they came from ("Find vendors" on its page), in this tab. */
+const eventId = computed(() => (isAuthenticated() ? vendorSearchEvent(route.query) : null))
+const planner = computed(() => Boolean(eventId.value) && !['VENDOR', 'VENDOR_MEMBER', 'ADMIN'].some(hasRole))
+const quotes = (query) => ({ name: 'dashboard.quotes', params: { lang: locale.value }, query: { eventId: eventId.value, ...query } })
+const home = computed(() => {
+  if (!isAuthenticated()) return null
+  return planner.value ? quotes() : homeForCurrentUser(locale.value)
+})
+const homeLabel = computed(() => (planner.value || String(home.value).includes('/dashboard/events/') ? 'directory.backToEvent' : 'directory.backToPanel'))
+/** Whoever they already have goes straight to the event, without a profile. */
+const ownContact = computed(() => (planner.value ? quotes({ add: 'contact' }) : null))
 
 const { has, loadSurfaces } = usePublicContent()
 const results = ref([])
@@ -159,6 +174,12 @@ const filters = reactive({
 })
 
 onMounted(async () => {
+  // Back in the directory without filters: the ones from before, in this tab.
+  const last = lastVendorSearch().filters
+  if (!Object.keys(route.query).some((key) => key !== 'event') && !route.params.category && Object.keys(last).length) {
+    router.replace({ query: { ...last, ...route.query } })
+  }
+  rememberVendorSearch(route.query)
   loadSurfaces()
   loadCities()
   loadTags()
@@ -174,6 +195,7 @@ watch(() => [route.query, route.params.category], () => {
   filters.city = route.query.city || ''
   filters.tag = route.query.tag || ''
   page.value = Number(route.query.page || 0)
+  rememberVendorSearch(route.query)
   load()
 })
 
@@ -283,6 +305,7 @@ function pushQuery() {
   if (filters.city) query.city = filters.city
   if (filters.tag) query.tag = filters.tag
   if (page.value > 0) query.page = page.value
+  if (route.query.event) query.event = route.query.event
   // A trade in the path is one of the filters: leaving it out of the query takes it away.
   router.push(route.params.category ? { name: 'VendorDirectory', params: { lang: route.params.lang }, query } : { query })
 }

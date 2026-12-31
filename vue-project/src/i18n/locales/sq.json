@@ -4891,7 +4891,9 @@
     "step2": "Plotësojeni profilin me përshkrim, foto dhe paketa. Derisa e rregulloni, e shihni vetëm ju.",
     "step3": "Dërgojeni për miratim. Sapo ta miratojmë, çiftet dhe agjencitë e shohin në drejtori dhe ju shkruajnë drejtpërdrejt.",
     "closedLead": "Drejtoria ende nuk është e hapur.",
-    "emptyLead": "Në drejtori ende nuk ka ofrues."
+    "emptyLead": "Në drejtori ende nuk ka ofrues.",
+    "ownContact": "Shto një kontakt që e kam",
+    "kept": "Kriteret ruhen derisa kjo skedë është e hapur."
   },
   "vendorProfile": {
     "notFound": "Ky profil nuk është i disponueshëm.",

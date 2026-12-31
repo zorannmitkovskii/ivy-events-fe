@@ -4891,7 +4891,9 @@
     "step2": "Add a description, photos and packages. While you work on it, only you can see it.",
     "step3": "Send it for approval. Once we approve it, couples and agencies see it in the directory and write to you directly.",
     "closedLead": "The directory is not open yet.",
-    "emptyLead": "There are no vendors in the directory yet."
+    "emptyLead": "There are no vendors in the directory yet.",
+    "ownContact": "Add a contact I have",
+    "kept": "Your criteria are kept while this tab is open."
   },
   "vendorProfile": {
     "notFound": "This profile is not available.",
