@@ -43,6 +43,15 @@ export const agencyWorkspaceService = {
     return api.get("/analytics/agency/reports/team", { params: period });
   },
 
+  /** Owner only: vendors of one category, compared (AG-122). */
+  vendorReport(asked) {
+    return api.get("/analytics/agency/reports/vendors", { params: filled(asked) });
+  },
+
+  exportVendorReport(asked) {
+    return api.get("/analytics/agency/reports/vendors/export", { params: filled(asked), responseType: "blob" });
+  },
+
   /** Every task on the viewer's agency events, with who has each one, the team and the events. */
   tasks() {
     return api.get("/analytics/agency/tasks");

@@ -5153,7 +5153,8 @@
       "AGENCY_SITE_ADDRESS_CHANGED": "U ndryshua adresa e faqes publike",
       "AGENCY_TEMPLATE_PUBLISHED": "U publikua shablloni i mesazhit",
       "AGENCY_DOMAIN_CONNECTED": "U konfirmua domeni i vet",
-      "AGENCY_DOMAIN_RELEASED": "U çaktivizua domeni i vet"
+      "AGENCY_DOMAIN_RELEASED": "U çaktivizua domeni i vet",
+      "AGENCY_VENDORS_EXPORTED": "U shkarkua krahasimi i ofruesve"
     },
     "entities": {
       "event": "Ngjarje",
@@ -12141,6 +12142,30 @@
       "wasDue": "me vonesë, afati ishte {day}",
       "away": "Mungon {from} – {until}",
       "undated": "Detyra të hapura pa afat, që nuk hyjnë në asnjë periudhë: {n}."
+    },
+    "vendors": {
+      "tab": "Ofruesit",
+      "subtitle": "Çfarë është dakorduar me secilin ofrues dhe si përfundoi.",
+      "choice": "Kategoria",
+      "allChoices": "Të gjitha",
+      "vendor": "Ofruesi",
+      "explained": "Periudha është sipas datës së shërbimit. I përfunduar është shërbimi i konfirmuar, dita e të cilit ka kaluar. Shuma e dakorduar nuk i llogarit të anuluarat. Vlerësimi është i ekipit tuaj, vetëm nga shërbimet e përfunduara; komentet nuk janë as në raport as në skedar. Valutat e ndryshme nuk mblidhen.",
+      "empty": "Nuk ka ofrues për këtë zgjedhje.",
+      "completed": "Të përfunduara",
+      "ahead": "Të konfirmuara, në pritje",
+      "cancelled": "Të anuluara",
+      "agreed": "Dakorduar",
+      "paid": "Paguar",
+      "rating": "Vlerësimi i brendshëm",
+      "ratingOf": "{rating} / 5 nga {n} ngjarje e përfunduar | {rating} / 5 nga {n} ngjarje të përfunduara",
+      "agreedOf": "dakorduar {amount}",
+      "paidOf": "paguar {amount}",
+      "outcome": {
+        "COMPLETED": "E përfunduar",
+        "AHEAD": "E konfirmuar",
+        "OPEN": "Në marrëveshje",
+        "CANCELLED": "E anuluar"
+      }
     }
   }
 }

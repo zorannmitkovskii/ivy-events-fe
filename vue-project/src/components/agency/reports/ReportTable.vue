@@ -3,20 +3,20 @@
     <h3>{{ title }}</h3>
     <div class="scroll" tabindex="0" role="region" :aria-label="title">
       <table class="tbl">
-        <thead><tr><th scope="col">{{ first }}</th><th v-for="one in columns" :key="one.key" scope="col" class="num">{{ one.label }}</th><th></th></tr></thead>
+        <thead><tr><th scope="col">{{ first }}</th><th v-for="one in columns" :key="one.key" scope="col" class="num">{{ one.label }}</th></tr></thead>
         <tbody>
           <template v-for="line in lines" :key="line.key">
             <tr :class="{ total: line.total }">
-              <th scope="row">{{ line.name }}<small v-for="note in line.notes" :key="note">{{ note }}</small></th>
-              <td v-for="one in columns" :key="one.key" class="num">{{ line.cells[one.key] ?? '—' }}</td>
-              <td class="more">
-                <button v-if="line.items.length" type="button" class="btn btn-ghost btn-sm" :aria-expanded="open === line.key" @click="open = open === line.key ? null : line.key">
+              <th scope="row">
+                {{ line.name }}<small v-for="note in line.notes" :key="note">{{ note }}</small>
+                <button v-if="line.items.length" type="button" class="opens" :aria-expanded="open === line.key" @click="open = open === line.key ? null : line.key">
                   {{ t(open === line.key ? 'agencyFigures.hide' : 'agencyFigures.show') }}<span class="sr-only"> {{ line.name }}</span>
                 </button>
-              </td>
+              </th>
+              <td v-for="one in columns" :key="one.key" class="num">{{ line.cells[one.key] ?? '—' }}</td>
             </tr>
             <tr v-if="open === line.key" class="items">
-              <td :colspan="columns.length + 2">
+              <td :colspan="columns.length + 1">
                 <ul>
                   <li v-for="item in line.items" :key="item.key">
                     <RouterLink v-if="item.to" :to="item.to">{{ item.text }}</RouterLink><b v-else>{{ item.text }}</b>
@@ -82,12 +82,42 @@ tbody th small,
   font-weight: 700;
 }
 
-.more {
-  text-align: right;
+/* The name stays in sight while the figures are scrolled on a narrow screen. */
+thead th:first-child,
+tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 130px;
+  background: var(--card);
+}
+
+.total th {
+  background: var(--mist-2);
+}
+
+tbody th {
+  border-bottom: 1px solid var(--line);
+}
+
+.opens {
+  display: block;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ivy);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .items ul {
+  position: sticky;
+  left: 12px;
   display: grid;
+  width: min(100%, 72vw);
   gap: 10px;
   margin: 0;
   padding: 0;

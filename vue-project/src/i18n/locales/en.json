@@ -5153,7 +5153,8 @@
       "AGENCY_SITE_ADDRESS_CHANGED": "Public site address changed",
       "AGENCY_TEMPLATE_PUBLISHED": "Message template published",
       "AGENCY_DOMAIN_CONNECTED": "Own domain confirmed",
-      "AGENCY_DOMAIN_RELEASED": "Own domain turned off"
+      "AGENCY_DOMAIN_RELEASED": "Own domain turned off",
+      "AGENCY_VENDORS_EXPORTED": "Vendor comparison exported"
     },
     "entities": {
       "event": "Event",
@@ -12141,6 +12142,30 @@
       "wasDue": "late, was due {day}",
       "away": "Away {from} – {until}",
       "undated": "Open tasks without a deadline, which no period includes: {n}."
+    },
+    "vendors": {
+      "tab": "Vendors",
+      "subtitle": "What was agreed with each vendor and how it went.",
+      "choice": "Category",
+      "allChoices": "All",
+      "vendor": "Vendor",
+      "explained": "The period is by the date of the service. Completed is a confirmed service whose day has passed. Agreed leaves out the cancelled ones. The rating is your team’s, from completed services only; comments are in neither the report nor the file. Different currencies are not added together.",
+      "empty": "No vendors for this choice.",
+      "completed": "Completed",
+      "ahead": "Confirmed, ahead",
+      "cancelled": "Cancelled",
+      "agreed": "Agreed",
+      "paid": "Paid",
+      "rating": "Internal rating",
+      "ratingOf": "{rating} / 5 from {n} finished event | {rating} / 5 from {n} finished events",
+      "agreedOf": "agreed {amount}",
+      "paidOf": "paid {amount}",
+      "outcome": {
+        "COMPLETED": "Completed",
+        "AHEAD": "Confirmed",
+        "OPEN": "In talks",
+        "CANCELLED": "Cancelled"
+      }
     }
   }
 }
