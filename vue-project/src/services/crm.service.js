@@ -64,6 +64,37 @@ export const crmService = {
     return api.post(`/crm/leads/${encodeURIComponent(leadId)}/talks`, talk);
   },
 
+  // ── messages from templates (AG-116) ───────────────────────────────────
+
+  messageTemplates() {
+    return api.get("/crm/message-templates");
+  },
+
+  writeMessageTemplate(kind, lang, text) {
+    return api.put(`/crm/message-templates/${kind}/${lang}`, text);
+  },
+
+  publishMessageTemplate(kind, lang) {
+    return api.post(`/crm/message-templates/${kind}/${lang}/publish`, {});
+  },
+
+  dropMessageTemplate(kind, lang) {
+    return api.del(`/crm/message-templates/${kind}/${lang}`);
+  },
+
+  /** To the caller's own address, with invented data. */
+  testMessageTemplate(kind, lang) {
+    return api.post(`/crm/message-templates/${kind}/${lang}/test`, {});
+  },
+
+  previewMessage(leadId, ask) {
+    return api.post(`/crm/leads/${encodeURIComponent(leadId)}/messages/preview`, ask);
+  },
+
+  sendMessage(leadId, message) {
+    return api.post(`/crm/leads/${encodeURIComponent(leadId)}/messages`, message);
+  },
+
   lossReasons() {
     return api.get("/crm/leads/loss-reasons");
   },

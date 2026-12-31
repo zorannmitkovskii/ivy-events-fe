@@ -99,6 +99,7 @@
             <button v-if="isOpen(lead) && mayEditClients" type="button" class="link-btn lead-edit" :disabled="busyLeadId === lead.id" @click="openForm(lead)">{{ t('crm.form.change') }}</button>
             <button type="button" class="link-btn lead-edit" :data-testid="`talks-${lead.id}`" @click="talkingId = lead.id">{{ t('leadTalks.open') }}</button>
             <button type="button" class="link-btn lead-edit" :data-testid="`offers-${lead.id}`" @click="offeringId = lead.id">{{ t('offers.open') }}</button>
+            <button v-if="mayEditClients" type="button" class="link-btn lead-edit" :data-testid="`message-${lead.id}`" @click="writingId = lead.id">{{ t('clientMessage.open') }}</button>
             <div v-if="isOpen(lead) && mayEditClients" class="lead-actions">
               <select
                 :value="lead.stage"
@@ -178,6 +179,7 @@
     </section>
     </template>
     <LeadTalksDialog :lead="talking" :may-edit="mayEditClients" @close="talkingId = ''" @changed="load" />
+    <ClientMessageDialog :lead="writing" :language="locale" @close="writingId = ''" />
     <ProposalsDialog :lead="offering" :may-write="mayEditClients && seesAmounts" :currency="currency" @close="offeringId = ''" @changed="load" />
     <NewAgencyEventDialog :open="!!winning || !!planningFor" :client="winning" :regular="planningFor" @close="winning = planningFor = null" @won="refresh" @invite="inviteCouple" />
   </div>
@@ -197,6 +199,7 @@ import { useAgencyRole } from '@/composables/useAgencyRole'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import NewAgencyEventDialog from '@/components/agency/NewAgencyEventDialog.vue'
 import LeadTalksDialog from '@/components/agency/LeadTalksDialog.vue'
+import ClientMessageDialog from '@/components/agency/ClientMessageDialog.vue'
 import ProposalsDialog from '@/components/agency/ProposalsDialog.vue'
 import LeadDialog from '@/components/agency/LeadDialog.vue'
 import ClientDirectory from '@/components/agency/ClientDirectory.vue'
@@ -278,6 +281,8 @@ const saving = ref(false)
 const talkingId = ref('')
 const talking = computed(() => leads.value.find((lead) => lead.id === talkingId.value) ?? null)
 
+const writingId = ref('')
+const writing = computed(() => leads.value.find((lead) => lead.id === writingId.value) ?? null)
 const offeringId = ref('')
 const offering = computed(() => leads.value.find((lead) => lead.id === offeringId.value) ?? null)
 

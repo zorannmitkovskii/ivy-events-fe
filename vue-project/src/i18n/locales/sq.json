@@ -5150,7 +5150,8 @@
       "AGENCY_SITE_PUBLISHED": "Faqja publike u publikua",
       "AGENCY_SITE_WITHDRAWN": "Faqja publike u hoq",
       "AGENCY_SITE_RESTORED": "U kthye një version i faqes publike",
-      "AGENCY_SITE_ADDRESS_CHANGED": "U ndryshua adresa e faqes publike"
+      "AGENCY_SITE_ADDRESS_CHANGED": "U ndryshua adresa e faqes publike",
+      "AGENCY_TEMPLATE_PUBLISHED": "U publikua shablloni i mesazhit"
     },
     "entities": {
       "event": "Ngjarje",
@@ -5207,7 +5208,8 @@
       "QUOTE_REQUEST": "Kërkesë për ofertë",
       "MARKETING": "E-postë marketingu",
       "APPROVAL_REQUEST": "Kërkesë për miratim",
-      "CLIENT_MESSAGE": "Mesazh për klientin"
+      "CLIENT_MESSAGE": "Mesazh për klientin",
+      "AGENCY_MESSAGE": "Mesazh nga agjencia te klienti"
     },
     "th": {
       "kind": "Lloji",
@@ -8069,7 +8071,8 @@
         "plan": "Paketa",
         "profile": "Profili",
         "history": "Historiku",
-        "reminders": "Kujtesat"
+        "reminders": "Kujtesat",
+        "messages": "Mesazhet"
       },
       "timezone": "Zona kohore",
       "currency": "Monedha e buxhetit",
@@ -12010,5 +12013,62 @@
       "messages": "E-mailet për klientin rreth bisedave dhe miratimeve: logoja, ngjyra dhe emri i dërguesit.",
       "rule": "Oferta e ruan pamjen që kishte kur u dorëzua. Faturat që i lëshon Ivy nuk ndryshojnë. Kur paketa skadon, pamjet e reja janë me pamjen standarde."
     }
+  },
+  "messageTemplates": {
+    "intro": "Tekste për mesazhet te klientët. Drafti nuk përdoret derisa ta publikoni.",
+    "which": "Mesazh për",
+    "subject": "Titulli",
+    "body": "Teksti",
+    "places": "Vendos",
+    "example": "Shembull me të dhëna të sajuara",
+    "unknown": "Ky mesazh nuk ka: {names}",
+    "save": "Ruaj draftin",
+    "publish": "Publiko",
+    "test": "Dërgo shembullin në e-mailin tim",
+    "drop": "Kthe tekstin e Ivy",
+    "saved": "Drafti u ruajt.",
+    "published": "U publikua. Mesazhet e reja e përdorin këtë tekst.",
+    "tested": "Shembulli u dërgua në e-mailin tuaj.",
+    "askPublish": "Të publikohet? Mesazhet e reja do ta përdorin këtë tekst. Mesazhet që tashmë presin dërgimin mbeten siç janë.",
+    "askDrop": "Të fshihet teksti juaj dhe të përdoret teksti i Ivy?",
+    "fallback": "Nëse gjuha e klientit nuk mbështetet, mesazhi është në: {language}.",
+    "state": {
+      "IVY": "Përdoret teksti i Ivy",
+      "DRAFT": "Draft. Ende përdoret teksti i Ivy",
+      "CHANGED": "Ka ndryshime të papublikuara. Përdoret teksti i fundit i publikuar",
+      "LIVE": "Përdoret teksti juaj"
+    },
+    "kind": {
+      "INQUIRY": "Kërkesë e re",
+      "OFFER": "Ofertë",
+      "APPROVAL": "Miratim",
+      "APPOINTMENT": "Takim",
+      "DEADLINE": "Afat"
+    },
+    "place": {
+      "client": "Klienti",
+      "event": "Eventi",
+      "agency": "Agjencia",
+      "offer": "Titulli i ofertës",
+      "total": "Shuma e përgjithshme",
+      "valid_until": "Vlen deri më",
+      "item": "Çfarë miratohet",
+      "answer_by": "Afati për përgjigje",
+      "appointment": "Takimi",
+      "date": "Data",
+      "time": "Ora",
+      "place": "Vendi",
+      "step": "Hapi i dakorduar"
+    }
+  },
+  "clientMessage": {
+    "open": "Mesazh klientit",
+    "title": "Mesazh: {name}",
+    "to": "Për: {email}",
+    "noMail": "Kërkesa nuk ka e-mail të klientit. Shtojeni te „Ndrysho“.",
+    "missing": "Nuk ka të dhëna për: {names}. Plotësoni kërkesën ose ndryshoni tekstin.",
+    "send": "Dërgo",
+    "sent": "Mesazhi u dërgua dhe u shënua te bisedat.",
+    "note": "Klienti përgjigjet në e-mailin e agjencisë, të dhënë në mesazh."
   }
 }

@@ -5150,7 +5150,8 @@
       "AGENCY_SITE_PUBLISHED": "Public site published",
       "AGENCY_SITE_WITHDRAWN": "Public site taken down",
       "AGENCY_SITE_RESTORED": "Public site version restored",
-      "AGENCY_SITE_ADDRESS_CHANGED": "Public site address changed"
+      "AGENCY_SITE_ADDRESS_CHANGED": "Public site address changed",
+      "AGENCY_TEMPLATE_PUBLISHED": "Message template published"
     },
     "entities": {
       "event": "Event",
@@ -5207,7 +5208,8 @@
       "QUOTE_REQUEST": "Quote request",
       "MARKETING": "Marketing e-mail",
       "APPROVAL_REQUEST": "Approval request",
-      "CLIENT_MESSAGE": "Message to a client"
+      "CLIENT_MESSAGE": "Message to a client",
+      "AGENCY_MESSAGE": "Message from an agency to a client"
     },
     "th": {
       "kind": "Kind",
@@ -8069,7 +8071,8 @@
         "plan": "Plan",
         "profile": "Profile",
         "history": "History",
-        "reminders": "Reminders"
+        "reminders": "Reminders",
+        "messages": "Messages"
       },
       "timezone": "Time zone",
       "currency": "Budget currency",
@@ -12010,5 +12013,62 @@
       "messages": "E-mails to the client about conversations and approvals: logo, colour and sender name.",
       "rule": "An offer keeps the look it had when it was given. Invoices issued by Ivy do not change. When the plan runs out, new views use the standard look."
     }
+  },
+  "messageTemplates": {
+    "intro": "Texts for messages to clients. A draft is not used until you publish it.",
+    "which": "Message about",
+    "subject": "Subject",
+    "body": "Text",
+    "places": "Insert",
+    "example": "Example with invented data",
+    "unknown": "This message has no: {names}",
+    "save": "Save draft",
+    "publish": "Publish",
+    "test": "Send the example to my e-mail",
+    "drop": "Back to the Ivy text",
+    "saved": "The draft is saved.",
+    "published": "Published. New messages use this text.",
+    "tested": "The example was sent to your e-mail.",
+    "askPublish": "Publish? New messages will use this text. Messages already waiting to leave stay as they are.",
+    "askDrop": "Delete your text and use the Ivy text?",
+    "fallback": "If the client's language is not supported, the message is in: {language}.",
+    "state": {
+      "IVY": "The Ivy text is used",
+      "DRAFT": "Draft. The Ivy text is still used",
+      "CHANGED": "There are unpublished changes. The last published text is used",
+      "LIVE": "Your text is used"
+    },
+    "kind": {
+      "INQUIRY": "New request",
+      "OFFER": "Offer",
+      "APPROVAL": "Approval",
+      "APPOINTMENT": "Appointment",
+      "DEADLINE": "Deadline"
+    },
+    "place": {
+      "client": "Client",
+      "event": "Event",
+      "agency": "Agency",
+      "offer": "Offer title",
+      "total": "Total",
+      "valid_until": "Valid until",
+      "item": "What is approved",
+      "answer_by": "Answer by",
+      "appointment": "Appointment",
+      "date": "Date",
+      "time": "Time",
+      "place": "Place",
+      "step": "Agreed step"
+    }
+  },
+  "clientMessage": {
+    "open": "Message the client",
+    "title": "Message: {name}",
+    "to": "To: {email}",
+    "noMail": "The request has no client e-mail. Add it through “Edit”.",
+    "missing": "There is no data for: {names}. Complete the request or change the text.",
+    "send": "Send",
+    "sent": "The message was sent and written in the talks.",
+    "note": "The client answers to the agency e-mail given in the message."
   }
 }

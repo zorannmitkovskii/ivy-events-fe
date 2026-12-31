@@ -87,6 +87,10 @@
         <KeepAlive><AgencyProfileForm v-if="active === 'profile'" /></KeepAlive>
       </div>
 
+      <div v-show="active === 'messages'" class="pane">
+        <KeepAlive><MessageTemplates v-if="active === 'messages'" /></KeepAlive>
+      </div>
+
       <!-- Kept when another tab is opened, with what was chosen. -->
       <div v-show="active === 'brand'" class="pane">
         <KeepAlive><AgencyBrandForm v-if="active === 'brand'" /></KeepAlive>
@@ -152,6 +156,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import AgencyBrandForm from '@/components/agency/AgencyBrandForm.vue'
 import AgencyProfileForm from '@/components/agency/AgencyProfileForm.vue'
+import MessageTemplates from '@/components/agency/MessageTemplates.vue'
 import ReminderRules from '@/components/agency/ReminderRules.vue'
 import MyNotifications from '@/components/agency/MyNotifications.vue'
 import AgencyHistory from '@/components/agency/AgencyHistory.vue'
@@ -165,7 +170,7 @@ import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 
 const { isOwner } = useAgencyRole()
 /** The business profile and the history are the owner's alone. */
-const TABS = computed(() => ['general', ...(isOwner.value ? ['profile'] : []), 'brand', 'notifications', ...(isOwner.value ? ['reminders'] : []), 'plan', ...(isOwner.value ? ['history'] : [])])
+const TABS = computed(() => ['general', ...(isOwner.value ? ['profile'] : []), 'brand', 'notifications', ...(isOwner.value ? ['reminders', 'messages'] : []), 'plan', ...(isOwner.value ? ['history'] : [])])
 /** Each switch on the notifications tab, and the field it saves to. */
 const NOTIFICATIONS = [
   { key: 'overdue', field: 'notifyOverdueTasks' },
