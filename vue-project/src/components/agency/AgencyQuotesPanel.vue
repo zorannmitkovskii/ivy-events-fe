@@ -143,6 +143,8 @@ async function remove(request) {
 </script>
 
 <style scoped>
+.panel td details { margin: 4px 0 0; padding: 0; border: 0; }
+.panel td summary { min-height: 32px; padding: 6px 0; font: inherit; font-size: 14px; }
 .panel { padding: 18px; border: 1px solid var(--line, #ddd); border-radius: 14px; background: var(--card); }
 .panel p { margin: 4px 0 0; }
 .panel a { text-decoration: underline; }

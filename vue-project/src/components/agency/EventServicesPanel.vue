@@ -17,6 +17,11 @@
           <p v-if="row.state === 'DATE_CHANGED'" class="warn">{{ t('serviceBooking.askAgain') }}</p>
           <p v-for="(clash, i) in row.conflicts" :key="i" class="warn" data-testid="service-conflict">{{ clashText(clash) }}</p>
           <p v-if="row.budget" class="term" data-testid="service-budget">{{ t('serviceBudget.state', { paid: money(row.budget.paid, row.currency), left: money(row.budget.left, row.currency) }) }}<template v-if="row.budget.dueDate && row.budget.left > 0">, {{ t('budget.dueBy', { date: dayText(row.budget.dueDate, locale) }) }}</template></p>
+          <div v-if="row.newer" class="decide" data-testid="service-newer">
+            <p class="warn">{{ newerText(row) }}</p>
+            <small v-if="row.newer.includes" class="terms">{{ t('agencyQuotes.includes') }}: {{ row.newer.includes }}</small>
+            <button v-if="mayChange" type="button" class="link" :disabled="busy" @click="takeNewer(row)">{{ t('newerOffer.take') }}</button>
+          </div>
           <div v-if="row.advanceUndecided" class="decide" data-testid="advance-decide">
             <p class="warn">{{ t('serviceBudget.undecided', { paid: money(row.budget.paid, row.currency) }) }}</p>
             <template v-if="mayChange">
@@ -196,6 +201,19 @@ function save() {
     return
   }
   return run(() => agencyVendorsService.take(props.eventId, { priceId: priceId.value, quantity: wanted }))
+}
+
+/** What the change costs is said before it is agreed to. */
+function newerText({ newer, amount, currency }) {
+  const facts = { now: money(amount, currency), next: money(newer.price, newer.currency), n: newer.version }
+  if (newer.difference == null || Number(newer.difference) === 0) return t('newerOffer.same', facts)
+  return t(newer.difference > 0 ? 'newerOffer.more' : 'newerOffer.less', { ...facts, by: money(Math.abs(newer.difference), currency) })
+}
+
+async function takeNewer(row) {
+  if (await confirmDialog(t(row.budget ? 'newerOffer.confirmBudget' : 'newerOffer.confirm', { vendor: row.vendorName, price: money(row.newer.price, row.newer.currency) }))) {
+    await run(() => agencyVendorsService.takeNewer(props.eventId, row.id, row.newer.version))
+  }
 }
 
 async function decide(row, outcome) {

@@ -13032,5 +13032,13 @@
       "TAKEN": "Accepted",
       "REFUSED": "Not chosen"
     }
+  },
+  "newerOffer": {
+    "same": "The vendor sent a new version ({n}): {next}. Agreed now: {now}",
+    "more": "The vendor sent a new version ({n}): {next}, {by} more than the agreed {now}",
+    "less": "The vendor sent a new version ({n}): {next}, {by} less than the agreed {now}",
+    "take": "Accept the new version",
+    "confirm": "Agree to the new offer from {vendor}: {price}?",
+    "confirmBudget": "Agree to the new offer from {vendor}: {price}? The budget item changes to this price too."
   }
 }

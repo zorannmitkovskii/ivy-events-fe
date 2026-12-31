@@ -13032,5 +13032,13 @@
       "TAKEN": "Pranuar",
       "REFUSED": "Nuk u zgjodh"
     }
+  },
+  "newerOffer": {
+    "same": "Furnitori dërgoi version të ri ({n}): {next}. Dakorduar: {now}",
+    "more": "Furnitori dërgoi version të ri ({n}): {next}, {by} më shumë se {now} të dakorduara",
+    "less": "Furnitori dërgoi version të ri ({n}): {next}, {by} më pak se {now} të dakorduara",
+    "take": "Prano versionin e ri",
+    "confirm": "Të vlejë oferta e re nga {vendor}: {price}?",
+    "confirmBudget": "Të vlejë oferta e re nga {vendor}: {price}? Edhe zëri në buxhet ndryshon në këtë çmim."
   }
 }

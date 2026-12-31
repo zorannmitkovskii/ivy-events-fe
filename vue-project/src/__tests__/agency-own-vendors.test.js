@@ -5,7 +5,7 @@ import mk from '@/i18n/locales/mk.json'
 
 /** The agency's own vendors, next to the public directory (AG-83). */
 
-const own = vi.hoisted(() => ({ list: vi.fn(), save: vi.fn(), favourite: vi.fn(), archive: vi.fn() }))
+const own = vi.hoisted(() => ({ partnerships: vi.fn(async () => []), list: vi.fn(), save: vi.fn(), favourite: vi.fn(), archive: vi.fn() }))
 const search = vi.hoisted(() => vi.fn())
 const roles = vi.hoisted(() => new Set())
 const mine = vi.hoisted(() => vi.fn())

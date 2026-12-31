@@ -35,6 +35,10 @@ export const agencyVendorsService = {
   async take(eventId, source) {
     return unwrap(await api.post(`/events/${encodeURIComponent(eventId)}/agency-services`, source));
   },
+  /** The vendor's later version instead of the one agreed; an item of the budget follows it (VD-49). */
+  async takeNewer(eventId, id, version) {
+    return unwrap(await api.post(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}/newer`, { version }));
+  },
   /** Where the vendor stands with the term (AG-86). */
   async book(eventId, id, booking) {
     return unwrap(await api.put(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}/booking`, booking));

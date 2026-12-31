@@ -5,7 +5,7 @@
     <form id="partner-prices" class="prices" novalidate @submit.prevent="save">
       <fieldset v-for="row in rows" :key="row.serviceId" class="price" data-testid="partner-price">
         <legend>{{ row.name }}</legend>
-        <p class="public">{{ row.publicPrice == null ? t('partnerPrices.noPublic') : t('partnerPrices.public', { price: formatMoney(row.publicPrice, row.publicCurrency, locale) }) }}<template v-if="row.unit"> {{ row.unit }}</template><b v-if="row.state === 'EXPIRED'" class="expired">{{ t('vendorPrices.state.EXPIRED') }}</b></p>
+        <p class="public">{{ row.publicPrice == null ? t('partnerPrices.noPublic') : t('partnerPrices.public', { price: formatMoney(row.publicPrice, row.publicCurrency, locale) }) }}{{ row.unit ? ` ${row.unit}` : '' }}<b v-if="row.state === 'EXPIRED'" class="expired">{{ t('vendorPrices.state.EXPIRED') }}</b></p>
         <label><span>{{ t('partnerPrices.price') }}</span><input v-model="row.price" class="input" type="number" min="0.01" step="0.01" inputmode="decimal" :data-testid="`partner-price-${row.serviceId}`" /></label>
         <template v-if="row.price !== ''">
           <label><span>{{ t('vendorPrices.currency') }}</span><select v-model="row.currency" class="input"><option>MKD</option><option>EUR</option></select></label>
@@ -83,11 +83,11 @@ async function save() {
 </script>
 
 <style scoped>
-.hint, .public { margin: 0; color: var(--ink-2); font-size: 14px; }
+.hint, .public { margin: 0; font-weight: 400; color: var(--ink-2); font-size: 14px; }
 .prices { display: grid; gap: 14px; margin-top: 12px; }
 .price { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
-.price legend { padding: 0 6px; font-weight: 600; overflow-wrap: anywhere; }
-.price label { display: grid; gap: 4px; font-size: 14px; }
+.price legend { width: auto; padding: 0 6px; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.price label { display: grid; gap: 4px; font-size: 14px; font-weight: 400; }
 .public, .long { grid-column: 1 / -1; }
 .expired { margin-left: 8px; color: var(--rose-ink); }
 .input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
