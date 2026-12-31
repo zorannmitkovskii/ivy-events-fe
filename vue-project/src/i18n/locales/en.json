@@ -5505,7 +5505,8 @@
       "hint": "Nobody else can get the date until the deadline. Then it is free again by itself.",
       "until": "Hold until",
       "lapsed": "The date is no longer held."
-    }
+    },
+    "confirmDateSure": "Confirm {when}? The client is told at once. The deposit is not marked as paid."
   },
   "eventTransfer": {
     "title": "Hand the event to the client",

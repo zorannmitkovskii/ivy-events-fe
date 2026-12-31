@@ -5505,7 +5505,8 @@
       "hint": "Askush tjetër nuk mund ta marrë terminin deri në afat. Pastaj lirohet vetë.",
       "until": "Mbaje deri më",
       "lapsed": "Termini nuk mbahet më."
-    }
+    },
+    "confirmDateSure": "Të konfirmohet termini {when}? Klienti njoftohet menjëherë. Paradhënia nuk shënohet si e paguar."
   },
   "eventTransfer": {
     "title": "Dorëzoje ngjarjen te klienti",

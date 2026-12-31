@@ -48,7 +48,7 @@
         class="deal-btn deal-btn--main"
         :disabled="busy"
         data-testid="confirm-booking"
-        @click="run(() => bookingsService.confirmAsVendor(booking.id))"
+        @click="confirmDate"
       >{{ t('deals.confirmDate') }}</button>
       <button type="button" class="deal-btn deal-btn--quiet" :disabled="busy" data-testid="cancel-booking" @click="cancelling = true">
         {{ t('deals.cancelBooking') }}
@@ -141,6 +141,14 @@ async function run(action, { reload = true } = {}) {
     return false
   } finally {
     busy.value = false
+  }
+}
+
+/** Both sides read the same time before it becomes binding (VD-22). */
+async function confirmDate() {
+  const when = termText(props.booking.startsAt, props.booking.endsAt, locale.value)
+  if (await confirmDialog(t('deals.confirmDateSure', { when }), { confirmLabel: t('deals.confirmDate') })) {
+    await run(() => bookingsService.confirmAsVendor(props.booking.id))
   }
 }
 
