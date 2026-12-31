@@ -5108,7 +5108,12 @@
       "TASK_REMINDER_RULE_PAUSED": "Rregulli i kujtesës u ndal përkohësisht",
       "TASK_REMINDER_RULE_RESUMED": "Rregulli i kujtesës vazhdoi",
       "TASK_REMINDER_RULE_DELETED": "Rregulli i kujtesës u fshi",
-      "TASK_REMINDER_RETRIED": "Kujtesa e detyrës u dërgua përsëri"
+      "TASK_REMINDER_RETRIED": "Kujtesa e detyrës u dërgua përsëri",
+      "TASK_COMMENT_ADDED": "Koment në detyrë",
+      "TASK_COMMENT_CHANGED": "Komenti i detyrës u ndryshua",
+      "TASK_COMMENT_DELETED": "Komenti i detyrës u fshi",
+      "TASK_FILE_ADDED": "U shtua skedar në detyrë",
+      "TASK_FILE_DELETED": "U hoq skedar nga detyra"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8113,7 +8118,8 @@
       "APPROVAL_GIVEN": "Klienti miratoi: {title} ({eventName})",
       "APPROVAL_REFUSED": "Klienti nuk miratoi: {title} ({eventName})",
       "ACCESS_GONE": "Nuk keni më qasje në përmbajtjen e këtij njoftimi.",
-      "TASK_OVERDUE": "Kaloi afati: {taskTitle} ({eventName})"
+      "TASK_OVERDUE": "Kaloi afati: {taskTitle} ({eventName})",
+      "TASK_MENTION": "Ju përmendën në një detyrë: {taskTitle} ({eventName})"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -10756,7 +10762,8 @@
       "checkin_write": "pret mysafirët",
       "vendor-booking_write": "rezervon ofrues"
     },
-    "requests": "Kërkesa të kaluara: {n}"
+    "requests": "Kërkesa të kaluara: {n}",
+    "task": "Detyra: {name}"
   },
   "clientCard": {
     "view": "Pamja",
@@ -11218,5 +11225,24 @@
     "needHour": "Zgjidhni një orë ndërmjet 06:00 dhe 20:00.",
     "removeTitle": "Fshi rregullin",
     "removeText": "„{name}“ do të fshihet. Historiku mbetet."
+  },
+  "taskNotes": {
+    "title": "Shënimet e ekipit",
+    "internal": "I sheh vetëm ekipi i agjencisë. Klienti dhe furnitorët nuk i shohin.",
+    "none": "Ende nuk ka komente.",
+    "write": "Koment i ri",
+    "change": "Ndrysho komentin",
+    "add": "Shto koment",
+    "edited": "i ndryshuar",
+    "mention": "Përmend një anëtar",
+    "mentioned": "Të përmendur: {names}",
+    "former": "Ish-anëtar",
+    "files": "Skedarët",
+    "attach": "Shto skedar",
+    "attachHint": "Dokument, tabelë, PDF ose foto deri në 15 MB.",
+    "tooLarge": "Skedari është më i madh se 15 MB.",
+    "removeFile": "Fshi skedarin {name}",
+    "confirmComment": "Të fshihet komenti?",
+    "confirmFile": "Të fshihet skedari {name}?"
   }
 }

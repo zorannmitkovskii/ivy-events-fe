@@ -71,6 +71,7 @@
       :assignees="assignees"
       :conflict="conflict"
       :siblings="tasks"
+      :notes-of="teamEventId"
       :saving="saving"
       @close="closeModal"
       @submit="handleSubmitTask"
@@ -167,6 +168,8 @@ async function clearCatchUp(taskIds, done) {
 
 const assignees = ref([]);
 const agency = hasRole('AGENCY') || hasRole('AGENCY_MEMBER');
+/** Set only for staff of the agency behind this event: they are among the people a task may be given to. */
+const teamEventId = computed(() => (agency && assignees.value.some((person) => person.id === getUserId()) ? String(onboardingStore.eventId) : ""));
 const keeping = ref(false);
 
 /*

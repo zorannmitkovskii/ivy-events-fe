@@ -5108,7 +5108,12 @@
       "TASK_REMINDER_RULE_PAUSED": "Reminder rule paused",
       "TASK_REMINDER_RULE_RESUMED": "Reminder rule resumed",
       "TASK_REMINDER_RULE_DELETED": "Reminder rule deleted",
-      "TASK_REMINDER_RETRIED": "Task reminder sent again"
+      "TASK_REMINDER_RETRIED": "Task reminder sent again",
+      "TASK_COMMENT_ADDED": "Comment on a task",
+      "TASK_COMMENT_CHANGED": "Task comment changed",
+      "TASK_COMMENT_DELETED": "Task comment deleted",
+      "TASK_FILE_ADDED": "File added to a task",
+      "TASK_FILE_DELETED": "File removed from a task"
     },
     "entities": {
       "event": "Event",
@@ -8113,7 +8118,8 @@
       "APPROVAL_GIVEN": "The client approved: {title} ({eventName})",
       "APPROVAL_REFUSED": "The client did not approve: {title} ({eventName})",
       "ACCESS_GONE": "You no longer have access to what this notification is about.",
-      "TASK_OVERDUE": "Past its deadline: {taskTitle} ({eventName})"
+      "TASK_OVERDUE": "Past its deadline: {taskTitle} ({eventName})",
+      "TASK_MENTION": "You were mentioned in a task: {taskTitle} ({eventName})"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -10756,7 +10762,8 @@
       "checkin_write": "welcomes guests",
       "vendor-booking_write": "books vendors"
     },
-    "requests": "Requests moved: {n}"
+    "requests": "Requests moved: {n}",
+    "task": "Task: {name}"
   },
   "clientCard": {
     "view": "View",
@@ -11218,5 +11225,24 @@
     "needHour": "Choose a time between 06:00 and 20:00.",
     "removeTitle": "Delete rule",
     "removeText": "“{name}” will be deleted. The history stays."
+  },
+  "taskNotes": {
+    "title": "Team notes",
+    "internal": "Only your agency team sees them. The client and vendors do not.",
+    "none": "No comments yet.",
+    "write": "New comment",
+    "change": "Change the comment",
+    "add": "Add comment",
+    "edited": "edited",
+    "mention": "Mention a member",
+    "mentioned": "Mentioned: {names}",
+    "former": "Former member",
+    "files": "Files",
+    "attach": "Add a file",
+    "attachHint": "A document, spreadsheet, PDF or picture up to 15 MB.",
+    "tooLarge": "The file is larger than 15 MB.",
+    "removeFile": "Delete the file {name}",
+    "confirmComment": "Delete the comment?",
+    "confirmFile": "Delete the file {name}?"
   }
 }

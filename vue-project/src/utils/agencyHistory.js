@@ -14,6 +14,7 @@ export function describe(row, { t, te, number, day }) {
   if (client) say('client', { name: client })
   sayIf('person', people.subject || people.member || people.userId || people.toUserId)
   sayIf('invitedBy', people.invitedBy)
+  sayIf('task', values.task)
 
   if (action === 'EVENT_PRIMARY_ORGANIZER_ASSIGNED') handedOver(people.previousOrganizerId, people.organizerId)
   if (action === 'EVENT_TASKS_TRANSFERRED') handedOver(people.from, people.to)

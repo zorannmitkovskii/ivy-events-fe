@@ -98,6 +98,8 @@
       <TaskAfter v-if="!isReminder && others.length" v-model="after" :tasks="others" />
       <TaskChecklist v-if="!isReminder" ref="stepsRef" v-model="checklist" />
     </form>
+    <!-- Outside the form: a note is saved on its own, not with the task. -->
+    <TaskNotes v-if="open && isEdit && notesOf" :event-id="notesOf" :task-id="String(task.id)" />
 
     <template #footer>
       <ButtonMain v-if="isEdit && removable" class="delete" variant="danger" type="button" data-testid="task-delete" @click="emit('remove', task)">
@@ -120,6 +122,7 @@ import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import DateInput from "@/components/generic/DateInput.vue";
 import TaskChecklist from "@/components/dashboard/tables/TaskChecklist.vue";
+import TaskNotes from "@/components/agency/TaskNotes.vue";
 import TaskAfter from "@/components/dashboard/tables/TaskAfter.vue";
 import { dayText } from "@/composables/useAdminNames";
 
@@ -136,6 +139,8 @@ const props = defineProps({
   /** What is saved now, when somebody else saved after this form was opened. */
   conflict: { type: Object, default: null },
   saving: { type: Boolean, default: false },
+  /** The event whose team notes are shown; only for the staff of its agency (AG-66). */
+  notesOf: { type: String, default: "" },
   removable: { type: Boolean, default: true }
 });
 

@@ -5108,7 +5108,12 @@
       "TASK_REMINDER_RULE_PAUSED": "Паузирано правило за потсетник",
       "TASK_REMINDER_RULE_RESUMED": "Продолжено правило за потсетник",
       "TASK_REMINDER_RULE_DELETED": "Избришано правило за потсетник",
-      "TASK_REMINDER_RETRIED": "Повторно испратен потсетник за задача"
+      "TASK_REMINDER_RETRIED": "Повторно испратен потсетник за задача",
+      "TASK_COMMENT_ADDED": "Коментар на задача",
+      "TASK_COMMENT_CHANGED": "Изменет коментар на задача",
+      "TASK_COMMENT_DELETED": "Избришан коментар на задача",
+      "TASK_FILE_ADDED": "Додаден прилог на задача",
+      "TASK_FILE_DELETED": "Избришан прилог на задача"
     },
     "entities": {
       "event": "Настан",
@@ -8113,7 +8118,8 @@
       "APPROVAL_GIVEN": "Клиентот одобри: {title} ({eventName})",
       "APPROVAL_REFUSED": "Клиентот не одобри: {title} ({eventName})",
       "ACCESS_GONE": "Веќе немате пристап до содржината на ова известување.",
-      "TASK_OVERDUE": "Помина рокот: {taskTitle} ({eventName})"
+      "TASK_OVERDUE": "Помина рокот: {taskTitle} ({eventName})",
+      "TASK_MENTION": "Ве спомнаа во задача: {taskTitle} ({eventName})"
     },
     "kinds": {
       "ASSIGNMENT": "Доделено",
@@ -10756,7 +10762,8 @@
       "checkin_write": "пречек на гости",
       "vendor-booking_write": "договара добавувачи"
     },
-    "requests": "Префрлени барања: {n}"
+    "requests": "Префрлени барања: {n}",
+    "task": "Задача: {name}"
   },
   "clientCard": {
     "view": "Приказ",
@@ -11218,5 +11225,24 @@
     "needHour": "Изберете час помеѓу 06:00 и 20:00.",
     "removeTitle": "Избриши правило",
     "removeText": "„{name}“ ќе се избрише. Историјата останува."
+  },
+  "taskNotes": {
+    "title": "Белешки на тимот",
+    "internal": "Ги гледа само тимот на агенцијата. Клиентот и добавувачот не ги гледаат.",
+    "none": "Сè уште нема коментари.",
+    "write": "Нов коментар",
+    "change": "Измени го коментарот",
+    "add": "Додај коментар",
+    "edited": "изменет",
+    "mention": "Спомни член",
+    "mentioned": "Спомнати: {names}",
+    "former": "Поранешен член",
+    "files": "Прилози",
+    "attach": "Додај прилог",
+    "attachHint": "Документ, табела, PDF или слика до 15 MB.",
+    "tooLarge": "Прилогот е поголем од 15 MB.",
+    "removeFile": "Избриши го прилогот {name}",
+    "confirmComment": "Да се избрише коментарот?",
+    "confirmFile": "Да се избрише прилогот {name}?"
   }
 }

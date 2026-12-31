@@ -14,6 +14,7 @@ const vendorInbox = () => ({ path: 'vendor/inbox' })
 
 const NOTICES = {
   TASK_GIVEN: ['ASSIGNMENT', task],
+  TASK_MENTION: ['ASSIGNMENT', task],
   EVENT_TASKS_GIVEN: ['ASSIGNMENT', inEvent('tasks')],
   EVENT_LEAD_GIVEN: ['ASSIGNMENT', overview],
   EVENT_WORK_GIVEN: ['ASSIGNMENT', overview],

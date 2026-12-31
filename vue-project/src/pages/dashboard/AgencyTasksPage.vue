@@ -151,6 +151,7 @@
       :siblings="editing ? board.tasks.filter((task) => task.eventId === editing.eventId) : []"
       :saving="saving"
       :removable="false"
+      :notes-of="editing?.eventId || ''"
       @close="edit.open(null)"
       @submit="(payload) => saveTask(payload)"
       @overwrite="(payload) => saveTask(payload, true)"
