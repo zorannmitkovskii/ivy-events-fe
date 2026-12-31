@@ -142,6 +142,16 @@ export const AUDIT_ACTIONS = [
   'vendor.owner.released',
   'vendor.staff.created',
   'vendor.staff.removed',
+  'event.access.invite_withdrawn',
+  'EVENT_TEAM_MEMBER_SET',
+  'EVENT_TASKS_TRANSFERRED',
+  'EVENT_STATUS_CHANGED',
+  'EVENT_PLANNING_ACTIVATED',
+  'EVENT_POSTPONED',
+  'EVENT_CANCELLED',
+  'EVENT_REINSTATED',
+  'event.guests.exported',
+  'AGENCY_EVENTS_EXPORTED',
 ]
 
 /** What an action was done to, as `auditLog.entities.<key>`; the server's search ignores the case. */

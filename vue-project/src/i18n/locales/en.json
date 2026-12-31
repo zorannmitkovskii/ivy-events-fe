@@ -5015,7 +5015,17 @@
       "vendor_owner_assigned": "Vendor owner assigned",
       "vendor_owner_released": "Vendor owner removed",
       "vendor_staff_created": "Vendor team member added",
-      "vendor_staff_removed": "Vendor team member removed"
+      "vendor_staff_removed": "Vendor team member removed",
+      "event_access_invite_withdrawn": "Event invite withdrawn",
+      "EVENT_TEAM_MEMBER_SET": "Work on an event set",
+      "EVENT_TASKS_TRANSFERRED": "Tasks handed over",
+      "EVENT_STATUS_CHANGED": "Event status changed",
+      "EVENT_PLANNING_ACTIVATED": "Event activated for planning",
+      "EVENT_POSTPONED": "Event postponed",
+      "EVENT_CANCELLED": "Event cancelled",
+      "EVENT_REINSTATED": "Cancelled event brought back",
+      "event_guests_exported": "Guest list downloaded",
+      "AGENCY_EVENTS_EXPORTED": "Event list downloaded"
     },
     "entities": {
       "event": "Event",
@@ -7860,7 +7870,8 @@
         "brand": "Brand",
         "notifications": "Notifications",
         "plan": "Plan",
-        "profile": "Profile"
+        "profile": "Profile",
+        "history": "History"
       },
       "timezone": "Time zone",
       "currency": "Budget currency",
@@ -10501,6 +10512,70 @@
       "missingMember": "No company is set for the invoice. The agency owner adds it.",
       "fill": "Add the company",
       "change": "Change"
+    }
+  },
+  "agencyHistory": {
+    "intro": "Who changed what in the agency: permissions, imports, statuses, downloads and money. Only you, the owner, see it.",
+    "event": "Event",
+    "allEvents": "All events",
+    "kind": "Kind",
+    "allKinds": "Everything",
+    "from": "From",
+    "to": "To",
+    "badPeriod": "The start is after the end.",
+    "loading": "Loading…",
+    "empty": "No changes for this choice.",
+    "more": "Show older",
+    "shown": "Showing {n} of {all}",
+    "system": "Automatic",
+    "unknown": "An account that is gone",
+    "kinds": {
+      "PERMISSION": "Permissions",
+      "IMPORT": "Imports",
+      "STATUS": "Status",
+      "EXPORT": "Downloads",
+      "FINANCE": "Money"
+    },
+    "person": "For: {name}",
+    "invitedBy": "Invited by: {name}",
+    "client": "Client: {name}",
+    "reason": "Reason: {name}",
+    "work": "Access: {name}",
+    "change": "{from} → {to}",
+    "given": "Added: {list}",
+    "taken": "Removed: {list}",
+    "imported": "{created} added, {filled} completed, {skipped} skipped, {rejected} rejected",
+    "tasks": "Tasks: {n}",
+    "callable": "Guests with a phone: {n}",
+    "events": "Events: {n}",
+    "amount": "Amount: {n}",
+    "outstanding": "Outstanding: {n}",
+    "instalments": "Instalments: {n}",
+    "format": "Format: {name}",
+    "presets": {
+      "OWNER": "Everything, as an owner",
+      "PRIMARY_ORGANIZER": "Lead organizer",
+      "CLIENT_VIEWER": "Client, view only",
+      "RESTAURANT_READ": "Restaurant",
+      "PLANNER": "Everything on the event",
+      "GUEST_MANAGER": "Guests and tables",
+      "CHECK_IN_STAFF": "Welcoming guests",
+      "VIEWER": "View only"
+    },
+    "scopes": {
+      "event_read": "sees the event",
+      "event_write": "changes the event",
+      "guests_read": "sees guests",
+      "guests_write": "changes guests",
+      "guests_export": "downloads guests",
+      "seating_read": "sees tables",
+      "seating_write": "changes tables",
+      "budget_read": "sees the budget",
+      "budget_write": "changes the budget",
+      "menu_read": "sees the menu",
+      "menu_write": "changes the menu",
+      "checkin_write": "welcomes guests",
+      "vendor-booking_write": "books vendors"
     }
   }
 }

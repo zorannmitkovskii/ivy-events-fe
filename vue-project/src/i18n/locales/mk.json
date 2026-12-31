@@ -5015,7 +5015,17 @@
       "vendor_owner_assigned": "Поставен сопственик на добавувач",
       "vendor_owner_released": "Тргнат сопственик на добавувач",
       "vendor_staff_created": "Додаден член кај добавувач",
-      "vendor_staff_removed": "Тргнат член кај добавувач"
+      "vendor_staff_removed": "Тргнат член кај добавувач",
+      "event_access_invite_withdrawn": "Повлечена покана за настан",
+      "EVENT_TEAM_MEMBER_SET": "Одредена работа на настан",
+      "EVENT_TASKS_TRANSFERRED": "Префрлени задачи",
+      "EVENT_STATUS_CHANGED": "Променет статус на настан",
+      "EVENT_PLANNING_ACTIVATED": "Активиран настан за планирање",
+      "EVENT_POSTPONED": "Одложен настан",
+      "EVENT_CANCELLED": "Откажан настан",
+      "EVENT_REINSTATED": "Вратен откажан настан",
+      "event_guests_exported": "Преземена листа на гости",
+      "AGENCY_EVENTS_EXPORTED": "Преземена листа на настани"
     },
     "entities": {
       "event": "Настан",
@@ -7860,7 +7870,8 @@
         "brand": "Бренд",
         "notifications": "Известувања",
         "plan": "Пакет",
-        "profile": "Профил"
+        "profile": "Профил",
+        "history": "Историја"
       },
       "timezone": "Временски појас",
       "currency": "Валута за буџет",
@@ -10501,6 +10512,70 @@
       "missingMember": "Нема внесено фирма за фактура. Ја внесува сопственикот на агенцијата.",
       "fill": "Внеси фирма",
       "change": "Промени"
+    }
+  },
+  "agencyHistory": {
+    "intro": "Кој што сменил во агенцијата: дозволи, увоз, статуси, преземања и пари. Ја гледате само вие, сопственикот.",
+    "event": "Настан",
+    "allEvents": "Сите настани",
+    "kind": "Вид",
+    "allKinds": "Сè",
+    "from": "Од",
+    "to": "До",
+    "badPeriod": "Почетокот е по крајот.",
+    "loading": "Се вчитува…",
+    "empty": "Нема промени за овој избор.",
+    "more": "Прикажи постари",
+    "shown": "Прикажани {n} од {all}",
+    "system": "Автоматски",
+    "unknown": "Сметка што повеќе ја нема",
+    "kinds": {
+      "PERMISSION": "Дозволи",
+      "IMPORT": "Увоз",
+      "STATUS": "Статус",
+      "EXPORT": "Преземања",
+      "FINANCE": "Пари"
+    },
+    "person": "За: {name}",
+    "invitedBy": "Поканет од: {name}",
+    "client": "Клиент: {name}",
+    "reason": "Причина: {name}",
+    "work": "Пристап: {name}",
+    "change": "{from} → {to}",
+    "given": "Додадено: {list}",
+    "taken": "Тргнато: {list}",
+    "imported": "Додадени {created}, дополнети {filled}, прескокнати {skipped}, одбиени {rejected}",
+    "tasks": "Задачи: {n}",
+    "callable": "Гости со телефон: {n}",
+    "events": "Настани: {n}",
+    "amount": "Износ: {n}",
+    "outstanding": "Останува: {n}",
+    "instalments": "Рати: {n}",
+    "format": "Формат: {name}",
+    "presets": {
+      "OWNER": "Сè, како сопственик",
+      "PRIMARY_ORGANIZER": "Главен организатор",
+      "CLIENT_VIEWER": "Клиент, само гледа",
+      "RESTAURANT_READ": "Ресторан",
+      "PLANNER": "Сè на настанот",
+      "GUEST_MANAGER": "Гости и маси",
+      "CHECK_IN_STAFF": "Пречек на гости",
+      "VIEWER": "Само гледа"
+    },
+    "scopes": {
+      "event_read": "го гледа настанот",
+      "event_write": "го менува настанот",
+      "guests_read": "гледа гости",
+      "guests_write": "менува гости",
+      "guests_export": "презема гости",
+      "seating_read": "гледа маси",
+      "seating_write": "менува маси",
+      "budget_read": "гледа буџет",
+      "budget_write": "менува буџет",
+      "menu_read": "гледа мени",
+      "menu_write": "менува мени",
+      "checkin_write": "пречек на гости",
+      "vendor-booking_write": "договара добавувачи"
     }
   }
 }

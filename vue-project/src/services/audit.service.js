@@ -23,4 +23,12 @@ export const auditService = {
     }
     return api.get("/admin/audit", { params });
   },
+
+  /** The same trail for an agency's owner: only its own, only what may be shown (AG-56). `to` is exclusive. */
+  async ofAgency({ eventId, kind, from, to, page = 0 } = {}) {
+    const params = { page, size: 30 };
+    for (const [key, value] of Object.entries({ eventId, kind, from, to })) if (value) params[key] = value;
+    const response = await api.get("/crm/agency/history", { params });
+    return response?.data ?? null;
+  },
 };

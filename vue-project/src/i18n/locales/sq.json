@@ -5015,7 +5015,17 @@
       "vendor_owner_assigned": "Pronari i ofruesit u caktua",
       "vendor_owner_released": "Pronari i ofruesit u hoq",
       "vendor_staff_created": "Anëtari i ofruesit u shtua",
-      "vendor_staff_removed": "Anëtari i ofruesit u hoq"
+      "vendor_staff_removed": "Anëtari i ofruesit u hoq",
+      "event_access_invite_withdrawn": "U tërhoq ftesa për event",
+      "EVENT_TEAM_MEMBER_SET": "U caktua puna në event",
+      "EVENT_TASKS_TRANSFERRED": "U kaluan detyrat",
+      "EVENT_STATUS_CHANGED": "U ndryshua statusi i eventit",
+      "EVENT_PLANNING_ACTIVATED": "Eventi u aktivizua për planifikim",
+      "EVENT_POSTPONED": "Eventi u shty",
+      "EVENT_CANCELLED": "Eventi u anulua",
+      "EVENT_REINSTATED": "U kthye eventi i anuluar",
+      "event_guests_exported": "U shkarkua lista e mysafirëve",
+      "AGENCY_EVENTS_EXPORTED": "U shkarkua lista e eventeve"
     },
     "entities": {
       "event": "Ngjarje",
@@ -7860,7 +7870,8 @@
         "brand": "Marka",
         "notifications": "Njoftimet",
         "plan": "Paketa",
-        "profile": "Profili"
+        "profile": "Profili",
+        "history": "Historiku"
       },
       "timezone": "Zona kohore",
       "currency": "Monedha e buxhetit",
@@ -10501,6 +10512,70 @@
       "missingMember": "Nuk është vendosur kompani për faturën. E shton pronari i agjencisë.",
       "fill": "Shto kompaninë",
       "change": "Ndrysho"
+    }
+  },
+  "agencyHistory": {
+    "intro": "Kush çfarë ndryshoi në agjenci: lejet, importet, statuset, shkarkimet dhe paratë. E shihni vetëm ju, pronari.",
+    "event": "Eventi",
+    "allEvents": "Të gjitha eventet",
+    "kind": "Lloji",
+    "allKinds": "Gjithçka",
+    "from": "Nga",
+    "to": "Deri",
+    "badPeriod": "Fillimi është pas mbarimit.",
+    "loading": "Po ngarkohet…",
+    "empty": "Nuk ka ndryshime për këtë zgjedhje.",
+    "more": "Shfaq më të vjetrat",
+    "shown": "Shfaqur {n} nga {all}",
+    "system": "Automatikisht",
+    "unknown": "Llogari që nuk ekziston më",
+    "kinds": {
+      "PERMISSION": "Lejet",
+      "IMPORT": "Importet",
+      "STATUS": "Statusi",
+      "EXPORT": "Shkarkimet",
+      "FINANCE": "Paratë"
+    },
+    "person": "Për: {name}",
+    "invitedBy": "Ftuar nga: {name}",
+    "client": "Klienti: {name}",
+    "reason": "Arsyeja: {name}",
+    "work": "Qasja: {name}",
+    "change": "{from} → {to}",
+    "given": "Shtuar: {list}",
+    "taken": "Hequr: {list}",
+    "imported": "{created} shtuar, {filled} plotësuar, {skipped} kapërcyer, {rejected} refuzuar",
+    "tasks": "Detyra: {n}",
+    "callable": "Mysafirë me telefon: {n}",
+    "events": "Evente: {n}",
+    "amount": "Shuma: {n}",
+    "outstanding": "Mbetet: {n}",
+    "instalments": "Këste: {n}",
+    "format": "Formati: {name}",
+    "presets": {
+      "OWNER": "Gjithçka, si pronar",
+      "PRIMARY_ORGANIZER": "Organizatori kryesor",
+      "CLIENT_VIEWER": "Klient, vetëm shikon",
+      "RESTAURANT_READ": "Restorant",
+      "PLANNER": "Gjithçka në event",
+      "GUEST_MANAGER": "Mysafirët dhe tavolinat",
+      "CHECK_IN_STAFF": "Pritja e mysafirëve",
+      "VIEWER": "Vetëm shikon"
+    },
+    "scopes": {
+      "event_read": "sheh eventin",
+      "event_write": "ndryshon eventin",
+      "guests_read": "sheh mysafirët",
+      "guests_write": "ndryshon mysafirët",
+      "guests_export": "shkarkon mysafirët",
+      "seating_read": "sheh tavolinat",
+      "seating_write": "ndryshon tavolinat",
+      "budget_read": "sheh buxhetin",
+      "budget_write": "ndryshon buxhetin",
+      "menu_read": "sheh menunë",
+      "menu_write": "ndryshon menunë",
+      "checkin_write": "pret mysafirët",
+      "vendor-booking_write": "rezervon ofrues"
     }
   }
 }
