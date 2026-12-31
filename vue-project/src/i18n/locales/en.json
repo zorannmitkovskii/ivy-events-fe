@@ -7050,7 +7050,8 @@
       "DRAFT": "Draft",
       "PENDING": "Awaiting payment",
       "COMPLETED": "Completed",
-      "SUSPENDED": "Suspended"
+      "SUSPENDED": "Suspended",
+      "ARCHIVED": "Archived"
     },
     "table": {
       "event": "Event / client",
@@ -7255,7 +7256,9 @@
         "RISK": "At risk ({days} days)",
         "OVER_BUDGET": "Over budget"
       },
-      "todayOnly": "Today"
+      "todayOnly": "Today",
+      "noArchived": "There are no archived events.",
+      "archiveHint": "Archived events take no place in the package. Guests, contracts and documents can still be read. To work on an event, restore it from its settings."
     },
     "invitation": {
       "NONE": "No invitation",
@@ -10054,7 +10057,15 @@
     "notActivated": "The event is still a draft and nothing was added.",
     "full": "All places for active events are taken ({limit}). Archive a finished event or ask for a larger package.",
     "toEvents": "To the events",
-    "toUpgrade": "Ask for a larger package"
+    "toUpgrade": "Ask for a larger package",
+    "cannotArchive": "It cannot be archived yet:",
+    "block": {
+      "NO_DATE": "The event has no date.",
+      "NOT_OVER": "The event is not over yet.",
+      "REPLIES_OPEN": "Guests can still reply.",
+      "PAYMENT_PENDING": "A payment is waiting to be confirmed."
+    },
+    "confirmArchive": "The event will move to the archive and free one place in the package. Nothing is deleted and the documents can still be read. You can restore it when there is a free place."
   },
   "taskPlan": {
     "title": "Suggested tasks",

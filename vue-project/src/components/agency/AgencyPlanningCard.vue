@@ -15,6 +15,13 @@
       </p>
     </template>
 
+    <template v-if="blocks.length && !draftOnly">
+      <p id="archive-blocks">{{ t("agencyPlanning.cannotArchive") }}</p>
+      <ul class="planning__blocks" aria-labelledby="archive-blocks" data-testid="archive-blocks">
+        <li v-for="block in blocks" :key="block">{{ t(`agencyPlanning.block.${block}`) }}</li>
+      </ul>
+    </template>
+
     <p v-if="error" class="planning__error" role="alert">{{ error }}</p>
     <ButtonMain v-if="action" variant="main" :disabled="busy" data-testid="planning-action" @click="run">
       {{ t(`agencyPlanning.${action}`) }}
@@ -28,6 +35,7 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import { agencyPlanningService } from "@/services/planning.agency";
+import { confirmDialog } from "@/composables/useConfirm";
 import { getErrorMessage } from "@/services/apiError";
 
 const props = defineProps({
@@ -49,6 +57,9 @@ const usage = computed(() => planning.value.limit == null
 const full = computed(() => planning.value.state !== "ACTIVE"
   && planning.value.limit != null && planning.value.used >= planning.value.limit);
 
+/** Why the event cannot be archived yet (AG-49). */
+const blocks = computed(() => (planning.value.mayManage && planning.value.state === "ACTIVE" ? planning.value.archiveBlocks ?? [] : []));
+
 const action = computed(() => {
   if (!planning.value.mayManage) return "";
   if (planning.value.state === "ACTIVE") return planning.value.mayArchive ? "archive" : "";
@@ -68,6 +79,7 @@ watch(() => props.eventId, async (id) => {
 }, { immediate: true });
 
 async function run() {
+  if (action.value === "archive" && !(await confirmDialog(t("agencyPlanning.confirmArchive"), { confirmLabel: t("agencyPlanning.archive") }))) return;
   busy.value = true;
   error.value = "";
   try {
@@ -88,4 +100,8 @@ async function run() {
 .planning__links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .planning__links a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; }
 .planning__error { color: #a4312a; }
+.planning__blocks {
+  margin: 0;
+  padding-left: 20px;
+}
 </style>

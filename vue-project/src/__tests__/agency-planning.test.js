@@ -100,6 +100,21 @@ describe('the card in the event settings', () => {
     expect((await card({ state: 'ACTIVE', used: 1, mayArchive: true })).find('[data-testid="planning-action"]').text()).toContain('Архивирај')
   })
 
+  it('says what stands in the way of the archive (AG-49)', async () => {
+    const wrapper = await card({ state: 'ACTIVE', used: 1, mayArchive: false, archiveBlocks: ['NOT_OVER', 'REPLIES_OPEN'] })
+    expect(wrapper.findAll('[data-testid="archive-blocks"] li').map((li) => li.text()))
+      .toEqual(['Настанот уште не поминал.', 'Рокот за одговор на гостите уште трае.'])
+  })
+
+  it('archives only after saying what that means (AG-49)', async () => {
+    const wrapper = await card({ state: 'ACTIVE', used: 1, mayArchive: true, archiveBlocks: [] })
+    await wrapper.find('[data-testid="planning-action"]').trigger('click')
+    expect(confirmState.message).toContain('Ништо не се брише')
+    settleConfirm(false)
+    await flushPromises()
+    expect(post).not.toHaveBeenCalled()
+  })
+
   it('with every place taken gives the two ways out instead of a button', async () => {
     const wrapper = await card({ used: 1 })
     expect(wrapper.find('[data-testid="planning-action"]').exists()).toBe(false)

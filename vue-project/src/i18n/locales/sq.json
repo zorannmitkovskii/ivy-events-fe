@@ -7050,7 +7050,8 @@
       "DRAFT": "Draft",
       "PENDING": "Në pritje të pagesës",
       "COMPLETED": "Përfunduar",
-      "SUSPENDED": "Pezulluar"
+      "SUSPENDED": "Pezulluar",
+      "ARCHIVED": "I arkivuar"
     },
     "table": {
       "event": "Ngjarja / klienti",
@@ -7255,7 +7256,9 @@
         "RISK": "Në rrezik ({days} ditë)",
         "OVER_BUDGET": "Mbi buxhet"
       },
-      "todayOnly": "Sot"
+      "todayOnly": "Sot",
+      "noArchived": "Nuk ka evente të arkivuara.",
+      "archiveHint": "Eventet e arkivuara nuk zënë vend në paketë. Mysafirët, kontratat dhe dokumentet mund të lexohen ende. Për të punuar në një event, riktheni nga cilësimet e tij."
     },
     "invitation": {
       "NONE": "Pa ftesë",
@@ -10054,7 +10057,15 @@
     "notActivated": "Ngjarja mbeti draft dhe asgjë nuk u shtua.",
     "full": "Të gjitha vendet për ngjarje aktive janë zënë ({limit}). Arkivoni një ngjarje të përfunduar ose kërkoni një paketë më të madhe.",
     "toEvents": "Te ngjarjet",
-    "toUpgrade": "Kërko paketë më të madhe"
+    "toUpgrade": "Kërko paketë më të madhe",
+    "cannotArchive": "Ende nuk mund të arkivohet:",
+    "block": {
+      "NO_DATE": "Eventi nuk ka datë.",
+      "NOT_OVER": "Eventi ende nuk ka përfunduar.",
+      "REPLIES_OPEN": "Mysafirët ende mund të përgjigjen.",
+      "PAYMENT_PENDING": "Një pagesë pret konfirmim."
+    },
+    "confirmArchive": "Eventi do të kalojë në arkiv dhe do të lirojë një vend në paketë. Asgjë nuk fshihet dhe dokumentet mund të lexohen ende. Mund ta riktheni kur të ketë vend të lirë."
   },
   "taskPlan": {
     "title": "Detyra të sugjeruara",

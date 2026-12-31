@@ -95,6 +95,7 @@
         <span>{{ isOwner ? t('agencyWork.events.ownerFoot') : t('agencyWork.events.memberFoot') }}</span>
       </div>
 
+      <p v-if="filters.status === 'ARCHIVED'" class="hint" data-testid="archive-hint">{{ t('agencyWork.events.archiveHint') }}</p>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <p v-else-if="loading && !loaded" class="muted">{{ t('common.loading') }}</p>
       <template v-else>
@@ -104,9 +105,9 @@
           :is-owner="isOwner"
           :risk-window-days="riskWindowDays"
           show-actions
-          :empty-text="t('agencyWork.events.noMatch')"
+          :empty-text="emptyText"
         />
-        <AgencyEventCards v-else :rows="rows" :is-owner="isOwner" :empty-text="t('agencyWork.events.noMatch')" />
+        <AgencyEventCards v-else :rows="rows" :is-owner="isOwner" :empty-text="emptyText" />
       </template>
     </section>
 
@@ -188,7 +189,7 @@ import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 import { rememberEventsQuery } from '@/utils/agencyEventsQuery'
 import { useRoute, useRouter } from 'vue-router'
 
-const STATUSES = ['ACTIVE', 'DRAFT', 'PENDING', 'COMPLETED', 'SUSPENDED']
+const STATUSES = ['ACTIVE', 'DRAFT', 'PENDING', 'COMPLETED', 'SUSPENDED', 'ARCHIVED']
 const PERIODS = [0, 30, 90]
 const MAX_PERIOD_DAYS = 365
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -272,6 +273,9 @@ watch(() => filters.q, () => {
 })
 watch(() => [filters.focus, filters.status, filters.withinDays, filters.leadId, filters.myRole, filters.dateFrom, filters.dateTo], load)
 onMounted(load)
+
+/** Put-away events are a list of their own, not a part of the working one (AG-49). */
+const emptyText = computed(() => t(filters.status === 'ARCHIVED' && !available.value ? 'agencyWork.events.noArchived' : 'agencyWork.events.noMatch'))
 
 const hasFilters = computed(() => Object.values(filters).some((value) => value !== ''))
 
