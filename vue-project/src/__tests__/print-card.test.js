@@ -147,6 +147,8 @@ describe('the links page', () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [
       { path: '/:lang/links', component: InvitationLinksPage },
       { path: '/:lang/packages', name: 'dashboard.packages', component: { template: '<i/>' } },
+      { path: '/:lang/guests', name: 'dashboard.guests', component: { template: '<i/>' } },
+      { path: '/:lang/announcements', name: 'dashboard.announcements', component: { template: '<i/>' } },
     ] })
     await router.push('/mk/links')
     wrapper = mount(InvitationLinksPage, { attachTo: document.body, global: { plugins: [i18n('mk'), router], stubs: { ShareApps: true, PageHeader: true } } })

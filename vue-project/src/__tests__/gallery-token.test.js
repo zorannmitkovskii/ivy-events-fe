@@ -78,7 +78,10 @@ function signIn() {
 async function mountAt(component, path, locale = 'en') {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:lang/:rest(.*)*', component }],
+    routes: [
+      { path: '/:lang/:rest(.*)*', component },
+      ...['dashboard.guests', 'dashboard.announcements'].map((name) => ({ path: `/:lang/${name}`, name, component: { template: '<i/>' } })),
+    ],
   })
   await router.push(path)
   await router.isReady()

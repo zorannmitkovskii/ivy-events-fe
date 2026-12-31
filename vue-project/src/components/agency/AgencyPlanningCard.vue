@@ -31,7 +31,7 @@
       <p class="planning__hint">{{ t("agencyPlanning.servicesApart") }}</p>
     </div>
 
-    <div v-if="action === 'archive' && (left?.tasks.length || left?.services.length)" data-testid="archive-left">
+    <div v-if="action === 'archive' && (left?.tasks?.length || left?.services?.length)" data-testid="archive-left">
       <h3 class="planning__sub">{{ t("eventFinish.beforeArchive") }}</h3>
       <OpenWork :state="left" />
     </div>
