@@ -74,6 +74,13 @@
                 <span>{{ t('vendorQueue.reason') }}</span>
                 <textarea v-model.trim="notes[vendor.id]" rows="3" maxlength="500"></textarea>
               </label>
+              <fieldset v-if="status === 'SUBMITTED'" class="to-fix">
+                <legend>{{ t('vendorDecisions.markToFix') }}</legend>
+                <label v-for="part in FIXABLE" :key="part">
+                  <input type="checkbox" :value="part" :checked="(fixes[vendor.id] ?? []).includes(part)" @change="mark(vendor.id, part)" />
+                  {{ t(`vendorDecisions.part.${part}`) }}
+                </label>
+              </fieldset>
               <button
                 v-for="choice in DECISIONS[status].refuse"
                 :key="choice.decision"
@@ -85,6 +92,7 @@
               <p v-if="noteMissing === vendor.id" class="error" role="alert">{{ t('vendorQueue.noteRequired') }}</p>
             </template>
           </template>
+          <VendorDecisionLog :vendor-id="String(vendor.id)" />
           <button v-if="!vendor.hasOwner" class="link-btn" type="button" data-testid="set-owner" @click="setOwner(vendor)">
             {{ t('vendorOwner.submit') }}
           </button>
@@ -110,6 +118,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
+import VendorDecisionLog from '@/components/admin/VendorDecisionLog.vue'
 import VendorOwnerForm from '@/components/admin/VendorOwnerForm.vue'
 import VendorOpenForm from '@/components/admin/VendorOpenForm.vue'
 
@@ -139,6 +148,9 @@ const busy = ref(false)
 const noteMissing = ref('')
 const items = ref([])
 const notes = reactive({})
+/** What the owner should put right, per vendor. */
+const fixes = reactive({})
+const FIXABLE = ['name', 'type', 'description', 'city', 'contact', 'trade', 'services', 'photos']
 const loading = ref(true)
 const error = ref('')
 const ownerFor = ref('')
@@ -183,6 +195,11 @@ async function load() {
   }
 }
 
+function mark(id, part) {
+  const now = fixes[id] ?? []
+  fixes[id] = now.includes(part) ? now.filter((one) => one !== part) : [...now, part]
+}
+
 async function decide(vendor, decision) {
   error.value = ''
   noteMissing.value = ''
@@ -192,8 +209,10 @@ async function decide(vendor, decision) {
   }
   busy.value = true
   try {
-    await vendorApplicationService.decide(vendor.id, decision, notes[vendor.id])
+    await vendorApplicationService.decide(vendor.id, decision, notes[vendor.id],
+      decision === 'CHANGES_REQUESTED' ? fixes[vendor.id] ?? [] : undefined)
     delete notes[vendor.id]
+    delete fixes[vendor.id]
     await load()
   } catch (e) {
     error.value = getErrorMessage(e)
@@ -259,4 +278,7 @@ function filledFields(vendor) {
 
 .state { color: var(--ink-2); }
 .error { font-size: 13px; color: var(--error); }
+.to-fix { margin: 8px 0; padding: 0; border: 0; }
+.to-fix legend { font-size: 14px; font-weight: 600; }
+.to-fix label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-right: 14px; font-size: 14px; }
 </style>

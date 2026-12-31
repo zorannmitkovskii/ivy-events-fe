@@ -91,9 +91,15 @@ export const vendorApplicationService = {
     return api.get("/vendor-portal/application/queue", { params: status ? { status } : {} });
   },
 
-  decide(vendorId, decision, note) {
+  /** What was decided so far, latest first (VD-05). */
+  decisions(vendorId) {
+    return api.get(`/vendor-portal/application/${encodeURIComponent(vendorId)}/decisions`);
+  },
+
+  /** @param toFix the parts the owner should put right */
+  decide(vendorId, decision, note, toFix) {
     return api.post(`/vendor-portal/application/${encodeURIComponent(vendorId)}/decision`,
-      { decision, note });
+      { decision, note, toFix });
   },
 
   /** A draft and its owner's account together, for a vendor Ivy brings in. */

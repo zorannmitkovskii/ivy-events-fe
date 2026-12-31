@@ -12310,5 +12310,23 @@
     "note": "Note",
     "needContact": "Enter a phone or an e-mail.",
     "removeSure": "Delete “{name}”?"
+  },
+  "vendorDecisions": {
+    "title": "Earlier decisions",
+    "none": "No decisions yet.",
+    "version": "version {n}",
+    "by": "Decided by: {name}",
+    "toFix": "To put right",
+    "markToFix": "Mark what to put right",
+    "part": {
+      "name": "Name",
+      "type": "Trade",
+      "description": "Description",
+      "city": "City and regions",
+      "contact": "Contact",
+      "trade": "Trade details",
+      "services": "Services",
+      "photos": "Photos"
+    }
   }
 }

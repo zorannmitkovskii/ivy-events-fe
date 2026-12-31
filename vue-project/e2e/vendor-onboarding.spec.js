@@ -1,3 +1,4 @@
+/* global process */
 import { test, expect } from '@playwright/test'
 import { Buffer } from 'node:buffer'
 import { fakeToken, signIn } from './support/session.js'
@@ -39,7 +40,7 @@ async function stub(page, initial = {}) {
   const view = () => ({
     id: 'v-1', name: state.vendor.name, type: state.vendor.type, slug: 'foto-ana', approvalStatus: state.status,
     reviewNote: state.note, completeness: 40, fields: FIELDS, values: { name: state.vendor.name, city: state.vendor.city },
-    missing: state.missing, editable: ['DRAFT', 'CHANGES_REQUESTED', 'APPROVED'].includes(state.status),
+    missing: state.missing, toFix: state.toFix, editable: ['DRAFT', 'CHANGES_REQUESTED', 'APPROVED'].includes(state.status),
   })
   const roles = () => (state.vendor ? ['VENDOR', 'USER'] : ['USER'])
 
@@ -191,6 +192,15 @@ test('a rejected vendor reads the reason and starts again', async ({ page }) => 
   await expect(banner).toContainText('Профилот е нацрт')
 })
 
+test('a returned profile links straight to what to put right (VD-05)', async ({ page }) => {
+  await stub(page, { vendor, status: 'CHANGES_REQUESTED', note: 'Додајте слики', missing: [], toFix: ['photos'] })
+  await signedIn(page, ['VENDOR', 'USER'])
+  await page.goto('/mk/vendor/home')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/vd05b.png` })
+  await page.getByTestId('to-fix').getByRole('link', { name: 'Фотографии' }).click()
+  await expect(page).toHaveURL(/\/mk\/vendor\/portfolio/)
+})
+
 test('an approved vendor sees no banner', async ({ page }) => {
   await stub(page, { vendor, status: 'APPROVED', missing: [] })
   await signedIn(page, ['VENDOR', 'USER'])
@@ -218,6 +228,7 @@ test.describe('the administrator', () => {
         calls.queues.push(status)
         return ok(route, ['SUBMITTED', 'APPROVED'].includes(status) ? [item({ approvalStatus: status })] : [])
       }
+      if (url.pathname.endsWith('/decisions')) return ok(route, [{ version: 1, decision: 'CHANGES_REQUESTED', decidedBy: 'Зоран', note: 'Краток опис', toFix: ['description'], decidedAt: '2026-12-30T10:00:00Z' }])
       if (url.pathname.endsWith('/decision')) { calls.decisions.push(route.request().postDataJSON()); return ok(route, item()) }
       if (url.pathname.endsWith('/admin/vendors/applications')) { calls.opened.push(route.request().postDataJSON()); return ok(route, item()) }
       if (url.pathname.endsWith('vendor-types')) return ok(route, [{ code: 'PHOTOGRAPHY', capabilities: [] }])
@@ -269,6 +280,18 @@ test.describe('the administrator', () => {
     await page.goto('/mk/admin/vendor-queue')
     await expect(page.getByRole('heading', { name: 'Фото Ана' })).toBeInViewport()
     await page.screenshot({ path: 'test-results/shots/queue-360.png' })
+  })
+
+  test('marks what to put right, and reads what was decided before (VD-05)', async ({ page }) => {
+    const calls = await stubAdmin(page)
+    await page.getByTestId('decision-log').locator('summary').click()
+    await expect(page.getByTestId('decision-log')).toContainText('верзија 1')
+    await expect(page.getByTestId('decision-log')).toContainText('За поправка: Опис')
+    await page.locator('.decision textarea').fill('Додајте слики')
+    await page.getByRole('checkbox', { name: 'Фотографии' }).check()
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/vd05a.png`, fullPage: true })
+    await page.getByRole('button', { name: 'Побарај измени' }).click()
+    await expect.poll(() => calls.decisions).toEqual([{ decision: 'CHANGES_REQUESTED', note: 'Додајте слики', toFix: ['photos'] }])
   })
 
   test('suspends an approved vendor from its own tab', async ({ page }) => {

@@ -5,6 +5,13 @@
       <p>{{ t(`vendorStatus.${status}.text`) }}</p>
       <p v-if="application.reviewNote" class="reason"><b>{{ t('vendorStatus.reason') }}:</b> {{ application.reviewNote }}</p>
 
+      <template v-if="toFix.length">
+        <p class="missing-title">{{ t('vendorDecisions.toFix') }}:</p>
+        <ul class="missing" data-testid="to-fix">
+          <li v-for="part in toFix" :key="part"><RouterLink :to="FIX_PLACE[part]">{{ t(`vendorDecisions.part.${part}`) }}</RouterLink></li>
+        </ul>
+      </template>
+
       <template v-if="canSubmit">
         <p v-if="!missing.length" class="ready">{{ t('vendorStatus.ready') }}</p>
         <template v-else>
@@ -58,6 +65,12 @@ const PLACE = {
   PORTFOLIO: { name: 'vendor.portfolio' },
 }
 
+/** Where each marked part is changed (VD-05). */
+const FIX_PLACE = {
+  name: PLACE.BASICS, type: PLACE.TRADE, description: PLACE.BASICS, city: PLACE.BASICS, contact: PLACE.CONTACT,
+  trade: PLACE.TRADE, services: { name: 'vendor.profile', query: { tab: 'services' } }, photos: PLACE.PORTFOLIO,
+}
+
 const { t } = useI18n()
 const route = useRoute()
 const { application, submit, restart } = useVendorApplication()
@@ -69,6 +82,7 @@ const isOwner = hasRole('VENDOR')
 
 const status = computed(() => application.value?.approvalStatus)
 const missing = computed(() => application.value?.missing ?? [])
+const toFix = computed(() => (application.value?.toFix ?? []).filter((part) => FIX_PLACE[part]))
 const canSubmit = computed(() => isOwner && ['DRAFT', 'CHANGES_REQUESTED'].includes(status.value))
 
 function labelOf({ key }) {

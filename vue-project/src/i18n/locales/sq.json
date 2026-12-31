@@ -12310,5 +12310,23 @@
     "note": "Shënim",
     "needContact": "Shkruani telefon ose e-postë.",
     "removeSure": "Të fshihet „{name}“?"
+  },
+  "vendorDecisions": {
+    "title": "Vendimet e mëparshme",
+    "none": "Ende nuk ka vendime.",
+    "version": "versioni {n}",
+    "by": "Vendosi: {name}",
+    "toFix": "Për t’u korrigjuar",
+    "markToFix": "Shënoni çfarë duhet korrigjuar",
+    "part": {
+      "name": "Emri",
+      "type": "Veprimtaria",
+      "description": "Përshkrimi",
+      "city": "Qyteti dhe rajonet",
+      "contact": "Kontakti",
+      "trade": "Të dhënat e veprimtarisë",
+      "services": "Shërbimet",
+      "photos": "Fotografitë"
+    }
   }
 }
