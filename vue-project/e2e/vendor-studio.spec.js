@@ -34,7 +34,7 @@ const inquiry = (overrides = {}) => ({
 /** An owner holds every vendor privilege, as the server answers for one. */
 const OWNER_PRIVILEGES = [{ type: 'VENDOR', owner: true, privileges: [
   'vendor:overview', 'vendor:inquiries', 'vendor:calendar', 'vendor:portfolio', 'vendor:packages',
-  'vendor:profile', 'vendor:settings', 'vendor:team',
+  'vendor:profile', 'vendor:settings', 'vendor:team', 'vendor:quotes',
 ] }]
 
 let calls = []
@@ -196,5 +196,82 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 850 }], ['pho
     await expect(page.getByTestId('client-change')).toContainText('070 000 000 → 070 123 456')
     await page.screenshot({ path: info.outputPath('client.png'), fullPage: true })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  })
+}
+
+for (const [name, viewport] of [['desktop', { width: 1280, height: 850 }], ['phone', { width: 390, height: 844 }]]) {
+  test(`a package, its price rule and the offer made from it (${name})`, async ({ page }, info) => {
+    await page.setViewportSize(viewport)
+    await page.addInitScript(() => { localStorage.setItem('cookie_consent', 'declined'); localStorage.setItem('cookie_consent_version', '2') })
+    await stubPortal(page)
+    let services = []
+    let rules = []
+    let asked = null
+    await page.route('**/v1/api/vendor-portal/**', async (route) => {
+      const request = route.request()
+      const path = new URL(request.url()).pathname.replace('/v1/api/vendor-portal', '')
+      const answer = (data) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data }) })
+      if (path === '/services' && request.method() === 'POST') services = [{ id: 's-1', archived: false, ...request.postDataJSON() }]
+      if (path === '/services' || path === '/price-list') return answer(services)
+      if (path === '/price-rules' && request.method() === 'POST') rules = [...rules, { rule: { id: `r-${rules.length}`, published: false, ...request.postDataJSON() }, clashes: rules.length ? ['Сезона'] : [] }]
+      if (path.endsWith('/publish')) rules = rules.map((one) => ({ ...one, rule: { ...one.rule, published: true } }))
+      if (path.startsWith('/price-rules')) return answer(rules)
+      if (path === '/price-list/s-1/price') {
+        asked = request.postDataJSON()
+        return answer({ lines: [{ kind: 'SERVICE', name: 'Снимање', quantity: 1, unit: null, unitPrice: 20000 }, { kind: 'MORE', name: 'Снимање', quantity: 2, unit: 'HOUR', unitPrice: 2000 }],
+          currency: 'MKD', travel: null, total: null, byHand: ['TRAVEL'], used: [rules[0].rule] })
+      }
+      if (path === '/tags') return answer([])
+      if (path === '/profile') return answer({ ...HOME.vendor, description: 'x', profile: {}, capabilities: [] })
+      return route.fallback()
+    })
+    await page.route('**/v1/api/inquiries/i-1/quotes', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true,"data":[]}' }))
+    await signIn(page, { userId: VENDOR_USER, eventId: 'none', lang: 'mk', roles: ['VENDOR', 'USER'] })
+    await page.goto('/mk/vendor/profile')
+    await page.getByRole('tab', { name: /Услуги/ }).click()
+    await page.getByTestId('add-service').click()
+    await page.getByTestId('service-form').locator('input[required]').first().fill('Снимање')
+    await page.getByTestId('service-form').getByLabel('Цена *').fill('20000')
+    await page.getByTestId('covers').fill('6')
+    await page.getByTestId('extra-price').fill('2000')
+    await page.getByTestId('add-extra').click()
+    await page.getByTestId('extra-name-0').fill('Албум')
+    await page.getByTestId('extra-cost-0').fill('3000')
+    await page.screenshot({ path: info.outputPath('service.png'), fullPage: true })
+    await page.getByTestId('service-form').getByRole('button', { name: 'Зачувај услуга' }).click()
+    await expect(page.getByTestId('service-form')).toHaveCount(0)
+    expect(services[0].covered).toEqual({ quantity: 6, unit: 'HOUR', extraPrice: 2000 })
+    expect(services[0].extras).toEqual([{ name: 'Албум', price: 3000, unit: null }])
+
+    for (const rule of ['Сезона', 'Јуни']) {
+      await page.getByTestId('add-rule').click()
+      await page.getByTestId('rule-name').fill(rule)
+      await page.getByTestId('rule-amount').fill('25000')
+      await page.getByTestId('rule-from').fill('2027-06-01')
+      await page.getByTestId('rule-to').fill('2027-09-30')
+      await page.getByTestId('rule-form').screenshot({ path: info.outputPath('rule-form.png') })
+      await page.getByTestId('save-rule').click()
+      await expect(page.getByTestId('rule-form')).toHaveCount(0)
+      if (rule === 'Сезона') await page.getByTestId('publish-rule').click()
+    }
+    await expect(page.getByTestId('rule-clash')).toContainText('Сезона')
+    await expect(page.getByTestId('publish-rule')).toBeDisabled()
+    await page.screenshot({ path: info.outputPath('rules.png'), fullPage: true })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+
+    await page.goto('/mk/vendor/inbox?inquiry=i-1')
+    await page.getByTestId('write-quote').click()
+    await page.getByTestId('pick-service').selectOption('s-1')
+    await page.getByTestId('pick-quantity').fill('8')
+    await expect(page.getByTestId('used-rule')).toContainText('Сезона')
+    expect(asked).toMatchObject({ quantity: 8, day: '2026-10-03', city: 'Скопје' })
+    await page.getByTestId('service-picker').scrollIntoViewIfNeeded()
+    await page.getByTestId('service-picker').screenshot({ path: info.outputPath('picker.png') })
+    await page.getByTestId('use-price').click()
+    await expect(page.getByTestId('item-description-1')).toHaveValue('Снимање: дополнителни часови')
+    // Travel has no rule there, so the offer waits for the vendor's own number.
+    await page.getByTestId('preview-quote').click()
+    await expect(page.getByTestId('send-quote')).toHaveCount(0)
+    await expect(page.locator('.editor > .failed')).toContainText('превоз')
   })
 }

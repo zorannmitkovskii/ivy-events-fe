@@ -19,13 +19,13 @@
     </ul>
 
     <form v-if="form" class="form" data-testid="service-form" @submit.prevent="save">
-      <label class="field wide"><span>{{ t('vendorServices.name') }} *</span><input v-model="form.name" required maxlength="160" /></label>
+      <label class="field whole-row"><span>{{ t('vendorServices.name') }} *</span><input v-model="form.name" required maxlength="160" /></label>
       <label class="field"><span>{{ t('vendorServices.basis') }}</span>
         <select v-model="form.basis"><option v-for="basis in BASES" :key="basis" :value="basis">{{ t(`vendorServices.basisOf.${basis}`) }}</option></select></label>
       <template v-if="form.basis !== 'AGREEMENT'">
         <label class="field"><span>{{ t('vendorServices.price') }}{{ form.pricePublic ? ' *' : '' }}</span>
           <input v-model.number="form.price" type="number" min="1" step="0.01" :required="form.pricePublic" /></label>
-        <label class="price-public wide"><input v-model="form.pricePublic" type="checkbox" /> {{ t('vendorServices.pricePublic') }}</label>
+        <label class="price-public whole-row"><input v-model="form.pricePublic" type="checkbox" /> {{ t('vendorServices.pricePublic') }}</label>
       </template>
       <label class="field"><span>{{ t('vendorPortal.currency') }}</span>
         <select v-model="form.currency"><option>MKD</option><option>EUR</option></select></label>
@@ -33,8 +33,8 @@
         <input v-model.number="form.internalPrice" type="number" min="1" step="0.01" /></label>
       <label class="field"><span>{{ t('vendorServices.minimum') }}</span><input v-model.number="form.minimum" type="number" min="1" max="100000" /></label>
       <label class="field"><span>{{ t('vendorServices.duration') }}</span><input v-model="form.duration" maxlength="80" :placeholder="t('vendorServices.durationHint')" /></label>
-      <label class="field wide"><span>{{ t('vendorServices.included') }}</span><textarea v-model="form.included" rows="3" maxlength="1000"></textarea></label>
-      <fieldset v-if="form.basis === 'FIXED'" class="wide group">
+      <label class="field whole-row"><span>{{ t('vendorServices.included') }}</span><textarea v-model="form.included" rows="3" maxlength="1000"></textarea></label>
+      <fieldset v-if="form.basis === 'FIXED'" class="whole-row group">
         <legend>{{ t('servicePackage.covers') }}</legend>
         <div class="triple">
           <label class="field"><span>{{ t('servicePackage.quantity') }}</span><input v-model.number="form.covers" type="number" min="1" max="100000" data-testid="covers" /></label>
@@ -43,7 +43,7 @@
           <label class="field"><span>{{ t(`servicePackage.oneMore.${form.coversUnit}`) }}</span><input v-model.number="form.extraPrice" type="number" min="0.01" step="0.01" data-testid="extra-price" /></label>
         </div>
       </fieldset>
-      <fieldset class="wide group">
+      <fieldset class="whole-row group">
         <legend>{{ t('servicePackage.extras') }}</legend>
         <div v-for="(extra, index) in form.extras" :key="extra.key" class="triple">
           <label class="field"><span>{{ t('vendorServices.name') }}</span><input v-model="extra.name" required maxlength="120" :data-testid="`extra-name-${index}`" /></label>
@@ -53,12 +53,14 @@
         </div>
         <button v-if="form.extras.length < 20" type="button" class="btn btn-ghost btn-sm" data-testid="add-extra" @click="form.extras.push(blankExtra())">+ {{ t('servicePackage.addExtra') }}</button>
       </fieldset>
-      <div class="tools wide">
+      <div class="tools whole-row">
         <button type="submit" class="btn btn-primary btn-sm" :disabled="busy">{{ t('vendorServices.save') }}</button>
         <button type="button" class="btn btn-ghost btn-sm" @click="form = null">{{ t('vendorPortal.cancel') }}</button>
       </div>
     </form>
     <button v-else-if="loaded" type="button" class="btn btn-ghost btn-sm" data-testid="add-service" @click="edit()">+ {{ t('vendorServices.add') }}</button>
+
+    <PriceRulesEditor v-if="loaded" :services="offered" />
 
     <details v-if="archived.length" class="archived">
       <summary>{{ t('vendorServices.archived', { n: archived.length }) }}</summary>
@@ -79,6 +81,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PriceRulesEditor from '@/components/vendor/PriceRulesEditor.vue'
 import { BASES, vendorServicesService } from '@/services/vendorServices.service'
 import { getErrorMessage } from '@/services/apiError'
 import { servicePrice } from '@/utils/servicePrice'
@@ -177,15 +180,16 @@ async function run(action) {
 .list { list-style: none; margin: 12px 0; padding: 0; }
 .list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .list li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.tools button:disabled { opacity: 0.5; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
-.wide { grid-column: 1 / -1; }
+.whole-row { grid-column: 1 / -1; }
 .field span { display: block; margin-bottom: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
 .field input, .field select, .field textarea { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; }
 .group { margin: 0; padding: 0; border: 0; }
 .group legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 600; }
 .triple { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end; gap: 10px; margin-bottom: 10px; }
-.price-public { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.form .price-public { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; font-size: 14px; }
 .archived { margin-top: 14px; }
 .error { color: var(--rose-ink); }
 @media (max-width: 640px) { .form { grid-template-columns: 1fr; } }

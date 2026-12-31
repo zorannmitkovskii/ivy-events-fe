@@ -12742,6 +12742,37 @@
   "priceRules": {
     "since": "nga {day}",
     "until": "deri më {day}",
-    "always": "gjithmonë"
+    "always": "gjithmonë",
+    "title": "Rregullat e çmimit",
+    "help": "Për sezonin, ditën, vendin ose porosinë minimale. Përdoren në oferta, nuk shfaqen publikisht.",
+    "add": "Shto rregull",
+    "save": "Ruaje rregullin",
+    "kind": "Lloji",
+    "kindOf": {
+      "PRICE": "Çmimi i shërbimit",
+      "TRAVEL": "Transporti",
+      "MINIMUM": "Porosia minimale"
+    },
+    "name": "Emri",
+    "nameHint": "Sezoni veror",
+    "service": "Shërbimi",
+    "amount": {
+      "PRICE": "Çmimi",
+      "TRAVEL": "Çmimi i transportit",
+      "MINIMUM": "Shuma minimale"
+    },
+    "from": "Nga dita",
+    "to": "Deri në ditën",
+    "weekdays": "Ditët (bosh = çdo ditë)",
+    "places": "Vendet",
+    "priority": "Përparësia",
+    "priorityHint": "Kur vlejnë disa rregulla, përdoret numri më i madh.",
+    "priorityIs": "përparësia {n}",
+    "inForce": "I publikuar",
+    "draft": "Draft",
+    "publish": "Publiko",
+    "stop": "Tërhiqe",
+    "clash": "Vlen njëkohësisht dhe me të njëjtën përparësi si: {names}. Ndryshoni përparësinë ose periudhën për ta publikuar.",
+    "refused": "Një rregull tjetër i publikuar vlen njëkohësisht me të njëjtën përparësi. Ndryshoni përparësinë ose periudhën."
   }
 }

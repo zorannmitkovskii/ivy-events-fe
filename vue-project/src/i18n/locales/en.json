@@ -12742,6 +12742,37 @@
   "priceRules": {
     "since": "from {day}",
     "until": "until {day}",
-    "always": "always"
+    "always": "always",
+    "title": "Price rules",
+    "help": "For a season, day, place or minimum order. Used in offers, not shown in public.",
+    "add": "Add a rule",
+    "save": "Save the rule",
+    "kind": "Type",
+    "kindOf": {
+      "PRICE": "Service price",
+      "TRAVEL": "Travel",
+      "MINIMUM": "Minimum order"
+    },
+    "name": "Name",
+    "nameHint": "Summer season",
+    "service": "Service",
+    "amount": {
+      "PRICE": "Price",
+      "TRAVEL": "Travel price",
+      "MINIMUM": "Least amount"
+    },
+    "from": "From day",
+    "to": "To day",
+    "weekdays": "Weekdays (empty = every day)",
+    "places": "Places",
+    "priority": "Priority",
+    "priorityHint": "When several rules hold, the higher number is used.",
+    "priorityIs": "priority {n}",
+    "inForce": "Published",
+    "draft": "Draft",
+    "publish": "Publish",
+    "stop": "Withdraw",
+    "clash": "Holds at the same time and with the same priority as: {names}. Change the priority or the period to publish it.",
+    "refused": "Another published rule holds at the same time with the same priority. Change the priority or the period."
   }
 }
