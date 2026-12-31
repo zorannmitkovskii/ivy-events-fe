@@ -37,14 +37,12 @@
         {{ t('adminBlog.list.clear') }}
       </button>
       <span class="spacer" />
-      <span class="muted small">{{ t('adminBlog.list.count', { n: total }) }}</span>
+      <span v-if="!loading && !error" class="muted small">{{ t('adminBlog.list.count', { n: total }) }}</span>
     </form>
 
     <p v-if="loading" class="empty">{{ t('adminBlog.list.loading') }}</p>
 
-    <p v-else-if="error" class="empty" role="alert">{{ error }}</p>
-
-    <template v-else-if="posts.length">
+    <template v-else-if="posts.length && !error">
       <div class="card tbl-card">
         <table class="tbl">
           <thead>
@@ -95,7 +93,12 @@
       </div>
     </template>
 
-    <p v-else class="empty">{{ hasFilters ? t('adminBlog.list.empty') : t('adminBlog.list.emptyAll') }}</p>
+    <AdminListNothing
+      v-else
+      :failed="Boolean(error)" :reason="error" :filtered="hasFilters"
+      :empty="t('adminBlog.list.emptyAll')" :no-match="t('adminBlog.list.empty')"
+      @retry="load" @clear="clearFilters"
+    />
   </div>
 </template>
 
@@ -104,6 +107,7 @@ import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import AdminListNothing from '@/components/admin/AdminListNothing.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { contentService } from '@/services/content.service'
 import { getErrorMessage } from '@/services/apiError'

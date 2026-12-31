@@ -2159,7 +2159,7 @@
       "thRating": "Vlerësimi",
       "thComment": "Komenti",
       "thDate": "Data",
-      "empty": "Nuk u gjetën vlerësime"
+      "none": "Ende nuk ka vlerësime"
     },
     "contacts": {
       "title": "Mesazhet e Kontaktit",
@@ -2175,7 +2175,6 @@
       "thStatus": "Statusi",
       "thDate": "Data",
       "thActions": "Veprimet",
-      "empty": "Nuk u gjetën mesazhe kontakti",
       "view": "Shiko",
       "resolve": "Shëno si të zgjidhur",
       "reopen": "Ktheje në shqyrtim",
@@ -2191,7 +2190,6 @@
       "subtitle": "Krijoni dhe menaxhoni pyetjet e shpeshta",
       "searchPh": "Kërko FAQ...",
       "loading": "Duke ngarkuar FAQ...",
-      "empty": "Nuk u gjetën FAQ",
       "addBtn": "Shto FAQ",
       "editTitle": "Ndrysho FAQ",
       "createTitle": "Krijo FAQ",
@@ -2208,7 +2206,8 @@
       "statusInactive": "Joaktiv",
       "lang": "Gjuha",
       "langAll": "Të gjitha gjuhët",
-      "group": "Seksioni i faqes"
+      "group": "Seksioni i faqes",
+      "none": "Shtoni pyetjen e parë"
     },
     "invitationTemplates": {
       "title": "Shabllonet e Ftesave",
@@ -2216,7 +2215,6 @@
       "searchPh": "Kërko shabllone...",
       "allCategories": "Të gjitha kategoritë",
       "loading": "Duke ngarkuar shabllonet...",
-      "empty": "Nuk u gjetën shabllone ftesash",
       "addBtn": "Shto Shabllon",
       "editTitle": "Ndrysho Shabllon",
       "createTitle": "Krijo Shabllon",
@@ -2247,7 +2245,6 @@
       "subtitle": "Menaxhoni shabllonet email për fushata marketingu",
       "searchPh": "Kërko shabllone...",
       "loading": "Duke ngarkuar shabllonet...",
-      "empty": "Nuk u gjetën shabllone email",
       "addBtn": "Shto Shabllon",
       "createTitle": "Krijo Shabllon Email",
       "editTitle": "Ndrysho Shabllon Email",

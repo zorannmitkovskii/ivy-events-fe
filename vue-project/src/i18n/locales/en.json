@@ -2339,7 +2339,7 @@
       "thRating": "Rating",
       "thComment": "Comment",
       "thDate": "Date",
-      "empty": "No reviews found"
+      "none": "No reviews yet"
     },
     "contacts": {
       "title": "Contact Messages",
@@ -2355,7 +2355,6 @@
       "thStatus": "Status",
       "thDate": "Date",
       "thActions": "Actions",
-      "empty": "No contact messages found",
       "view": "View",
       "resolve": "Mark as resolved",
       "reopen": "Return to review",
@@ -2371,7 +2370,6 @@
       "subtitle": "Create and manage frequently asked questions",
       "searchPh": "Search FAQs...",
       "loading": "Loading FAQs...",
-      "empty": "No FAQs found",
       "addBtn": "Add FAQ",
       "editTitle": "Edit FAQ",
       "createTitle": "Create FAQ",
@@ -2388,7 +2386,8 @@
       "statusInactive": "Inactive",
       "lang": "Language",
       "langAll": "All languages",
-      "group": "Page section"
+      "group": "Page section",
+      "none": "Add the first question"
     },
     "invitationTemplates": {
       "title": "Invitation Templates",
@@ -2396,7 +2395,6 @@
       "searchPh": "Search templates...",
       "allCategories": "All Categories",
       "loading": "Loading templates...",
-      "empty": "No invitation templates found",
       "addBtn": "Add Template",
       "editTitle": "Edit Template",
       "createTitle": "Create Template",
@@ -2427,7 +2425,6 @@
       "subtitle": "Manage email templates for marketing campaigns",
       "searchPh": "Search templates...",
       "loading": "Loading templates...",
-      "empty": "No email templates found",
       "addBtn": "Add Template",
       "createTitle": "Create Email Template",
       "editTitle": "Edit Email Template",

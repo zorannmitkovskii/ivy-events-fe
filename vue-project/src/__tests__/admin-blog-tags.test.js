@@ -116,6 +116,24 @@ describe('the tags page', () => {
     expect(nameInputs(wrapper, 'сала')[2].element.value).toBe('sallë')
   })
 
+  it('gives every tag back with one press when nothing matches', async () => {
+    const wrapper = await render()
+    await wrapper.find('input[type="search"]').setValue('nothing like it')
+    await wrapper.find('[data-testid="list-no-match"] button').trigger('click')
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+  })
+
+  it('offers another try when the tags cannot be loaded', async () => {
+    service.tags.mockRejectedValueOnce(new Error('down'))
+    const wrapper = await render()
+
+    expect(wrapper.text()).not.toContain('No tags yet')
+    await wrapper.find('[data-testid="list-failed"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+  })
+
   it('explains where tags come from when there are none', async () => {
     const wrapper = await render([])
 

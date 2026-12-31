@@ -110,6 +110,17 @@ describe('the admin blog list', () => {
     expect(wrapper.text()).toContain(en.adminBlog.list.empty)
   })
 
+  it('offers another try when the posts cannot be loaded, and never counts them as none', async () => {
+    listMock.mockRejectedValueOnce(new Error('down'))
+    const wrapper = await render()
+
+    expect(wrapper.find('[data-testid="list-failed"]').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain(en.adminBlog.list.count.replace('{n}', '0'))
+    await wrapper.find('[data-testid="list-failed"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+  })
+
   it('waits for typing to stop before asking again', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const wrapper = await render()

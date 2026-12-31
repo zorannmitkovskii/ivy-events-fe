@@ -19,8 +19,10 @@
       row-key="id"
       :loading="loading"
       :loading-label="$t('admin.faq.loading')"
-      :empty-title="$t('admin.faq.empty')"
     >
+      <template #empty>
+        <AdminListNothing :failed="failed" :filtered="hasFilters" :empty="$t('admin.faq.none')" @retry="fetchData" @clear="clearFilters" />
+      </template>
       <template #cell-question="{ row }">
         <div class="cell-title">{{ row.question || '—' }}</div>
       </template>
@@ -41,10 +43,10 @@
 
       <template #cell-actions="{ row }">
         <div class="actions">
-          <button class="action-btn action-btn--edit" @click="openEdit(row)" :title="$t('common.edit')">
+          <button type="button" class="action-btn action-btn--edit" @click="openEdit(row)" :title="$t('common.edit')" :aria-label="$t('adminList.actions.edit', { name: row.question })">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
-          <button class="action-btn action-btn--delete" @click="confirmDelete(row)" :title="$t('common.delete')">
+          <button type="button" class="action-btn action-btn--delete" @click="confirmDelete(row)" :title="$t('common.delete')" :aria-label="$t('adminList.actions.delete', { name: row.question })">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
         </div>
@@ -107,16 +109,20 @@
 <script setup>
 import { confirmDialog } from '@/composables/useConfirm'
 import StatusPill from '@/components/ui/StatusPill.vue'
+import AdminListNothing from '@/components/admin/AdminListNothing.vue'
+import { hasText, useAdminList } from '@/composables/useAdminList'
+import { useToast } from '@/composables/useToast'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed } from "vue";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import { faqService } from "@/services/faq.service";
 import { useI18n } from 'vue-i18n';
 
 const { t: tt } = useI18n();
+const toast = useToast()
 
 const columns = computed(() => [
   { key: 'question', label: tt('admin.faq.thQuestion') },
@@ -127,52 +133,13 @@ const columns = computed(() => [
   { key: 'actions', label: tt('admin.faq.thActions'), align: 'right' },
 ]);
 
-const items = ref([]);
-const loading = ref(true);
-
-async function fetchData() {
-  loading.value = true;
-  try {
-    const data = await faqService.listAll();
-    items.value = Array.isArray(data) ? data : [];
-  } catch (e) {
-    console.error("Failed to load FAQs:", e);
-    items.value = [];
-  } finally {
-    loading.value = false;
-  }
-}
-
-onMounted(fetchData);
-
-/* ---- filters ---- */
+/* ---- list ---- */
 const search = ref("");
 
-watch(search, () => { page.value = 1; });
-
-const filtered = computed(() => {
-  if (!search.value) return items.value;
-  const q = search.value.toLowerCase();
-  return items.value.filter(r =>
-    (r.question || "").toLowerCase().includes(q) ||
-    (r.answer || "").toLowerCase().includes(q)
-  );
-});
-
-/* ---- pagination ---- */
-const page = ref(1);
-const perPage = 10;
-
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / perPage)));
-const paginated = computed(() =>
-  filtered.value.slice((page.value - 1) * perPage, page.value * perPage)
-);
-const startIndex = computed(() =>
-  filtered.value.length === 0 ? 0 : (page.value - 1) * perPage + 1
-);
-const endIndex = computed(() =>
-  Math.min(page.value * perPage, filtered.value.length)
-);
+const {
+  loading, failed, reload: fetchData, hasFilters, clearFilters, filtered, page, totalPages, paginated, startIndex, endIndex,
+} = useAdminList(() => faqService.listAll(), { search }, (row) =>
+  hasText(search.value, row.question, row.answer));
 
 
 /* ---- modal ---- */
@@ -220,6 +187,7 @@ async function saveForm() {
     await fetchData();
   } catch (e) {
     console.error("Failed to save FAQ:", e);
+    toast.error(tt("adminList.notSaved"));
   } finally {
     saving.value = false;
   }
@@ -233,6 +201,7 @@ async function confirmDelete(row) {
     await fetchData();
   } catch (e) {
     console.error("Failed to delete FAQ:", e);
+    toast.error(tt("adminList.notDeleted", { name: row.question }));
   }
 }
 

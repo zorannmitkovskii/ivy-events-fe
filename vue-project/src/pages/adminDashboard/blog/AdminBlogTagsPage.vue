@@ -15,7 +15,7 @@
         {{ t('adminTags.onlyMissing') }}
       </label>
       <span class="spacer" />
-      <span class="muted small">{{ t('adminTags.count', { n: shown.length }) }}</span>
+      <span v-if="!loading && !loadError" class="muted small">{{ t('adminTags.count', { n: shown.length }) }}</span>
     </form>
 
     <form class="card new-tag" data-testid="new-tag" @submit.prevent="create">
@@ -39,9 +39,7 @@
 
     <p v-if="loading" class="empty">{{ t('adminTags.loading') }}</p>
 
-    <p v-else-if="loadError" class="empty" role="alert">{{ loadError }}</p>
-
-    <div v-else-if="shown.length" class="card tbl-card">
+    <div v-else-if="shown.length && !loadError" class="card tbl-card">
       <table class="tbl">
         <thead>
           <tr>
@@ -95,7 +93,12 @@
       </table>
     </div>
 
-    <p v-else class="empty">{{ tags.length ? t('adminTags.empty') : t('adminTags.emptyAll') }}</p>
+    <AdminListNothing
+      v-else
+      :failed="Boolean(loadError)" :reason="loadError" :filtered="tags.length > 0"
+      :empty="t('adminTags.emptyAll')" :no-match="t('adminTags.empty')"
+      @retry="load" @clear="clearFilters"
+    />
   </div>
 </template>
 
@@ -103,6 +106,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import AdminListNothing from '@/components/admin/AdminListNothing.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { contentService } from '@/services/content.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -149,6 +153,11 @@ const shown = computed(() => {
     (!onlyMissing.value || tag.missingLocales?.length) &&
     (!needle || [tag.slug, ...Object.values(tag.names || {})].some((text) => text.toLowerCase().includes(needle))))
 })
+
+function clearFilters() {
+  query.value = ''
+  onlyMissing.value = false
+}
 
 onMounted(load)
 onBeforeUnmount(() => clearTimeout(noticeTimer))

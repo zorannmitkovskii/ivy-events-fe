@@ -22,6 +22,8 @@ const pages = {
   contacts: ['contact', (await import('@/pages/adminDashboard/AdminContactsPage.vue')).default],
   emailTemplates: ['emailTemplate', (await import('@/pages/adminDashboard/AdminEmailTemplatesPage.vue')).default],
   invitationTemplates: ['invitationTemplate', (await import('@/pages/adminDashboard/AdminInvitationTemplatesPage.vue')).default],
+  reviews: ['feedback', (await import('@/pages/adminDashboard/AdminReviewsPage.vue')).default],
+  faq: ['faq', (await import('@/pages/adminDashboard/AdminFaqPage.vue')).default],
 }
 
 async function show(component) {

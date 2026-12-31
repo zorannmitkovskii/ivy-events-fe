@@ -20,8 +20,10 @@
       row-key="id"
       :loading="loading"
       :loading-label="$t('admin.reviews.loading') "
-      :empty-title="$t('admin.reviews.empty')"
     >
+      <template #empty>
+        <AdminListNothing :failed="failed" :filtered="hasFilters" :empty="$t('admin.reviews.none')" @retry="fetchData" @clear="clearFilters" />
+      </template>
       <template #cell-guest="{ row }">
         <div class="cell-title">{{ row.guestName || row.guestId || '—' }}</div>
       </template>
@@ -50,12 +52,14 @@
 
 <script setup>
 import { useAdminNames } from '@/composables/useAdminNames'
+import AdminListNothing from '@/components/admin/AdminListNothing.vue'
+import { hasText, useAdminList } from '@/composables/useAdminList'
 import DataTable from '@/components/ui/DataTable.vue'
 import ListPager from '@/components/ui/ListPager.vue'
 import { useI18n } from 'vue-i18n'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed } from "vue";
 import StarRating from "@/components/ui/StarRating.vue";
 import { feedbackService } from "@/services/feedback.service";
 
@@ -69,60 +73,15 @@ const columns = computed(() => [
   { key: 'date', label: tt('admin.reviews.thDate') },
 ])
 
-const feedbacks = ref([]);
-const loading = ref(true);
-
-async function fetchData() {
-  loading.value = true;
-  try {
-    const data = await feedbackService.listAll();
-    feedbacks.value = Array.isArray(data) ? data : [];
-  } catch (e) {
-    console.error("Failed to load reviews:", e);
-    feedbacks.value = [];
-  } finally {
-    loading.value = false;
-  }
-}
-
-onMounted(fetchData);
-
-/* ---- filters ---- */
+/* ---- list ---- */
 const search = ref("");
 const ratingFilter = ref("");
 
-watch([search, ratingFilter], () => { page.value = 1; });
-
-const filtered = computed(() => {
-  let result = feedbacks.value;
-  if (search.value) {
-    const q = search.value.toLowerCase();
-    result = result.filter(r =>
-      (r.guestName || r.guestId || "").toLowerCase().includes(q) ||
-      (r.eventName || r.eventId || "").toLowerCase().includes(q) ||
-      (r.comment || "").toLowerCase().includes(q)
-    );
-  }
-  if (ratingFilter.value) {
-    result = result.filter(r => r.rating === Number(ratingFilter.value));
-  }
-  return result;
-});
-
-/* ---- pagination ---- */
-const page = ref(1);
-const perPage = 10;
-
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / perPage)));
-const paginated = computed(() =>
-  filtered.value.slice((page.value - 1) * perPage, page.value * perPage)
-);
-const startIndex = computed(() =>
-  filtered.value.length === 0 ? 0 : (page.value - 1) * perPage + 1
-);
-const endIndex = computed(() =>
-  Math.min(page.value * perPage, filtered.value.length)
-);
+const {
+  loading, failed, reload: fetchData, hasFilters, clearFilters, filtered, page, totalPages, paginated, startIndex, endIndex,
+} = useAdminList(() => feedbackService.listAll(), { search, ratingFilter }, (row) =>
+  hasText(search.value, row.guestName || row.guestId, row.eventName || row.eventId, row.comment)
+    && (!ratingFilter.value || row.rating === Number(ratingFilter.value)));
 
 
 const { momentDay: formatDate } = useAdminNames()
