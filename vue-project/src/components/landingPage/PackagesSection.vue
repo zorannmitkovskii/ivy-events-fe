@@ -54,7 +54,7 @@
 
           <p class="desc">{{ whoFor(pkg) }}</p>
 
-          <router-link class="btn" :class="isPopular(pkg) ? 'btn-primary' : 'btn-ghost'" :to="startTo" @click="remember(pkg)">
+          <router-link class="btn" :class="isPopular(pkg) ? 'btn-primary' : 'btn-ghost'" :to="startTo" @click="choosePackage(pkg, category)">
             {{ $t('packages.choosePlan', { plan: packageName(pkg, locale) }) }}
           </router-link>
 
@@ -96,9 +96,7 @@ import { galleryLimits, partsOf, PARTY_CATEGORIES, whoForKeys } from '@/utils/pa
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { categorySlug } from '@/utils/designSeo'
 import PricingFeature from '@/components/cards/PricingFeature.vue'
-import { isAuthenticated } from '@/services/auth.service'
-import { setChosenPackage } from '@/store/onboarding.store'
-import { trackStep } from '@/composables/useSiteAnalytics'
+import { useChosenStart } from '@/composables/useChosenStart'
 
 const props = defineProps({
   // The packages page already says this in its own hero; repeating it right
@@ -143,17 +141,7 @@ const saving = computed(() => parts.value?.saving ?? 0)
 const POPULAR_TYPES = ['INV_PRO', 'GALLERY_PREMIUM']
 const isPopular = (pkg) => POPULAR_TYPES.includes(pkg.packageType)
 
-/*
-  A price card starts the work; it does not take the money: nobody can pay for
-  an invitation that does not exist yet. The card remembers which plan was
-  chosen, for which occasion, and sends the visitor to the step they are on:
-  signing up, or the in-app packages screen when they are signed in.
-*/
-const startTo = computed(() =>
-  isAuthenticated()
-    ? { name: 'dashboard.packages', params: { lang: lang.value } }
-    : { name: 'signup', params: { lang: lang.value } },
-)
+const { startTo, choosePackage } = useChosenStart()
 /** The whole list is in the comparison: further down on the packages page, a page away from elsewhere.
     A phone shows two packages: the card's own, with its neighbour. */
 function compareTo(i) {
@@ -166,10 +154,6 @@ function compareTo(i) {
 function seeAll() {
   // The address may already end in #compare, and then the router stays where it is.
   document.getElementById('compare')?.scrollIntoView?.({ behavior: 'smooth' })
-}
-function remember(pkg) {
-  setChosenPackage(pkg.packageType, category.value)
-  trackStep('package_chosen', { occasion: category.value, packageType: pkg.packageType })
 }
 
 const tabs = computed(() => [

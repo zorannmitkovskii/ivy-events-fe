@@ -9548,7 +9548,9 @@
         "negative": "Shkruani një vlerë 0 ose më të madhe.",
         "whole": "Shkruani një numër të plotë.",
         "decimals": "Shkruani më së shumti dy shifra dhjetore."
-      }
+      },
+      "choose": "Zgjidh {plan} · {price}",
+      "write": "Na shkruani"
     },
     "examples": {
       "title": "Dy llogaritje me çmim",

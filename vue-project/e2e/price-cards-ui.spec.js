@@ -110,6 +110,18 @@ test('the calculator says what is wrong at its field and reads out a new result'
   await expect(result).toContainText('Premium')
   await video.fill('2120.01')
   await expect(result).toContainText('0,01 MB')
+  await expect(page.getByTestId('size-choose')).toHaveCount(0)
+  await expect(page.getByTestId('size-write')).toHaveAttribute('href', '/mk/contact')
+
+  // The gallery recommended goes along to signing up, with its price; nothing is bought on the way (R30-14).
+  const posts = []
+  page.on('request', (request) => { if (request.method() !== 'GET' && !/analytics|track/.test(request.url())) posts.push(request.url()) })
+  await video.fill('2120')
+  await expect(page.getByTestId('size-choose')).toHaveText(/Premium · 3\.000/)
+  await page.getByTestId('size-choose').click()
+  await expect(page).toHaveURL(/\/mk\/auth\/signup/)
+  await expect(page.getByTestId('chosen-plan')).toContainText(/Premium.*3\.000/)
+  expect(posts).toEqual([])
 })
 
 test('the home example follows the occasion, and nothing is sent', async ({ page }) => {

@@ -12,7 +12,7 @@ const GB = 1024 ** 3
 const pkg = (packageType, name, price, gb) => ({ id: packageType, packageType, name, price, currentPrice: price, currency: 'MKD', gallery: gb ? { storageBytes: gb * GB, uploadDays: 30, accessMonths: gb === 3 ? 12 : 24 } : null })
 const WEDDINGS = [pkg('INV_BASIC', 'Basic', 2999), pkg('INV_PRO', 'Pro', 4999)]
 const GALLERIES = [pkg('GALLERY_BASIC', 'Basic', 2000, 3), pkg('GALLERY_PREMIUM', 'Premium', 3000, 5)]
-const plugins = () => [createI18n({ legacy: false, locale: 'mk', messages: { mk } }), createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: {} }] })]
+const plugins = () => [createI18n({ legacy: false, locale: 'mk', messages: { mk } }), createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: {} }, { path: '/signup', name: 'signup', component: {} }, { path: '/contact', name: 'contact', component: {} }] })]
 
 describe('the two worked examples', () => {
   it('cost 6.999 and 7.999, and come out as the calculator does', async () => {
@@ -24,6 +24,7 @@ describe('the two worked examples', () => {
     const w = mount(GallerySizeEstimate, { props: { galleries: GALLERIES, weddings: WEDDINGS }, global: { plugins: plugins() } })
     await flushPromises()
     expect(w.findAll('[data-testid=gallery-examples] li')).toHaveLength(2)
+    expect(w.findAll('[data-testid=gallery-examples] li').map((li) => li.text()).join(' ')).not.toContain('..')
     expect(w.get('[data-testid=size-answer]').text()).toContain('„Basic“')
     await w.get('[data-testid=size-video]').setValue('500')
     expect(w.get('[data-testid=size-answer]').text()).toContain('„Premium“')

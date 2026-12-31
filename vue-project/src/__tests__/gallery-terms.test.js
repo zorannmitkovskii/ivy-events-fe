@@ -1,15 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import mk from '@/i18n/locales/mk.json'
 import FaqItem from '@/components/cards/FaqItem.vue'
 import GallerySizeEstimate from '@/components/landingPage/GallerySizeEstimate.vue'
 import { galleryDates, galleryFor, photoMegabytes, sizeError } from '@/utils/packagePrice'
 
 const GB = 1024 ** 3
-const gallery = (id, name, gb, accessMonths) => ({ id, name, packageType: `GALLERY_${id}`, gallery: { storageBytes: gb * GB, uploadDays: 30, accessMonths } })
+const gallery = (id, name, gb, accessMonths) => ({ id, name, packageType: `GALLERY_${id}`, price: gb === 3 ? 2000 : 3000, currency: 'MKD', gallery: { storageBytes: gb * GB, uploadDays: 30, accessMonths } })
 const basic = gallery('BASIC', 'Basic', 3, 12)
 const premium = gallery('PREMIUM', 'Premium', 5, 24)
+const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: {} }, { path: '/signup', name: 'signup', component: {} }, { path: '/contact', name: 'contact', component: {} }] })
 const i18n = createI18n({ legacy: false, locale: 'mk', messages: { mk } })
 
 describe('until when a gallery works', () => {
@@ -41,7 +43,7 @@ describe('how much room the photos take', () => {
   })
 
   it('does not always lead to the dearer one, and says when both are too small', async () => {
-    const w = mount(GallerySizeEstimate, { props: { galleries: [basic, premium] }, global: { plugins: [i18n] } })
+    const w = mount(GallerySizeEstimate, { props: { galleries: [basic, premium] }, global: { plugins: [i18n, router] } })
     const answer = () => w.get('[data-testid=size-answer]').text()
     expect(answer()).toContain('„Basic“')
     await w.get('[data-testid=size-video]').setValue(500)
@@ -56,7 +58,7 @@ describe('how much room the photos take', () => {
 
 describe('the estimate at the edge of a gallery, and with a wrong number', () => {
   const show = () => {
-    const w = mount(GallerySizeEstimate, { props: { galleries: [basic, premium] }, global: { plugins: [i18n] } })
+    const w = mount(GallerySizeEstimate, { props: { galleries: [basic, premium] }, global: { plugins: [i18n, router] } })
     const set = (field, value) => w.get(`[data-testid=size-${field}]`).setValue(value)
     return { w, set, answer: () => w.get('[data-testid=size-answer]').text() }
   }
@@ -68,10 +70,15 @@ describe('the estimate at the edge of a gallery, and with a wrong number', () =>
     [5120, /5\.120 MB.*Premium е доволен, но нема да остане.*„Premium“/],
     [5121, /5\.121 MB.*капацитетот на Premium за 1 MB.*ниту една/],
   ])('%s MB is said exactly, and why', async (megabytes, said) => {
-    const { set, answer } = show()
+    const { w, set, answer } = show()
     await set('guests', 0)
     await set('video', megabytes)
     expect(answer()).toMatch(said)
+    // The button is for the gallery recommended, with its price; past the largest one nothing is offered.
+    const button = w.find('[data-testid=size-choose]')
+    expect(button.exists()).toBe(megabytes <= 5120)
+    expect(w.find('[data-testid=size-write]').exists()).toBe(megabytes > 5120)
+    if (button.exists()) expect(button.text()).toMatch(megabytes <= 3072 ? /Basic · 2\.000/ : /Premium · 3\.000/)
   })
 
   it('recommends nothing while a number is wrong, and says which', async () => {

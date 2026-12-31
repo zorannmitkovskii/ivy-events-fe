@@ -1,0 +1,23 @@
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { isAuthenticated } from '@/services/auth.service'
+import { setChosenPackage } from '@/store/onboarding.store'
+import { trackStep } from '@/composables/useSiteAnalytics'
+
+/**
+ * A price button starts the work; it does not take the money: nobody can pay for
+ * an invitation that does not exist yet. It remembers which package was chosen,
+ * for which occasion, and sends the visitor to the step they are on: signing up,
+ * or the in-app packages screen when they are signed in.
+ */
+export function useChosenStart() {
+  const route = useRoute()
+  const startTo = computed(() => ({
+    name: isAuthenticated() ? 'dashboard.packages' : 'signup', params: { lang: route?.params?.lang || 'mk' },
+  }))
+  function choosePackage({ packageType }, category) {
+    setChosenPackage(packageType, category)
+    trackStep('package_chosen', { occasion: category, packageType })
+  }
+  return { startTo, choosePackage }
+}

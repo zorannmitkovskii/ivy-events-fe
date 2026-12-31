@@ -30,6 +30,13 @@
             : $t('qrGallery.size.tooMuch', { storage: storageOf(galleries[galleries.length - 1]) }) }}
         </span>
       </div></div>
+      <!-- The same start as the gallery's own price card: it is remembered, nothing is bought. -->
+      <template v-if="valid && megabytes > 0">
+        <router-link v-if="enough" class="btn btn-primary next" :to="startTo" data-testid="size-choose" @click="choosePackage(enough, 'GALLERY')">
+          {{ $t('qrGallery.size.choose', { plan: packageName(enough, locale), price: priceText(enough, locale) }) }}
+        </router-link>
+        <router-link v-else class="btn btn-ghost next" :to="{ name: 'contact', params: startTo.params }" data-testid="size-write">{{ $t('qrGallery.size.write') }}</router-link>
+      </template>
       <p class="formula">{{ $t('qrGallery.size.formula') }}</p>
 
       <div v-if="examples.length" id="examples" class="examples" data-testid="gallery-examples">
@@ -45,13 +52,15 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { packageName } from '@/composables/usePackagePrices'
+import { packageName, priceText } from '@/composables/usePackagePrices'
+import { useChosenStart } from '@/composables/useChosenStart'
 import { useLinkedSection } from '@/composables/useLinkedSection'
-import { galleryExamples, galleryFor, galleryLimits, nearestLimit, photoMegabytes, sizeError } from '@/utils/packagePrice'
+import { filled, galleryExamples, galleryFor, galleryLimits, nearestLimit, photoMegabytes, sizeError } from '@/utils/packagePrice'
 
 /** Which of the galleries on sale holds what the host expects; the numbers stay on this page. */
 const props = defineProps({ galleries: { type: Array, required: true }, weddings: { type: Array, default: () => [] } })
-const { t, locale } = useI18n()
+const { t, tm, locale } = useI18n()
+const { startTo, choosePackage } = useChosenStart()
 
 const FIELDS = ['guests', 'photos', 'mb', 'video']
 /** Counted, not measured. */
@@ -72,7 +81,7 @@ const nearText = computed(() => {
   const key = over > 0 ? 'over' : over < 0 ? 'left' : 'full'
   return t(`qrGallery.size.${key}`, { plan: packageName(pkg, locale.value), mb: number(Math.abs(over)) })
 })
-const examples = computed(() => galleryExamples(props.weddings, props.galleries, locale.value).map((values) => t('qrGallery.examples.row', values)))
+const examples = computed(() => galleryExamples(props.weddings, props.galleries, locale.value).map((values) => filled(tm('qrGallery.examples.row'), values)))
 useLinkedSection('examples', () => examples.value.length > 0)
 
 const storageOf = (pkg) => t(`packages.gallery.rows.${galleryLimits(pkg).storage}`)
@@ -94,6 +103,7 @@ input[aria-invalid] {border-color:var(--error)}
 input {width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:400}
 input:focus-visible {outline:3px solid var(--moss);outline-offset:2px}
 .answer {display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:20px;font-size:18px}
+.next {margin-top:16px}
 .formula {margin-top:8px;font-size:15px;color:var(--ink-2)}
 @media (max-width:760px) {.fields {grid-template-columns:1fr 1fr}}
 </style>

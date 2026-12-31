@@ -9548,7 +9548,9 @@
         "negative": "Enter a value of 0 or more.",
         "whole": "Enter a whole number.",
         "decimals": "Use at most two decimals."
-      }
+      },
+      "choose": "Choose {plan} · {price}",
+      "write": "Write to us"
     },
     "examples": {
       "title": "Two worked examples with prices",
