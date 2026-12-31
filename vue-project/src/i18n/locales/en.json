@@ -8980,6 +8980,11 @@
       "title": "{name} will help with your wedding",
       "body": "The agency will be able to see and change the guests, tasks, budget and the rest. The wedding stays yours, and you can disconnect the agency at any time.",
       "accept": "Connect the wedding"
+    },
+    "space": {
+      "title": "“{name}” shared something with you",
+      "body": "You will see the offers, contracts and dates the agency shares with you.",
+      "accept": "Open"
     }
   },
   "eventAgency": {
@@ -11439,6 +11444,67 @@
         "PHONE": "Phone",
         "NOTES": "Internal note"
       }
+    }
+  },
+  "clientSpace": {
+    "sharedWithYou": "Shared with you",
+    "noneShared": "Nothing is shared with you at the moment.",
+    "choose": "Event",
+    "waiting": "Waiting for your answer",
+    "dates": "Dates and tasks",
+    "done": "Done",
+    "noDate": "No date",
+    "extra": "extra",
+    "offer": "Offer",
+    "documents": "Documents",
+    "contact": "Contact",
+    "nothing": "Nothing has been shared yet",
+    "nothingYet": "You will see it here as soon as the agency shares something. Until then, contact them directly.",
+    "cancelled": "The event has been cancelled.",
+    "goneTitle": "This space is closed",
+    "goneBody": "The agency closed the access or its time ran out. Ask them for a new one.",
+    "signOut": "Sign out"
+  },
+  "clientSpaces": {
+    "title": "Client space",
+    "none": "The client has no access to anything yet.",
+    "add": "Invite the client",
+    "about": "For which event",
+    "request": "Request",
+    "person": "Person at the client",
+    "another": "Somebody else",
+    "email": "Email",
+    "name": "Name",
+    "may": "What they may do",
+    "until": "Access until",
+    "hint": "They see only what you choose. They do not join the team or take a place in it.",
+    "invite": "Send the invitation",
+    "sent": "The invitation has been sent. It is valid for 7 days.",
+    "notSent": "The message was not sent. Send the link yourself.",
+    "copy": "Copy the link",
+    "copied": "Copied",
+    "again": "Send again",
+    "choose": "Choose what they see",
+    "close": "Close access",
+    "confirmClose": "{name} loses access at once, documents included.",
+    "preview": "View as the client",
+    "share": "Share the selection",
+    "asSeen": "This is what {name} sees:",
+    "nothing": "There is nothing to share. Deliver an offer, send a contract or add a task.",
+    "unseen": "{n} more shared item you may not see. | {n} more shared items you may not see.",
+    "state": {
+      "WAITING": "Waiting to be accepted",
+      "OPEN": "Open",
+      "OVER": "Expired"
+    },
+    "level": {
+      "VIEW": "Can only view",
+      "DECIDE": "Can view and decide"
+    },
+    "kind": {
+      "OFFER": "Offers",
+      "CONTRACT": "Contracts and annexes",
+      "TASK": "Tasks and dates"
     }
   }
 }

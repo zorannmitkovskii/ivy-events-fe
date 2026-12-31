@@ -88,6 +88,7 @@
         </section>
 
         <ClientContracts :client-id="card.id" :may-write="mayEdit && seesAmounts" :people="people" />
+        <ClientSpaces :card="card" :may-edit="mayEdit" />
 
         <section>
           <h4>{{ t('clientCard.requests') }}</h4>
@@ -120,6 +121,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ClientContracts from '@/components/agency/ClientContracts.vue'
+import ClientSpaces from '@/components/agency/ClientSpaces.vue'
 import ContactFields from '@/components/agency/ContactFields.vue'
 import { crmService } from '@/services/crm.service'
 import { getErrorMessage } from '@/services/apiError'

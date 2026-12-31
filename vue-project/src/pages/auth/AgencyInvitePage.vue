@@ -84,7 +84,8 @@ const busy = ref(false)
 const error = ref('')
 
 const isClient = computed(() => invite.value?.kind === 'CLIENT')
-const key = computed(() => (isClient.value ? 'client' : 'team'))
+const isSpace = computed(() => invite.value?.kind === 'SPACE')
+const key = computed(() => (isSpace.value ? 'space' : isClient.value ? 'client' : 'team'))
 const rightAccount = computed(() => currentEmail.value.toLowerCase() === invite.value?.email)
 const deadReason = computed(() => invite.value?.status ?? (failed.value ? 'FAILED' : 'UNKNOWN'))
 
@@ -129,6 +130,10 @@ async function accept() {
   try {
     const accepted = await agencyInviteService.accept(token.value, isClient.value ? eventId.value : null)
     forgetInvite()
+    if (isSpace.value) {
+      await router.push(`/${lang.value}/shared/${accepted.spaceId}`)
+      return
+    }
     if (isClient.value) {
       setEventId(accepted.eventId)
       await router.push(`/${lang.value}/dashboard/events/team`)

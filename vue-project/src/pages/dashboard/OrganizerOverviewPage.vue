@@ -33,6 +33,8 @@
         </template>
       </PageHeader>
 
+      <SharedWithMe />
+
       <!-- Filters -->
       <section class="filters" :aria-label="t('organizerOverview.filtersTitle')">
         <input
@@ -243,6 +245,7 @@
 <script setup>
 import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
+import SharedWithMe from '@/components/clientspace/SharedWithMe.vue'
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';

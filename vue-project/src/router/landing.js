@@ -1,3 +1,4 @@
+import { clientSpacesService } from "@/services/clientSpaces.service";
 import { pendingInvitePath } from "@/services/agencyInvite.service";
 import { hasRole } from "@/services/auth.service";
 import { resolveCurrentEvent } from "@/services/eventSelection.service";
@@ -83,9 +84,18 @@ export async function landingAfterAuth(langParam, redirect) {
     answer of zero, and telling somebody with three weddings to create their
     first one is worse than showing them an empty dashboard for a moment.
   */
-  if (!eventId && eventCount === 0 && !failed) return `/${lang}/event-category`;
+  if (!eventId && eventCount === 0 && !failed) return (await sharedWithThem(lang)) || `/${lang}/event-category`;
 
   if (redirect) return redirect;
 
   return `/${lang}/dashboard/events/overview`;
+}
+
+/** Somebody with no event of their own whom an agency let in to see theirs (AG-75). */
+async function sharedWithThem(lang) {
+  try {
+    return (await clientSpacesService.mine())?.data?.length ? `/${lang}/shared` : null;
+  } catch {
+    return null;
+  }
 }

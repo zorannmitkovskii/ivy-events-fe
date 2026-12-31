@@ -176,6 +176,8 @@ const routes = [
         meta: { requiresAuth: true },
         children: [{ path: "", name: "account", component: () => import("@/pages/account/AccountPage.vue") }],
       },
+      // What an agency shares with somebody at its client; it has no panel around it (AG-76).
+      { path: "shared/:spaceId?", name: "clientSpace", component: () => import("@/pages/client/ClientSpacePage.vue"), meta: { requiresAuth: true, seo: "private" } },
       { path: "account-deleted", name: "accountDeleted", component: () => import("@/pages/account/AccountDeletedPage.vue"), meta: { seo: "private" } },
       { path: "event-invitations", name: "EventInvitationsPage", component: EventInvitationsPage, meta: { seo: "private" } },
       { path: "invitation-builder", name: "InvitationBuilderPage", redirect: to => ({ name: "EventInvitationsPage", params: { lang: to.params.lang } }) },

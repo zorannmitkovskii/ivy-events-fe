@@ -1,0 +1,23 @@
+import { api } from '@/services/api'
+
+/** What an agency shares with one person at a client: the agency's side, and that person's own (AG-75, AG-76). */
+const one = (id) => `/crm/client-spaces/${encodeURIComponent(id)}`
+const mine = (id) => `/client-spaces/${encodeURIComponent(id)}`
+
+export const clientSpacesService = {
+  of: (clientId) => api.get(`/crm/clients/${encodeURIComponent(clientId)}/spaces`),
+  /** @param {{eventId: ?string, leadId: ?string, email: string, name: ?string, level: 'VIEW'|'DECIDE', until: ?string}} request */
+  invite: (clientId, request) => api.post(`/crm/clients/${encodeURIComponent(clientId)}/spaces`, request),
+  inviteAgain: (id) => api.post(`${one(id)}/invite`, {}),
+  change: (id, request) => api.put(one(id), request),
+  close: (id) => api.del(one(id)),
+  desk: (id) => api.get(one(id)),
+  /** As the client would see it; shares nothing. @param {{kind: string, id: string}[]} items */
+  preview: (id, items) => api.post(`${one(id)}/preview`, { items }),
+  share: (id, items) => api.put(`${one(id)}/shared`, { items }),
+
+  mine: () => api.get('/client-spaces'),
+  open: (id) => api.get(mine(id)),
+  document: (id, documentId, signed) => api.get(`${mine(id)}/documents/${encodeURIComponent(documentId)}`, { params: { signed }, responseType: 'blob' }),
+  offerPdf: (id, offerId) => api.get(`${mine(id)}/offers/${encodeURIComponent(offerId)}/pdf`, { responseType: 'blob' }),
+}

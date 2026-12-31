@@ -1,6 +1,7 @@
 <template>
   <section class="account-page">
     <PageHead :title="t('account.title')" />
+    <SharedWithMe />
     <p v-if="loadError" class="load-error" role="alert">
       {{ loadError }}
       <button type="button" class="btn btn-ghost btn-sm" @click="load">{{ t('account.retry') }}</button>
@@ -17,6 +18,7 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import SharedWithMe from '@/components/clientspace/SharedWithMe.vue'
 import ProfileForm from '@/components/account/ProfileForm.vue'
 import PasswordForm from '@/components/account/PasswordForm.vue'
 import DeleteAccountSection from '@/components/account/DeleteAccountSection.vue'

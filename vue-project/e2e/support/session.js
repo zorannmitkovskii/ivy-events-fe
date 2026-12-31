@@ -15,10 +15,11 @@ function base64Url(value) {
     .replace(/=+$/, '')
 }
 
-export function fakeToken({ sub, roles = ['ORGANIZER'], packages = [] }) {
+export function fakeToken({ sub, roles = ['ORGANIZER'], packages = [], email }) {
   const header = base64Url({ alg: 'none', typ: 'JWT' })
   const payload = base64Url({
     sub,
+    email,
     preferred_username: 'e2e@example.com',
     given_name: 'E2E',
     family_name: 'Tester',
@@ -36,7 +37,7 @@ export function fakeToken({ sub, roles = ['ORGANIZER'], packages = [] }) {
  * router guard reads the token during the very first navigation, so a token
  * written afterwards is one redirect too late.
  */
-export async function signIn(page, { userId, eventId, lang = 'mk', roles = ['ORGANIZER'], packages = [] }) {
+export async function signIn(page, { userId, eventId, lang = 'mk', roles = ['ORGANIZER'], packages = [], email }) {
   await page.addInitScript(
     ({ token, eventId, lang }) => {
       localStorage.setItem('access_token', token)
@@ -55,7 +56,7 @@ export async function signIn(page, { userId, eventId, lang = 'mk', roles = ['ORG
         }),
       )
     },
-    { token: fakeToken({ sub: userId, roles, packages }), eventId, lang },
+    { token: fakeToken({ sub: userId, roles, packages, email }), eventId, lang },
   )
 
   // A platform admin holds every admin screen, as the backend answers. The

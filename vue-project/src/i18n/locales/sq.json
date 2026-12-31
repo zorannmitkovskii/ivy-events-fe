@@ -8980,6 +8980,11 @@
       "title": "„{name}“ do t’ju ndihmojë me dasmën",
       "body": "Agjencia do të mund t’i shohë dhe ndryshojë mysafirët, detyrat, buxhetin dhe pjesën tjetër. Dasma mbetet e juaja dhe mund ta shkëputni agjencinë kur të doni.",
       "accept": "Lidh dasmën"
+    },
+    "space": {
+      "title": "“{name}” ndau diçka me ju",
+      "body": "Do t’i shihni ofertat, kontratat dhe afatet që agjencia i ndan me ju.",
+      "accept": "Hap"
     }
   },
   "eventAgency": {
@@ -11439,6 +11444,67 @@
         "PHONE": "Telefoni",
         "NOTES": "Shënim i brendshëm"
       }
+    }
+  },
+  "clientSpace": {
+    "sharedWithYou": "E ndarë me ju",
+    "noneShared": "Për momentin asgjë nuk është ndarë me ju.",
+    "choose": "Ngjarja",
+    "waiting": "Pret përgjigjen tuaj",
+    "dates": "Afatet dhe detyrat",
+    "done": "E përfunduar",
+    "noDate": "Pa datë",
+    "extra": "shtesë",
+    "offer": "Oferta",
+    "documents": "Dokumentet",
+    "contact": "Kontakti",
+    "nothing": "Ende nuk ka informacione të ndara",
+    "nothingYet": "Do ta shihni këtu sapo agjencia të ndajë diçka. Deri atëherë kontaktojeni drejtpërdrejt.",
+    "cancelled": "Ngjarja është anuluar.",
+    "goneTitle": "Hapësira është e mbyllur",
+    "goneBody": "Agjencia e mbylli qasjen ose afati skadoi. Kërkoni një të re prej saj.",
+    "signOut": "Dilni"
+  },
+  "clientSpaces": {
+    "title": "Hapësira për klientin",
+    "none": "Klienti ende nuk ka qasje në asgjë.",
+    "add": "Ftoni klientin",
+    "about": "Për cilën ngjarje",
+    "request": "Kërkesa",
+    "person": "Personi te klienti",
+    "another": "Person tjetër",
+    "email": "E-posta",
+    "name": "Emri",
+    "may": "Çfarë mund të bëjë",
+    "until": "Qasja deri më",
+    "hint": "Sheh vetëm atë që zgjidhni. Nuk hyn në ekip dhe nuk zë vend.",
+    "invite": "Dërgo ftesën",
+    "sent": "Ftesa u dërgua. Vlen 7 ditë.",
+    "notSent": "Mesazhi nuk u dërgua. Dërgojeni vetë lidhjen.",
+    "copy": "Kopjo lidhjen",
+    "copied": "U kopjua",
+    "again": "Dërgo përsëri",
+    "choose": "Zgjidh çfarë shihet",
+    "close": "Mbyll qasjen",
+    "confirmClose": "{name} e humb menjëherë qasjen, edhe te dokumentet.",
+    "preview": "Shiko si klient",
+    "share": "Ndaj të zgjedhurat",
+    "asSeen": "Këtë e sheh {name}:",
+    "nothing": "Nuk ka çfarë të ndahet. Dorëzoni një ofertë, dërgoni një kontratë ose shtoni një detyrë.",
+    "unseen": "Edhe {n} element i ndarë që nuk keni leje ta shihni. | Edhe {n} elemente të ndara që nuk keni leje t’i shihni.",
+    "state": {
+      "WAITING": "Pret pranimin",
+      "OPEN": "E hapur",
+      "OVER": "E skaduar"
+    },
+    "level": {
+      "VIEW": "Vetëm sheh",
+      "DECIDE": "Sheh dhe vendos"
+    },
+    "kind": {
+      "OFFER": "Ofertat",
+      "CONTRACT": "Kontratat dhe anekset",
+      "TASK": "Detyrat dhe afatet"
     }
   }
 }
