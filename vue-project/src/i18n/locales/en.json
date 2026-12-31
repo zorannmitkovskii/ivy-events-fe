@@ -2516,7 +2516,7 @@
     "minutes": "Minutes",
     "seconds": "Seconds",
     "galleryPreview": "Gallery Preview",
-    "noPhotosYet": "No photos uploaded yet",
+    "noPhotosYet": "No photos yet.",
     "noTablesYet": "No tables yet.",
     "addFirstTable": "Add a table",
     "guestAssignment": "Guest Assignment",
@@ -2753,7 +2753,7 @@
     "loading": "Loading images...",
     "loadingMore": "Loading more...",
     "errorTitle": "Failed to load gallery",
-    "empty": "No images yet. Upload your first photo to get started.",
+    "empty": "No photos yet. Guests add them through the link or QR code in “Share invitation”.",
     "noMore": "All images loaded",
     "download": "Download",
     "downloadAll": "Download All",
@@ -2771,7 +2771,9 @@
     "lockedTitle": "Gallery not available",
     "lockedBody": "This needs a package that includes the gallery. Upgrade your plan to upload and share photos.",
     "lockedAction": "See the packages",
-    "usage": "{used} of {limit} GB used"
+    "usage": "{used} of {limit} GB used",
+    "count": "Photos and videos in total: {count}",
+    "moreFailed": "The rest did not load."
   },
   "settings": {
     "title": "Event Settings",

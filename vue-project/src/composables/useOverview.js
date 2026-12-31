@@ -10,6 +10,7 @@ import { EventCategoryEnum } from "@/enums/EventCategory";
 import { canOfferPublish } from "@/utils/publishStep";
 import { plannedWithoutInvitation } from "@/utils/withoutInvitation";
 import { clientLine } from "@/utils/agencyFormat";
+import { galleryPage } from "@/utils/galleryItems";
 import i18n from "@/i18n";
 
 export function useOverview() {
@@ -189,14 +190,14 @@ export function useOverview() {
   }
 
   async function loadGalleryPreview() {
+    overview.value.galleryState = "loading";
     try {
       const data = await mediaService.list(eventId.value, { page: 0, size: 6 });
-      const list = Array.isArray(data)
-        ? data
-        : (data?.content && Array.isArray(data.content)) ? data.content : [];
-      overview.value.galleryImages = list;
+      const { items, total } = galleryPage(data);
+      Object.assign(overview.value, { galleryImages: items, galleryTotal: total, galleryState: "ready" });
     } catch {
-      overview.value.galleryImages = [];
+      // Not read is not empty.
+      overview.value.galleryState = "failed";
     }
   }
 
@@ -217,7 +218,8 @@ export function useOverview() {
   return {
     event,
     overview,
-    may
+    may,
+    loadGalleryPreview
   };
 }
 
@@ -244,6 +246,8 @@ function emptyOverview() {
       rsvp: { total: 0, confirmed: 0, awaitingReply: 0, declined: 0, notInvited: 0 },
       tasks: [],
       galleryImages: [],
+      galleryTotal: 0,
+      galleryState: "loading",
       progress: 0,
       progressMessage: tr("overview.progressMessage", { percent: 0 }),
     },

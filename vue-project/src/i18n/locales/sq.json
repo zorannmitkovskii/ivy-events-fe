@@ -2336,7 +2336,7 @@
     "minutes": "Minuta",
     "seconds": "Sekonda",
     "galleryPreview": "Parashikim i Galerisë",
-    "noPhotosYet": "Asnjë foto e ngarkuar ende",
+    "noPhotosYet": "Ende nuk ka foto.",
     "noTablesYet": "Ende nuk ka tavolina.",
     "addFirstTable": "Shto tavolinë",
     "guestAssignment": "Caktimi i Mysafirëve",
@@ -2573,7 +2573,7 @@
     "loading": "Duke ngarkuar imazhet...",
     "loadingMore": "Duke ngarkuar më shumë...",
     "errorTitle": "Dështoi ngarkimi i galerisë",
-    "empty": "Asnjë imazh ende. Ngarkoni foton e parë për të filluar.",
+    "empty": "Ende nuk ka foto. Mysafirët i shtojnë përmes lidhjes ose kodit QR te „Ndaj ftesën“.",
     "noMore": "Të gjitha imazhet u ngarkuan",
     "download": "Shkarko",
     "downloadAll": "Shkarko të Gjitha",
@@ -2591,7 +2591,9 @@
     "lockedTitle": "Galeria nuk është e disponueshme",
     "lockedBody": "Kjo kërkon një paketë që përfshin galerinë. Përmirëso planin për të ngarkuar dhe ndarë foto.",
     "lockedAction": "Shiko paketat",
-    "usage": "Të përdorura {used} nga {limit} GB"
+    "usage": "Të përdorura {used} nga {limit} GB",
+    "count": "Foto dhe video gjithsej: {count}",
+    "moreFailed": "Pjesa tjetër nuk u ngarkua."
   },
   "settings": {
     "title": "Cilësimet e Ngjarjes",

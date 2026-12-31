@@ -87,7 +87,12 @@
     </div>
 
     <!-- Gallery preview -->
-    <GalleryPreviewCard :images="overview.galleryImages" />
+    <GalleryPreviewCard
+      :images="overview.galleryImages"
+      :total="overview.galleryTotal"
+      :state="overview.galleryState"
+      @retry="loadGalleryPreview"
+    />
 
     <!-- Banner -->
     <OnTrackBanner
@@ -121,7 +126,7 @@ import GalleryPreviewCard from "@/components/dashboard/overview/GalleryPreviewCa
 import OnTrackBanner from "@/components/dashboard/overview/OnTrackBanner.vue";
 
 const { t, locale } = useI18n();
-const { event, overview, may } = useOverview();
+const { event, overview, may, loadGalleryPreview } = useOverview();
 
 const hasEvent = computed(() => !!onboardingStore.eventId);
 // The couple's own way there; for an agency's staff the package is not theirs

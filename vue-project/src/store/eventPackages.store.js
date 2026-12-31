@@ -1,5 +1,7 @@
 import { reactive } from 'vue'
 import { addOnsService } from '@/services/addOns.service'
+import { onboardingStore } from '@/store/onboarding.store'
+import { EventCategoryEnum } from '@/enums/EventCategory'
 
 /**
  * The packages of the selected event, shared by the menu, the gallery and the
@@ -52,6 +54,12 @@ export const managementLocked = () => eventPackages.hasManagement === false
 export const invitationExtrasLocked = () => eventPackages.hasInvitationExtras === false
 
 const isGalleryPackage = (type) => type.startsWith('GALLERY_')
+
+/** The event has no gallery, and that is known: a gallery event always has one. */
+export function galleryLocked() {
+  if (onboardingStore.selectedCategory === EventCategoryEnum.GALLERY) return false
+  return eventPackages.packages !== undefined && !eventHasGallery()
+}
 
 /** Not known counts as yes: the gallery itself then says what the server answers. */
 export function eventHasGallery() {

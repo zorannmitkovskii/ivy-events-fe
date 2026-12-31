@@ -69,13 +69,17 @@
 
     <p v-if="error && images.length > 0" class="gallery-error" role="alert" data-testid="gallery-error">{{ error }}</p>
 
-    <div v-if="initialLoading" class="d-card d-card-pad">
+    <!-- Locked and with nothing in it: the package is the whole message. -->
+    <template v-if="!hasGalleryAccess && !images.length" />
+
+    <div v-else-if="initialLoading" class="d-card d-card-pad">
       {{ t("gallery.loading") }}
     </div>
 
     <div v-else-if="error && images.length === 0" class="d-card d-card-pad" role="alert" data-testid="gallery-error">
       <div class="empty-title">{{ t("gallery.errorTitle") }}</div>
       <div class="empty-sub">{{ error }}</div>
+      <ButtonMain variant="outline" class="gallery-retry" data-testid="gallery-retry" @click="loadInitial">{{ t("settings.retry") }}</ButtonMain>
     </div>
 
     <template v-else>
@@ -83,7 +87,9 @@
         {{ t("gallery.empty") }}
       </div>
 
-      <div v-else class="gallery-grid">
+      <p v-if="images.length" class="gallery-count" data-testid="gallery-count">{{ t("gallery.count", { count: total }) }}</p>
+
+      <div v-if="images.length" class="gallery-grid">
         <div
           v-for="image in images"
           :key="image.id"
@@ -114,6 +120,10 @@
       <div ref="sentinelRef" class="sentinel">
         <div v-if="loadingMore" class="loading-more">
           {{ t("gallery.loadingMore") }}
+        </div>
+        <div v-else-if="moreFailed" role="alert">
+          {{ t("gallery.moreFailed") }}
+          <ButtonMain variant="outline" @click="loadMore">{{ t("settings.retry") }}</ButtonMain>
         </div>
         <div v-else-if="!hasMore && images.length > 0" class="no-more">
           {{ t("gallery.noMore") }}
@@ -161,13 +171,13 @@
 import { confirmDialog } from "@/composables/useConfirm";
 import { galleryErrorMessage } from "@/utils/galleryErrors";
 import PageHeader from '@/components/ui/PageHeader.vue'
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from "vue";
+import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter, useRoute } from "vue-router";
 import { mediaService } from "@/services/media.service";
 import { onboardingStore } from "@/store/onboarding.store";
-import { eventHasGallery, eventPackages, loadEventPackages } from "@/store/eventPackages.store";
-import { EventCategoryEnum } from "@/enums/EventCategory.js";
+import { galleryPage, isVideo } from "@/utils/galleryItems";
+import { eventPackages, galleryLocked, loadEventPackages } from "@/store/eventPackages.store";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import DashboardToolbar from "@/components/dashboard/DashboardToolbar.vue";
@@ -177,13 +187,7 @@ const router = useRouter();
 const route = useRoute();
 const lang = computed(() => route.params.lang || "mk");
 
-const isGalleryEvent = computed(() => onboardingStore.selectedCategory === EventCategoryEnum.GALLERY);
-const hasGalleryAccess = computed(() => {
-  // Gallery events always have access (that's their purpose)
-  if (isGalleryEvent.value) return true;
-  // Other events need a gallery, in their package or bought on top; no lock before that is known
-  return eventPackages.packages === undefined || eventHasGallery();
-});
+const hasGalleryAccess = computed(() => !galleryLocked());
 
 /** "2,4 of 5 GB", as the server counts it. */
 const usage = computed(() => {
@@ -198,6 +202,9 @@ function goToPackages() {
 }
 
 const images = ref([]);
+/** All of them, not only the ones read so far. */
+const total = ref(0);
+const moreFailed = ref(false);
 const initialLoading = ref(false);
 const loadingMore = ref(false);
 const error = ref(null);
@@ -228,8 +235,9 @@ async function loadInitial() {
   error.value = null;
   try {
     const data = await mediaService.list(getEventId(), { page: 0, size: INITIAL_SIZE });
-    const result = unwrap(data);
-    images.value = mapItems(result.content);
+    const result = galleryPage(data);
+    images.value = result.items;
+    total.value = result.total;
     hasMore.value = !result.last;
     page.value = 1;
   } catch (e) {
@@ -240,52 +248,27 @@ async function loadInitial() {
 }
 
 async function loadMore() {
-  if (loadingMore.value || !hasMore.value) return;
+  if (initialLoading.value || loadingMore.value || !hasMore.value) return;
   loadingMore.value = true;
+  moreFailed.value = false;
   try {
     const data = await mediaService.list(getEventId(), { page: page.value, size: LOAD_MORE_SIZE });
-    const result = unwrap(data);
-    images.value.push(...mapItems(result.content));
+    const result = galleryPage(data);
+    images.value.push(...result.items);
+    total.value = result.total;
     hasMore.value = !result.last;
     page.value++;
   } catch {
-    hasMore.value = false;
+    // Not the end of the gallery: the rest is there, and can be asked for again.
+    moreFailed.value = true;
   } finally {
     loadingMore.value = false;
   }
 }
 
-function unwrap(data) {
-  const inner = data?.data ?? data;
-  return {
-    content: Array.isArray(inner?.content) ? inner.content : Array.isArray(inner) ? inner : [],
-    last: inner?.last ?? true
-  };
-}
-
 /** IVA-4.4: the four gallery answers have their own texts; the reader here is the couple. */
 function getErrorMessage(e) {
   return galleryErrorMessage(e, { host: true });
-}
-
-const VIDEO_EXTENSIONS = /\.(mp4|mov|webm|avi|mkv|m4v)(\?|$)/i;
-
-function isVideo(item) {
-  if (item.fileType?.startsWith('video')) return true;
-  if (item.url && VIDEO_EXTENSIONS.test(item.url)) return true;
-  if (item.name && VIDEO_EXTENSIONS.test(item.name)) return true;
-  return false;
-}
-
-function mapItems(list) {
-  return list.map(item => ({
-    id: item.id,
-    url: item.fileUrl || item.url,
-    thumb: item.thumbUrl || item.fileUrl || item.url,
-    name: item.fileName || item.fileUrl?.split("/").pop()?.split("?")[0] || "",
-    fileType: item.fileType,
-    fileSize: item.fileSize
-  }));
 }
 
 function onItemClick(image) {
@@ -363,6 +346,7 @@ async function deleteCurrent() {
   try {
     await mediaService.deleteById(img.id);
     images.value = images.value.filter(i => i.id !== img.id);
+    total.value -= 1;
     selectedIds.delete(img.id);
     previewOpen.value = false;
   } catch (e) {
@@ -382,6 +366,7 @@ async function deleteSelected() {
     await mediaService.deleteSelected(ids);
     const idSet = new Set(ids);
     images.value = images.value.filter(i => !idSet.has(i.id));
+    total.value -= ids.length;
     cancelSelection();
     loadEventPackages(getEventId());
   } catch (e) {
@@ -391,9 +376,9 @@ async function deleteSelected() {
   }
 }
 
-onMounted(async () => {
+onMounted(() => {
   loadEventPackages(getEventId());
-  await loadInitial();
+  loadInitial();
 
   observer = new IntersectionObserver(
     (entries) => {
@@ -404,9 +389,13 @@ onMounted(async () => {
     { rootMargin: "200px", threshold: 0 }
   );
 
-  if (sentinelRef.value) {
-    observer.observe(sentinelRef.value);
-  }
+  if (sentinelRef.value) observer.observe(sentinelRef.value);
+});
+
+// The end of the list appears with the photos: after a first read that failed, on the retry.
+watch(sentinelRef, (end) => {
+  observer?.disconnect();
+  if (end) observer?.observe(end);
 });
 
 onBeforeUnmount(() => {
@@ -415,6 +404,15 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.gallery-count {
+  margin: 0 0 12px;
+  color: var(--dash-muted);
+}
+
+.gallery-retry {
+  margin-top: 12px;
+}
+
 .gallery-error {
   margin: 0 0 12px;
   padding: 12px 16px;
