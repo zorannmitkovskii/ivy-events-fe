@@ -34,7 +34,8 @@
               <small>{{ t('vendorWork.profile.descriptionHelp') }}</small>
             </label>
             <label class="field"><span>{{ t('vendorWork.profile.city') }} *</span><input v-model="form.city" required maxlength="80" /></label>
-            <label class="field"><span>{{ t('vendorWork.profile.serviceArea') }}</span><input v-model="form.serviceArea" maxlength="200" /></label>
+            <div class="field"><label class="field-name" for="vendor-regions">{{ t('vendorRegions.title') }}</label>
+              <RegionInput v-model="form.serviceArea" input-id="vendor-regions" /><small>{{ t('vendorRegions.help') }}</small></div>
           </div>
 
           <div v-show="active === 'services'" class="form-grid">
@@ -62,6 +63,8 @@
             <label class="field"><span>{{ t('vendorWork.profile.phone') }}</span><input v-model="form.phone" maxlength="40" /></label>
             <label class="field"><span>Instagram</span><input v-model="form.instagram" maxlength="200" /></label>
             <label class="field"><span>{{ t('vendorWork.profile.website') }}</span><input v-model="form.website" type="url" placeholder="https://" maxlength="200" /></label>
+            <label class="show"><input v-model="form.showEmail" type="checkbox" /> {{ t('vendorRegions.showEmail') }}</label>
+            <label class="show"><input v-model="form.showPhone" type="checkbox" /> {{ t('vendorRegions.showPhone') }}</label>
             <p class="help span2">{{ t('vendorWork.profile.contactHelp') }}</p>
           </div>
 
@@ -121,6 +124,7 @@ import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import ReadinessMeter from '@/components/vendor/ReadinessMeter.vue'
 import VendorServicesEditor from '@/components/vendor/VendorServicesEditor.vue'
+import RegionInput from '@/components/vendor/RegionInput.vue'
 import VendorTagPicker from '@/components/vendor/VendorTagPicker.vue'
 import { tagsService } from '@/services/tags.service'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
@@ -162,6 +166,8 @@ const tabLabel = (tab) => (tab === 'tags' ? t('tags.picker.tab') : t(`vendorWork
 function apply(profile) {
   const next = Object.fromEntries(EDITABLE.map((key) => [key, profile?.[key] ?? '']))
   next.availabilityMode = next.availabilityMode || 'ON_REQUEST'
+  next.showEmail = profile?.showEmail !== false
+  next.showPhone = profile?.showPhone !== false
   next.faq = (profile?.faq ?? []).map((item) => ({ question: item.question ?? '', answer: item.answer ?? '' }))
   form.value = next
   readiness.value = profile?.readiness ?? { percent: 0, steps: [] }
@@ -263,6 +269,9 @@ async function save() {
   grid-column: 1 / -1;
 }
 
+.show { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+
+.field > .field-name,
 .field > span {
   display: block;
   margin-bottom: 5px;

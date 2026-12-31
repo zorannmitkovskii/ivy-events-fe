@@ -9298,7 +9298,8 @@
     "submit": "Dërgo për miratim",
     "restart": "Fillo përsëri",
     "myEvents": "Eventet e mia",
-    "locked": "Profili është i kyçur dhe tani nuk mund të ndryshohet."
+    "locked": "Profili është i kyçur dhe tani nuk mund të ndryshohet.",
+    "services": "Të paktën një shërbim"
   },
   "vendorOpen": {
     "title": "Ofrues i ri",
@@ -12369,5 +12370,13 @@
     "duration": "Kohëzgjatja",
     "durationHint": "Shembull: 8 orë",
     "included": "Çfarë përfshihet"
+  },
+  "vendorRegions": {
+    "title": "Rajonet ku punoni",
+    "placeholder": "Shkruani qytetin dhe shtypni Enter",
+    "help": "Përveç qytetit tuaj. Çiftet ju gjejnë në secilin prej tyre.",
+    "remove": "Hiq {place}",
+    "showEmail": "Shfaqe e-postën publikisht",
+    "showPhone": "Shfaqe telefonin publikisht"
   }
 }

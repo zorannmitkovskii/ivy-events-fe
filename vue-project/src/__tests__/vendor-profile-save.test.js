@@ -21,7 +21,7 @@ const PROFILE = {
   availabilityMode: 'FREE_DATES', included: 'Албум', email: 'a@example.com', phone: '070123456', instagram: '', website: '',
   faq: [{ question: 'Кога?', answer: 'Веднаш' }], readiness: { percent: 50, steps: [] },
 }
-const stubs = { PageHead: true, ReadinessMeter: true, VendorTagPicker: true, RouterLink: { template: '<a><slot/></a>' } }
+const stubs = { VendorServicesEditor: true, PageHead: true, ReadinessMeter: true, VendorTagPicker: true, RouterLink: { template: '<a><slot/></a>' } }
 
 async function show(approvalStatus) {
   m.profile.mockResolvedValue({ data: { ...PROFILE, approvalStatus } })
@@ -52,6 +52,19 @@ describe('saving the vendor profile', () => {
     await flushPromises()
     const { readiness, ...before } = PROFILE
     expect(readiness).toBeDefined()
-    expect(m.saveProfile).toHaveBeenCalledWith({ ...before, description: 'Ново' })
+    expect(m.saveProfile).toHaveBeenCalledWith({ ...before, showEmail: true, showPhone: true, description: 'Ново' })
+  })
+
+  it('takes regions one by one, each once (VD-07)', async () => {
+    const wrapper = await show('DRAFT')
+    const input = wrapper.get('#vendor-regions')
+    await input.setValue('Куманово, Тетово')
+    await input.trigger('keydown', { key: 'Enter' })
+    await input.setValue('куманово')
+    await input.trigger('blur')
+    await wrapper.get('[data-testid="regions"] button').trigger('click')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(m.saveProfile.mock.lastCall[0].serviceArea).toBe('Куманово, Тетово')
   })
 })

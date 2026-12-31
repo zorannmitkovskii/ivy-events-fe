@@ -18,7 +18,7 @@
           <p class="missing-title">{{ t('vendorStatus.missing') }}:</p>
           <ul class="missing">
             <li v-for="item in missing" :key="item.key">
-              <RouterLink :to="PLACE[item.section]">{{ labelOf(item) }}</RouterLink>
+              <RouterLink :to="placeOf(item)">{{ labelOf(item) }}</RouterLink>
             </li>
           </ul>
         </template>
@@ -65,10 +65,13 @@ const PLACE = {
   PORTFOLIO: { name: 'vendor.portfolio' },
 }
 
+const SERVICES = { name: 'vendor.profile', query: { tab: 'services' } }
+const placeOf = (item) => (item.key === 'services' ? SERVICES : PLACE[item.section] ?? PLACE.BASICS)
+
 /** Where each marked part is changed (VD-05). */
 const FIX_PLACE = {
   name: PLACE.BASICS, type: PLACE.TRADE, description: PLACE.BASICS, city: PLACE.BASICS, contact: PLACE.CONTACT,
-  trade: PLACE.TRADE, services: { name: 'vendor.profile', query: { tab: 'services' } }, photos: PLACE.PORTFOLIO,
+  trade: PLACE.TRADE, services: SERVICES, photos: PLACE.PORTFOLIO,
 }
 
 const { t } = useI18n()
@@ -86,7 +89,7 @@ const toFix = computed(() => (application.value?.toFix ?? []).filter((part) => F
 const canSubmit = computed(() => isOwner && ['DRAFT', 'CHANGES_REQUESTED'].includes(status.value))
 
 function labelOf({ key }) {
-  if (['photos', 'contact', 'type'].includes(key)) return t(`vendorStatus.${key}`)
+  if (['photos', 'contact', 'type', 'services'].includes(key)) return t(`vendorStatus.${key}`)
   return t(application.value.fields?.find((field) => field.key === key)?.labelKey ?? `vendor.field.${key}`)
 }
 

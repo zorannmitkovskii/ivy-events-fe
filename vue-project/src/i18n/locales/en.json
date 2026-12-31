@@ -9298,7 +9298,8 @@
     "submit": "Submit for approval",
     "restart": "Start again",
     "myEvents": "My events",
-    "locked": "The profile is locked and cannot be changed now."
+    "locked": "The profile is locked and cannot be changed now.",
+    "services": "At least one service"
   },
   "vendorOpen": {
     "title": "New vendor",
@@ -12369,5 +12370,13 @@
     "duration": "Duration",
     "durationHint": "Example: 8 hours",
     "included": "What is included"
+  },
+  "vendorRegions": {
+    "title": "Regions you work in",
+    "placeholder": "Type a town and press Enter",
+    "help": "Besides your own town. Couples find you in each of them.",
+    "remove": "Remove {place}",
+    "showEmail": "Show the e-mail in public",
+    "showPhone": "Show the phone in public"
   }
 }
