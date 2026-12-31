@@ -2596,7 +2596,8 @@
     "kinds": {
       "ADVANCE": "Paradhënie",
       "INSTALLMENT": "Këst",
-      "FINAL": "Pagesa përfundimtare"
+      "FINAL": "Pagesa përfundimtare",
+      "REFUND": "Rimbursim"
     },
     "payments": "Pagesat ({n})",
     "fromBooking": "Shuma dhe pagesat mbahen te rezervimi i ofruesit.",
@@ -10858,5 +10859,25 @@
     "conflictOther": "Konflikt: e njëjta është zënë për një event tjetër të agjencisë, {term}",
     "unconfirmed": "Termine të pakonfirmuara te ofruesit",
     "toVendors": "Te ofruesit"
+  },
+  "serviceBudget": {
+    "open": "Në buxhet",
+    "title": "Kalo në buxhet",
+    "advance": "Paradhënia e paguar",
+    "due": "Afati për pjesën e mbetur",
+    "left": "Mbetet për pagesë",
+    "tooMuch": "Paradhënia nuk mund të jetë më shumë se e dakorduara.",
+    "state": "Në buxhet: paguar {paid}, mbeten {left}",
+    "undecided": "Janë paguar {paid} për një shërbim të anuluar. Çfarë ndodh me paradhënien?",
+    "refund": "Paradhënia u kthye",
+    "cost": "Mbetet shpenzim",
+    "outcome": {
+      "REFUND": "Paradhënia u kthye",
+      "COST": "Paradhënia mbetet shpenzim"
+    },
+    "confirm": {
+      "REFUND": "Të shënohet se {vendor} ktheu {paid}?",
+      "COST": "Të shënohet se {paid} te {vendor} mbeten shpenzim?"
+    }
   }
 }

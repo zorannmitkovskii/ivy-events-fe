@@ -2776,7 +2776,8 @@
     "kinds": {
       "ADVANCE": "Advance",
       "INSTALLMENT": "Instalment",
-      "FINAL": "Final payment"
+      "FINAL": "Final payment",
+      "REFUND": "Refund"
     },
     "payments": "Payments ({n})",
     "fromBooking": "The amount and payments are kept with the vendor’s booking.",
@@ -10858,5 +10859,25 @@
     "conflictOther": "Conflict: already taken for another event of the agency, {term}",
     "unconfirmed": "Vendor bookings not confirmed",
     "toVendors": "To the vendors"
+  },
+  "serviceBudget": {
+    "open": "To budget",
+    "title": "Move to the budget",
+    "advance": "Advance paid",
+    "due": "Rest due by",
+    "left": "Left to pay",
+    "tooMuch": "The advance cannot be more than what is agreed.",
+    "state": "In the budget: {paid} paid, {left} left",
+    "undecided": "{paid} was paid for a service that is cancelled. What happens with the advance?",
+    "refund": "The advance was returned",
+    "cost": "It stays a cost",
+    "outcome": {
+      "REFUND": "The advance was returned",
+      "COST": "The advance stays a cost"
+    },
+    "confirm": {
+      "REFUND": "Record that {vendor} returned {paid}?",
+      "COST": "Record that {paid} with {vendor} stays a cost?"
+    }
   }
 }

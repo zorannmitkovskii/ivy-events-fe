@@ -27,6 +27,15 @@ async function open(page, path, roles, width) {
       Object.assign(state.taken[0], rest, { state: status, confirmedAt: status === 'CONFIRMED' ? '2026-12-31T10:00:00Z' : null })
       return ok(state.taken)
     }
+    if (url.endsWith('/agency-services/t1/budget')) {
+      const { advance, dueDate } = request.postDataJSON()
+      state.taken[0].budget = { agreed: 30000, paid: advance, left: 30000 - advance, dueDate }
+      return ok(state.taken)
+    }
+    if (url.endsWith('/agency-services/t1/advance')) {
+      Object.assign(state.taken[0], { advanceOutcome: request.postDataJSON().outcome, advanceUndecided: false })
+      return ok(state.taken)
+    }
     if (url.endsWith('/agency-services') && method === 'POST') {
       const { quantity } = request.postDataJSON()
       state.taken.push({ id: 't1', vendorName: VENDOR.name, service: 'Мени по гостин', unit: 'PERSON', unitPrice: 1200, quantity, amount: 1200 * quantity, currency: 'MKD', cancellationTerms: null, agreedOn: '2026-12-31', state: 'ASKED', date: '2099-06-12', conflicts: [] })
@@ -79,6 +88,34 @@ for (const width of [1280, 375]) {
     await expect(page.getByTestId('agency-service')).toContainText('96.000')
     await fits(page, width)
     await shot(page, `event-services-${width}`)
+  })
+
+  test(`a confirmed service goes to the budget and a cancelled one asks about its advance (${width})`, async ({ page }) => {
+    const state = await open(page, '/mk/dashboard/events/calendar', ['AGENCY', 'USER'], width)
+    state.taken.push({ id: 't1', vendorName: 'Студио Кадар', service: 'Фотографија', unit: 'PACKAGE', unitPrice: 30000, quantity: 1, amount: 30000, currency: 'MKD', cancellationTerms: null, agreedOn: '2026-12-31',
+      state: 'CONFIRMED', date: '2099-06-12', confirmedBy: 'Петар', confirmedAt: '2026-12-31T10:00:00Z', conflicts: [], budget: null, advanceUndecided: false })
+    await page.goto('/mk/dashboard/events/quotes')
+    const row = page.getByTestId('agency-service')
+    await row.getByTestId('service-to-budget').click()
+    const dialog = page.locator('.ivy-modal')
+    await dialog.locator('#budget-advance').fill('40000')
+    await dialog.getByRole('button', { name: 'Зачувај' }).click()
+    await expect(dialog.getByRole('alert')).toContainText('повеќе од договореното')
+    await dialog.locator('#budget-advance').fill('10000')
+    await expect(dialog.getByTestId('budget-left')).toHaveText('20.000 ден.')
+    await shot(page, `to-budget-${width}`)
+    await dialog.getByRole('button', { name: 'Зачувај' }).click()
+    await expect(row.getByTestId('service-budget')).toContainText('платено 10.000 ден., остануваат 20.000 ден.')
+    await expect(row.getByTestId('service-to-budget')).toHaveCount(0)
+
+    Object.assign(state.taken[0], { state: 'CANCELLED', advanceUndecided: true, budget: { agreed: 10000, paid: 10000, left: 0, dueDate: null } })
+    await page.reload()
+    await shot(page, `advance-decide-${width}`)
+    await row.getByRole('button', { name: 'Останува трошок' }).click()
+    await page.getByTestId('confirm-ok').click()
+    await expect(row).toContainText('Авансот останува трошок')
+    await expect(row.getByTestId('advance-decide')).toHaveCount(0)
+    await fits(page, width)
   })
 
   test(`a term is held, confirmed and asked for again (${width})`, async ({ page }) => {

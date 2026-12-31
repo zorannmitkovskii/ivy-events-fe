@@ -39,6 +39,14 @@ export const agencyVendorsService = {
   async book(eventId, id, booking) {
     return unwrap(await api.put(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}/booking`, booking));
   },
+  /** Into the event's budget; asked for again, it is still one item (AG-87). */
+  async toBudget(eventId, id, money) {
+    return unwrap(await api.put(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}/budget`, money));
+  },
+  /** @param outcome REFUND or COST: what became of the money given for a cancelled service */
+  async decideAdvance(eventId, id, outcome) {
+    return unwrap(await api.put(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}/advance`, { outcome }));
+  },
   async giveUp(eventId, id) {
     return unwrap(await api.del(`/events/${encodeURIComponent(eventId)}/agency-services/${encodeURIComponent(id)}`));
   },

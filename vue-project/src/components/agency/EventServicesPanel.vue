@@ -16,13 +16,23 @@
           <small v-if="row.state === 'HELD'">{{ t('serviceBooking.until', { date: dayText(row.holdUntil, locale) }) }}</small>
           <p v-if="row.state === 'DATE_CHANGED'" class="warn">{{ t('serviceBooking.askAgain') }}</p>
           <p v-for="(clash, i) in row.conflicts" :key="i" class="warn" data-testid="service-conflict">{{ clashText(clash) }}</p>
+          <p v-if="row.budget" class="term" data-testid="service-budget">{{ t('serviceBudget.state', { paid: money(row.budget.paid, row.currency), left: money(row.budget.left, row.currency) }) }}<template v-if="row.budget.dueDate && row.budget.left > 0">, {{ t('budget.dueBy', { date: dayText(row.budget.dueDate, locale) }) }}</template></p>
+          <div v-if="row.advanceUndecided" class="decide" data-testid="advance-decide">
+            <p class="warn">{{ t('serviceBudget.undecided', { paid: money(row.budget.paid, row.currency) }) }}</p>
+            <template v-if="mayChange">
+              <button type="button" class="link" :disabled="busy" @click="decide(row, 'REFUND')">{{ t('serviceBudget.refund') }}</button>
+              <button type="button" class="link" :disabled="busy" @click="decide(row, 'COST')">{{ t('serviceBudget.cost') }}</button>
+            </template>
+          </div>
+          <small v-else-if="row.advanceOutcome">{{ t(`serviceBudget.outcome.${row.advanceOutcome}`) }}</small>
           <small>{{ t('vendorPrices.taken.on', { date: dayText(row.agreedOn, locale) }) }}</small>
           <small v-if="row.cancellationTerms" class="terms">{{ t('vendorPrices.cancellation') }}: {{ row.cancellationTerms }}</small>
         </div>
         <div class="end">
           <strong v-if="row.amount != null">{{ money(row.amount, row.currency) }}</strong>
           <button type="button" class="link" :aria-label="`${t('serviceBooking.open')}: ${row.vendorName}, ${row.service}`" data-testid="service-book" @click="booking = row">{{ t('serviceBooking.open') }}</button>
-          <button v-if="mayChange" type="button" class="link" :aria-label="`${t('common.delete')}: ${row.vendorName}, ${row.service}`" @click="remove(row)">{{ t('common.delete') }}</button>
+          <button v-if="mayChange && row.state === 'CONFIRMED' && row.budget?.agreed !== row.amount" type="button" class="link" :aria-label="`${t('serviceBudget.open')}: ${row.vendorName}, ${row.service}`" data-testid="service-to-budget" @click="budgeting = row">{{ t('serviceBudget.open') }}</button>
+          <button v-if="mayChange && !row.budget" type="button" class="link" :aria-label="`${t('common.delete')}: ${row.vendorName}, ${row.service}`" @click="remove(row)">{{ t('common.delete') }}</button>
         </div>
       </li>
     </ul>
@@ -32,6 +42,8 @@
     <p v-if="problem && !open" class="err" role="alert">{{ problem }}</p>
 
     <ServiceBookingDialog :event-id="eventId" :event-date="eventDate" :service="booking" @close="booking = null" @saved="take" />
+
+    <ServiceToBudgetDialog :event-id="eventId" :service="budgeting" @close="budgeting = null" @saved="take" />
 
     <BaseModal :open="open" :title="t('vendorPrices.taken.add')" @close="open = false">
       <form id="take-service" class="form" novalidate @submit.prevent="save">
@@ -57,6 +69,7 @@ import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
 import ServiceBookingDialog from '@/components/agency/ServiceBookingDialog.vue'
+import ServiceToBudgetDialog from '@/components/agency/ServiceToBudgetDialog.vue'
 import { dayText } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import { agencyVendorsService } from '@/services/agencyVendors.service'
@@ -74,6 +87,7 @@ const loaded = ref(false)
 const failed = ref(false)
 const open = ref(false)
 const booking = ref(null)
+const budgeting = ref(null)
 const eventDate = ref('')
 const priceId = ref('')
 const quantity = ref(1)
@@ -92,6 +106,7 @@ function take(list) {
   rows.value = list
   open.value = false
   booking.value = null
+  budgeting.value = null
 }
 
 watch(() => props.eventId, load, { immediate: true })
@@ -145,6 +160,13 @@ function save() {
   return run(() => agencyVendorsService.take(props.eventId, { priceId: priceId.value, quantity: wanted }))
 }
 
+async function decide(row, outcome) {
+  const paid = money(row.budget.paid, row.currency)
+  if (await confirmDialog(t(`serviceBudget.confirm.${outcome}`, { paid, vendor: row.vendorName }))) {
+    await run(() => agencyVendorsService.decideAdvance(props.eventId, row.id, outcome))
+  }
+}
+
 async function remove(row) {
   if (await confirmDialog(t('vendorPrices.taken.confirmRemove', { vendor: row.vendorName, service: row.service }), { danger: true })) {
     await run(() => agencyVendorsService.giveUp(props.eventId, row.id))
@@ -170,6 +192,7 @@ async function remove(row) {
 .state.CONFIRMED { color: var(--green-ink, #245c3f); }
 .state.HOLD_EXPIRED, .state.DATE_CHANGED, .rows .warn { color: var(--rose-ink, #a4312a); }
 .rows .warn { margin: 4px 0; font-size: 14px; font-weight: 600; }
-.end { display: flex; align-items: center; gap: 16px; }
+.decide .link { margin-right: 16px; }
+.end { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .link { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 </style>
