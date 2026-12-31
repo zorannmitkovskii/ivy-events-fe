@@ -2553,7 +2553,8 @@
         "side": "Para ose pas ngjarjes",
         "before": "para ngjarjes",
         "after": "pas ngjarjes"
-      }
+      },
+      "replaceVendor": "Gjej zëvendësim: oferta dhe ofrues"
     },
     "listView": "Listë",
     "planView": "Plani i sallës",
@@ -8178,7 +8179,8 @@
       "OFFER_ACCEPTED": "Oferta u pranua: {name}, versioni {version}",
       "OFFER_RETURNED": "Klienti kërkon ndryshim të ofertës: {name}, versioni {version}",
       "CLIENT_MESSAGE": "{name} ju shkroi për „{title}“",
-      "CLIENT_GUEST_CHANGE": "{name} propozon ndryshim te të ftuarit e „{eventName}“"
+      "CLIENT_GUEST_CHANGE": "{name} propozon ndryshim te të ftuarit e „{eventName}“",
+      "VENDOR_CANCELLED": "{vendorName} anuloi: {service}"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -11758,5 +11760,62 @@
     "source": "Burimi",
     "send": "Dërgo për miratim",
     "confirmDelete": "Koleksioni „{name}“ do të fshihet. Fotot mbeten në tabelë, ndërsa versionet e dërguara te klienti."
+  },
+  "workOrder": {
+    "name": "Urdhër pune",
+    "title": "Urdhër pune për {vendor}",
+    "hint": "Ofruesi sheh vetëm këtë: pa çmime, mysafirë dhe ofrues të tjerë.",
+    "date": "Data",
+    "arrives": "Ardhja",
+    "ends": "Përfundimi",
+    "till": "deri në {time}",
+    "place": "Vendi",
+    "contact": "Kontakti në ditën e ngjarjes",
+    "phone": "Telefoni i kontaktit",
+    "duties": "Çfarë duhet bërë",
+    "files": "Dokumente",
+    "older": "Version më i vjetër i dokumentit",
+    "again": "Çdo ndryshim kërkon konfirmim të ri nga ofruesi. Linku mbetet i njëjtë.",
+    "make": "Krijo linkun",
+    "save": "Ruaj ndryshimet",
+    "needAll": "Plotësoni të gjitha fushat me yll.",
+    "state": {
+      "WAITING": "Pret konfirmim",
+      "CONFIRMED": "I konfirmuar",
+      "CHANGED": "I ndryshuar, pret konfirmim të ri",
+      "WITHDRAWN": "I tërhequr"
+    },
+    "version": "Versioni {n}",
+    "confirmed": "Konfirmoi: {name}, {date}",
+    "linkHint": "Dërgojani linkun ofruesit. Nuk duhet llogari. Vlen deri 30 ditë pas datës.",
+    "copy": "Kopjo linkun",
+    "copied": "Linku u kopjua",
+    "withdraw": "Tërhiq",
+    "confirmWithdraw": "Të tërhiqet urdhri i punës për {vendor}? Linku ndalet menjëherë.",
+    "message": "Përshëndetje, ky është urdhri i punës për {vendor}. Ju lutemi lexojeni dhe konfirmojeni:",
+    "outdated": "Termini i shërbimit ka ndryshuar, por urdhri i punës jo.",
+    "closed": "Ky urdhër pune nuk është i disponueshëm",
+    "closedHint": "Është tërhequr ose i ka kaluar afati. Kontaktoni agjencinë.",
+    "failed": "Urdhri i punës nuk u ngarkua",
+    "failedHint": "Kontrolloni lidhjen dhe provoni përsëri.",
+    "yourName": "Emri juaj",
+    "needName": "Shkruani emrin tuaj.",
+    "confirm": "Konfirmoj",
+    "thanks": "Urdhri i punës u konfirmua. Ju faleminderit.",
+    "changed": "Urdhri i punës ndryshoi pas konfirmimit tuaj. Lexojeni dhe konfirmojeni përsëri.",
+    "fileFailed": "Dokumenti nuk u shkarkua. Provoni përsëri."
+  },
+  "vendorRating": {
+    "rate": "Vlerëso",
+    "title": "Vlerësim për {vendor}",
+    "of": "Vlerësimet për {vendor}",
+    "hint": "E sheh vetëm ekipi juaj. Nuk del kurrë në profilin publik.",
+    "punctuality": "Saktësia",
+    "quality": "Cilësia",
+    "price": "Çmimi",
+    "comment": "Shënim",
+    "needAll": "Jepni notë nga 1 deri në 5 për të trija.",
+    "yours": "Vlerësimi juaj: saktësia {punctuality}, cilësia {quality}, çmimi {price}",
+    "sum": "Vlerësimi {average} nga 5 ({count})"
   }
 }

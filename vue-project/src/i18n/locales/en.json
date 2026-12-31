@@ -2733,7 +2733,8 @@
         "side": "Before or after the event",
         "before": "before the event",
         "after": "after the event"
-      }
+      },
+      "replaceVendor": "Find a replacement: quotes and vendors"
     },
     "listView": "List",
     "planView": "Floor plan",
@@ -8178,7 +8179,8 @@
       "OFFER_ACCEPTED": "Offer accepted: {name}, version {version}",
       "OFFER_RETURNED": "The client asks for changes to the offer: {name}, version {version}",
       "CLIENT_MESSAGE": "{name} wrote to you about “{title}”",
-      "CLIENT_GUEST_CHANGE": "{name} suggests a change to the guests of “{eventName}”"
+      "CLIENT_GUEST_CHANGE": "{name} suggests a change to the guests of “{eventName}”",
+      "VENDOR_CANCELLED": "{vendorName} cancelled: {service}"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -11758,5 +11760,62 @@
     "source": "Source",
     "send": "Send for approval",
     "confirmDelete": "The collection “{name}” will be deleted. The pictures stay on the board, and the versions already sent stay with the client."
+  },
+  "workOrder": {
+    "name": "Work order",
+    "title": "Work order for {vendor}",
+    "hint": "The vendor sees only this: no prices, guests or other vendors.",
+    "date": "Date",
+    "arrives": "Arrival",
+    "ends": "End",
+    "till": "until {time}",
+    "place": "Location",
+    "contact": "Contact on the day",
+    "phone": "Contact phone",
+    "duties": "What needs to be done",
+    "files": "Documents",
+    "older": "Older version of a document",
+    "again": "Every change asks the vendor to confirm again. The link stays the same.",
+    "make": "Create link",
+    "save": "Save changes",
+    "needAll": "Fill in all fields marked with an asterisk.",
+    "state": {
+      "WAITING": "Waiting for confirmation",
+      "CONFIRMED": "Confirmed",
+      "CHANGED": "Changed, waiting for a new confirmation",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "version": "Version {n}",
+    "confirmed": "Confirmed by {name}, {date}",
+    "linkHint": "Send the link to the vendor. No account needed. It works until 30 days after the date.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "withdraw": "Withdraw",
+    "confirmWithdraw": "Withdraw the work order for {vendor}? The link stops working at once.",
+    "message": "Hello, this is the work order for {vendor}. Please read and confirm it:",
+    "outdated": "The term of the service has changed, but the work order has not.",
+    "closed": "This work order is not available",
+    "closedHint": "It was withdrawn or has expired. Please contact the agency.",
+    "failed": "The work order did not load",
+    "failedHint": "Check your connection and try again.",
+    "yourName": "Your name",
+    "needName": "Enter your name.",
+    "confirm": "Confirm",
+    "thanks": "The work order is confirmed. Thank you.",
+    "changed": "The work order changed after you confirmed it. Read it and confirm again.",
+    "fileFailed": "The document did not download. Try again."
+  },
+  "vendorRating": {
+    "rate": "Rate",
+    "title": "Rating for {vendor}",
+    "of": "Ratings of {vendor}",
+    "hint": "Only your team sees it. It never appears on the public profile.",
+    "punctuality": "Punctuality",
+    "quality": "Quality",
+    "price": "Price",
+    "comment": "Note",
+    "needAll": "Give a mark from 1 to 5 for all three.",
+    "yours": "Your rating: punctuality {punctuality}, quality {quality}, price {price}",
+    "sum": "Rated {average} of 5 ({count})"
   }
 }
