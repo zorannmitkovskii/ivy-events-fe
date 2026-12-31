@@ -67,6 +67,12 @@
       </ul>
     </section>
 
+    <section v-if="view.gallery" class="card" data-testid="space-gallery">
+      <h2>{{ t('handover.gallery') }}</h2>
+      <p v-if="view.gallery.until" class="quiet">{{ t('eventFinish.galleryUntil', { date: dayText(view.gallery.until, locale) }) }}</p>
+      <a v-if="!preview" class="btn btn-ghost btn-sm" :href="view.gallery.url" target="_blank" rel="noopener">{{ t('handover.openGallery') }}</a>
+    </section>
+
     <ClientGuestList v-if="view.guests" :guests="view.guests" :may="!preview && view.level === 'DECIDE'" :busy="busy" @ask="(id, wish) => $emit('askGuest', id, wish)" @withdraw="$emit('withdrawGuest', $event)" />
 
     <slot />
@@ -104,7 +110,7 @@ const { t, locale } = useI18n()
 const waiting = computed(() => props.view.offers.filter((one) => one.open))
 const approvals = computed(() => props.view.approvals ?? [])
 const asked = computed(() => approvals.value.filter((one) => one.open))
-const empty = computed(() => !approvals.value.length && !props.view.tasks.length && !props.view.offers.length && !props.view.documents.length && !props.view.files?.length && !props.view.guests)
+const empty = computed(() => !approvals.value.length && !props.view.tasks.length && !props.view.offers.length && !props.view.documents.length && !props.view.files?.length && !props.view.guests && !props.view.gallery)
 /** What is ahead first, by day; what is finished last. */
 const tasks = computed(() => [...props.view.tasks].sort((a, b) => a.done - b.done || (a.date ?? '9').localeCompare(b.date ?? '9')))
 const approvalName = (one) => (one.kind === 'CONCEPT' ? `${t('approvals.kind.CONCEPT')}: ${one.title}` : one.kind ? t(`approvals.kind.${one.kind}`) : one.title)

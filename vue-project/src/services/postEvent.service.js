@@ -26,6 +26,11 @@ export const postEventService = {
     return api.post(`/events/${encodeURIComponent(eventId)}/post-event/send`);
   },
 
+  /** Again to those it did not reach, and to nobody else. */
+  retry(eventId) {
+    return api.post(`/events/${encodeURIComponent(eventId)}/post-event/retry`);
+  },
+
   cancel(eventId) {
     return api.del(`/events/${encodeURIComponent(eventId)}/post-event`);
   },

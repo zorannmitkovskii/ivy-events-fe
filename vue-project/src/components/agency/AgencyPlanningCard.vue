@@ -31,6 +31,11 @@
       <p class="planning__hint">{{ t("agencyPlanning.servicesApart") }}</p>
     </div>
 
+    <div v-if="action === 'archive' && (left?.tasks.length || left?.services.length)" data-testid="archive-left">
+      <h3 class="planning__sub">{{ t("eventFinish.beforeArchive") }}</h3>
+      <OpenWork :state="left" />
+    </div>
+
     <p v-if="error" class="planning__error" role="alert">{{ error }}</p>
     <ButtonMain v-if="action" variant="main" :disabled="busy" data-testid="planning-action" @click="run">
       {{ t(`agencyPlanning.${action}`) }}
@@ -42,7 +47,9 @@
 /** Whether this event takes a place in the agency's package, and the one step from here (AG-05). */
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import OpenWork from "@/components/dashboard/finish/OpenWork.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
+import { eventFinishService } from "@/services/eventFinish.service";
 import { agencyPlanningService } from "@/services/planning.agency";
 import { confirmDialog } from "@/composables/useConfirm";
 import { dayText } from "@/composables/useAdminNames";
@@ -58,6 +65,8 @@ const { t, locale } = useI18n();
 
 const planning = ref(null);
 const wasDraft = ref(false);
+/** What is not done yet, read before the event is put away (AG-108). */
+const left = ref(null);
 const busy = ref(false);
 const error = ref("");
 
@@ -79,7 +88,7 @@ const services = computed(() => (eventPackages.eventId === props.eventId ? event
 }));
 
 const action = computed(() => {
-  if (!planning.value.mayManage) return "";
+  if (!planning.value?.mayManage) return "";
   if (planning.value.state === "ACTIVE") return planning.value.mayArchive ? "archive" : "";
   if (full.value) return "";
   return planning.value.state === "DRAFT" ? "activate" : "restore";
@@ -94,6 +103,14 @@ watch(() => props.eventId, async (id) => {
   if (id !== props.eventId) return;
   planning.value = found;
   wasDraft.value = found?.state === "DRAFT";
+}, { immediate: true });
+
+watch(action, async (now) => {
+  left.value = null;
+  if (now !== "archive" || props.draftOnly) return;
+  const id = props.eventId;
+  const found = await eventFinishService.state(id).catch(() => null);
+  if (id === props.eventId) left.value = found;
 }, { immediate: true });
 
 async function run() {

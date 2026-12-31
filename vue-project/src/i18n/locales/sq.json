@@ -5143,7 +5143,10 @@
       "CRM_CLIENTS_EXPORTED": "Klientë të eksportuar",
       "PROPOSAL_RETURNED": "Oferta u kthye për ndryshim",
       "event_day_pack_taken": "U shkarkua fleta për ditën e eventit",
-      "event_guest_proposal_decided": "U përgjigj propozimit për të ftuarin"
+      "event_guest_proposal_decided": "U përgjigj propozimit për të ftuarin",
+      "EVENT_FINISHED": "Ngjarja u përfundua",
+      "EVENT_FINISH_UNDONE": "Ngjarja u rihap",
+      "EVENT_HANDED_OVER": "Materiale të dorëzuara te klienti"
     },
     "entities": {
       "event": "Ngjarje",
@@ -11588,7 +11591,8 @@
       "TASK": "Detyrat dhe afatet",
       "FILE": "Dokumentet",
       "GUEST_COUNTS": "Të ftuarit: vetëm numrat",
-      "GUEST_LIST": "Të ftuarit: lista me emra"
+      "GUEST_LIST": "Të ftuarit: lista me emra",
+      "GALLERY": "Fotografitë e mysafirëve"
     }
   },
   "clientTalks": {
@@ -11859,5 +11863,50 @@
     "who": "Doni të zgjidhni marrësit?",
     "each": "Dërgo mysafir pas mysafiri",
     "announce": "Shkruaj njoftim"
+  },
+  "eventFinish": {
+    "title": "Përfundo ngjarjen",
+    "doneTitle": "Ngjarja është përfunduar",
+    "doneOn": "Shënuar si e përfunduar: {date}",
+    "tasks": "Detyra të papërfunduara: {n}",
+    "services": "Shërbime ende të hapura: {n}",
+    "more": "dhe {n} të tjera",
+    "service": {
+      "ASKED": "i kërkuar",
+      "HELD": "i rezervuar",
+      "CONFIRMED": "ende për t'u kryer"
+    },
+    "toTasks": "Te detyrat",
+    "toVendors": "Te furnitorët",
+    "unrated": "Vlerëso furnitorë: {n}",
+    "contributions": "Kontribute në pritje të miratimit: {n}",
+    "toGallery": "Te galeria",
+    "nothing": "Nuk ka asgjë të hapur.",
+    "galleryUntil": "Galeria mund të shkarkohet deri më {date}.",
+    "galleryOpen": "Galeria mund të shkarkohet.",
+    "notOver": "Mund të përfundohet pasi të kalojë dita e ngjarjes.",
+    "keeps": "Përfundimi nuk fshin dhe nuk mbyll asgjë: galeria, dokumentet dhe linqet mbeten.",
+    "undo": "Ktheje si të papërfunduar",
+    "finish": "Përfundo ngjarjen",
+    "confirm": "Ngjarja do të shënohet si e përfunduar. Asgjë nuk fshihet dhe askujt nuk i dërgohet mesazh.",
+    "confirmOpen": "Ka gjëra të hapura. Ato mbeten të hapura dhe ngjarja do të shënohet si e përfunduar. Asgjë nuk fshihet dhe askujt nuk i dërgohet mesazh.",
+    "confirmSend": "Mesazhi do t'u dërgohet {n} mysafirëve. Dërgohet vetëm një herë.",
+    "mails": "Mesazhe për mysafirët",
+    "beforeArchive": "Mbetet e hapur"
+  },
+  "handover": {
+    "title": "Dorëzo te klienti",
+    "nobody": "Klienti ende nuk ka qasje në këtë ngjarje.",
+    "toClients": "Te klientët",
+    "empty": "Nuk ka dokumente as galeri për dorëzim.",
+    "hint": "Klienti sheh vetëm atë që zgjidhni. Ajo që është ndarë tashmë mbetet.",
+    "what": "Çfarë dorëzoni",
+    "whom": "Kujt",
+    "gallery": "Fotografitë e mysafirëve",
+    "noRight": "Nuk keni leje të ndani me klientët.",
+    "give": "Dorëzo",
+    "given": "U dorëzua. Klienti e sheh në hapësirën e tij.",
+    "confirm": "{names} do të ketë qasje në: {what}. Të dorëzohet?",
+    "openGallery": "Hape galerinë"
   }
 }

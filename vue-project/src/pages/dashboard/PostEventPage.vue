@@ -6,6 +6,10 @@
       </template>
     </PageHeader>
 
+    <EventFinishCard v-if="eventId" :event-id="String(eventId)" />
+    <HandoverCard v-if="eventId && isAgencyStaff" :event-id="String(eventId)" />
+
+    <h2 class="mails">{{ t('eventFinish.mails') }}</h2>
     <p v-if="settings.ranAt" class="sent-note" role="status">
       {{ t('postEvent.alreadySent', { n: settings.recipientsNotified ?? 0 }) }}
     </p>
@@ -97,23 +101,30 @@
       </button>
     </section>
 
+    <button v-if="settings.ranAt && preview?.failed" type="button" class="btn" :disabled="busy" data-testid="post-retry" @click="retry">{{ t('guestMail.retry', { n: preview.failed }) }}</button>
+
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </div>
 </template>
 
 <script setup>
 import { getErrorMessage } from '@/services/apiError'
+import EventFinishCard from '@/components/dashboard/finish/EventFinishCard.vue'
+import HandoverCard from '@/components/dashboard/finish/HandoverCard.vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { postEventService } from '@/services/postEvent.service'
 import { useAuthUser } from '@/composables/useAuthUser'
+import { hasRole } from '@/services/auth.service'
 
 const ACTIONS = ['THANK_YOU', 'GALLERY_ACCESS', 'VENDOR_REVIEW_REQUEST']
 const AUDIENCES = ['CHECKED_IN', 'CONFIRMED', 'EVERYONE']
 
 const { t, locale } = useI18n()
 const { eventId: currentEventId } = useAuthUser()
+const isAgencyStaff = computed(() => hasRole('AGENCY') || hasRole('AGENCY_MEMBER'))
 const eventId = currentEventId.value
 
 const settings = reactive({
@@ -181,7 +192,23 @@ async function refreshPreview() {
   }
 }
 
+/** Only what failed goes again; whoever got theirs gets nothing (AG-108). */
+async function retry() {
+  busy.value = true
+  error.value = ''
+  try {
+    await postEventService.retry(eventId)
+    await load()
+    await refreshPreview()
+  } catch (e) {
+    error.value = getErrorMessage(e)
+  } finally {
+    busy.value = false
+  }
+}
+
 async function sendNow() {
+  if (!(await confirmDialog(t('eventFinish.confirmSend', { n: preview.value.recipientsWithEmail }), { confirmLabel: t('postEvent.sendNow', { n: preview.value.recipientsWithEmail }) }))) return
   busy.value = true
   error.value = ''
   try {
@@ -218,35 +245,36 @@ function formatted(iso) {
 <style scoped>
 .post-event { display: flex; flex-direction: column; gap: 16px; padding: 4px; max-width: 640px; }
 .page-head h1 { margin: 0; font-size: 22px; }
-.sub { margin: 4px 0 0; font-size: 13px; color: #6b6b6b; }
+.sub { margin: 4px 0 0; font-size: 14px; opacity: 0.85; }
+.mails { margin: 12px 0 0; font-size: 18px; }
 
 .sent-note { padding: 10px 14px; border-radius: 8px; background: #e6f2e2; color: #2f6b28; font-size: 13px; margin: 0; }
-.cancelled-note { padding: 10px 14px; border-radius: 8px; background: #f0efe9; color: #6b6b6b; font-size: 13px; margin: 0; }
+.cancelled-note { padding: 10px 14px; border-radius: 8px; background: var(--card); color: inherit; font-size: 13px; margin: 0; }
 
-.config { border: 1px solid #ece8e0; border-radius: 10px; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.config { border: 1px solid var(--line, #ece8e0); border-radius: 10px; background: var(--card); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 .config:disabled { opacity: 0.6; }
 
 .actions-list { display: flex; flex-direction: column; gap: 8px; }
 .row { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; }
-.check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.check { display: flex; gap: 8px; align-items: center; min-height: 44px; font-size: 14px; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
-.field input, .field select { padding: 8px 10px; border: 1px solid #ddd8cf; border-radius: 8px; font-size: 14px; }
+.field input, .field select { padding: 8px 10px; border: 1px solid var(--line, #ddd8cf); border-radius: 8px; background: var(--card); color: inherit; font-size: 16px; min-height: 44px; }
 
 .buttons { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 
-.preview { padding: 16px; border-radius: 10px; background: #faf8f4; }
+.preview { padding: 16px; border-radius: 10px; background: var(--card); }
 .preview h2 { margin: 0 0 10px; font-size: 15px; }
 .preview dl { margin: 0; display: flex; gap: 24px; flex-wrap: wrap; }
-.preview dt { font-size: 12px; color: #6b6b6b; }
+.preview dt { font-size: 13px; opacity: 0.85; }
 .preview dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; }
 .preview dd.warn { color: #8f6d1f; }
 .warn-note { margin: 10px 0 0; font-size: 12.5px; color: #8f6d1f; }
 
 .error { font-size: 13px; color: #a3271f; }
 
-.btn { padding: 9px 16px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-ivy); font-size: 14px; cursor: pointer; }
+.btn { align-self: flex-start; min-height: 44px; padding: 9px 16px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-ivy); font-size: 14px; cursor: pointer; }
 .btn:disabled { opacity: 0.5; cursor: default; }
-.link-btn { border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 13px; padding: 0; }
+.link-btn { border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 14px; padding: 0; min-height: 44px; }
 .link-btn.danger { color: #a3271f; }
 
 .visually-hidden {

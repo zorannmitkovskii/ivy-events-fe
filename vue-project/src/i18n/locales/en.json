@@ -5143,7 +5143,10 @@
       "CRM_CLIENTS_EXPORTED": "Clients exported",
       "PROPOSAL_RETURNED": "Offer sent back for changes",
       "event_day_pack_taken": "Day sheet downloaded",
-      "event_guest_proposal_decided": "Answered a guest suggestion"
+      "event_guest_proposal_decided": "Answered a guest suggestion",
+      "EVENT_FINISHED": "Event finished",
+      "EVENT_FINISH_UNDONE": "Event reopened",
+      "EVENT_HANDED_OVER": "Materials given to a client"
     },
     "entities": {
       "event": "Event",
@@ -11588,7 +11591,8 @@
       "TASK": "Tasks and dates",
       "FILE": "Documents",
       "GUEST_COUNTS": "Guests: numbers only",
-      "GUEST_LIST": "Guests: list with names"
+      "GUEST_LIST": "Guests: list with names",
+      "GALLERY": "Guests' photos"
     }
   },
   "clientTalks": {
@@ -11859,5 +11863,50 @@
     "who": "Want to choose who gets it?",
     "each": "Send guest by guest",
     "announce": "Write an announcement"
+  },
+  "eventFinish": {
+    "title": "Finish the event",
+    "doneTitle": "The event is finished",
+    "doneOn": "Marked as finished: {date}",
+    "tasks": "Tasks not done: {n}",
+    "services": "Services still open: {n}",
+    "more": "and {n} more",
+    "service": {
+      "ASKED": "asked for",
+      "HELD": "on hold",
+      "CONFIRMED": "still to come"
+    },
+    "toTasks": "To the tasks",
+    "toVendors": "To the vendors",
+    "unrated": "Rate vendors: {n}",
+    "contributions": "Contributions waiting for approval: {n}",
+    "toGallery": "To the gallery",
+    "nothing": "Nothing is open.",
+    "galleryUntil": "The gallery can be downloaded until {date}.",
+    "galleryOpen": "The gallery can be downloaded.",
+    "notOver": "It can be finished once the day of the event has passed.",
+    "keeps": "Finishing deletes and closes nothing: the gallery, documents and links stay.",
+    "undo": "Mark as not finished",
+    "finish": "Finish the event",
+    "confirm": "The event will be marked as finished. Nothing is deleted and nobody is sent a message.",
+    "confirmOpen": "Some things are still open. They stay open and the event will be marked as finished. Nothing is deleted and nobody is sent a message.",
+    "confirmSend": "The message will go to {n} guests. It is sent only once.",
+    "mails": "Messages to the guests",
+    "beforeArchive": "Still open"
+  },
+  "handover": {
+    "title": "Give to the client",
+    "nobody": "The client has no access to this event yet.",
+    "toClients": "To the clients",
+    "empty": "There are no documents and no gallery to give.",
+    "hint": "The client sees only what you choose. What is already shared stays.",
+    "what": "What you give",
+    "whom": "To whom",
+    "gallery": "Guests' photos",
+    "noRight": "You may not share with clients.",
+    "give": "Give",
+    "given": "Given. The client sees it in their space.",
+    "confirm": "{names} will get access to: {what}. Give it?",
+    "openGallery": "Open the gallery"
   }
 }
