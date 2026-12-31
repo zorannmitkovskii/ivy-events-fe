@@ -769,7 +769,7 @@ defineExpose({ openCreate })
 .bulk-btn {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 13px; font-weight: 500; background: #fff; color: var(--ink-2);
+  font-size: 13px; font-weight: 500; background: var(--card); color: var(--ink-2);
   cursor: pointer; transition: all 0.15s;
 }
 .bulk-btn:hover { background: var(--sunken); }
@@ -794,7 +794,7 @@ defineExpose({ openCreate })
 .btn-create {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 10px 20px; border: none; border-radius: 10px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.2s;
 }
@@ -805,14 +805,14 @@ defineExpose({ openCreate })
 .search-input {
   width: 100%; padding: 9px 14px 9px 38px;
   border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: #fff; outline: none;
+  font-size: 14px; background: var(--card); outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .search-input:focus { border-color: var(--brand-main); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
 
 .filter-select {
   padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: #fff; cursor: pointer; outline: none; min-width: 140px;
+  font-size: 14px; background: var(--card); cursor: pointer; outline: none; min-width: 140px;
 }
 .filter-select:focus { border-color: var(--brand-main); }
 
@@ -825,7 +825,7 @@ defineExpose({ openCreate })
   border-radius: 10px; color: #dc2626; font-size: 14px; font-weight: 500;
 }
 
-.table-card { background: #fff; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,0.04); overflow: hidden; }
+.table-card { background: var(--card); border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,0.04); overflow: hidden; }
 .table-wrap { overflow-x: auto; }
 
 .table { width: 100%; border-collapse: collapse; text-align: left; }
@@ -886,7 +886,7 @@ defineExpose({ openCreate })
 .action-btn {
   width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
   display: inline-flex; align-items: center; justify-content: center;
-  cursor: pointer; transition: all 0.15s; background: #fff; color: var(--ink-2);
+  cursor: pointer; transition: all 0.15s; background: var(--card); color: var(--ink-2);
 }
 
 .action-btn:focus-visible { outline: 2px solid var(--brand-main); outline-offset: 2px; }
@@ -901,12 +901,12 @@ defineExpose({ openCreate })
 
 .pg-btn {
   padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 13px; font-weight: 500; background: #fff; color: var(--ink-2);
+  font-size: 13px; font-weight: 500; background: var(--card); color: var(--ink-2);
   cursor: pointer; transition: all 0.15s;
 }
 .pg-btn:hover:not(:disabled) { background: var(--sunken); }
 .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.pg-btn--active { background: var(--brand-main); color: #fff; border-color: var(--brand-main); }
+.pg-btn--active { background: var(--brand-main); color: var(--on-ivy); border-color: var(--brand-main); }
 .pg-btn--active:hover { background: var(--brand-dark); }
 
 /* ---- Dialog ---- */
@@ -918,7 +918,7 @@ defineExpose({ openCreate })
 }
 
 .dialog {
-  background: #fff; border-radius: 16px;
+  background: var(--card); border-radius: 16px;
   width: 100%; max-width: 580px; max-height: 90vh;
   display: flex; flex-direction: column;
   box-shadow: 0 20px 60px rgba(0,0,0,0.15);
@@ -958,7 +958,7 @@ defineExpose({ openCreate })
 
 .form-input {
   padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 14px; background: #fff; outline: none;
+  font-size: 14px; background: var(--card); outline: none;
   transition: border-color 0.2s;
 }
 .form-input:focus { border-color: var(--brand-main); }
@@ -987,14 +987,14 @@ defineExpose({ openCreate })
 
 .btn-cancel {
   padding: 9px 20px; border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 500;
+  background: var(--card); color: var(--ink-2); font-size: 14px; font-weight: 500;
   cursor: pointer; transition: all 0.15s;
 }
 .btn-cancel:hover { background: var(--sunken); }
 
 .btn-save {
   padding: 9px 24px; border: none; border-radius: 8px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.2s;
 }

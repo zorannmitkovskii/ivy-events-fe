@@ -185,18 +185,18 @@ onMounted(load)
 </script>
 
 <style scoped>
-.vendor-plans { display: grid; gap: 16px; }
+.vendor-plans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .head h1 { margin: 0; }
 .sub, .muted { color: var(--ink-3); }
 .small { font-size: 13px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.tabs { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.filters.tabs { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .filters button {
-  padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer;
+  padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); cursor: pointer;
 }
-.filters button[aria-pressed='true'] { background: var(--brand-main); border-color: var(--brand-main); color: #fff; }
-.table-wrap { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; background: #fff; }
+.filters button[aria-pressed='true'] { background: var(--brand-main); border-color: var(--brand-main); color: var(--on-ivy); }
+.table-wrap { min-width: 0; overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; background: var(--card); }
 .table th, .table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--sunken); vertical-align: top; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .pill { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--sunken); }
@@ -204,7 +204,7 @@ onMounted(load)
 .pill.hidden { background: #fdecee; color: #8a1020; }
 .pill.active { background: #e3f2e8; color: #1E3D30; }
 .pill.exempt { background: #e8eefc; color: #23408e; }
-.extend { display: grid; gap: 10px; max-width: 480px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.extend { display: grid; gap: 10px; max-width: 480px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .extend h2 { margin: 0; font-size: 17px; }
 .field { display: grid; gap: 4px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; }

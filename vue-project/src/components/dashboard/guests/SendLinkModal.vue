@@ -149,7 +149,7 @@ async function share() {
   padding: 10px 18px;
   border: 1px solid var(--dash-cream-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   color: inherit;
   font: inherit;
   text-decoration: none;

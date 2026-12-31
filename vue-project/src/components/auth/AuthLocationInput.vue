@@ -586,7 +586,7 @@ function loadGoogleMaps() {
   top: 50%;
   transform: translateY(-50%);
   border: 1px solid var(--neutral-300);
-  background: #ffffff;
+  background: var(--card);
   color: var(--brand-main);
   border-radius: 10px;
   padding: 8px 10px;
@@ -614,7 +614,7 @@ function loadGoogleMaps() {
   left: 0;
   right: 0;
   z-index: 100;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--neutral-300);
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
@@ -681,7 +681,7 @@ function loadGoogleMaps() {
 
 .btn-locate {
   border: 1px solid var(--neutral-300);
-  background: #fff;
+  background: var(--card);
   border-radius: 10px;
   padding: 10px 12px;
   display: inline-flex;

@@ -369,7 +369,7 @@ function readable(value) {
 .sent { padding: 10px 14px; border-radius: 8px; background: #e6f2e2; color: #2f6b28; font-size: 14px; }
 
 .btn { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand);
-  color: #fff; font-size: 15px; cursor: pointer; }
+  color: var(--on-ivy); font-size: 15px; cursor: pointer; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .error { grid-column: 1 / -1; margin: 0; font-size: 13px; color: #a3271f; }
 

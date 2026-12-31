@@ -129,7 +129,7 @@ h3 {margin:20px 0 6px;font-size:16px}
 .link label {display:block;margin-bottom:6px;font-size:14px}
 .link > div {display:flex;flex-wrap:wrap;gap:8px}
 .input {flex:1 1 240px;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:16px}
-.btn {display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--brand);color:#fff;font-size:14px;cursor:pointer}
+.btn {display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--brand);color: var(--on-ivy);font-size:14px;cursor:pointer}
 .player {display:block;width:100%;height:352px;margin-top:14px;border:0;border-radius:12px}
 .hint {margin:0 0 12px;color:var(--ink-3);font-size:14px}
 .hint a {color:var(--ivy);text-decoration:underline}

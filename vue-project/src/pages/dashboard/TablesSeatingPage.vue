@@ -231,5 +231,5 @@ async function sendNotification() {
   background: #fff; color: var(--ink-3); font-family: inherit; font-size: 13px;
   font-weight: 600; cursor: pointer;
 }
-.view-switch button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.view-switch button.on { background: var(--brand); border-color: var(--brand); color: var(--on-ivy); }
 </style>

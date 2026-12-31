@@ -141,7 +141,7 @@ function activate(event) {
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--brand-main, #0b0b0b);
-  color: #fff;
+  color: var(--on-ivy);
   font-size: 0.72rem;
   font-weight: 700;
   text-align: center;

@@ -68,5 +68,5 @@ const open = computed(() => steps.value.filter((step) => !step.done))
 .setup__label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .is-done .setup__label { color: var(--ink-2, #4b5a52); }
 .setup__mark { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1.5px solid var(--ink-3, #8a948e); border-radius: 50%; font-size: 13px; }
-.is-done .setup__mark { border-color: var(--ivy, #1f4d3a); background: var(--ivy, #1f4d3a); color: #fff; }
+.is-done .setup__mark { border-color: var(--ivy, #1f4d3a); background: var(--ivy, #1f4d3a); color: var(--on-ivy); }
 </style>

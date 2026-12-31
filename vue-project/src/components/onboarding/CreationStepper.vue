@@ -244,7 +244,7 @@ const summary = computed(() => {
 .cstep__item--complete .cstep__marker {
   background: var(--brand-main, #334338);
   border-color: var(--brand-main, #334338);
-  color: #fff;
+  color: var(--on-ivy);
 }
 
 .cstep__item--error .cstep__marker {

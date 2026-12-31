@@ -619,7 +619,7 @@ function formatCategory(cat) {
   gap: 8px;
   padding: 10px 20px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-ivy);
   border: none;
   border-radius: 10px;
   font-size: 14px;
@@ -711,7 +711,7 @@ function formatCategory(cat) {
 
 .view-switch button + button { border-left: 1px solid var(--line); }
 .view-switch button:hover { color: #1a1a1a; }
-.view-switch button.on { background: var(--brand); color: #fff; }
+.view-switch button.on { background: var(--brand); color: var(--on-ivy); }
 .view-switch button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 
 .sr-only {

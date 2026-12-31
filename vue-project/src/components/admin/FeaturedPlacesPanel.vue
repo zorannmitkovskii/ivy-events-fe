@@ -156,7 +156,7 @@ onMounted(() => {
 .featured-places { display: grid; gap: 16px; }
 .muted { color: var(--ink-3); }
 .small { font-size: 13px; }
-.grant, .group { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; }
+.grant, .group { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); min-width: 0; }
 .grant { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
 .grant h2 { grid-column: 1 / -1; }
 h2 { margin: 0; font-size: 17px; }

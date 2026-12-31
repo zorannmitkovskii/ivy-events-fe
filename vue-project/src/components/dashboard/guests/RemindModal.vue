@@ -94,7 +94,7 @@ li button {
   padding: 8px 14px;
   border: 1px solid var(--dash-cream-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   font: inherit;
   cursor: pointer;
 }

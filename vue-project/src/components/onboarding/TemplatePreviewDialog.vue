@@ -519,7 +519,7 @@ onBeforeUnmount(() => {
 .tpd__btn--primary {
   background: var(--brand-main, #334338);
   border-color: var(--brand-main, #334338);
-  color: #fff;
+  color: var(--on-ivy);
 }
 
 .tpd__device:focus-visible,

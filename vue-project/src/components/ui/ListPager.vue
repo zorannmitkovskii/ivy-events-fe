@@ -91,6 +91,6 @@ function go(target) {
 }
 .pg-btn:hover:not(:disabled) { background: var(--sunken); }
 .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.pg-btn--active { background: var(--brand-main); color: #fff; border-color: var(--brand-main); }
+.pg-btn--active { background: var(--brand-main); color: var(--on-ivy); border-color: var(--brand-main); }
 .pg-gap { padding: 6px 4px; color: var(--ink-3); }
 </style>

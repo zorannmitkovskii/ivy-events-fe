@@ -279,7 +279,7 @@ function emitChange() {
   padding: 6px 16px;
   border: 2px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   font-size: 14px;
   font-weight: 500;
   color: var(--ink-2);

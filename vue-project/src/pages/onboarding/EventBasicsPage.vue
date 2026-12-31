@@ -570,7 +570,7 @@ function onBack() {
   border: none;
   border-radius: 12px;
   background: var(--brand-main, #334338);
-  color: #fff;
+  color: var(--on-ivy);
   font: inherit;
   font-size: 15px;
   font-weight: 600;

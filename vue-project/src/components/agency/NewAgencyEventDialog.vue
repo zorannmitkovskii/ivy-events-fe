@@ -270,13 +270,13 @@ async function create() {
 .nae__kind:has(input:checked) { border-color: var(--brand); background: var(--mist-2, #f2f6f3); }
 .nae .nae__kind > span { display: grid; margin: 0; font-weight: 400; }
 .nae__kind small, .nae__note { opacity: 0.8; font-size: 14px; }
-.nae input:not([type='radio']), .nae select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
+.nae input:not([type='radio']), .nae select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: var(--card); color: inherit; font: inherit; font-size: 16px; }
 .nae [aria-invalid='true'] { border-color: #a4312a; }
 .nae p { margin: 0; }
 .nae a, .nae__link { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; }
 .nae__link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .nae__do { min-height: 44px; padding: 0 20px; border: 1px solid var(--line, #ddd); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.nae__do--main { background: var(--brand); border-color: var(--brand); color: #fff; }
+.nae__do--main { background: var(--brand); border-color: var(--brand); color: var(--on-ivy); }
 .nae__do:disabled { opacity: 0.6; cursor: default; }
 .nae__error { color: #a4312a; font-size: 14px; }
 </style>

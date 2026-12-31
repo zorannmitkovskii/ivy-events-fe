@@ -154,7 +154,7 @@ function sendAnother() {
   padding: 8px 16px; border: 1px solid #ddd8cf; border-radius: 999px;
   background: #fff; cursor: pointer; font-size: 14px;
 }
-.type-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+.type-btn.active { background: var(--brand); color: var(--on-ivy); border-color: var(--brand); }
 
 .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
 .field input, .field textarea {
@@ -162,7 +162,7 @@ function sendAnother() {
   font-size: 16px; font-family: inherit;
 }
 
-.btn { padding: 12px 20px; border: 0; border-radius: 10px; background: var(--brand); color: #fff; font-size: 16px; cursor: pointer; }
+.btn { padding: 12px 20px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-ivy); font-size: 16px; cursor: pointer; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .link-btn { border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 14px; }
 

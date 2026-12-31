@@ -99,8 +99,8 @@ async function load() {
 .page-head h1 { margin: 0; font-size: 1.5rem; }
 .sub { color: #666; margin: 0.25rem 0 1rem; }
 .windows { display: flex; gap: 0.4rem; margin-bottom: 1.25rem; }
-.chip { border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 0.25rem 0.75rem; cursor: pointer; font-size: 0.85rem; }
-.chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+.chip { border: 1px solid #ddd; background: var(--card); border-radius: 999px; padding: 0.25rem 0.75rem; cursor: pointer; font-size: 0.85rem; }
+.chip.active { background: var(--brand); color: var(--on-ivy); border-color: var(--brand); }
 .error { color: #b3261e; }
 .funnel { display: flex; gap: 2rem; flex-wrap: wrap; margin: 0 0 1rem; }
 .funnel dt { font-size: 0.8rem; color: #777; }

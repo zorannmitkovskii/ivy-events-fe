@@ -432,7 +432,7 @@ async function saveEdit() {
   padding: 7px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
@@ -443,7 +443,7 @@ async function saveEdit() {
 .status-tabs button.active {
   background: var(--brand-main, #1e3d30);
   border-color: var(--brand-main, #1e3d30);
-  color: #fff;
+  color: var(--on-ivy);
 }
 
 .tab-count {
@@ -457,8 +457,8 @@ async function saveEdit() {
 }
 
 .active .tab-count {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: rgba(128, 128, 128, 0.35);
+  color: inherit;
 }
 
 .tab-count.attention {
@@ -504,14 +504,14 @@ async function saveEdit() {
   padding: 5px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   font-size: 13px;
   cursor: pointer;
 }
 
 .action:hover:not(:disabled) { background: var(--sunken); }
 .action:disabled { opacity: 0.45; cursor: not-allowed; }
-.action.primary { background: var(--brand-main, #1e3d30); border-color: var(--brand-main, #1e3d30); color: #fff; }
+.action.primary { background: var(--brand-main, #1e3d30); border-color: var(--brand-main, #1e3d30); color: var(--on-ivy); }
 .action.primary:hover:not(:disabled) { opacity: 0.9; background: var(--brand-main, #1e3d30); }
 .action.danger { color: #b91c1c; border-color: #fecaca; }
 
@@ -520,7 +520,7 @@ async function saveEdit() {
   display: flex; align-items: center; justify-content: center; padding: 24px;
 }
 .dialog {
-  background: #fff; border-radius: 16px; width: 100%; max-width: 560px;
+  background: var(--card); border-radius: 16px; width: 100%; max-width: 560px;
   max-height: 90vh; display: flex; flex-direction: column;
 }
 .dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 24px; border-bottom: 1px solid var(--line); }

@@ -846,7 +846,7 @@ function onBack() {
 
 .start-card__action--main {
   background: var(--brand-main, #334338);
-  color: #fff;
+  color: var(--on-ivy);
 }
 
 .start-card__action:focus-visible,
@@ -1108,7 +1108,7 @@ function onBack() {
   border: none;
   border-radius: 12px;
   background: var(--brand-main, #334338);
-  color: #fff;
+  color: var(--on-ivy);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;

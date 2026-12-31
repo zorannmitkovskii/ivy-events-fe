@@ -190,7 +190,7 @@ async function submit() {
   border: none;
   border-radius: 10px;
   background: var(--brand-main);
-  color: #fff;
+  color: var(--on-ivy);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;

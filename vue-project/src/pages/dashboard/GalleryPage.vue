@@ -673,7 +673,7 @@ onBeforeUnmount(() => {
   gap: 6px;
   padding: 8px 16px;
   border: 1.5px solid #fecaca;
-  background: #fff;
+  background: var(--card);
   border-radius: 9px;
   font-size: 13px;
   font-weight: 600;

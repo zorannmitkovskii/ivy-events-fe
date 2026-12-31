@@ -457,7 +457,7 @@ function emitUpdate(item, original = item) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--neutral-200, var(--line));
   border-radius: 6px;
   cursor: pointer;
@@ -537,7 +537,7 @@ function emitUpdate(item, original = item) {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   transition: transform 0.2s ease;
 }

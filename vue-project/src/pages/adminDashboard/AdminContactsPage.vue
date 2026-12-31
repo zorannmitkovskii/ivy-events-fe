@@ -178,7 +178,7 @@ const { momentDay: formatDate } = useAdminNames()
 
 .filter-select {
   padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: #fff; cursor: pointer; outline: none; min-width: 160px;
+  font-size: 14px; background: var(--card); cursor: pointer; outline: none; min-width: 160px;
 }
 .filter-select:focus { border-color: var(--brand-main); }
 
@@ -215,12 +215,12 @@ const { momentDay: formatDate } = useAdminNames()
 
 .pg-btn {
   padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 13px; font-weight: 500; background: #fff; color: var(--ink-2);
+  font-size: 13px; font-weight: 500; background: var(--card); color: var(--ink-2);
   cursor: pointer; transition: all 0.15s;
 }
 .pg-btn:hover:not(:disabled) { background: var(--sunken); }
 .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.pg-btn--active { background: var(--brand-main); color: #fff; border-color: var(--brand-main); }
+.pg-btn--active { background: var(--brand-main); color: var(--on-ivy); border-color: var(--brand-main); }
 .pg-btn--active:hover { background: var(--brand-dark); }
 
 /* Modal content */
@@ -231,7 +231,7 @@ const { momentDay: formatDate } = useAdminNames()
 
 .btn-cancel {
   padding: 9px 20px; border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 500;
+  background: var(--card); color: var(--ink-2); font-size: 14px; font-weight: 500;
   cursor: pointer; transition: all 0.15s;
 }
 .btn-cancel:hover { background: var(--sunken); }

@@ -286,7 +286,7 @@ const when = (value) => moment(value, { seconds: true })
 .filters .error { grid-column: 1 / -1; margin: 0; }
 
 .btn { min-height: 36px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: inherit; font-size: 13.5px; cursor: pointer; }
-.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-ivy); }
 .btn:disabled { opacity: .5; cursor: default; }
 
 .table-wrap { overflow-x: auto; }

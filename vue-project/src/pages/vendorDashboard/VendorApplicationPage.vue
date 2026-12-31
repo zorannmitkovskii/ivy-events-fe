@@ -208,7 +208,7 @@ function readable(value) {
 
 .buttons { display: flex; gap: 14px; align-items: center; }
 .btn { align-self: flex-start; padding: 9px 16px; border: 0; border-radius: 8px;
-  background: var(--brand); color: #fff; font-size: 14px; cursor: pointer; }
+  background: var(--brand); color: var(--on-ivy); font-size: 14px; cursor: pointer; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .link-btn { border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 13px; padding: 0; }
 .link-btn:disabled { opacity: 0.5; cursor: default; }

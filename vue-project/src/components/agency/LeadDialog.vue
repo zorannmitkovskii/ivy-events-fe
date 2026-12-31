@@ -135,7 +135,7 @@ function save() {
 .lead-form .wide { grid-column: 1 / -1; }
 .lead-form label { display: grid; }
 .lead-form label > span { margin-bottom: 6px; font-weight: 600; font-size: 14px; }
-.lead-form input, .lead-form select, .lead-form textarea { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
+.lead-form input, .lead-form select, .lead-form textarea { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: var(--card); color: inherit; font: inherit; font-size: 16px; }
 .lead-form textarea { padding: 10px 12px; resize: vertical; }
 .lead-form [aria-invalid='true'] { border-color: #a4312a; }
 .lead-form__error { margin: 0; color: #a4312a; font-size: 14px; }
@@ -143,6 +143,6 @@ function save() {
 
 /* The dialog is drawn outside the page, where the workspace's buttons have no style. */
 .dialog-btn { min-height: 44px; padding: 0 20px; border: 1px solid var(--line, #ddd); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.dialog-btn--main { background: var(--brand); border-color: var(--brand); color: #fff; }
+.dialog-btn--main { background: var(--brand); border-color: var(--brand); color: var(--on-ivy); }
 .dialog-btn:disabled { opacity: 0.6; cursor: default; }
 </style>

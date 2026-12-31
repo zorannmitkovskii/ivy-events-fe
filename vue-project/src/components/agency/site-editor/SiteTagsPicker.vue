@@ -95,7 +95,7 @@ onMounted(async () => {
 .se-chip.on {
   border-color: var(--ivy);
   background: var(--ivy);
-  color: #fff;
+  color: var(--on-ivy);
 }
 
 .se-chip:disabled {

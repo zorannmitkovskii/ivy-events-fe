@@ -233,13 +233,13 @@ defineExpose({ addFrom })
 .own-form .wide { grid-column: 1 / -1; }
 .own-form label { display: grid; }
 .own-form label > span { margin-bottom: 6px; font-weight: 600; font-size: 14px; }
-.own-form input, .own-form select, .own-form textarea { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
+.own-form input, .own-form select, .own-form textarea { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: var(--card); color: inherit; font: inherit; font-size: 16px; }
 .own-form textarea { padding: 10px 12px; resize: vertical; }
 .own-form [aria-invalid='true'] { border-color: #a4312a; }
 .own-form p { margin: 0; font-size: 14px; }
 .own__private { opacity: 0.8; }
 .dialog-btn { min-height: 44px; padding: 0 20px; border: 1px solid var(--line, #ddd); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.dialog-btn--main { background: var(--brand); border-color: var(--brand); color: #fff; }
+.dialog-btn--main { background: var(--brand); border-color: var(--brand); color: var(--on-ivy); }
 .dialog-btn:disabled { opacity: 0.6; cursor: default; }
 @media (max-width: 520px) {
   .own-form { grid-template-columns: minmax(0, 1fr); }

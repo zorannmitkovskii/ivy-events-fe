@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
 
 .ivy-modal {
   position: relative;
-  background: #ffffff;
+  background: var(--card);
   border-radius: 16px;
   width: calc(100% - 32px);
   max-width: 520px;
@@ -209,7 +209,7 @@ onBeforeUnmount(() => {
 
 .ivy-modal__close {
   border: 1px solid var(--brand-dark);
-  background: #ffffff;
+  background: var(--card);
   border-radius: 10px;
   padding: 6px 10px;
   cursor: pointer;

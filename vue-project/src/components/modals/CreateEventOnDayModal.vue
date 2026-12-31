@@ -240,7 +240,7 @@ async function submit() {
   cursor: pointer;
   color: inherit;
 }
-.type.on { background: var(--brand, #1f3d2b); color: #fff; border-color: transparent; }
+.type.on { background: var(--brand, #1f3d2b); color: var(--on-ivy); border-color: transparent; }
 
 .error { margin: 0; font-size: 13px; color: #9b3d36; }
 
@@ -253,6 +253,6 @@ async function submit() {
   cursor: pointer;
   font-size: 14px;
 }
-.btn--primary { background: var(--brand, #1f3d2b); color: #fff; border-color: transparent; }
+.btn--primary { background: var(--brand, #1f3d2b); color: var(--on-ivy); border-color: transparent; }
 .btn:disabled { opacity: .55; cursor: default; }
 </style>

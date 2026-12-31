@@ -235,10 +235,10 @@ async function remove(row) {
 .price { font-size: 15px; font-weight: 700; white-space: nowrap; }
 .actions { display: flex; justify-content: flex-end; gap: 6px; }
 .btn, .btn-main { padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
-.btn { border: 1px solid var(--line); background: #fff; color: var(--ink-2); }
+.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink-2); }
 .btn:hover { background: var(--sunken); }
 .btn--danger { color: #dc2626; }
-.btn-main { border: 1px solid var(--brand-main); background: var(--brand-main); color: #fff; }
+.btn-main { border: 1px solid var(--brand-main); background: var(--brand-main); color: var(--on-ivy); }
 .btn-main:hover { background: var(--brand-dark); }
 .btn:disabled, .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
 .link { border: none; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
@@ -247,7 +247,7 @@ async function remove(row) {
 .field { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: none; font-size: 14px; }
 .field legend, .field > span { padding: 0; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .field input:not([type='radio'], [type='checkbox']), .field select, .field textarea {
-  width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff;
+  width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--card);
 }
 .language { display: flex; align-items: center; gap: 10px; }
 .language span { width: 24px; font-size: 12px; font-weight: 700; color: var(--ink-3); }

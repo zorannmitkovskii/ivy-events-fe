@@ -216,7 +216,7 @@ function truncate(str, len) {
 .btn-create {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 10px 20px; border: none; border-radius: 10px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.2s;
 }
@@ -226,7 +226,7 @@ function truncate(str, len) {
 
 .btn-add {
   padding: 9px 18px; border: none; border-radius: 10px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.15s;
 }
@@ -236,7 +236,7 @@ function truncate(str, len) {
 .spinner { width: 20px; height: 20px; border: 2.5px solid var(--line); border-top-color: var(--brand-main); border-radius: 50%; animation: spin 0.6s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.table-card { background: #fff; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,0.04); overflow: hidden; }
+.table-card { background: var(--card); border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,0.04); overflow: hidden; }
 .table-wrap { overflow-x: auto; }
 
 .table { width: 100%; border-collapse: collapse; text-align: left; }
@@ -274,12 +274,12 @@ function truncate(str, len) {
 
 .pg-btn {
   padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 13px; font-weight: 500; background: #fff; color: var(--ink-2);
+  font-size: 13px; font-weight: 500; background: var(--card); color: var(--ink-2);
   cursor: pointer; transition: all 0.15s;
 }
 .pg-btn:hover:not(:disabled) { background: var(--sunken); }
 .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.pg-btn--active { background: var(--brand-main); color: #fff; border-color: var(--brand-main); }
+.pg-btn--active { background: var(--brand-main); color: var(--on-ivy); border-color: var(--brand-main); }
 .pg-btn--active:hover { background: var(--brand-dark); }
 
 /* Modal form */
@@ -288,13 +288,13 @@ function truncate(str, len) {
 .form-label { font-size: 12px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
 .form-input {
   padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: #fff; outline: none;
+  font-size: 14px; background: var(--card); outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .form-input:focus { border-color: var(--brand-main); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
 .form-textarea {
   padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: #fff; outline: none; resize: vertical;
+  font-size: 14px; background: var(--card); outline: none; resize: vertical;
   transition: border-color 0.2s, box-shadow 0.2s; font-family: inherit;
 }
 .form-textarea:focus { border-color: var(--brand-main); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
@@ -305,14 +305,14 @@ function truncate(str, len) {
 
 .btn-cancel {
   padding: 9px 20px; border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 500;
+  background: var(--card); color: var(--ink-2); font-size: 14px; font-weight: 500;
   cursor: pointer; transition: all 0.15s;
 }
 .btn-cancel:hover { background: var(--sunken); }
 
 .btn-save {
   padding: 9px 20px; border: none; border-radius: 8px;
-  background: var(--brand-main); color: #fff; font-size: 14px; font-weight: 600;
+  background: var(--brand-main); color: var(--on-ivy); font-size: 14px; font-weight: 600;
   cursor: pointer; transition: all 0.15s;
 }
 .btn-save:hover { filter: brightness(0.95); }

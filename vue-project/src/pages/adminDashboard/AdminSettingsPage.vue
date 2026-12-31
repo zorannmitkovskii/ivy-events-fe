@@ -228,7 +228,7 @@ async function save() {
 .page-subtitle { font-size: 14px; color: var(--ink-3); margin: 4px 0 0; }
 
 .panel {
-  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
   padding: 20px; margin-bottom: 18px;
 }
 .panel h3 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
@@ -238,7 +238,7 @@ async function save() {
 .config-link {
   display: flex; gap: 10px; align-items: flex-start;
   padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
-  text-decoration: none; color: inherit; background: #fff;
+  text-decoration: none; color: inherit; background: var(--card);
   transition: border-color 120ms ease;
 }
 .config-link:hover { border-color: var(--brand-main); }
@@ -257,14 +257,14 @@ async function save() {
 .risk-form input[type="number"] { min-width: 120px; }
 .risk-form button {
   padding: 9px 18px; border: none; border-radius: 8px;
-  background: var(--brand-main); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--brand-main); color: var(--on-ivy); font-size: 14px; font-weight: 600; cursor: pointer;
 }
 .risk-form button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .found { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .found button {
   min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; color: var(--ink-2); font-size: 14px; cursor: pointer; text-align: left;
+  background: var(--card); color: var(--ink-2); font-size: 14px; cursor: pointer; text-align: left;
 }
 .found button[aria-pressed="true"] { border-color: var(--brand-main); font-weight: 600; }
 .chosen { margin-top: 18px; }

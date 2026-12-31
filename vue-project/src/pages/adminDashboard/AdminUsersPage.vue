@@ -133,12 +133,12 @@ async function saveDiscount() {
 .btn-create {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 10px 20px; border: none; border-radius: 10px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.2s;
 }
 .btn-create--outline {
-  background: #fff; color: var(--brand-main);
+  background: var(--card); color: var(--brand-main);
   border: 1px solid var(--brand-main);
 }
 .btn-create--outline:hover { background: #f5f3ff; }
@@ -152,7 +152,7 @@ async function saveDiscount() {
 }
 
 .dialog {
-  background: #fff; border-radius: 16px;
+  background: var(--card); border-radius: 16px;
   width: 100%; max-width: 580px; max-height: 90vh;
   display: flex; flex-direction: column;
   box-shadow: 0 20px 60px rgba(0,0,0,0.15);
@@ -179,7 +179,7 @@ async function saveDiscount() {
 
 .form-input {
   padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 14px; background: #fff; outline: none;
+  font-size: 14px; background: var(--card); outline: none;
   transition: border-color 0.2s;
 }
 .form-input:focus { border-color: var(--brand-main); }
@@ -203,14 +203,14 @@ async function saveDiscount() {
 
 .btn-cancel {
   padding: 9px 20px; border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 500;
+  background: var(--card); color: var(--ink-2); font-size: 14px; font-weight: 500;
   cursor: pointer; transition: all 0.15s;
 }
 .btn-cancel:hover { background: var(--sunken); }
 
 .btn-save {
   padding: 9px 24px; border: none; border-radius: 8px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.2s;
 }

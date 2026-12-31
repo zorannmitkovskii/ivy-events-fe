@@ -296,7 +296,7 @@ function closeWorkload() {
   border: 1px solid #fde68a; border-radius: 10px; padding: 8px 12px; }
 .loading { padding: 40px 0; text-align: center; color: var(--ink-3); }
 
-.table-card { background: #fff; border-radius: 14px; border: 1px solid var(--line); overflow: hidden; }
+.table-card { background: var(--card); border-radius: 14px; border: 1px solid var(--line); overflow: hidden; }
 .table { width: 100%; border-collapse: collapse; text-align: left; }
 .table thead tr { background: var(--sunken); border-bottom: 1px solid var(--line); }
 .table th { padding: 12px 20px; font-size: 11px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; vertical-align: top; }
@@ -328,13 +328,13 @@ function closeWorkload() {
 .role-select { padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; margin-right: 8px; }
 .action {
   padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; font-size: 13px; cursor: pointer;
+  background: var(--card); font-size: 13px; cursor: pointer;
 }
 .action:hover { background: var(--sunken); }
 
 .pagination-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
 .pagination-btns { display: flex; gap: 4px; }
-.pg-btn { padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; }
+.pg-btn { padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; cursor: pointer; }
 .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .dialog-overlay {
@@ -342,7 +342,7 @@ function closeWorkload() {
   display: flex; align-items: center; justify-content: center; padding: 24px;
 }
 .dialog {
-  background: #fff; border-radius: 16px; width: 100%; max-width: 620px;
+  background: var(--card); border-radius: 16px; width: 100%; max-width: 620px;
   max-height: 90vh; display: flex; flex-direction: column;
 }
 .dialog-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--line); }

@@ -308,7 +308,7 @@ function onTimeChange(item, hour, minute) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--neutral-200, var(--line));
   border-radius: 6px;
   cursor: pointer;

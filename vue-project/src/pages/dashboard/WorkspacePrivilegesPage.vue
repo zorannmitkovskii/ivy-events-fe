@@ -244,7 +244,7 @@ function messageOf(e) {
   cursor: pointer;
   font-size: 14px;
 }
-.btn--primary { background: var(--brand, #1f3d2b); color: #fff; border-color: transparent; }
+.btn--primary { background: var(--brand, #1f3d2b); color: var(--on-ivy); border-color: transparent; }
 .btn:disabled { opacity: .55; cursor: default; }
 
 @media (max-width: 560px) {

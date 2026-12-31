@@ -158,7 +158,7 @@ watch([selectedHeading, selectedBody], () => {
   padding: 10px 14px;
   border: 2px solid transparent;
   border-radius: 6px;
-  background: #fff;
+  background: var(--card);
   font-size: 16px;
   color: var(--ink-2);
   cursor: pointer;

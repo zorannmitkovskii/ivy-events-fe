@@ -320,7 +320,7 @@ async function arriveByName(guest) {
 
 .hidden-note, .empty { font-size: 12px; color: #6b6b6b; margin: 6px 0 0; }
 
-.btn { padding: 9px 16px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-size: 14px; cursor: pointer; }
+.btn { padding: 9px 16px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-ivy); font-size: 14px; cursor: pointer; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .link-btn { border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 13px; padding: 0; }
 

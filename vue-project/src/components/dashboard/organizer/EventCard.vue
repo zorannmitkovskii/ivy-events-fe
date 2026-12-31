@@ -205,7 +205,7 @@ const heroStyle = computed(() => {
 .overdue { margin: 0; font-size: 0.8rem; color: #a05a1e; font-weight: 600; }
 
 .actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 0.5rem; }
-.open { background: var(--brand); color: #fff; border: 0; border-radius: 6px; padding: 0.4rem 0.8rem; cursor: pointer; font-size: 0.85rem; }
+.open { background: var(--brand); color: var(--on-ivy); border: 0; border-radius: 6px; padding: 0.4rem 0.8rem; cursor: pointer; font-size: 0.85rem; }
 
 .status { font-size: 0.7rem; padding: 0.15rem 0.45rem; border-radius: 4px; background: #eee; color: #666; }
 .status--activated { background: #dceedd; color: #2f6b36; }

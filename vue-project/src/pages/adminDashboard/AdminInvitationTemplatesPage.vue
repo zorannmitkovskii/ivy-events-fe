@@ -324,7 +324,7 @@ async function confirmDelete(row) {
 .btn-create {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 10px 20px; border: none; border-radius: 10px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.2s;
 }
@@ -334,13 +334,13 @@ async function confirmDelete(row) {
 
 .filter-select {
   padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: #fff; cursor: pointer; outline: none; min-width: 160px;
+  font-size: 14px; background: var(--card); cursor: pointer; outline: none; min-width: 160px;
 }
 .filter-select:focus { border-color: var(--brand-main); }
 
 .btn-add {
   padding: 9px 18px; border: none; border-radius: 10px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.15s; white-space: nowrap;
 }
@@ -372,7 +372,7 @@ async function confirmDelete(row) {
 .switch__track { width: 36px; height: 20px; padding: 2px; border-radius: 10px; background: var(--ink-4); transition: background 0.15s; }
 .switch__thumb { display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
 .switch[aria-checked="true"] .switch__track { background: var(--brand-main); }
-.switch[aria-checked="true"] .switch__thumb { transform: translateX(16px); }
+.switch[aria-checked="true"] .switch__thumb { background: var(--on-ivy); transform: translateX(16px); }
 .toggle-error { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: 14px; }
 
 .td-actions { text-align: right; }
@@ -393,12 +393,12 @@ async function confirmDelete(row) {
 
 .pg-btn {
   padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 13px; font-weight: 500; background: #fff; color: var(--ink-2);
+  font-size: 13px; font-weight: 500; background: var(--card); color: var(--ink-2);
   cursor: pointer; transition: all 0.15s;
 }
 .pg-btn:hover:not(:disabled) { background: var(--sunken); }
 .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.pg-btn--active { background: var(--brand-main); color: #fff; border-color: var(--brand-main); }
+.pg-btn--active { background: var(--brand-main); color: var(--on-ivy); border-color: var(--brand-main); }
 .pg-btn--active:hover { background: var(--brand-dark); }
 
 /* Modal form */
@@ -407,7 +407,7 @@ async function confirmDelete(row) {
 .form-label { font-size: 12px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
 .form-input {
   padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: #fff; outline: none;
+  font-size: 14px; background: var(--card); outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .form-input:focus { border-color: var(--brand-main); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
@@ -435,14 +435,14 @@ async function confirmDelete(row) {
 
 .btn-cancel {
   padding: 9px 20px; border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 500;
+  background: var(--card); color: var(--ink-2); font-size: 14px; font-weight: 500;
   cursor: pointer; transition: all 0.15s;
 }
 .btn-cancel:hover { background: var(--sunken); }
 
 .btn-save {
   padding: 9px 20px; border: none; border-radius: 8px;
-  background: var(--brand-main); color: #fff; font-size: 14px; font-weight: 600;
+  background: var(--brand-main); color: var(--on-ivy); font-size: 14px; font-weight: 600;
   cursor: pointer; transition: all 0.15s;
 }
 .btn-save:hover { filter: brightness(0.95); }

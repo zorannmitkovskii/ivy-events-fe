@@ -129,7 +129,7 @@ defineProps({
   padding: 9px 18px;
   border-radius: 8px;
   background: var(--brand-main, #0b0b0b);
-  color: #fff;
+  color: var(--on-ivy);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;

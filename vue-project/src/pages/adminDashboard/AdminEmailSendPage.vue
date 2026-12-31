@@ -271,7 +271,7 @@ async function send() {
 .btn-send {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 10px 20px; border: none; border-radius: 10px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.2s;
 }
@@ -283,7 +283,7 @@ async function send() {
 /* Config bar */
 .config-bar {
   display: flex; gap: 16px; padding: 16px 20px;
-  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
   margin-bottom: 20px; flex-wrap: wrap; align-items: flex-end;
 }
 .config-field { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
@@ -291,14 +291,14 @@ async function send() {
 .config-label { font-size: 12px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
 .config-input {
   padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: #fff; outline: none;
+  font-size: 14px; background: var(--card); outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .config-input:focus { border-color: var(--brand-main); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
 
 .filter-select {
   padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: #fff; cursor: pointer; outline: none; min-width: 160px;
+  font-size: 14px; background: var(--card); cursor: pointer; outline: none; min-width: 160px;
 }
 .filter-select:focus { border-color: var(--brand-main); }
 
@@ -327,12 +327,12 @@ async function send() {
 
 .pg-btn {
   padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 13px; font-weight: 500; background: #fff; color: var(--ink-2);
+  font-size: 13px; font-weight: 500; background: var(--card); color: var(--ink-2);
   cursor: pointer; transition: all 0.15s;
 }
 .pg-btn:hover:not(:disabled) { background: var(--sunken); }
 .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.pg-btn--active { background: var(--brand-main); color: #fff; border-color: var(--brand-main); }
+.pg-btn--active { background: var(--brand-main); color: var(--on-ivy); border-color: var(--brand-main); }
 .pg-btn--active:hover { background: var(--brand-dark); }
 
 .consent { font-size: 13px; }

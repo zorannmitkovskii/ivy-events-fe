@@ -449,6 +449,6 @@ async function confirmLoss() {
 
 /* The dialog is drawn outside the page, where the workspace's buttons have no style. */
 .dialog-btn { min-height: 44px; padding: 0 20px; border: 1px solid var(--line, #ddd); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.dialog-btn--main { background: var(--brand); border-color: var(--brand); color: #fff; }
+.dialog-btn--main { background: var(--brand); border-color: var(--brand); color: var(--on-ivy); }
 .dialog-btn:disabled { opacity: 0.6; cursor: default; }
 </style>

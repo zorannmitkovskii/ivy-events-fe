@@ -490,14 +490,14 @@ async function remove(pkg) {
 .section-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .section-tabs button {
   padding: 9px 18px; border: 1px solid var(--line); border-radius: 999px;
-  background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--card); color: var(--ink-2); font-size: 14px; font-weight: 600; cursor: pointer;
 }
-.section-tabs button[aria-pressed="true"] { background: var(--brand-main); border-color: var(--brand-main); color: #fff; }
+.section-tabs button[aria-pressed="true"] { background: var(--brand-main); border-color: var(--brand-main); color: var(--on-ivy); }
 
 .btn-create {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 10px 20px; border: none; border-radius: 10px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.2s;
 }
@@ -505,7 +505,7 @@ async function remove(pkg) {
 
 .filter-select {
   padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: #fff; cursor: pointer; outline: none; min-width: 160px;
+  font-size: 14px; background: var(--card); cursor: pointer; outline: none; min-width: 160px;
 }
 .filter-select:focus { border-color: var(--brand-main); }
 
@@ -546,12 +546,12 @@ async function remove(pkg) {
 
 .pg-btn {
   padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 13px; font-weight: 500; background: #fff; color: var(--ink-2);
+  font-size: 13px; font-weight: 500; background: var(--card); color: var(--ink-2);
   cursor: pointer; transition: all 0.15s;
 }
 .pg-btn:hover:not(:disabled) { background: var(--sunken); }
 .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.pg-btn--active { background: var(--brand-main); color: #fff; border-color: var(--brand-main); }
+.pg-btn--active { background: var(--brand-main); color: var(--on-ivy); border-color: var(--brand-main); }
 .pg-btn--active:hover { background: var(--brand-dark); }
 
 /* ---- Dialog ---- */
@@ -563,7 +563,7 @@ async function remove(pkg) {
 }
 
 .dialog {
-  background: #fff; border-radius: 16px;
+  background: var(--card); border-radius: 16px;
   width: 100%; max-width: 620px; max-height: 90vh;
   display: flex; flex-direction: column;
   box-shadow: 0 20px 60px rgba(0,0,0,0.15);
@@ -602,7 +602,7 @@ async function remove(pkg) {
 
 .form-input {
   padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 14px; background: #fff; outline: none;
+  font-size: 14px; background: var(--card); outline: none;
   transition: border-color 0.2s;
 }
 .form-input:focus { border-color: var(--brand-main); }
@@ -660,14 +660,14 @@ async function remove(pkg) {
 
 .btn-cancel {
   padding: 9px 20px; border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 500;
+  background: var(--card); color: var(--ink-2); font-size: 14px; font-weight: 500;
   cursor: pointer; transition: all 0.15s;
 }
 .btn-cancel:hover { background: var(--sunken); }
 
 .btn-save {
   padding: 9px 24px; border: none; border-radius: 8px;
-  background: var(--brand-main); color: #fff;
+  background: var(--brand-main); color: var(--on-ivy);
   font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.2s;
 }

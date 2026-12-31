@@ -142,11 +142,11 @@ async function mark(row, finished) {
 .muted { margin: 0; color: var(--ink-3); font-size: 14px; }
 .small { font-size: 13px; }
 .switch { display: flex; gap: 8px; margin: 16px 0; }
-.switch button { padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 600; cursor: pointer; }
-.switch button[aria-pressed='true'] { background: var(--brand-main); border-color: var(--brand-main); color: #fff; }
+.switch button { padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink-2); font-size: 14px; font-weight: 600; cursor: pointer; }
+.switch button[aria-pressed='true'] { background: var(--brand-main); border-color: var(--brand-main); color: var(--on-ivy); }
 .btn, .btn-main { padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
-.btn { border: 1px solid var(--line); background: #fff; color: var(--ink-2); }
-.btn-main { border: 1px solid var(--brand-main); background: var(--brand-main); color: #fff; }
+.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink-2); }
+.btn-main { border: 1px solid var(--brand-main); background: var(--brand-main); color: var(--on-ivy); }
 .btn:disabled, .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
 .link { border: none; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
 .error { margin: 0; padding: 8px 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; color: #b91c1c; font-size: 14px; }

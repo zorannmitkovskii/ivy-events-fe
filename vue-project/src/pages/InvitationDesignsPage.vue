@@ -531,7 +531,7 @@ const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.4 4.5 6.9 4.5c2.2 0 3.9 1.2 5
 .ivy-site .choice-style {display:block;border:0;padding:0}
 .ivy-site .choice-style summary {display:inline-flex;align-items:center;gap:8px;min-height:44px;width:auto;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-family:var(--ui);font-size:15px;font-weight:600;cursor:pointer}
 .choice-style summary::after {margin:0 !important}
-.choice-style summary b {display:grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--ivy);color:#fff;font-size:13px}
+.choice-style summary b {display:grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--ivy);color: var(--on-ivy);font-size:13px}
 .choice-style .choice-name {display:none}
 .ivy-site .choice-style .filters {margin-top:12px}
 .to-guide {margin:28px 0 0;text-align:center}

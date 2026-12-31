@@ -385,7 +385,7 @@ const errorMessage = computed(() =>
 
 .btn {
   height: 32px; padding: 0 14px; border: none; border-radius: 8px;
-  background: var(--brand); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+  background: var(--brand); color: var(--on-ivy); font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .link-btn {

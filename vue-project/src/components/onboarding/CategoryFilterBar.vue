@@ -67,7 +67,7 @@ const activeLabel = computed(() => {
 
 .pill--active {
   background: var(--brand-main, #2E7D32);
-  color: #fff;
+  color: var(--on-ivy);
   border-color: var(--brand-main, #2E7D32);
 }
 

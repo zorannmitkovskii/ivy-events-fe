@@ -163,7 +163,7 @@ async function decide(item, decision) {
 .meta { margin: 0.2rem 0; font-size: 0.85rem; color: #555; }
 .actions { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.4rem; flex-wrap: wrap; }
 .actions input { flex: 1 1 200px; padding: 0.35rem 0.5rem; border: 1px solid #ddd; border-radius: 6px; }
-.btn { padding: 0.45rem 0.9rem; border: 0; border-radius: 6px; background: var(--brand); color: #fff; cursor: pointer; }
+.btn { padding: 0.45rem 0.9rem; border: 0; border-radius: 6px; background: var(--brand); color: var(--on-ivy); cursor: pointer; }
 .link-btn { background: none; border: 0; color: var(--brand); cursor: pointer; padding: 0; font-size: 0.85rem; }
 .link-btn.danger { color: #b3261e; }
 .link-btn:disabled { color: #bbb; cursor: default; }

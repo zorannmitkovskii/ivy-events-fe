@@ -292,7 +292,7 @@ defineExpose({ focusBack: () => backRef.value?.focus() });
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   transition: transform 0.2s;
 }
@@ -317,7 +317,7 @@ defineExpose({ focusBack: () => backRef.value?.focus() });
   padding: 0 10px;
   border: 1px solid var(--line-2);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink-2);
   font: inherit;
   font-size: 13px;

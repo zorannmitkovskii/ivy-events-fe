@@ -286,7 +286,7 @@ function mediaSrc(item) {
   padding: 7px 14px; border: 1px solid #ece8e0; border-radius: 999px;
   background: #fff; cursor: pointer; font-size: 13px;
 }
-.tabs button.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+.tabs button.active { background: var(--brand); color: var(--on-ivy); border-color: var(--brand); }
 .count { margin-left: 6px; font-weight: 600; }
 
 .queue { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -307,7 +307,7 @@ function mediaSrc(item) {
 
 .error { font-size: 13px; color: #a3271f; }
 
-.btn { padding: 7px 14px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-size: 13px; cursor: pointer; }
+.btn { padding: 7px 14px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-ivy); font-size: 13px; cursor: pointer; }
 .link-btn { border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 13px; padding: 0; }
 .link-btn.danger { color: #a3271f; }
 .wall-open { display: inline-flex; align-items: center; justify-self: start; margin-top: 10px; text-decoration: none; }
