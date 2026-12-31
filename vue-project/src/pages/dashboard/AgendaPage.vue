@@ -5,11 +5,15 @@ import { useI18n } from "vue-i18n";
 import { useAgenda } from "@/composables/useAgenda.js";
 import { withoutUnsavedExamples } from "@/utils/creationSteps";
 import InvitationSectionPreview from "@/components/dashboard/InvitationSectionPreview.vue";
+import ProgrammePanel from "@/components/agency/programme/ProgrammePanel.vue";
+import { hasRole } from "@/services/auth.service";
+import { onboardingStore } from "@/store/onboarding.store";
 
 /**
  * "Програма" in the menu (TD-06 §6): what the invitation's programme holds,
  * read only. It is changed in the invitation's editor ("Edit in the
- * invitation", section=agendaList).
+ * invitation", section=agendaList). The agency works by the same programme, so
+ * for its staff the page is the whole day, theirs and the guests' (AG-103).
  */
 const { t, te, locale } = useI18n();
 
@@ -42,11 +46,15 @@ function visibilityOf(item) {
   return value && te(`agenda.visibility.${value}`) ? t(`agenda.visibility.${value}`) : "";
 }
 
-onMounted(loadAgenda);
+const forStaff = computed(() => (hasRole("AGENCY") || hasRole("AGENCY_MEMBER")) && Boolean(onboardingStore.eventId));
+
+onMounted(() => { if (!forStaff.value) loadAgenda(); });
 </script>
 
 <template>
+  <ProgrammePanel v-if="forStaff" :key="String(onboardingStore.eventId)" :event-id="String(onboardingStore.eventId)" />
   <InvitationSectionPreview
+    v-else
     :title="t('agenda.title')"
     section="agendaList"
     :loading="loading"

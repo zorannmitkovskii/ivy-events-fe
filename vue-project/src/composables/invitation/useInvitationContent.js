@@ -133,6 +133,9 @@ export function createInvitationContent(ctx) {
   /*  Time-parsing helper                                             */
   /* ================================================================ */
 
+  /** An item after midnight belongs to the same evening: it comes last. */
+  const minutesOf = (item) => parseTimeToMinutes(item.time || item.startTime || '') + (item.nextDay ? 24 * 60 : 0);
+
   function parseTimeToMinutes(str) {
     if (!str) return 0;
     const m = str.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
@@ -385,7 +388,7 @@ export function createInvitationContent(ctx) {
     // Agenda -> schedule timeline
     if (Array.isArray(data.agenda) && (data.agenda.length || guestView)) {
       const sorted = [...data.agenda].sort(
-        (a, b) => parseTimeToMinutes(a.time || a.startTime || '') - parseTimeToMinutes(b.time || b.startTime || '')
+        (a, b) => minutesOf(a) - minutesOf(b)
       );
       config.scheduleEvents = sorted.map((a) => {
         const time = a.time || a.startTime || '';
@@ -398,8 +401,8 @@ export function createInvitationContent(ctx) {
           timeValue,
           timePeriod,
           type:        typeKey,
-          title:       typeKey ? t('agenda.types.' + typeKey) : '',
-          description: a.description || '',
+          title:       typeKey ? t('agenda.types.' + typeKey) : (a.description || ''),
+          description: typeKey ? a.description || '' : '',
         };
       });
     }
@@ -713,7 +716,7 @@ export function createInvitationContent(ctx) {
         return true;
       });
       const sorted = [...unique].sort(
-        (a, b) => parseTimeToMinutes(a.time || a.startTime || '') - parseTimeToMinutes(b.time || b.startTime || '')
+        (a, b) => minutesOf(a) - minutesOf(b)
       );
       config.scheduleEvents = sorted.map(a => {
         const time = a.time || a.startTime || '';
@@ -726,8 +729,8 @@ export function createInvitationContent(ctx) {
           timeValue,
           timePeriod,
           type:        typeKey,
-          title:       typeKey ? t('agenda.types.' + typeKey) : '',
-          description: descriptionOf(a, 'agenda'),
+          title:       typeKey ? t('agenda.types.' + typeKey) : descriptionOf(a, 'agenda'),
+          description: typeKey ? descriptionOf(a, 'agenda') : '',
         };
       });
     }, { deep: true });

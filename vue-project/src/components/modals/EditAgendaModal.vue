@@ -38,13 +38,13 @@
             @click.stop="toggleExpand(item.id || 'example-' + idx)"
           >
             <span class="item-type">
-              {{ t(`agenda.types.${item.type}`) }}
+              {{ nameOf(item) }}
               <span v-if="isUnsavedExample(item, 'agenda')" class="example-badge" data-testid="example-badge">{{ t('editSection.guide.examples.badge') }}</span>
             </span>
             <span class="item-time" v-if="!isExpanded(item.id || 'example-' + idx)">{{ item.time || '' }}</span>
           </button>
           <div class="item-actions">
-            <button v-if="!noAdd" class="icon-btn icon-btn--danger" type="button" :aria-label="t('editSection.a11y.deleteItem', { item: t(`agenda.types.${item.type}`) })" @click.stop="emit('delete', item.id, item)">
+            <button v-if="!noAdd" class="icon-btn icon-btn--danger" type="button" :aria-label="t('editSection.a11y.deleteItem', { item: nameOf(item) })" @click.stop="emit('delete', item.id, item)">
               <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
               </svg>
@@ -153,6 +153,9 @@ watch(() => props.hidden, () => {
   focusAfter = null;
   if (target) nextTick(() => (target === "hidden" ? hiddenNotice : emptyNotice).value?.focusAction());
 });
+
+// An activity the agency wrote in the programme has a name of its own and no kind (AG-103).
+const nameOf = (item) => (item.type ? t(`agenda.types.${item.type}`) : item.description);
 
 const guideId = `${useId()}-programme-guide`;
 // INV-503: ids that tie each item's toggle, labels and fields together.
