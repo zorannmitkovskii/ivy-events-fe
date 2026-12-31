@@ -12693,5 +12693,55 @@
     "failed": "The offer did not load",
     "failedHint": "Check your connection and try again.",
     "private": "Whoever has this link can answer the offer. Do not share it."
+  },
+  "servicePackage": {
+    "covers": "What the price covers",
+    "quantity": "Included",
+    "unit": "Counted in",
+    "unitOf": {
+      "HOUR": "Hours",
+      "PERSON": "People",
+      "PIECE": "Pieces"
+    },
+    "oneOf": {
+      "HOUR": "hour",
+      "PERSON": "person",
+      "PIECE": "piece"
+    },
+    "oneMore": {
+      "HOUR": "One more hour",
+      "PERSON": "One more person"
+    },
+    "covered": {
+      "HOUR": "hours included: {n}",
+      "PERSON": "people included: {n}"
+    },
+    "moreOf": {
+      "HOUR": "{name}: additional hours",
+      "PERSON": "{name}: additional people"
+    },
+    "extras": "Extras",
+    "extrasOf": "extras: {names}",
+    "addExtra": "Add an extra",
+    "price": "Price",
+    "unitHint": "piece, hour…",
+    "fromList": "Add from the price list",
+    "pick": "Choose a service",
+    "city": "Place",
+    "total": "Total",
+    "use": "Put in the offer",
+    "toMinimum": "Up to the minimum order",
+    "because": "Rule “{name}”: {when}",
+    "byHand": {
+      "PRICE": "The service has no price in the list. Write it in the offer.",
+      "MORE": "There is no price for the additional part. Write it in the offer.",
+      "TRAVEL": "The place is outside your regions. Enter a travel price (0 if there is no charge)."
+    },
+    "otherCurrency": "The offer is in another currency. Remove its items or enter this by hand."
+  },
+  "priceRules": {
+    "since": "from {day}",
+    "until": "until {day}",
+    "always": "always"
   }
 }

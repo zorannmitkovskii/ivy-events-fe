@@ -183,7 +183,7 @@
           </form>
 
           <!-- A client without an account answers the offer on its own link. -->
-          <VendorQuotePanel v-if="selected.status !== 'DECLINED'" :inquiry-id="selected.id" :offer-path="selected.offerPath || ''" :may-write="can('vendor:quotes')" @changed="refresh" />
+          <VendorQuotePanel v-if="selected.status !== 'DECLINED'" :inquiry-id="selected.id" :offer-path="selected.offerPath || ''" :job="job" :may-write="can('vendor:quotes')" @changed="refresh" />
           <form class="own-note" @submit.prevent="saveNote">
             <label class="field">
               <span>{{ t('vendorWork.inbox.ownNote') }}</span>
@@ -538,6 +538,9 @@ const isAnonymous = (inquiry) => (inquiry.source || 'IVY') !== 'IVY'
 
 /** Somebody the vendor wrote down without an e-mail can only be called. */
 const mayWrite = computed(() => !isByHand(selected.value) || !!selected.value?.contactEmail)
+
+/** What an offer can be priced from without asking the client again. */
+const job = computed(() => ({ day: selected.value?.eventDate?.slice(0, 10) || '', city: selected.value?.location || '', guests: selected.value?.guestCount || null }))
 
 const awaitsDecision = computed(() => selected.value?.source === 'IVY' && selected.value?.status === 'SENT')
 

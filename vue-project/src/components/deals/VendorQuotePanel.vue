@@ -31,6 +31,7 @@
       <form v-if="editing" class="editor" novalidate @submit.prevent="showPreview">
         <template v-if="!preview">
         <label class="fld"><span>{{ t('deals.form.title') }}</span><input v-model.trim="draft.title" type="text" maxlength="200" data-testid="quote-name"></label>
+        <ServicePicker :job="job" @use="fillFrom" />
         <fieldset v-for="(item, index) in draft.items" :key="item.key" class="line">
           <legend>{{ t('deals.form.item', { n: index + 1 }) }}</legend>
           <label class="fld line__what"><span>{{ t('deals.form.description') }}</span><input v-model.trim="item.description" type="text" maxlength="200" :data-testid="`item-description-${index}`"></label>
@@ -42,7 +43,7 @@
         </fieldset>
         <button type="button" :disabled="draft.items.length >= 50" class="deal-btn" @click="addItem">{{ t('deals.form.addItem') }}</button>
         <div class="pair">
-          <label class="fld"><span>{{ t('deals.travel') }}</span><input v-model.number="draft.travelAmount" type="number" min="0" step="any" data-testid="quote-travel"></label>
+          <label class="fld"><span>{{ t('deals.travel') }}</span><input v-model.number="draft.travelAmount" type="number" min="0" step="any" data-testid="quote-travel"><small v-if="travelByHand" class="failed">{{ t('servicePackage.byHand.TRAVEL') }}</small></label>
           <label class="fld"><span>{{ t('deals.discount') }}</span><input v-model.number="draft.discountAmount" type="number" min="0" step="any"></label>
           <label class="fld"><span>{{ t('deals.form.currency') }}</span><select v-model="draft.currency"><option value="MKD">MKD</option><option value="EUR">EUR</option></select></label>
           <label class="fld"><span>{{ t('quotes.deposit') }}</span><input v-model.number="draft.depositAmount" type="number" min="0" step="any"></label>
@@ -76,6 +77,7 @@ import { useI18n } from 'vue-i18n'
 import HoldTerm from '@/components/deals/HoldTerm.vue'
 import OfferVersions from '@/components/deals/OfferVersions.vue'
 import OfferSheet from '@/components/deals/OfferSheet.vue'
+import ServicePicker from '@/components/deals/ServicePicker.vue'
 import BookingCard from '@/components/deals/BookingCard.vue'
 import { bookingsService } from '@/services/bookings.service'
 import { quotesService } from '@/services/quotes.service'
@@ -89,6 +91,8 @@ const props = defineProps({
   mayWrite: { type: Boolean, default: true },
   /** Where a client without an account reads the offer; empty for everybody else. */
   offerPath: { type: String, default: '' },
+  /** What the request says about the job: { day, city, guests }. */
+  job: { type: Object, default: () => ({}) },
 })
 const emit = defineEmits(['changed'])
 
@@ -170,7 +174,26 @@ function startEditing() {
   })
   invalid.value = ''
   preview.value = null
+  travelByHand.value = false
   editing.value = true
+}
+
+/** The price list has none for this place, so the vendor writes it down, even if it is nothing. */
+const travelByHand = ref(false)
+
+/** A copy of the price list: after this the offer has a life of its own. */
+function fillFrom({ items, currency, travel, travelByHand: byHand }) {
+  const written = draft.items.filter((item) => item.description || item.unitPrice !== '')
+  if (written.some((item) => item.unitPrice !== '') && draft.currency !== currency) {
+    invalid.value = t('servicePackage.otherCurrency')
+    return
+  }
+  invalid.value = ''
+  draft.currency = currency
+  draft.items = [...written, ...items.map((item) => ({ ...blankItem(), ...item }))].slice(0, 50)
+  if (!draft.title) draft.title = items[0]?.description ?? ''
+  if (travel != null) draft.travelAmount = Number(travel)
+  travelByHand.value = byHand
 }
 
 function addItem() {
@@ -180,6 +203,7 @@ function addItem() {
 function problem() {
   if (!draft.title) return t('deals.form.titleMissing')
   if (draft.items.some((item) => !item.description || item.unitPrice === '' || item.unitPrice < 0 || !(item.quantity > 0))) return t('deals.form.itemMissing')
+  if (travelByHand.value && draft.travelAmount === '') return t('servicePackage.byHand.TRAVEL')
   if (!draft.startsAt !== !draft.endsAt || (draft.startsAt && draft.endsAt <= draft.startsAt)) return t('deals.form.termWrong')
   return ''
 }

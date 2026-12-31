@@ -34,6 +34,25 @@
       <label class="field"><span>{{ t('vendorServices.minimum') }}</span><input v-model.number="form.minimum" type="number" min="1" max="100000" /></label>
       <label class="field"><span>{{ t('vendorServices.duration') }}</span><input v-model="form.duration" maxlength="80" :placeholder="t('vendorServices.durationHint')" /></label>
       <label class="field wide"><span>{{ t('vendorServices.included') }}</span><textarea v-model="form.included" rows="3" maxlength="1000"></textarea></label>
+      <fieldset v-if="form.basis === 'FIXED'" class="wide group">
+        <legend>{{ t('servicePackage.covers') }}</legend>
+        <div class="triple">
+          <label class="field"><span>{{ t('servicePackage.quantity') }}</span><input v-model.number="form.covers" type="number" min="1" max="100000" data-testid="covers" /></label>
+          <label class="field"><span>{{ t('servicePackage.unit') }}</span>
+            <select v-model="form.coversUnit"><option v-for="unit in ['HOUR', 'PERSON']" :key="unit" :value="unit">{{ t(`servicePackage.unitOf.${unit}`) }}</option></select></label>
+          <label class="field"><span>{{ t(`servicePackage.oneMore.${form.coversUnit}`) }}</span><input v-model.number="form.extraPrice" type="number" min="0.01" step="0.01" data-testid="extra-price" /></label>
+        </div>
+      </fieldset>
+      <fieldset class="wide group">
+        <legend>{{ t('servicePackage.extras') }}</legend>
+        <div v-for="(extra, index) in form.extras" :key="extra.key" class="triple">
+          <label class="field"><span>{{ t('vendorServices.name') }}</span><input v-model="extra.name" required maxlength="120" :data-testid="`extra-name-${index}`" /></label>
+          <label class="field"><span>{{ t('servicePackage.price') }}</span><input v-model.number="extra.price" type="number" required min="0.01" step="0.01" :data-testid="`extra-cost-${index}`" /></label>
+          <label class="field"><span>{{ t('deals.form.unit') }}</span><input v-model="extra.unit" maxlength="40" :placeholder="t('servicePackage.unitHint')" /></label>
+          <button type="button" class="btn btn-ghost btn-sm" @click="form.extras.splice(index, 1)">{{ t('common.remove') }}</button>
+        </div>
+        <button v-if="form.extras.length < 20" type="button" class="btn btn-ghost btn-sm" data-testid="add-extra" @click="form.extras.push(blankExtra())">+ {{ t('servicePackage.addExtra') }}</button>
+      </fieldset>
       <div class="tools wide">
         <button type="submit" class="btn btn-primary btn-sm" :disabled="busy">{{ t('vendorServices.save') }}</button>
         <button type="button" class="btn btn-ghost btn-sm" @click="form = null">{{ t('vendorPortal.cancel') }}</button>
@@ -81,6 +100,8 @@ const archived = computed(() => services.value.filter((service) => service.archi
 const ownPrice = (service) => [
   service.price != null && !service.pricePublic
     ? `${servicePrice(service, t, locale.value)} (${t('vendorServices.notPublic')})` : servicePrice(service, t, locale.value),
+  service.covered && t(`servicePackage.covered.${service.covered.unit}`, { n: service.covered.quantity }),
+  service.extras?.length && t('servicePackage.extrasOf', { names: service.extras.map((extra) => extra.name).join(', ') }),
   service.internalPrice != null && `${t('vendorServices.internalPrice')}: ${formatMoney(service.internalPrice, service.currency, locale.value)}`,
 ].filter(Boolean).join(' · ')
 
@@ -103,9 +124,15 @@ const listOf = (response) => {
   return Array.isArray(list) ? list : []
 }
 
+let nextKey = 0
+const blankExtra = (extra) => ({ key: ++nextKey, name: extra?.name ?? '', price: extra?.price ?? null, unit: extra?.unit ?? '' })
+
 function edit(service) {
   error.value = ''
-  form.value = service ? { ...service } : {
+  const covered = { covers: service?.covered?.quantity ?? null, coversUnit: service?.covered?.unit ?? 'HOUR', extraPrice: service?.covered?.extraPrice ?? null }
+  const extras = (service?.extras ?? []).map(blankExtra)
+  form.value = service ? { ...service, ...covered, extras } : {
+    ...covered, extras,
     name: '', basis: 'FIXED', price: null, pricePublic: true, internalPrice: null,
     currency: services.value.find((one) => one.currency)?.currency ?? 'MKD', minimum: null, duration: '', included: '',
   }
@@ -121,6 +148,9 @@ async function save() {
     price: basis === 'AGREEMENT' ? null : number(form.value.price),
     pricePublic: basis !== 'AGREEMENT' && form.value.pricePublic,
     internalPrice: number(form.value.internalPrice), minimum: number(form.value.minimum),
+    covered: basis === 'FIXED' && number(form.value.covers)
+      ? { quantity: form.value.covers, unit: form.value.coversUnit, extraPrice: number(form.value.extraPrice) } : null,
+    extras: form.value.extras.map((extra) => ({ name: extra.name.trim(), price: extra.price, unit: extra.unit?.trim() || null })),
   }
   if (await run(() => (id ? vendorServicesService.change(id, body) : vendorServicesService.add(body)))) form.value = null
 }
@@ -152,6 +182,9 @@ async function run(action) {
 .wide { grid-column: 1 / -1; }
 .field span { display: block; margin-bottom: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
 .field input, .field select, .field textarea { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; }
+.group { margin: 0; padding: 0; border: 0; }
+.group legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 600; }
+.triple { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end; gap: 10px; margin-bottom: 10px; }
 .price-public { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .archived { margin-top: 14px; }
 .error { color: var(--rose-ink); }

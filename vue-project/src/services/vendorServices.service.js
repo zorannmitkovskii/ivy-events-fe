@@ -4,6 +4,10 @@ import { api } from '@/services/api'
 export const BASES = ['FIXED', 'HOUR', 'PERSON', 'PIECE', 'AGREEMENT']
 
 export const vendorServicesService = {
+  /** The same list for whoever writes the offers, without the archived. */
+  priceList: () => api.get('/vendor-portal/price-list'),
+  /** What it costs for one job: `{ quantity, extras: [{ name, quantity }], day, city }`. */
+  price: (id, ask) => api.post(`/vendor-portal/price-list/${encodeURIComponent(id)}/price`, ask),
   list: () => api.get('/vendor-portal/services'),
   add: (service) => api.post('/vendor-portal/services', service),
   change: (id, service) => api.put(`/vendor-portal/services/${encodeURIComponent(id)}`, service),

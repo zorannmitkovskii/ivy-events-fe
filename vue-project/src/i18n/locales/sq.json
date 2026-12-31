@@ -12693,5 +12693,55 @@
     "failed": "Oferta nuk u ngarkua",
     "failedHint": "Kontrolloni lidhjen dhe provoni përsëri.",
     "private": "Kush e ka këtë link mund t'i përgjigjet ofertës. Mos e shpërndani."
+  },
+  "servicePackage": {
+    "covers": "Çfarë mbulon çmimi",
+    "quantity": "Përfshirë",
+    "unit": "Numërohet në",
+    "unitOf": {
+      "HOUR": "Orë",
+      "PERSON": "Persona",
+      "PIECE": "Copë"
+    },
+    "oneOf": {
+      "HOUR": "orë",
+      "PERSON": "person",
+      "PIECE": "copë"
+    },
+    "oneMore": {
+      "HOUR": "Orë shtesë",
+      "PERSON": "Person shtesë"
+    },
+    "covered": {
+      "HOUR": "orë të përfshira: {n}",
+      "PERSON": "persona të përfshirë: {n}"
+    },
+    "moreOf": {
+      "HOUR": "{name}: orë shtesë",
+      "PERSON": "{name}: persona shtesë"
+    },
+    "extras": "Shërbime shtesë",
+    "extrasOf": "shtesë: {names}",
+    "addExtra": "Shto shërbim shtesë",
+    "price": "Çmimi",
+    "unitHint": "copë, orë…",
+    "fromList": "Shto nga lista e çmimeve",
+    "pick": "Zgjidh shërbimin",
+    "city": "Vendi",
+    "total": "Gjithsej",
+    "use": "Vendose në ofertë",
+    "toMinimum": "Deri te porosia minimale",
+    "because": "Rregulli “{name}”: {when}",
+    "byHand": {
+      "PRICE": "Shërbimi nuk ka çmim në listë. Shënojeni në ofertë.",
+      "MORE": "Nuk ka çmim për shtesën. Shënojeni në ofertë.",
+      "TRAVEL": "Vendi është jashtë rajoneve tuaja. Shënoni çmimin e transportit (0 nëse është pa pagesë)."
+    },
+    "otherCurrency": "Oferta është në valutë tjetër. Hiqni zërat ose shënojeni me dorë."
+  },
+  "priceRules": {
+    "since": "nga {day}",
+    "until": "deri më {day}",
+    "always": "gjithmonë"
   }
 }
