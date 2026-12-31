@@ -25,6 +25,11 @@
           <strong>{{ home.kpis.awaitingReply }}</strong>
           <small>{{ t('vendorWork.kpi.awaitingReplyNote') }}</small>
         </RouterLink>
+        <a v-if="home.kpis.dueContacts != null" :class="['kpi', { danger: home.kpis.dueContacts > 0 }]" href="#contacts" data-testid="kpi-contacts">
+          <span>{{ t('vendorWork.kpi.contacts') }}</span>
+          <strong>{{ home.kpis.dueContacts }}</strong>
+          <small>{{ t('vendorWork.kpi.contactsNote') }}</small>
+        </a>
         <a v-if="home.kpis.upcomingEngagements != null" class="kpi" href="#upcoming">
           <span>{{ t('vendorWork.kpi.upcoming') }}</span>
           <strong>{{ home.kpis.upcomingEngagements }}</strong>
@@ -77,6 +82,20 @@
           <RouterLink v-if="home.readiness.percent < 100 && opens('vendor.profile')" class="text-link" :to="{ name: 'vendor.profile' }">{{ t('vendorWork.readiness.continue') }} →</RouterLink>
         </section>
       </div>
+
+      <section v-if="home.kpis.dueContacts != null" id="contacts" class="card contacts" aria-labelledby="contacts-title">
+        <h3 id="contacts-title">{{ t('vendorWork.home.contacts') }}</h3>
+        <ul v-if="home.dueContacts?.length" class="lines" data-testid="contacts-list">
+          <li v-for="contact in home.dueContacts" :key="contact.inquiryId" class="line">
+            <RouterLink class="activity" :to="{ name: 'vendor.inbox', query: { inquiry: contact.inquiryId } }">
+              <b>{{ contact.clientName || t('inbox.someone') }}</b>
+              <small>{{ [formatDay(contact.on, locale), contact.ownerName].filter(Boolean).join(' · ') }}</small>
+            </RouterLink>
+            <span :class="['pill', contact.late ? 'red' : 'amber']">{{ t(contact.late ? 'vendorWork.home.late' : 'vendorWork.home.today') }}</span>
+          </li>
+        </ul>
+        <p v-else class="empty">{{ t('vendorWork.home.noContacts') }}</p>
+      </section>
 
       <p v-if="home.nextConfirmed" class="card next-job" data-testid="next-confirmed">
         {{ t('vendorWork.home.nextJob') }}: <b>{{ momentText(home.nextConfirmed.startsAt, locale) }}</b> · {{ nameOf(home.nextConfirmed) }}

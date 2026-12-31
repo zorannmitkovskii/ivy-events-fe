@@ -5191,7 +5191,8 @@
       "VENDOR_DATE_CHANGE_ACCEPTED": "Прифатен нов термин",
       "VENDOR_DATE_CHANGE_DECLINED": "Одбиен нов термин",
       "VENDOR_DATE_CHANGE_WITHDRAWN": "Повлечен предлог за термин",
-      "VENDOR_INQUIRY_ENTERED": "Добавувачот внел барање"
+      "VENDOR_INQUIRY_ENTERED": "Добавувачот внел барање",
+      "VENDOR_INQUIRY_PLANNED": "Закажан следен контакт за барање"
     },
     "entities": {
       "event": "Настан",
@@ -7659,7 +7660,11 @@
       "held": "Задржани термини",
       "noHeld": "Нема задржани термини.",
       "noDeadline": "Без рок, чека потврда",
-      "showAll": "Прикажи ги сите ({n})"
+      "showAll": "Прикажи ги сите ({n})",
+      "contacts": "Со кого да се јавите",
+      "late": "Задоцнето",
+      "today": "Денес",
+      "noContacts": "Нема закажани контакти за денес."
     },
     "kpi": {
       "newInquiries": "Нови барања",
@@ -7674,7 +7679,9 @@
       "expiring": "Понуди што истекуваат",
       "expiringNote": "Во следните 3 дена",
       "held": "Задржани термини",
-      "heldNote": "Чекаат потврда"
+      "heldNote": "Чекаат потврда",
+      "contacts": "Контакти за денес",
+      "contactsNote": "Закажани за денес и задоцнети"
     },
     "activity": {
       "title": {
@@ -8037,7 +8044,10 @@
       "sourceNote": {
         "MICROSITE": "Контакт форма на јавната страница",
         "DIRECTORY": "Контакт форма на вашиот профил на Ivy",
-        "IVY": "Барање низ платформата"
+        "IVY": "Барање низ платформата",
+        "PHONE": "Внесено од вашиот тим",
+        "REFERRAL": "Внесено од вашиот тим",
+        "OTHER": "Внесено од вашиот тим"
       },
       "pipeline": "Каде се барањата",
       "pipelineHint": "Статусот што го води твојот тим.",
@@ -8133,6 +8143,22 @@
       "unlink": "Одврзи од картичката",
       "linkTo": "Поврзи со {name}",
       "make": "Направи картичка"
+    },
+    "plan": {
+      "on": "Следен контакт",
+      "owner": "Одговорен",
+      "everybody": "Целиот тим",
+      "late": "Денот за контакт помина. Стави нов или затвори го барањето."
+    },
+    "lost": {
+      "label": "Причина",
+      "pick": "Избери причина",
+      "title": "Причини досега",
+      "NO_DATE": "Нема термин",
+      "PRICE": "Цена",
+      "CLIENT_WITHDREW": "Клиентот се откажал",
+      "NO_ANSWER": "Клиентот не одговара",
+      "OTHER": "Друго"
     }
   },
   "agencyScreens": {
@@ -8451,7 +8477,8 @@
       "BOOKING_DATE_ASKED": "{who} предлага нов термин: {date} ({title})",
       "BOOKING_DATE_ACCEPTED": "{who} го прифати новиот термин: {date} ({title})",
       "BOOKING_DATE_DECLINED": "{who} не го прифати новиот термин: {title}",
-      "BOOKING_CANCELLED": "{who} ја откажа резервацијата: {title}"
+      "BOOKING_CANCELLED": "{who} ја откажа резервацијата: {title}",
+      "INQUIRY_FOLLOW_UP": "Следен контакт со {who}"
     },
     "kinds": {
       "ASSIGNMENT": "Доделено",

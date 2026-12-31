@@ -35,6 +35,7 @@ const NOTICES = {
   TASK_OVERDUE: ['DEADLINE', task],
   AGENCY_TASKS_OVERDUE: ['DEADLINE', () => ({ path: 'agency/tasks' })],
   CONTRACT_ENDING: ['DEADLINE', (params) => ({ path: 'agency/pipeline', query: { view: 'clients', client: params.clientId } })],
+  INQUIRY_FOLLOW_UP: ['DEADLINE', vendorInbox],
   LEAD_FOLLOW_UP: ['DEADLINE', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],
   AGENCY_EVENT_DEADLINE: ['DEADLINE', overview],
   AGENCY_SITE_INQUIRY: ['REQUEST', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],

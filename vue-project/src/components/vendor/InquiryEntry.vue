@@ -19,7 +19,7 @@
       <datalist id="entry-services"><option v-for="service in services" :key="service" :value="service" /></datalist>
       <label>{{ t('vendorWork.entry.details') }}<textarea v-model.trim="form.details" rows="3" maxlength="4000"></textarea></label>
 
-      <section v-if="known.length" class="known" data-testid="entry-known" role="status">
+      <section v-if="known.length" ref="answer" class="known" data-testid="entry-known" role="status">
         <b>{{ t('vendorWork.entry.known') }}</b>
         <div v-for="one in known" :key="one.clientId || one.inquiryId" class="known__row">
           <span>{{ one.name || t('inbox.someone') }}<small>{{ [one.phone, one.email].filter(Boolean).join(' · ') }} · {{ t('vendorWork.clients.requests', { n: one.inquiries }) }}</small></span>
@@ -42,7 +42,7 @@
  * nobody. When the contact is known already the vendor is asked whose it is;
  * nothing is joined without that answer.
  */
-import { reactive, ref, watch } from 'vue'
+import { nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import { HAND_SOURCES } from '@/config/inquirySources.js'
@@ -57,6 +57,7 @@ const KINDS = ['PERSON', 'COMPANY', 'AGENCY']
 const EMPTY = { source: 'PHONE', kind: 'PERSON', name: '', phone: '', email: '', service: '', eventDate: '', details: '' }
 const form = reactive({ ...EMPTY })
 const known = ref([])
+const answer = ref(null)
 const saving = ref(false)
 const error = ref('')
 
@@ -69,15 +70,18 @@ watch(() => props.open, (open) => {
 // Another number is another question.
 watch(() => [form.phone, form.email], () => { known.value = [] })
 
-async function save(answer = {}) {
+async function save(choice = {}) {
   if (saving.value) return
   saving.value = true
   error.value = ''
   try {
     const filled = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value || null]))
-    const found = unwrap(await vendorWorkspaceService.enterInquiry({ ...filled, ...answer }))
+    const found = unwrap(await vendorWorkspaceService.enterInquiry({ ...filled, ...choice }))
     known.value = found?.known ?? []
     if (found?.inquiry) emit('saved', found.inquiry)
+    // On a phone the question is below the fields.
+    await nextTick()
+    answer.value?.scrollIntoView?.({ block: 'nearest' })
   } catch (failure) {
     error.value = getErrorMessage(failure)
   } finally {

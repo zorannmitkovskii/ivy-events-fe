@@ -143,7 +143,7 @@ watch(q, () => { clearTimeout(typing); typing = setTimeout(load, 250) })
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; color: var(--ivy-ink, var(--ink)); }
 .card { margin-bottom: 16px; }
 .edit { display: grid; gap: 14px; }
-.edit h2 { margin: 0; }
+.card h2 { margin: 0 0 6px; font-size: 20px; }
 .edit label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .find input, .edit input, .edit select, .edit textarea { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-weight: 400; }

@@ -5191,7 +5191,8 @@
       "VENDOR_DATE_CHANGE_ACCEPTED": "Termini i ri u pranua",
       "VENDOR_DATE_CHANGE_DECLINED": "Termini i ri u refuzua",
       "VENDOR_DATE_CHANGE_WITHDRAWN": "Propozimi i terminit u tërhoq",
-      "VENDOR_INQUIRY_ENTERED": "Ofruesi shënoi një kërkesë"
+      "VENDOR_INQUIRY_ENTERED": "Ofruesi shënoi një kërkesë",
+      "VENDOR_INQUIRY_PLANNED": "U planifikua kontakti i radhës për kërkesën"
     },
     "entities": {
       "event": "Ngjarje",
@@ -7659,7 +7660,11 @@
       "held": "Termine të mbajtura",
       "noHeld": "Nuk ka termine të mbajtura.",
       "noDeadline": "Pa afat, pret konfirmim",
-      "showAll": "Shfaq të gjitha ({n})"
+      "showAll": "Shfaq të gjitha ({n})",
+      "contacts": "Kë të kontaktoni",
+      "late": "Me vonesë",
+      "today": "Sot",
+      "noContacts": "Nuk ka kontakte të planifikuara për sot."
     },
     "kpi": {
       "newInquiries": "Kërkesa të reja",
@@ -7674,7 +7679,9 @@
       "expiring": "Oferta që po skadojnë",
       "expiringNote": "Në 3 ditët e ardhshme",
       "held": "Termine të mbajtura",
-      "heldNote": "Presin konfirmim"
+      "heldNote": "Presin konfirmim",
+      "contacts": "Kontakte për sot",
+      "contactsNote": "Të planifikuara për sot dhe të vonuara"
     },
     "activity": {
       "title": {
@@ -8037,7 +8044,10 @@
       "sourceNote": {
         "MICROSITE": "Formulari në faqen publike",
         "DIRECTORY": "Formulari në profilin tuaj në Ivy",
-        "IVY": "Kërkesë përmes platformës"
+        "IVY": "Kërkesë përmes platformës",
+        "PHONE": "Shënuar nga ekipi juaj",
+        "REFERRAL": "Shënuar nga ekipi juaj",
+        "OTHER": "Shënuar nga ekipi juaj"
       },
       "pipeline": "Ku janë kërkesat",
       "pipelineHint": "Statusi që mban ekipi yt.",
@@ -8133,6 +8143,22 @@
       "unlink": "Hiqe nga kartela",
       "linkTo": "Lidhe me {name}",
       "make": "Krijo kartelë"
+    },
+    "plan": {
+      "on": "Kontakti i radhës",
+      "owner": "Përgjegjës",
+      "everybody": "I gjithë ekipi",
+      "late": "Dita e kontaktit kaloi. Cakto një të re ose mbylle kërkesën."
+    },
+    "lost": {
+      "label": "Arsyeja",
+      "pick": "Zgjidh arsyen",
+      "title": "Arsyet deri tani",
+      "NO_DATE": "Nuk ka termin",
+      "PRICE": "Çmimi",
+      "CLIENT_WITHDREW": "Klienti hoqi dorë",
+      "NO_ANSWER": "Klienti nuk përgjigjet",
+      "OTHER": "Tjetër"
     }
   },
   "agencyScreens": {
@@ -8451,7 +8477,8 @@
       "BOOKING_DATE_ASKED": "{who} propozon një termin të ri: {date} ({title})",
       "BOOKING_DATE_ACCEPTED": "{who} e pranoi terminin e ri: {date} ({title})",
       "BOOKING_DATE_DECLINED": "{who} nuk e pranoi terminin e ri: {title}",
-      "BOOKING_CANCELLED": "{who} e anuloi rezervimin: {title}"
+      "BOOKING_CANCELLED": "{who} e anuloi rezervimin: {title}",
+      "INQUIRY_FOLLOW_UP": "Kontakti i radhës me {who}"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",

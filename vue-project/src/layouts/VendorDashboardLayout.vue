@@ -87,6 +87,7 @@ import VendorPlanBanner from '@/components/vendor/VendorPlanBanner.vue'
 const icons = {
   'vendor.home': DashIcons.overview,
   'vendor.inbox': DashIcons.messages,
+  'vendor.clients': DashIcons.guests,
   'vendor.calendar': DashIcons.calendar,
   'vendor.portfolio': DashIcons.portfolio,
   'vendor.packages': DashIcons.budget,

@@ -9,7 +9,7 @@ import { signIn } from './support/session.js'
  */
 
 const VENDOR_USER = '33333333-3333-3333-3333-333333333333'
-const SCREENS = ['home', 'inbox?inquiry=i-1', 'calendar', 'portfolio', 'packages', 'profile', 'microsite', 'team', 'insights', 'plan', 'application']
+const SCREENS = ['home', 'inbox?inquiry=i-1', 'clients', 'calendar', 'portfolio', 'packages', 'profile', 'microsite', 'team', 'insights', 'plan', 'application']
 const WIDTHS = [360, 768, 1440]
 
 const ME = {

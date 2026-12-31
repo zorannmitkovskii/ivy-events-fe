@@ -6,6 +6,7 @@
       <li v-for="(step, index) in steps" :key="index">
         <b>{{ t(`vendorWork.workflow.${step.from}`) }} → {{ t(`vendorWork.workflow.${step.to}`) }}</b>
         <small>{{ momentText(step.at, locale) }}<template v-if="step.cause"> · {{ t(`vendorWork.inbox.history.cause.${step.cause}`) }}</template></small>
+        <span v-if="step.lost && step.lost !== 'OTHER'">{{ t(`vendorWork.lost.${step.lost}`) }}</span>
         <span v-if="step.reason">{{ step.reason }}</span>
       </li>
     </ol>

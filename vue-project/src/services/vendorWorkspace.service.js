@@ -59,8 +59,17 @@ export const vendorWorkspaceService = {
   },
 
   /** Closing asks for a reason; it stays with the vendor. */
-  setWorkflow(inquiryId, status, reason = null) {
-    return api.put(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/workflow`, { status, reason });
+  setWorkflow(inquiryId, status, reason = null, lost = null) {
+    return api.put(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/workflow`, { status, reason, lost });
+  },
+
+  planInquiry(inquiryId, { on, ownerId }) {
+    return api.put(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/follow-up`, { on, ownerId });
+  },
+
+  /** Colleagues a request can be given to. */
+  people() {
+    return api.get("/vendor-portal/inbox/people");
   },
 
   history(inquiryId) {

@@ -24,6 +24,11 @@ const service = vi.hoisted(() => ({
   history: vi.fn(),
   resend: vi.fn(),
   saveNote: vi.fn(),
+  enterInquiry: vi.fn(),
+  clientSuggestions: vi.fn(),
+  linkClient: vi.fn(),
+  people: vi.fn(),
+  planInquiry: vi.fn(),
   sendPublicInquiry: vi.fn(),
 }))
 
@@ -173,7 +178,7 @@ describe('the inbox', () => {
     await wrapper.findAll('button').find((b) => b.text() === 'Mark as agreed').trigger('click')
     await flushPromises()
 
-    expect(service.setWorkflow).toHaveBeenCalledWith('i-1', 'BOOKED', null)
+    expect(service.setWorkflow).toHaveBeenCalledWith('i-1', 'BOOKED', null, null)
     expect(wrapper.find('.request').text()).toContain('Agreed')
   })
 
@@ -186,11 +191,15 @@ describe('the inbox', () => {
 
     await wrapper.get('[data-testid="move-CLOSED"]').trigger('click')
     expect(service.setWorkflow).not.toHaveBeenCalled()
+    document.querySelector('#inbox-lost').value = 'OTHER'
+    document.querySelector('#inbox-lost').dispatchEvent(new Event('change'))
+    document.querySelector('#inbox-reason').dispatchEvent(new Event('submit'))
+    expect(service.setWorkflow).not.toHaveBeenCalled()
     document.querySelector('#inbox-reason-text').value = 'Wrong number'
     document.querySelector('#inbox-reason-text').dispatchEvent(new Event('input'))
     document.querySelector('#inbox-reason').dispatchEvent(new Event('submit'))
     await flushPromises()
-    expect(service.setWorkflow).toHaveBeenCalledWith('i-1', 'CLOSED', 'Wrong number')
+    expect(service.setWorkflow).toHaveBeenCalledWith('i-1', 'CLOSED', 'Wrong number', 'OTHER')
     expect(wrapper.get('[data-testid="move-IN_CONVERSATION"]').text()).toBe(en.vendorWork.inbox.reopen)
 
     const history = wrapper.get('[data-testid="inquiry-history"]')

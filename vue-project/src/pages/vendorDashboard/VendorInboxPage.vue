@@ -70,6 +70,7 @@
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>
 
+      <p v-if="filters.workflow === 'CLOSED' && lostLine" class="lost" data-testid="lost-line">{{ t('vendorWork.lost.title') }}: {{ lostLine }}</p>
       <div class="inbox">
         <div class="list" role="list">
           <p v-if="loading && !listed.length" class="empty">{{ t('common.loading') }}</p>
@@ -116,6 +117,7 @@
           </dl>
 
           <InquiryClient :inquiry-id="selected.id" :client-id="selected.clientId || null" @changed="patchSelected" />
+          <InquiryPlan v-if="!['BOOKED', 'CLOSED'].includes(selected.workflowStatus)" :inquiry-id="selected.id" :follow-up-on="selected.followUpOn || ''" :owner-id="selected.ownerId || ''" :owner-name="selected.ownerName || ''" @changed="patchSelected" />
           <p v-if="isByHand(selected)" class="to-whom" data-testid="own-entry">
             {{ t('vendorWork.entry.ownEntry') }}
             <template v-if="selected.contactPhone"> <a :href="`tel:${selected.contactPhone.replace(/[^+\d]/g, '')}`">{{ selected.contactPhone }}</a></template>
@@ -197,13 +199,18 @@
 
     <BaseModal :open="!!asking" :title="t(asking === 'DECLINED' ? 'inbox.decline' : 'vendorWork.inbox.closeTitle')" @close="asking = ''">
       <form id="inbox-reason" class="reason" @submit.prevent="giveReason">
+        <label for="inbox-lost">{{ t('vendorWork.lost.label') }}</label>
+        <select id="inbox-lost" v-model="lost" required data-testid="lost-reason">
+          <option value="" disabled>{{ t('vendorWork.lost.pick') }}</option>
+          <option v-for="one in LOST_REASONS" :key="one" :value="one">{{ t(`vendorWork.lost.${one}`) }}</option>
+        </select>
         <label for="inbox-reason-text">{{ t(asking === 'DECLINED' ? 'vendorWork.inbox.declineWhy' : 'vendorWork.inbox.closeWhy') }}</label>
-        <textarea id="inbox-reason-text" v-model.trim="reason" rows="3" maxlength="500" required></textarea>
+        <textarea id="inbox-reason-text" v-model.trim="reason" rows="3" maxlength="500" :required="needsWords"></textarea>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
       </form>
       <template #footer>
         <button type="button" class="btn btn-ghost btn-sm" @click="asking = ''">{{ t('common.cancel') }}</button>
-        <button type="submit" form="inbox-reason" class="btn btn-primary btn-sm" :disabled="!reason || moving" data-testid="reason-confirm">
+        <button type="submit" form="inbox-reason" class="btn btn-primary btn-sm" :disabled="!lost || (needsWords && !reason) || moving" data-testid="reason-confirm">
           {{ t(asking === 'DECLINED' ? 'inbox.decline' : 'vendorWork.inbox.markAs.CLOSED') }}
         </button>
       </template>
@@ -230,6 +237,7 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import InquiryThread from '@/components/deals/InquiryThread.vue'
 import InquiryClient from '@/components/vendor/InquiryClient.vue'
 import InquiryEntry from '@/components/vendor/InquiryEntry.vue'
+import InquiryPlan from '@/components/vendor/InquiryPlan.vue'
 import InquiryHistory from '@/components/vendor/InquiryHistory.vue'
 import VendorQuotePanel from '@/components/deals/VendorQuotePanel.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
@@ -237,6 +245,7 @@ import { vendorInboxSource } from '@/services/pagedSources'
 import { getErrorMessage } from '@/services/apiError'
 import { inquiriesService } from '@/services/inquiries.service'
 import { INQUIRY_SOURCES, isByHand } from '@/config/inquirySources.js'
+import { LOST_REASONS } from '@/config/lostReasons.js'
 import { usePrivileges } from '@/composables/usePrivileges'
 import { formatDay } from '@/utils/agencyFormat.js'
 
@@ -307,6 +316,9 @@ const services = computed(() => metrics.value?.services ?? [])
 /** Closing and declining say why; which of the two is being asked. */
 const asking = ref('')
 const reason = ref('')
+const lost = ref('')
+/** The client reads why they were declined; a closed one needs words only when none of the usual reasons fits. */
+const needsWords = computed(() => asking.value === 'DECLINED' || lost.value === 'OTHER')
 const moving = ref(false)
 
 const hasMore = computed(() => loadedPages.value < totalPages.value)
@@ -327,6 +339,9 @@ const manualTargets = computed(() =>
 
 /** Null while the figures were not read: an unknown count is not a zero (VS-11). */
 const count = (status) => (metrics.value ? metrics.value.byWorkflow?.[status] ?? 0 : null)
+
+const lostLine = computed(() => LOST_REASONS.filter((one) => metrics.value?.byLostReason?.[one])
+  .map((one) => `${t(`vendorWork.lost.${one}`)} ${metrics.value.byLostReason[one]}`).join(' · '))
 
 const medianLabel = computed(() =>
   metrics.value?.medianMinutes == null
@@ -528,23 +543,24 @@ const awaitsDecision = computed(() => selected.value?.source === 'IVY' && select
 
 function askWhy(what) {
   reason.value = ''
+  lost.value = ''
   error.value = ''
   asking.value = what
 }
 
 async function giveReason() {
-  if (!reason.value || moving.value) return
+  if (!lost.value || (needsWords.value && !reason.value) || moving.value) return
   moving.value = true
-  const done = asking.value === 'DECLINED' ? await decide('DECLINED', reason.value) : await moveTo('CLOSED', reason.value)
+  const done = asking.value === 'DECLINED' ? await decide('DECLINED', reason.value, lost.value) : await moveTo('CLOSED', reason.value || null, lost.value)
   moving.value = false
   if (done) asking.value = ''
 }
 
-async function decide(decision, note = replyBody.value.trim() || null) {
+async function decide(decision, note = replyBody.value.trim() || null, why = undefined) {
   if (!selected.value) return
   error.value = ''
   try {
-    await inquiriesService.respond(selected.value.id, decision, note)
+    await inquiriesService.respond(selected.value.id, decision, note, why)
     if (decision !== 'DECLINED') replyBody.value = ''
     await Promise.all([loadList({ keepPages: true }), loadMetrics(), loadThread()])
     return true
@@ -553,11 +569,11 @@ async function decide(decision, note = replyBody.value.trim() || null) {
   }
 }
 
-async function moveTo(status, why = null) {
+async function moveTo(status, why = null, lostTo = null) {
   if (!selected.value) return
   error.value = ''
   try {
-    const updated = unwrap(await vendorWorkspaceService.setWorkflow(selected.value.id, status, why))
+    const updated = unwrap(await vendorWorkspaceService.setWorkflow(selected.value.id, status, why, lostTo))
     items.value = items.value.map((inquiry) => (inquiry.id === updated.id ? { ...inquiry, ...updated } : inquiry))
     if (pinned.value?.id === updated.id) pinned.value = { ...pinned.value, ...updated }
     await loadMetrics()
@@ -643,6 +659,14 @@ onMounted(async () => {
   gap: 8px;
 }
 
+.lost {
+  margin: 0;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.reason select,
 .reason textarea {
   padding: 10px;
   border: 1px solid var(--line);

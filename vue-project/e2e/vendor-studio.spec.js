@@ -132,3 +132,69 @@ test('a visitor sends an inquiry from the microsite without signing in', async (
   await expect(page.getByText('Thank you!')).toBeVisible()
   expect(sent).toMatchObject({ name: 'Ана', email: 'ana@example.com', city: 'Охрид', consent: true, website: '' })
 })
+
+for (const [name, viewport] of [['desktop', { width: 1280, height: 850 }], ['phone', { width: 390, height: 844 }]]) {
+  test(`a phoned request, its client and the next contact (${name})`, async ({ page }, info) => {
+    await page.setViewportSize(viewport)
+    await page.addInitScript(() => { localStorage.setItem('cookie_consent', 'declined'); localStorage.setItem('cookie_consent_version', '2') })
+    await stubPortal(page)
+    const known = [{ clientId: 'c-1', inquiryId: null, kind: 'PERSON', name: 'Ана', phone: '070 123 456', email: null, inquiries: 1 }]
+    let phoned = null
+    const sent = []
+    await page.route('**/v1/api/vendor-portal/**', async (route) => {
+      const request = route.request()
+      const path = new URL(request.url()).pathname.replace('/v1/api/vendor-portal', '')
+      const answer = (data) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data }) })
+      if (path === '/inbox' && request.method() === 'POST') {
+        const body = request.postDataJSON()
+        sent.push(body)
+        if (!body.clientId) return answer({ inquiry: null, known })
+        phoned = inquiry({ id: 'i-9', organizerName: 'Ана', contactEmail: null, contactPhone: '070 123 456', source: 'PHONE', workflowStatus: 'IN_CONVERSATION', service: body.service, requirements: body.details, clientId: 'c-1', askedBy: 'EXTERNAL' })
+        return answer({ inquiry: phoned, known: [] })
+      }
+      if (path === '/inbox' && phoned) return answer([phoned])
+      if (path === '/inbox/people') return answer([{ id: 'u-1', name: 'Марко Марковски' }, { id: 'u-2', name: 'Ива Ивова' }])
+      if (path === '/inbox/i-9/follow-up') {
+        const plan = request.postDataJSON()
+        phoned = { ...phoned, followUpOn: plan.on, ownerId: plan.ownerId, ownerName: 'Ива Ивова' }
+        return answer(phoned)
+      }
+      if (path === '/clients/c-1') {
+        return answer({ client: { id: 'c-1', kind: 'PERSON', name: 'Ана', phone: '070 123 456', email: null, inquiries: 2, open: 1, booked: 1 }, note: 'Сака џез',
+          work: [{ inquiryId: 'i-9', service: 'Свадба', eventDate: '2027-06-12T10:00:00Z', source: 'PHONE', stage: 'IN_CONVERSATION', createdAt: '2026-12-20T10:00:00Z' },
+            { inquiryId: 'i-2', service: 'Роденден', eventDate: '2027-02-01T10:00:00Z', source: 'IVY', stage: 'BOOKED', createdAt: '2026-10-20T10:00:00Z', bookingStatus: 'CONFIRMED', bookedFor: '2027-02-01T17:00:00Z' }],
+          changes: [{ field: 'phone', was: '070 000 000', became: '070 123 456', by: 'Марко Марковски', at: '2026-12-21T10:00:00Z' }] })
+      }
+      return route.fallback()
+    })
+    await signIn(page, { userId: VENDOR_USER, eventId: 'none', lang: 'mk', roles: ['VENDOR', 'USER'] })
+    await page.goto('/mk/vendor/inbox')
+
+    await page.getByTestId('enter-inquiry').click()
+    await page.getByTestId('entry-name').fill('Ана')
+    await page.getByTestId('entry-phone').fill('+38970123456')
+    await page.getByLabel('Услуга').last().fill('Свадба')
+    await page.getByTestId('entry-save').click()
+    await expect(page.getByTestId('entry-known')).toContainText('070 123 456')
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: info.outputPath('entry.png') })
+    await page.getByTestId('entry-same').click()
+    await expect(page.getByTestId('entry-known')).toHaveCount(0)
+    expect(sent.map((body) => body.clientId ?? null)).toEqual([null, 'c-1'])
+
+    await expect(page.getByTestId('own-entry')).toContainText('070 123 456')
+    // Without an e-mail there is nowhere to write to.
+    await expect(page.getByTestId('reply-recipient')).toHaveCount(0)
+    await page.getByTestId('plan-day').fill('2030-01-15')
+    await page.getByTestId('plan-owner').selectOption('u-2')
+    await page.getByTestId('plan-save').click()
+    await expect(page.getByTestId('plan-save')).toBeDisabled()
+    await page.screenshot({ path: info.outputPath('inbox.png'), fullPage: true })
+
+    await page.getByTestId('inquiry-client').getByRole('link').click()
+    await expect(page.getByTestId('client-work')).toHaveCount(2)
+    await expect(page.getByTestId('client-change')).toContainText('070 000 000 → 070 123 456')
+    await page.screenshot({ path: info.outputPath('client.png'), fullPage: true })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  })
+}

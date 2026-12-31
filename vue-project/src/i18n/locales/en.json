@@ -5191,7 +5191,8 @@
       "VENDOR_DATE_CHANGE_ACCEPTED": "New date accepted",
       "VENDOR_DATE_CHANGE_DECLINED": "New date declined",
       "VENDOR_DATE_CHANGE_WITHDRAWN": "Date suggestion taken back",
-      "VENDOR_INQUIRY_ENTERED": "The vendor wrote down a request"
+      "VENDOR_INQUIRY_ENTERED": "The vendor wrote down a request",
+      "VENDOR_INQUIRY_PLANNED": "Next contact planned for a request"
     },
     "entities": {
       "event": "Event",
@@ -7659,7 +7660,11 @@
       "held": "Held dates",
       "noHeld": "No held dates.",
       "noDeadline": "No deadline, awaiting confirmation",
-      "showAll": "Show all ({n})"
+      "showAll": "Show all ({n})",
+      "contacts": "Whom to contact",
+      "late": "Late",
+      "today": "Today",
+      "noContacts": "No contacts planned for today."
     },
     "kpi": {
       "newInquiries": "New inquiries",
@@ -7674,7 +7679,9 @@
       "expiring": "Offers about to expire",
       "expiringNote": "In the next 3 days",
       "held": "Held dates",
-      "heldNote": "Awaiting confirmation"
+      "heldNote": "Awaiting confirmation",
+      "contacts": "Contacts for today",
+      "contactsNote": "Planned for today and late"
     },
     "activity": {
       "title": {
@@ -8037,7 +8044,10 @@
       "sourceNote": {
         "MICROSITE": "Contact form on the public page",
         "DIRECTORY": "Contact form on your Ivy profile",
-        "IVY": "Inquiry through the platform"
+        "IVY": "Inquiry through the platform",
+        "PHONE": "Entered by your team",
+        "REFERRAL": "Entered by your team",
+        "OTHER": "Entered by your team"
       },
       "pipeline": "Where the inquiries stand",
       "pipelineHint": "The status your team keeps.",
@@ -8133,6 +8143,22 @@
       "unlink": "Take off the card",
       "linkTo": "Link to {name}",
       "make": "Make a card"
+    },
+    "plan": {
+      "on": "Next contact",
+      "owner": "Responsible",
+      "everybody": "The whole team",
+      "late": "The contact day has passed. Set a new one or close the request."
+    },
+    "lost": {
+      "label": "Reason",
+      "pick": "Choose a reason",
+      "title": "Reasons so far",
+      "NO_DATE": "No free date",
+      "PRICE": "Price",
+      "CLIENT_WITHDREW": "The client withdrew",
+      "NO_ANSWER": "The client does not answer",
+      "OTHER": "Other"
     }
   },
   "agencyScreens": {
@@ -8451,7 +8477,8 @@
       "BOOKING_DATE_ASKED": "{who} suggests another date: {date} ({title})",
       "BOOKING_DATE_ACCEPTED": "{who} accepted the new date: {date} ({title})",
       "BOOKING_DATE_DECLINED": "{who} did not accept the new date: {title}",
-      "BOOKING_CANCELLED": "{who} cancelled the booking: {title}"
+      "BOOKING_CANCELLED": "{who} cancelled the booking: {title}",
+      "INQUIRY_FOLLOW_UP": "Next contact with {who}"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",

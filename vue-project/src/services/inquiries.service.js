@@ -28,8 +28,9 @@ export const inquiriesService = {
     return api.get("/vendor-portal/inbox/metrics");
   },
 
-  respond(inquiryId, decision, note) {
-    return api.post(`/inquiries/${encodeURIComponent(inquiryId)}/respond`, { decision, note });
+  /** @param lost the usual reason behind a refusal, for the vendor alone */
+  respond(inquiryId, decision, note, lost) {
+    return api.post(`/inquiries/${encodeURIComponent(inquiryId)}/respond`, { decision, note, lost });
   },
 
   thread(inquiryId) {
