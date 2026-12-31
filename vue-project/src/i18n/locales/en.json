@@ -5151,7 +5151,9 @@
       "AGENCY_SITE_WITHDRAWN": "Public site taken down",
       "AGENCY_SITE_RESTORED": "Public site version restored",
       "AGENCY_SITE_ADDRESS_CHANGED": "Public site address changed",
-      "AGENCY_TEMPLATE_PUBLISHED": "Message template published"
+      "AGENCY_TEMPLATE_PUBLISHED": "Message template published",
+      "AGENCY_DOMAIN_CONNECTED": "Own domain confirmed",
+      "AGENCY_DOMAIN_RELEASED": "Own domain turned off"
     },
     "entities": {
       "event": "Event",
@@ -12070,5 +12072,26 @@
     "send": "Send",
     "sent": "The message was sent and written in the talks.",
     "note": "The client answers to the agency e-mail given in the message."
+  },
+  "agencyDomain": {
+    "title": "Own domain",
+    "intro": "The public page can also open on a domain of yours.",
+    "ivyStays": "The address {address} keeps working.",
+    "locked": "An own domain is part of the agency plan with own brand.",
+    "name": "Your domain",
+    "start": "Continue",
+    "ownerWait": "Ownership is not confirmed yet. Nothing is shown on the domain.",
+    "ownerOk": "Ownership is confirmed",
+    "secureWait": "The secure connection (HTTPS) is not ready yet",
+    "secureOk": "The domain works over a secure connection (HTTPS)",
+    "step1": "Step 1: prove the domain is yours",
+    "step1Text": "Open the DNS settings where you bought the domain and add this record. Then press “Check now”.",
+    "step2": "Step 2: point the domain at Ivy",
+    "step2Text": "Add this record too. Ivy sets up the certificate; then check again.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "checked": "Last check: {when}",
+    "release": "Turn the domain off",
+    "askRelease": "Turn {domain} off? The page stops opening there at once. The Ivy address stays."
   }
 }

@@ -5151,7 +5151,9 @@
       "AGENCY_SITE_WITHDRAWN": "Faqja publike u hoq",
       "AGENCY_SITE_RESTORED": "U kthye një version i faqes publike",
       "AGENCY_SITE_ADDRESS_CHANGED": "U ndryshua adresa e faqes publike",
-      "AGENCY_TEMPLATE_PUBLISHED": "U publikua shablloni i mesazhit"
+      "AGENCY_TEMPLATE_PUBLISHED": "U publikua shablloni i mesazhit",
+      "AGENCY_DOMAIN_CONNECTED": "U konfirmua domeni i vet",
+      "AGENCY_DOMAIN_RELEASED": "U çaktivizua domeni i vet"
     },
     "entities": {
       "event": "Ngjarje",
@@ -12070,5 +12072,26 @@
     "send": "Dërgo",
     "sent": "Mesazhi u dërgua dhe u shënua te bisedat.",
     "note": "Klienti përgjigjet në e-mailin e agjencisë, të dhënë në mesazh."
+  },
+  "agencyDomain": {
+    "title": "Domeni i vet",
+    "intro": "Faqja publike mund të hapet edhe në një domen tuajin.",
+    "ivyStays": "Adresa {address} vazhdon të punojë.",
+    "locked": "Domeni i vet është pjesë e planit për agjenci me markë të vet.",
+    "name": "Domeni juaj",
+    "start": "Vazhdo",
+    "ownerWait": "Pronësia ende nuk është konfirmuar. Në domen nuk shfaqet asgjë.",
+    "ownerOk": "Pronësia është konfirmuar",
+    "secureWait": "Lidhja e sigurt (HTTPS) ende nuk është gati",
+    "secureOk": "Domeni punon me lidhje të sigurt (HTTPS)",
+    "step1": "Hapi 1: vërtetoni se domeni është juaji",
+    "step1Text": "Hapni cilësimet DNS aty ku e keni blerë domenin dhe shtoni këtë regjistrim. Pastaj shtypni „Kontrollo tani“.",
+    "step2": "Hapi 2: drejtojeni domenin te Ivy",
+    "step2Text": "Shtoni edhe këtë regjistrim. Certifikatën e vendos Ivy; pastaj kontrolloni përsëri.",
+    "copy": "Kopjo",
+    "copied": "U kopjua",
+    "checked": "Kontrolli i fundit: {when}",
+    "release": "Çaktivizo domenin",
+    "askRelease": "Të çaktivizohet {domain}? Faqja menjëherë nuk hapet më aty. Adresa e Ivy mbetet."
   }
 }

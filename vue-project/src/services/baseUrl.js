@@ -33,6 +33,11 @@ function computeDefaultApiBaseUrl(env) {
   const root = platformRootOf(usedHost);
   if (root) return `https://api.${root}`;
 
+  // A site on a domain of its owner's (AG-115): the data still comes from the platform.
+  const configured = runtimeEnv.VITE_PLATFORM_DOMAIN;
+  const platform = configured && !isUnresolvedTemplate(configured) ? configured : 'ivyevents.mk';
+  if (usedHost.includes('.') && !/^[\d.]+$/.test(usedHost) && !usedHost.endsWith('.ivyevents.mk')) return `https://api.${platform}`;
+
   // Fallback: use same origin with backend port 8282 (may require CORS/SSL on that port)
   return `${usedProtocol}//${usedHost}:8282`;
 }

@@ -7,7 +7,7 @@ import { startLoading, stopLoading } from "@/store/loading.store";
 import { useVendorProfile } from "@/composables/useVendorProfile";
 import { capabilityForRoute, firstAllowedTab, firstTabFor, privilegeForRoute } from "@/router/vendorTabs";
 import { usePrivileges } from "@/composables/usePrivileges";
-import { resolveVendorHost, siteTarget } from "@/services/vendorHost";
+import { ownDomain, ownDomainTarget, resolveVendorHost, siteTarget } from "@/services/vendorHost";
 import { rememberEntry, showShortAddress } from "@/services/siteAddress";
 import { api } from "@/services/api";
 import { homeForCurrentUser, worksInAnAgency } from "@/router/landing";
@@ -627,6 +627,16 @@ router.beforeEach(async (to, from) => {
     guestPage || to.name === "RsvpSuccessSubmitPage" ? loadLook(to.params.design).catch(() => {}) : SHOWS_NO_DESIGN.has(to.name) || loadAllLooks(),
     DESIGN_ROUTES.has(to.name) && isInvitationEditor(to) ? loadInvitationEditor() : null,
   ]);
+
+  // On an agency's own domain there is that agency's site and nothing else, and before the
+  // domain is proven not even that: anybody can point a name at us (AG-115).
+  if (ownDomain()) {
+    const target = await ownDomainTarget(api);
+    if (target?.kind !== "AGENCY") {
+      return to.name === "notFound" ? true : { name: "notFound", params: { lang, pathMatch: ["domain"] }, replace: true };
+    }
+    return to.name === "agency.site" && to.params.slug === target.label ? true : { path: `/${lang}/a/${target.label}`, replace: true };
+  }
 
   // On `<label>.ivyevents.mk` the address belongs to somebody — a supplier or
   // a couple — not to the marketplace. Which of the two is the registry's

@@ -1,4 +1,4 @@
-import { getRuntimeEnv, siteDomainOf } from '@/services/env'
+import { detectDefaultEnvFromLocation, getRuntimeEnv, siteDomainOf } from '@/services/env'
 
 /**
  * Which vendor, if any, this hostname belongs to (IVY-706).
@@ -52,6 +52,31 @@ export function resolveVendorHost(pathSlug) {
     platformDomain: domain,
     viaHost: false,
   };
+}
+
+/**
+ * The hostname, when it is a domain of somebody's own rather than one of the platform's (AG-115).
+ * Development machines, addresses in numbers and everything under `ivyevents.mk` are not.
+ */
+export function ownDomain() {
+  const host = typeof window === 'undefined' ? '' : String(window.location?.hostname || '').toLowerCase();
+  const platform = [platformDomain(), 'ivyevents.mk'];
+  if (detectDefaultEnvFromLocation() === 'local' || !host.includes('.') || /^[\d.]+$/.test(host)) return '';
+  return platform.some((domain) => host === domain || host.endsWith(`.${domain}`)) ? '' : host;
+}
+
+let ownTarget = null;
+
+/** Whose site a domain of somebody's own shows; null until its owner has proven it. Asked once. */
+export async function ownDomainTarget(api) {
+  if (ownTarget) return ownTarget;
+  try {
+    const answer = await api.get('/public/site', { params: { host: ownDomain() } });
+    ownTarget = answer?.data ?? answer ?? null;
+  } catch {
+    return null;
+  }
+  return ownTarget;
 }
 
 /**
