@@ -104,6 +104,8 @@
 
       <!-- Notifications: one switch per kind, saved with the preferences. -->
       <form v-show="active === 'notifications'" class="pane" @submit.prevent="savePrefs">
+        <h3>{{ t('myNotifications.agencyTitle') }}</h3>
+        <p class="hint">{{ t('myNotifications.agencyLead') }}</p>
         <ul class="lines">
           <li v-for="item in NOTIFICATIONS" :key="item.key" class="line">
             <label class="switch-row">
@@ -122,6 +124,7 @@
         <p v-if="prefsSaved" class="saved" role="status">{{ t('agencyScreens.settings.prefsSaved') }}</p>
         <p v-if="prefsError" class="error" role="alert">{{ prefsError }}</p>
       </form>
+      <div v-if="active === 'notifications'" class="pane"><MyNotifications /></div>
 
       <!-- Plan: read from the agency's subscription; changing it is a
            billing flow of its own. -->
@@ -157,6 +160,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import AgencyProfileForm from '@/components/agency/AgencyProfileForm.vue'
+import MyNotifications from '@/components/agency/MyNotifications.vue'
 import AgencyHistory from '@/components/agency/AgencyHistory.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { analyticsService } from '@/services/analytics.service'

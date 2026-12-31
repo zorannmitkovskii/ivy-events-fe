@@ -11109,5 +11109,40 @@
     "nameNeeded": "Shkruani emrin e shabllonit.",
     "nothing": "Zgjidhni të paktën një zë.",
     "saved": "Shablloni “{name}” u ruajt, versioni {version}."
+  },
+  "myNotifications": {
+    "title": "Njoftimet e mia",
+    "lead": "Kjo zgjedhje vlen vetëm për ju, jo për kolegët.",
+    "untouched": "Ende nuk keni zgjedhur. Derisa të ruani, merrni njoftime si më parë.",
+    "agencyTitle": "Për të gjithë agjencinë",
+    "agencyLead": "I ndryshon pronari dhe vlejnë për të gjithë.",
+    "bell": "Në aplikacion",
+    "mail": "E-mail",
+    "always": "Kur një furnizues anulon pak para ngjarjes, ju njoftojmë gjithmonë menjëherë.",
+    "digestAt": "Përmbledhja ditore në",
+    "timezone": "Zona kohore",
+    "quiet": "Orë të qeta për e-mail",
+    "from": "Nga",
+    "until": "Deri",
+    "quietHint": "E-mailet presin deri në fund të orëve të qeta. Njoftimet në aplikacion regjistrohen edhe atëherë.",
+    "saved": "U ruajt. Vlen vetëm për ju.",
+    "again": "Provo përsëri",
+    "mode": {
+      "NOW": "Menjëherë",
+      "DAILY": "Në përmbledhjen ditore",
+      "OFF": "Mos dërgo"
+    },
+    "about": {
+      "ASSIGNMENT": "Detyrë ose ngjarje e re për ju",
+      "SCHEDULE": "Datë e re, ngjarje e anuluar ose e rikthyer",
+      "DEADLINE": "Afatet e detyrave dhe ngjarjeve që po afrohen",
+      "REQUEST": "Kërkesat e klientëve dhe ofertat",
+      "APPROVAL": "Çfarë u përgjigj klienti ose furnizuesi"
+    },
+    "wrong": {
+      "timezone": "Zgjidhni një zonë kohore nga lista, për shembull Europe/Skopje.",
+      "quietUntil": "Fillimi dhe fundi i orëve të qeta duhet të jenë të ndryshëm.",
+      "digestAt": "Përmbledhja ditore bie brenda orëve të qeta. Zgjidhni një orë tjetër."
+    }
   }
 }

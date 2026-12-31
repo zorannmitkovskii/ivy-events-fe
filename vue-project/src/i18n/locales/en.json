@@ -11109,5 +11109,40 @@
     "nameNeeded": "Enter a name for the template.",
     "nothing": "Choose at least one item.",
     "saved": "Template “{name}” saved, version {version}."
+  },
+  "myNotifications": {
+    "title": "My notifications",
+    "lead": "This choice is yours alone and does not affect your colleagues.",
+    "untouched": "You have not chosen yet. Until you save, you get what you got before.",
+    "agencyTitle": "For the whole agency",
+    "agencyLead": "Changed by the owner and applied to everybody.",
+    "bell": "In the app",
+    "mail": "E-mail",
+    "always": "When a vendor cancels just before an event, we always tell you at once.",
+    "digestAt": "Daily summary at",
+    "timezone": "Time zone",
+    "quiet": "Quiet hours for e-mail",
+    "from": "From",
+    "until": "Until",
+    "quietHint": "E-mails wait until the quiet hours end. Notifications in the app are still recorded.",
+    "saved": "Saved. It applies to you alone.",
+    "again": "Try again",
+    "mode": {
+      "NOW": "At once",
+      "DAILY": "In the daily summary",
+      "OFF": "Do not send"
+    },
+    "about": {
+      "ASSIGNMENT": "A new task or event for you",
+      "SCHEDULE": "A new date, a cancelled or restored event",
+      "DEADLINE": "Tasks and events that are due soon",
+      "REQUEST": "Client requests and offers",
+      "APPROVAL": "What a client or vendor answered"
+    },
+    "wrong": {
+      "timezone": "Choose a time zone from the list, for example Europe/Skopje.",
+      "quietUntil": "The quiet hours need a different start and end.",
+      "digestAt": "The daily summary falls inside the quiet hours. Choose another time."
+    }
   }
 }
