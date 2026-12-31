@@ -37,6 +37,8 @@ export const DashIcons = {
 
   reports: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
 
+  documents: '<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/>',
+
   messages: '<path d="M4 5h16v11H8l-4 4z"/>',
 
   payments:

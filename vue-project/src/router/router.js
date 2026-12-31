@@ -410,6 +410,7 @@ const routes = [
           // Same screen as /agency/settings, reached by a second path. Redirected
           // rather than served twice, so the two cannot drift apart.
           { path: "agency", redirect: (to) => `/${to.params.lang}/agency/settings` },
+          { path: "events/documents", name: "dashboard.documents", component: () => import("@/pages/dashboard/EventDocumentsPage.vue") },
           { path: "events/approvals", name: "dashboard.approvals", component: () => import("@/pages/dashboard/ClientApprovalsPage.vue") },
 
           // default dashboard redirect (if someone opens /mk/dashboard)

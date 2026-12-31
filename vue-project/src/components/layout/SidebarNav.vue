@@ -180,6 +180,7 @@ const allNavItems = [
   // Per-event, unlike the pipeline and the agency settings: an approval belongs
   // to one wedding, so it belongs in the sidebar that is already scoped to one.
   { key: 'approvals', group: 'plan', path: 'approvals', labelKey: 'sidebar.approvals', icon: DashIcons.tasks },
+  { key: 'documents', group: 'plan', path: 'documents', labelKey: 'sidebar.documents', icon: DashIcons.documents },
   { key: 'guests', group: 'guests', path: 'guests', labelKey: 'sidebar.guests', icon: DashIcons.guests },
   { key: 'links', group: 'guests', path: 'invitation-links', labelKey: 'sidebar.shareInvitation', icon: DashIcons.link },
   { key: 'tables', group: 'guests', path: 'tables', labelKey: 'sidebar.seating', icon: DashIcons.seating },
@@ -201,6 +202,8 @@ const navGroups = computed(() => {
     // Nothing to share until there is an invitation (AG-08).
     if (it.key === 'links') return !withoutInvitation.value
     // Approvals pass between a couple and its agency; without one there are none.
+    // The agency's own papers; a client sees what is shared in their space (AG-80).
+    if (it.key === 'documents') return isAgencyStaff.value
     if (it.key === 'approvals') return isAgencyStaff.value || hasAgency.value
     return true
   })
