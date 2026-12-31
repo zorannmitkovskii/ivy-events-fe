@@ -80,6 +80,8 @@ const CODES = [
   "BR_AGENCY_EVENT_ARCHIVED",
   "BR_AGENCY_PLANNING_PAUSED",
   "BR_SCHEDULE_OVERLAP",
+  "BR_TASK_CIRCLE",
+  "BR_TASK_BLOCKED",
 ];
 
 /** Errors the server wrote for the person reading them, not for a developer. */
@@ -126,7 +128,7 @@ export function getErrorMessage(error, texts = {}) {
   if (status && texts[status]) return texts[status];
   if (error instanceof ApiError) {
     if (WRITTEN_FOR_PEOPLE.test(error.errorCode || "") && inReadersLanguage(error.detail)) return error.detail;
-    if (CODES.includes(error.errorCode)) return t(`codes.${error.errorCode}`);
+    if (CODES.includes(error.errorCode)) return t(`codes.${error.errorCode}`, error.validationErrors ?? {});
     return withReference(byStatus(error.status), error);
   }
   if (error?.response) {

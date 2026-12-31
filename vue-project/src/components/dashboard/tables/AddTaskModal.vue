@@ -32,10 +32,25 @@
         />
       </div>
 
+      <label class="counted">
+        <input v-model="counted" type="checkbox" data-testid="due-counted" />
+        <span>{{ t("tables.tasks.deadline.counted") }}<small>{{ t(counted ? "tables.tasks.deadline.moves" : "tables.tasks.deadline.stays") }}</small></span>
+      </label>
+
       <div class="two">
-        <div class="field">
+        <div v-if="!counted" class="field">
           <label>{{ t("tables.tasks.form.dueDate") }}</label>
           <DateInput input-class="input" v-model="dueDate" />
+        </div>
+        <div v-else class="field">
+          <label :for="daysId">{{ t("tables.tasks.deadline.days") }}</label>
+          <div class="days">
+            <input :id="daysId" v-model.number="days" class="input" type="number" min="0" max="1100" inputmode="numeric" data-testid="due-days" />
+            <select v-model.number="side" class="select" :aria-label="t('tables.tasks.deadline.side')" data-testid="due-side">
+              <option :value="-1">{{ t("tables.tasks.deadline.before") }}</option>
+              <option :value="1">{{ t("tables.tasks.deadline.after") }}</option>
+            </select>
+          </div>
         </div>
 
         <div v-if="isReminder" class="field">
@@ -55,12 +70,12 @@
 
       <div class="field">
         <label :for="remindId">{{ t("tables.tasks.form.remind") }}</label>
-        <select :id="remindId" class="select" v-model="remindDaysBefore" :disabled="!dueDate" data-testid="task-remind">
+        <select :id="remindId" class="select" v-model="remindDaysBefore" :disabled="!dueDate && !counted" data-testid="task-remind">
           <option v-for="days in REMIND_CHOICES" :key="days" :value="days">
             {{ t(`tables.tasks.form.remindOptions.${days}`) }}
           </option>
         </select>
-        <p v-if="!dueDate" class="hint">{{ t("tables.tasks.form.remindNeedsDate") }}</p>
+        <p v-if="!dueDate && !counted" class="hint">{{ t("tables.tasks.form.remindNeedsDate") }}</p>
       </div>
 
       <div v-if="!isReminder" class="field">
@@ -80,6 +95,7 @@
         </select>
       </div>
 
+      <TaskAfter v-if="!isReminder && others.length" v-model="after" :tasks="others" />
       <TaskChecklist v-if="!isReminder" ref="stepsRef" v-model="checklist" />
     </form>
 
@@ -104,6 +120,7 @@ import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import DateInput from "@/components/generic/DateInput.vue";
 import TaskChecklist from "@/components/dashboard/tables/TaskChecklist.vue";
+import TaskAfter from "@/components/dashboard/tables/TaskAfter.vue";
 import { dayText } from "@/composables/useAdminNames";
 
 const { t, locale } = useI18n();
@@ -114,6 +131,8 @@ const props = defineProps({
   task: { type: Object, default: null },
   /** `{ id, name }` people it may be given to; none hides the choice. */
   assignees: { type: Array, default: () => [] },
+  /** Every task of its event, to say what it waits for. */
+  siblings: { type: Array, default: () => [] },
   /** What is saved now, when somebody else saved after this form was opened. */
   conflict: { type: Object, default: null },
   saving: { type: Boolean, default: false },
@@ -142,6 +161,13 @@ const checklist = ref([]);
 const stepsRef = ref(null);
 const conflictBox = ref(null);
 const errors = ref({ title: "" });
+/** Due so many days before or after the event's day, which moves with it, instead of on a chosen date (AG-63). */
+const counted = ref(false);
+const days = ref(0);
+const side = ref(-1);
+const daysId = useId();
+const after = ref([]);
+const others = computed(() => props.siblings.filter((one) => one.id !== props.task?.id));
 
 const modalTitle = computed(() => {
   if (isEdit.value) return t("tables.tasks.editTask");
@@ -182,6 +208,12 @@ watch(
   [() => props.open, () => props.task],
   ([v]) => {
     if (v) {
+      const fromEvent = props.task?.daysFromEvent ?? null;
+      // One to catch up on has no day of its own yet; opening it must not make it late.
+      counted.value = fromEvent !== null && !props.task.catchUp;
+      days.value = Math.abs(fromEvent ?? 0);
+      side.value = fromEvent > 0 ? 1 : -1;
+      after.value = [...(props.task?.afterTasks ?? [])];
       assignee.value = props.task?.assigneeUserId || "";
       checklist.value = (props.task?.checklist ?? []).map((step) => ({ ...step }));
       stepsRef.value?.clear();
@@ -227,6 +259,9 @@ function submit(as = "submit") {
       .map((step) => ({ text: step.text.trim(), done: step.done }))
       .filter((step) => step.text);
   }
+  if (!isReminder.value) payload.afterTasks = after.value;
+  if (counted.value) payload.daysFromEvent = side.value * Math.min(1100, Math.max(0, Math.round(Number(days.value)) || 0));
+  else if (isEdit.value && !props.task.catchUp && (props.task.daysFromEvent ?? null) !== null) payload.fixedDate = true;
   if (props.assignees.length) payload.assigneeUserId = assignee.value || null;
 
   if (isEdit.value) payload.id = props.task.id;
@@ -265,6 +300,10 @@ function submit(as = "submit") {
 .hint { margin: 6px 0 0; font-size: 12px; color: var(--neutral-500); }
 
 .delete { margin-right: auto; }
+.days { display: grid; grid-template-columns: 90px 1fr; gap: 8px; }
+.counted { display: flex; align-items: flex-start; gap: 10px; color: var(--brand-main); font-size: 14px; font-weight: 600; }
+.counted input { flex: none; width: 20px; height: 20px; margin: 0; }
+.counted small { display: block; margin-top: 2px; color: var(--neutral-500); font-size: 12px; font-weight: 400; }
 
 .conflict {
   padding: 12px 14px;

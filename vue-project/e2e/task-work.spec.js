@@ -142,3 +142,28 @@ test('the dialog fits a phone', async ({ page }) => {
   await page.getByTestId('task-steps').scrollIntoViewIfNeeded()
   await shot(page, 'task-dialog-375')
 })
+
+test('a task waits for another one and is counted from the day of the event', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 })
+  const s = state()
+  await open(page, s)
+  await page.getByText('Потврди кетеринг').click()
+  await page.getByTestId('after-add').selectOption('t-2')
+  await expect(page.getByTestId('task-after')).toContainText('Сала · не е завршена')
+  await page.getByTestId('due-counted').check()
+  await page.getByTestId('due-days').fill('14')
+  await shot(page, 'task-after-360')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.getByTestId('task-save').click()
+  await expect(page.getByTestId('task-waits')).toHaveText('Чека на: Сала')
+  expect(s.saves.at(-1)).toMatchObject({ afterTasks: ['t-2'], daysFromEvent: -14 })
+
+  // Back to a date of its own: it no longer follows the event.
+  await page.getByText('Потврди кетеринг').click()
+  await expect(page.getByTestId('due-days')).toHaveValue('14')
+  await page.getByTestId('due-counted').uncheck()
+  await page.getByTestId('task-save').click()
+  await expect(page.getByTestId('task-save')).toHaveCount(0)
+  expect(s.saves.at(-1)).toMatchObject({ fixedDate: true })
+  expect(s.saves.at(-1).daysFromEvent).toBeUndefined()
+})

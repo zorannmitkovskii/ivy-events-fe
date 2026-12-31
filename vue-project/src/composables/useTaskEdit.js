@@ -36,7 +36,7 @@ export function useTaskEdit() {
     const { id, assigneeUserId, ...fields } = payload
     saving.value = true
     try {
-      const body = { ...toApi(fields), noDate: !fields.dueDate }
+      const body = { ...toApi(fields), noDate: !fields.dueDate && fields.daysFromEvent === undefined }
       if (revision !== null) body.revision = revision
       let saved = fromApi(await tasksService.update(id, body))
       revision = saved?.revision ?? revision

@@ -2713,6 +2713,23 @@
         "take": "Use the saved one",
         "overwrite": "Save mine",
         "moved": "Somebody else changed this task meanwhile. You now see its current state."
+      },
+      "after": {
+        "title": "Can start after",
+        "add": "Add a task that has to be finished first",
+        "remove": "Do not wait for “{title}”",
+        "done": "finished",
+        "waiting": "not finished",
+        "waitsFor": "Waits for: {tasks}"
+      },
+      "deadline": {
+        "counted": "The deadline is counted from the event's date",
+        "moves": "When the event's date changes, a new deadline is offered.",
+        "stays": "The chosen date stays when the event moves.",
+        "days": "Deadline in days",
+        "side": "Before or after the event",
+        "before": "before the event",
+        "after": "after the event"
       }
     },
     "listView": "List",
@@ -8552,7 +8569,9 @@
       "BR_AGENCY_EVENT_NOT_FINISHED": "Only a finished event with no guest replies still open can be archived.",
       "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first.",
       "BR_AGENCY_PLANNING_PAUSED": "New events without an invitation and new guest imports are paused for your agency for now. Your existing events and guests stay available.",
-      "BR_SCHEDULE_OVERLAP": "The time overlaps with another one. Choose another time or write why it stays."
+      "BR_SCHEDULE_OVERLAP": "The time overlaps with another one. Choose another time or write why it stays.",
+      "BR_TASK_CIRCLE": "The tasks would wait for each other. Remove one of the links.",
+      "BR_TASK_BLOCKED": "To be finished first: {tasks}."
     },
     "BR_SAVE_THE_DATE_LIMIT": "You already have 3 active pages. Delete one of them to make a new one.",
     "SAVE_THE_DATE_GONE": "This page is no longer available.",

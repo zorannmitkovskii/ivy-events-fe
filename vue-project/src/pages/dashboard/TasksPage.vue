@@ -39,6 +39,7 @@
       v-if="view === 'table'"
       :key="listKey"
       :tasks="listedTasks"
+      :all="tasks"
       :assignees="assignees"
       @toggle-task="handleToggle"
       @change-status="handleChangeStatus"
@@ -50,6 +51,7 @@
       <p class="board-hint">{{ t('tables.tasks.board.hint') }}</p>
       <TaskBoard
         :tasks="listedTasks"
+        :all="tasks"
         :assignees="assignees"
         @reorder="handleReorder"
         @move="handleMove"
@@ -64,6 +66,7 @@
       :task="editingTask"
       :assignees="assignees"
       :conflict="conflict"
+      :siblings="tasks"
       :saving="saving"
       @close="closeModal"
       @submit="handleSubmitTask"

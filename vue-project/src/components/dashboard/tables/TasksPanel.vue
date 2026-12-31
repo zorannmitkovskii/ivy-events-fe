@@ -14,6 +14,7 @@
         :key="task.id"
         :task="task"
         :assignee-name="nameOf(task)"
+        :waits="waitsFor(task, all).map((one) => one.title)"
         @toggle-task="$emit('toggle-task', $event)"
         @change-status="(id, val) => $emit('change-status', id, val)"
         @change-priority="(id, val) => $emit('change-priority', id, val)"
@@ -39,11 +40,14 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DashboardTable from '@/components/dashboard/DashboardTable.vue';
 import TaskRow from './TaskRow.vue';
+import { waitsFor } from '@/utils/taskState';
 
 const { t } = useI18n();
 
 const props = defineProps({
   tasks: { type: Array, default: () => [] },
+  /** Every task of the event, the ones a filter hides too. */
+  all: { type: Array, default: () => [] },
   assignees: { type: Array, default: () => [] }
 });
 

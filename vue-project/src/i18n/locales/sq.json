@@ -2533,6 +2533,23 @@
         "take": "Merre versionin e ruajtur",
         "overwrite": "Ruaje timin",
         "moved": "Dikush tjetër e ndryshoi detyrën ndërkohë. Po shfaqim gjendjen e tanishme."
+      },
+      "after": {
+        "title": "Mund të fillojë pas përfundimit të",
+        "add": "Shto një detyrë që duhet përfunduar më parë",
+        "remove": "Mos prit “{title}”",
+        "done": "e përfunduar",
+        "waiting": "e papërfunduar",
+        "waitsFor": "Pret: {tasks}"
+      },
+      "deadline": {
+        "counted": "Afati llogaritet nga data e ngjarjes",
+        "moves": "Kur ndryshon data e ngjarjes, propozohet edhe afat i ri.",
+        "stays": "Data e zgjedhur nuk ndryshon nëse zhvendoset ngjarja.",
+        "days": "Afati në ditë",
+        "side": "Para ose pas ngjarjes",
+        "before": "para ngjarjes",
+        "after": "pas ngjarjes"
       }
     },
     "listView": "Listë",
@@ -8552,7 +8569,9 @@
       "BR_AGENCY_EVENT_NOT_FINISHED": "Mund të arkivohet vetëm një ngjarje e përfunduar pa përgjigje të hapura nga mysafirët.",
       "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi.",
       "BR_AGENCY_PLANNING_PAUSED": "Ngjarjet e reja pa ftesë dhe importet e reja të mysafirëve janë ndalur përkohësisht për agjencinë tuaj. Ngjarjet dhe mysafirët ekzistues mbeten të qasshëm.",
-      "BR_SCHEDULE_OVERLAP": "Orari mbivendoset me një tjetër. Zgjidhni një orar tjetër ose shkruani pse mbetet."
+      "BR_SCHEDULE_OVERLAP": "Orari mbivendoset me një tjetër. Zgjidhni një orar tjetër ose shkruani pse mbetet.",
+      "BR_TASK_CIRCLE": "Detyrat do të prisnin njëra-tjetrën. Hiqni një nga lidhjet.",
+      "BR_TASK_BLOCKED": "Duhet përfunduar më parë: {tasks}."
     },
     "BR_SAVE_THE_DATE_LIMIT": "Tashmë keni 3 faqe aktive. Për një të re, fshini njërën prej tyre.",
     "SAVE_THE_DATE_GONE": "Kjo faqe nuk është më në dispozicion.",

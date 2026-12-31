@@ -41,6 +41,7 @@
           <span v-if="PRIORITIES[task.priority]">{{ t(`tables.tasks.${PRIORITIES[task.priority]}`) }}</span>
           <span v-if="task.steps">{{ t('tables.tasks.steps.progress', { done: task.stepsDone, n: task.steps }) }}</span>
         </div>
+        <p v-if="task.waitsFor?.length" class="task-waits">{{ t('tables.tasks.after.waitsFor', { tasks: task.waitsFor.join(', ') }) }}</p>
 
         <div class="task-assignee">
           <span class="initials" :class="{ none: !task.assignee }" aria-hidden="true">{{ task.assignee ? initials(assigneeName(task)) || '?' : '—' }}</span>
@@ -297,4 +298,5 @@ function neighbour(status, step) {
     grid-template-columns: 1fr;
   }
 }
+.task-waits { margin: 0; color: var(--gold-deep); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 </style>

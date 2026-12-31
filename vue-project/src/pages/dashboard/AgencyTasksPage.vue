@@ -148,6 +148,7 @@
       :task="editing"
       :assignees="isOwner ? board.team : []"
       :conflict="conflict"
+      :siblings="editing ? board.tasks.filter((task) => task.eventId === editing.eventId) : []"
       :saving="saving"
       :removable="false"
       @close="edit.open(null)"
@@ -314,6 +315,7 @@ function taskFacts(task) {
   return [
     PRIORITIES[task.priority] && t('tables.tasks.priorityFact', { level: t(`tables.tasks.${PRIORITIES[task.priority]}`).toLowerCase() }),
     task.steps && t('tables.tasks.steps.progress', { done: task.stepsDone, n: task.steps }),
+    task.waitsFor?.length && t('tables.tasks.after.waitsFor', { tasks: task.waitsFor.join(', ') }),
   ].filter(Boolean).join(' · ')
 }
 

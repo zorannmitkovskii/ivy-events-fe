@@ -42,6 +42,7 @@
             <span class="card__priority">{{ t(priorityKey(task)) }}</span>
             <span v-if="task.checklist?.length" class="card__steps">{{ t('tables.tasks.steps.progress', { done: task.checklist.filter((step) => step.done).length, n: task.checklist.length }) }}</span>
           </div>
+          <p v-if="waitsFor(task, all).length" class="card__waits">{{ t('tables.tasks.after.waitsFor', { tasks: waitsFor(task, all).map((one) => one.title).join(', ') }) }}</p>
 
           <label class="card__assign">
             <span class="sr-only">{{ t('tables.tasks.board.assignee') }}</span>
@@ -73,7 +74,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isLate } from '@/utils/taskState'
+import { isLate, waitsFor } from '@/utils/taskState'
 
 /**
  * Tasks as three columns, moved and ordered by dragging.
@@ -92,6 +93,8 @@ const props = defineProps({
   tasks: { type: Array, default: () => [] },
   /** `{ id, name }` — the agency's own people. Empty disables the picker. */
   assignees: { type: Array, default: () => [] },
+  /** Every task of the event, the ones a filter hides too. */
+  all: { type: Array, default: () => [] },
 })
 
 const emit = defineEmits(['reorder', 'move', 'assign', 'edit'])
@@ -314,4 +317,5 @@ function formatDate(value) {
 @media (max-width: 760px) {
   .board { grid-template-columns: 1fr; }
 }
+.card__waits { margin: 6px 0 0; color: var(--gold-deep); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 </style>

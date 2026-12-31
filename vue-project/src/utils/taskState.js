@@ -1,3 +1,12 @@
+/** Finished or called off: nothing waits for it any more. */
+export const isClosed = (task) => task?.status === 'DONE' || task?.status === 'CANCELED'
+
+/** What has to be finished before this one and is not; a task that was deleted is waited for no more (AG-63). */
+export function waitsFor(task, all) {
+  const after = task?.afterTasks ?? []
+  return isClosed(task) || !after.length ? [] : all.filter((other) => after.includes(other.id) && !isClosed(other))
+}
+
 /** Its time has passed and it is still to be done: a closed task is never late, nor one to catch up on. */
 export function isLate(task, now = new Date()) {
   const due = task?.dueDate ?? task?.dueAt

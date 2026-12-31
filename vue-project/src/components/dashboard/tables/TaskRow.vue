@@ -16,6 +16,7 @@
           <div v-if="task.assignee && task.assignee !== 'COUPLE'" class="task-desc task-who">{{ t(`tables.tasks.assignee.${task.assignee}`) }}</div>
           <div v-if="assigneeName" class="task-desc task-person">{{ t('tables.tasks.givenTo', { name: assigneeName }) }}</div>
           <div v-if="task.checklist?.length" class="task-desc task-steps">{{ stepsText }}</div>
+          <div v-if="waits.length" class="task-desc task-waits" data-testid="task-waits">{{ t('tables.tasks.after.waitsFor', { tasks: waits.join(', ') }) }}</div>
         </div>
       </div>
     </td>
@@ -72,7 +73,9 @@ const { t, locale } = useI18n();
 
 const props = defineProps({
   task: { type: Object, required: true },
-  assigneeName: { type: String, default: '' }
+  assigneeName: { type: String, default: '' },
+  /** Titles of what has to be finished first. */
+  waits: { type: Array, default: () => [] }
 });
 
 defineEmits(['toggle-task', 'change-status', 'change-priority', 'edit']);
@@ -224,4 +227,5 @@ function formatDate(raw) {
   color: var(--dash-muted);
   white-space: nowrap;
 }
+.task-waits { color: var(--gold-deep); font-weight: 600; overflow-wrap: anywhere; }
 </style>
