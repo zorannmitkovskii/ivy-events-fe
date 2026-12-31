@@ -133,7 +133,8 @@
             <span v-if="queuedGuestIds.has(guest.id)" class="roster-queued">
               {{ t('checkin.queued') }}
             </span>
-            <button class="link-btn" @click="arriveByName(guest)">
+            <span v-if="guest.arrived" class="roster-queued" data-testid="already-in">{{ t('checkin.isIn') }}</span>
+            <button v-if="!guest.arrived || guest.partySize > 1" class="link-btn" @click="arriveByName(guest)">
               {{ t('checkin.arrive') }}
             </button>
           </li>
@@ -180,6 +181,8 @@ const scanInput = ref(null)
 const arriving = ref([])
 
 const scannedGuests = computed(() => lastScan.value?.guests || [])
+/** The same code a second time: said, and nothing left to mark. */
+const allIn = computed(() => scannedGuests.value.length > 0 && scannedGuests.value.every(g => g.alreadyArrived >= g.partySize))
 
 const needsAddOn = computed(() => lastScan.value?.outcome === 'ADDON_NEEDED')
 
@@ -189,6 +192,7 @@ const scanOk = computed(() => lastScan.value?.outcome === 'VALID')
  *  standing at the door nothing they can act on. */
 const scanMessage = computed(() => {
   const outcome = lastScan.value?.outcome
+  if (outcome === 'VALID' && allIn.value) return t('checkin.allIn')
   if (!outcome || outcome === 'VALID') return ''
   return t(`checkin.outcome.${outcome}`, t('checkin.outcome.NOT_GENUINE'))
 })
@@ -215,6 +219,7 @@ async function loadRoster() {
       partySize: (g.adultCount ?? 0) + (g.childCount ?? 0) || g.numOfGuests || 1,
       tableNumber: g.tableNumber,
       householdName: g.householdName,
+      arrived: g.checkInStatus === true,
     })))
   } catch {
     // Cached roster stands.
@@ -291,8 +296,8 @@ async function arriveByName(guest) {
 .failure-name { font-weight: 600; }
 .failure-reason { color: #a3271f; }
 
-.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 860px) { .panes { grid-template-columns: 1fr; } }
+.panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .panes { grid-template-columns: minmax(0, 1fr); } }
 
 .pane { padding: 14px; border-radius: 10px; background: #fff; border: 1px solid #ece8e0; }
 .pane h2 { margin: 0 0 10px; font-size: 15px; }

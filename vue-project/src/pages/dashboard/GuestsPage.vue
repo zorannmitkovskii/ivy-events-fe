@@ -55,12 +55,14 @@
         :has-guests="totals.total > 0"
         :can-import="!isDemo"
         :can-export="canExport"
+        :can-excel="isStaff"
         :can-remind="!withoutInvitation"
         @add="openCreateModal"
         @import="importOpen = true"
         @remind="onRemind"
         @sendSeats="onSendSeats"
         @export="onExport"
+        @excel="onExcel"
       />
 
       <!--
@@ -205,6 +207,8 @@ import { useGuestMessages } from "@/composables/useGuestMessages";
 import AddGuestModal from "@/components/dashboard/tables/AddGuestModal.vue";
 import DeleteHouseholdModal from "@/components/dashboard/guests/DeleteHouseholdModal.vue";
 import { getErrorMessage } from "@/services/apiError";
+import { hasRole } from "@/services/auth.service";
+import { saveBlob } from "@/composables/useGuestImport";
 import { useToast } from "@/composables/useToast";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import AgencyPlanningCard from "@/components/agency/AgencyPlanningCard.vue";
@@ -227,6 +231,7 @@ const deletingHousehold = ref(false);
 const deleteHouseholdError = ref("");
 const sending = ref(false);
 const exporting = ref(false);
+const isStaff = hasRole("AGENCY") || hasRole("AGENCY_MEMBER");
 const eventId = computed(() => onboardingStore.eventId);
 
 /** Only a clear "no" hides the button; the server decides either way (AG-52). */
@@ -386,6 +391,18 @@ async function onRemind() {
 async function onImported({ created, filled = 0, unchanged = 0, skipped = 0 }) {
   toast.success(t("guestImport.done", { created, linked: filled + unchanged, skipped }));
   await run();
+}
+
+async function onExcel() {
+  if (exporting.value || !eventId.value) return;
+  exporting.value = true;
+  try {
+    saveBlob(await guestsService.exportExcel(eventId.value), "guests.xlsx");
+  } catch (e) {
+    toast.error((e?.status ?? e?.response?.status) === 403 ? t("guests.excelNeedsPlan") : getErrorMessage(e));
+  } finally {
+    exporting.value = false;
+  }
 }
 
 async function onExport() {

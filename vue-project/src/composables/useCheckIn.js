@@ -164,6 +164,7 @@ export default function useCheckIn(eventId) {
       for (const action of waiting) {
         await checkinQueue.remove(action.clientActionId)
       }
+      markIn(waiting)
     } catch (e) {
       if (isNetworkFailure(e)) {
         // Stays queued whole. This is the case the design is for.
@@ -179,12 +180,19 @@ export default function useCheckIn(eventId) {
     }
   }
 
+  /** The list says who is in as soon as the server has it. */
+  function markIn(actions) {
+    const ids = new Set(actions.map(a => a.guestId))
+    roster.value = roster.value.map(guest => (ids.has(guest.id) ? { ...guest, arrived: true } : guest))
+  }
+
   /** Isolates the entry the server objected to, and keeps the rest moving. */
   async function drainOneByOne(waiting) {
     for (const action of waiting) {
       try {
         await checkinService.record(eventId, [toArrival(action)])
         await checkinQueue.remove(action.clientActionId)
+        markIn([action])
       } catch (e) {
         if (isNetworkFailure(e)) {
           error.value = e

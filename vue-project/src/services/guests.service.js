@@ -122,5 +122,13 @@ export const guestsService = {
       params: { eventId },
       responseType: "blob"
     });
+  },
+
+  /** Every guest with their table; with the agency's paid plan (AG-28). */
+  exportExcel(eventId) {
+    return api.get("/guests/export.xlsx", {
+      params: { eventId },
+      responseType: "blob"
+    });
   }
 };

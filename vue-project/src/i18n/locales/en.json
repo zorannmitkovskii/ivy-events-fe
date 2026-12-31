@@ -2030,7 +2030,9 @@
     "tableFullConfirm": "Seat anyway",
     "dietaryUnknown": "Not said",
     "allergies": "Allergies",
-    "allergiesPh": "e.g. nuts, milk"
+    "allergiesPh": "e.g. nuts, milk",
+    "exportExcel": "Export Excel",
+    "excelNeedsPlan": "The Excel export is part of the paid agency plan."
   },
   "households": {
     "kind": "Who are you adding",
@@ -4716,7 +4718,9 @@
       "unsupported": "This browser cannot open the camera. Find the guest by name.",
       "failed": "The camera did not open. Close other apps that use it and try again."
     },
-    "seeAddOn": "See add-ons"
+    "seeAddOn": "See add-ons",
+    "allIn": "Everybody with this code is already recorded.",
+    "isIn": "already in"
   },
   "hub": {
     "loading": "Loading…",

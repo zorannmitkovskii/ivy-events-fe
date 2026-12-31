@@ -1,5 +1,5 @@
 <template>
-  <section class="credentials" :aria-label="t('checkin.credentials')">
+  <section v-if="!notMine" class="credentials" :aria-label="t('checkin.credentials')">
     <header class="pane-head">
       <h2>{{ t('checkin.credentials') }}</h2>
       <input
@@ -81,6 +81,8 @@ const issued = ref(null)
 const sending = ref(null)
 const qrDataUrl = ref('')
 const error = ref('')
+/** Reception marks arrivals and issues no codes: for them there is nothing here. */
+const notMine = ref(false)
 
 function unwrap(response) {
   return response?.data ?? response ?? null
@@ -92,7 +94,8 @@ async function refresh() {
   try {
     credentials.value = unwrap(await checkinService.credentials(props.eventId, 'CHECKIN')) || []
   } catch (e) {
-    error.value = getErrorMessage(e)
+    if ((e?.status ?? e?.response?.status) === 403) notMine.value = true
+    else error.value = getErrorMessage(e)
   }
 }
 

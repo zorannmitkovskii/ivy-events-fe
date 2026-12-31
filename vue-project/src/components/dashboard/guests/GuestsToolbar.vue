@@ -11,6 +11,9 @@
       <ButtonMain variant="outline" :disabled="sending" data-testid="guests-send-seats" @click="$emit('sendSeats')">
         {{ sending ? t("overview.sending") : t("guests.sendSeats") }}
       </ButtonMain>
+      <ButtonMain v-if="canExport && canExcel" variant="outline" data-testid="guests-excel" :disabled="exporting" @click="$emit('excel')">
+        {{ t("guests.exportExcel") }}
+      </ButtonMain>
       <ButtonMain v-if="canExport" variant="outline" data-testid="guests-export" :disabled="exporting" @click="$emit('export')">
         <i class="bi bi-file-earmark-pdf"></i>
         {{ exporting ? t("guests.exporting") : t("guests.export") }}
@@ -58,6 +61,8 @@ const props = defineProps({
   tables: { type: Array, default: () => [] },
   sending: { type: Boolean, default: false },
   exporting: { type: Boolean, default: false },
+  /** The spreadsheet, for an agency's own events (AG-28). */
+  canExcel: { type: Boolean, default: false },
   hasGuests: { type: Boolean, default: false },
   /** There is an event to import into; the demo list has none. */
   canImport: { type: Boolean, default: false },
@@ -66,7 +71,7 @@ const props = defineProps({
   /** Reminding sends the invitation's link; without an invitation there is none (AG-08). */
   canRemind: { type: Boolean, default: true }
 });
-const emit = defineEmits(["update:modelValue", "add", "import", "remind", "sendSeats", "export"]);
+const emit = defineEmits(["update:modelValue", "add", "import", "remind", "sendSeats", "export", "excel"]);
 
 const tableOptions = computed(() => props.tables || []);
 

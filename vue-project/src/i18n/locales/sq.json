@@ -1850,7 +1850,9 @@
     "tableFullConfirm": "Vendose gjithsesi",
     "dietaryUnknown": "Nuk është thënë",
     "allergies": "Alergji",
-    "allergiesPh": "p.sh. arra, qumësht"
+    "allergiesPh": "p.sh. arra, qumësht",
+    "exportExcel": "Eksporto Excel",
+    "excelNeedsPlan": "Eksporti në Excel është pjesë e paketës me pagesë për agjenci."
   },
   "households": {
     "kind": "Kë po shtoni",
@@ -4716,7 +4718,9 @@
       "unsupported": "Ky shfletues nuk mund ta hapë kamerën. Gjejeni mysafirin sipas emrit.",
       "failed": "Kamera nuk u hap. Mbyllni aplikacionet e tjera që e përdorin dhe provoni përsëri."
     },
-    "seeAddOn": "Shiko shtesat"
+    "seeAddOn": "Shiko shtesat",
+    "allIn": "Të gjithë me këtë kod janë regjistruar tashmë.",
+    "isIn": "tashmë brenda"
   },
   "hub": {
     "loading": "Duke u ngarkuar…",
