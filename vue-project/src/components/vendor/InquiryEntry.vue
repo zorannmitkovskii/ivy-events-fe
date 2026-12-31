@@ -19,14 +19,8 @@
       <datalist id="entry-services"><option v-for="service in services" :key="service" :value="service" /></datalist>
       <label>{{ t('vendorWork.entry.details') }}<textarea v-model.trim="form.details" rows="3" maxlength="4000"></textarea></label>
 
-      <section v-if="known.length" ref="answer" class="known" data-testid="entry-known" role="status">
-        <b>{{ t('vendorWork.entry.known') }}</b>
-        <div v-for="one in known" :key="one.clientId || one.inquiryId" class="known__row">
-          <span>{{ one.name || t('inbox.someone') }}<small>{{ [one.phone, one.email].filter(Boolean).join(' · ') }} · {{ t('vendorWork.clients.requests', { n: one.inquiries }) }}</small></span>
-          <button type="button" class="btn btn-ghost btn-sm" :disabled="saving" data-testid="entry-same" @click="save({ clientId: one.clientId, earlierInquiryId: one.inquiryId })">{{ t('vendorWork.entry.same') }}</button>
-        </div>
-        <button type="button" class="btn btn-ghost btn-sm" :disabled="saving" data-testid="entry-separate" @click="save({ separate: true })">{{ t('vendorWork.entry.separate') }}</button>
-      </section>
+      <KnownContact v-if="known.length" data-testid="entry-known" :known="known" :busy="saving"
+        @same="(one) => save({ clientId: one.clientId, earlierInquiryId: one.inquiryId })" @separate="save({ separate: true })" />
       <p v-if="error" class="error" role="alert">{{ error }}</p>
     </form>
     <template #footer>
@@ -42,9 +36,10 @@
  * nobody. When the contact is known already the vendor is asked whose it is;
  * nothing is joined without that answer.
  */
-import { nextTick, reactive, ref, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import KnownContact from '@/components/vendor/KnownContact.vue'
 import { HAND_SOURCES } from '@/config/inquirySources.js'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -57,7 +52,6 @@ const KINDS = ['PERSON', 'COMPANY', 'AGENCY']
 const EMPTY = { source: 'PHONE', kind: 'PERSON', name: '', phone: '', email: '', service: '', eventDate: '', details: '' }
 const form = reactive({ ...EMPTY })
 const known = ref([])
-const answer = ref(null)
 const saving = ref(false)
 const error = ref('')
 
@@ -79,9 +73,6 @@ async function save(choice = {}) {
     const found = unwrap(await vendorWorkspaceService.enterInquiry({ ...filled, ...choice }))
     known.value = found?.known ?? []
     if (found?.inquiry) emit('saved', found.inquiry)
-    // On a phone the question is below the fields.
-    await nextTick()
-    answer.value?.scrollIntoView?.({ block: 'nearest' })
   } catch (failure) {
     error.value = getErrorMessage(failure)
   } finally {
@@ -99,8 +90,5 @@ async function save(choice = {}) {
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .pair label, .entry > label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .pair input, .pair select, textarea { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-weight: 400; }
-.known { display: grid; gap: 10px; justify-items: start; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--mist-2); }
-.known__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
-.known__row small { display: block; color: var(--ink-3); }
 .error { margin: 0; color: var(--rose-ink); }
 </style>

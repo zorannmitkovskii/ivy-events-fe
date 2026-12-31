@@ -50,6 +50,7 @@
         nothing. A day already blocked is freed by releasing the block above,
         which is the only way that leaves the calendar with one truth.
       -->
+      <h3 class="new-title apart">{{ t('outsideJob.block') }}</h3>
       <form class="block-form" @submit.prevent="blockDay">
         <select
           v-model="blockDraft.status"
@@ -96,6 +97,7 @@
             <div>
               <h3>{{ booking.title || booking.eventName || t('vendorPortal.untitled') }}</h3>
               <p class="when">{{ formatHours(booking) }}</p>
+              <p v-if="booking.outsideSource" class="when" data-testid="outside-mark">{{ t('outsideJob.mark', { source: t(`vendorWork.source.${booking.outsideSource}`) }) }}</p>
             </div>
             <span class="status" :class="booking.status.toLowerCase()">
               {{ t(`vendorPortal.status.${booking.status}`) }}
@@ -135,6 +137,8 @@
 
           <BookingPlan v-if="booking.status !== 'CANCELLED'" class="who" :booking-id="booking.id" @changed="conflicts?.load()" />
 
+          <BookingPapers v-if="booking.outsideSource && can('vendor:quotes')" class="who" side="vendor" :booking-id="booking.id" />
+
           <!-- Agreed through an offer: both sides have to hear about a change,
                so it is made in the conversation and not here. -->
           <div v-if="booking.agreed" class="booking-actions agreed" data-testid="agreed-booking">
@@ -166,6 +170,9 @@
         </li>
       </ul>
 
+      <OutsideJobForm v-if="outside" :day="selectedKey" @close="outside = false" @saved="outsideSaved" />
+      <button v-else type="button" class="btn-primary apart" data-testid="outside-open" @click="outside = true">+ {{ t('outsideJob.open') }}</button>
+
       <form class="new-booking" @submit.prevent="create">
         <h3 class="new-title">{{ t('vendorPortal.holdThisDate') }}</h3>
         <div class="new-row">
@@ -192,6 +199,8 @@ import MonthCalendar from "@/components/vendor/MonthCalendar.vue";
 import VendorCalendarOverview from "@/components/vendor/VendorCalendarOverview.vue";
 import VendorScheduleForm from "@/components/vendor/VendorScheduleForm.vue";
 import CalendarFeedLink from "@/components/vendor/CalendarFeedLink.vue";
+import BookingPapers from "@/components/deals/BookingPapers.vue";
+import OutsideJobForm from "@/components/vendor/OutsideJobForm.vue";
 import BookingPlan from "@/components/vendor/resources/BookingPlan.vue";
 import PlanConflicts from "@/components/vendor/resources/PlanConflicts.vue";
 import { usePrivileges } from "@/composables/usePrivileges";
@@ -401,6 +410,13 @@ function onSelectDay(date, dayBookings) {
 }
 
 const conflicts = ref(null);
+const outside = ref(false);
+
+async function outsideSaved() {
+  outside.value = false;
+  await reload();
+  conflicts.value?.load();
+}
 
 /** From the list of conflicts; the day is drawn from what the month already holds. */
 async function openDay(startsAt) {
@@ -706,6 +722,10 @@ select.field {
   gap: 0.5rem;
   flex-wrap: wrap;
   align-items: center;
+}
+
+.apart {
+  margin-top: 0.75rem;
 }
 
 .title-input {

@@ -5204,7 +5204,8 @@
       "VENDOR_AMOUNT_DECLINED": "U refuzua sasia e re",
       "VENDOR_AMOUNT_WITHDRAWN": "U tërhoq kërkesa për sasi",
       "VENDOR_CONTRACT_SIGNED": "U nënshkrua kontrata e furnitorit",
-      "VENDOR_CONTRACT_ENDED": "Përfundoi kontrata e furnitorit"
+      "VENDOR_CONTRACT_ENDED": "Përfundoi kontrata e furnitorit",
+      "VENDOR_OUTSIDE_JOB_ADDED": "U shënua punë e rënë dakord jashtë Ivy"
     },
     "entities": {
       "event": "Ngjarje",
@@ -12933,5 +12934,21 @@
       "VENDOR": "furnitori",
       "CLIENT": "klienti"
     }
+  },
+  "outsideJob": {
+    "open": "Shto punë të rënë dakord jashtë Ivy",
+    "title": "Punë e rënë dakord jashtë Ivy",
+    "hint": "E zë kalendarin si çdo punë tjetër. Klientit nuk i dërgohet asgjë.",
+    "block": "Bllokim privat (nuk numërohet si punë)",
+    "newClient": "Klient i ri",
+    "clientName": "Emri i klientit të ri",
+    "what": "Për çfarë pune bëhet fjalë",
+    "amount": "Shuma e rënë dakord",
+    "currency": "Valuta",
+    "who": "Kush dhe çfarë shkon në punë",
+    "save": "Ruaj punën",
+    "mark": "Jashtë Ivy: {source}",
+    "counts": "Punë e rënë dakord jashtë Ivy",
+    "countsHint": "E shënuar nga ekipi juaj. Nuk hyn në numrat më sipër; bllokimet private nuk numërohen."
   }
 }

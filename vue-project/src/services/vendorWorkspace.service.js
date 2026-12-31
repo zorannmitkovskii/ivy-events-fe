@@ -28,6 +28,15 @@ export const vendorWorkspaceService = {
     return api.post("/vendor-portal/inbox", entry);
   },
 
+  /** Work agreed outside Ivy (VD-44): `{ booking, known }`; nothing is written while somebody is known. */
+  outsideJob(job) {
+    return api.post("/vendor-portal/outside-jobs", job);
+  },
+
+  outsideCounts(days) {
+    return api.get("/vendor-portal/outside-jobs/counts", { params: { days } });
+  },
+
   /** The vendor's own book of clients (VD-34). */
   clients(q = "") {
     return api.get("/vendor-portal/clients", { params: compact({ q }) });

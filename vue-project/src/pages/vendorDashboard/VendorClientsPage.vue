@@ -35,7 +35,13 @@
               <span class="pill slate">{{ t(`vendorWork.workflow.${work.stage}`) }}</span>
             </li>
           </ul>
-          <p v-if="!detail.work.length" class="empty">{{ t('vendorWork.clients.noWork') }}</p>
+          <ul v-if="detail.jobs?.length" class="lines">
+            <li v-for="job in detail.jobs" :key="job.bookingId" class="line" data-testid="client-job">
+              <div><b>{{ job.title }}</b><small>{{ t('outsideJob.mark', { source: t(`vendorWork.source.${job.source}`) }) }} · {{ momentText(job.startsAt, locale) }}</small></div>
+              <span class="pill slate">{{ t(`vendorPortal.status.${job.status}`) }}</span>
+            </li>
+          </ul>
+          <p v-if="!detail.work.length && !detail.jobs?.length" class="empty">{{ t('vendorWork.clients.noWork') }}</p>
         </section>
 
         <form class="card edit" data-testid="client-form" @submit.prevent="save">

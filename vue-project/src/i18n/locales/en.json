@@ -5204,7 +5204,8 @@
       "VENDOR_AMOUNT_DECLINED": "New quantity declined",
       "VENDOR_AMOUNT_WITHDRAWN": "Quantity request withdrawn",
       "VENDOR_CONTRACT_SIGNED": "Vendor's contract signed",
-      "VENDOR_CONTRACT_ENDED": "Vendor's contract ended"
+      "VENDOR_CONTRACT_ENDED": "Vendor's contract ended",
+      "VENDOR_OUTSIDE_JOB_ADDED": "Work agreed outside Ivy written down"
     },
     "entities": {
       "event": "Event",
@@ -12933,5 +12934,21 @@
       "VENDOR": "vendor",
       "CLIENT": "client"
     }
+  },
+  "outsideJob": {
+    "open": "Add work agreed outside Ivy",
+    "title": "Work agreed outside Ivy",
+    "hint": "It takes your calendar like any other job. Nothing is sent to the client.",
+    "block": "Private block (not counted as work)",
+    "newClient": "New client",
+    "clientName": "Name of the new client",
+    "what": "What the job is",
+    "amount": "Agreed amount",
+    "currency": "Currency",
+    "who": "Who and what goes on the job",
+    "save": "Save the job",
+    "mark": "Outside Ivy: {source}",
+    "counts": "Work agreed outside Ivy",
+    "countsHint": "Written down by your team. Not part of the numbers above; private blocks are not counted."
   }
 }

@@ -65,6 +65,16 @@
           </ul>
         </section>
       </div>
+      <section v-if="outside.some((one) => one.jobs)" class="card outside" data-testid="outside-counts">
+        <h3>{{ t('outsideJob.counts') }}</h3>
+        <p class="lede">{{ t('outsideJob.countsHint') }}</p>
+        <ul class="lines">
+          <li v-for="one in outside" :key="one.source" class="line">
+            <span>{{ t(`vendorWork.source.${one.source}`) }}</span>
+            <b>{{ [one.jobs, ...one.amounts.map((sum) => formatMoney(sum.amount, sum.currency, locale))].join(' · ') }}</b>
+          </li>
+        </ul>
+      </section>
       <p class="note">{{ t('vendorWork.insights.note') }}</p>
     </template>
   </div>
@@ -83,6 +93,7 @@ import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { INQUIRY_SOURCES } from '@/config/inquirySources.js'
 import { getErrorMessage } from '@/services/apiError'
+import { formatMoney } from '@/utils/agencyFormat.js'
 import { usePublicContent } from '@/composables/usePublicContent'
 
 const WINDOWS = [30, 90, 365]
@@ -97,6 +108,7 @@ const { has, load: askWhatIsPublic } = usePublicContent()
 const notPublicYet = computed(() => has.vendors === false)
 onMounted(() => askWhatIsPublic(locale.value))
 const data = ref(null)
+const outside = ref([])
 const error = ref('')
 
 async function load() {
@@ -113,8 +125,17 @@ function share(status) {
   return total ? Math.round(((data.value.byWorkflow?.[status] ?? 0) * 100) / total) : 0
 }
 
-onMounted(load)
-watch(windowDays, load)
+/** Beside the rest: without it the page still says what Ivy brought. */
+async function countOutside() {
+  try {
+    const counts = unwrap(await vendorWorkspaceService.outsideCounts(windowDays.value))
+    outside.value = Array.isArray(counts) ? counts : []
+  } catch {
+    outside.value = []
+  }
+}
+
+watch(windowDays, () => { load(); countOutside() }, { immediate: true })
 </script>
 
 <style scoped src="../../components/agency/agency-panels.css"></style>
@@ -154,6 +175,10 @@ watch(windowDays, load)
   max-width: 100px;
   border-radius: 6px;
   background: var(--moss);
+}
+
+.outside {
+  margin-top: 16px;
 }
 
 .note {
