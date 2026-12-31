@@ -5451,7 +5451,12 @@
       "depositTooLarge": "Paradhënia nuk mund të jetë më e madhe se totali."
     },
     "noDirectoryBody": "Lista e ofruesve ende po përgatitet. Ofertat që do të merrni do të shfaqen këtu.",
-    "backToEvent": "Kthehu te ngjarja"
+    "backToEvent": "Kthehu te ngjarja",
+    "talk": {
+      "title": "Biseda",
+      "none": "Ende nuk ka mesazhe.",
+      "write": "Mesazh për {vendor}"
+    }
   },
   "eventTransfer": {
     "title": "Dorëzoje ngjarjen te klienti",
@@ -7714,7 +7719,25 @@
           "BOOKING_CONFIRMED": "termini u konfirmua",
           "BOOKING_CANCELLED": "rezervimi u anulua"
         }
-      }
+      },
+      "recipient": "Po i shkruan",
+      "askedBy": {
+        "ORGANIZER": "organizator i ngjarjes",
+        "AGENCY": "agjenci",
+        "EXTERNAL": "kontakt pa llogari, përgjigjja shkon me e-mail"
+      },
+      "proposes": "Termin i propozuar: {when}",
+      "otherDate": "Propozo datë tjetër",
+      "otherDateNote": "Propozimi nuk e zë terminin në kalendar.",
+      "attach": "Bashkëngjit skedar",
+      "fileFailed": "Skedari nuk u shkarkua. Provo përsëri.",
+      "resend": "Dërgo përsëri",
+      "deliveryError": {
+        "NO_ADDRESS": "Nuk u dërgua: klienti nuk la e-mail.",
+        "FAILED": "E-maili nuk u dorëzua."
+      },
+      "ownNote": "Shënim i brendshëm (nuk i dërgohet klientit)",
+      "saveNote": "Ruaje shënimin"
     },
     "calendar": {
       "kind": {

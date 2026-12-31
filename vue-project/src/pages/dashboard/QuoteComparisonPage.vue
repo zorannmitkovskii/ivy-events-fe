@@ -89,6 +89,7 @@
           </div>
           <p class="deal__asked">{{ t('deals.askedOn', { date: formatDay(deal.askedAt, locale) }) }}<template v-if="deal.quote"> · {{ money(deal.quote.total, deal.quote.currency) }}</template></p>
           <BookingCard v-if="deal.booking" side="client" :booking="deal.booking" :currency="deal.quote?.currency" @changed="load" />
+          <DealThread :inquiry-id="deal.inquiryId" :vendor-name="deal.vendorName || ''" />
         </li>
       </ul>
     </template>
@@ -107,6 +108,7 @@ import EventServicesPanel from '@/components/agency/EventServicesPanel.vue'
 import { useKeepsVendors } from '@/composables/useKeepsVendors'
 import EventVendorContacts from '@/components/vendor/EventVendorContacts.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import DealThread from '@/components/deals/DealThread.vue'
 import BookingCard from '@/components/deals/BookingCard.vue'
 import { quotesService } from '@/services/quotes.service'
 import { usePublicContent } from '@/composables/usePublicContent'

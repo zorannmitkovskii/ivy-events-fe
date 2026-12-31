@@ -5451,7 +5451,12 @@
       "depositTooLarge": "The deposit cannot be larger than the total."
     },
     "noDirectoryBody": "The vendor directory is still being prepared. Offers you receive will show up here.",
-    "backToEvent": "Back to the event"
+    "backToEvent": "Back to the event",
+    "talk": {
+      "title": "Conversation",
+      "none": "No messages yet.",
+      "write": "Message to {vendor}"
+    }
   },
   "eventTransfer": {
     "title": "Hand the event to the client",
@@ -7714,7 +7719,25 @@
           "BOOKING_CONFIRMED": "the date was confirmed",
           "BOOKING_CANCELLED": "the booking was cancelled"
         }
-      }
+      },
+      "recipient": "You are writing to",
+      "askedBy": {
+        "ORGANIZER": "organizer of the event",
+        "AGENCY": "agency",
+        "EXTERNAL": "contact without an account, the reply goes by e-mail"
+      },
+      "proposes": "Suggested date: {when}",
+      "otherDate": "Suggest another date",
+      "otherDateNote": "The suggestion does not hold the date in your calendar.",
+      "attach": "Attach a file",
+      "fileFailed": "The file did not download. Try again.",
+      "resend": "Send again",
+      "deliveryError": {
+        "NO_ADDRESS": "Not sent: the client left no e-mail address.",
+        "FAILED": "The e-mail was not delivered."
+      },
+      "ownNote": "Internal note (never sent to the client)",
+      "saveNote": "Save the note"
     },
     "calendar": {
       "kind": {

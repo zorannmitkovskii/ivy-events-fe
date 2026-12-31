@@ -110,30 +110,41 @@
             <div><dt>{{ t('vendorWork.inbox.guests') }}</dt><dd>{{ selected.guestCount || t('vendorWork.inbox.notGiven') }}</dd></div>
           </dl>
 
-          <ol class="thread">
-            <li v-for="message in thread" :key="message.id" :class="['message', message.authorRole === 'VENDOR' ? 'mine' : '']">
-              <small>{{ message.authorName || t('inbox.someone') }} · {{ day(message.createdAt) }}</small>
-              <p>{{ message.body }}</p>
+          <p class="to-whom" data-testid="reply-recipient">
+            {{ t('vendorWork.inbox.recipient') }}: <b>{{ selected.organizerName || t('inbox.someone') }}</b>, {{ t(`vendorWork.inbox.askedBy.${selected.askedBy || 'ORGANIZER'}`) }}
+          </p>
+
+          <InquiryThread :inquiry-id="selected.id" :messages="thread" mine-role="VENDOR" :opening="selected.requirements || ''">
+            <template #after="{ message }">
               <!-- A visitor who wrote from a public page has no account: the e-mail is the
                    only way the reply reaches them, so say whether it went. -->
-              <small
+              <span
                 v-if="message.authorRole === 'VENDOR' && isAnonymous(selected)"
                 :class="['delivery', message.emailedAt ? 'sent' : 'unsent']"
                 data-testid="reply-delivery"
               >
-                {{ message.emailedAt ? t('vendorWork.inbox.emailed') : t('vendorWork.inbox.notEmailed') }}
-              </small>
-            </li>
-            <li v-if="!thread.length && selected.requirements" class="message">
-              <p>{{ selected.requirements }}</p>
-            </li>
-          </ol>
+                {{ message.emailedAt ? t('vendorWork.inbox.emailed') : t(message.deliveryError ? `vendorWork.inbox.deliveryError.${message.deliveryError}` : 'vendorWork.inbox.notEmailed') }}
+                <button v-if="message.deliveryError === 'FAILED'" type="button" class="btn btn-ghost btn-xs" :disabled="sending" data-testid="resend" @click="resend(message)">{{ t('vendorWork.inbox.resend') }}</button>
+              </span>
+            </template>
+          </InquiryThread>
 
           <form class="reply" @submit.prevent="sendReply">
             <label class="field">
               <span>{{ t('vendorWork.inbox.replyTo', { email: selected.contactEmail || selected.organizerName || '' }) }}</span>
-              <textarea v-model="replyBody" rows="4" :placeholder="t('vendorWork.inbox.replyPlaceholder')"></textarea>
+              <textarea v-model="replyBody" rows="4" maxlength="4000" :placeholder="t('vendorWork.inbox.replyPlaceholder')"></textarea>
             </label>
+            <div class="extras">
+              <label class="field">
+                <span>{{ t('vendorWork.inbox.otherDate') }}</span>
+                <input v-model="proposedDate" type="datetime-local" data-testid="proposed-date-input" />
+              </label>
+              <label v-if="!isAnonymous(selected)" class="field">
+                <span>{{ t('vendorWork.inbox.attach') }}</span>
+                <input ref="fileInput" type="file" @change="file = $event.target.files?.[0] || null" />
+              </label>
+            </div>
+            <p v-if="proposedDate" class="note">{{ t('vendorWork.inbox.otherDateNote') }}</p>
             <div class="reply-actions">
               <div class="status-actions">
                 <template v-if="awaitsDecision">
@@ -149,7 +160,7 @@
                   @click="status === 'CLOSED' ? askWhy('CLOSED') : moveTo(status)"
                 >{{ t(selected.workflowStatus === 'CLOSED' && status === 'IN_CONVERSATION' ? 'vendorWork.inbox.reopen' : `vendorWork.inbox.markAs.${status}`) }}</button>
               </div>
-              <button type="submit" class="btn btn-primary btn-xs" :disabled="!replyBody.trim() || sending">
+              <button type="submit" class="btn btn-primary btn-xs" :disabled="!hasReply || sending">
                 {{ t('vendorWork.inbox.send') }}
               </button>
             </div>
@@ -158,6 +169,13 @@
 
           <!-- Only somebody with an account can accept a quote; a microsite visitor gets it in the reply. -->
           <VendorQuotePanel v-if="!isAnonymous(selected) && selected.status !== 'DECLINED'" :inquiry-id="selected.id" :may-write="can('vendor:quotes')" @changed="refresh" />
+          <form class="own-note" @submit.prevent="saveNote">
+            <label class="field">
+              <span>{{ t('vendorWork.inbox.ownNote') }}</span>
+              <textarea v-model="ownNote" rows="2" maxlength="2000" data-testid="own-note"></textarea>
+            </label>
+            <button type="submit" class="btn btn-ghost btn-xs" :disabled="ownNote === (selected.internalNote || '') || savingNote">{{ t('vendorWork.inbox.saveNote') }}</button>
+          </form>
           <InquiryHistory :inquiry-id="selected.id" :stage="selected.workflowStatus" />
         </div>
         <p v-else class="detail empty">{{ t('vendorWork.inbox.pick') }}</p>
@@ -196,6 +214,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import InquiryThread from '@/components/deals/InquiryThread.vue'
 import InquiryHistory from '@/components/vendor/InquiryHistory.vue'
 import VendorQuotePanel from '@/components/deals/VendorQuotePanel.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
@@ -249,6 +268,12 @@ const metrics = ref(null)
 const thread = ref([])
 const selectedId = ref(route.query.inquiry ? String(route.query.inquiry) : null)
 const replyBody = ref('')
+/** Another day offered with the reply; it holds nothing on the calendar. */
+const proposedDate = ref('')
+const file = ref(null)
+const fileInput = ref(null)
+const ownNote = ref('')
+const savingNote = ref(false)
 const loading = ref(false)
 const sending = ref(false)
 const error = ref('')
@@ -396,24 +421,65 @@ async function loadThread() {
   }
 }
 
+const hasReply = computed(() => !!(replyBody.value.trim() || proposedDate.value || file.value))
+
+function clearReply() {
+  replyBody.value = ''
+  proposedDate.value = ''
+  file.value = null
+  if (fileInput.value) fileInput.value.value = ''
+}
+
 function select(id) {
   selectedId.value = id
-  replyBody.value = ''
+  clearReply()
 }
 
 async function sendReply() {
   const body = replyBody.value.trim()
-  if (!body || !selected.value) return
+  if (!hasReply.value || !selected.value || sending.value) return
   sending.value = true
   error.value = ''
   try {
-    await vendorWorkspaceService.reply(selected.value.id, body)
-    replyBody.value = ''
+    await vendorWorkspaceService.reply(selected.value.id, body, {
+      proposedDate: proposedDate.value ? new Date(proposedDate.value).toISOString() : null,
+      file: file.value,
+    })
+    clearReply()
     await Promise.all([loadList({ keepPages: true }), loadMetrics(), loadThread()])
   } catch (failure) {
     error.value = getErrorMessage(failure)
   } finally {
     sending.value = false
+  }
+}
+
+async function resend(message) {
+  sending.value = true
+  error.value = ''
+  try {
+    await vendorWorkspaceService.resend(selected.value.id, message.id)
+  } catch (failure) {
+    error.value = getErrorMessage(failure)
+  }
+  await loadThread()
+  sending.value = false
+}
+
+async function saveNote() {
+  if (!selected.value || savingNote.value) return
+  const { id } = selected.value
+  const note = ownNote.value.trim()
+  savingNote.value = true
+  error.value = ''
+  try {
+    await vendorWorkspaceService.saveNote(id, note || null)
+    items.value = items.value.map((inquiry) => (inquiry.id === id ? { ...inquiry, internalNote: note || null } : inquiry))
+    if (pinned.value?.id === id) pinned.value = { ...pinned.value, internalNote: note || null }
+  } catch (failure) {
+    error.value = getErrorMessage(failure)
+  } finally {
+    savingNote.value = false
   }
 }
 
@@ -495,6 +561,8 @@ watch(() => filters.q, () => {
 })
 watch(() => [filters.workflow, filters.source, filters.service, filters.eventFrom, filters.eventTo], filtersChanged)
 watch(selectedId, loadThread)
+// A list read again must not throw away a note half written; another inquiry brings its own.
+watch(() => [selected.value?.id, selected.value?.internalNote], () => { ownNote.value = selected.value?.internalNote || '' }, { immediate: true })
 // The top-bar search opens an inquiry by link, also while the inbox is showing.
 watch(() => route.query.inquiry, async (id) => {
   if (!id) return
@@ -513,6 +581,30 @@ onMounted(async () => {
 <style scoped src="../../components/agency/agency-panels.css"></style>
 
 <style scoped>
+.to-whom {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.own-note {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 18px;
+}
+
+.own-note .field {
+  width: 100%;
+}
+
 .reason {
   display: grid;
   gap: 8px;
@@ -684,45 +776,15 @@ onMounted(async () => {
   font-size: 14px;
 }
 
-.thread {
-  list-style: none;
-  margin: 0 0 14px;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.message {
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--mist-2);
-}
-
-.message.mine {
-  background: var(--mist);
-  margin-left: 32px;
-}
-
-.message small {
-  color: var(--ink-3);
-  font-size: 12px;
-}
-
-.message small.delivery {
+.delivery {
   display: block;
   margin-top: 6px;
+  color: var(--ink-3);
+  font-size: 12.5px;
 }
 
-.message small.delivery.unsent {
+.delivery.unsent {
   color: var(--amber-ink, #8a5a12);
-}
-
-.message p {
-  margin: 4px 0 0;
-  font-size: 14px;
-  line-height: 1.6;
-  white-space: pre-line;
 }
 
 .reply {

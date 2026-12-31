@@ -37,10 +37,27 @@ export const vendorWorkspaceService = {
   },
 
   /** A vendor reply in the thread. Multipart, because the thread takes attachments. */
-  reply(inquiryId, body) {
+  reply(inquiryId, body, { proposedDate = null, file = null } = {}) {
     const form = new FormData();
-    form.append("body", body);
+    if (body) form.append("body", body);
+    if (proposedDate) form.append("proposedDate", proposedDate);
+    if (file) form.append("file", file);
     return api.post(`/inquiries/${encodeURIComponent(inquiryId)}/messages`, form);
+  },
+
+  /** Another try for a reply whose e-mail did not go. */
+  resend(inquiryId, messageId) {
+    return api.post(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/messages/${encodeURIComponent(messageId)}/resend`);
+  },
+
+  /** Read by the vendor's own people; never part of a reply. */
+  saveNote(inquiryId, note) {
+    return api.put(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/note`, { note });
+  },
+
+  async attachment(inquiryId, messageId) {
+    const url = `/inquiries/${encodeURIComponent(inquiryId)}/messages/${encodeURIComponent(messageId)}/attachment`;
+    return (await api.get(url, { responseType: "blob" })).data;
   },
 
   thread(inquiryId) {

@@ -22,6 +22,8 @@ const service = vi.hoisted(() => ({
   reply: vi.fn(),
   setWorkflow: vi.fn(),
   history: vi.fn(),
+  resend: vi.fn(),
+  saveNote: vi.fn(),
   sendPublicInquiry: vi.fn(),
 }))
 
@@ -147,7 +149,7 @@ describe('the inbox', () => {
     await wrapper.find('form.reply').trigger('submit')
     await flushPromises()
 
-    expect(service.reply).toHaveBeenCalledWith('i-1', 'Yes, we are free.')
+    expect(service.reply).toHaveBeenCalledWith('i-1', 'Yes, we are free.', { proposedDate: null, file: null })
     expect(service.inbox).toHaveBeenCalledTimes(2)
   })
 
@@ -185,6 +187,32 @@ describe('the inbox', () => {
     await history.trigger('toggle')
     await flushPromises()
     expect(history.text()).toContain('Wrong number')
+  })
+
+  it('offers another date alone, keeps the note to itself and sends a failed reply again', async () => {
+    service.inbox.mockResolvedValue({ data: [inquiry({ askedBy: 'EXTERNAL', internalNote: 'Friend of Marko' })] })
+    service.thread.mockResolvedValue({ data: [
+      { id: 'm-3', authorRole: 'VENDOR', authorName: 'Studio', body: 'Also…', createdAt: '2026-09-24T12:00:00Z', emailedAt: null, deliveryError: 'FAILED' },
+    ] })
+    const wrapper = mountWith(VendorInboxPage)
+    await flushPromises()
+    expect(wrapper.get('[data-testid="reply-recipient"]').text()).toContain(en.vendorWork.inbox.askedBy.EXTERNAL)
+    expect(wrapper.find('input[type="file"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="proposed-date-input"]').setValue('2026-10-10T18:00')
+    await wrapper.get('form.reply').trigger('submit')
+    await flushPromises()
+    expect(service.reply).toHaveBeenCalledWith('i-1', '', { proposedDate: new Date('2026-10-10T18:00').toISOString(), file: null })
+
+    await wrapper.get('[data-testid="resend"]').trigger('click')
+    await flushPromises()
+    expect(service.resend).toHaveBeenCalledWith('i-1', 'm-3')
+
+    expect(wrapper.get('[data-testid="own-note"]').element.value).toBe('Friend of Marko')
+    await wrapper.get('[data-testid="own-note"]').setValue('Call in May')
+    await wrapper.get('form.own-note').trigger('submit')
+    await flushPromises()
+    expect(service.saveNote).toHaveBeenCalledWith('i-1', 'Call in May')
   })
 
   it('offers accept and decline only on an Ivy inquiry still waiting for them', async () => {
