@@ -36,7 +36,7 @@
           <p class="card__title" @click="$emit('edit', task)">{{ task.title }}</p>
 
           <div class="card__meta">
-            <span v-if="task.dueDate" class="card__due">{{ formatDate(task.dueDate) }}</span>
+            <span v-if="task.dueDate && !task.catchUp" class="card__due">{{ formatDate(task.dueDate) }}</span>
             <span class="card__priority">{{ t(priorityKey(task)) }}</span>
           </div>
 

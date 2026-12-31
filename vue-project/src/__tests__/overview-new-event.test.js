@@ -64,8 +64,11 @@ describe('overview of a new event', () => {
   })
 
   it('writes the task deadlines in the page language', () => {
-    const inThree = new Date(Date.now() + 2.5 * 86400000).toISOString()
-    expect(formatDue(inThree)).toBe('Рок за 3 дена')
+    const noonIn = (days) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(12, 0, 0, 0); return d.toISOString() }
+    expect(formatDue(noonIn(3))).toBe('Рок за 3 дена')
+    // By the day, whatever the hour is now.
+    expect(formatDue(noonIn(0))).toBe('Рок: денес')
+    expect(formatDue(noonIn(1))).toBe('Рок: утре')
     expect(formatDue(new Date(Date.now() - 86400000 * 2).toISOString())).toBe('Задоцнето')
   })
 })

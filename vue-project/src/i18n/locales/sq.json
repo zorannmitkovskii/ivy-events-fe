@@ -2349,7 +2349,6 @@
     "weddingEvent": "Ngjarja e Dasmës",
     "event": "Ngjarje",
     "activeTasks": "Afatet këtë dhe javën tjetër",
-    "highPriority": "me prioritet të lartë",
     "tablesSeating": "Tavolinat e Mbushura",
     "seated": "të vendosur",
     "unseated": "Pa vendosur",
@@ -2364,7 +2363,13 @@
     "dueTomorrow": "Afati: nesër",
     "dueOverdue": "Me vonesë",
     "dueInDays": "Afati për {n} ditë",
-    "getStartedTitle": "Planifikimi sapo ka filluar"
+    "getStartedTitle": "Planifikimi sapo ka filluar",
+    "progressCounts": "Janë përfunduar {percent}% e detyrave ({done} nga {total}).",
+    "progressCatchUp": "Në numër janë edhe ato për t’u plotësuar: {count}.",
+    "deadlinesDone": "Të përfunduara: {count}",
+    "noDeadlines": "Nuk ka afate këtë javë dhe javën tjetër.",
+    "catchUpNote": "Pa afat, për t’u plotësuar: {count}.",
+    "suggestedNote": "Detyrat e sugjeruara numërohen pasi t’i shtoni në listë."
   },
   "common": {
     "send": "Dërgo",
@@ -9699,7 +9704,8 @@
     "empty": "Nuk ka asgjë të planifikuar për këtë muaj.",
     "paid": "E paguar",
     "held": "U mbajt",
-    "confirmDelete": "Të fshihet „{title}“ nga kalendari?"
+    "confirmDelete": "Të fshihet „{title}“ nga kalendari?",
+    "tasksNote": "Këtu janë detyrat me afat. Të sugjeruarat dhe ato për t’u plotësuar janë vetëm te „Detyrat“."
   },
   "moodboard": {
     "title": "Tabela e frymëzimit",

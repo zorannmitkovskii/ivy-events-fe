@@ -75,7 +75,7 @@
 
     <!-- Bottom Row: Tasks + Seating -->
     <div class="tasks-grid">
-      <UpcomingTasksCard :tasks="overview.tasks" />
+      <UpcomingTasksCard :tasks="overview.tasks" :catch-up="overview.catchUpTasks" />
       <TablesAssignedCard
         v-if="may.seating"
         :assigned="overview.tablesAssigned"
@@ -163,10 +163,8 @@ const tablesBadge = computed(() => {
 });
 
 const tasksSub = computed(() => {
-  const tasks = overview.value.tasks || [];
-  const high = tasks.filter(t => (t.priority || "").toLowerCase() === "high").length;
-  if (high > 0) return `${high} ${t("overview.highPriority")}`;
-  return "";
+  const done = (overview.value.tasks || []).filter((task) => task.done).length;
+  return done ? t("overview.deadlinesDone", { count: done }) : "";
 });
 </script>
 

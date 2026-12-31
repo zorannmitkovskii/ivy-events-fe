@@ -53,6 +53,7 @@
         </li>
       </ul>
       <p v-else-if="loaded" class="muted">{{ t('eventCalendar.empty') }}</p>
+      <p class="muted" data-testid="calendar-tasks-note">{{ t('eventCalendar.tasksNote') }}</p>
       <p v-if="error" class="err" role="alert">{{ error }}</p>
     </section>
 

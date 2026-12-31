@@ -38,7 +38,7 @@
     </td>
 
     <td class="due-cell">
-      {{ task.dueDate ? formatDate(task.dueDate) : '—' }}
+      {{ task.dueDate && !task.catchUp ? formatDate(task.dueDate) : '—' }}
     </td>
 
     <td>

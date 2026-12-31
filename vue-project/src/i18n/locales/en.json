@@ -2529,7 +2529,6 @@
     "weddingEvent": "Wedding Event",
     "event": "Event",
     "activeTasks": "Due this week and next",
-    "highPriority": "high priority",
     "tablesSeating": "Tables Filled",
     "seated": "seated",
     "unseated": "Unseated",
@@ -2544,7 +2543,13 @@
     "dueTomorrow": "Due tomorrow",
     "dueOverdue": "Overdue",
     "dueInDays": "Due in {n} days",
-    "getStartedTitle": "Planning has just begun"
+    "getStartedTitle": "Planning has just begun",
+    "progressCounts": "{percent}% of the tasks are done ({done} of {total}).",
+    "progressCatchUp": "That includes the ones to catch up on: {count}.",
+    "deadlinesDone": "Done: {count}",
+    "noDeadlines": "No deadlines this week or next.",
+    "catchUpNote": "Without a deadline, in “To catch up on”: {count}.",
+    "suggestedNote": "Suggested tasks count once you add them to your list."
   },
   "common": {
     "send": "Send",
@@ -9699,7 +9704,8 @@
     "empty": "Nothing is planned for this month.",
     "paid": "Paid",
     "held": "Held",
-    "confirmDelete": "Delete “{title}” from the calendar?"
+    "confirmDelete": "Delete “{title}” from the calendar?",
+    "tasksNote": "Tasks with a deadline are shown here. Suggested ones and those to catch up on are only under “Tasks”."
   },
   "moodboard": {
     "title": "Moodboard",

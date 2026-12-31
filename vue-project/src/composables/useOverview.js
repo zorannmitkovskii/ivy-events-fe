@@ -95,7 +95,8 @@ export function useOverview() {
           id: t.id,
           title: t.title,
           note: t.description || "",
-          due: formatDue(t.dueDate ?? t.date)
+          done: t.status === "DONE",
+          due: t.status === "DONE" ? tr("tables.tasks.completed") : formatDue(t.dueDate ?? t.date)
         }));
       }
 
@@ -105,7 +106,12 @@ export function useOverview() {
       if (typeof raw === "number" && Number.isFinite(raw)) {
         const percent = Math.round(raw);
         overview.value.progress = percent;
-        overview.value.progressMessage = tr("overview.progressMessage", { percent });
+        // The task list and the calendar show parts of these; the words say which (US-05).
+        overview.value.catchUpTasks = completion.catchUp || 0;
+        overview.value.progressMessage = [
+          completion.total ? tr("overview.progressCounts", { percent, done: completion.done, total: completion.total }) : tr("overview.progressMessage", { percent }),
+          completion.catchUp ? tr("overview.progressCatchUp", { count: completion.catchUp }) : ""
+        ].filter(Boolean).join(" ");
       }
     } catch {
       // The card stays at zero.
@@ -245,6 +251,7 @@ function emptyOverview() {
       budget: { currency: DEFAULT_CURRENCY, total: 0, used: 0, remaining: 0, items: [] },
       rsvp: { total: 0, confirmed: 0, awaitingReply: 0, declined: 0, notInvited: 0 },
       tasks: [],
+      catchUpTasks: 0,
       galleryImages: [],
       galleryTotal: 0,
       galleryState: "loading",
@@ -258,7 +265,9 @@ export function formatDue(raw) {
   if (!raw) return "";
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return String(raw);
-  const diff = Math.ceil((d - new Date()) / (1000 * 60 * 60 * 24));
+  // Days on the calendar, not hours from now: at ten in the morning, noon is still today.
+  const midnight = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const diff = Math.round((midnight(d) - midnight(new Date())) / (1000 * 60 * 60 * 24));
   if (diff === 0) return tr("overview.dueToday");
   if (diff === 1) return tr("overview.dueTomorrow");
   if (diff < 0) return tr("overview.dueOverdue");
