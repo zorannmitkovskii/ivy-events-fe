@@ -5192,7 +5192,17 @@
       "VENDOR_DATE_CHANGE_DECLINED": "Termini i ri u refuzua",
       "VENDOR_DATE_CHANGE_WITHDRAWN": "Propozimi i terminit u tërhoq",
       "VENDOR_INQUIRY_ENTERED": "Ofruesi shënoi një kërkesë",
-      "VENDOR_INQUIRY_PLANNED": "U planifikua kontakti i radhës për kërkesën"
+      "VENDOR_INQUIRY_PLANNED": "U planifikua kontakti i radhës për kërkesën",
+      "VENDOR_BOOKING_ASSIGNED": "U caktua ekipi për angazhimin",
+      "VENDOR_BOOKING_REASSIGNED": "U zëvendësua dikush në angazhim",
+      "VENDOR_BOOKING_PLACE_CHANGED": "U ndryshua vendi i angazhimit",
+      "VENDOR_EQUIPMENT_HANDED_OUT": "Pajisja u dorëzua",
+      "VENDOR_EQUIPMENT_RETURNED": "Pajisja u kthye",
+      "VENDOR_AMOUNTS_SET": "U caktua afati për sasitë",
+      "VENDOR_AMOUNT_ASKED": "U kërkua sasi e re",
+      "VENDOR_AMOUNT_ACCEPTED": "U pranua sasia e re",
+      "VENDOR_AMOUNT_DECLINED": "U refuzua sasia e re",
+      "VENDOR_AMOUNT_WITHDRAWN": "U tërhoq kërkesa për sasi"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8478,7 +8488,10 @@
       "BOOKING_DATE_ACCEPTED": "{who} e pranoi terminin e ri: {date} ({title})",
       "BOOKING_DATE_DECLINED": "{who} nuk e pranoi terminin e ri: {title}",
       "BOOKING_CANCELLED": "{who} e anuloi rezervimin: {title}",
-      "INQUIRY_FOLLOW_UP": "Kontakti i radhës me {who}"
+      "INQUIRY_FOLLOW_UP": "Kontakti i radhës me {who}",
+      "BOOKING_AMOUNT_ASKED": "{who} kërkon sasi të re: {what} ({title})",
+      "BOOKING_AMOUNT_ACCEPTED": "{who} e pranoi sasinë e re: {what} ({title})",
+      "BOOKING_AMOUNT_DECLINED": "{who} nuk e pranoi sasinë e re: {what} ({title})"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -12603,12 +12616,16 @@
       "HOUR": "Për orë",
       "PERSON": "Për person",
       "PIECE": "Për copë",
-      "AGREEMENT": "Sipas marrëveshjes"
+      "AGREEMENT": "Sipas marrëveshjes",
+      "PORTION": "Për porcion",
+      "KILOGRAM": "Për kilogram"
     },
     "per": {
       "HOUR": "për orë",
       "PERSON": "për person",
-      "PIECE": "për copë"
+      "PIECE": "për copë",
+      "PORTION": "për porcion",
+      "KILOGRAM": "për kilogram"
     },
     "byAgreement": "Sipas marrëveshjes",
     "onRequest": "Çmimi me kërkesë",
@@ -12701,12 +12718,16 @@
     "unitOf": {
       "HOUR": "Orë",
       "PERSON": "Persona",
-      "PIECE": "Copë"
+      "PIECE": "Copë",
+      "PORTION": "Porcione",
+      "KILOGRAM": "Kilogramë"
     },
     "oneOf": {
       "HOUR": "orë",
       "PERSON": "person",
-      "PIECE": "copë"
+      "PIECE": "copë",
+      "PORTION": "porcion",
+      "KILOGRAM": "kg"
     },
     "oneMore": {
       "HOUR": "Orë shtesë",
@@ -12774,5 +12795,127 @@
     "stop": "Tërhiqe",
     "clash": "Vlen njëkohësisht dhe me të njëjtën përparësi si: {names}. Ndryshoni përparësinë ose periudhën për ta publikuar.",
     "refused": "Një rregull tjetër i publikuar vlen njëkohësisht me të njëjtën përparësi. Ndryshoni përparësinë ose periudhën."
+  },
+  "resources": {
+    "nav": "Ekipi dhe pajisjet",
+    "title": "Njerëzit, sallat dhe pajisjet",
+    "subtitle": "Kush dhe çfarë punon në angazhimet. Pasi t’i caktoni, kalendari kontrollon secilin veçmas.",
+    "none": "Ende asgjë. Shtoni njerëz, ekipe, salla ose pajisje për të punuar disa angazhime njëkohësisht.",
+    "name": "Emri",
+    "one": {
+      "PERSON": "Person",
+      "TEAM": "Ekip",
+      "SPACE": "Sallë",
+      "EQUIPMENT": "Pajisje"
+    },
+    "kinds": {
+      "PERSON": "Njerëz",
+      "TEAM": "Ekipe",
+      "SPACE": "Salla",
+      "EQUIPMENT": "Pajisje"
+    },
+    "parts": {
+      "TEAM": "Kush është në ekip",
+      "SPACE": "Përbëhet nga sallat (nëse është e kombinuar)"
+    },
+    "noPeople": "Së pari shtoni njerëz, pastaj vendosini në ekip.",
+    "space": {
+      "max": "Maksimumi i mysafirëve",
+      "min": "Minimumi i mysafirëve",
+      "prep": "Minuta përgatitje mes dy festave",
+      "layouts": "Rregullimet",
+      "addLayout": "Shto rregullim",
+      "layoutHint": "Banket, teatër…",
+      "shifts": "Turnet",
+      "addShift": "Shto turn",
+      "shiftHint": "Drekë, darkë…",
+      "from": "Nga",
+      "to": "Deri",
+      "upTo": "deri në {max} mysafirë",
+      "fromTo": "{min} deri në {max} mysafirë"
+    },
+    "stock": {
+      "total": "Copë gjithsej",
+      "out": "Jashtë përdorimit",
+      "hint": "Copët e dëmtuara nuk jepen derisa ta ulni këtë numër.",
+      "usable": "{n} nga {total} për dhënie",
+      "outOf": "{n} jashtë përdorimit"
+    },
+    "onJob": "Kush dhe çfarë punon",
+    "assign": "Cakto",
+    "nobody": "Askush nuk është caktuar. Angazhimi zë gjithë kalendarin.",
+    "keep": "Çfarë mbahet me terminin",
+    "service": "Shërbimi",
+    "place": "Vendi",
+    "placeHint": "Qyteti",
+    "travel": "Minuta udhëtimi",
+    "guests": "Numri i mysafirëve",
+    "guestCount": "{n} mysafirë",
+    "layout": "Rregullimi",
+    "left": "{n} të lira",
+    "free": "i lirë",
+    "takenFrom": "Merret",
+    "dueBack": "Kthehet",
+    "handOut": "U dorëzua",
+    "takeBack": "U kthye",
+    "damaged": "Të dëmtuara",
+    "damagedCount": "{n} të dëmtuara",
+    "returned": "u kthye {when}",
+    "outUntil": "e dorëzuar, kthehet deri {when}",
+    "period": "{from} deri {when}",
+    "conflicts": "Angazhime që nuk përputhen",
+    "instead": "E lirë dhe mjaft e madhe: {names}.",
+    "why": {
+      "BUSY": "“{name}” është në “{job}” ({date})",
+      "TRAVEL": "“{name}” nuk arrin nga ose te “{job}” ({date})",
+      "UNPLANNED": "“{job}” ({date}) nuk ka ekip të caktuar",
+      "CAPACITY": "“{name}” merr më së shumti {n} mysafirë",
+      "TOO_FEW": "“{name}” është për së paku {n} mysafirë",
+      "SHIFT": "Termini është jashtë turneve të “{name}”",
+      "SHORT": "Nga “{name}” janë të lira vetëm {n}",
+      "LATE": "“{name}” nuk është kthyer nga “{job}”, mbeten {n}"
+    },
+    "refused": {
+      "BUSY": "“{name}” është në një angazhim tjetër në atë kohë.",
+      "TRAVEL": "“{name}” nuk arrin këtu nga angazhimi i mëparshëm.",
+      "UNPLANNED": "Në atë kohë ka një angazhim pa ekip të caktuar.",
+      "CAPACITY": "“{name}” merr më së shumti {n} mysafirë.",
+      "SHORT": "Nga “{name}” janë të lira {n} copë."
+    },
+    "work": {
+      "title": "Kohëzgjatja dhe kush e bën",
+      "minutes": "Kohëzgjatja (minuta)",
+      "setup": "Montimi (minuta)",
+      "teardown": "Çmontimi (minuta)",
+      "travel": "Udhëtimi (minuta)",
+      "changeDays": "Sasia përfundimtare, ditë para terminit",
+      "who": "Kush zakonisht e bën"
+    }
+  },
+  "amounts": {
+    "title": "Sasitë",
+    "follow": "Cakto afat",
+    "followHint": "Zgjidhni zërat sasia e të cilëve ende mund të ndryshojë.",
+    "changeUntil": "Ndryshime më së voni deri",
+    "deliveryAt": "Koha e dorëzimit",
+    "delivery": "Dorëzimi",
+    "version": "versioni {n}",
+    "until": "ndryshime deri {when}",
+    "closed": "afati për ndryshime kaloi më {when}",
+    "ask": "Kërko sasi tjetër",
+    "newNumber": "Sasia e re",
+    "difference": "Dallimi: {amount}",
+    "youAsked": "Kërkuat ndryshim nga {from} në {to}. Pritet përgjigjja.",
+    "theyAsk": "Kërkohet ndryshim nga {from} në {to}",
+    "afterDeadline": "U kërkua pas afatit, prandaj vendos furnitori.",
+    "lateHint": "Afati ka kaluar. Furnitori vendos nëse ndryshimi është i mundur.",
+    "decision": "Vendimi juaj *",
+    "accept": "Prano {n}",
+    "decline": "Mbetu te {n}",
+    "status": {
+      "ACCEPTED": "u pranua",
+      "DECLINED": "nuk u pranua",
+      "WITHDRAWN": "u tërhoq"
+    }
   }
 }

@@ -89,6 +89,7 @@ const icons = {
   'vendor.inbox': DashIcons.messages,
   'vendor.clients': DashIcons.guests,
   'vendor.calendar': DashIcons.calendar,
+  'vendor.resources': DashIcons.team,
   'vendor.portfolio': DashIcons.portfolio,
   'vendor.packages': DashIcons.budget,
   'vendor.profile': DashIcons.guests,

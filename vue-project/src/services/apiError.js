@@ -110,6 +110,12 @@ function termTaken(nextStart) {
   return `${t("codes.CONFLICT_TERM_TAKEN")} ${i18n.global.t("errors.nextFreeStart", { when })}`;
 }
 
+/** Whose or what's fault it is that a job cannot be planned that way (VD-45). */
+function whoIsTaken(why, { resource = "", limit = "", instead }) {
+  const text = i18n.global.t(`resources.refused.${why}`, { name: resource, n: limit });
+  return instead ? `${text} ${i18n.global.t("resources.instead", { names: instead })}` : text;
+}
+
 /** For a fault of ours the person can do nothing but ask, so they get what to ask with. */
 export function withReference(text, error) {
   return error?.reference && error.status >= 500 ? `${text} ${i18n.global.t("errors.reference", { reference: error.reference })}` : text;
@@ -137,6 +143,8 @@ export function getErrorMessage(error, texts = {}) {
   if (status && texts[status]) return texts[status];
   if (error instanceof ApiError) {
     if (WRITTEN_FOR_PEOPLE.test(error.errorCode || "") && inReadersLanguage(error.detail)) return error.detail;
+    const why = error.validationErrors?.why;
+    if (error.errorCode === "CONFLICT_TERM_TAKEN" && why) return whoIsTaken(why, error.validationErrors);
     if (error.errorCode === "CONFLICT_TERM_TAKEN") return termTaken(error.validationErrors?.nextStart);
     if (CODES.includes(error.errorCode)) return t(`codes.${error.errorCode}`, error.validationErrors ?? {});
     return withReference(byStatus(error.status), error);

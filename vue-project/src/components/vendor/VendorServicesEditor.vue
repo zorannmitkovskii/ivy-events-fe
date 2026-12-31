@@ -53,6 +53,17 @@
         </div>
         <button v-if="form.extras.length < 20" type="button" class="btn btn-ghost btn-sm" data-testid="add-extra" @click="form.extras.push(blankExtra())">+ {{ t('servicePackage.addExtra') }}</button>
       </fieldset>
+      <fieldset class="whole-row group">
+        <legend>{{ t('resources.work.title') }}</legend>
+        <div class="triple">
+          <label v-for="field in ['minutes', 'setup', 'teardown', 'travel', 'changeDays']" :key="field" class="field"><span>{{ t(`resources.work.${field}`) }}</span>
+            <input v-model.number="form.work[field]" type="number" :min="field === 'minutes' ? 1 : 0" :data-testid="`work-${field}`" /></label>
+        </div>
+        <div v-if="performers.length" class="performers">
+          <span>{{ t('resources.work.who') }}</span>
+          <label v-for="one in performers" :key="one.id"><input v-model="form.work.resources" type="checkbox" :value="one.id" /> {{ one.name }}</label>
+        </div>
+      </fieldset>
       <div class="tools whole-row">
         <button type="submit" class="btn btn-primary btn-sm" :disabled="busy">{{ t('vendorServices.save') }}</button>
         <button type="button" class="btn btn-ghost btn-sm" @click="form = null">{{ t('vendorPortal.cancel') }}</button>
@@ -82,6 +93,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PriceRulesEditor from '@/components/vendor/PriceRulesEditor.vue'
+import { vendorResourcesService } from '@/services/vendorResources.service'
 import { BASES, vendorServicesService } from '@/services/vendorServices.service'
 import { getErrorMessage } from '@/services/apiError'
 import { servicePrice } from '@/utils/servicePrice'
@@ -110,6 +122,16 @@ const ownPrice = (service) => [
 
 onMounted(load)
 
+/** Whoever and whatever a service may need, when the vendor keeps such a list (VD-38). */
+const performers = ref([])
+onMounted(async () => {
+  try {
+    performers.value = listOf(await vendorResourcesService.list()).filter((one) => !one.archived)
+  } catch {
+    performers.value = []
+  }
+})
+
 async function load() {
   error.value = ''
   try {
@@ -134,8 +156,9 @@ function edit(service) {
   error.value = ''
   const covered = { covers: service?.covered?.quantity ?? null, coversUnit: service?.covered?.unit ?? 'HOUR', extraPrice: service?.covered?.extraPrice ?? null }
   const extras = (service?.extras ?? []).map(blankExtra)
-  form.value = service ? { ...service, ...covered, extras } : {
-    ...covered, extras,
+  const work = { minutes: null, setup: null, teardown: null, travel: null, changeDays: null, ...service?.work, resources: [...(service?.work?.resources ?? [])] }
+  form.value = service ? { ...service, ...covered, extras, work } : {
+    ...covered, extras, work,
     name: '', basis: 'FIXED', price: null, pricePublic: true, internalPrice: null,
     currency: services.value.find((one) => one.currency)?.currency ?? 'MKD', minimum: null, duration: '', included: '',
   }
@@ -153,6 +176,7 @@ async function save() {
     internalPrice: number(form.value.internalPrice), minimum: number(form.value.minimum),
     covered: basis === 'FIXED' && number(form.value.covers)
       ? { quantity: form.value.covers, unit: form.value.coversUnit, extraPrice: number(form.value.extraPrice) } : null,
+    work: { ...Object.fromEntries(['minutes', 'setup', 'teardown', 'travel', 'changeDays'].map((field) => [field, number(form.value.work[field])])), resources: form.value.work.resources },
     extras: form.value.extras.map((extra) => ({ name: extra.name.trim(), price: extra.price, unit: extra.unit?.trim() || null })),
   }
   if (await run(() => (id ? vendorServicesService.change(id, body) : vendorServicesService.add(body)))) form.value = null
@@ -190,6 +214,9 @@ async function run(action) {
 .group legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 600; }
 .triple { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end; gap: 10px; margin-bottom: 10px; }
 .form .price-public { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; font-size: 14px; }
+.performers { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 14px; }
+.performers > span { flex-basis: 100%; font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.form .performers label { display: flex; flex-direction: row; align-items: center; gap: 6px; min-height: 40px; }
 .archived { margin-top: 14px; }
 .error { color: var(--rose-ink); }
 @media (max-width: 640px) { .form { grid-template-columns: 1fr; } }

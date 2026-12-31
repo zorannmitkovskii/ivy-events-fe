@@ -485,6 +485,7 @@ const routes = [
           { path: "application", name: "vendor.application", component: () => import("@/pages/vendorDashboard/VendorApplicationPage.vue") },
           { path: "microsite", name: "vendor.microsite", component: () => import("@/pages/vendorDashboard/VendorMicrositePage.vue") },
           { path: "calendar", name: "vendor.calendar", component: VendorCalendarPage },
+          { path: "resources", name: "vendor.resources", component: () => import("@/pages/vendorDashboard/VendorResourcesPage.vue") },
           // The 2026 vendor design's home, profile, team and insights.
           { path: "home", name: "vendor.home", component: () => import("@/pages/vendorDashboard/VendorHomePage.vue") },
           { path: "profile", name: "vendor.profile", component: () => import("@/pages/vendorDashboard/VendorProfilePage.vue") },

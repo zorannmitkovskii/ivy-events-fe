@@ -5192,7 +5192,17 @@
       "VENDOR_DATE_CHANGE_DECLINED": "New date declined",
       "VENDOR_DATE_CHANGE_WITHDRAWN": "Date suggestion taken back",
       "VENDOR_INQUIRY_ENTERED": "The vendor wrote down a request",
-      "VENDOR_INQUIRY_PLANNED": "Next contact planned for a request"
+      "VENDOR_INQUIRY_PLANNED": "Next contact planned for a request",
+      "VENDOR_BOOKING_ASSIGNED": "People assigned to a job",
+      "VENDOR_BOOKING_REASSIGNED": "Someone replaced on a job",
+      "VENDOR_BOOKING_PLACE_CHANGED": "Place of a job changed",
+      "VENDOR_EQUIPMENT_HANDED_OUT": "Equipment handed out",
+      "VENDOR_EQUIPMENT_RETURNED": "Equipment came back",
+      "VENDOR_AMOUNTS_SET": "Deadline for quantities set",
+      "VENDOR_AMOUNT_ASKED": "New quantity asked for",
+      "VENDOR_AMOUNT_ACCEPTED": "New quantity accepted",
+      "VENDOR_AMOUNT_DECLINED": "New quantity declined",
+      "VENDOR_AMOUNT_WITHDRAWN": "Quantity request withdrawn"
     },
     "entities": {
       "event": "Event",
@@ -8478,7 +8488,10 @@
       "BOOKING_DATE_ACCEPTED": "{who} accepted the new date: {date} ({title})",
       "BOOKING_DATE_DECLINED": "{who} did not accept the new date: {title}",
       "BOOKING_CANCELLED": "{who} cancelled the booking: {title}",
-      "INQUIRY_FOLLOW_UP": "Next contact with {who}"
+      "INQUIRY_FOLLOW_UP": "Next contact with {who}",
+      "BOOKING_AMOUNT_ASKED": "{who} asks for a new quantity: {what} ({title})",
+      "BOOKING_AMOUNT_ACCEPTED": "{who} accepted the new quantity: {what} ({title})",
+      "BOOKING_AMOUNT_DECLINED": "{who} did not accept the new quantity: {what} ({title})"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -12603,12 +12616,16 @@
       "HOUR": "Per hour",
       "PERSON": "Per person",
       "PIECE": "Per piece",
-      "AGREEMENT": "By agreement"
+      "AGREEMENT": "By agreement",
+      "PORTION": "Per portion",
+      "KILOGRAM": "Per kilogram"
     },
     "per": {
       "HOUR": "per hour",
       "PERSON": "per person",
-      "PIECE": "per piece"
+      "PIECE": "per piece",
+      "PORTION": "per portion",
+      "KILOGRAM": "per kilogram"
     },
     "byAgreement": "By agreement",
     "onRequest": "Price on request",
@@ -12701,12 +12718,16 @@
     "unitOf": {
       "HOUR": "Hours",
       "PERSON": "People",
-      "PIECE": "Pieces"
+      "PIECE": "Pieces",
+      "PORTION": "Portions",
+      "KILOGRAM": "Kilograms"
     },
     "oneOf": {
       "HOUR": "hour",
       "PERSON": "person",
-      "PIECE": "piece"
+      "PIECE": "piece",
+      "PORTION": "portion",
+      "KILOGRAM": "kg"
     },
     "oneMore": {
       "HOUR": "One more hour",
@@ -12774,5 +12795,127 @@
     "stop": "Withdraw",
     "clash": "Holds at the same time and with the same priority as: {names}. Change the priority or the period to publish it.",
     "refused": "Another published rule holds at the same time with the same priority. Change the priority or the period."
+  },
+  "resources": {
+    "nav": "Team and equipment",
+    "title": "People, halls and equipment",
+    "subtitle": "Who and what works on your jobs. Once assigned, the calendar checks each of them separately.",
+    "none": "Nothing here yet. Add people, teams, halls or equipment to take several jobs at once.",
+    "name": "Name",
+    "one": {
+      "PERSON": "Person",
+      "TEAM": "Team",
+      "SPACE": "Hall",
+      "EQUIPMENT": "Equipment"
+    },
+    "kinds": {
+      "PERSON": "People",
+      "TEAM": "Teams",
+      "SPACE": "Halls",
+      "EQUIPMENT": "Equipment"
+    },
+    "parts": {
+      "TEAM": "Who is in the team",
+      "SPACE": "Made of these halls (if combined)"
+    },
+    "noPeople": "Add people first, then put them in a team.",
+    "space": {
+      "max": "Most guests",
+      "min": "Fewest guests",
+      "prep": "Minutes to clear between two celebrations",
+      "layouts": "Layouts",
+      "addLayout": "Add layout",
+      "layoutHint": "Banquet, theatre…",
+      "shifts": "Hours",
+      "addShift": "Add hours",
+      "shiftHint": "Lunch, dinner…",
+      "from": "From",
+      "to": "To",
+      "upTo": "up to {max} guests",
+      "fromTo": "{min} to {max} guests"
+    },
+    "stock": {
+      "total": "Pieces in all",
+      "out": "Out of use",
+      "hint": "Damaged pieces are not given out until you lower this number.",
+      "usable": "{n} of {total} to give out",
+      "outOf": "{n} out of use"
+    },
+    "onJob": "Who and what is on it",
+    "assign": "Assign",
+    "nobody": "Nobody is assigned. The job takes the whole calendar.",
+    "keep": "What is kept with the date",
+    "service": "Service",
+    "place": "Place",
+    "placeHint": "Town",
+    "travel": "Minutes of travel",
+    "guests": "Number of guests",
+    "guestCount": "{n} guests",
+    "layout": "Layout",
+    "left": "{n} free",
+    "free": "free",
+    "takenFrom": "Taken",
+    "dueBack": "Back",
+    "handOut": "Handed out",
+    "takeBack": "Came back",
+    "damaged": "Damaged",
+    "damagedCount": "{n} damaged",
+    "returned": "came back {when}",
+    "outUntil": "handed out, due back {when}",
+    "period": "{from} to {when}",
+    "conflicts": "Jobs that do not work out",
+    "instead": "Free and large enough: {names}.",
+    "why": {
+      "BUSY": "“{name}” is on “{job}” ({date})",
+      "TRAVEL": "“{name}” cannot get to or from “{job}” in time ({date})",
+      "UNPLANNED": "“{job}” ({date}) has nobody assigned",
+      "CAPACITY": "“{name}” takes at most {n} guests",
+      "TOO_FEW": "“{name}” is for at least {n} guests",
+      "SHIFT": "The time is outside the hours of “{name}”",
+      "SHORT": "Only {n} of “{name}” are free",
+      "LATE": "“{name}” has not come back from “{job}”, {n} left"
+    },
+    "refused": {
+      "BUSY": "“{name}” is on another job at that time.",
+      "TRAVEL": "“{name}” cannot get here from the job before.",
+      "UNPLANNED": "There is a job at that time with nobody assigned.",
+      "CAPACITY": "“{name}” takes at most {n} guests.",
+      "SHORT": "{n} pieces of “{name}” are free."
+    },
+    "work": {
+      "title": "Duration and who does it",
+      "minutes": "Duration (minutes)",
+      "setup": "Setting up (minutes)",
+      "teardown": "Clearing away (minutes)",
+      "travel": "Travel (minutes)",
+      "changeDays": "Final number, days before the date",
+      "who": "Who usually does it"
+    }
+  },
+  "amounts": {
+    "title": "Quantities",
+    "follow": "Set a deadline",
+    "followHint": "Choose the lines whose number may still change.",
+    "changeUntil": "Changes no later than",
+    "deliveryAt": "Delivery time",
+    "delivery": "Delivery",
+    "version": "version {n}",
+    "until": "changes until {when}",
+    "closed": "the deadline for changes passed on {when}",
+    "ask": "Ask for another number",
+    "newNumber": "New number",
+    "difference": "Difference: {amount}",
+    "youAsked": "You asked to change {from} to {to}. Waiting for an answer.",
+    "theyAsk": "A change from {from} to {to} is asked for",
+    "afterDeadline": "Asked for after the deadline, so the vendor decides.",
+    "lateHint": "The deadline has passed. The vendor decides whether the change is possible.",
+    "decision": "Your decision *",
+    "accept": "Accept {n}",
+    "decline": "Stay with {n}",
+    "status": {
+      "ACCEPTED": "accepted",
+      "DECLINED": "not accepted",
+      "WITHDRAWN": "withdrawn"
+    }
   }
 }
