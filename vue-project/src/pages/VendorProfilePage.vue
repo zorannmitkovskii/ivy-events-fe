@@ -49,7 +49,8 @@
           {{ t('inquiry.contact') }}
         </button>
 
-        <p v-if="inquirySent" class="sent" role="status">{{ t('inquiry.sent') }}</p>
+        <p v-if="inquirySent" class="sent" role="status">{{ t('inquiry.sent') }}
+          <RouterLink v-if="event" :to="{ name: 'dashboard.quotes', params: { lang }, query: { eventId: event.id } }">{{ t('inquiry.seeInEvent') }}</RouterLink></p>
 
         <!-- No account, no detour through sign-in: what they typed would be lost.
              A signed-in client keeps the form whose thread they can follow. -->
@@ -89,6 +90,7 @@
           </label>
 
           <p class="hint">{{ t('inquiry.askedOnceHint') }}</p>
+          <p class="hint" data-testid="inquiry-shares">{{ event ? t('inquiry.forEvent', { name: event.name }) + ' ' : '' }}{{ t('inquiry.shares') }}</p>
 
           <button class="btn" type="submit" :disabled="sending">{{ t('inquiry.send') }}</button>
           <p v-if="inquiryError" class="error" role="alert">{{ inquiryError }}</p>
@@ -156,6 +158,8 @@ import { useI18n } from 'vue-i18n'
 import { vendorDirectoryService, vendorReviewService } from '@/services/vendorDirectory.service'
 import { inquiriesService } from '@/services/inquiries.service'
 import { isAuthenticated } from '@/services/auth.service'
+import { eventsService } from '@/services/events.service'
+import { vendorSearchEvent } from '@/composables/useVendorSearch'
 import PublicInquiryForm from '@/components/vendor/PublicInquiryForm.vue'
 import { publicImageUrl } from '@/utils/publicImage'
 import { applySeo } from '@/composables/useDocumentSeo'
@@ -197,6 +201,7 @@ async function sendInquiry() {
   inquiryError.value = ''
   try {
     await inquiriesService.send(vendor.value.id, {
+      eventId: event.value?.id ?? null,
       organizerName: inquiry.organizerName,
       contactEmail: inquiry.contactEmail || null,
       contactPhone: inquiry.contactPhone || null,
@@ -208,7 +213,7 @@ async function sendInquiry() {
       guestCount: inquiry.guestCount,
       budgetMin: inquiry.budgetMin,
       budgetMax: inquiry.budgetMax,
-      location: vendor.value.city,
+      location: event.value?.location || vendor.value.city,
       requirements: inquiry.requirements,
     })
     inquirySent.value = true
@@ -219,6 +224,22 @@ async function sendInquiry() {
     sending.value = false
   }
 }
+
+/** The event they came to ask for, when they run one; its date fills the form (VD-14). */
+const event = ref(null)
+onMounted(async () => {
+  const id = signedIn ? vendorSearchEvent(route.query) : null
+  if (!id) return
+  try {
+    const answer = await eventsService.getById(id)
+    const found = answer?.data?.data ?? answer?.data ?? answer
+    if (!found?.id) return
+    event.value = found
+    inquiry.eventDateLocal ||= String(found.date || '').slice(0, 10)
+  } catch {
+    // Not theirs, or gone: the request is sent without an event.
+  }
+})
 
 onMounted(load)
 watch(() => route.params.slug, load)

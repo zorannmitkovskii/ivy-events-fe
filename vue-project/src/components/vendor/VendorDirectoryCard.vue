@@ -39,6 +39,8 @@ import { publicImageUrl } from '@/utils/publicImage'
 const props = defineProps({
   vendor: { type: Object, required: true },
   featured: { type: Boolean, default: false },
+  /** The event this search is for, so the request finds its way back to it (VD-14). */
+  eventId: { type: String, default: '' },
 })
 
 const { t, locale } = useI18n()
@@ -49,7 +51,7 @@ const tipId = computed(() => `featured-${props.vendor.id}`)
  *  does and the directory's own facets are crawlable. */
 const to = computed(() => {
   const category = (props.vendor.type || 'OTHER').toLowerCase().replace(/_/g, '-')
-  return `/${locale.value}/vendors/${category}/${props.vendor.slug}`
+  return { path: `/${locale.value}/vendors/${category}/${props.vendor.slug}`, query: props.eventId ? { event: props.eventId } : {} }
 })
 
 function readable(type) {

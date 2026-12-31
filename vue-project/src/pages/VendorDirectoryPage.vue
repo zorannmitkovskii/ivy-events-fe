@@ -81,12 +81,12 @@
       <section v-if="featured.length" class="featured" aria-labelledby="featured-title" data-testid="featured-row">
         <h2 id="featured-title">{{ t('directory.featured') }}</h2>
         <ul class="cards">
-          <li v-for="vendor in featured" :key="vendor.id"><VendorDirectoryCard :vendor="vendor" featured /></li>
+          <li v-for="vendor in featured" :key="vendor.id"><VendorDirectoryCard :vendor="vendor" :event-id="planner ? String(eventId) : ''" featured /></li>
         </ul>
       </section>
 
       <ul v-if="results.length" class="cards" data-testid="directory-results">
-        <li v-for="vendor in results" :key="vendor.id"><VendorDirectoryCard :vendor="vendor" /></li>
+        <li v-for="vendor in results" :key="vendor.id"><VendorDirectoryCard :vendor="vendor" :event-id="planner ? String(eventId) : ''" /></li>
       </ul>
     </template>
 

@@ -18,7 +18,7 @@
       <template #action>
         <!-- An empty directory only asks to open a vendor's profile, which is
              not what somebody planning an event came for (VS-06). -->
-        <router-link v-if="has.vendors" class="deal-btn deal-btn--main as-link" :to="{ name: 'VendorDirectory', params: { lang: locale } }">{{ t('deals.findVendors') }}</router-link>
+        <router-link v-if="has.vendors" class="deal-btn deal-btn--main as-link" :to="{ name: 'VendorDirectory', params: { lang: locale }, query: { event: onboardingStore.eventId || undefined } }">{{ t('deals.findVendors') }}</router-link>
         <router-link v-else-if="has.vendors === false" class="deal-btn deal-btn--main as-link" :to="{ name: 'dashboard.overview', params: { lang: locale } }">{{ t('deals.backToEvent') }}</router-link>
       </template>
     </EmptyState>

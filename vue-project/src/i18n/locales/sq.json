@@ -5370,7 +5370,10 @@
     "requirements": "Çfarë të nevojitet",
     "askedOnceHint": "Këto janë pyetjet që profesionisti do t'i bënte gjithsesi. Përgjigju tani dhe merr përgjigje në vend të një kundër-pyetjeje.",
     "send": "Dërgo",
-    "sent": "U dërgua. Profesionisti do të të përgjigjet."
+    "sent": "U dërgua. Profesionisti do të të përgjigjet.",
+    "forEvent": "Kërkesa është për „{name}“.",
+    "shares": "Ofruesi sheh vetëm atë që keni shkruar këtu. Lista e të ftuarve, buxheti i planifikuesit dhe ofertat e tjera nuk ndahen. Data nuk është e konfirmuar derisa të merreni vesh.",
+    "seeInEvent": "Shihe në ngjarje"
   },
   "deals": {
     "subtitle": "Ofertat që presin vendim dhe marrëveshja me çdo ofrues.",

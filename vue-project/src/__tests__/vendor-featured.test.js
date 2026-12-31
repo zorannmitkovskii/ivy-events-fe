@@ -64,6 +64,7 @@ async function card(view, props = { billingReady: true }) {
 beforeEach(() => {
   for (const fn of Object.values(m)) if (typeof fn === 'function') fn.mockReset()
   m.query = {}
+  sessionStorage.clear()
   i18n.global.locale.value = 'mk'
 })
 afterEach(() => { document.body.innerHTML = '' })

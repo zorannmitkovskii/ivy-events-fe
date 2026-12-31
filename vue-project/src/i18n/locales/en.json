@@ -5370,7 +5370,10 @@
     "requirements": "What you need",
     "askedOnceHint": "These are the questions the professional would ask anyway. Answer them now and you get an answer instead of a counter-question.",
     "send": "Send",
-    "sent": "Sent. The professional will get back to you."
+    "sent": "Sent. The professional will get back to you.",
+    "forEvent": "The request is for “{name}”.",
+    "shares": "The vendor sees only what you entered here. The guest list, the planner’s budget and other offers are not shared. The date is not confirmed until you agree.",
+    "seeInEvent": "See it in the event"
   },
   "deals": {
     "subtitle": "Offers waiting for a decision, and what is agreed with each vendor.",
