@@ -4486,6 +4486,18 @@
           "text": "Krahaso galeritë"
         }
       ]
+    },
+    {
+      "id": "save-the-date",
+      "group": "invitations",
+      "question": "A marrin mysafirët link të ri kur e publikoj ftesën pas Save the Date?",
+      "answer": "Jo. Kur ta publikoni ftesën, mysafirët e hapin me të njëjtin link. Kjo vlen për ftesën që e krijoni nga Save the Date ose e lidhni me të. Nëse e fshini faqen, linku nuk hapet më. Falas, deri në 3 faqe. Linku punon deri 30 ditë pas dasmës.",
+      "links": [
+        {
+          "path": "save-the-date",
+          "text": "Krijo Save the Date"
+        }
+      ]
     }
   ],
   "seating": {
@@ -9315,7 +9327,7 @@
   "saveTheDate": {
     "title": "Save the Date për dasmën tuaj",
     "lead": "E keni zgjedhur ditën, por ftesën ende jo? Dërgojuni mysafirëve një link me emrat tuaj, datën dhe qytetin. Është falas.",
-    "free": "Falas, deri në 3 faqe. Linku punon deri 30 ditë pas dasmës, dhe kur ta publikoni ftesën, i njëjti link e hap atë.",
+    "free": "Falas, deri në 3 faqe. Linku punon deri 30 ditë pas dasmës.",
     "mine": "Save the Date juaj",
     "link": "Linku për mysafirët",
     "send": "Shpërnda",
@@ -9410,7 +9422,9 @@
       "unblock": "Aktivizo"
     },
     "haveOne": "Keni tashmë një Save the Date?",
-    "signIn": "Hyni"
+    "signIn": "Hyni",
+    "same": "Kur ta publikoni ftesën, mysafirët e hapin me të njëjtin link.",
+    "sameWhen": "Kjo vlen për ftesën që e krijoni nga Save the Date ose e lidhni me të. Nëse e fshini faqen, linku nuk hapet më."
   },
   "priceOverview": {
     "title": "Të gjitha çmimet në një vend",

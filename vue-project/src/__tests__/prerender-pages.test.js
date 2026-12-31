@@ -102,6 +102,20 @@ describe('the pages written at build time', () => {
   })
 })
 
+describe('Save the Date without JavaScript (R30-13)', () => {
+  it('says how many are free, until when, and that the link stays the same, in the words of the form', () => {
+    for (const [lang, texts] of Object.entries(messages)) {
+      const { body } = page(lang, 'save-the-date')
+      for (const key of ['same', 'sameWhen', 'free']) expect(body).toContain(texts.saveTheDate[key])
+      expect(texts.saveTheDate.free).toMatch(/3.*30/)
+      const { answer } = texts.faqPageFaqs.find((item) => item.id === 'save-the-date')
+      expect(answer).toContain(texts.saveTheDate.same)
+      expect(answer).toContain(texts.saveTheDate.free)
+      expect(page(lang, 'designs', 'wedding').body).toContain(`/${lang}/save-the-date`)
+    }
+  })
+})
+
 describe('the prices in the pages', () => {
   const pkg = (packageCategory, packageType, name, price, gb, accessMonths) => ({
     packageCategory, packageType, name, price, currency: 'MKD', features: [], gallery: gb ? { storageBytes: gb * 1024 ** 3, uploadDays: 30, accessMonths } : null,

@@ -4,6 +4,7 @@
       <div class="wrap">
         <h1>{{ t('saveTheDate.title') }}</h1>
         <p class="lead">{{ t('saveTheDate.lead') }}</p>
+        <p class="std-same" data-testid="std-same">{{ t('saveTheDate.same') }} {{ t('saveTheDate.free') }}</p>
       </div>
     </section>
 
@@ -66,7 +67,7 @@
               <button type="submit" class="btn btn-primary" :disabled="busy" data-testid="std-share">{{ t(editing ? 'saveTheDate.save' : 'saveTheDate.share') }}</button>
               <button v-if="editing || pages.length" type="button" class="btn btn-ghost" @click="stopWriting">{{ t('common.cancel') }}</button>
             </div>
-            <p class="std-hint">{{ t('saveTheDate.free') }}</p>
+            <p class="std-hint" data-testid="std-terms">{{ t('saveTheDate.free') }} {{ t('saveTheDate.same') }} {{ t('saveTheDate.sameWhen') }}</p>
           </form>
 
           <div class="std-preview">

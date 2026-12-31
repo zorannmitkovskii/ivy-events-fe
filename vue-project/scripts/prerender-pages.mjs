@@ -219,6 +219,12 @@ export function pagesFor(lang, messages, data, baseUrl) {
       heading = t('designs.title')
       lead = t('designs.lead')
       extra = list(categoryLinks)
+    } else if (page.seoKey === 'saveTheDate') {
+      heading = t('saveTheDate.title')
+      lead = t('saveTheDate.lead')
+      // The form's own words: how many pages, until when, and what the link opens later.
+      extra = [...['same', 'sameWhen', 'free'].map((key) => paragraph(t(`saveTheDate.${key}`))), list([link(url('designs/wedding'), t('designs.byCategory.WEDDING.title')), link(`${url('faq')}#save-the-date`, t('seo.faq.title'))])].join('\n')
+      schema = crumbs([title, page.path])
     } else if (page.seoKey === 'faq') {
       const faqs = [...validFaqs(messages[lang].faqPageFaqs ?? messages.en.faqPageFaqs),
         ...answeredQuestions(messages[lang].faqPageFeatures ?? messages.en.faqPageFeatures, general),
@@ -301,7 +307,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
           paragraph(offer),
           anchor(url(comparePath(category)), copy.compare),
           list([...designs.map((design) => link(url(`invitations/${design.id}`), nameOf(design))), create]),
-          category === 'WEDDING' ? list([link(url('raspored-po-masi'), t('seatingGuide.link'))]) : '',
+          category === 'WEDDING' ? list([link(url('raspored-po-masi'), t('seatingGuide.link')), link(url('save-the-date'), t('saveTheDate.band.button'))]) : '',
           ...(questions.length ? [heading2(t('designs.questionsTitle')), faqHtml(questions)] : []),
         ].filter(Boolean).join('\n'),
       ),

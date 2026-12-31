@@ -3,7 +3,7 @@
   <aside class="std-band" data-testid="std-band">
     <div>
       <h2>{{ $t('saveTheDate.band.title') }}</h2>
-      <p>{{ $t('saveTheDate.band.text') }}</p>
+      <p>{{ $t('saveTheDate.band.text') }} {{ $t('saveTheDate.same') }}</p>
     </div>
     <router-link class="btn btn-ghost" :to="`/${lang}/save-the-date`">{{ $t('saveTheDate.band.button') }}</router-link>
   </aside>

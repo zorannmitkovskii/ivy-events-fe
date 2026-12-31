@@ -59,3 +59,4 @@
   .std-buttons .btn { width: 100%; white-space: normal; padding-block: 12px; line-height: 1.25; }
 }
 .std-hint a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.std-same {margin-top:14px;max-width:62ch;font-size:17px}

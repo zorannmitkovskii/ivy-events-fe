@@ -325,6 +325,18 @@
           "text": "Compare the galleries"
         }
       ]
+    },
+    {
+      "id": "save-the-date",
+      "group": "invitations",
+      "question": "Do guests get a new link when I publish the invitation after a Save the Date?",
+      "answer": "No. Once you publish the invitation, guests open it with the same link. This is so for the invitation you make from the Save the Date or connect to it. If you delete the page, the link no longer opens. Free, up to 3 pages. The link works until 30 days after the wedding.",
+      "links": [
+        {
+          "path": "save-the-date",
+          "text": "Make a Save the Date"
+        }
+      ]
     }
   ],
   "comingSoon": {
@@ -9315,7 +9327,7 @@
   "saveTheDate": {
     "title": "Save the Date for your wedding",
     "lead": "The day is set but the invitation is not? Send your guests a link with your names, the date and the city. It is free.",
-    "free": "Free, up to 3 pages. The link works until 30 days after the wedding, and once you publish the invitation the same link opens it.",
+    "free": "Free, up to 3 pages. The link works until 30 days after the wedding.",
     "mine": "Your Save the Date",
     "link": "Link for the guests",
     "send": "Share",
@@ -9410,7 +9422,9 @@
       "unblock": "Turn on"
     },
     "haveOne": "Already have a Save the Date?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "same": "Once you publish the invitation, guests open it with the same link.",
+    "sameWhen": "This is so for the invitation you make from the Save the Date or connect to it. If you delete the page, the link no longer opens."
   },
   "priceOverview": {
     "title": "All prices in one place",
