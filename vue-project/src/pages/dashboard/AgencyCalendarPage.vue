@@ -66,6 +66,11 @@
       </label>
     </div>
 
+    <p v-if="error" class="empty" role="alert">
+      {{ error }}
+      <button type="button" class="clear" @click="load">{{ t('directory.retry') }}</button>
+    </p>
+
     <section class="card">
       <div class="card-head">
         <h2>{{ view === 'week' ? weekLabel : monthLabel }}</h2>
@@ -103,13 +108,12 @@
           <span class="week-tag" :class="chipClass(entry)">{{ entry.overdue ? t('agencyCalendar.overdue') : t(`agencyCalendar.kinds.${entry.kind}`) }}</span>
         </li>
       </ul>
+      <p v-else-if="!loaded && !error" class="week-empty" role="status">{{ t('common.loading') }}</p>
       <p v-else-if="loaded" class="week-empty" :class="{ 'phone-only': view === 'month' && !filtered }">
         {{ filtered ? t('agencyCalendar.noneLeft') : view === 'week' ? t('agencyCalendar.weekEmpty') : t('agencyCalendar.monthEmpty') }}
         <button v-if="filtered" type="button" class="clear" @click="clearFilters">{{ t('agencyCalendar.filters.clear') }}</button>
       </p>
     </section>
-
-    <p v-if="error" class="empty" role="alert">{{ error }}</p>
 
     <CreateEventOnDayModal
       :open="creating"

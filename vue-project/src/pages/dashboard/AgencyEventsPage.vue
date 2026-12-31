@@ -14,10 +14,10 @@
     <DuplicateEventDialog v-if="mayCreateEvents" :source="copying" @close="copying = null" />
 
     <div class="kpis">
-      <div v-for="card in kpis" :key="card.key" :class="['kpi', card.tone]">
+      <div v-for="card in kpis" :key="card.key" :class="['kpi', known && card.tone]">
         <span>{{ card.label }}</span>
-        <strong>{{ card.value }}</strong>
-        <small>{{ card.note }}</small>
+        <strong>{{ known ? card.value : '—' }}</strong>
+        <small>{{ known ? card.note : '' }}</small>
       </div>
     </div>
 
@@ -92,12 +92,15 @@
       </div>
 
       <div class="foot">
-        <span>{{ t('agencyWork.events.shown', { shown: rows.length, total: available }) }}</span>
+        <span v-if="known">{{ t('agencyWork.events.shown', { shown: rows.length, total: available }) }}</span>
         <span>{{ isOwner ? t('agencyWork.events.ownerFoot') : t('agencyWork.events.memberFoot') }}</span>
       </div>
 
       <p v-if="filters.status === 'ARCHIVED'" class="hint" data-testid="archive-hint">{{ t('agencyWork.events.archiveHint') }}</p>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <p v-if="error" class="error" role="alert">
+        {{ error }}
+        <button type="button" class="btn btn-ghost btn-sm" @click="load">{{ t('directory.retry') }}</button>
+      </p>
       <p v-else-if="loading && !loaded" class="muted">{{ t('common.loading') }}</p>
       <template v-else>
         <AgencyEventsTable
@@ -114,7 +117,7 @@
       </template>
     </section>
 
-    <div class="below">
+    <div v-if="known" class="below">
       <template v-if="isOwner">
         <section class="card" aria-labelledby="agency-events-attention">
           <div class="card-head">
@@ -249,14 +252,20 @@ const organizers = ref([])
 const loading = ref(false)
 const loaded = ref(false)
 const error = ref('')
+/** Nothing is counted before the list was read, nor when it could not be: a zero would be an answer (AG-128). */
+const known = computed(() => loaded.value && !error.value)
+/** Only the newest question's answer is shown; a slow older one must not replace it. */
+let asked = 0
 const view = ref(readView())
 
 async function load() {
+  const mine = ++asked
   keepInAddress()
   loading.value = true
   error.value = ''
   try {
     const response = await agencyWorkspaceService.events({ ...filters })
+    if (mine !== asked) return
     const data = response?.data?.data ?? response?.data ?? {}
     rows.value = data.rows ?? []
     available.value = data.available ?? 0
@@ -265,9 +274,9 @@ async function load() {
     if (!filters.leadId || !organizers.value.length) organizers.value = data.organizers ?? []
     loaded.value = true
   } catch (failure) {
-    error.value = getErrorMessage(failure)
+    if (mine === asked) error.value = getErrorMessage(failure)
   } finally {
-    loading.value = false
+    if (mine === asked) loading.value = false
   }
 }
 

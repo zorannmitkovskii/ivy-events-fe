@@ -8,22 +8,22 @@
     <div class="kpis">
       <div class="kpi">
         <span>{{ t('agencyTasks.kpi.inView') }}</span>
-        <strong>{{ shown.length }}</strong>
+        <strong>{{ loading || unread ? '—' : shown.length }}</strong>
         <small>{{ t('agencyTasks.kpi.inViewNote') }}</small>
       </div>
       <div :class="['kpi', { danger: overdueCount > 0 }]">
         <span>{{ t('agencyTasks.kpi.overdue') }}</span>
-        <strong>{{ overdueCount }}</strong>
+        <strong>{{ loading || unread ? '—' : overdueCount }}</strong>
         <small>{{ t('agencyTasks.kpi.overdueNote') }}</small>
       </div>
       <div class="kpi">
         <span>{{ t('agencyTasks.kpi.week') }}</span>
-        <strong>{{ weekCount }}</strong>
+        <strong>{{ loading || unread ? '—' : weekCount }}</strong>
         <small>{{ t('agencyTasks.kpi.weekNote') }}</small>
       </div>
       <div :class="['kpi', { warn: unassignedCount > 0 }]">
         <span>{{ t('agencyTasks.kpi.unassigned') }}</span>
-        <strong>{{ unassignedCount }}</strong>
+        <strong>{{ loading || unread ? '—' : unassignedCount }}</strong>
         <small>{{ isOwner ? t('agencyTasks.kpi.unassignedNote') : t('agencyTasks.kpi.unassignedMemberNote') }}</small>
       </div>
     </div>
@@ -78,10 +78,13 @@
         </label>
       </div>
 
-      <p v-if="error" class="task-error" role="alert">{{ error }}</p>
-      <p v-if="loading" class="task-note">{{ t('common.loading') }}</p>
+      <p v-if="error" class="task-error" role="alert">
+        {{ error }}
+        <button v-if="unread" type="button" class="btn btn-ghost btn-sm" @click="readBoard">{{ t('directory.retry') }}</button>
+      </p>
+      <p v-if="loading" class="task-note" role="status">{{ t('common.loading') }}</p>
 
-      <template v-else>
+      <template v-else-if="!unread">
         <div v-if="view === 'list'" class="tbl-wrap">
           <table class="tbl task-table">
             <thead>
@@ -218,15 +221,23 @@ async function loadBoard() {
   Object.assign(board, response?.data?.data ?? response?.data ?? {})
 }
 
-onMounted(async () => {
+/** The board could not be read at all: then there is no list, not an empty one (AG-128). */
+const unread = ref(false)
+
+async function readBoard() {
+  loading.value = true
+  error.value = ''
+  unread.value = false
   try {
     await loadBoard()
   } catch (failure) {
+    unread.value = true
     error.value = getErrorMessage(failure)
   } finally {
     loading.value = false
   }
-})
+}
+onMounted(readBoard)
 
 // A task somebody came for must not be hidden by the filters it would otherwise meet.
 const { linked, marks } = useLinkedRow('task', computed(() => !loading.value))
