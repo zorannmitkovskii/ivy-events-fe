@@ -11100,7 +11100,9 @@
       "space": "Hapësira “{value}” është zënë dy herë: {a} dhe {b}",
       "vendor": "Furnitori “{value}” ka dy aktivitete: {a} dhe {b}",
       "guests": "Të ftuarit kanë dy aktivitete: {a} dhe {b}"
-    }
+    },
+    "live": "Drejtpërdrejt",
+    "liveHint": "Për ditën e eventit: shënoni çfarë ka filluar dhe mbaruar. Plani mbetet i shënuar."
   },
   "flowWatch": {
     "title": "Planifikimi pa ftesë",
@@ -11607,5 +11609,62 @@
     "outdated": "e vjetruar, ka ndryshime",
     "take": "Shkarko PDF",
     "takeNew": "Shkarko versionin e ri"
+  },
+  "liveDay": {
+    "state": {
+      "WAITING": "Në pritje",
+      "RUNNING": "Në vazhdim",
+      "PAUSED": "Në pauzë",
+      "DONE": "Përfunduar"
+    },
+    "act": {
+      "START": "Fillo",
+      "PAUSE": "Pauzë",
+      "RESUME": "Vazhdo",
+      "FINISH": "Përfundo",
+      "REOPEN": "Hape përsëri",
+      "CANCEL": "Kthe në fillim"
+    },
+    "began": "filloi {at}",
+    "ended": "mbaroi {at}",
+    "paused": "pauzë {n} min",
+    "late": "{n} min vonesë",
+    "lock": "Kyç kohën",
+    "locked": "E kyçur",
+    "shiftTitle": "Vonesë prej {n} minutash",
+    "shiftHint": "Të zhvendosen aktivitetet që vijojnë? Të kyçurat mbeten. Të ftuarit do t’i shohin kohët e reja në ftesë për aktivitetet e destinuara për ta.",
+    "shiftConfirm": "Zhvendos kohët",
+    "shiftDismiss": "Lëre siç është",
+    "changedMeanwhile": "Dikush tjetër ka bërë tashmë një ndryshim. Kjo është gjendja tani.",
+    "cancelConfirm": "Të kthehet “{name}” sikur të mos kishte filluar?"
+  },
+  "incidents": {
+    "title": "Problemet e ditës",
+    "hint": "I sheh vetëm ekipi juaj.",
+    "add": "Raporto problem",
+    "edit": "Ndrysho problemin",
+    "empty": "Nuk ka probleme të raportuara.",
+    "what": "Çfarë ndodhi",
+    "level": "Urgjenca",
+    "urgency": {
+      "URGENT": "Urgjente",
+      "NORMAL": "E rëndësishme",
+      "LOW": "Mund të presë"
+    },
+    "responsible": "Përgjegjës",
+    "due": "Të zgjidhet deri",
+    "until": "deri {at}",
+    "note": "Shënim",
+    "close": "Mbyll",
+    "closeTitle": "Mbyll: {name}",
+    "solution": "Si u zgjidh",
+    "closedAt": "Mbyllur {at}",
+    "reopen": "Hape përsëri",
+    "contacts": "Kontakte urgjente",
+    "contactName": "Emri",
+    "contactRole": "Për çfarë",
+    "contactPhone": "Telefoni",
+    "contactAdd": "Shto kontakt",
+    "contactRemove": "Të fshihet kontakti “{name}”?"
   }
 }

@@ -11100,7 +11100,9 @@
       "space": "The space “{value}” is taken twice: {a} and {b}",
       "vendor": "The vendor “{value}” has two activities: {a} and {b}",
       "guests": "The guests have two activities: {a} and {b}"
-    }
+    },
+    "live": "Live",
+    "liveHint": "For the day of the event: mark what has started and finished. The plan stays written down."
   },
   "flowWatch": {
     "title": "Planning without an invitation",
@@ -11607,5 +11609,62 @@
     "outdated": "out of date, there are changes",
     "take": "Download PDF",
     "takeNew": "Download new version"
+  },
+  "liveDay": {
+    "state": {
+      "WAITING": "Waiting",
+      "RUNNING": "In progress",
+      "PAUSED": "Paused",
+      "DONE": "Finished"
+    },
+    "act": {
+      "START": "Start",
+      "PAUSE": "Pause",
+      "RESUME": "Resume",
+      "FINISH": "Finish",
+      "REOPEN": "Open again",
+      "CANCEL": "Undo start"
+    },
+    "began": "started {at}",
+    "ended": "finished {at}",
+    "paused": "paused {n} min",
+    "late": "{n} min late",
+    "lock": "Lock time",
+    "locked": "Locked",
+    "shiftTitle": "Running {n} minutes late",
+    "shiftHint": "Move the activities that follow? Locked ones stay. Guests will see the new times on the invitation for the activities meant for them.",
+    "shiftConfirm": "Move the times",
+    "shiftDismiss": "Leave as it is",
+    "changedMeanwhile": "Someone else has already made a change. This is how it stands now.",
+    "cancelConfirm": "Put “{name}” back as if it had not started?"
+  },
+  "incidents": {
+    "title": "Problems on the day",
+    "hint": "Only your team sees these.",
+    "add": "Report a problem",
+    "edit": "Edit problem",
+    "empty": "No problems reported.",
+    "what": "What happened",
+    "level": "Urgency",
+    "urgency": {
+      "URGENT": "Urgent",
+      "NORMAL": "Important",
+      "LOW": "Can wait"
+    },
+    "responsible": "Responsible",
+    "due": "Solve by",
+    "until": "by {at}",
+    "note": "Note",
+    "close": "Close",
+    "closeTitle": "Close: {name}",
+    "solution": "How it was solved",
+    "closedAt": "Closed {at}",
+    "reopen": "Open again",
+    "contacts": "Urgent contacts",
+    "contactName": "Name",
+    "contactRole": "For what",
+    "contactPhone": "Phone",
+    "contactAdd": "Add contact",
+    "contactRemove": "Delete the contact “{name}”?"
   }
 }

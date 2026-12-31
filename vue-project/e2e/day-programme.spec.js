@@ -29,13 +29,40 @@ async function open(page, state) {
       for (const { id, startsAt, endsAt, nextDay } of lines) Object.assign(state.lines.find((one) => one.id === id), { startsAt, endsAt, nextDay })
       return json({ success: true, data: state.lines })
     }
-    if (path.startsWith(base)) {
+    if (path === base || path.startsWith(`${base}/`)) {
       if (request.method() === 'GET') return json({ success: true, data: state.lines })
       const id = path.slice(base.length + 1)
       if (request.method() === 'DELETE') state.lines = state.lines.filter((one) => one.id !== id)
       else if (id) Object.assign(state.lines.find((one) => one.id === id), request.postDataJSON())
       else state.lines.push({ id: 'p-new', type: null, ...request.postDataJSON() })
       return json({ success: true, data: null })
+    }
+    const live = `/events/${EVENT}/programme-live`
+    if (path.startsWith(live)) {
+      const begun = (state.begun ??= {})
+      const [id, what] = path.slice(live.length + 1).split('/')
+      const body = request.postDataJSON()
+      if (what === 'lock') begun[id] = { ...begun[id], locked: body.locked }
+      else if (what === 'move') { state.moved = body.lines; for (const { id: key, startsAt, endsAt, nextDay } of body.lines) { const it = state.lines.find((one) => one.id === key); begun[key] = { ...begun[key], planned: it.startsAt }; Object.assign(it, { startsAt, endsAt, nextDay }) } }
+      else if (id) {
+        if (state.faster) { state.faster = false; begun[id] = { state: 'RUNNING' }; return json({ success: false, data: { status: 409, errorCode: 'CONFLICT_PROGRAMME_CHANGED', detail: 'x' } }, 409) }
+        begun[id] = { ...begun[id], state: { START: 'RUNNING', FINISH: 'DONE', PAUSE: 'PAUSED', RESUME: 'RUNNING' }[body.action] }
+      }
+      const running = begun['p-2']?.state === 'RUNNING' && !state.moved
+      return json({ success: true, data: {
+        now: '2027-06-12T12:45:00Z',
+        lines: state.lines.map((one) => ({ line: one, state: begun[one.id]?.state ?? 'WAITING', plannedStart: begun[one.id]?.planned ?? one.startsAt, plannedEnd: one.endsAt, startedAt: begun[one.id]?.state ? '2027-06-12T12:45:00Z' : null, finishedAt: null, pausedMinutes: 0, late: one.id === 'p-2' && running ? 15 : 0, locked: Boolean(begun[one.id]?.locked) })),
+        shift: running ? { lineId: 'p-2', minutes: 15, lines: [{ id: 'p-2', was: '14:30', startsAt: '14:45', endsAt: '15:45', nextDay: false }, { id: 'p-4', was: '00:30', startsAt: '00:45', endsAt: null, nextDay: true }] } : null,
+      } })
+    }
+    const wrongs = `/events/${EVENT}/incidents`
+    if (path.startsWith(wrongs)) {
+      const board = (state.board ??= { incidents: [], contacts: [] })
+      const body = request.postDataJSON()
+      if (path === `${wrongs}/contacts`) board.contacts.push({ id: 'c-1', ...body })
+      else if (path.endsWith('/close')) Object.assign(board.incidents[0], { closedAt: '2027-06-12T13:00:00Z', solution: body.solution })
+      else if (request.method() === 'POST') board.incidents.push({ id: 'i-1', closedAt: null, solution: null, ...body })
+      return json({ success: true, data: board })
     }
     if (path.startsWith(`/events/${EVENT}/day-pack`)) {
       if (request.method() === 'POST') { state.version = 2; return route.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF' }) }
@@ -148,4 +175,57 @@ test('it fits a phone', async ({ page }) => {
   await open(page, { lines: DAY(), retimed: [] })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   await shot(page, 'programme-375')
+})
+
+for (const width of [360, 1280]) {
+  test(`live: a delay moves the rest only after the yes, and the plan stays to be seen (${width})`, async ({ page }) => {
+    const state = { lines: DAY(), retimed: [] }
+    await page.setViewportSize({ width, height: 900 })
+    await open(page, state)
+    await page.getByTestId('view-live').click()
+    const one = (text) => page.getByTestId('live-line').filter({ hasText: text })
+    await one('Прием').getByTestId('live-lock').click()
+    await expect(one('Прием').getByTestId('live-lock')).toHaveText('Заклучено')
+    await one('Проба на бенд').getByTestId('live-START').click()
+    await expect(one('Проба на бенд')).toContainText('Доцни 15 мин.')
+    await expect(page.getByTestId('live-shift')).toContainText('14:45')
+    await expect(page.getByTestId('live-shift')).not.toContainText('Прием')
+    expect(state.moved).toBeUndefined()
+    await shot(page, `live-${width}`)
+    await page.getByTestId('shift-confirm').click()
+    await expect(page.getByTestId('live-shift')).toHaveCount(0)
+    await expect(one('Проба на бенд')).toContainText('14:45')
+    await expect(one('Проба на бенд').locator('s')).toHaveText('14:30')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+}
+
+test('live: when somebody was faster, their state is shown', async ({ page }) => {
+  await open(page, { lines: DAY(), retimed: [], faster: true })
+  await page.getByTestId('view-live').click()
+  const flowers = page.getByTestId('live-line').filter({ hasText: 'Доаѓа цветарот' })
+  await flowers.getByTestId('live-START').click()
+  await expect(page.getByTestId('live-day').getByRole('alert')).toContainText('Некој друг')
+  await expect(flowers).toContainText('Во тек')
+})
+
+test('a problem is reported, closed with what was done, and an urgent phone dials', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page, { lines: DAY(), retimed: [] })
+  await page.getByTestId('view-live').click()
+  await page.getByTestId('incident-add').click()
+  await page.getByTestId('incident-title').fill('Нема струја')
+  await page.getByTestId('incident-urgency').selectOption('URGENT')
+  await page.getByTestId('incident-save').click()
+  await expect(page.getByTestId('incident')).toContainText('Итно')
+  await page.getByTestId('incident-close').click()
+  await page.getByTestId('incident-solved').fill('Вклучен агрегат')
+  await page.getByTestId('incident-close-confirm').click()
+  await expect(page.getByTestId('incident-solution')).toContainText('Вклучен агрегат')
+  await page.getByTestId('contact-name').fill('Електричар')
+  await page.getByTestId('contact-phone').fill('070 111 222')
+  await page.getByTestId('contact-add').click()
+  await expect(page.getByTestId('urgent-contact').getByRole('link')).toHaveAttribute('href', 'tel:070111222')
+  await shot(page, 'incidents-360')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })

@@ -9,12 +9,12 @@
 
     <div class="tools">
       <div class="views" role="group" :aria-label="t('dayProgramme.viewLabel')">
-        <button v-for="one in ['team', 'guests']" :key="one" type="button" :class="{ on: view === one }" :aria-pressed="view === one" :disabled="ordering" :data-testid="`view-${one}`" @click="view = one">{{ t(`dayProgramme.${one}`) }}</button>
+        <button v-for="one in ['team', 'live', 'guests']" :key="one" type="button" :class="{ on: view === one }" :aria-pressed="view === one" :disabled="ordering" :data-testid="`view-${one}`" @click="view = one">{{ t(`dayProgramme.${one}`) }}</button>
       </div>
       <button v-if="view === 'team' && lines.length > 1 && !ordering" type="button" class="tool" data-testid="order-start" @click="startOrder">{{ t('dayProgramme.reorder') }}</button>
-      <button v-if="shown.length && !ordering" type="button" class="tool" data-testid="programme-print-button" @click="print">{{ t('dayProgramme.print') }}</button>
+      <button v-if="shown.length && !ordering && view !== 'live'" type="button" class="tool" data-testid="programme-print-button" @click="print">{{ t('dayProgramme.print') }}</button>
     </div>
-    <p class="hint">{{ t(view === 'team' ? 'dayProgramme.teamHint' : 'dayProgramme.guestsHint') }}</p>
+    <p class="hint">{{ t(`dayProgramme.${view}Hint`) }}</p>
 
     <p v-if="problem" class="err" role="alert">{{ problem }}</p>
     <p v-if="loading" class="hint">{{ t('common.loading') }}</p>
@@ -35,7 +35,8 @@
       <ul><li v-for="(one, i) in warnings" :key="i">{{ one }}</li></ul>
     </section>
 
-    <div v-if="!loading && !shown.length && !problem" class="empty">{{ view === 'team' ? t('dayProgramme.empty') : t('dayProgramme.emptyGuests') }}</div>
+    <LiveDay v-if="view === 'live'" :event-id="eventId" @moved="refresh" />
+    <div v-else-if="!loading && !shown.length && !problem" class="empty">{{ view === 'team' ? t('dayProgramme.empty') : t('dayProgramme.emptyGuests') }}</div>
 
     <ol v-else class="lines">
       <li v-for="(line, index) in shown" :key="line.id" class="line" :class="{ changed: line.changed }" data-testid="programme-line">
@@ -50,7 +51,7 @@
           <p v-if="moreOf(line)">{{ moreOf(line) }}</p>
           <p v-if="line.space">{{ line.space }}</p>
           <template v-if="view === 'team'">
-            <p v-if="line.responsible || line.contactPhone">{{ t('dayProgramme.responsible') }}: {{ line.responsible }} <a v-if="line.contactPhone" :href="`tel:${line.contactPhone.replace(/[^+\d]/g, '')}`">{{ line.contactPhone }}</a></p>
+            <p v-if="line.responsible || line.contactPhone">{{ t('dayProgramme.responsible') }}: {{ line.responsible }} <a v-if="line.contactPhone" :href="callLink(line.contactPhone)">{{ line.contactPhone }}</a></p>
             <p v-if="line.vendor">{{ t('dayProgramme.vendor') }}: {{ line.vendor }}</p>
             <p v-if="line.preparation" class="text">{{ t('dayProgramme.preparation') }}: {{ line.preparation }}</p>
             <p v-if="line.note" class="text">{{ t('dayProgramme.note') }}: {{ line.note }}</p>
@@ -65,7 +66,7 @@
       </li>
     </ol>
 
-    <DayPack v-if="!loading && !ordering" :event-id="eventId" :changes="lines" />
+    <DayPack v-if="!loading && !ordering && view !== 'live'" :event-id="eventId" :changes="lines" />
 
     <ProgrammeLineDialog :open="dialog" :event-id="eventId" :line="editing" :people="people" :vendors="vendors" :spaces="spaces" @close="dialog = false" @saved="saved" @remove="remove" />
     <ProgrammePrint :lines="shown" :view="view" :event-name="event?.name || ''" :event-date="event?.date || ''" />
@@ -87,6 +88,7 @@ import { useI18n } from 'vue-i18n'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
 import DayPack from './DayPack.vue'
+import LiveDay from './LiveDay.vue'
 import ProgrammeLineDialog from './ProgrammeLineDialog.vue'
 import ProgrammePrint from './ProgrammePrint.vue'
 import { useLineText } from './useLineText'
@@ -98,6 +100,7 @@ import { eventsService } from '@/services/events.service'
 import { taskBoardService } from '@/services/taskBoard.service'
 import { getErrorMessage } from '@/services/apiError'
 import { designOfEvent } from '@/utils/invitationEditorLink'
+import { callLink } from '@/utils/callLink'
 import { byTime, overlaps, retimed } from '@/utils/programme'
 
 const props = defineProps({ eventId: { type: String, required: true } })
@@ -127,7 +130,7 @@ const spaces = computed(() => [...new Set(lines.value.map((line) => line.space).
 const byId = (id) => lines.value.find((line) => line.id === id)
 
 /** A guest's line carries nothing but what a guest may read, on the screen and on paper. */
-const shown = computed(() => (view.value === 'team'
+const shown = computed(() => (view.value !== 'guests'
   ? planned.value
   : lines.value.filter((line) => line.visibility !== 'TEAM')
       .map(({ id, title, type, startsAt, endsAt, nextDay, space }) => ({ id, title, type, startsAt, endsAt, nextDay, space }))))
