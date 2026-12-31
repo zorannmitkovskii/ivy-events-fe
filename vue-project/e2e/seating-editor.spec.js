@@ -1,3 +1,4 @@
+/* global process */
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
 
@@ -26,13 +27,19 @@ const UNSEATED = [
   { id: 'g-4', name: 'Оливер', numOfGuests: 1, householdKey: 'petrovski', householdName: 'Петровски' },
 ]
 
-/** What the page actually sent — the household path is only proven by the call. */
-let seatHouseholdCalls = []
+/** The server's refusal of a full table, with its numbers. */
+const full = (free, needed) => ({
+  errorCode: 'BR_SEATING_TABLE_FULL', detail: `Масата „Маса 2“ има ${free} слободни места, а потребни се ${needed}.`,
+  validationErrors: { free: String(free), needed: String(needed), table: 'Маса 2' },
+})
+
+/** What the page actually sent. */
+let reserveCalls = []
 let seatCalls = []
 
 /** @param overrides lets one test change the lock or a response */
 async function stubApi(page, overrides = {}) {
-  seatHouseholdCalls = []
+  reserveCalls = []
   seatCalls = []
 
   await page.route('**/v1/api/**', async (route) => {
@@ -56,37 +63,21 @@ async function stubApi(page, overrides = {}) {
       return wrapped(overrides.lock ?? { granted: true, readOnly: false, lock: null })
     }
 
-    if (path.endsWith('/seating/seat-household')) {
-      if (overrides.householdFails) {
-        return route.fulfill({
-          status: 409, contentType: 'application/json',
-          body: JSON.stringify({
-            success: false, message: 'Conflict',
-            data: {
-              status: 409, errorCode: 'BR_VALIDATION_FAILED',
-              type: 'BUSINESS', detail: overrides.householdFails,
-            },
-          }),
-        })
-      }
-      seatHouseholdCalls.push(JSON.parse(route.request().postData() || '{}'))
+    if (path.endsWith('/reserved')) {
+      reserveCalls.push([path.split('/').at(-2), JSON.parse(route.request().postData() || '{}')])
       return wrapped(TABLES[0])
     }
 
-    if (path.endsWith('/seating/seat')) {
-      seatCalls.push(JSON.parse(route.request().postData() || '{}'))
-      if (overrides.seatFails) {
+    if (path.endsWith('/seating/seat-group')) {
+      const call = JSON.parse(route.request().postData() || '{}')
+      seatCalls.push(call)
+      const refusal = overrides.refuse?.(call)
+      if (refusal) {
         // The real shape: ApiResponse wrapping an ApiError. A flat {detail}
         // would be normalized to "HTTP 400" and the test would prove nothing.
         return route.fulfill({
-          status: 400, contentType: 'application/json',
-          body: JSON.stringify({
-            success: false, message: 'Bad Request',
-            data: {
-              status: 400, errorCode: 'BR_VALIDATION_FAILED',
-              type: 'BUSINESS', detail: overrides.seatFails,
-            },
-          }),
+          status: 422, contentType: 'application/json',
+          body: JSON.stringify({ success: false, message: 'Refused', data: { status: 422, type: 'BUSINESS', ...refusal } }),
         })
       }
       return wrapped(TABLES[0])
@@ -138,7 +129,7 @@ test('a guest can be seated with the keyboard alone', async ({ page }) => {
 
 test('a full table asks rather than assuming', async ({ page }) => {
   await stubApi(page, {
-    seatFails: 'Масата „Маса 2" има 2 места, зафатени се 2, а гостинот носи 3.',
+    refuse: (call) => (call.allowOverflow ? null : full(0, 3)),
   })
   await openPlanView(page)
 
@@ -146,10 +137,11 @@ test('a full table asks rather than assuming', async ({ page }) => {
   await page.selectOption('#move-target', 't-2')
   await page.getByRole('button', { name: 'Премести' }).click()
 
-  const dialog = page.getByRole('alertdialog')
-  await expect(dialog).toBeVisible()
-  await expect(dialog).toContainText('2 места')
-  await expect(dialog.getByRole('button', { name: 'Сепак смести' })).toBeVisible()
+  const dialog = page.locator('.ivy-modal')
+  await expect(dialog).toContainText('Слободни места: 0. Потребни се: 3.')
+  await dialog.getByRole('button', { name: 'Сепак смести' }).click()
+  await expect.poll(() => seatCalls.length).toBe(2)
+  expect(seatCalls[1]).toMatchObject({ guestIds: ['g-2'], tableId: 't-2', allowOverflow: true })
 })
 
 test('somebody else holding the lock leaves the plan readable', async ({ page }) => {
@@ -197,9 +189,7 @@ test('a household moves as one call, not two', async ({ page }) => {
 
   // The point: one atomic call the backend can refuse whole, not per-guest
   // seating that leaves the last member wherever the table ran out.
-  expect(seatHouseholdCalls).toHaveLength(1)
-  expect(seatHouseholdCalls[0].householdKey).toBe('petrovski')
-  expect(seatCalls).toHaveLength(0)
+  expect(seatCalls).toEqual([{ guestIds: ['g-3', 'g-4'], tableId: 't-1', expectedVersion: 3, allowOverflow: false }])
 })
 
 test('a household member can still be moved alone', async ({ page }) => {
@@ -214,13 +204,12 @@ test('a household member can still be moved alone', async ({ page }) => {
   await page.selectOption('#move-target', 't-1')
   await page.getByRole('button', { name: 'Премести' }).click()
 
-  expect(seatCalls).toHaveLength(1)
-  expect(seatHouseholdCalls).toHaveLength(0)
+  await expect.poll(() => seatCalls.map((call) => call.guestIds)).toEqual([['g-3']])
 })
 
 test('a plan edited underneath is refused, not silently overwritten', async ({ page }) => {
   await stubApi(page, {
-    seatFails: 'Распоредот беше сменет од друг корисник. Освежи и обиди се повторно.',
+    refuse: () => ({ errorCode: 'BR_VALIDATION_FAILED', detail: 'Распоредот беше сменет од друг корисник. Освежи и обиди се повторно.' }),
   })
   await openPlanView(page)
 
@@ -232,7 +221,7 @@ test('a plan edited underneath is refused, not silently overwritten', async ({ p
   // question. Offering to force a stale write is how the other person's work
   // disappears.
   await expect(page.getByRole('alert')).toContainText('сменет од друг корисник')
-  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  await expect(page.locator('.ivy-modal')).toHaveCount(0)
 
   // The version the editor sent is the one it was showing — that is what lets
   // the backend notice the race at all.
@@ -250,4 +239,57 @@ test('search narrows the list and says what it is hiding', async ({ page }) => {
   // The count of what is hidden is the point — a filtered list must not read
   // as a finished one.
   await expect(page.getByText('3 скриени од пребарувањето')).toBeVisible()
+})
+
+const FAMILY = ['Ана', 'Бојан', 'Вера', 'Горан'].map((name, i) => ({
+  id: `f-${i}`, name, numOfGuests: 1, householdKey: 'stojanovi', householdName: 'Стојанови',
+}))
+
+for (const width of [390, 1280]) {
+  test(`four of a family are asked about before three free seats, and can be split on purpose, ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 })
+    await stubApi(page, {
+      unseated: [],
+      tables: [
+        { id: 't-1', title: 'Маса 1', maxGuest: 8, elementType: 'TABLE', layoutVersion: 3, guests: FAMILY },
+        { id: 't-2', title: 'Маса 2', maxGuest: 4, reservedSeats: 1, elementType: 'TABLE', layoutVersion: 1, guests: [] },
+      ],
+      refuse: (call) => (call.guestIds.length > 3 && !call.allowOverflow ? full(3, 4) : null),
+    })
+    await openPlanView(page)
+    // Already seated, and moved as a group with the keyboard alone.
+    await page.locator('[data-guest-id="f-0"] [data-household-key]').focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('Избрани: 4')).toBeVisible()
+    await page.selectOption('#move-target', 't-2')
+    await page.getByRole('button', { name: 'Премести' }).press('Enter')
+
+    const dialog = page.locator('.ivy-modal')
+    await expect(dialog).toContainText('Слободни места: 3. Потребни се: 4.')
+    await dialog.getByLabel('Ана').check()
+    await dialog.getByLabel('Бојан').check()
+    await dialog.getByLabel('Вера').check()
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/seating-split-${width}.png` })
+    await dialog.getByLabel('Горан').check()
+    await expect(dialog.getByTestId('seat-some')).toBeDisabled()
+    await dialog.getByLabel('Горан').uncheck()
+    await dialog.getByTestId('seat-some').click()
+    await expect.poll(() => seatCalls.length).toBe(2)
+    expect(seatCalls[1]).toMatchObject({ guestIds: ['f-0', 'f-1', 'f-2'], tableId: 't-2', allowOverflow: false })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    await expect(dialog).toBeHidden()
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/seating-${width}.png`, fullPage: true })
+  })
+}
+
+test('seats can be kept free, and a family in two places is marked', async ({ page }) => {
+  await stubApi(page, {
+    unseated: [FAMILY[0]],
+    tables: [{ id: 't-1', title: 'Маса 1', maxGuest: 4, reservedSeats: 1, elementType: 'TABLE', layoutVersion: 3, guests: [FAMILY[1], FAMILY[2]] }],
+  })
+  await openPlanView(page)
+  await expect(page.getByTestId('seating-waiting')).toHaveText('1 лица без место · 1 слободни места')
+  await expect(page.locator('[data-guest-id="f-0"]')).toContainText('на повеќе места')
+  await page.getByRole('button', { name: 'Едно резервирано место повеќе на Маса 1' }).click()
+  await expect.poll(() => reserveCalls).toEqual([['t-1', { seats: 2, expectedVersion: 3 }]])
 })

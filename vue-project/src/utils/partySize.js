@@ -16,9 +16,11 @@ export function partySize(guest) {
  * @returns {Promise<boolean>} whether to go on
  */
 export async function mayFillTable(table, people, t) {
-  if (!table?.capacity || (table.assigned || 0) + people <= table.capacity) return true;
+  // Seats kept free are not on offer either (AG-100).
+  const taken = (table?.assigned || 0) + (table?.reserved || 0);
+  if (!table?.capacity || taken + people <= table.capacity) return true;
   return confirmDialog(
-    t("guests.tableFull", { table: table.name, capacity: table.capacity, assigned: table.assigned || 0, people }),
+    t("guests.tableFull", { table: table.name, capacity: table.capacity, assigned: taken, people }),
     { confirmLabel: t("guests.tableFullConfirm") }
   );
 }

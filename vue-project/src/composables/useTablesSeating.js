@@ -11,6 +11,7 @@ function mapTable(dto) {
     name: dto.title,
     capacity: dto.maxGuest,
     assigned: dto.assignedGuests || 0,
+    reserved: dto.reservedSeats || 0,
     // Said they will not come, but still hold a place.
     declined: dto.declinedGuests || 0,
   };

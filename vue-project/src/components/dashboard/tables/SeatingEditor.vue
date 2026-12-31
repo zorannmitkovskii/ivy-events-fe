@@ -27,6 +27,9 @@
           />
         </header>
 
+        <p v-if="unseated.length" class="waiting" data-testid="seating-waiting">
+          {{ seatsFree == null ? t('seating.waiting', { people: peopleWaiting }) : t('seating.waitingFree', { people: peopleWaiting, free: seatsFree }) }}
+        </p>
         <p v-if="hiddenBySearch" class="hidden-note">
           {{ t('seating.hiddenBySearch', { n: hiddenBySearch }) }}
         </p>
@@ -48,8 +51,8 @@
               role="button"
               :aria-pressed="selectedGuestIds.includes(element.id)"
               @click="toggleSelected(element.id)"
-              @keydown.enter.prevent="toggleSelected(element.id)"
-              @keydown.space.prevent="toggleSelected(element.id)"
+              @keydown.enter.self.prevent="toggleSelected(element.id)"
+              @keydown.space.self.prevent="toggleSelected(element.id)"
             >
               <span class="guest-name">{{ element.name }}</span>
               <span v-if="partySize(element) > 1" class="party">×{{ partySize(element) }}</span>
@@ -66,7 +69,7 @@
                 @click.stop="selectHousehold(element.householdKey)"
                 @keydown.enter.stop
               >
-                {{ element.householdName }}
+                {{ element.householdName }}<template v-if="splitHouseholds.has(element.householdKey)"> · {{ t('seating.split') }}</template>
               </button>
             </div>
           </template>
@@ -90,17 +93,17 @@
             <select id="move-target" v-model="moveTargetId" class="move-select">
               <option value="">{{ t('seating.chooseTable') }}</option>
               <option v-for="table in seatableTables" :key="table.id" :value="table.id">
-                {{ table.title }} ({{ seatsTaken(table) }}/{{ table.maxGuest ?? '∞' }})
+                {{ table.title }} ({{ seatsUsed(table) }}/{{ table.maxGuest ?? '∞' }})
               </option>
             </select>
-            <button class="btn" :disabled="!moveTargetId || lock.readOnly" @click="moveSelected">
+            <button class="btn" :disabled="!moveTargetId || lock.readOnly || saving" @click="moveSelected">
               {{ t('seating.move') }}
             </button>
             <button class="link-btn" @click="clearSelection">{{ t('seating.clear') }}</button>
 
             <!-- Says which path the move will take. A whole household goes in
                  one call that the backend refuses to apply partially. -->
-            <span v-if="wholeHouseholdKey" class="household-note">
+            <span v-if="isWholeHousehold" class="household-note">
               {{ t('seating.asHousehold') }}
             </span>
           </div>
@@ -116,13 +119,21 @@
             <header class="table-head">
               <h4>{{ table.title }}</h4>
               <span class="seats" :class="{ warn: isOverfull(table) }">
-                {{ seatsTaken(table) }}/{{ table.maxGuest ?? '∞' }}
+                {{ seatsUsed(table) }}/{{ table.maxGuest ?? '∞' }}
               </span>
             </header>
 
             <p v-if="isOverfull(table)" class="overflow-note">
               {{ t('seating.overCapacity') }}
             </p>
+
+            <div class="reserved" role="group" :aria-label="t('seating.reservedAt', { table: table.title })">
+              <span>{{ t('seating.reserved', { n: table.reservedSeats || 0 }) }}</span>
+              <button type="button" class="seat-step" :disabled="lock.readOnly || saving || !table.reservedSeats" :aria-label="t('seating.reserveLess', { table: table.title })"
+                      @click="changeReserved(table, -1)">−</button>
+              <button type="button" class="seat-step" :disabled="lock.readOnly || saving || (table.maxGuest != null && seatsUsed(table) >= table.maxGuest)"
+                      :aria-label="t('seating.reserveMore', { table: table.title })" @click="changeReserved(table, 1)">+</button>
+            </div>
 
             <draggable
               :list="table.guests"
@@ -133,15 +144,36 @@
               @add="event => onDropOnTable(event, table)"
             >
               <template #item="{ element }">
-                <div class="guest seated-guest" :data-guest-id="element.id">
+                <div
+                  class="guest seated-guest"
+                  :class="{ selected: selectedGuestIds.includes(element.id) }"
+                  :data-guest-id="element.id"
+                  tabindex="0"
+                  role="button"
+                  :aria-pressed="selectedGuestIds.includes(element.id)"
+                  @click="toggleSelected(element.id)"
+                  @keydown.enter.self.prevent="toggleSelected(element.id)"
+                  @keydown.space.self.prevent="toggleSelected(element.id)"
+                >
                   <span class="guest-name">{{ element.name }}</span>
                   <span v-if="element.inviteStatus === 'DECLINED'" class="declined">{{ t('guestStatus.DECLINED') }}</span>
                   <span v-if="partySize(element) > 1" class="party">×{{ partySize(element) }}</span>
                   <button
+                    v-if="element.householdName"
+                    class="household"
+                    type="button"
+                    :data-household-key="element.householdKey"
+                    :aria-label="t('seating.selectHousehold', { name: element.householdName })"
+                    @click.stop="selectHousehold(element.householdKey)"
+                  >
+                    {{ element.householdName }}<template v-if="splitHouseholds.has(element.householdKey)"> · {{ t('seating.split') }}</template>
+                  </button>
+                  <button
                     class="remove"
+                    type="button"
                     :disabled="lock.readOnly"
                     :aria-label="t('seating.unseatGuest', { name: element.name })"
-                    @click="unseat(element.id)"
+                    @click.stop="unseat(element.id)"
                   >×</button>
                 </div>
               </template>
@@ -160,17 +192,31 @@
       </section>
     </div>
 
-    <!-- Asked, never assumed. Squeezing a chair in is a real decision and the
-         organizer is the one who can see the room. -->
-    <div v-if="overflowPrompt" class="dialog-backdrop" @click.self="overflowPrompt = null">
-      <div class="dialog" role="alertdialog" aria-modal="true">
-        <p>{{ overflowPrompt.message }}</p>
-        <div class="dialog-actions">
-          <button class="link-btn" @click="overflowPrompt = null">{{ t('seating.cancel') }}</button>
-          <button class="btn" @click="confirmOverflow">{{ t('seating.seatAnyway') }}</button>
+    <!-- Asked, never assumed: squeezing chairs in and splitting a family are
+         both real decisions, and the organizer is the one who sees the room. -->
+    <BaseModal :open="!!overflowPrompt" :title="t('seating.fullTitle', { table: overflowPrompt?.table })" @close="overflowPrompt = null">
+      <template v-if="overflowPrompt">
+        <p class="ask" role="alert">{{ t('seating.fullText', { free: overflowPrompt.free, needed: overflowPrompt.needed }) }}</p>
+        <fieldset v-if="overflowPrompt.guests.length > 1 && overflowPrompt.free > 0" class="ask-who">
+          <legend>{{ t('seating.whoGoes') }}</legend>
+          <label v-for="guest in overflowPrompt.guests" :key="guest.id">
+            <input v-model="going" type="checkbox" :value="guest.id" />
+            <span>{{ guest.name }}<template v-if="partySize(guest) > 1"> ×{{ partySize(guest) }}</template></span>
+          </label>
+          <p>{{ t('seating.restStays') }}</p>
+        </fieldset>
+      </template>
+      <template #footer>
+        <div class="ask-actions">
+        <button class="link-btn" type="button" @click="overflowPrompt = null">{{ t('seating.cancel') }}</button>
+        <button v-if="overflowPrompt?.guests.length > 1 && overflowPrompt.free > 0" class="btn" type="button" data-testid="seat-some"
+                :disabled="!going.length || goingSeats > overflowPrompt.free" @click="seatChosen(going, false)">
+          {{ t('seating.seatChosen', { n: going.length }) }}
+        </button>
+        <button class="btn btn-quiet" type="button" @click="seatChosen(overflowPrompt.guests.map(guest => guest.id), true)">{{ t('seating.seatAnyway') }}</button>
         </div>
-      </div>
-    </div>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
@@ -179,6 +225,7 @@ import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import draggable from 'vuedraggable'
 import { useI18n } from 'vue-i18n'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import useSeatingEditor from '@/composables/useSeatingEditor'
 
 const props = defineProps({
@@ -192,12 +239,16 @@ const {
   seatableTables, fixedElements, visibleUnseated, hiddenBySearch, search,
   selectedGuestIds, toggleSelected, clearSelection,
   lock, acquireLock,
-  load, seatSelection, seatHousehold, unseat,
-  seatsTaken, partySize, isOverfull,
+  load, seatSelection, reserve, unseat,
+  selectedGuests, membersOf, splitHouseholds, peopleWaiting, seatsFree, seatsUsed,
+  partySize, isOverfull,
 } = useSeatingEditor(props.eventId)
 
 const moveTargetId = ref('')
 const overflowPrompt = ref(null)
+/** Whom of the refused group goes after all; the rest stay where they are. */
+const going = ref([])
+const saving = ref(false)
 
 /**
  * vuedraggable writes back to whatever it is bound to, and the filtered list is
@@ -237,86 +288,62 @@ async function moveSelected() {
   await attemptSeat(moveTargetId.value)
 }
 
-/**
- * Tries the move, and asks rather than assumes when the table is full.
- *
- * <p>The backend decides whether it fits — this only turns its refusal into a
- * question. Re-implementing the capacity rule here would give two answers to
- * one question.
- */
-/** Everyone currently selected, resolved back to their guest records. */
-const selectedGuests = computed(() =>
-  unseated.value.filter(g => selectedGuestIds.value.includes(g.id)))
-
-/**
- * The household key when the selection is one household, whole.
- *
- * <p>Whole matters: moving three of four members through the household call
- * would seat the fourth as well, which is not what was asked. Anything short of
- * the full family goes guest by guest.
- */
-const wholeHouseholdKey = computed(() => {
+/** The selection is one family, all of it: said beside the button. */
+const isWholeHousehold = computed(() => {
   const picked = selectedGuests.value
-  if (!picked.length) return null
-
-  const key = picked[0].householdKey
-  if (!key || picked.some(g => g.householdKey !== key)) return null
-
-  const members = unseated.value.filter(g => g.householdKey === key)
-  return members.length === picked.length ? key : null
+  const key = picked[0]?.householdKey
+  return !!key && picked.every(guest => guest.householdKey === key)
+    && membersOf(key).every(member => selectedGuestIds.value.includes(member.id))
 })
 
-/** Picks every unseated member of one household. */
+/** Picks a whole family, wherever its members sit now. */
 function selectHousehold(key) {
   if (!key) return
   clearSelection()
-  unseated.value
-    .filter(g => g.householdKey === key)
-    .forEach(g => toggleSelected(g.id))
+  membersOf(key).forEach(guest => toggleSelected(guest.id))
 }
 
+/**
+ * Tries the move, and asks rather than assumes when the table is full.
+ *
+ * <p>The backend decides whether it fits; this only turns its refusal into a
+ * question. Re-implementing the capacity rule here would give two answers to
+ * one question.
+ */
 async function attemptSeat(tableId) {
-  const before = [...selectedGuestIds.value]
-  const householdKey = wholeHouseholdKey.value
-
-  const { failure } = householdKey
-    ? await seatHousehold(householdKey, tableId)
-    : await seatSelection(tableId)
-
-  if (failure && isOverflowRefusal(failure)) {
-    overflowPrompt.value = {
-      tableId, guestIds: before, householdKey,
-      message: failure.detail || failure.message || '',
-    }
+  const guests = selectedGuests.value
+  const { failure } = await once(() => seatSelection(tableId))
+  if (failure?.errorCode === 'BR_SEATING_TABLE_FULL') {
+    const { free, needed, table } = failure.validationErrors || {}
+    going.value = []
+    overflowPrompt.value = { tableId, guests, table, free: Number(free) || 0, needed: Number(needed) || 0 }
     error.value = null
   } else {
     moveTargetId.value = ''
   }
 }
 
-/**
- * Repeats the refused move with the organizer's consent.
- *
- * <p>Down the same path it took the first time — confirming a household's
- * overflow guest by guest would seat the family one at a time and leave the
- * last member wherever the table ran out.
- */
-async function confirmOverflow() {
-  const { tableId, guestIds, householdKey } = overflowPrompt.value
+const goingSeats = computed(() => (overflowPrompt.value?.guests ?? [])
+  .filter(guest => going.value.includes(guest.id)).reduce((sum, guest) => sum + partySize(guest), 0))
+
+async function seatChosen(guestIds, allowOverflow) {
+  const { tableId } = overflowPrompt.value
   overflowPrompt.value = null
-  selectedGuestIds.value = guestIds
-
-  if (householdKey) await seatHousehold(householdKey, tableId, { allowOverflow: true })
-  else await seatSelection(tableId, { allowOverflow: true })
-
+  await once(() => seatSelection(tableId, { guestIds, allowOverflow }))
   moveTargetId.value = ''
 }
 
-/** A capacity refusal names the seats; a conflict or a lock does not. */
-function isOverflowRefusal(e) {
-  // The server's own words, not the translated text: they tell the two apart.
-  const message = e?.detail || e?.message || ''
-  return message.includes('места') && !message.includes('сменет од друг')
+const changeReserved = (table, by) => once(() => reserve(table.id, (table.reservedSeats || 0) + by))
+
+/** One change at a time: a second one would carry the version the first has just used up. */
+async function once(change) {
+  if (saving.value) return { failure: null }
+  saving.value = true
+  try {
+    return await change()
+  } finally {
+    saving.value = false
+  }
 }
 
 const errorMessage = computed(() =>
@@ -338,7 +365,7 @@ const errorMessage = computed(() =>
 .editor-grid { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
 @media (max-width: 900px) { .editor-grid { grid-template-columns: 1fr; } }
 
-.pane { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.pane { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
 .pane-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .pane-head h3 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 8px; }
 .badge {
@@ -356,10 +383,10 @@ const errorMessage = computed(() =>
 .guest {
   display: flex; align-items: center; gap: 6px;
   padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
-  background: #fafafa; font-size: 13px; cursor: grab;
+  background: var(--sunken); font-size: 13px; cursor: grab;
 }
 .guest:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-.guest.selected { background: #eef2ec; border-color: var(--brand); }
+.guest.selected { background: var(--mist); border-color: var(--brand); }
 .guest-name { flex: 1; }
 .declined { font-size: 11px; font-weight: 700; color: #b3261e; }
 .party { font-size: 11px; font-weight: 700; color: var(--ink-3); }
@@ -411,14 +438,26 @@ const errorMessage = computed(() =>
 
 .empty { font-size: 12.5px; color: var(--ink-3); text-align: center; padding: 12px 0; }
 
-.dialog-backdrop {
-  position: fixed; inset: 0; background: rgba(0,0,0,.4);
-  display: flex; align-items: center; justify-content: center; z-index: 1000;
+.waiting { margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
+.reserved { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 12.5px; color: var(--ink-2); }
+.reserved span { flex: 1; }
+.seat-step {
+  width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: inherit; font-size: 16px; cursor: pointer;
 }
-.dialog {
-  background: #fff; border-radius: 12px; padding: 20px; max-width: 420px;
-  box-shadow: 0 10px 40px rgba(0,0,0,.2);
+.seat-step:disabled { opacity: .4; cursor: not-allowed; }
+.seated-guest { flex-wrap: wrap; }
+.ask { margin: 0 0 14px; line-height: 1.5; }
+.ask-who { min-width: 0; margin: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.ask-who legend { padding: 0 6px; font-weight: 700; }
+.ask-who label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.ask-who input { width: 20px; height: 20px; }
+.ask-who p { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.ask-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; width: 100%; }
+.btn-quiet { background: var(--card); color: var(--brand); border: 1px solid var(--brand); }
+@media (pointer: coarse), (max-width: 900px) {
+  .seat-step, .remove { min-width: 44px; min-height: 44px; }
+  .ask-actions .btn { flex: 1 1 100%; }
+  .btn, .link-btn, .move-select, .household { min-height: 44px; }
 }
-.dialog p { margin: 0 0 16px; font-size: 13.5px; line-height: 1.5; }
-.dialog-actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
 </style>

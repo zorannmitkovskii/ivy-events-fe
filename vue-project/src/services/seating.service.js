@@ -32,6 +32,18 @@ export const seatingService = {
       { guestId, tableId, expectedVersion, allowOverflow });
   },
 
+  /** Exactly these people to one table, all or nobody (AG-100). */
+  seatGroup(eventId, { guestIds, tableId, expectedVersion, allowOverflow = false }) {
+    return api.post(`/events/${encodeURIComponent(eventId)}/seating/seat-group`,
+      { guestIds, tableId, expectedVersion, allowOverflow });
+  },
+
+  /** Seats kept free for somebody who is not on the list. */
+  reserve(eventId, tableId, { seats, expectedVersion }) {
+    return api.post(`/events/${encodeURIComponent(eventId)}/seating/tables/${encodeURIComponent(tableId)}/reserved`,
+      { seats, expectedVersion });
+  },
+
   /** A family moves whole or not at all. */
   seatHousehold(eventId, { householdKey, tableId, expectedVersion, allowOverflow = false }) {
     return api.post(`/events/${encodeURIComponent(eventId)}/seating/seat-household`,

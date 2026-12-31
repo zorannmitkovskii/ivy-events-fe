@@ -100,48 +100,36 @@ export default function useSeatingEditor(eventId) {
   // ── moving guests ────────────────────────────────────────────────────
 
   /**
-   * Seats the current selection at one table.
+   * Seats the chosen people at one table: all of them, or nobody.
    *
-   * <p>Sends the layout version the editor was showing, so a save that lost a
-   * race is refused rather than silently applied. A refusal reloads: the person
-   * needs to see what actually happened before deciding again.
+   * <p>One call, with the layout version the editor was showing: a save that
+   * lost a race is refused rather than silently applied, and a table that fills
+   * up halfway cannot leave a family in two places. A refusal reloads: the
+   * person needs to see what actually happened before deciding again.
    */
-  async function seatSelection(tableId, { allowOverflow = false } = {}) {
-    if (!selectedGuestIds.value.length) return { moved: 0, failure: null }
-
-    const table = tables.value.find(t => t.id === tableId)
-    const expectedVersion = table?.layoutVersion
-
-    let moved = 0
+  async function seatSelection(tableId, { allowOverflow = false, guestIds = [...selectedGuestIds.value] } = {}) {
+    if (!guestIds.length) return { failure: null }
     let failure = null
     try {
-      for (const guestId of selectedGuestIds.value) {
-        await seatingService.seat(eventId, { guestId, tableId, expectedVersion, allowOverflow })
-        moved++
-      }
-      selectedGuestIds.value = []
-    } catch (e) {
-      failure = e
-    }
-    return report(failure, { moved })
-  }
-
-  /** A family moves whole or not at all — the backend refuses a partial fit. */
-  async function seatHousehold(householdKey, tableId, { allowOverflow = false } = {}) {
-    const table = tables.value.find(t => t.id === tableId)
-    let failure = null
-    try {
-      await seatingService.seatHousehold(eventId, {
-        householdKey, tableId, expectedVersion: table?.layoutVersion, allowOverflow,
-      })
-      // Seated people are no longer a pending move; leaving them selected would
-      // put the next table choice back on the family that just sat down.
+      await seatingService.seatGroup(eventId, { guestIds, tableId, expectedVersion: versionOf(tableId), allowOverflow })
       selectedGuestIds.value = []
     } catch (e) {
       failure = e
     }
     return report(failure)
   }
+
+  async function reserve(tableId, seats) {
+    let failure = null
+    try {
+      await seatingService.reserve(eventId, tableId, { seats, expectedVersion: versionOf(tableId) })
+    } catch (e) {
+      failure = e
+    }
+    return report(failure)
+  }
+
+  const versionOf = (tableId) => tables.value.find(t => t.id === tableId)?.layoutVersion
 
   async function unseat(guestId) {
     let failure = null
@@ -203,16 +191,51 @@ export default function useSeatingEditor(eventId) {
     return (table.guests || []).reduce((sum, g) => sum + partySize(g), 0)
   }
 
-  function isOverfull(table) {
-    return table.maxGuest != null && seatsTaken(table) > table.maxGuest
+  /** Taken or kept free: what nobody else can have. */
+  function seatsUsed(table) {
+    return seatsTaken(table) + (table.reservedSeats || 0)
   }
+
+  function isOverfull(table) {
+    return table.maxGuest != null && seatsUsed(table) > table.maxGuest
+  }
+
+  /** Everybody on the plan, with where they sit; null while they have no place. */
+  const everyone = computed(() => [
+    ...unseated.value.map(guest => ({ guest, tableId: null })),
+    ...seatableTables.value.flatMap(table => (table.guests || []).map(guest => ({ guest, tableId: table.id }))),
+  ])
+
+  const selectedGuests = computed(() =>
+    everyone.value.filter(({ guest }) => selectedGuestIds.value.includes(guest.id)).map(({ guest }) => guest))
+
+  /** A family's members who take a chair, wherever they are now. */
+  function membersOf(key) {
+    return everyone.value.map(({ guest }) => guest)
+      .filter(guest => guest.householdKey === key && guest.inviteStatus !== 'DECLINED')
+  }
+
+  /** Families whose members are in more than one place: allowed, but seen. */
+  const splitHouseholds = computed(() => {
+    const places = {}
+    for (const { guest, tableId } of everyone.value) {
+      if (guest.householdKey && guest.inviteStatus !== 'DECLINED') (places[guest.householdKey] ??= new Set()).add(tableId)
+    }
+    return new Set(Object.keys(places).filter(key => places[key].size > 1))
+  })
+
+  /** People still without a chair, against the chairs that are free. */
+  const peopleWaiting = computed(() => unseated.value.reduce((sum, guest) => sum + partySize(guest), 0))
+  const seatsFree = computed(() => seatableTables.value.some(table => table.maxGuest == null) ? null
+    : seatableTables.value.reduce((sum, table) => sum + Math.max(0, table.maxGuest - seatsUsed(table)), 0))
 
   return {
     tables, unseated, loading, error,
     seatableTables, fixedElements, visibleUnseated, hiddenBySearch, search,
     selectedGuestIds, toggleSelected, clearSelection,
     lock, acquireLock, releaseLock,
-    load, seatSelection, seatHousehold, unseat,
+    load, seatSelection, reserve, unseat,
+    selectedGuests, membersOf, splitHouseholds, peopleWaiting, seatsFree, seatsUsed,
     seatsTaken, partySize, isOverfull,
   }
 }

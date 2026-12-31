@@ -4572,7 +4572,19 @@
     "cancel": "Cancel",
     "seatAnyway": "Seat anyway",
     "selectHousehold": "Select the {name} household",
-    "asHousehold": "as a household — together or not at all"
+    "asHousehold": "as a household — together or not at all",
+    "waiting": "{people} people without a seat",
+    "waitingFree": "{people} people without a seat · {free} free seats",
+    "split": "in several places",
+    "reserved": "Reserved seats: {n}",
+    "reservedAt": "Reserved seats at {table}",
+    "reserveLess": "One reserved seat fewer at {table}",
+    "reserveMore": "One more reserved seat at {table}",
+    "fullTitle": "Not enough seats: {table}",
+    "fullText": "Free seats: {free}. Needed: {needed}.",
+    "whoGoes": "Split up: who goes to this table?",
+    "restStays": "The others stay where they are now.",
+    "seatChosen": "Seat the ticked ones ({n})"
   },
   "checkin": {
     "unsentOnSignOut": "This device holds {n} arrivals that have not been sent yet. They stay saved and are sent when you sign in again with the same account. If another account signs in, they are deleted. Sign out?",

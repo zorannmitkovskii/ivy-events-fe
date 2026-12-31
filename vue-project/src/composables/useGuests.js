@@ -187,6 +187,7 @@ export function useGuests({ initialFilters = {}, onFilters } = {}) {
         name: t.title,
         capacity: t.maxGuest ?? 0,
         assigned: t.assignedGuests ?? 0,
+        reserved: t.reservedSeats ?? 0,
       }));
       forgetUnknownTable();
     } catch (e) {

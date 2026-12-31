@@ -4572,7 +4572,19 @@
     "cancel": "Anulo",
     "seatAnyway": "Vendos gjithsesi",
     "selectHousehold": "Zgjidh familjen {name}",
-    "asHousehold": "si familje — bashkë ose aspak"
+    "asHousehold": "si familje — bashkë ose aspak",
+    "waiting": "{people} persona pa vend",
+    "waitingFree": "{people} persona pa vend · {free} vende të lira",
+    "split": "në disa vende",
+    "reserved": "Vende të rezervuara: {n}",
+    "reservedAt": "Vende të rezervuara te {table}",
+    "reserveLess": "Një vend i rezervuar më pak te {table}",
+    "reserveMore": "Një vend i rezervuar më shumë te {table}",
+    "fullTitle": "Nuk ka vende të mjaftueshme: {table}",
+    "fullText": "Vende të lira: {free}. Nevojiten: {needed}.",
+    "whoGoes": "Ndajini: kush shkon në këtë tavolinë?",
+    "restStays": "Të tjerët mbeten aty ku janë tani.",
+    "seatChosen": "Vendos të shënuarit ({n})"
   },
   "checkin": {
     "unsentOnSignOut": "Kjo pajisje ka {n} mbërritje që ende nuk janë dërguar. Ato mbeten të ruajtura dhe dërgohen kur të hyni përsëri me të njëjtën llogari. Nëse hyn një llogari tjetër, ato fshihen. Të dilni?",
