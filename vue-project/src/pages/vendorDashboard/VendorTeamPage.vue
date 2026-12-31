@@ -56,7 +56,7 @@
             </div>
             <span class="row-end">
               <span class="pill slate">{{ member.role ? t(`vendorWork.team.roles.${member.role}.name`) : t('vendorWork.team.customRole') }}</span>
-              <button v-if="isOwner" type="button" class="link-btn" @click="remove(member)">{{ t('vendorWork.team.remove') }}</button>
+              <button v-if="isOwner" type="button" class="link-btn" data-testid="member-remove" @click="leavingMember = member">{{ t('vendorWork.team.remove') }}</button>
             </span>
           </li>
         </ul>
@@ -82,6 +82,7 @@
         <RouterLink v-if="isOwner" class="text-link" :to="{ name: 'vendor.privileges' }">{{ t('vendorWork.team.finePermissions') }} →</RouterLink>
       </aside>
     </div>
+    <LeavingDialog :member="leavingMember" @close="leavingMember = null" @removed="removed" />
   </div>
 </template>
 
@@ -97,6 +98,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import LeavingDialog from '@/components/vendor/LeavingDialog.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { vendorInviteLink, vendorTeamService } from '@/services/vendorTeam.service'
 import { momentText } from '@/composables/useAdminNames'
@@ -177,14 +179,10 @@ async function copy() {
   copied.value = await navigator.clipboard.writeText(fresh.value.link).then(() => true, () => false)
 }
 
-async function remove(member) {
-  error.value = ''
-  try {
-    await vendorWorkspaceService.removeMember(member.id)
-    members.value = members.value.filter((candidate) => candidate.id !== member.id)
-  } catch (failure) {
-    error.value = getErrorMessage(failure)
-  }
+const leavingMember = ref(null)
+function removed() {
+  leavingMember.value = null
+  load()
 }
 </script>
 

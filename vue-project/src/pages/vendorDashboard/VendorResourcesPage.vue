@@ -24,6 +24,8 @@
         <button v-for="{ kind } in RESOURCE_KINDS" :key="kind" type="button" class="btn btn-ghost btn-sm" :data-testid="`add-${kind}`" @click="start(kind)">+ {{ t(`resources.one.${kind}`) }}</button>
       </div>
 
+      <MemberTimes v-if="people.length" :people="people" />
+
       <details v-if="archived.length" class="card group">
         <summary>{{ t('vendorServices.archived', { n: archived.length }) }}</summary>
         <ul>
@@ -65,6 +67,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import MemberTimes from '@/components/vendor/resources/MemberTimes.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { RESOURCE_KINDS } from '@/config/resourceKinds'
 import { getErrorMessage } from '@/services/apiError'
@@ -81,6 +84,7 @@ const error = ref('')
 const formError = ref('')
 
 const active = computed(() => all.value.filter((one) => !one.archived))
+const people = computed(() => active.value.filter((one) => one.kind === 'PERSON'))
 const archived = computed(() => all.value.filter((one) => one.archived))
 const groups = computed(() => RESOURCE_KINDS.map(({ kind }) => ({ kind, list: active.value.filter((one) => one.kind === kind) })).filter((group) => group.list.length))
 const setup = computed(() => RESOURCE_KINDS.find((one) => one.kind === form.value?.kind) ?? {})

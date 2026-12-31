@@ -12915,14 +12915,16 @@
       "TOO_FEW": "“{name}” është për së paku {n} mysafirë",
       "SHIFT": "Termini është jashtë turneve të “{name}”",
       "SHORT": "Nga “{name}” janë të lira vetëm {n}",
-      "LATE": "“{name}” nuk është kthyer nga “{job}”, mbeten {n}"
+      "LATE": "“{name}” nuk është kthyer nga “{job}”, mbeten {n}",
+      "AWAY": "\"{name}\" është pushim ({date})"
     },
     "refused": {
       "BUSY": "“{name}” është në një angazhim tjetër në atë kohë.",
       "TRAVEL": "“{name}” nuk arrin këtu nga angazhimi i mëparshëm.",
       "UNPLANNED": "Në atë kohë ka një angazhim pa ekip të caktuar.",
       "CAPACITY": "“{name}” merr më së shumti {n} mysafirë.",
-      "SHORT": "Nga “{name}” janë të lira {n} copë."
+      "SHORT": "Nga “{name}” janë të lira {n} copë.",
+      "AWAY": "\"{name}\" është pushim në atë kohë."
     },
     "work": {
       "title": "Kohëzgjatja dhe kush e bën",
@@ -13085,5 +13087,28 @@
     "account": "Llogaria e ekipit",
     "noAccount": "Nuk ka",
     "accountHint": "Me të i sheh angazhimet e veta."
+  },
+  "memberTimes": {
+    "title": "Ditët e lira dhe ndërrimet",
+    "hint": "Në ditë të lirë nuk mund të caktohet angazhim i ri. Ndërrimi vetëm shfaqet. Shënimin e shohin pronari dhe vetë anëtari.",
+    "what": "Çfarë është",
+    "kind": {
+      "LEAVE": "Ditë e lirë",
+      "SHIFT": "Ndërrim"
+    },
+    "note": "Shënim",
+    "noteHint": "jo e detyrueshme",
+    "add": "Shto"
+  },
+  "leaving": {
+    "title": "Hiqe nga ekipi: {name}",
+    "what": "Qasja në portal mbyllet menjëherë. Puna e kryer e ruan emrin.",
+    "jobs": "Angazhime të ardhshme: {n}",
+    "inquiries": "Kërkesa të hapura që i udhëheq: {n}",
+    "who": "Kush i merr përsipër",
+    "nobody": "Për momentin askush",
+    "nobodyHint": "Angazhimet mbeten me emrin e vjetër derisa t’ia caktosh dikujt tjetër.",
+    "none": "Nuk ka angazhime të ardhshme as kërkesa të hapura.",
+    "handOver": "Kaloji dhe hiqe"
   }
 }

@@ -13,6 +13,14 @@ export const vendorTeamService = {
 
   /** Which person on the vendor's list an account is. */
   link: async (resourceId, userId) => unwrap(await api.put(`/vendor-portal/resources/${at(resourceId)}/member`, { userId })),
+  leaving: async (userId) => unwrap(await api.get(`/vendor-portal/users/${at(userId)}/leaving`)),
+  /** @param {string|null} to the person who takes over what is still ahead */
+  remove: (userId, to = null) => api.del(`/vendor-portal/users/${at(userId)}`, to ? { params: { to } } : undefined),
+
+  times: async () => unwrap(await api.get('/vendor-portal/member-times')) ?? [],
+  addTime: async (resourceId, time) => unwrap(await api.post(`/vendor-portal/resources/${at(resourceId)}/times`, time)),
+  removeTime: async (id) => unwrap(await api.del(`/vendor-portal/member-times/${at(id)}`)),
+
   mine: async () => unwrap(await api.get('/vendor-portal/my-work')),
 }
 

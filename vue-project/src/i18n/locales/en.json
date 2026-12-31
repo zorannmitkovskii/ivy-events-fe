@@ -12915,14 +12915,16 @@
       "TOO_FEW": "“{name}” is for at least {n} guests",
       "SHIFT": "The time is outside the hours of “{name}”",
       "SHORT": "Only {n} of “{name}” are free",
-      "LATE": "“{name}” has not come back from “{job}”, {n} left"
+      "LATE": "“{name}” has not come back from “{job}”, {n} left",
+      "AWAY": "\"{name}\" has the day off ({date})"
     },
     "refused": {
       "BUSY": "“{name}” is on another job at that time.",
       "TRAVEL": "“{name}” cannot get here from the job before.",
       "UNPLANNED": "There is a job at that time with nobody assigned.",
       "CAPACITY": "“{name}” takes at most {n} guests.",
-      "SHORT": "{n} pieces of “{name}” are free."
+      "SHORT": "{n} pieces of “{name}” are free.",
+      "AWAY": "\"{name}\" has the day off at that time."
     },
     "work": {
       "title": "Duration and who does it",
@@ -13085,5 +13087,28 @@
     "account": "Team account",
     "noAccount": "None",
     "accountHint": "With it they see their own jobs."
+  },
+  "memberTimes": {
+    "title": "Days off and shifts",
+    "hint": "No new job can be assigned on a day off. A shift is only shown. The note is seen by the owner and the member.",
+    "what": "What it is",
+    "kind": {
+      "LEAVE": "Day off",
+      "SHIFT": "Shift"
+    },
+    "note": "Note",
+    "noteHint": "optional",
+    "add": "Add"
+  },
+  "leaving": {
+    "title": "Remove from the team: {name}",
+    "what": "Access to the portal closes at once. Finished work keeps the name.",
+    "jobs": "Jobs ahead: {n}",
+    "inquiries": "Open requests they lead: {n}",
+    "who": "Who takes over",
+    "nobody": "Nobody for now",
+    "nobodyHint": "The jobs stay under the old name until you assign them to somebody else.",
+    "none": "No jobs ahead and no open requests.",
+    "handOver": "Hand over and remove"
   }
 }

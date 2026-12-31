@@ -6,6 +6,9 @@
     <p v-else-if="!mine" class="muted">{{ t('common.loading') }}</p>
     <p v-else-if="!mine.linked" class="card" data-testid="work-unlinked">{{ t(isOwner ? 'myWork.linkYourself' : 'myWork.askOwner') }}</p>
     <template v-else>
+      <ul v-if="mine.times.length" class="card times" data-testid="my-times">
+        <li v-for="one in mine.times" :key="one.id"><b>{{ t(`memberTimes.kind.${one.kind}`) }}</b> {{ termText(one.startsAt, one.endsAt, locale) }}{{ one.note ? ` · ${one.note}` : '' }}</li>
+      </ul>
       <p v-if="!mine.tasks.length" class="card">{{ t('myWork.none') }}</p>
       <ol v-else class="days">
         <li v-for="task in mine.tasks" :key="task.bookingId" class="card" data-testid="my-task">
@@ -49,6 +52,7 @@ onMounted(load)
 
 <style scoped>
 .card { padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.times { margin: 0 0 12px; list-style: none; }
 .days { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .days h2 { margin: 2px 0; font-size: 18px; overflow-wrap: anywhere; }
 .days p { margin: 2px 0; }

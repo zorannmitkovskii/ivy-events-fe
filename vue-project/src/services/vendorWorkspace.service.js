@@ -168,10 +168,6 @@ export const vendorWorkspaceService = {
     return api.get("/vendor-portal/users");
   },
 
-  removeMember(userId) {
-    return api.del(`/vendor-portal/users/${encodeURIComponent(userId)}`);
-  },
-
   insights(windowDays = 90) {
     return api.get("/vendor-portal/insights", { params: { windowDays } });
   },
