@@ -28,11 +28,14 @@
       </div>
       <div class="view-switch" role="group" :aria-label="t('agencyCalendar.viewLabel')">
         <button type="button" :class="{ on: view === 'month' }" :aria-pressed="view === 'month'" @click="view = 'month'">{{ t('agencyCalendar.month') }}</button>
-        <button type="button" :class="{ on: view === 'week' }" :aria-pressed="view === 'week'" @click="showWeek">{{ t('agencyCalendar.thisWeek') }}</button>
+        <button type="button" :class="{ on: view === 'week' }" :aria-pressed="view === 'week'" @click="showWeek('week')">{{ t('agencyCalendar.thisWeek') }}</button>
+        <button type="button" :class="{ on: view === 'team' }" :aria-pressed="view === 'team'" data-testid="view-team" @click="showWeek('team')">{{ t('teamWeek.view') }}</button>
       </div>
     </div>
 
-    <div class="filters">
+    <TeamWeek v-if="view === 'team'" :from="shownDay" @changed="load" />
+
+    <div v-if="view !== 'team'" class="filters">
       <label>
         <span>{{ t('agencyCalendar.filters.kind') }}</span>
         <select v-model="filters.kind" data-testid="filter-kind">
@@ -72,7 +75,7 @@
       <button type="button" class="clear" @click="load">{{ t('directory.retry') }}</button>
     </p>
 
-    <section class="card">
+    <section v-if="view !== 'team'" class="card">
       <div class="card-head">
         <h2>{{ view === 'week' ? weekLabel : monthLabel }}</h2>
         <span class="muted small">{{ view === 'week'
@@ -130,6 +133,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import TeamWeek from '@/components/agency/TeamWeek.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import CalendarExportDialog from '@/components/agency/CalendarExportDialog.vue'
 import CreateEventOnDayModal from '@/components/modals/CreateEventOnDayModal.vue'
@@ -171,7 +175,7 @@ const riskWindowDays = ref(30)
 const asked = Object.keys(route.query ?? {}).length ? route.query : calendarQuery()
 const oneOf = (value, allowed, otherwise) => (allowed.includes(value) ? value : otherwise)
 const text = (value) => (typeof value === 'string' ? value : '')
-const view = ref(oneOf(asked.view, ['month', 'week'], 'month'))
+const view = ref(oneOf(asked.view, ['month', 'week', 'team'], 'month'))
 const anchor = ref(/^\d{4}-\d{2}-\d{2}$/.test(text(asked.day)) ? asked.day : '')
 const filters = reactive({
   kind: oneOf(asked.kind, KINDS, ''),
@@ -203,7 +207,7 @@ onMounted(load)
 
 watch([view, anchor, filters], () => {
   const query = Object.fromEntries(Object.entries({
-    view: view.value === 'week' ? 'week' : '',
+    view: view.value === 'month' ? '' : view.value,
     day: anchor.value === today.value ? '' : anchor.value,
     kind: filters.kind,
     event: filters.eventId,
@@ -244,7 +248,7 @@ const weekDeadlines = computed(() => entries.value
   .filter((entry) => isDeadline(entry) && isWithin(entry, today.value, plusDays(today.value, WEEK_DAYS - 1))).length)
 
 const monthEnd = computed(() => dayKey(new Date(month.value.getFullYear(), month.value.getMonth() + 1, 0)))
-const period = computed(() => (view.value === 'week'
+const period = computed(() => (view.value !== 'month'
   ? { from: shownDay.value, to: plusDays(shownDay.value, WEEK_DAYS - 1) }
   : { from: dayKey(month.value), to: monthEnd.value }))
 const inPeriod = (entry) => isWithin(entry, period.value.from, period.value.to)
@@ -280,16 +284,19 @@ const detailsOf = (entry) => [
 const chipClass = (entry) => [`is-${entry.kind.toLowerCase()}`, { draft: isDraft(entry), late: entry.overdue, done: entry.done || isCancelled(entry) }]
 
 function step(by) {
-  anchor.value = view.value === 'week'
+  anchor.value = view.value !== 'month'
     ? plusDays(shownDay.value, by * WEEK_DAYS)
     : dayKey(new Date(month.value.getFullYear(), month.value.getMonth() + by, 1))
 }
 
 /** From this month it is this week; from another one, its first. */
-function showWeek() {
-  if (view.value === 'week') return
+function showWeek(as) {
+  if (view.value !== 'month') {
+    view.value = as
+    return
+  }
   if (shownDay.value.slice(0, 7) === today.value.slice(0, 7)) anchor.value = today.value
-  view.value = 'week'
+  view.value = as
 }
 
 function showDay(key) {

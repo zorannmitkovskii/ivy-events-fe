@@ -11016,12 +11016,39 @@
     "reason": {
       "ORGANIZER": "Same organizer",
       "PLACE": "Same place",
-      "VENDOR": "Same vendor"
+      "VENDOR": "Same vendor",
+      "ABSENCE": "The organizer is away"
     },
     "hidden": "another event of the agency",
     "wholeDay": "the whole day",
     "why": "Why does it stay?",
     "hint": "Change the time, or write a reason and save again.",
     "kept": "Overlaps: {reason}"
+  },
+  "teamWeek": {
+    "view": "Team",
+    "title": "The team's schedule",
+    "addAbsence": "Add an absence",
+    "nobody": "There is nobody in the team, or they cannot be read right now.",
+    "me": "me",
+    "tasks": "Tasks in these 7 days: {n}",
+    "late": "late: {n}",
+    "away": "Away",
+    "taken": "Taken",
+    "clash": "Overlap: {when}",
+    "giveTo": "Give to",
+    "choose": "Choose a free organizer",
+    "nobodyFree": {
+      "MEETING": "Nobody on the event's team is free then.",
+      "EVENT": "Nobody in the agency is free then."
+    },
+    "free": "No appointments.",
+    "who": "Who",
+    "from": "From",
+    "until": "Until (included)",
+    "note": "Note",
+    "noteHint": "Only the owner and the person away see it.",
+    "period": "Choose who, a start and an end; the end cannot be before the start.",
+    "confirmEnd": "Delete the absence {when}?"
   }
 }

@@ -41,6 +41,20 @@ export const agencyWorkspaceService = {
     return api.get("/analytics/agency/calendar");
   },
 
+  /** Seven days of the team from this one: terms, clashes, absences and who is free (AG-54). */
+  async teamWeek(from) {
+    const answer = await api.get("/analytics/agency/team-week", { params: { from } });
+    return answer?.data?.data ?? answer?.data;
+  },
+
+  addAbsence({ userId, from, until, note }) {
+    return api.post("/analytics/agency/team-week/absences", { userId, from, until, note: note || null });
+  },
+
+  removeAbsence(id) {
+    return api.delete(`/analytics/agency/team-week/absences/${encodeURIComponent(id)}`);
+  },
+
   /** What the calendar's filters leave of a period, as an .ics file (AG-61). Payments never are in it. */
   exportCalendar({ from, to }, { kind, eventId, person, due, drafts } = {}) {
     const params = { from, to, drafts: drafts !== false };

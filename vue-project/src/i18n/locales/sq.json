@@ -11016,12 +11016,39 @@
     "reason": {
       "ORGANIZER": "I njëjti organizator",
       "PLACE": "I njëjti vend",
-      "VENDOR": "I njëjti furnitor"
+      "VENDOR": "I njëjti furnitor",
+      "ABSENCE": "Organizatori mungon"
     },
     "hidden": "një ngjarje tjetër e agjencisë",
     "wholeDay": "gjithë ditën",
     "why": "Pse mbetet?",
     "hint": "Ndryshoni orarin, ose shkruani një arsye dhe ruani përsëri.",
     "kept": "Mbivendoset: {reason}"
+  },
+  "teamWeek": {
+    "view": "Ekipi",
+    "title": "Orari i ekipit",
+    "addAbsence": "Shto mungesë",
+    "nobody": "Nuk ka anëtarë në ekip, ose nuk mund të lexohen tani.",
+    "me": "unë",
+    "tasks": "Detyra në këto 7 ditë: {n}",
+    "late": "me vonesë: {n}",
+    "away": "Mungon",
+    "taken": "I zënë",
+    "clash": "Mbivendosje: {when}",
+    "giveTo": "Kaloja",
+    "choose": "Zgjidh organizator të lirë",
+    "nobodyFree": {
+      "MEETING": "Askush nga ekipi i ngjarjes nuk është i lirë atëherë.",
+      "EVENT": "Askush nga agjencia nuk është i lirë atëherë."
+    },
+    "free": "Nuk ka termine.",
+    "who": "Kush",
+    "from": "Nga",
+    "until": "Deri (përfshirë)",
+    "note": "Shënim",
+    "noteHint": "E shohin vetëm pronari dhe personi që mungon.",
+    "period": "Zgjidh kush, fillimin dhe fundin; fundi nuk mund të jetë para fillimit.",
+    "confirmEnd": "Të fshihet mungesa {when}?"
   }
 }

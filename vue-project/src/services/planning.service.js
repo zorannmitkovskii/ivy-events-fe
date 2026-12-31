@@ -10,6 +10,8 @@ export const eventCalendarService = {
   add: (eventId, entry) => api.post(url(eventId, 'calendar'), entry).then(unwrap),
   change: (eventId, id, entry) => api.put(url(eventId, `calendar/${id}`), entry).then(unwrap),
   remove: (eventId, id) => api.delete(url(eventId, `calendar/${id}`)),
+  /** The same meeting, held by a colleague (AG-54). */
+  reassign: (eventId, id, organizerId) => api.put(url(eventId, `calendar/${id}/organizer`), { organizerId }).then(unwrap),
 }
 
 /** The inspiration board: pictures, colours, links and notes. */
