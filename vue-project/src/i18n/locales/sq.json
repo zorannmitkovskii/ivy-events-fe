@@ -6785,7 +6785,7 @@
   },
   "siteAnalytics": {
     "title": "Trafiku i faqes",
-    "subtitle": "Vizitorë, klikime, kohë në faqe dhe blerje.",
+    "subtitle": "Vizita, klikime, kohë në faqe dhe blerje.",
     "periodLabel": "Periudha",
     "groups": {
       "day": "Ditë",
@@ -6804,7 +6804,6 @@
       "LAST_YEAR": "Vitin e kaluar",
       "LAST_5_YEARS": "5 vjet"
     },
-    "visitors": "Vizitorë",
     "pageViews": "Shikime",
     "clicks": "Klikime",
     "purchases": "Blerje",
@@ -6815,8 +6814,6 @@
     "average": "mesatare",
     "topPages": "Faqet më të vizituara",
     "topClicks": "Më të klikuarat",
-    "topReferrers": "Nga vijnë",
-    "noReferrers": "Të gjitha vizitat ishin direkte.",
     "noData": "Pa të dhëna",
     "loading": "Po ngarkohet…",
     "privacy": "Numërohen vetëm vizitat që kanë pranuar cookies. Pa pëlqim nuk regjistrohet asgjë, as si numër. Nuk ruajmë emra, e-posta apo adresa IP. Të ardhurat lexohen nga pagesat, jo nga ky numërim.",
@@ -6871,7 +6868,7 @@
     },
     "sources": {
       "title": "Nga vijnë dhe deri ku arrijnë",
-      "hint": "Sipas etiketave në link (utm) ose faqes nga e cila erdhën. Numërohen vetëm vizitat që pranuan cookie, prandaj numrat realë janë më të lartë.",
+      "hint": "Burimi i parë i vizitës: etiketat në link (utm) ose faqja nga e cila erdhi. Kalimi mes faqeve tona nuk e ndryshon. Kush kthehet direkt brenda 30 ditëve mbetet te burimi i fundit. Numërohen vetëm vizitat që pranuan cookie, prandaj numrat realë janë më të lartë.",
       "empty": "Ende nuk ka vizita në këtë periudhë.",
       "unknown": "Direkt ose e panjohur",
       "cols": {
@@ -6883,7 +6880,9 @@
         "checkouts": "Nisën pagesën",
         "purchases": "Paguan",
         "revenue": "Të ardhura"
-      }
+      },
+      "testHint": "Për një vizitë prove, hapeni faqen një herë me {tag} në fund të adresës. Për 30 ditët e ardhshme vizitat nga ajo pajisje shënohen „Test“, por mbeten në totale.",
+      "test": "Test"
     },
     "paths": {
       "title": "Nga çmimet te publikimi",
@@ -6905,7 +6904,12 @@
         "checkouts": "Filluan pagesën",
         "published": "Publikuan"
       }
-    }
+    },
+    "visits": "Vizita",
+    "visitsHint": "Një vizitë është një skedë e hapur, nga hapja deri në mbyllje. Kur i njëjti person kthehet ose hap një skedë të dytë, kjo është vizitë e re. Sa persona të ndryshëm erdhën nuk matet, sepse nuk ruajmë asgjë që i njeh.",
+    "previousPage": "Faqja e mëparshme",
+    "previousPageHint": "Adresa që ishte hapur para faqes sonë, për çdo ngarkim. „ivyevents.mk“ do të thotë rifreskim ose kthim nga faqja jonë, jo vizitor i ri. Çfarë e solli vizitën është te „Nga vijnë dhe deri ku arrijnë“.",
+    "noPreviousPage": "Nuk ka faqe të mëparshme të regjistruar."
   },
   "eventSite": {
     "notFound": "Kjo ftesë nuk është këtu.",

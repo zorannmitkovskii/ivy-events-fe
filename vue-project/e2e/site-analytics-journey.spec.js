@@ -20,6 +20,7 @@ const REPORT = {
   sources: [
     { name: 'instagram / bio / zima27', visitors: 21, designs: 15, editors: 6, signups: 3, checkouts: 2, purchases: 1, revenue: 1990 },
     { name: 'google.com', visitors: 9, designs: 4, editors: 1, signups: 0, checkouts: 0, purchases: 0, revenue: 0 },
+    { name: 'test', visitors: 2, designs: 0, editors: 0, signups: 0, checkouts: 0, purchases: 0, revenue: 0 },
     { name: '', visitors: 10, designs: 2, editors: 0, signups: 0, checkouts: 0, purchases: 0, revenue: 0 },
   ],
 }
@@ -37,7 +38,7 @@ const FUNNEL = {
 
 const SESSIONS = [{
   id: 'a1b2c3d4', startedAt: NOW, lastAt: NOW, visibleMs: 60000,
-  pageViews: 1, clicks: 1, errors: 1, purchased: false, entryPath: '/mk/dashboard/events/guests',
+  pageViews: 1, clicks: 1, errors: 1, purchased: false, entryPath: '/mk/dashboard/events/guests', source: 'test / proba',
   steps: [
     { at: NOW, type: 'PAGE_VIEW', path: '/mk/dashboard/events/guests', label: null },
     { at: NOW, type: 'CLICK', path: '/mk/dashboard/events/guests', label: 'Зачувај' },
@@ -68,7 +69,8 @@ test('the traffic page shows errors, the funnel and the latest visits', async ({
   await expect(page.getByText('PUT /guests/{id} 500').first()).toBeVisible()
 
   const sources = page.getByTestId('traffic-sources')
-  await expect(sources.locator('tbody tr')).toHaveCount(3)
+  await expect(sources.locator('tbody tr')).toHaveCount(4)
+  await expect(sources.locator('tbody tr').nth(2)).toContainText('Тест')
   await expect(sources.locator('tbody tr').first()).toContainText('instagram / bio / zima27')
   await expect(sources).toContainText('Директно или непознато')
 
@@ -78,6 +80,7 @@ test('the traffic page shows errors, the funnel and the latest visits', async ({
   await expect(funnel).toContainText('50% од претходниот чекор')
 
   const visits = page.getByTestId('traffic-sessions')
+  await expect(visits.locator('.from')).toContainText('test / proba')
   await visits.locator('summary').first().click()
   await expect(visits.locator('.steps li')).toHaveCount(3)
   await expect(visits.locator('.step-error')).toContainText('PUT /guests/{id} 500')

@@ -508,16 +508,20 @@ export function installSiteAnalytics(router) {
 
   if (hasConsent()) {
     beginTiming()
-    trackPageView(currentPath())
+    // While the first navigation is still on its way, afterEach below counts
+    // the page it lands on; counting it here too made every visit two views.
+    if (!router?.currentRoute?.value || router.currentRoute.value.matched?.length) trackPageView(currentPath())
   }
 
   // Opened straight on a design: the first navigation can be over by now.
   openPage(router?.currentRoute?.value)
 
   if (router && typeof router.afterEach === 'function') {
-    router.afterEach((to) => {
-      const path = withoutGiftKey(to.fullPath ? to.fullPath.split('?')[0] : to.path)
-      trackPageView(path)
+    router.afterEach((to, from, failure) => {
+      const pathOf = (route) => (route?.fullPath ? route.fullPath.split(/[?#]/)[0] : route?.path)
+      // A filter or a tab written into the address is the same page, and a stopped navigation is none.
+      const samePage = from?.matched?.length && pathOf(from) === pathOf(to)
+      if (!failure && !samePage) trackPageView(withoutGiftKey(pathOf(to)))
       openPage(to)
     })
   }

@@ -55,6 +55,14 @@ function readLanding() {
   }
 }
 
+/** Opening the site with this once marks every visit from the device as ours for KEEP_MS (AD-20). */
+export const TEST_TAG = '?utm_source=test'
+
+/** A visit somebody on our side made to try something. It is marked in the reports, never left out. */
+export function isTestSource(source) {
+  return /^(test|proverka|тест|проверка)/.test(source || '')
+}
+
 /** The source of this visit, else the last one within 30 days. Only call with consent. */
 export function visitSource(now = Date.now()) {
   try {

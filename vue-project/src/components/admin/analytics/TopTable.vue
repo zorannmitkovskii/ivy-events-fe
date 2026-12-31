@@ -1,6 +1,7 @@
 <template>
   <section class="top-table">
     <h2>{{ title }}</h2>
+    <p v-if="hint" class="hint">{{ hint }}</p>
 
     <p v-if="!rows || !rows.length" class="empty">{{ empty || t('siteAnalytics.noData') }}</p>
 
@@ -30,6 +31,8 @@ const props = defineProps({
   title: { type: String, required: true },
   rows: { type: Array, default: () => [] },
   empty: { type: String, default: '' },
+  /** What the names in the list are, when the title alone could be read two ways. */
+  hint: { type: String, default: '' },
 })
 
 const { t } = useI18n()
@@ -45,6 +48,12 @@ function share(total) {
 </script>
 
 <style scoped>
+.hint {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .top-table h2 {
   font-size: 0.95rem;
   margin: 0 0 0.5rem;

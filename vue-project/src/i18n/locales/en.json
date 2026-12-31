@@ -6785,7 +6785,7 @@
   },
   "siteAnalytics": {
     "title": "Site traffic",
-    "subtitle": "Visitors, clicks, time on site and purchases.",
+    "subtitle": "Visits, clicks, time on site and purchases.",
     "periodLabel": "Period",
     "groups": {
       "day": "Day",
@@ -6804,7 +6804,6 @@
       "LAST_YEAR": "Last year",
       "LAST_5_YEARS": "5 years"
     },
-    "visitors": "Visitors",
     "pageViews": "Page views",
     "clicks": "Clicks",
     "purchases": "Purchases",
@@ -6815,8 +6814,6 @@
     "average": "average",
     "topPages": "Top pages",
     "topClicks": "Most clicked",
-    "topReferrers": "Where they came from",
-    "noReferrers": "Every visit was direct.",
     "noData": "No data",
     "loading": "Loading…",
     "privacy": "Only visits that accepted cookies are counted. Without consent nothing is recorded, not even a number. We keep no names, emails or IP addresses. Revenue is read from payments, not from this count.",
@@ -6871,7 +6868,7 @@
     },
     "sources": {
       "title": "Where they come from and how far they get",
-      "hint": "By the tags in the link (utm) or the site they came from. Only visits that accepted cookies are counted, so the real numbers are higher.",
+      "hint": "The first source of the visit: the tags in the link (utm) or the site it came from. Moving between our pages does not change it. Someone who returns directly within 30 days stays with the last source. Only visits that accepted cookies are counted, so the real numbers are higher.",
       "empty": "No visits in this period yet.",
       "unknown": "Direct or unknown",
       "cols": {
@@ -6883,7 +6880,9 @@
         "checkouts": "Started paying",
         "purchases": "Paid",
         "revenue": "Revenue"
-      }
+      },
+      "testHint": "For a test visit, open the site once with {tag} at the end of the address. For the next 30 days visits from that device are marked “Test”, but stay in the totals.",
+      "test": "Test"
     },
     "paths": {
       "title": "From prices to publishing",
@@ -6905,7 +6904,12 @@
         "checkouts": "Started paying",
         "published": "Published"
       }
-    }
+    },
+    "visits": "Visits",
+    "visitsHint": "A visit is one open tab, from opening to closing. The same person coming back, or opening a second tab, is a new visit. How many different people came is not measured, because we keep nothing that recognises them.",
+    "previousPage": "Previous page",
+    "previousPageHint": "The address that was open before our page, for every page load. “ivyevents.mk” means a refresh or a return from our own site, not a new visitor. What brought the visit is under “Where they come from and how far they get”.",
+    "noPreviousPage": "No previous page recorded."
   },
   "eventSite": {
     "notFound": "This invitation is not here.",

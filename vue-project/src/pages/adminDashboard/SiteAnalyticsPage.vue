@@ -37,7 +37,7 @@
 
       <dl class="tiles">
         <div>
-          <dt>{{ t('siteAnalytics.visitors') }}</dt>
+          <dt>{{ t('siteAnalytics.visits') }}</dt>
           <dd>{{ report.visitors.toLocaleString() }}</dd>
         </div>
         <div>
@@ -62,6 +62,8 @@
         </div>
       </dl>
 
+      <p class="muted hint" data-testid="traffic-visits-hint">{{ t('siteAnalytics.visitsHint') }}</p>
+
       <!--
         Median beside the average, never instead of it. One tab left open over a
         weekend pulls an average into nonsense, and the gap between the two is
@@ -77,14 +79,15 @@
       <section class="tables">
         <TopTable :title="t('siteAnalytics.topPages')" :rows="report.topPages" />
         <TopTable :title="t('siteAnalytics.topClicks')" :rows="report.topClicks" />
-        <TopTable :title="t('siteAnalytics.topReferrers')" :rows="report.topReferrers"
-                  :empty="t('siteAnalytics.noReferrers')" />
+        <TopTable :title="t('siteAnalytics.previousPage')" :hint="t('siteAnalytics.previousPageHint')"
+                  :rows="report.topReferrers" :empty="t('siteAnalytics.noPreviousPage')" />
       </section>
 
       <!-- Which post brings customers: every source to its last step. -->
       <section class="sources" data-testid="traffic-sources">
         <h2>{{ t('siteAnalytics.sources.title') }}</h2>
         <p class="muted hint">{{ t('siteAnalytics.sources.hint') }}</p>
+        <p class="muted hint">{{ t('siteAnalytics.sources.testHint', { tag: TEST_TAG }) }}</p>
         <p v-if="!report.sources?.length" class="muted">{{ t('siteAnalytics.sources.empty') }}</p>
         <div v-else class="scroll" tabindex="0" role="region" :aria-label="t('siteAnalytics.sources.title')">
           <table>
@@ -96,7 +99,10 @@
             </thead>
             <tbody>
               <tr v-for="row in report.sources" :key="row.name">
-                <th scope="row">{{ row.name || t('siteAnalytics.sources.unknown') }}</th>
+                <th scope="row">
+                  {{ row.name || t('siteAnalytics.sources.unknown') }}
+                  <StatusPill v-if="isTestSource(row.name)" tone="neutral">{{ t('siteAnalytics.sources.test') }}</StatusPill>
+                </th>
                 <td v-for="col in SOURCE_COLS" :key="col" class="num">{{ col === 'revenue' ? money(row.revenue) : row[col].toLocaleString() }}</td>
               </tr>
             </tbody>
@@ -176,6 +182,10 @@
         <summary>
           <span class="when">{{ time(visit.startedAt) }}</span>
           <span class="entry">{{ visit.entryPath || '—' }}</span>
+          <span class="from">
+            {{ visit.source || t('siteAnalytics.sources.unknown') }}
+            <StatusPill v-if="isTestSource(visit.source)" tone="neutral">{{ t('siteAnalytics.sources.test') }}</StatusPill>
+          </span>
           <span class="counts">
             {{ t('siteAnalytics.sessions.pages') }} {{ visit.pageViews }} ·
             {{ t('siteAnalytics.sessions.clicks') }} {{ visit.clicks }}
@@ -199,11 +209,13 @@
 </template>
 
 <script setup>
+import StatusPill from '@/components/ui/StatusPill.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import TopTable from '@/components/admin/analytics/TopTable.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAdminNames } from '@/composables/useAdminNames'
+import { TEST_TAG, isTestSource } from '@/utils/visitSource'
 import { siteAnalyticsService } from '@/services/siteAnalytics.service'
 import { getErrorMessage } from '@/services/apiError'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
@@ -513,6 +525,11 @@ async function load() {
   padding: 0.5rem 0.75rem;
   cursor: pointer;
   font-size: 0.88rem;
+}
+
+.visit .from {
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .visit .entry {
