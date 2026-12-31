@@ -98,6 +98,8 @@
       <TaskAfter v-if="!isReminder && others.length" v-model="after" :tasks="others" />
       <TaskChecklist v-if="!isReminder" ref="stepsRef" v-model="checklist" />
     </form>
+    <!-- A vendor cancelled: the other quotes and vendors are there (AG-89). -->
+    <p v-if="notesOf && task?.replacesId" class="hint"><router-link :to="{ path: `/${locale}/dashboard/events/quotes`, query: { eventId: notesOf } }" data-testid="task-replace">{{ t("tables.tasks.replaceVendor") }}</router-link></p>
     <!-- Outside the form: a note is saved on its own, not with the task. -->
     <TaskNotes v-if="open && isEdit && notesOf" :event-id="notesOf" :task-id="String(task.id)" />
 
