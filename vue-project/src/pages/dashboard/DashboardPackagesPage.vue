@@ -13,6 +13,7 @@ import GiftCodeBox from "@/components/gift/GiftCodeBox.vue";
 import { giftsService } from "@/services/gifts.service";
 import { useGiftOffer } from "@/composables/useGiftOffer";
 import { giftDay } from "@/utils/gift";
+import OrderBuyer from "@/components/dashboard/packages/OrderBuyer.vue";
 import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
 import { cheapestPackage, loadPackages, packagesOf, priceText } from "@/composables/usePackagePrices";
@@ -846,6 +847,8 @@ onMounted(async () => {
             {{ t("packages.better.take", { plan: localized(betterOffer.pkg.nameI18n, betterOffer.pkg.name) }) }}
           </button>
         </div>
+
+        <OrderBuyer :event-id="String(eventId || authEventId || '')" />
 
         <div class="cart-footer">
           <dl v-if="gift" class="cart-gift" data-testid="gift-sum">

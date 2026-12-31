@@ -82,6 +82,11 @@
         <p v-if="prefsError" class="error" role="alert">{{ prefsError }}</p>
       </div>
 
+      <!-- Kept when another tab is opened, with what was typed. -->
+      <div v-show="active === 'profile'" class="pane">
+        <KeepAlive><AgencyProfileForm v-if="active === 'profile'" /></KeepAlive>
+      </div>
+
       <!-- Brand: saved to the agency's branding, which invitations and
            emails sent in its name read. -->
       <form v-show="active === 'brand'" class="pane brand-form" @submit.prevent="saveBrand">
@@ -140,7 +145,7 @@
 /**
  * The agency's settings (2026 agency design, "Поставки"; IVY-1202).
  *
- * <p>Four tabs. The at-risk window, the working defaults (timezone, currency,
+ * <p>The at-risk window, the working defaults (timezone, currency,
  * language), the notifications and the branding all save to endpoints the
  * agency owns; the plan is read-only, because changing it is a billing flow of
  * its own. A member reads the preferences but only the owner changes them —
@@ -149,6 +154,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
+import AgencyProfileForm from '@/components/agency/AgencyProfileForm.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { analyticsService } from '@/services/analytics.service'
 import { crmService } from '@/services/crm.service'
@@ -157,7 +163,9 @@ import { formatDay } from '@/utils/agencyFormat.js'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 
-const TABS = ['general', 'brand', 'notifications', 'plan']
+const { isOwner } = useAgencyRole()
+/** The business profile is the owner's alone. */
+const TABS = computed(() => ['general', ...(isOwner.value ? ['profile'] : []), 'brand', 'notifications', 'plan'])
 /** Each switch on the notifications tab, and the field it saves to. */
 const NOTIFICATIONS = [
   { key: 'overdue', field: 'notifyOverdueTasks' },
@@ -180,7 +188,7 @@ const DEFAULT_COLORS = { primaryColor: '#1f3d2b', surfaceColor: '#fdfbf7', textC
 const { t, locale } = useI18n()
 const route = useRoute()
 
-const active = ref('general')
+const active = ref(TABS.value.includes(route.query?.tab) ? route.query.tab : 'general')
 
 const riskWindowDays = ref(null)
 const isDefault = ref(true)
@@ -195,7 +203,6 @@ const brandError = ref('')
 
 const plan = ref(null)
 
-const { isOwner } = useAgencyRole()
 const { load: reloadPreferences } = useAgencyPreferences()
 const prefs = reactive({ ...PREF_DEFAULTS })
 /** What the platform gives until the agency chooses its own (AG-46). */

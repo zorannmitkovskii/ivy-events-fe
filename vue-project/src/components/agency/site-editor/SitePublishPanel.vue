@@ -33,6 +33,10 @@
         <input v-model="settings.phone" maxlength="40" />
       </label>
       <label class="se-field">
+        <span>{{ t('agencyProfile.fields.address') }}</span>
+        <input v-model="settings.address" maxlength="300" />
+      </label>
+      <label class="se-field">
         <span>{{ t('agencySite.editor.fields.city') }}</span>
         <input v-model="settings.city" maxlength="120" />
       </label>

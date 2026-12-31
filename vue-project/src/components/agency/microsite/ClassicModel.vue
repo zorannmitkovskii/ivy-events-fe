@@ -85,10 +85,7 @@
         <span v-if="content.contact?.eyebrow" class="am-eyebrow">{{ content.contact.eyebrow }}</span>
         <h2>{{ content.contact?.title || t('agencySite.contact.fallbackTitle') }}</h2>
         <p v-if="content.contact?.text">{{ content.contact.text }}</p>
-        <p v-if="site.email || site.city">
-          <template v-if="site.email"><strong>{{ t('agencySite.contact.email') }}:</strong> {{ site.email }}<br /></template>
-          <template v-if="site.city"><strong>{{ t('agencySite.contact.location') }}:</strong> {{ site.city }}</template>
-        </p>
+        <SiteContact :site="site" />
       </div>
       <AgencyInquiryForm :slug="site.slug" :preview="preview" />
     </div>
@@ -101,6 +98,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AmPhoto from './AmPhoto.vue'
 import AgencyInquiryForm from './AgencyInquiryForm.vue'
+import SiteContact from './SiteContact.vue'
 import { firstPhoto, imageOf, jumpTo, pad, projectMeta } from './siteView'
 
 const props = defineProps({

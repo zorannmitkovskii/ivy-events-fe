@@ -50,6 +50,7 @@
         <span v-if="content.contact?.eyebrow" class="am-eyebrow">{{ content.contact.eyebrow }}</span>
         <h2>{{ content.contact?.title || t('agencySite.contact.fallbackTitle') }}</h2>
         <p v-if="content.contact?.text">{{ content.contact.text }}</p>
+        <SiteContact :site="site" />
       </div>
       <AgencyInquiryForm :slug="site.slug" :preview="preview" />
     </div>
@@ -62,6 +63,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AmPhoto from './AmPhoto.vue'
 import AgencyInquiryForm from './AgencyInquiryForm.vue'
+import SiteContact from './SiteContact.vue'
 import { firstPhoto, imageOf, jumpTo, pad } from './siteView'
 
 const props = defineProps({

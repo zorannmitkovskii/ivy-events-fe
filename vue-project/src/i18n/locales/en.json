@@ -7859,7 +7859,8 @@
         "general": "General",
         "brand": "Brand",
         "notifications": "Notifications",
-        "plan": "Plan"
+        "plan": "Plan",
+        "profile": "Profile"
       },
       "timezone": "Time zone",
       "currency": "Budget currency",
@@ -8178,7 +8179,8 @@
     "contact": {
       "email": "Contact",
       "location": "Location",
-      "fallbackTitle": "Tell us what you are planning."
+      "fallbackTitle": "Tell us what you are planning.",
+      "phone": "Phone"
     },
     "form": {
       "title": "Your event",
@@ -10461,5 +10463,44 @@
     "leadTasks": "{name} has open tasks: {n}",
     "moveToLead": "Move them to the new lead",
     "keepWithLead": "They stay with {name}, who remains on the event"
+  },
+  "agencyProfile": {
+    "public": "Public",
+    "private": "Only you and Ivy",
+    "publicTitle": "Public details",
+    "publicHint": "Everybody sees these on your public page.",
+    "publicHintDraft": "Everybody will see these once you publish your page.",
+    "privateTitle": "Company and billing contact",
+    "privateHint": "For invoices. Never on your public page.",
+    "issuedStay": "A change applies to new orders. Invoices already issued stay as they are.",
+    "seen": "What everybody will see",
+    "seenNothing": "Nothing. All public fields are empty.",
+    "saved": "The profile is saved.",
+    "check": "Check the marked fields. Nothing was saved.",
+    "fields": {
+      "name": "Agency name",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Street address",
+      "city": "City",
+      "companyName": "Company name",
+      "taxId": "Tax ID",
+      "contactName": "Billing contact",
+      "contactPhone": "Billing phone",
+      "contactEmail": "Billing email"
+    },
+    "problem": {
+      "required": "Fill this in.",
+      "thirteenDigits": "Enter 13 digits.",
+      "email": "Enter a valid email.",
+      "tooLong": "The text is too long."
+    },
+    "order": {
+      "title": "Invoice to",
+      "missing": "No company is set for the invoice.",
+      "missingMember": "No company is set for the invoice. The agency owner adds it.",
+      "fill": "Add the company",
+      "change": "Change"
+    }
   }
 }

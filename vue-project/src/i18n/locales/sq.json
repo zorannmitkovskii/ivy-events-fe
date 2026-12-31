@@ -7859,7 +7859,8 @@
         "general": "Të përgjithshme",
         "brand": "Marka",
         "notifications": "Njoftimet",
-        "plan": "Paketa"
+        "plan": "Paketa",
+        "profile": "Profili"
       },
       "timezone": "Zona kohore",
       "currency": "Monedha e buxhetit",
@@ -8178,7 +8179,8 @@
     "contact": {
       "email": "Kontakt",
       "location": "Vendndodhja",
-      "fallbackTitle": "Na tregoni çfarë planifikoni."
+      "fallbackTitle": "Na tregoni çfarë planifikoni.",
+      "phone": "Telefoni"
     },
     "form": {
       "title": "Eventi juaj",
@@ -10461,5 +10463,44 @@
     "leadTasks": "{name} ka detyra të hapura: {n}",
     "moveToLead": "Kaloji te organizatori i ri",
     "keepWithLead": "Mbeten te {name}, që vazhdon si bashkëpunëtor"
+  },
+  "agencyProfile": {
+    "public": "Publike",
+    "private": "Vetëm ju dhe Ivy",
+    "publicTitle": "Të dhënat publike",
+    "publicHint": "I sheh kushdo në faqen publike të agjencisë.",
+    "publicHintDraft": "Do t’i shohë kushdo sapo ta publikoni faqen e agjencisë.",
+    "privateTitle": "Kompania dhe kontakti për pagesë",
+    "privateHint": "Për fatura. Nuk shfaqen në faqen publike.",
+    "issuedStay": "Ndryshimi vlen për porositë e reja. Faturat e lëshuara mbeten të njëjta.",
+    "seen": "Çfarë do të shihet publikisht",
+    "seenNothing": "Asgjë. Të gjitha fushat publike janë bosh.",
+    "saved": "Profili u ruajt.",
+    "check": "Kontrolloni fushat e shënuara. Asgjë nuk u ruajt.",
+    "fields": {
+      "name": "Emri i agjencisë",
+      "phone": "Telefoni",
+      "email": "Email",
+      "address": "Rruga dhe numri",
+      "city": "Qyteti",
+      "companyName": "Emri i kompanisë",
+      "taxId": "Numri tatimor",
+      "contactName": "Kontakti për pagesë",
+      "contactPhone": "Telefoni për pagesë",
+      "contactEmail": "Email për pagesë"
+    },
+    "problem": {
+      "required": "Plotësoni fushën.",
+      "thirteenDigits": "Shkruani 13 shifra.",
+      "email": "Shkruani një email të vlefshëm.",
+      "tooLong": "Teksti është shumë i gjatë."
+    },
+    "order": {
+      "title": "Fatura për",
+      "missing": "Nuk është vendosur kompani për faturën.",
+      "missingMember": "Nuk është vendosur kompani për faturën. E shton pronari i agjencisë.",
+      "fill": "Shto kompaninë",
+      "change": "Ndrysho"
+    }
   }
 }

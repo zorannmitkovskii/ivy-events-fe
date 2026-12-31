@@ -102,7 +102,7 @@ import { agencySiteService } from '@/services/agencySite.service'
 import { getErrorMessage } from '@/services/apiError'
 
 const TABS = ['model', 'content', 'projects', 'tags', 'publish']
-const SETTINGS_FIELDS = ['slug', 'name', 'email', 'phone', 'city', 'seoTitle', 'seoDescription']
+const SETTINGS_FIELDS = ['slug', 'name', 'email', 'phone', 'address', 'city', 'seoTitle', 'seoDescription']
 
 const { t } = useI18n()
 const route = useRoute()
