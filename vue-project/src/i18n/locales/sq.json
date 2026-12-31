@@ -3449,7 +3449,11 @@
     "personComes": "Vjen",
     "alreadyAnswered": "Tashmë jeni përgjigjur. Mund ta ndryshoni përgjigjen.",
     "linkRefused": "Kjo lidhje nuk vlen më. Kërkoni një të re nga nikoqirët.",
-    "chooseAnswer": "Zgjidhni"
+    "chooseAnswer": "Zgjidhni",
+    "rsvpOver": "Kjo festë ka kaluar dhe përgjigjet nuk pranohen më. Për çdo gjë tjetër, kontaktoni nikoqirët.",
+    "rsvpLate": "Afati për përgjigje ka kaluar. Ende mund ta dërgoni përgjigjen, por njoftoni edhe nikoqirët.",
+    "linkRefusedOpen": "Linku juaj personal nuk vlen më. Përgjigjuni me emrin dhe mbiemrin tuaj, ose kërkoni një link të ri nga nikoqirët.",
+    "linkFailed": "Linku juaj personal nuk u hap. Rifreskoni faqen për t’u përgjigjur; nëse nuk ndihmon, kontaktoni nikoqirët."
   },
   "editCollage": {
     "title": "Fotot e kolazhit",

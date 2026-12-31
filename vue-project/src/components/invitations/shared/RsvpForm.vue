@@ -4,6 +4,8 @@
     <p v-if="subtitle" class="rsvp-subtitle">{{ subtitle }}</p>
     <p v-if="alreadyAnswered" class="rsvp-subtitle" data-testid="rsvp-already">{{ t('invitation.alreadyAnswered') }}</p>
 
+    <p v-if="notice" class="submit-message submit-message--closed" :data-testid="eventInactive ? 'rsvp-closed' : 'rsvp-notice'" role="status">{{ notice }}</p>
+
     <form class="form" novalidate @submit.prevent="onSubmit">
       <!-- Attendance first (TD-07 §11.6): a guest who declines answers with
            one click and never walks through the food questions. -->
@@ -159,12 +161,6 @@
         ></textarea>
       </div>
 
-      <!-- The couple's invitation does not take replies yet: said before the
-           guest fills anything in, not as a "connection" error afterwards. -->
-      <p v-if="eventInactive" class="submit-message submit-message--closed" data-testid="rsvp-closed" role="status">
-        {{ t('invitation.rsvpClosed') }}
-      </p>
-
       <p v-if="submitMessage" class="submit-message" :class="{ 'submit-message--error': !isSuccess }">
         {{ submitMessage }}
       </p>
@@ -224,7 +220,9 @@ const props = defineProps({
   asksMeals: { type: Boolean, default: true },
   dietaryLabel: { type: String, default: '' },
   dietaryOptions: { type: Array, default: null },
+  /** No reply is taken; `notice` says why, before the guest fills anything in. */
   eventInactive: { type: Boolean, default: false },
+  notice: { type: String, default: '' },
   /**
    * How the couple wants to reach their guests. Only `phone` narrows the form:
    * `email` is also what every invitation was saved with without being asked,

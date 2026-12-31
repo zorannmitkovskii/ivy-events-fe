@@ -26,11 +26,11 @@ const NOT_IN_VIDEO = ['count', 'story', 'speakers', 'gallery', 'info', 'rsvp'];
  * @param {object} p.inv            useWeddingInvitation's object
  * @param {import('vue').Ref} p.designId        the route's design
  * @param {import('vue').Ref} p.isGuestPreview  the editor's "preview as guest"
- * @param {import('vue').Ref} p.eventNotActive  the event takes no replies
+ * @param {import('vue').Ref} p.rsvpState  { closed, text }: whether replies are taken and what the guest is told
  * @param {boolean} [p.isVideo]     being filmed: nobody can reply in a video
  * @param {Function} p.send         sends a reply; resolves once it is stored
  */
-export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotActive, isVideo = false, send }) {
+export function useAnimatedInvitation({ inv, designId, isGuestPreview, rsvpState, isVideo = false, send }) {
   const route = useRoute();
   const {
     config, rootBg, palette, rsvpConfig, showEntry, entryType, entryDesign, signLook, scratchDate,
@@ -123,7 +123,8 @@ export function useAnimatedInvitation({ inv, designId, isGuestPreview, eventNotA
     asksMeals: rsvpConfig.asksMeals !== false,
     previousAnswers: previousAnswers?.value || [],
     // Nothing is sent from a preview, so its form stays open to be tried.
-    rsvpClosed: !!eventNotActive.value && !isGuestPreview.value,
+    rsvpClosed: rsvpState.value.closed && !isGuestPreview.value,
+    rsvpNotice: isGuestPreview.value ? '' : rsvpState.value.text,
     send,
   } : {}));
 

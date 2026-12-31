@@ -6,16 +6,21 @@ import { guestLinksService } from '@/services/guestLinks.service'
  * their answer.
  *
  * A link that was withdrawn is not a dead end. The invitation still opens, and
- * the guest answers by typing their name, as on the shared link.
+ * the guest answers by typing their name, as on the shared link; the form says so.
  */
 export function usePersonalInvitation(code) {
   const invitedPeople = ref([])
   /** To the couple's own questions, from an earlier reply. */
   const previousAnswers = ref([])
+  /** 'refused' — withdrawn or made up; 'failed' — could not be read, a reload may help. */
+  const linkState = ref('')
 
   async function load() {
     if (!code) return
-    const opened = await guestLinksService.open(code).catch(() => null)
+    const opened = await guestLinksService.open(code).catch((e) => {
+      linkState.value = (e?.status ?? e?.response?.status) === 403 ? 'refused' : 'failed'
+      return null
+    })
     previousAnswers.value = opened?.answers || []
     invitedPeople.value = opened?.people || []
   }
@@ -42,5 +47,5 @@ export function usePersonalInvitation(code) {
     })
   }
 
-  return { invitedPeople, previousAnswers, load, reply }
+  return { invitedPeople, previousAnswers, linkState, load, reply }
 }

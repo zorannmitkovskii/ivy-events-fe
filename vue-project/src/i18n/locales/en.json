@@ -3629,7 +3629,11 @@
     "personComes": "Is coming",
     "alreadyAnswered": "You have already answered. You can change your answer.",
     "linkRefused": "This link no longer works. Ask the hosts for a new one.",
-    "chooseAnswer": "Choose"
+    "chooseAnswer": "Choose",
+    "rsvpOver": "This celebration has already taken place and replies are no longer taken. For anything else, please contact the hosts.",
+    "rsvpLate": "The reply deadline has passed. You can still send your reply, but please tell the hosts as well.",
+    "linkRefusedOpen": "Your personal link is no longer valid. Reply with your full name, or ask the hosts for a new link.",
+    "linkFailed": "Your personal link did not open. Reload the page to reply; if that does not help, please contact the hosts."
   },
   "editCollage": {
     "title": "Collage Photos",

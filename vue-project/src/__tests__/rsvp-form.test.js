@@ -160,7 +160,7 @@ describe('the RSVP request', () => {
 
 describe('an invitation that does not take replies (production, 20.12)', () => {
   it('says so up front and offers no send', () => {
-    const wrapper = mount(RsvpForm, { props: { send: vi.fn(), eventInactive: true }, global: { plugins: [i18n] } })
+    const wrapper = mount(RsvpForm, { props: { send: vi.fn(), eventInactive: true, notice: en.invitation.rsvpClosed }, global: { plugins: [i18n] } })
     expect(wrapper.find('[data-testid="rsvp-closed"]').text()).toBe(en.invitation.rsvpClosed)
     expect(wrapper.find('button[type="submit"]').attributes('disabled')).toBeDefined()
   })

@@ -198,7 +198,8 @@
             :border-radius="rsvpConfig.borderRadius"
             :max-guests="rsvpConfig.maxGuests"
             :contact-method="rsvpConfig.contactMethod"
-            :event-inactive="eventNotActive"
+            :event-inactive="rsvpState.closed"
+            :notice="rsvpState.text"
             :invited-people="invitedPeople"
             :custom-questions="rsvpConfig.customQuestions"
             :asks-meals="rsvpConfig.asksMeals !== false"
@@ -227,6 +228,7 @@ import { useInvitationEditor } from '@/composables/invitation/useInvitationEdito
 import { HERO_COMPONENTS, DETAILS_COMPONENTS, SCHEDULE_COMPONENTS, STORY_COMPONENTS } from '@/components/invitations/wedding/heroes/index.js';
 import { formatWeddingDateFull } from '@/utils/date.js';
 import { readableText } from '@/utils/contrast.js';
+import { eventOver, repliesLate, rsvpNotice } from '@/utils/rsvpNotice';
 import { useAnimatedInvitation } from '@/composables/invitation/useAnimatedInvitation';
 
 // Shared component imports
@@ -288,7 +290,7 @@ const {
   isEditMode, activeRootSection, isDraftPreview,
   isSectionVisible, sectionHasContent, isPrivate, isDesignDemo, detailCards, shownDetails, backendData,
   rootStyle, shadows, contrastCardBg,
-  onRsvpSubmit, invitedPeople, previousAnswers, t,
+  onRsvpSubmit, invitedPeople, previousAnswers, linkState, t,
 } = inv;
 
 // The wedding day in the language the invitation is open in, with the
@@ -343,6 +345,19 @@ const eventNotActive = computed(() => {
   return s && s !== 'ACTIVE';
 });
 
+// What the guest is told about replying; the editor and its previews keep only the closed state.
+const rsvpState = computed(() => {
+  const { timezone, date, endDate } = backendData.value?.event || {};
+  const guest = !!backendData.value?.event && !isEditMode.value && !isEmbedPreview.value && !isGuestPreview.value;
+  const notice = rsvpNotice({
+    inactive: !!eventNotActive.value,
+    over: guest && eventOver(date, timezone) && !(endDate && !eventOver(endDate, timezone)),
+    late: guest && repliesLate(rsvpConfig.deadline, timezone),
+    link: guest ? linkState.value : '',
+  });
+  return { closed: !!notice?.closed, text: notice ? t(notice.key) : '' };
+});
+
 // The editor's state and handlers (useInvitationEditor), drawn by
 // InvitationEditor. Created here, so its watchers and hooks keep their place
 // in this page's setup. `editLayoutRef` is the editor component (INV-103).
@@ -354,7 +369,7 @@ const { editLayoutRef } = editor;
 // The animated designs (src/animated): what their page is drawn from.
 const isVideo = isVideoVisit(route);
 const { isAnimated, animated } = useAnimatedInvitation({
-  inv, designId, isGuestPreview, eventNotActive, isVideo,
+  inv, designId, isGuestPreview, rsvpState, isVideo,
   send: (payload) => (isEmbedPreview.value || isGuestPreview.value ? sendSampleRsvp() : onRsvpSubmit(payload, { stay: true })),
 });
 

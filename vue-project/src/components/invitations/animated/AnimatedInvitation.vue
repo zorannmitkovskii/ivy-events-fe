@@ -67,6 +67,7 @@ const props = defineProps({
   asksMeals: { type: Boolean, default: true },
   previousAnswers: { type: Array, default: () => [] },
   rsvpClosed: { type: Boolean, default: false },
+  rsvpNotice: { type: String, default: '' },
   /** Sends a reply; resolves once it is stored (as RsvpForm's). */
   send: { type: Function, required: true },
   /** The song's id (config/musicTracks.js): its author is named at the bottom. */
@@ -165,7 +166,7 @@ async function drawPage() {
         hint: t('invitation.scratch.hint'), show: t('invitation.scratch.show'), first: t('invitation.scratch.first'), edit: props.isEditMode,
       } : null,
       rsvp: {
-        people: plain(props.invitedPeople), max: props.maxGuests, closed: props.rsvpClosed, send: sendReply,
+        people: plain(props.invitedPeople), max: props.maxGuests, closed: props.rsvpClosed, notice: props.rsvpNotice, send: sendReply,
         meals: props.asksMeals, questions: plain(props.questions), answers: plain(props.previousAnswers),
       },
     }), props.title);
@@ -404,7 +405,7 @@ onBeforeUnmount(() => {
 watch(
   () => JSON.stringify([
     props.design, props.variant, props.sign, props.scratch, props.lang, props.content, props.dear, props.hide, props.photo, props.photos,
-    props.isEditMode, props.invitedPeople, props.maxGuests, props.rsvpClosed, props.asksMeals, props.questions, props.previousAnswers,
+    props.isEditMode, props.invitedPeople, props.maxGuests, props.rsvpClosed, props.rsvpNotice, props.asksMeals, props.questions, props.previousAnswers,
   ]),
   redraw,
 );

@@ -366,7 +366,11 @@
         const all = form.querySelectorAll('[data-question]'), last = all[all.length - 1];
         (last || form.elements['via']?.closest('label') || add).after(l);
       });
-      if (R.closed) { showErr('Одговорите сè уште не се отворени.'); form.querySelector('[type=submit]').disabled = true; }
+      if (R.notice) { // затворено, задоцнето или повлечен линк: кажано пред да се пополнува
+        const p = document.createElement('p'); p.setAttribute('role', 'status'); p.dataset.pkNotice = ''; p.textContent = R.notice;
+        p.style.cssText = 'margin:0 0 18px;font-size:1em;line-height:1.5;grid-column:1/-1'; form.prepend(p);
+      }
+      if (R.closed) { if (!R.notice) showErr('Одговорите сè уште не се отворени.'); form.querySelector('[type=submit]').disabled = true; }
     }
 
     const pick = a => {

@@ -293,7 +293,7 @@ export function useWeddingInvitation(preset) {
     onDetailsAdd, onDetailsEdit, onDetailsDelete,
     onAgendaAdd, onAgendaEdit, onAgendaDelete,
     onOurStoryAdd, onOurStoryEdit, onOurStoryDelete,
-    onRsvpSubmit, invitedPeople: personal.invitedPeople, previousAnswers: personal.previousAnswers,
+    onRsvpSubmit, invitedPeople: personal.invitedPeople, previousAnswers: personal.previousAnswers, linkState: personal.linkState,
 
     // Utilities
     t, formatDate, formatTime,
