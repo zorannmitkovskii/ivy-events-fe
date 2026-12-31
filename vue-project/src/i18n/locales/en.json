@@ -5103,7 +5103,12 @@
       "AGENCY_CALENDAR_EXPORTED": "Calendar downloaded",
       "SCHEDULE_OVERLAP_KEPT": "Overlapping time kept",
       "EVENT_TEMPLATE_APPLIED": "Event template applied",
-      "EVENT_TEMPLATE_SAVED": "Event template saved"
+      "EVENT_TEMPLATE_SAVED": "Event template saved",
+      "TASK_REMINDER_RULE_SAVED": "Reminder rule saved",
+      "TASK_REMINDER_RULE_PAUSED": "Reminder rule paused",
+      "TASK_REMINDER_RULE_RESUMED": "Reminder rule resumed",
+      "TASK_REMINDER_RULE_DELETED": "Reminder rule deleted",
+      "TASK_REMINDER_RETRIED": "Task reminder sent again"
     },
     "entities": {
       "event": "Event",
@@ -7986,7 +7991,8 @@
         "notifications": "Notifications",
         "plan": "Plan",
         "profile": "Profile",
-        "history": "History"
+        "history": "History",
+        "reminders": "Reminders"
       },
       "timezone": "Time zone",
       "currency": "Budget currency",
@@ -8106,7 +8112,8 @@
       "EVENT_CONNECTED_AGENCY": "The client gave you {eventName} to plan",
       "APPROVAL_GIVEN": "The client approved: {title} ({eventName})",
       "APPROVAL_REFUSED": "The client did not approve: {title} ({eventName})",
-      "ACCESS_GONE": "You no longer have access to what this notification is about."
+      "ACCESS_GONE": "You no longer have access to what this notification is about.",
+      "TASK_OVERDUE": "Past its deadline: {taskTitle} ({eventName})"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -11144,5 +11151,72 @@
       "quietUntil": "The quiet hours need a different start and end.",
       "digestAt": "The daily summary falls inside the quiet hours. Choose another time."
     }
+  },
+  "reminderRules": {
+    "title": "Task reminders",
+    "lead": "The rules apply to all of the agency's events. Each reminder is sent once.",
+    "add": "Add rule",
+    "edit": "Edit rule",
+    "none": "No rules yet. The first could be: 3 days before the deadline, to the person responsible.",
+    "paused": "paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "to": {
+      "ASSIGNEE": "to the person responsible for the task",
+      "LEAD": "to the person leading the event"
+    },
+    "next": "Next: {when}",
+    "nobody": "nobody",
+    "more": "and {n} more",
+    "nothing": "No task falls under this rule for now.",
+    "history": "History",
+    "noHistory": "No reminders to show.",
+    "state": {
+      "ALL": "All",
+      "SENT": "Sent",
+      "SKIPPED": "Skipped",
+      "FAILED": "Failed",
+      "WAITING": "E-mail waiting"
+    },
+    "reason": {
+      "NOBODY": "The task has nobody responsible, or the event has nobody leading it.",
+      "NO_ACCESS": "This person no longer has access to the event.",
+      "ALREADY_TOLD": "They were already reminded of this task the same day.",
+      "TURNED_OFF": "This person has turned off notifications about deadlines.",
+      "TASK_CLOSED": "The task is closed.",
+      "NO_LONGER_TRUE": "The e-mail did not go: the task was closed, access was lost or the notification was turned off.",
+      "ERROR": "Something went wrong while sending.",
+      "MAIL": "The e-mail could not be sent."
+    },
+    "again": "Send again",
+    "sentAgain": "The reminder is being sent again.",
+    "stopped": "The task is already closed, so the reminder is not sent.",
+    "name": "Rule name",
+    "when": "When",
+    "days": "Days",
+    "sendAt": "At what time",
+    "recipient": "To whom",
+    "status": "Task status",
+    "anyStatus": "Any open task",
+    "only": {
+      "PENDING": "Only not started",
+      "IN_PROGRESS": "Only in progress"
+    },
+    "assignee": "Whose tasks",
+    "anyone": "Everybody's",
+    "tasksOf": "Tasks of {name}",
+    "side": {
+      "BEFORE": "Before the deadline",
+      "ON": "On the day of the deadline",
+      "AFTER": "After the deadline"
+    },
+    "before": "{n} days before the deadline",
+    "after": "{n} days after the deadline",
+    "channelHint": "The time is in the {zone} zone. Everybody gets the reminder the way they chose in their own notifications.",
+    "needName": "Write a name for the rule.",
+    "needDays": "Enter a whole number from 1 to {max}.",
+    "needHour": "Choose a time between 06:00 and 20:00.",
+    "removeTitle": "Delete rule",
+    "removeText": "“{name}” will be deleted. The history stays."
   }
 }

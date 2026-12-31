@@ -5103,7 +5103,12 @@
       "AGENCY_CALENDAR_EXPORTED": "U shkarkua kalendari",
       "SCHEDULE_OVERLAP_KEPT": "U mbajt një orar që mbivendoset",
       "EVENT_TEMPLATE_APPLIED": "U përdor shabllon për ngjarje",
-      "EVENT_TEMPLATE_SAVED": "U ruajt shabllon për ngjarje"
+      "EVENT_TEMPLATE_SAVED": "U ruajt shabllon për ngjarje",
+      "TASK_REMINDER_RULE_SAVED": "Rregulli i kujtesës u ruajt",
+      "TASK_REMINDER_RULE_PAUSED": "Rregulli i kujtesës u ndal përkohësisht",
+      "TASK_REMINDER_RULE_RESUMED": "Rregulli i kujtesës vazhdoi",
+      "TASK_REMINDER_RULE_DELETED": "Rregulli i kujtesës u fshi",
+      "TASK_REMINDER_RETRIED": "Kujtesa e detyrës u dërgua përsëri"
     },
     "entities": {
       "event": "Ngjarje",
@@ -7986,7 +7991,8 @@
         "notifications": "Njoftimet",
         "plan": "Paketa",
         "profile": "Profili",
-        "history": "Historiku"
+        "history": "Historiku",
+        "reminders": "Kujtesat"
       },
       "timezone": "Zona kohore",
       "currency": "Monedha e buxhetit",
@@ -8106,7 +8112,8 @@
       "EVENT_CONNECTED_AGENCY": "Klienti jua besoi eventin {eventName}",
       "APPROVAL_GIVEN": "Klienti miratoi: {title} ({eventName})",
       "APPROVAL_REFUSED": "Klienti nuk miratoi: {title} ({eventName})",
-      "ACCESS_GONE": "Nuk keni më qasje në përmbajtjen e këtij njoftimi."
+      "ACCESS_GONE": "Nuk keni më qasje në përmbajtjen e këtij njoftimi.",
+      "TASK_OVERDUE": "Kaloi afati: {taskTitle} ({eventName})"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -11144,5 +11151,72 @@
       "quietUntil": "Fillimi dhe fundi i orëve të qeta duhet të jenë të ndryshëm.",
       "digestAt": "Përmbledhja ditore bie brenda orëve të qeta. Zgjidhni një orë tjetër."
     }
+  },
+  "reminderRules": {
+    "title": "Kujtesat për detyra",
+    "lead": "Rregullat vlejnë për të gjitha ngjarjet e agjencisë. Çdo kujtesë dërgohet një herë.",
+    "add": "Shto rregull",
+    "edit": "Ndrysho rregullin",
+    "none": "Ende nuk ka rregulla. I pari mund të jetë: 3 ditë para afatit, për personin përgjegjës.",
+    "paused": "në pauzë",
+    "pause": "Ndalo përkohësisht",
+    "resume": "Vazhdo",
+    "to": {
+      "ASSIGNEE": "për personin përgjegjës për detyrën",
+      "LEAD": "për personin që drejton ngjarjen"
+    },
+    "next": "Radha tjetër: {when}",
+    "nobody": "askush",
+    "more": "dhe {n} të tjera",
+    "nothing": "Për momentin asnjë detyrë nuk përfshihet në këtë rregull.",
+    "history": "Historiku",
+    "noHistory": "Nuk ka kujtesa për t'u shfaqur.",
+    "state": {
+      "ALL": "Të gjitha",
+      "SENT": "Dërguar",
+      "SKIPPED": "Anashkaluar",
+      "FAILED": "Dështuar",
+      "WAITING": "E-maili pret"
+    },
+    "reason": {
+      "NOBODY": "Detyra nuk ka person përgjegjës, ose ngjarja nuk ka drejtues.",
+      "NO_ACCESS": "Ky person nuk ka më qasje në ngjarje.",
+      "ALREADY_TOLD": "U kujtua tashmë për këtë detyrë në të njëjtën ditë.",
+      "TURNED_OFF": "Ky person i ka çaktivizuar njoftimet për afatet.",
+      "TASK_CLOSED": "Detyra është mbyllur.",
+      "NO_LONGER_TRUE": "E-maili nuk u dërgua: detyra u mbyll, qasja u humb ose njoftimi u çaktivizua.",
+      "ERROR": "Ndodhi një gabim gjatë dërgimit.",
+      "MAIL": "E-maili nuk mund të dërgohej."
+    },
+    "again": "Dërgo përsëri",
+    "sentAgain": "Kujtesa po dërgohet përsëri.",
+    "stopped": "Detyra është mbyllur tashmë, ndaj kujtesa nuk dërgohet.",
+    "name": "Emri i rregullit",
+    "when": "Kur",
+    "days": "Ditë",
+    "sendAt": "Në çfarë ore",
+    "recipient": "Kujt",
+    "status": "Statusi i detyrës",
+    "anyStatus": "Çdo detyrë e papërfunduar",
+    "only": {
+      "PENDING": "Vetëm të pafilluara",
+      "IN_PROGRESS": "Vetëm në vazhdim"
+    },
+    "assignee": "Detyrat e kujt",
+    "anyone": "Të të gjithëve",
+    "tasksOf": "Detyrat e {name}",
+    "side": {
+      "BEFORE": "Para afatit",
+      "ON": "Në ditën e afatit",
+      "AFTER": "Pas afatit"
+    },
+    "before": "{n} ditë para afatit",
+    "after": "{n} ditë pas afatit",
+    "channelHint": "Ora është në zonën {zone}. Secili e merr kujtesën siç ka zgjedhur te njoftimet e veta.",
+    "needName": "Shkruani një emër për rregullin.",
+    "needDays": "Shkruani një numër të plotë nga 1 deri në {max}.",
+    "needHour": "Zgjidhni një orë ndërmjet 06:00 dhe 20:00.",
+    "removeTitle": "Fshi rregullin",
+    "removeText": "„{name}“ do të fshihet. Historiku mbetet."
   }
 }

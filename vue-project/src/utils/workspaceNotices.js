@@ -28,6 +28,7 @@ const NOTICES = {
   BOOKING_CANCELLED_CRITICAL_AGENCY: ['SCHEDULE', overview],
   TASK_BEFORE: ['DEADLINE', task],
   TASK_TODAY: ['DEADLINE', task],
+  TASK_OVERDUE: ['DEADLINE', task],
   AGENCY_TASKS_OVERDUE: ['DEADLINE', () => ({ path: 'agency/tasks' })],
   AGENCY_EVENT_DEADLINE: ['DEADLINE', overview],
   AGENCY_SITE_INQUIRY: ['REQUEST', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],

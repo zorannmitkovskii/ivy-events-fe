@@ -125,6 +125,7 @@
         <p v-if="prefsError" class="error" role="alert">{{ prefsError }}</p>
       </form>
       <div v-if="active === 'notifications'" class="pane"><MyNotifications /></div>
+      <div v-if="active === 'reminders'" class="pane"><ReminderRules /></div>
 
       <!-- Plan: read from the agency's subscription; changing it is a
            billing flow of its own. -->
@@ -160,6 +161,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import AgencyProfileForm from '@/components/agency/AgencyProfileForm.vue'
+import ReminderRules from '@/components/agency/ReminderRules.vue'
 import MyNotifications from '@/components/agency/MyNotifications.vue'
 import AgencyHistory from '@/components/agency/AgencyHistory.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
@@ -172,7 +174,7 @@ import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 
 const { isOwner } = useAgencyRole()
 /** The business profile and the history are the owner's alone. */
-const TABS = computed(() => ['general', ...(isOwner.value ? ['profile'] : []), 'brand', 'notifications', 'plan', ...(isOwner.value ? ['history'] : [])])
+const TABS = computed(() => ['general', ...(isOwner.value ? ['profile'] : []), 'brand', 'notifications', ...(isOwner.value ? ['reminders'] : []), 'plan', ...(isOwner.value ? ['history'] : [])])
 /** Each switch on the notifications tab, and the field it saves to. */
 const NOTIFICATIONS = [
   { key: 'overdue', field: 'notifyOverdueTasks' },
