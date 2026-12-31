@@ -8414,7 +8414,9 @@
       "email": "Контакт",
       "location": "Локација",
       "fallbackTitle": "Раскажете ни што планирате.",
-      "phone": "Телефон"
+      "phone": "Телефон",
+      "cities": "Работиме во",
+      "languages": "Јазици"
     },
     "form": {
       "title": "Вашиот настан",
@@ -8492,7 +8494,8 @@
         "chapters": "Поглавја",
         "process": "Процес",
         "formats": "Формати",
-        "contact": "Контакт"
+        "contact": "Контакт",
+        "reach": "Градови и јазици"
       },
       "fields": {
         "eyebrow": "Мал наднаслов",
@@ -8518,7 +8521,9 @@
         "email": "Е-пошта",
         "phone": "Телефон",
         "seoTitle": "SEO наслов",
-        "seoDescription": "SEO опис"
+        "seoDescription": "SEO опис",
+        "cities": "Градови во кои работите",
+        "languages": "Јазици на кои работите"
       },
       "keywordsHint": "Одделени со запирка, најмногу {max}.",
       "addItem": "Додај",
@@ -8557,7 +8562,11 @@
       "namePlaceholder": "Вашата агенција",
       "saved": "Зачувано.",
       "publishedNotice": "Сајтот е објавен.",
-      "unpublishedNotice": "Сајтот е тргнат од објава."
+      "unpublishedNotice": "Сајтот е тргнат од објава.",
+      "savedDraft": "Зачувано како нацрт. Посетителите ќе го видат откако ќе ги објавите измените.",
+      "changedHint": "Има измени што уште не се објавени.",
+      "publishChanges": "Објави ги измените",
+      "willBeAt": "Ќе биде на адреса {address}."
     }
   },
   "vendorOwner": {

@@ -47,6 +47,7 @@
             v-else
             v-model:settings="settings"
             :published="view.published"
+            :changed="view.changed"
             :public-path="publicPath"
             :host="view.host || ''"
             :busy="busy"
@@ -97,6 +98,7 @@ import SiteContentEditor from '@/components/agency/site-editor/SiteContentEditor
 import SiteProjectsEditor from '@/components/agency/site-editor/SiteProjectsEditor.vue'
 import SiteTagsPicker from '@/components/agency/site-editor/SiteTagsPicker.vue'
 import SitePublishPanel from '@/components/agency/site-editor/SitePublishPanel.vue'
+import { publicFields } from '@/components/agency/microsite/siteView'
 import { normalizeContent } from '@/components/agency/site-editor/normalizeContent'
 import { agencySiteService } from '@/services/agencySite.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -128,8 +130,7 @@ const publicPath = computed(() => (view.value?.slug ? `/${lang.value}/a/${view.v
 
 /** What the preview draws: the saved view with every unsaved draft laid over it. */
 const previewSite = computed(() => ({
-  ...(view.value || {}),
-  ...settings.value,
+  ...publicFields({ ...(view.value || {}), ...settings.value }),
   name: settings.value.name || t('agencySite.editor.namePlaceholder'),
   model: model.value,
   content: content.value,
@@ -153,7 +154,7 @@ async function run(action, doneMessage) {
   notice.value = ''
   try {
     adopt(await action())
-    notice.value = doneMessage
+    notice.value = view.value.published && view.value.changed ? t('agencySite.editor.savedDraft') : doneMessage
   } catch (e) {
     error.value = getErrorMessage(e)
   } finally {

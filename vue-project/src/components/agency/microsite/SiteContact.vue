@@ -10,13 +10,16 @@
 /** The agency's public contact, the same on every model of its page. */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { languageName } from "./siteView";
 
 const props = defineProps({ site: { type: Object, required: true } });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const lines = computed(() => [
   { key: "email", value: props.site.email },
   { key: "phone", value: props.site.phone },
   { key: "location", value: [props.site.address, props.site.city].filter(Boolean).join(", ") },
+  { key: "cities", value: (props.site.content?.cities || []).join(", ") },
+  { key: "languages", value: (props.site.content?.languages || []).map((code) => languageName(code, locale.value)).join(", ") },
 ].filter((line) => line.value));
 </script>

@@ -17,6 +17,39 @@ export function firstPhoto(project) {
   return project?.media?.[0]?.url ?? null
 }
 
+/** An item somebody added and never filled in is not a section of the page. */
+const said = (...words) => words.some((word) => String(word ?? '').trim())
+
+/** The copy without its empty items, so a section with nothing in it is not drawn. */
+export function filled(content) {
+  const list = (items, keep) => (items || []).filter((item) => item && keep(item))
+  return {
+    ...content,
+    keywords: list(content?.keywords, said),
+    serviceItems: list(content?.serviceItems, (item) => said(item.name, item.description)),
+    chapters: list(content?.chapters, (item) => said(item.title, item.text)),
+    steps: list(content?.steps, (item) => said(item.title, item.description)),
+    formatItems: list(content?.formatItems, (item) => said(item.title, item.description)),
+    cities: list(content?.cities, said),
+    languages: list(content?.languages, said),
+  }
+}
+
+/** What a visitor is sent and nothing else: the preview is drawn from this, never from the draft itself. */
+const PUBLIC_FIELDS = ['slug', 'name', 'model', 'content', 'imageUrls', 'email', 'phone', 'address', 'city', 'tags']
+export function publicFields(draft) {
+  return Object.fromEntries(PUBLIC_FIELDS.map((field) => [field, draft?.[field]]))
+}
+
+/** "sq" → "албански", in the reader's language. */
+export function languageName(code, locale) {
+  try {
+    return new Intl.DisplayNames([locale], { type: 'language' }).of(code) || code
+  } catch {
+    return code
+  }
+}
+
 /** 1 → "01", as the designs number services and steps. */
 export function pad(index) {
   return String(index + 1).padStart(2, '0')

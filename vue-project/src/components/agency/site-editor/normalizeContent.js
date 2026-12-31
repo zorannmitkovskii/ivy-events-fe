@@ -5,7 +5,7 @@
  * <p>A deep copy, so editing the draft never touches the saved view.
  */
 const BLOCKS = ['hero', 'services', 'projects', 'statement', 'process', 'formats', 'contact']
-const LISTS = ['keywords', 'serviceItems', 'chapters', 'steps', 'formatItems']
+const LISTS = ['keywords', 'serviceItems', 'chapters', 'steps', 'formatItems', 'cities', 'languages']
 
 export function normalizeContent(content) {
   const copy = JSON.parse(JSON.stringify(content || {}))

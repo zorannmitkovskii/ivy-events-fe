@@ -137,6 +137,20 @@ describe('the agency site editor', () => {
     expect(wrapper.find('.se-status').text()).toContain('/en/a/ivena')
   })
 
+  it('says when the draft is ahead of the published page, and publishes the changes', async () => {
+    service.view.mockResolvedValue(saved({ published: true, changed: true }))
+    service.publish.mockResolvedValue(saved({ published: true, changed: false }))
+    const wrapper = await render()
+    await tab(wrapper, 'SEO & publishing').trigger('click')
+
+    expect(wrapper.find('.se-status').text()).toContain('not published yet')
+    await wrapper.find('.se-status .btn-primary').trigger('click')
+    await flushPromises()
+
+    expect(service.publish).toHaveBeenCalledWith(true)
+    expect(wrapper.find('.se-status .btn-primary').exists()).toBe(false)
+  })
+
   it('shows the server refusal, such as a taken address', async () => {
     service.saveSettings.mockRejectedValue({ status: 409, message: 'The address is taken.' })
     const wrapper = await render()

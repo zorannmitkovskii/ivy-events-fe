@@ -25,9 +25,26 @@
       <div v-else-if="section.key === 'keywords'" class="se-fields">
         <label class="se-field wide">
           <span>{{ t('agencySite.editor.fields.keywords') }}</span>
-          <input :value="(content.keywords || []).join(', ')" @change="setKeywords($event.target.value)" />
+          <input :value="(content.keywords || []).join(', ')" @change="content.keywords = words($event.target.value, MAX_KEYWORDS)" />
           <small>{{ t('agencySite.editor.keywordsHint', { max: MAX_KEYWORDS }) }}</small>
         </label>
+      </div>
+
+      <!-- Where and in what languages the agency works -->
+      <div v-else-if="section.key === 'reach'" class="se-fields">
+        <label class="se-field wide">
+          <span>{{ t('agencySite.editor.fields.cities') }}</span>
+          <input :value="content.cities.join(', ')" @change="content.cities = words($event.target.value, MAX_CITIES)" />
+          <small>{{ t('agencySite.editor.keywordsHint', { max: MAX_CITIES }) }}</small>
+        </label>
+        <fieldset class="se-languages wide">
+          <legend>{{ t('agencySite.editor.fields.languages') }}</legend>
+          <label v-for="code in LANGUAGES" :key="code">
+            <input v-model="content.languages" type="checkbox" :value="code"
+                   :disabled="content.languages.length >= MAX_LANGUAGES && !content.languages.includes(code)" />
+            {{ languageName(code, locale) }}
+          </label>
+        </fieldset>
       </div>
 
       <template v-else>
@@ -91,6 +108,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SiteImageField from './SiteImageField.vue'
+import { languageName } from '@/components/agency/microsite/siteView'
 
 const props = defineProps({
   model: { type: String, default: 'CLASSIC' },
@@ -109,6 +127,9 @@ const MAX_TITLE = 140
 const MAX_TEXT = 600
 const MAX_SYMBOL = 4
 const MAX_KEYWORDS = 6
+const MAX_CITIES = 12
+const MAX_LANGUAGES = 8
+const LANGUAGES = ['mk', 'sq', 'en', 'sr', 'tr', 'bg', 'el', 'de', 'it', 'fr']
 
 const ALL = ['CLASSIC', 'PORTFOLIO', 'EDITORIAL', 'CORPORATE']
 const HERO_FIELDS = ['eyebrow', 'title', 'titleAccent', 'text', 'ctaLabel', 'secondaryLabel', 'caption', 'captionNote']
@@ -126,9 +147,10 @@ const SECTIONS = [
   { key: 'process', block: 'process', list: 'steps', fields: ['title', 'description'], max: 6, models: ['CLASSIC', 'EDITORIAL', 'CORPORATE'] },
   { key: 'formats', block: 'formats', list: 'formatItems', fields: ['title', 'description', 'imageKey'], max: 6, models: ['CORPORATE'] },
   { key: 'contact', block: 'contact', models: ALL },
+  { key: 'reach', models: ALL },
 ]
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const visibleSections = computed(() => SECTIONS.filter((section) => section.models.includes(props.model)))
 
@@ -152,8 +174,8 @@ function removeItem(key, index) {
   list(key).splice(index, 1)
 }
 
-function setKeywords(raw) {
-  content.value.keywords = raw.split(',').map((word) => word.trim()).filter(Boolean).slice(0, MAX_KEYWORDS)
+function words(raw, max) {
+  return raw.split(',').map((word) => word.trim()).filter(Boolean).slice(0, max)
 }
 
 function setImage(target, image) {
@@ -220,6 +242,30 @@ function setImage(target, image) {
 .se-field small {
   color: var(--ink-3);
   font-size: 12px;
+}
+
+.se-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+
+.se-languages legend {
+  margin-bottom: 6px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.se-languages label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
 }
 
 .se-items {

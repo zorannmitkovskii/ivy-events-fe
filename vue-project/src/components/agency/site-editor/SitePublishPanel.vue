@@ -5,11 +5,17 @@
       <span v-if="published && publicPath">
         <RouterLink :to="publicPath" target="_blank" rel="noopener">{{ publicPath }}</RouterLink>
         <template v-if="host"> · {{ host }}</template>
+        <em v-if="changed">{{ t('agencySite.editor.changedHint') }}</em>
       </span>
-      <span v-else>{{ t('agencySite.editor.draftHint') }}</span>
-      <button type="button" class="btn btn-sm" :class="published ? 'btn-ghost' : 'btn-primary'" :disabled="busy"
-              @click="$emit('publish', !published)">
-        {{ published ? t('agencySite.editor.unpublish') : t('agencySite.editor.publish') }}
+      <span v-else>
+        {{ t('agencySite.editor.draftHint') }}
+        <template v-if="host">{{ t('agencySite.editor.willBeAt', { address: host }) }}</template>
+      </span>
+      <button v-if="!published || changed" type="button" class="btn btn-sm btn-primary" :disabled="busy" @click="$emit('publish', true)">
+        {{ published ? t('agencySite.editor.publishChanges') : t('agencySite.editor.publish') }}
+      </button>
+      <button v-if="published" type="button" class="btn btn-sm btn-ghost" :disabled="busy" @click="$emit('publish', false)">
+        {{ t('agencySite.editor.unpublish') }}
       </button>
     </div>
 
@@ -67,6 +73,8 @@ import { RouterLink } from 'vue-router'
 
 defineProps({
   published: { type: Boolean, default: false },
+  /** The draft says something visitors do not see yet. */
+  changed: { type: Boolean, default: false },
   publicPath: { type: String, default: '' },
   host: { type: String, default: '' },
   busy: { type: Boolean, default: false },
@@ -99,6 +107,12 @@ const { t } = useI18n()
 .se-status span {
   flex: 1;
   color: var(--ink-3);
+}
+
+.se-status em {
+  display: block;
+  color: var(--ink-2, var(--ink-3));
+  font-style: normal;
 }
 
 .se-fields {

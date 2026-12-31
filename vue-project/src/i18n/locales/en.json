@@ -8414,7 +8414,9 @@
       "email": "Contact",
       "location": "Location",
       "fallbackTitle": "Tell us what you are planning.",
-      "phone": "Phone"
+      "phone": "Phone",
+      "cities": "We work in",
+      "languages": "Languages"
     },
     "form": {
       "title": "Your event",
@@ -8492,7 +8494,8 @@
         "chapters": "Chapters",
         "process": "Process",
         "formats": "Formats",
-        "contact": "Contact"
+        "contact": "Contact",
+        "reach": "Cities and languages"
       },
       "fields": {
         "eyebrow": "Eyebrow",
@@ -8518,7 +8521,9 @@
         "email": "Email",
         "phone": "Phone",
         "seoTitle": "SEO title",
-        "seoDescription": "SEO description"
+        "seoDescription": "SEO description",
+        "cities": "Cities you work in",
+        "languages": "Languages you work in"
       },
       "keywordsHint": "Comma-separated, at most {max}.",
       "addItem": "Add",
@@ -8557,7 +8562,11 @@
       "namePlaceholder": "Your agency",
       "saved": "Saved.",
       "publishedNotice": "The site is published.",
-      "unpublishedNotice": "The site is no longer published."
+      "unpublishedNotice": "The site is no longer published.",
+      "savedDraft": "Saved as a draft. Visitors will see it once you publish the changes.",
+      "changedHint": "There are changes that are not published yet.",
+      "publishChanges": "Publish the changes",
+      "willBeAt": "It will be at {address}."
     }
   },
   "vendorOwner": {

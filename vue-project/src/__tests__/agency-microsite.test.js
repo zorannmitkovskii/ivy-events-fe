@@ -74,6 +74,15 @@ describe('the four layouts', () => {
     expect(wrapper.find('.am-request-form').exists()).toBe(true)
   })
 
+  it('leaves out an item nobody filled in, and the section when none is left', () => {
+    const content = { ...site().content, serviceItems: [{ name: ' ', description: null }], cities: ['Ohrid'], languages: ['mk'] }
+    const wrapper = render({ site: site({ content }) })
+
+    expect(wrapper.find('.am-service-grid').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="site-contact"]').text()).toContain('Ohrid')
+    expect(wrapper.find('[data-testid="site-contact"]').text()).toContain('Macedonian')
+  })
+
   it('falls back to the classic layout for a model it does not know', () => {
     expect(render({ site: site({ model: 'NEON' }) }).classes()).toContain('am-classic')
   })

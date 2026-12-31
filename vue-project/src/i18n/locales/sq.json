@@ -8414,7 +8414,9 @@
       "email": "Kontakt",
       "location": "Vendndodhja",
       "fallbackTitle": "Na tregoni çfarë planifikoni.",
-      "phone": "Telefoni"
+      "phone": "Telefoni",
+      "cities": "Punojmë në",
+      "languages": "Gjuhët"
     },
     "form": {
       "title": "Eventi juaj",
@@ -8492,7 +8494,8 @@
         "chapters": "Kapitujt",
         "process": "Procesi",
         "formats": "Formatet",
-        "contact": "Kontakt"
+        "contact": "Kontakt",
+        "reach": "Qytetet dhe gjuhët"
       },
       "fields": {
         "eyebrow": "Mbititull",
@@ -8518,7 +8521,9 @@
         "email": "Email",
         "phone": "Telefoni",
         "seoTitle": "Titulli SEO",
-        "seoDescription": "Përshkrimi SEO"
+        "seoDescription": "Përshkrimi SEO",
+        "cities": "Qytetet ku punoni",
+        "languages": "Gjuhët në të cilat punoni"
       },
       "keywordsHint": "Të ndara me presje, më së shumti {max}.",
       "addItem": "Shto",
@@ -8557,7 +8562,11 @@
       "namePlaceholder": "Agjencia juaj",
       "saved": "U ruajt.",
       "publishedNotice": "Faqja u publikua.",
-      "unpublishedNotice": "Faqja u hoq nga publikimi."
+      "unpublishedNotice": "Faqja u hoq nga publikimi.",
+      "savedDraft": "U ruajt si draft. Vizitorët do ta shohin pasi t’i publikoni ndryshimet.",
+      "changedHint": "Ka ndryshime që ende nuk janë publikuar.",
+      "publishChanges": "Publiko ndryshimet",
+      "willBeAt": "Do të jetë në adresën {address}."
     }
   },
   "vendorOwner": {

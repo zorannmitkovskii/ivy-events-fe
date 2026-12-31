@@ -33,7 +33,7 @@ import ClassicModel from './ClassicModel.vue'
 import PortfolioModel from './PortfolioModel.vue'
 import EditorialModel from './EditorialModel.vue'
 import CorporateModel from './CorporateModel.vue'
-import { jumpTo } from './siteView'
+import { filled, jumpTo } from './siteView'
 import './agency-microsite.css'
 
 const props = defineProps({
@@ -64,7 +64,7 @@ const layout = computed(() => LAYOUTS[modelKey.value])
 
 const view = computed(() => ({
   ...props.site,
-  content: props.site.content || {},
+  content: filled(props.site.content),
   projects: props.site.projects || [],
   imageUrls: props.site.imageUrls || {},
   tags: props.site.tags || [],
