@@ -18,6 +18,7 @@ import { breadcrumbList } from '../src/utils/breadcrumbs.js'
 import { DEFAULT_CURRENCY, formatMoney } from '../src/utils/agencyFormat.js'
 import { designOfferSchema, faqSchema, HOME_QUESTIONS, offersSchema } from '../src/utils/pageSchemas.js'
 import { GUIDES } from '../src/config/guides.js'
+import { exampleResult } from '../src/utils/seatingExample.js'
 import { similarDesigns } from '../src/utils/similarDesigns.js'
 import {
   amountOf, answeredQuestions, cheapestOf, combinationName, filled, forSale, galleryDifference, galleryExamples, galleryLimits, galleryStatus, generalValues, offerValues, packageName, paymentQuestions, priceText, upgradeValues, upsellValues, weddingCombinations, whoForKeys, withGalleryQuestion,
@@ -164,11 +165,17 @@ export function pagesFor(lang, messages, data, baseUrl) {
 
   /** The guide as SeatingGuidePage.vue shows it. */
   function seatingGuideHtml() {
-    const { byline, needs, example, steps, codes, links } = messages[lang].seatingGuide
+    const { byline, needs, example, steps, result, codes, links } = messages[lang].seatingGuide
+    const places = exampleResult(example.rows, t('seating.unseated'))
+    const sum = (key) => places.reduce((all, row) => all + row[key], 0)
+    const numbers = [...places, { place: result.all, before: sum('before'), after: sum('after') }]
     return [
       paragraph(byline), general.weddingPlanPrice && general.planPrice && general.companyPlanPrice ? paragraph(filled(needs, general)) : '',
-      heading2(example.title), paragraph(example.text), tableHtml(example.head, example.rows),
+      heading2(example.title), paragraph(`${example.tag}. ${example.text}`), tableHtml(example.head, example.rows),
       ...steps.flatMap((step) => [heading2(step.title), paragraph(step.text)]),
+      heading2(result.title), paragraph(result.text),
+      tableHtml([result.place, result.before, result.after], numbers.map((row) => [row.place, String(row.before), String(row.after)])),
+      ...['before', 'after'].map((moment) => `<img src="${escapeHtml(`${baseUrl}/guides/${lang}/seating-${moment}.webp`)}" alt="${escapeHtml(`${example.tag}. ${result[`${moment}Alt`]}`)}">`),
       heading2(codes.title), paragraph(codes.text), list(links.map(({ path, text }) => link(`${url('')}${path}`, text))),
     ].filter(Boolean).join('\n')
   }
@@ -273,6 +280,10 @@ export function pagesFor(lang, messages, data, baseUrl) {
         paragraph(t(`blog.guides.${key}.answer`)), anchor(url(path), t('blog.guidesOpen')),
       ].join('\n')).join('\n')
       schema = crumbs([title, page.path])
+    } else if (page.seoKey === 'about') {
+      heading = t('about.heroTitle')
+      lead = t('about.heroSubtitle')
+      extra = [paragraph(t('about.storyOrigin')), paragraph(t('about.missionText')), anchor(url('raspored-po-masi#guide-example'), t('about.exampleLink'))].join('\n')
     } else if (page.seoKey === 'contact') {
       heading = t('contact.heroTitle')
       extra = [

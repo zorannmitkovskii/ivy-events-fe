@@ -25,6 +25,7 @@
                 <span>{{ $t(stat.labelKey) }}</span>
               </div>
             </div>
+            <p class="example"><router-link :to="{ name: 'seatingGuide', params: { lang }, hash: '#guide-example' }" data-testid="about-example">{{ $t('about.exampleLink') }}</router-link></p>
           </div>
         </div>
       </div>
@@ -92,6 +93,7 @@ const values = [
 </script>
 
 <style scoped>
+.example a {display:inline-block;padding:12px 0;font-weight:600;color:var(--ivy);text-decoration:underline;text-underline-offset:3px}
 .talk {
   display: flex;
   flex-wrap: wrap;

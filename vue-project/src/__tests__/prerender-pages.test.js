@@ -1,8 +1,11 @@
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { STATIC_PAGES, firstParts, pagesFor, translator, withBody, withPreloads, withPriceRange } from '../../scripts/prerender-pages.mjs'
 import { renderHtml } from '../../scripts/prerender-shared.mjs'
 import { CATEGORY_PAGES, categorySlug, designSeoKind } from '@/utils/designSeo'
 import { similarDesigns } from '@/utils/similarDesigns'
+import { exampleResult } from '@/utils/seatingExample'
 import { stylesOf } from '@/config/designStyles'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js'
@@ -335,8 +338,18 @@ it('the seating guide has its table, its five steps and its author, and the wedd
     const { seatingGuide } = messages[lang]
     const guide = page(lang, 'raspored-po-masi').body
     expect(seatingGuide.steps).toHaveLength(5)
+    // R30-17: the numbers a reader checks, the pictures, and the way there from "About".
+    const { example, result } = seatingGuide
+    expect(exampleResult(example.rows, '-').map(({ before, after }) => [before, after])).toEqual([[3, 3], [2, 3], [1, 0]])
+    expect(guide).toContain(`<td>${result.all}</td><td>6</td><td>6</td>`)
+    expect(guide).toContain(example.tag)
+    for (const moment of ['before', 'after']) {
+      expect(guide).toContain(`/guides/${lang}/seating-${moment}.webp`)
+      expect(existsSync(resolve(`public/guides/${lang}/seating-${moment}.webp`))).toBe(true)
+    }
+    expect(page(lang, 'about').body).toContain(`/${lang}/raspored-po-masi#guide-example`)
     for (const text of [seatingGuide.byline, seatingGuide.codes.title, ...seatingGuide.steps.map((step) => step.title)]) expect(guide).toContain(text)
-    expect(guide.match(/<tr>/g)).toHaveLength(7)
+    expect(guide.match(/<tr>/g)).toHaveLength(7 + 5)
     expect(page(lang, 'designs', 'wedding').body).toContain(`${BASE}/${lang}/raspored-po-masi`)
     expect(page(lang, 'designs', 'birthday').body).not.toContain('raspored-po-masi')
   }

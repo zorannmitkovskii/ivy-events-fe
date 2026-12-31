@@ -3108,7 +3108,8 @@
     "statCity": "Shkup",
     "statLanguages": "maqedonisht, anglisht dhe shqip",
     "tryCta": "Provo një ftesë",
-    "partnerCta": "Bisedo për partneritet"
+    "partnerCta": "Bisedo për partneritet",
+    "exampleLink": "Kontrolloni me një shembull: 6 të ftuar prove, nga tabela te vendosja në tavolina"
   },
   "terms": {
     "title": "Kushtet dhe Rregullat",
@@ -9841,7 +9842,7 @@
   "seatingGuide": {
     "title": "Të ftuar nga Excel, radhitje sipas tavolinave dhe QR në hyrje",
     "lead": "Një ngjarje provë nga fillimi deri në fund: importoni të ftuarit, i radhitni në tavolina, i ftuari e gjen tavolinën me emër dhe në hyrje e skanoni kodin e tij.",
-    "byline": "Përgatiti: ekipi i Ivy Events. Kontrolli i fundit: 30.12.2026.",
+    "byline": "Përgatiti: ekipi i Ivy Events. Kontrolli i fundit: 31.12.2026.",
     "needs": "Për dasmë ju duhet paketa {weddingPlan} për {weddingPlanPrice}: i përfshin të gjithë hapat. Hapat 1, 2 dhe 3 janë edhe në „{plan}“ për {planPrice} (ditëlindje, maturë, diplomim) dhe në „{companyPlan}“ për {companyPlanPrice} (ngjarje biznesi).",
     "example": {
       "title": "Ngjarje provë: 6 të ftuar, 2 tavolina",
@@ -9884,7 +9885,8 @@
         ]
       ],
       "download": "Shkarko tabelën (CSV)",
-      "file": "te-ftuar-prove"
+      "file": "te-ftuar-prove",
+      "tag": "Të dhëna prove"
     },
     "steps": [
       {
@@ -9927,7 +9929,17 @@
         "text": "Ftesa për dasmë"
       }
     ],
-    "link": "Udhëzues: të ftuar nga Excel, tavolina dhe QR në hyrje"
+    "link": "Udhëzues: të ftuar nga Excel, tavolina dhe QR në hyrje",
+    "result": {
+      "title": "Kontrolloni numrat",
+      "text": "Pas importimit pesë veta kanë tavolinë, kurse Petar jo. Pasi ta zhvendosni në Tavolinën 2, të gjashtë janë të vendosur.",
+      "place": "Ku",
+      "before": "Para",
+      "after": "Pas",
+      "all": "Gjithsej të ftuar",
+      "beforeAlt": "Para: pesë të ftuar janë në tavolinë, Petar Test është pa vend.",
+      "afterAlt": "Pas: Petar Test është në Tavolinën 2, askush nuk është pa vend."
+    }
   },
   "agencyNoAccess": {
     "title": "Kjo faqe është për agjenci",

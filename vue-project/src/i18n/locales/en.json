@@ -3288,7 +3288,8 @@
     "statCity": "Skopje",
     "statLanguages": "Macedonian, English and Albanian",
     "tryCta": "Try an invitation",
-    "partnerCta": "Talk about a partnership"
+    "partnerCta": "Talk about a partnership",
+    "exampleLink": "Check it on an example: 6 test guests, from a spreadsheet to a seating plan"
   },
   "terms": {
     "title": "Terms & Conditions",
@@ -9841,7 +9842,7 @@
   "seatingGuide": {
     "title": "Guests from Excel, seating by table and QR at the door",
     "lead": "One test event from start to finish: import the guests, seat them, let a guest find the table by name, and scan their code at the door.",
-    "byline": "Prepared by the Ivy Events team. Last checked: 30 December 2026.",
+    "byline": "Prepared by the Ivy Events team. Last checked: 31 December 2026.",
     "needs": "For a wedding you need the {weddingPlan} plan for {weddingPlanPrice}: it includes every step. Steps 1, 2 and 3 are also in “{plan}” for {planPrice} (birthday, prom, graduation) and in “{companyPlan}” for {companyPlanPrice} (corporate event).",
     "example": {
       "title": "A test event: 6 guests, 2 tables",
@@ -9884,7 +9885,8 @@
         ]
       ],
       "download": "Download the table (CSV)",
-      "file": "test-guests"
+      "file": "test-guests",
+      "tag": "Test data"
     },
     "steps": [
       {
@@ -9927,7 +9929,17 @@
         "text": "Wedding invitations"
       }
     ],
-    "link": "Guide: guests from Excel, tables and QR at the door"
+    "link": "Guide: guests from Excel, tables and QR at the door",
+    "result": {
+      "title": "Check the numbers",
+      "text": "After the import five people have a table and Petar does not. Once you move this guest to Table 2, all six are seated.",
+      "place": "Where",
+      "before": "Before",
+      "after": "After",
+      "all": "All guests",
+      "beforeAlt": "Before: five guests are at a table, Petar Test is unseated.",
+      "afterAlt": "After: Petar Test is at Table 2, nobody is unseated."
+    }
   },
   "agencyNoAccess": {
     "title": "This page is for agencies",

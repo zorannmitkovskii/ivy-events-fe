@@ -13,6 +13,15 @@ export function exampleTables(rows) {
   return [...new Set((rows || []).map(([, table]) => table).filter(Boolean))]
 }
 
+/** Guests in each place before and after the guide seats whoever the table left out, at the last table. */
+export function exampleResult(rows, unseated) {
+  const guests = exampleGuests(rows)
+  const tables = exampleTables(rows)
+  const at = (list, table) => list.filter((guest) => guest.table === table).length
+  const seated = guests.map((guest) => (guest.table ? guest : { ...guest, table: tables.at(-1) }))
+  return [...tables, ''].map((table) => ({ place: table || unseated, before: at(guests, table), after: at(seated, table) }))
+}
+
 const cell = (value) => (/[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value)
 
 /** The headings are the import's own; the mark at the start keeps Cyrillic readable in Excel. */
