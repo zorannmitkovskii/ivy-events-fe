@@ -5113,7 +5113,8 @@
       "TASK_COMMENT_CHANGED": "Komenti i detyrës u ndryshua",
       "TASK_COMMENT_DELETED": "Komenti i detyrës u fshi",
       "TASK_FILE_ADDED": "U shtua skedar në detyrë",
-      "TASK_FILE_DELETED": "U hoq skedar nga detyra"
+      "TASK_FILE_DELETED": "U hoq skedar nga detyra",
+      "PROPOSAL_SENT": "Oferta iu dorëzua klientit"
     },
     "entities": {
       "event": "Ngjarje",
@@ -11265,6 +11266,56 @@
       "MEETING": "Takim",
       "MESSAGE": "Mesazh",
       "NOTE": "Shënim"
+    }
+  },
+  "offers": {
+    "open": "Ofertat",
+    "title": "Ofertat: {name}",
+    "none": "Ende nuk ka ofertë për këtë kërkesë.",
+    "new": "Përgatit ofertë",
+    "version": "Versioni {n}",
+    "cost": "Çmimi i blerjes",
+    "inside": "vetëm për ekipin",
+    "validUntil": "Vlen deri më",
+    "preview": "Shiko",
+    "download": "Shkarko PDF",
+    "edit": "Ndrysho",
+    "next": "Version i ri",
+    "send": "Shëno si të dorëzuar",
+    "discard": "Fshi draftin",
+    "nextNote": "Versioni {n} mbetet siç u dorëzua. Ndryshimet janë version i ri.",
+    "name": "Titulli",
+    "scope": "Çfarë përfshin oferta",
+    "currency": "Valuta",
+    "lang": "Gjuha e dokumentit",
+    "discount": "Zbritja (%)",
+    "line": "Zëri {n}",
+    "lineName": "Zëri",
+    "lineDescription": "Përshkrimi",
+    "quantity": "Sasia",
+    "price": "Çmimi",
+    "unitCost": "Çmimi i blerjes",
+    "unitCostHint": "E sheh vetëm ekipi. Nuk është në dokumentin e klientit.",
+    "extra": "Zë shtesë, pa zbritje",
+    "removeLine": "Hiq",
+    "addLine": "Shto zë",
+    "subtotal": "Nëntotali",
+    "discountSum": "Zbritja",
+    "discounted": "Pas zbritjes",
+    "extras": "Zëra shtesë",
+    "total": "Gjithsej",
+    "terms": "Kushtet",
+    "save": "Ruaj draftin",
+    "lineIncomplete": "Çdo zë duhet të ketë emër, sasi dhe çmim.",
+    "confirmSend": "Pas kësaj oferta nuk ndryshohet. Çdo ndryshim do të jetë version i ri.",
+    "confirmDiscard": "Drafti do të fshihet.",
+    "status": {
+      "DRAFT": "Draft",
+      "SENT": "E dorëzuar",
+      "ACCEPTED": "E pranuar",
+      "DECLINED": "E refuzuar",
+      "SUPERSEDED": "E zëvendësuar",
+      "EXPIRED": "E skaduar"
     }
   }
 }

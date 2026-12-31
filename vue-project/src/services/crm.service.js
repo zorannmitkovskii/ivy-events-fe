@@ -125,8 +125,25 @@ export const crmService = {
     return api.post(`/crm/leads/${encodeURIComponent(leadId)}/proposals`, proposal);
   },
 
-  reviseProposal(proposalId, proposal) {
-    return api.post(`/crm/proposals/${encodeURIComponent(proposalId)}/revisions`, proposal);
+  /** A draft is changed as it stands; an offer the client was given gets a draft of its next version. */
+  changeProposal(proposalId, proposal) {
+    return api.put(`/crm/proposals/${encodeURIComponent(proposalId)}`, proposal);
+  },
+
+  sendProposal(proposalId) {
+    return api.post(`/crm/proposals/${encodeURIComponent(proposalId)}/send`, {});
+  },
+
+  discardProposal(proposalId) {
+    return api.del(`/crm/proposals/${encodeURIComponent(proposalId)}`);
+  },
+
+  proposalTotals(lines) {
+    return api.post("/crm/proposals/totals", lines);
+  },
+
+  proposalPdf(proposalId) {
+    return api.get(`/crm/proposals/${encodeURIComponent(proposalId)}/pdf`, { responseType: "blob" });
   },
 
   acceptProposal(proposalId) {

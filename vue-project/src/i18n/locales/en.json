@@ -5113,7 +5113,8 @@
       "TASK_COMMENT_CHANGED": "Task comment changed",
       "TASK_COMMENT_DELETED": "Task comment deleted",
       "TASK_FILE_ADDED": "File added to a task",
-      "TASK_FILE_DELETED": "File removed from a task"
+      "TASK_FILE_DELETED": "File removed from a task",
+      "PROPOSAL_SENT": "Offer delivered to a client"
     },
     "entities": {
       "event": "Event",
@@ -11265,6 +11266,56 @@
       "MEETING": "Meeting",
       "MESSAGE": "Message",
       "NOTE": "Note"
+    }
+  },
+  "offers": {
+    "open": "Offers",
+    "title": "Offers: {name}",
+    "none": "There is no offer for this request yet.",
+    "new": "Write an offer",
+    "version": "Version {n}",
+    "cost": "Cost price",
+    "inside": "team only",
+    "validUntil": "Valid until",
+    "preview": "Preview",
+    "download": "Download PDF",
+    "edit": "Edit",
+    "next": "New version",
+    "send": "Mark as delivered",
+    "discard": "Delete draft",
+    "nextNote": "Version {n} stays as it was delivered. Your changes are a new version.",
+    "name": "Title",
+    "scope": "What the offer covers",
+    "currency": "Currency",
+    "lang": "Document language",
+    "discount": "Discount (%)",
+    "line": "Item {n}",
+    "lineName": "Item",
+    "lineDescription": "Description",
+    "quantity": "Quantity",
+    "price": "Price",
+    "unitCost": "Cost price",
+    "unitCostHint": "Only your team sees it. It is not in the client’s document.",
+    "extra": "Additional item, without the discount",
+    "removeLine": "Remove",
+    "addLine": "Add an item",
+    "subtotal": "Subtotal",
+    "discountSum": "Discount",
+    "discounted": "After discount",
+    "extras": "Additional items",
+    "total": "Total",
+    "terms": "Terms",
+    "save": "Save draft",
+    "lineIncomplete": "Every item needs a name, a quantity and a price.",
+    "confirmSend": "The offer cannot be changed after this. Every change will be a new version.",
+    "confirmDiscard": "The draft will be deleted.",
+    "status": {
+      "DRAFT": "Draft",
+      "SENT": "Delivered",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined",
+      "SUPERSEDED": "Replaced",
+      "EXPIRED": "Expired"
     }
   }
 }
