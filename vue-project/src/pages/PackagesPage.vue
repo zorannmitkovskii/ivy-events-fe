@@ -119,7 +119,7 @@ onMounted(() => Promise.all(OCCASIONS.map(loadPackages)).then(() => { read.value
 .ivy-site .page-hero.compact h1 {max-width:none;font-size:clamp(30px,3.4vw,44px)}
 .ivy-site .page-hero.compact .lead {margin-top:8px;max-width:none}
 .jump {display:inline-block;padding:10px 0;margin-left:8px;font-weight:600;color:var(--ivy);text-decoration:underline}
-.for-agencies {margin-bottom:clamp(48px,6vw,80px);font-size:17px;color:var(--ink-2)}
+.for-agencies {margin-top:28px;margin-bottom:clamp(48px,6vw,80px);font-size:17px;color:var(--ink-2)}
 .for-agencies a {display:inline-block;padding:10px 4px;font-weight:600;color:var(--ivy);text-decoration:underline}
 </style>
 

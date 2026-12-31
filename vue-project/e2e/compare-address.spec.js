@@ -76,3 +76,42 @@ test('the payment questions speak of the occasion looked at, on all six tabs and
     }
   }
 })
+
+/** The long tables wait closed: the cards say what most people came for (R30-11). */
+test('the comparison and the whole price list open with the keyboard, and every price is in the page before that', async ({ page }) => {
+  await openPrices(page, 'mk', 'wedding', 390)
+  for (const [fold, inside] of [['compare-fold', '.compare'], ['overview-fold', '[data-testid=price-overview] table']]) {
+    await expect(page.locator(inside)).toBeHidden()
+    await page.getByTestId(fold).locator('summary').first().focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator(inside)).toBeVisible()
+    await page.keyboard.press('Space')
+    await expect(page.locator(inside)).toBeHidden()
+  }
+  const all = await page.locator('[data-testid=price-overview] table').evaluate((table) => table.textContent)
+  for (const pkg of Object.values(PACKAGES).flat()) expect(all).toContain(pkg.price.toLocaleString('de-DE'))
+  // Closed by hand, a link to it opens it again, though the address already names it.
+  await page.getByTestId('plan').first().getByTestId('see-all').click()
+  await expect(page.locator('.compare')).toBeVisible()
+  await page.getByTestId('compare-fold').locator('summary').first().click()
+  await expect(page.locator('.compare')).toBeHidden()
+  await page.getByTestId('plan').first().getByTestId('see-all').click()
+  await expect(page.locator('.compare')).toBeVisible()
+})
+
+for (const answer of ['cookie-decline', 'cookie-accept']) {
+  test(`phone: the fixed bar waits for the ${answer} answer, and the package stays chosen`, async ({ page }) => {
+    await page.addInitScript(() => { if (!sessionStorage.getItem('asked')) { sessionStorage.setItem('asked', '1'); localStorage.removeItem('cookie_consent') } })
+    await page.addInitScript(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'cookie_consent' && !window.__answered) return; set.call(this, k, v) } })
+    await openPrices(page, 'mk', 'birthday', 390)
+    const button = page.locator(`[data-track="${answer}"]`)
+    await expect(button).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.sticky-cta')).toBeHidden()
+    await page.evaluate(() => { window.__answered = true })
+    await button.click()
+    await expect(page.locator('.cookie-consent')).toHaveCount(0)
+    await expect(page.locator('.sticky-cta')).toBeVisible()
+    await expect(page).toHaveURL(/category=birthday$/)
+    await expect(page.locator('[data-category=BIRTHDAY]')).toHaveAttribute('aria-pressed', 'true')
+  })
+}

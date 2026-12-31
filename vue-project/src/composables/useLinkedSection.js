@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 /** How long what loads above the section may still push it down. */
 const SETTLE_MS = 2500
 /** From here on the reader is moving the page, and it is no longer ours to move. */
-const TAKEN_OVER = ['wheel', 'touchstart', 'keydown', 'pointerdown']
+export const TAKEN_OVER = ['wheel', 'touchstart', 'keydown', 'pointerdown']
 
 /**
  * Brings a section the address names (`#compare`) under the header when the page

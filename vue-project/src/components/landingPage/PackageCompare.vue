@@ -1,7 +1,7 @@
 <template>
   <section v-if="packages.length > 1 && rows.length" class="section compare-section" id="compare" aria-labelledby="compare-title">
-    <div class="wrap">
-      <h2 id="compare-title">{{ title }}</h2>
+    <details class="wrap fold" :open="open" data-testid="compare-fold" @toggle="onToggle">
+      <summary><h2 id="compare-title">{{ title }}</h2></summary>
 
       <!-- With every feature in the table, a list of the shared ones would say them twice. -->
       <template v-if="shared.length && !all">
@@ -56,13 +56,14 @@
         </table>
       </template>
       <p v-if="packages.some(galleryLimits)" class="gallery-terms">{{ $t('packages.gallery.termsNote') }}</p>
-    </div>
+    </details>
   </section>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFold } from '@/composables/useFold'
 import { useLinkedSection } from '@/composables/useLinkedSection'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { pairSlug, usePackageCategory } from '@/composables/usePackageCategory'
@@ -74,6 +75,7 @@ import { galleryLimits } from '@/utils/packagePrice'
 const { t, locale } = useI18n()
 const { category, allFeatures: all, showAllFeatures, pair, showPair } = usePackageCategory()
 const packages = computed(() => packagesOf(category.value))
+const { open, onToggle } = useFold('compare')
 
 const PAIRS = [[0, 1], [1, 2], [0, 2]]
 const phone = useMediaQuery('(max-width: 767px)')
@@ -123,7 +125,10 @@ function toggle(key) {
 <style scoped>
 .gallery-terms {margin-top:16px;font-size:16px;color:var(--ink-2)}
 .compare-section {scroll-margin-top:88px}
-.ivy-site .compare-section {padding-top:0}
+/* It opens while the page is on its way to it: the browser would add the growth to the journey. */
+.ivy-site .compare-section {padding-block:0;overflow-anchor:none}
+.fold p {padding:0}
+.fold[open] {padding-bottom:36px}
 .shared-title {margin-top:24px;font-size:17px;font-weight:600}
 .shared {display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0 0;padding:0;list-style:none;font-size:16px;color:var(--ink-2)}
 .shared li::before {content:'✓';margin-right:8px;color:var(--ivy);font-weight:600}

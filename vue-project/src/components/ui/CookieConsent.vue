@@ -167,11 +167,9 @@ function decline() {
   width: calc(100% - 32px);
 }
 
-/* Above the public site's phone-only bar with the same action. */
-@media (max-width: 760px) {
-  :global(html:has(.sticky-cta) .cookie-consent) {
-    bottom: 76px;
-  }
+/* The public site's phone-only bar waits for the answer: two bars would leave little of the page. */
+:global(html:has(.cookie-consent) .sticky-cta) {
+  display: none !important;
 }
 
 /* Editing on a phone: the editor's buttons are at the bottom, so on top. */
