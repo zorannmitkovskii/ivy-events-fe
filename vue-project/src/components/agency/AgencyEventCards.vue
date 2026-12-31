@@ -40,6 +40,7 @@
           <small>{{ t('agencyWork.table.nextStep') }}</small>
           <b>{{ row.nextStep?.title || '—' }}</b>
         </div>
+        <button v-if="mayCopy" type="button" class="ec-open" data-testid="event-copy" :aria-label="`${t('duplicateEvent.action')}: ${row.name}`" @click="$emit('copy', row)">{{ t('duplicateEvent.action') }}</button>
         <button type="button" class="ec-open" @click="openEvent(row)">{{ t('agencyWork.open') }} →</button>
       </div>
     </article>
@@ -58,7 +59,9 @@ import EventStateTags from '@/components/agency/EventStateTags.vue'
 import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 
+defineEmits(['copy'])
 defineProps({
+  mayCopy: { type: Boolean, default: false },
   rows: { type: Array, required: true },
   isOwner: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },

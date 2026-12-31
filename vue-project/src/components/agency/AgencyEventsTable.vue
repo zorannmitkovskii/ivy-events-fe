@@ -85,6 +85,9 @@
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" v-html="action.icon"></svg>
               </button>
+              <button v-if="mayCopy" type="button" class="action" data-testid="event-copy" :title="t('duplicateEvent.action')" :aria-label="`${t('duplicateEvent.action')}: ${row.name}`" @click="$emit('copy', row)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+              </button>
             </div>
           </td>
           <td v-else class="more" aria-hidden="true">→</td>
@@ -121,10 +124,13 @@ const props = defineProps({
   rows: { type: Array, required: true },
   isOwner: { type: Boolean, default: false },
   showActions: { type: Boolean, default: false },
+  mayCopy: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },
   /** The agency's own "at risk" window, in days; dates inside it are drawn as urgent. */
   riskWindowDays: { type: Number, default: 30 },
 })
+
+defineEmits(['copy'])
 
 const ACTIONS = [
   { section: 'tasks', labelKey: 'agencyWork.actions.tasks', icon: DashIcons.tasks },

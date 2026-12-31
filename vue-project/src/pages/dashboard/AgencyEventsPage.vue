@@ -11,6 +11,7 @@
     </PageHead>
 
     <NewAgencyEventDialog v-if="mayCreateEvents" :open="creating" @close="creating = false" />
+    <DuplicateEventDialog v-if="mayCreateEvents" :source="copying" @close="copying = null" />
 
     <div class="kpis">
       <div v-for="card in kpis" :key="card.key" :class="['kpi', card.tone]">
@@ -105,9 +106,11 @@
           :is-owner="isOwner"
           :risk-window-days="riskWindowDays"
           show-actions
+          :may-copy="mayCreateEvents"
+          @copy="copying = $event"
           :empty-text="emptyText"
         />
-        <AgencyEventCards v-else :rows="rows" :is-owner="isOwner" :empty-text="emptyText" />
+        <AgencyEventCards v-else :may-copy="mayCreateEvents" :rows="rows" :is-owner="isOwner" :empty-text="emptyText" @copy="copying = $event" />
       </template>
     </section>
 
@@ -178,6 +181,7 @@ import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import NewAgencyEventDialog from '@/components/agency/NewAgencyEventDialog.vue'
 import AgencyEventsTable from '@/components/agency/AgencyEventsTable.vue'
+import DuplicateEventDialog from '@/components/agency/DuplicateEventDialog.vue'
 import AgencyEventCards from '@/components/agency/AgencyEventCards.vue'
 import AgencyNextSteps from '@/components/agency/AgencyNextSteps.vue'
 import AgencyAwaitingGuests from '@/components/agency/AgencyAwaitingGuests.vue'
@@ -202,6 +206,7 @@ const { openEvent } = useOpenAgencyEvent()
 const route = useRoute()
 const router = useRouter()
 const creating = ref(false)
+const copying = ref(null)
 const lang = computed(() => route.params.lang || 'mk')
 
 /** The board's own questions: what is ahead, what is at risk, what is over budget (AG-43, AG-44). */

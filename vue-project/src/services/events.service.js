@@ -62,6 +62,11 @@ export const eventsService = {
     return api.post("/events", payload);
   },
 
+  /** What an event started from this one would hold, its dates moved to `date` (AG-50). */
+  structure(eventId, date) {
+    return api.get(`/events/${encodeURIComponent(eventId)}/structure`, date ? { params: { date } } : undefined);
+  },
+
   createAdmin(payload) {
     return api.post("/events/admin", payload);
   },

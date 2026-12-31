@@ -10801,5 +10801,29 @@
     "confirmRemove": "Delete the request for “{service}” with all entered answers?",
     "back": "Back",
     "vendor": "Vendor"
+  },
+  "duplicateEvent": {
+    "action": "Duplicate",
+    "title": "New event based on “{name}”",
+    "never": "Only the plan is carried over. Guests, contacts, notes, contracts, payments, files, links and the invitation are not copied.",
+    "date": "New date",
+    "client": "Client",
+    "noClient": "No client for now",
+    "what": "What to carry over",
+    "part": {
+      "BUDGET": "Budget categories",
+      "TASKS": "Tasks",
+      "SEATING": "Seating plan",
+      "PROGRAM": "Programme"
+    },
+    "categories": "Planned amounts only, categories: {n}",
+    "tasks": "Tasks: {n}, all open and unassigned",
+    "tables": "Tables: {n}, seats: {seats}",
+    "program": "Items: {n}",
+    "empty": "This event has no plan to carry over yet.",
+    "dates": "New task dates",
+    "noDate": "no date",
+    "past": "Tasks whose date has already passed: {n}",
+    "create": "Create draft"
   }
 }

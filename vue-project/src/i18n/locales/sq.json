@@ -10801,5 +10801,29 @@
     "confirmRemove": "Të fshihet kërkesa për „{service}“ me të gjitha përgjigjet?",
     "back": "Prapa",
     "vendor": "Ofruesi"
+  },
+  "duplicateEvent": {
+    "action": "Dupliko",
+    "title": "Event i ri sipas „{name}“",
+    "never": "Bartet vetëm plani. Të ftuarit, kontaktet, shënimet, kontratat, pagesat, skedarët, lidhjet dhe ftesa nuk kopjohen.",
+    "date": "Data e re",
+    "client": "Klienti",
+    "noClient": "Pa klient për tani",
+    "what": "Çfarë të bartet",
+    "part": {
+      "BUDGET": "Kategoritë e buxhetit",
+      "TASKS": "Detyrat",
+      "SEATING": "Plani i sallës",
+      "PROGRAM": "Programi"
+    },
+    "categories": "Vetëm shumat e planifikuara, kategori: {n}",
+    "tasks": "Detyra: {n}, të gjitha të hapura dhe pa përgjegjës",
+    "tables": "Tavolina: {n}, vende: {seats}",
+    "program": "Pika: {n}",
+    "empty": "Ky event ende nuk ka plan për bartje.",
+    "dates": "Datat e reja të detyrave",
+    "noDate": "pa datë",
+    "past": "Detyra me datë tashmë të kaluar: {n}",
+    "create": "Krijo draft"
   }
 }
