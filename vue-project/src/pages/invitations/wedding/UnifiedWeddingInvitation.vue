@@ -23,6 +23,7 @@
       v-if="isAnimated && !loading"
       ref="animatedRef"
       v-bind="animated"
+      :reply-key="replyKey"
       :music="plays ? song : ''"
       @tap="startMusic"
       @enter="onEntered"
@@ -205,6 +206,7 @@
             :asks-meals="rsvpConfig.asksMeals !== false"
             :previous-answers="previousAnswers"
             :send="isEmbedPreview || isGuestPreview ? sendSampleRsvp : onRsvpSubmit"
+            :reply-key="replyKey"
           />
         </div>
       </div>
@@ -302,6 +304,9 @@ const shownWeddingDate = computed(() => {
   if (!d || Number.isNaN(d.getTime())) return config.weddingDate || '';
   return formatWeddingDateFull(d, route.params.lang || 'mk');
 });
+
+/** Whose reply is being typed here; '' where none is sent. */
+const replyKey = isGuestVisit() ? `${eventId}|${route.query.g || ''}` : '';
 
 /*
  * Drawn inside the design catalogue's preview (INV-202): the page as a guest

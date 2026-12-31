@@ -37,6 +37,7 @@ import { coverStrip, footStrip } from '@/animated/foot.js';
 import { trackById } from '@/config/musicTracks.js';
 import { IVY_SITE } from '@/config/ivySite.js';
 import { onFrameTap, passKeysOn } from '@/utils/frameTap';
+import { carriedReply, typedReply } from '@/utils/replyDraft';
 
 const props = defineProps({
   design: { type: String, required: true },
@@ -70,6 +71,8 @@ const props = defineProps({
   rsvpNotice: { type: String, default: '' },
   /** Sends a reply; resolves once it is stored (as RsvpForm's). */
   send: { type: Function, required: true },
+  /** The guest's own invitation: what they typed survives a change of language. */
+  replyKey: { type: String, default: '' },
   /** The song's id (config/musicTracks.js): its author is named at the bottom. */
   music: { type: String, default: '' },
   /** Filmed (TD-20): closed until begin(), however long the drawing takes. */
@@ -108,6 +111,13 @@ let openedAt = 0;
 // The guest scratched the date off: later drawings (another language) show it.
 let dateOpen = false;
 const covered = () => props.scratch && !dateOpen;
+
+// What is in the page's form: a drawing in its place, or in another language, starts from it.
+let reply = carriedReply(props.replyKey);
+function keepReply(typed) {
+  reply = typed;
+  typedReply(props.replyKey, typed);
+}
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -168,6 +178,7 @@ async function drawPage() {
       rsvp: {
         people: plain(props.invitedPeople), max: props.maxGuests, closed: props.rsvpClosed, notice: props.rsvpNotice, send: sendReply,
         meals: props.asksMeals, questions: plain(props.questions), answers: plain(props.previousAnswers),
+        typed: reply, keep: props.replyKey ? keepReply : null,
       },
     }), props.title);
     nextPage.classList.add('animated__frame--next');

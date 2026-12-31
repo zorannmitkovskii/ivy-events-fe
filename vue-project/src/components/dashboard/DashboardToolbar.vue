@@ -93,8 +93,9 @@
   .btn-group {
     width: 100%;
   }
+  /* Never narrower than its words: what does not fit goes to the next row (US-13). */
   .btn-group :deep(.btn) {
-    flex: 1;
+    flex: 1 1 auto;
   }
   .filter-group {
     flex-direction: column;

@@ -382,6 +382,22 @@
     form.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => pick(b.dataset.a)));
     if (people.length) { if (people.some(p => p.status === 'CONFIRMED')) pick('yes'); else if (people.every(p => p.status === 'DECLINED')) pick('no'); }
 
+    // Напишаното останува кога страницата се црта одново (друг јазик, подоцна вчитани имиња)
+    const fields = () => [...form.elements].filter(f => f.name && f.tagName !== 'BUTTON');
+    if (R.typed) {
+      while (rows.length < Math.min(R.typed.rows, maxMore)) addGuest();
+      document.activeElement?.blur();
+      fields().forEach(f => {
+        const v = R.typed.values[f.name];
+        if (v === undefined || (people.length && f.name === 'name') || (f.tagName === 'SELECT' && ![...f.options].some(o => o.value === v))) return;
+        f.value = v; if (f.name === 'how') f.dispatchEvent(new Event('change'));
+      });
+      if (R.typed.ans) pick(R.typed.ans);
+    }
+    const keep = () => R.keep && R.keep({ ans, rows: rows.length, values: Object.fromEntries(fields().map(f => [f.name, f.value])) });
+    if (R.typed) keep();
+    ['input', 'change', 'click'].forEach(e => form.addEventListener(e, () => { if (!form.classList.contains('sent')) keep(); }));
+
     form.setAttribute('novalidate', '');
     form.addEventListener('submit', async e => {
       e.preventDefault(); if (busy || R.closed) return;
@@ -413,7 +429,7 @@
         if (t) t.textContent = m.t; if (s) s.textContent = m.s;
         th.classList.add('show');
       }
-      form.classList.add('sent');
+      form.classList.add('sent'); if (R.keep) R.keep(null);
       const top = form.getBoundingClientRect().top; if (top < 0) scrollBy({ top: top - 40, behavior: 'smooth' });
       if (onDone) onDone(ans, m);
     });

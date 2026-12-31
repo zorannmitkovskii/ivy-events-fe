@@ -251,3 +251,25 @@ async function handleChangePriority(taskId, priority) {
   }
 }
 </script>
+
+<style scoped>
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.view-toggle button {
+  padding: 7px 12px;
+  border: 0;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.view-toggle button.on {
+  background: var(--ivy);
+  color: var(--on-ivy, #fff);
+}
+</style>

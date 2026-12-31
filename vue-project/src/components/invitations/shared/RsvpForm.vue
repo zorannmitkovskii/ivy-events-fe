@@ -180,6 +180,7 @@
 <script setup>
 import { ref, computed, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { carriedReply, typedReply } from '@/utils/replyDraft';
 import { answersOf, askedQuestions, MAX_ANSWER_LENGTH } from '@/utils/guestQuestions';
 
 const { t } = useI18n();
@@ -241,7 +242,12 @@ const props = defineProps({
    * form used to thank the guest even when the request failed.
    */
   send: { type: Function, required: true },
+  /** The guest's own invitation: what they typed survives a change of language. */
+  replyKey: { type: String, default: '' },
 });
+
+let carried = carriedReply(props.replyKey);
+const carriedAnswers = carried?.answers || {};
 
 const guests = ref([{ fullName: '', isChild: false, dietary: '', allergies: '' }]);
 const notificationType = ref('');
@@ -255,7 +261,7 @@ const questions = computed(() => askedQuestions(props.customQuestions));
 const answers = ref({});
 watch([questions, () => props.previousAnswers], () => {
   answers.value = Object.fromEntries(questions.value.map(({ id }) =>
-    [id, answers.value[id] || props.previousAnswers.find((each) => each.id === id)?.answer || '']));
+    [id, answers.value[id] || carriedAnswers[id] || props.previousAnswers.find((each) => each.id === id)?.answer || '']));
 }, { immediate: true });
 const isSubmitting = ref(false);
 const submitMessage = ref('');
@@ -329,7 +335,21 @@ watch(() => props.invitedPeople, (people) => {
   }));
   if (people.some(p => p.status === 'CONFIRMED')) attendance.value = 'accept';
   else if (people.every(p => p.status === 'DECLINED')) attendance.value = 'decline';
+  putBack();
 }, { immediate: true });
+
+/** After the names on the guest's own link are read, or they would overwrite it. */
+function putBack() {
+  if (!carried || carried.guests.some(g => g.guestId) !== props.invitedPeople.length > 0) return;
+  guests.value = carried.guests;
+  attendance.value = carried.attendance;
+  notificationType.value = carried.notificationType;
+  contactEmail.value = carried.contactEmail;
+  contactPhone.value = carried.contactPhone;
+  message.value = carried.message;
+  carried = null;
+}
+putBack();
 
 // Somebody who declined and changes their mind: "accept" means they come.
 watch(attendance, (answer) => {
@@ -337,7 +357,13 @@ watch(attendance, (answer) => {
   guests.value.forEach(g => { if (g.guestId) g.attending = true; });
 });
 
-watch([guests, attendance, notificationType, contactEmail, contactPhone, message, answers], () => { isSent.value = false; }, { deep: true });
+watch([guests, attendance, notificationType, contactEmail, contactPhone, message, answers], () => {
+  isSent.value = false;
+  typedReply(props.replyKey, {
+    guests: guests.value, attendance: attendance.value, notificationType: notificationType.value,
+    contactEmail: contactEmail.value, contactPhone: contactPhone.value, message: message.value, answers: answers.value,
+  });
+}, { deep: true });
 
 function addGuest() {
   if (canAddGuest.value) {
@@ -386,6 +412,7 @@ async function onSubmit() {
   try {
     await props.send(payload);
     isSuccess.value = true;
+    typedReply(props.replyKey, null);
     isSent.value = true;
     submitMessage.value = t('invitation.rsvpSuccess');
   } catch (e) {

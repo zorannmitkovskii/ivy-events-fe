@@ -8,6 +8,7 @@
       :lang="language.code"
       :aria-label="language.name"
       :aria-current="language.code === locale ? 'true' : undefined"
+      @click="carryReply"
     >{{ language.short }}</a>
   </nav>
 </template>
@@ -16,6 +17,7 @@
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { shortAddressIn } from '@/services/siteAddress'
+import { carryReply } from '@/utils/replyDraft'
 
 const LANGUAGES = [
   { code: 'mk', short: 'МК', name: 'Македонски' },
