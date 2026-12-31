@@ -7979,7 +7979,27 @@
       "AGENCY_SITE_INQUIRY": "Kërkesë e re nga faqja juaj: {name} ({eventType})",
       "VENDOR_APPLICATION_SUBMITTED": "Aplikim i ri për shqyrtim: {vendorName}",
       "TASK_BEFORE": "Së shpejti: {taskTitle} ({eventName})",
-      "TASK_TODAY": "Sot: {taskTitle} ({eventName})"
+      "TASK_TODAY": "Sot: {taskTitle} ({eventName})",
+      "AGENCY_TASKS_OVERDUE_ALL": "E gjithë agjencia, detyra me afat të kaluar: {count}",
+      "TASK_GIVEN": "Ju u caktua një detyrë: {taskTitle} ({eventName})",
+      "EVENT_TASKS_GIVEN": "Ju u kaluan detyra: {count} ({eventName})",
+      "EVENT_LEAD_GIVEN": "Tani ju e drejtoni eventin {eventName}",
+      "EVENT_WORK_GIVEN": "U shtuat në eventin {eventName}",
+      "EVENT_DATE_CHANGED": "{eventName} ka datë të re: {date}",
+      "EVENT_CANCELLED_TEAM": "{eventName} u anulua",
+      "EVENT_REINSTATED_TEAM": "{eventName} do të mbahet përsëri",
+      "EVENT_CONNECTED_AGENCY": "Klienti jua besoi eventin {eventName}",
+      "APPROVAL_GIVEN": "Klienti miratoi: {title} ({eventName})",
+      "APPROVAL_REFUSED": "Klienti nuk miratoi: {title} ({eventName})",
+      "ACCESS_GONE": "Nuk keni më qasje në përmbajtjen e këtij njoftimi."
+    },
+    "kinds": {
+      "ASSIGNMENT": "Caktuar",
+      "SCHEDULE": "Ndryshime të datës",
+      "DEADLINE": "Afatet",
+      "REQUEST": "Kërkesa të reja",
+      "APPROVAL": "Miratime dhe konfirmime",
+      "OTHER": "Të tjera"
     }
   },
   "tags": {

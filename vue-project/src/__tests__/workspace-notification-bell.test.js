@@ -19,6 +19,9 @@ const service = vi.hoisted(() => ({
   markAllRead: vi.fn(),
 }))
 
+const push = vi.hoisted(() => vi.fn())
+vi.mock('vue-router', async (original) => ({ ...(await original()), useRouter: () => ({ push }) }))
+
 vi.mock('@/services/workspaceInbox.service', async (original) => ({
   ...(await original()),
   workspaceInboxService: service,
@@ -101,6 +104,33 @@ describe('the workspace bell', () => {
     expect(service.markAllRead).toHaveBeenCalled()
     expect(wrapper.findAll('.wbell-unread')).toHaveLength(0)
     expect(wrapper.find('.dot').exists()).toBe(false)
+  })
+
+  it('groups by kind, the newest first, and counts the unread in each (AG-57)', async () => {
+    service.page.mockResolvedValue({ data: { items: [
+      { id: 'a', template: 'TASK_GIVEN', params: { taskTitle: 'Торта', eventName: 'Ана и Марко', taskId: 't1' }, createdAt: NOW, read: false, open: true },
+      { id: 'b', template: 'EVENT_DATE_CHANGED', params: { eventName: 'Ана и Марко', date: '2027-06-12', eventId: 'e1' }, createdAt: NOW, read: true, open: true },
+      { id: 'c', template: 'EVENT_WORK_GIVEN', params: { eventName: 'Ана и Марко', eventId: 'e1' }, createdAt: NOW, read: false, open: true },
+    ], total: 3, unread: 2 } })
+    const wrapper = render('mk')
+    await openPanel(wrapper)
+    expect(wrapper.findAll('.wbell-kind').map((one) => one.text())).toEqual(['Доделено2', 'Промени во термин'])
+    expect(wrapper.get('[data-testid="wbell-SCHEDULE"]').text()).toContain('Ана и Марко има нов датум: 12.06.2027')
+  })
+
+  it('opens the event it is about and marks it read; what is no longer theirs opens nothing', async () => {
+    service.page.mockResolvedValue({ data: { items: [
+      { id: 'a', template: 'APPROVAL_GIVEN', params: { title: 'Мени', eventName: 'Ана', eventId: 'e1' }, createdAt: NOW, read: false, open: true },
+      { id: 'b', template: 'ACCESS_GONE', params: {}, createdAt: NOW, read: false, open: false },
+    ], total: 2, unread: 2 } })
+    const wrapper = render('mk')
+    await openPanel(wrapper)
+    expect(wrapper.text()).toContain('Веќе немате пристап')
+    expect(wrapper.findAll('[data-testid="wbell-open"]')).toHaveLength(1)
+    await wrapper.get('[data-testid="wbell-open"]').trigger('click')
+    await flushPromises()
+    expect(push).toHaveBeenCalledWith({ path: '/mk/dashboard/events/approvals', query: { eventId: 'e1' } })
+    expect(service.markRead).toHaveBeenCalledWith('a')
   })
 
   it('has every template titled in all three languages', () => {

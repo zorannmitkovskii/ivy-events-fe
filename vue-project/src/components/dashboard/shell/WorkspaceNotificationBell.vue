@@ -16,11 +16,17 @@
       <p v-if="loading && !items.length" class="wbell-note">{{ t('common.loading') }}</p>
       <p v-else-if="!items.length" class="wbell-note">{{ t('notifications.empty') }}</p>
 
-      <ul v-else class="wbell-list">
-        <li v-for="item in items" :key="item.id" :class="{ 'wbell-unread': !item.read }" @click="onItemClick(item)">
+      <template v-else>
+      <section v-for="group in groups" :key="group.kind" :data-testid="`wbell-${group.kind}`">
+      <h3 class="wbell-kind">{{ t(`workspaceInbox.kinds.${group.kind}`) }}<span v-if="group.unread" class="wbell-count">{{ group.unread }}</span></h3>
+      <ul class="wbell-list">
+        <li v-for="item in group.rows" :key="item.id" :class="{ 'wbell-unread': !item.read }" @click="onItemClick(item)">
           <span class="ok-dot" :class="{ 'warn-dot': isWarning(item) }"></span>
           <div>
-            <p>{{ titleOf(item) }}</p>
+            <p>
+              <button v-if="targetOf(item)" type="button" class="wbell-open" data-testid="wbell-open" @click="go(item)">{{ titleOf(item) }}</button>
+              <template v-else>{{ titleOf(item) }}</template>
+            </p>
             <TaskReminderActions
               v-if="isActionable(item)"
               :task-id="item.params.taskId"
@@ -30,19 +36,24 @@
             <small>{{ formatTime(item.createdAt) }}</small>
           </div>
         </li>
-        <li v-if="hasMore" class="wbell-more-row">
-          <button type="button" class="wbell-more" data-testid="wbell-more" :disabled="loadingMore" @click.stop="loadMore">
-            {{ loadingMore ? t('listPager.loadingMore') : t('listPager.showMore') }}
-          </button>
-        </li>
       </ul>
+      </section>
+      <div v-if="hasMore" class="wbell-more-row">
+        <button type="button" class="wbell-more" data-testid="wbell-more" :disabled="loadingMore" @click.stop="loadMore">
+          {{ loadingMore ? t('listPager.loadingMore') : t('listPager.showMore') }}
+        </button>
+      </div>
+      </template>
     </div>
   </div>
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { dayText } from '@/composables/useAdminNames'
+import { grouped, targetOf } from '@/utils/workspaceNotices'
 import { unwrapData, workspaceInboxService } from '@/services/workspaceInbox.service'
 import { tasksService } from '@/services/tasks.service'
 import { ACTIONABLE_TASK_REMINDERS, useTaskStatuses } from '@/composables/useTaskStatuses'
@@ -63,13 +74,15 @@ const DAY_HOURS = 24
 const POLL_MS = 60000
 const PAGE_SIZE = 20
 /** The templates that mean something went wrong, drawn with the warning dot. */
-const WARNINGS = ['BOOKING_CANCELLED_CRITICAL_', 'AGENCY_TASKS_OVERDUE', 'AGENCY_EVENT_DEADLINE']
+const WARNINGS = ['BOOKING_CANCELLED_CRITICAL_', 'AGENCY_TASKS_OVERDUE', 'AGENCY_EVENT_DEADLINE', 'EVENT_CANCELLED_TEAM', 'APPROVAL_REFUSED']
 
 const { t, te, locale } = useI18n()
+const router = useRouter()
 
 const root = ref(null)
 const open = ref(false)
 const items = ref([])
+const groups = computed(() => grouped(items.value))
 const unread = ref(0)
 const loading = ref(false)
 /** Older notices are still on the server (IVA-12.4). */
@@ -160,6 +173,13 @@ async function onItemClick(item) {
   }
 }
 
+/** The click also reaches the row, which marks it read. */
+function go(item) {
+  const { path, query } = targetOf(item)
+  open.value = false
+  router.push({ path: `/${locale.value}/${path}`, query })
+}
+
 async function onMarkAllRead() {
   try {
     await workspaceInboxService.markAllRead()
@@ -172,8 +192,12 @@ async function onMarkAllRead() {
 
 /** The template's sentence with its facts filled in; a template this build does not know reads generically. */
 function titleOf(item) {
-  const key = `workspaceInbox.templates.${item.template}`
-  return te(key) ? t(key, item.params || {}) : t('workspaceInbox.fallback')
+  const params = item.params || {}
+  // The owner's count is the whole agency's, and stands beside their own.
+  const template = item.template === 'AGENCY_TASKS_OVERDUE' && params.unassigned != null ? 'AGENCY_TASKS_OVERDUE_ALL' : item.template
+  const key = `workspaceInbox.templates.${template}`
+  if (!te(key)) return t('workspaceInbox.fallback')
+  return t(key, params.date ? { ...params, date: dayText(params.date, locale.value) } : params)
 }
 
 function isWarning(item) {
@@ -275,14 +299,48 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.wbell-list li.wbell-more-row {
-  display: block;
-  padding: 8px 12px;
-  cursor: default;
+.wbell-more-row {
+  padding: 8px 12px 14px;
   text-align: center;
 }
 
-.wbell-list .wbell-more {
+.wbell-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 16px 2px;
+  color: var(--ink-3);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.wbell-count {
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ivy);
+  color: var(--on-ivy);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.wbell-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wbell-open:hover {
+  text-decoration: underline;
+}
+
+.wbell-more {
   min-height: 36px;
   padding: 6px 14px;
   border: 1px solid var(--line, #e5e0d6);
@@ -294,7 +352,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.wbell-list .wbell-more:disabled {
+.wbell-more:disabled {
   opacity: 0.6;
   cursor: default;
 }

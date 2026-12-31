@@ -7979,7 +7979,27 @@
       "AGENCY_SITE_INQUIRY": "New request from your site: {name} ({eventType})",
       "VENDOR_APPLICATION_SUBMITTED": "New application to review: {vendorName}",
       "TASK_BEFORE": "Coming up: {taskTitle} ({eventName})",
-      "TASK_TODAY": "Today: {taskTitle} ({eventName})"
+      "TASK_TODAY": "Today: {taskTitle} ({eventName})",
+      "AGENCY_TASKS_OVERDUE_ALL": "Whole agency, overdue tasks: {count}",
+      "TASK_GIVEN": "A task was given to you: {taskTitle} ({eventName})",
+      "EVENT_TASKS_GIVEN": "Tasks were handed to you: {count} ({eventName})",
+      "EVENT_LEAD_GIVEN": "You now lead {eventName}",
+      "EVENT_WORK_GIVEN": "You were added to {eventName}",
+      "EVENT_DATE_CHANGED": "{eventName} has a new date: {date}",
+      "EVENT_CANCELLED_TEAM": "{eventName} was cancelled",
+      "EVENT_REINSTATED_TEAM": "{eventName} is on again",
+      "EVENT_CONNECTED_AGENCY": "The client gave you {eventName} to plan",
+      "APPROVAL_GIVEN": "The client approved: {title} ({eventName})",
+      "APPROVAL_REFUSED": "The client did not approve: {title} ({eventName})",
+      "ACCESS_GONE": "You no longer have access to what this notification is about."
+    },
+    "kinds": {
+      "ASSIGNMENT": "Assigned",
+      "SCHEDULE": "Date changes",
+      "DEADLINE": "Deadlines",
+      "REQUEST": "New requests",
+      "APPROVAL": "Approvals and confirmations",
+      "OTHER": "Other"
     }
   },
   "tags": {

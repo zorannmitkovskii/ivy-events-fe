@@ -1,0 +1,64 @@
+/**
+ * What a notice in the workspace bell is about and where it leads (AG-57).
+ *
+ * <p>A notice about an event names it in the address (`?eventId=`): the event
+ * workspace selects it only when it is one of the person's own, so a link never
+ * shows another event under this one's name.
+ */
+export const KINDS = ['ASSIGNMENT', 'SCHEDULE', 'DEADLINE', 'REQUEST', 'APPROVAL', 'OTHER']
+
+const inEvent = (section) => (params) => (params.eventId ? { path: `dashboard/events/${section}`, query: { eventId: params.eventId } } : null)
+const overview = inEvent('overview')
+const task = (params) => (params.taskId ? { path: 'agency/tasks', query: { task: params.taskId } } : inEvent('tasks')(params))
+const vendorInbox = () => ({ path: 'vendor/inbox' })
+
+const NOTICES = {
+  TASK_GIVEN: ['ASSIGNMENT', task],
+  EVENT_TASKS_GIVEN: ['ASSIGNMENT', inEvent('tasks')],
+  EVENT_LEAD_GIVEN: ['ASSIGNMENT', overview],
+  EVENT_WORK_GIVEN: ['ASSIGNMENT', overview],
+  EVENT_TRANSFERRED_CLIENT: ['ASSIGNMENT', overview],
+  EVENT_TRANSFERRED_AGENCY: ['ASSIGNMENT', overview],
+  EVENT_DATE_CHANGED: ['SCHEDULE', overview],
+  EVENT_CANCELLED_TEAM: ['SCHEDULE', overview],
+  EVENT_REINSTATED_TEAM: ['SCHEDULE', overview],
+  BOOKING_CANCELLED_CRITICAL_ADMIN: ['SCHEDULE'],
+  BOOKING_CANCELLED_CRITICAL_COUPLE: ['SCHEDULE'],
+  BOOKING_CANCELLED_CRITICAL_ORGANIZER: ['SCHEDULE', overview],
+  BOOKING_CANCELLED_CRITICAL_AGENCY: ['SCHEDULE', overview],
+  TASK_BEFORE: ['DEADLINE', task],
+  TASK_TODAY: ['DEADLINE', task],
+  AGENCY_TASKS_OVERDUE: ['DEADLINE', () => ({ path: 'agency/tasks' })],
+  AGENCY_EVENT_DEADLINE: ['DEADLINE', overview],
+  AGENCY_SITE_INQUIRY: ['REQUEST', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],
+  EVENT_CONNECTED_AGENCY: ['REQUEST', overview],
+  QUOTE_RECEIVED: ['REQUEST', inEvent('quotes')],
+  VENDOR_INQUIRY_RECEIVED: ['REQUEST', vendorInbox],
+  VENDOR_APPLICATION_SUBMITTED: ['REQUEST', () => ({ path: 'admin/vendor-queue' })],
+  APPROVAL_GIVEN: ['APPROVAL', inEvent('approvals')],
+  APPROVAL_REFUSED: ['APPROVAL', inEvent('approvals')],
+  QUOTE_ACCEPTED: ['APPROVAL', vendorInbox],
+  QUOTE_DECLINED: ['APPROVAL', vendorInbox],
+  BOOKING_CONFIRMED_VENDOR: ['APPROVAL', vendorInbox],
+  BOOKING_CONFIRMED_CLIENT: ['APPROVAL'],
+  BOOKING_CONFIRMED_ORGANIZER: ['APPROVAL', overview],
+}
+
+export const kindOf = (item) => NOTICES[item?.template]?.[0] ?? 'OTHER'
+
+/** `{ path, query }` without the language, or null when there is nothing to open. */
+export function targetOf(item) {
+  if (item?.open === false) return null
+  return NOTICES[item?.template]?.[1]?.(item.params || {}) ?? null
+}
+
+/** The notices by kind; the kind with the newest one comes first, and inside it the order stays. */
+export function grouped(items) {
+  const groups = new Map()
+  for (const item of items) {
+    const kind = kindOf(item)
+    if (!groups.has(kind)) groups.set(kind, [])
+    groups.get(kind).push(item)
+  }
+  return [...groups].map(([kind, rows]) => ({ kind, rows, unread: rows.filter((row) => !row.read).length }))
+}

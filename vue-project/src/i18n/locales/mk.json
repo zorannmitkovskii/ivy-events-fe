@@ -7979,7 +7979,27 @@
       "AGENCY_SITE_INQUIRY": "Ново барање од вашиот сајт: {name} ({eventType})",
       "VENDOR_APPLICATION_SUBMITTED": "Нова апликација за одобрување: {vendorName}",
       "TASK_BEFORE": "Наскоро: {taskTitle} ({eventName})",
-      "TASK_TODAY": "Денес: {taskTitle} ({eventName})"
+      "TASK_TODAY": "Денес: {taskTitle} ({eventName})",
+      "AGENCY_TASKS_OVERDUE_ALL": "Цела агенција, задачи со поминат рок: {count}",
+      "TASK_GIVEN": "Ви е доделена задача: {taskTitle} ({eventName})",
+      "EVENT_TASKS_GIVEN": "Ви се префрлени задачи: {count} ({eventName})",
+      "EVENT_LEAD_GIVEN": "Вие го водите настанот {eventName}",
+      "EVENT_WORK_GIVEN": "Додадени сте на настанот {eventName}",
+      "EVENT_DATE_CHANGED": "{eventName} има нов датум: {date}",
+      "EVENT_CANCELLED_TEAM": "{eventName} е откажан",
+      "EVENT_REINSTATED_TEAM": "{eventName} повторно се одржува",
+      "EVENT_CONNECTED_AGENCY": "Клиентот ви го довери настанот {eventName}",
+      "APPROVAL_GIVEN": "Клиентот одобри: {title} ({eventName})",
+      "APPROVAL_REFUSED": "Клиентот не одобри: {title} ({eventName})",
+      "ACCESS_GONE": "Веќе немате пристап до содржината на ова известување."
+    },
+    "kinds": {
+      "ASSIGNMENT": "Доделено",
+      "SCHEDULE": "Промени во термин",
+      "DEADLINE": "Рокови",
+      "REQUEST": "Нови барања",
+      "APPROVAL": "Одобрувања и потврди",
+      "OTHER": "Друго"
     }
   },
   "tags": {
