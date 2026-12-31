@@ -161,8 +161,8 @@ export const crmService = {
   },
 
   /** What would be sent now. */
-  approvalDraft(eventId, kind) {
-    return api.get(`/crm/approvals/event/${encodeURIComponent(eventId)}/draft`, { params: { kind } });
+  approvalDraft(eventId, kind, itemId) {
+    return api.get(`/crm/approvals/event/${encodeURIComponent(eventId)}/draft`, { params: { kind, ...(itemId && { itemId }) } });
   },
 
   /** What that version said. */

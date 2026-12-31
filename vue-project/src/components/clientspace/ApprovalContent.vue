@@ -19,6 +19,11 @@
 
     <InvitationVersion v-else-if="kind === 'INVITATION'" :content="content" :approval="approval" :space="space" />
 
+    <template v-else-if="kind === 'CONCEPT'">
+      <p><b>{{ content.name }}</b></p>
+      <ConceptPieces :description="content.description" :pieces="content.pieces" />
+    </template>
+
     <template v-else-if="kind === 'BUDGET'">
       <section v-for="(plan, index) in content.plans" :key="index">
         <p class="total"><span>{{ plan.name }}</span><b>{{ money(plan.amount, plan) }}</b></p>
@@ -36,6 +41,7 @@
 <script setup>
 /** One version of what is approved, as it was when it was sent (AG-77). */
 import { useI18n } from 'vue-i18n'
+import ConceptPieces from '@/components/clientspace/ConceptPieces.vue'
 import InvitationVersion from '@/components/clientspace/InvitationVersion.vue'
 import { formatMoney } from '@/utils/agencyFormat.js'
 

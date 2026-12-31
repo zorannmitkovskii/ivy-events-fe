@@ -5,6 +5,10 @@
         <select v-model="form.kind" class="input" data-testid="approval-kind">
           <option v-for="kind in APPROVAL_KINDS" :key="kind" :value="kind">{{ t(`approvals.kind.${kind}`) }}</option>
         </select></label>
+      <label v-if="form.kind === 'CONCEPT' && concepts.length" class="wide"><span>{{ t('approvals.concept') }} *</span>
+        <select v-model="form.itemId" class="input" data-testid="approval-concept">
+          <option v-for="one in concepts" :key="one.id" :value="one.id">{{ one.name }}</option>
+        </select></label>
       <label><span>{{ t('approvals.whom') }} *</span>
         <select v-model="form.who" class="input" data-testid="approval-who">
           <option v-for="one in approvers" :key="one.spaceId ?? OWNER" :value="one.spaceId ?? OWNER">{{ one.name || t('approvals.couple') }}{{ one.waiting ? ` (${t('approvals.notInside')})` : '' }}</option>
@@ -39,6 +43,7 @@ import ApprovalContent from '@/components/clientspace/ApprovalContent.vue'
 import { APPROVAL_KINDS } from '@/config/approvalKinds'
 import { getErrorMessage } from '@/services/apiError'
 import { crmService } from '@/services/crm.service'
+import { collectionsService } from '@/services/planning.service'
 
 const OWNER = 'owner'
 const props = defineProps({
@@ -52,6 +57,8 @@ const emit = defineEmits(['close', 'sent'])
 const { t } = useI18n()
 
 const form = reactive({})
+/** What is put together on the inspiration board. */
+const concepts = ref([])
 const draft = ref(null)
 const loading = ref(false)
 const busy = ref(false)
@@ -66,21 +73,30 @@ const shown = computed(() => {
 watch(() => props.open, (open) => {
   if (!open) return
   problem.value = ''
-  Object.assign(form, { kind: props.again?.kind ?? APPROVAL_KINDS[0], who: props.approvers[0]?.spaceId ?? OWNER, dueDate: '', text: props.again?.text ?? '', note: '' })
+  Object.assign(form, { kind: props.again?.kind ?? APPROVAL_KINDS[0], who: props.approvers[0]?.spaceId ?? OWNER, dueDate: '', text: props.again?.text ?? '', note: '', itemId: props.again?.itemId ?? '' })
 }, { immediate: true })
 
-watch(() => props.open && form.kind, async (kind) => {
-  if (!kind) return
+watch(() => props.open && [form.kind, form.kind === 'CONCEPT' ? form.itemId : ''].join(':'), async (asked) => {
+  if (!asked) return
+  const kind = form.kind
+  const current = () => asked === [form.kind, form.kind === 'CONCEPT' ? form.itemId : ''].join(':')
   draft.value = null
   loading.value = true
   problem.value = ''
   try {
-    const now = (await crmService.approvalDraft(props.eventId, kind))?.data ?? null
-    if (kind === form.kind) draft.value = now
+    if (kind === 'CONCEPT') {
+      concepts.value = (await collectionsService.list(props.eventId)) ?? []
+      if (current() && !concepts.value.some((one) => one.id === form.itemId) && concepts.value.length) {
+        form.itemId = concepts.value[0].id
+        return
+      }
+    }
+    const now = kind === 'CONCEPT' && !concepts.value.length ? null : (await crmService.approvalDraft(props.eventId, kind, kind === 'CONCEPT' ? form.itemId : null))?.data ?? null
+    if (current()) draft.value = now
   } catch (failure) {
-    if (kind === form.kind) problem.value = getErrorMessage(failure)
+    if (current()) problem.value = getErrorMessage(failure)
   } finally {
-    if (kind === form.kind) loading.value = false
+    if (current()) loading.value = false
   }
 }, { immediate: true })
 
@@ -91,11 +107,12 @@ async function send() {
   try {
     await crmService.requestApproval(props.eventId, {
       kind: form.kind,
-      title: t(`approvals.kind.${form.kind}`),
+      title: shown.value.name || t(`approvals.kind.${form.kind}`),
       note: form.note.trim() || null,
       text: form.kind === 'MENU' ? form.text.trim() || null : null,
       dueDate: form.dueDate || null,
       spaceId: form.who === OWNER ? null : form.who,
+      itemId: form.kind === 'CONCEPT' ? form.itemId : null,
     })
     emit('sent')
   } catch (failure) {

@@ -40,12 +40,14 @@
       </li>
     </ul>
     <EmptyState v-else-if="loaded" :title="t('moodboard.empty')" :body="t('moodboard.emptyBody')" />
+    <MoodboardCollections v-if="items.length" :event-id="String(eventId)" :items="items" />
   </div>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import MoodboardCollections from '@/components/dashboard/MoodboardCollections.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PlanningNotice from '@/components/dashboard/packages/PlanningNotice.vue'
@@ -148,7 +150,7 @@ onMounted(load)
 .upload.busy {opacity:.7}
 .colour,.words {display:flex;align-items:center;gap:8px}
 .colour input {width:46px;height:44px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.words {flex:1 1 300px}
+.words {flex:1 1 300px;min-width:0}
 .words .input {flex:1;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}
 .board {columns:4 220px;column-gap:16px;margin:0;padding:0;list-style:none}
 .board li {margin-bottom:16px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--card);break-inside:avoid}

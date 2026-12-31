@@ -38,6 +38,7 @@
 /** What the client was asked to approve, version by version. The agency asks and reads; the couple whose event it is answers here (AG-77). */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import AskApprovalDialog from '@/components/agency/AskApprovalDialog.vue'
 import ApprovalAnswer from '@/components/clientspace/ApprovalAnswer.vue'
 import ApprovalContent from '@/components/clientspace/ApprovalContent.vue'
@@ -51,6 +52,7 @@ import { hasRole } from '@/services/auth.service'
 import { crmService } from '@/services/crm.service'
 
 const { t, locale } = useI18n()
+const route = useRoute()
 const { eventId: currentEventId } = useAuthUser()
 const isAgencyStaff = computed(() => hasRole('AGENCY') || hasRole('AGENCY_MEMBER'))
 const eventId = currentEventId.value
@@ -66,18 +68,25 @@ const repeated = ref(null)
 
 const isOpen = (item) => item.status === 'PENDING' && !item.superseded
 const isLate = (item) => isOpen(item) && item.dueDate && item.dueDate < localToday()
-const title = (item) => (item.kind ? t(`approvals.kind.${item.kind}`) : item.title)
+const title = (item) => (item.kind === 'CONCEPT' ? `${t('approvals.kind.CONCEPT')}: ${item.title}` : item.kind ? t(`approvals.kind.${item.kind}`) : item.title)
 const state = (item) => t(item.superseded && item.status === 'PENDING' ? 'approvals.superseded' : isLate(item) ? 'approvals.overdue' : `approvals.status${item.status}`)
 const tone = (item) => (item.superseded && item.status === 'PENDING' ? '' : isLate(item) || item.status === 'REJECTED' ? 'bad' : item.status === 'APPROVED' ? 'good' : '')
 /** Only the latest of each kind can be followed by a new one. */
-const again = (item) => items.value.find((one) => one.kind === item.kind)?.id === item.id
+const again = (item) => items.value.find((one) => one.kind === item.kind && one.itemId === item.itemId)?.id === item.id
 const facts = (item) => [
   item.approver && t('approvals.askedOf', { name: item.approver }),
   t('approvals.askedOn', { at: momentText(item.askedAt, locale.value) }),
   item.decidedAt ? t(item.status === 'APPROVED' ? 'approvals.approvedAt' : 'approvals.returnedAt', { at: momentText(item.decidedAt, locale.value) }) : item.dueDate && t('approvals.dueOn', { date: dayText(item.dueDate, locale.value) }),
 ].filter(Boolean).join(' · ')
 
-onMounted(() => run(load))
+onMounted(async () => {
+  await run(load)
+  // Sent here from the inspiration board (AG-81).
+  if (route.query.concept && isAgencyStaff.value && approvers.value.length) {
+    repeated.value = { kind: 'CONCEPT', itemId: route.query.concept }
+    asking.value = true
+  }
+})
 
 async function load() {
   const [list, people] = await Promise.all([crmService.approvals(eventId), isAgencyStaff.value ? crmService.approvers(eventId) : null])
@@ -108,7 +117,7 @@ function look(item) {
 /** The words of the last menu are the start of the next one. */
 async function ask(item) {
   await run(async () => {
-    repeated.value = item && { kind: item.kind, text: item.kind === 'MENU' ? (await contentOf(item))?.text : null }
+    repeated.value = item && { kind: item.kind, itemId: item.itemId, text: item.kind === 'MENU' ? (await contentOf(item))?.text : null }
     asking.value = true
   })
 }

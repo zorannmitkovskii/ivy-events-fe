@@ -27,6 +27,14 @@ export const moodboardService = {
   remove: (eventId, id) => api.del(url(eventId, `moodboard/${id}`)),
 }
 
+/** Pieces of the board put together as one idea (AG-81); each answer is all of them. */
+export const collectionsService = {
+  list: (eventId) => api.get(url(eventId, 'moodboard/collections')).then(unwrap),
+  add: (eventId, one) => api.post(url(eventId, 'moodboard/collections'), one).then(unwrap),
+  change: (eventId, id, one) => api.put(url(eventId, `moodboard/collections/${id}`), one).then(unwrap),
+  remove: (eventId, id) => api.del(url(eventId, `moodboard/collections/${id}`)).then(unwrap),
+}
+
 /** The couple's own playlist: its Spotify address and its songs. */
 export const playlistService = {
   get: (eventId) => api.get(url(eventId, 'playlist')).then(unwrap),
