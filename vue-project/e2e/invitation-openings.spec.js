@@ -146,3 +146,42 @@ for (const [design, entry, frame] of [
     await expect.poll(() => page.evaluate(() => window.__keys)).toEqual(['Escape'])
   })
 }
+
+/** "Skip" has its place beside the languages: the greeting, the names and the date stay free (R30-10). */
+const meet = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+for (const width of [320, 390]) {
+  for (const lang of ['mk', 'sq', 'en']) {
+    test(`${width} px, ${lang}: "Skip" covers neither the languages nor the words, and nothing is there to edit`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 640 })
+      for (const entry of [{ type: 'envelope' }, { type: 'typography' }]) {
+        await guest(page, { lang, entry, people: ['Александар', 'Магдалена'], bride: 'Александра', groom: 'Константин' })
+        const typed = entry.type === 'typography'
+        const skip = typed ? page.getByTestId('entry-skip') : intro(page).locator('#skip')
+        await expect(skip).toBeVisible()
+        await page.waitForTimeout(900)
+        const box = await skip.boundingBox()
+        expect(box.height).toBeGreaterThanOrEqual(44)
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(meet(box, await page.getByTestId('invitation-languages').boundingBox())).toBe(false)
+        const words = typed ? page.locator('.entry-shell__open :text("Александра")') : intro(page).locator('[data-k="dear"], [data-k="names"], [data-k="dateText"]')
+        for (const word of await words.all()) {
+          const place = await word.boundingBox()
+          if (place) expect(meet(box, place), await word.textContent()).toBe(false)
+        }
+        await expect(page.locator('.section-edit-btn')).toHaveCount(0)
+        await skip.focus()
+        await page.keyboard.press('Enter')
+        await expect(rsvp(page)).toBeVisible()
+        await page.evaluate(() => localStorage.removeItem('ivy_entry_seen_11111111-1111-4111-8111-111111111111'))
+      }
+    })
+  }
+}
+
+test('with reduced motion "Skip" and the tap still open it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  await guest(page, { entry: { type: 'envelope' } })
+  await intro(page).locator('#skip').click()
+  await expect(rsvp(page)).toBeVisible()
+})

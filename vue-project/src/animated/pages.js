@@ -40,8 +40,13 @@ async function load(pages, folder, id, lang, signed, scratched) {
 }
 
 export const loadDesignPage = (id, lang, signed = false, scratched = false) => load(DESIGN_PAGES, 'designs', id, lang, signed, scratched);
-/** The collection's button says only "Skip": here it says what is skipped. */
-const nameSkip = (html) => html.replace('>Прескокни</button>', '>Прескокни анимација</button>');
+/*
+ * The collection's button says only "Skip", each page in a place of its own, some
+ * over the greeting. Here it says what is skipped, and stands in the row of the
+ * language switch, on the other side: two lines when the words need them.
+ */
+const SKIP_ROW = `<style>#skip{position:fixed!important;top:calc(10px + env(safe-area-inset-top))!important;left:calc(10px + env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;margin:0!important;transform:none;z-index:90!important;box-sizing:border-box;min-height:44px!important;max-width:calc(100vw - 166px)!important;padding:4px 14px!important;font-size:13px!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important;text-align:center;white-space:normal!important}</style>`;
+const nameSkip = (html) => html.replace('>Прескокни</button>', '>Прескокни анимација</button>').replace('</head>', () => `${SKIP_ROW}</head>`);
 export const loadIntroPage = async (id, lang, signed = false) => nameSkip(await load(INTRO_PAGES, 'intros', id, lang, signed));
 
 /** Starts the download; whoever needs the intro asks for it again and says if it fails. */

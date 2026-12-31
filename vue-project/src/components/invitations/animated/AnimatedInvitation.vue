@@ -461,11 +461,6 @@ onBeforeUnmount(() => clearTimeout(introRedrawTimer));
   width: 100%;
   z-index: 2;
 }
-.animated__edit-intro :deep(.section-edit-btn) {
-  /* The intro's own "Skip" is on the right. */
-  right: auto;
-  left: 12px;
-}
 .animated__failed {
   position: absolute;
   inset: 0;

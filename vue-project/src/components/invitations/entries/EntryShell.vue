@@ -86,11 +86,13 @@ defineExpose({ enterSite: open });
 .entry-shell__open:focus-visible { outline: 3px solid var(--e-ink); outline-offset: -8px; }
 .entry-shell__skip {
   position: absolute;
-  /* Under the language switch, as the animated intros' own. */
-  top: max(56px, calc(env(safe-area-inset-top) + 48px));
-  right: max(12px, env(safe-area-inset-right));
+  /* In the row of the language switch, as the animated intros' own. */
+  top: calc(10px + env(safe-area-inset-top));
+  left: calc(10px + env(safe-area-inset-left));
+  max-width: calc(100vw - 166px);
   min-height: 44px;
-  padding: 0 16px;
+  padding: 4px 14px;
+  line-height: 1.15;
   border: 1px solid currentColor;
   border-radius: 999px;
   background: var(--e-paper);
@@ -100,5 +102,4 @@ defineExpose({ enterSite: open });
   cursor: pointer;
 }
 .entry-shell__skip:focus-visible { outline: 3px solid var(--e-ink); outline-offset: 2px; }
-.entry-shell__edit :deep(.section-edit-btn) { right: auto; left: 12px; }
 </style>

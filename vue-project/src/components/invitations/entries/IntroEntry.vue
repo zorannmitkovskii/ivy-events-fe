@@ -129,9 +129,4 @@ defineExpose({ enterSite: finish });
   background: transparent;
   color-scheme: normal;
 }
-.intro-entry__edit :deep(.section-edit-btn) {
-  /* The intro's own "Skip" is on the right. */
-  right: auto;
-  left: 12px;
-}
 </style>
