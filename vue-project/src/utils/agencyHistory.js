@@ -41,7 +41,7 @@ export function describe(row, { t, te, number, day }) {
     say('imported', { created: count('created'), filled: count('filled'), skipped: count('skipped'), rejected: count('rejected') })
   }
   sayIf('reason', values.reason && word(`crm.lost${values.reason}`))
-  for (const key of ['tasks', 'callable', 'events']) if (values[key] != null) say(key, { n: values[key] })
+  for (const key of ['tasks', 'callable', 'events', 'requests']) if (values[key] != null) say(key, { n: values[key] })
   const amount = values.amount ?? values.total ?? values.fee
   if (amount != null && amount !== 'null') say('amount', { n: number(amount) })
   if (values.outstanding != null) say('outstanding', { n: number(values.outstanding) })

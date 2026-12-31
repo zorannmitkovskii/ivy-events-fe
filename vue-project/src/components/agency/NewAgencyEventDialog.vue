@@ -1,5 +1,5 @@
 <template>
-  <BaseModal :open="open" :title="client ? t('newAgencyEvent.won.title', { name: client.name }) : t('newAgencyEvent.title')" @close="$emit('close')">
+  <BaseModal :open="open" :title="client ? t('newAgencyEvent.won.title', { name: client.name }) : regular ? t('clientCard.newEventFor', { name: regular.name }) : t('newAgencyEvent.title')" @close="$emit('close')">
     <form id="new-agency-event" class="nae" novalidate @submit.prevent="create">
       <fieldset :disabled="busy">
         <legend>{{ t('newAgencyEvent.what') }}</legend>
@@ -55,7 +55,7 @@
       </label>
 
       <p class="nae__note">{{ t('newAgencyEvent.later') }}</p>
-      <p v-if="isOwner && !client" class="nae__note">
+      <p v-if="isOwner && !client && !regular" class="nae__note">
         <RouterLink :to="`/${lang}/agency/pipeline`" @click="$emit('close')">{{ t('newAgencyEvent.connect') }}</RouterLink>
       </p>
       </template>
@@ -107,6 +107,8 @@ const props = defineProps({
   open: { type: Boolean, default: false },
   /** The client being won; without one the form only makes an event. */
   client: { type: Object, default: null },
+  /** A client the agency already has, asking for another event (AG-68). */
+  regular: { type: Object, default: null },
 })
 const emit = defineEmits(['close', 'won', 'invite'])
 
@@ -211,8 +213,8 @@ async function connect() {
 
 /** The event, by itself or as what a client has become. */
 async function make(details) {
-  if (!props.client) return eventsService.create(details)
-  const answer = await crmService.win(props.client.id, { event: details })
+  if (!props.client && !props.regular) return eventsService.create(details)
+  const answer = await (props.client ? crmService.win(props.client.id, { event: details }) : crmService.newClientEvent(props.regular.id, details))
   const won = answer?.data ?? answer
   emit('won', won)
   return { id: won.convertedEventId }

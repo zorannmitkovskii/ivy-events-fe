@@ -5025,7 +5025,8 @@
       "EVENT_CANCELLED": "Event cancelled",
       "EVENT_REINSTATED": "Cancelled event brought back",
       "event_guests_exported": "Guest list downloaded",
-      "AGENCY_EVENTS_EXPORTED": "Event list downloaded"
+      "AGENCY_EVENTS_EXPORTED": "Event list downloaded",
+      "CRM_CLIENT_MERGED": "Clients merged"
     },
     "entities": {
       "event": "Event",
@@ -10623,6 +10624,58 @@
       "menu_write": "changes the menu",
       "checkin_write": "welcomes guests",
       "vendor-booking_write": "books vendors"
-    }
+    },
+    "requests": "Requests moved: {n}"
+  },
+  "clientCard": {
+    "view": "View",
+    "tabs": {
+      "requests": "Requests",
+      "clients": "Clients"
+    },
+    "open": "Client card",
+    "new": "New client",
+    "search": "Search by name, phone or email",
+    "none": "No clients yet. The first request makes a card by itself.",
+    "noneFound": "No client matches this search.",
+    "onlyDoubles": "Only possible duplicates ({n})",
+    "maybeDouble": "Possible duplicate",
+    "requestsCount": "{n} request | {n} requests",
+    "eventsCount": "{n} event | {n} events",
+    "kind": "Type",
+    "kinds": {
+      "PERSON": "Person",
+      "COMPANY": "Company"
+    },
+    "people": "Contact people",
+    "addPerson": "Add a person",
+    "personName": "Full name",
+    "role": "Role",
+    "rolePh": "e.g. marketing, finance, bride’s mother",
+    "confirmRemove": "Delete {name}? Their requests stay with the client.",
+    "event": "Event",
+    "events": "Events",
+    "noEvents": "No events yet.",
+    "noDate": "No date",
+    "requests": "Requests",
+    "noRequests": "No requests yet.",
+    "newEvent": "New event",
+    "newEventFor": "New event for {name}",
+    "same": {
+      "EMAIL": "same email",
+      "PHONE": "same phone"
+    },
+    "compare": "Compare",
+    "mergeTitle": "Is this the same client?",
+    "mergeWhy": "The same phone or email is not always the same client. Look at both cards.",
+    "keep": "Which card stays?",
+    "mergeWhat": "All people, requests and events of “{from}” move to “{to}”. The card “{from}” is deleted. This cannot be undone.",
+    "merge": "Merge",
+    "client": "Client",
+    "notThem": "Not them",
+    "whoAsks": "Who is asking",
+    "sharedContact": "The phone and email apply to all of this person’s requests.",
+    "already": "You already have a client “{name}”",
+    "useThem": "Use them"
   }
 }

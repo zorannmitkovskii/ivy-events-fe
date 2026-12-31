@@ -5025,7 +5025,8 @@
       "EVENT_CANCELLED": "Eventi u anulua",
       "EVENT_REINSTATED": "U kthye eventi i anuluar",
       "event_guests_exported": "U shkarkua lista e mysafirëve",
-      "AGENCY_EVENTS_EXPORTED": "U shkarkua lista e eventeve"
+      "AGENCY_EVENTS_EXPORTED": "U shkarkua lista e eventeve",
+      "CRM_CLIENT_MERGED": "Klientë të bashkuar"
     },
     "entities": {
       "event": "Ngjarje",
@@ -10623,6 +10624,58 @@
       "menu_write": "ndryshon menunë",
       "checkin_write": "pret mysafirët",
       "vendor-booking_write": "rezervon ofrues"
-    }
+    },
+    "requests": "Kërkesa të kaluara: {n}"
+  },
+  "clientCard": {
+    "view": "Pamja",
+    "tabs": {
+      "requests": "Kërkesat",
+      "clients": "Klientët"
+    },
+    "open": "Karta e klientit",
+    "new": "Klient i ri",
+    "search": "Kërko sipas emrit, telefonit ose email-it",
+    "none": "Ende nuk keni klientë. Kërkesa e parë krijon vetë një kartë.",
+    "noneFound": "Asnjë klient për këtë kërkim.",
+    "onlyDoubles": "Vetëm dublikatat e mundshme ({n})",
+    "maybeDouble": "Dublikatë e mundshme",
+    "requestsCount": "{n} kërkesë | {n} kërkesa",
+    "eventsCount": "{n} event | {n} evente",
+    "kind": "Lloji",
+    "kinds": {
+      "PERSON": "Person",
+      "COMPANY": "Kompani"
+    },
+    "people": "Personat e kontaktit",
+    "addPerson": "Shto person",
+    "personName": "Emri dhe mbiemri",
+    "role": "Roli",
+    "rolePh": "p.sh. marketing, financa, nëna e nuses",
+    "confirmRemove": "Të fshihet {name}? Kërkesat mbeten te klienti.",
+    "event": "Eventi",
+    "events": "Evente",
+    "noEvents": "Ende nuk ka evente.",
+    "noDate": "Pa datë",
+    "requests": "Kërkesa",
+    "noRequests": "Ende nuk ka kërkesa.",
+    "newEvent": "Event i ri",
+    "newEventFor": "Event i ri për {name}",
+    "same": {
+      "EMAIL": "i njëjti email",
+      "PHONE": "i njëjti telefon"
+    },
+    "compare": "Krahaso",
+    "mergeTitle": "A është i njëjti klient?",
+    "mergeWhy": "I njëjti telefon ose email nuk do të thotë gjithmonë i njëjti klient. Shikoni të dyja kartat.",
+    "keep": "Cila kartë mbetet?",
+    "mergeWhat": "Të gjithë personat, kërkesat dhe eventet e „{from}“ kalojnë te „{to}“. Karta „{from}“ fshihet. Kjo nuk mund të kthehet.",
+    "merge": "Bashko",
+    "client": "Klienti",
+    "notThem": "Nuk është ai",
+    "whoAsks": "Kush kërkon",
+    "sharedContact": "Telefoni dhe email-i vlejnë për të gjitha kërkesat e këtij personi.",
+    "already": "Tashmë keni klientin „{name}“",
+    "useThem": "Përdore"
   }
 }

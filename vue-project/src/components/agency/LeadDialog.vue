@@ -6,15 +6,34 @@
         <input id="lead-name" v-model.trim="form.name" type="text" maxlength="160" :disabled="busy" :aria-invalid="tried && !form.name" />
         <small v-if="tried && !form.name" class="lead-form__error">{{ t('crm.form.needName') }}</small>
       </label>
-      <label>
-        <span>{{ t('crm.form.phone') }}</span>
-        <input v-model.trim="form.contactPhone" type="tel" maxlength="40" autocomplete="off" :disabled="busy" />
-      </label>
-      <label>
-        <span>{{ t('crm.email') }}</span>
-        <input id="lead-email" v-model.trim="form.contactEmail" type="email" maxlength="200" autocomplete="off" :disabled="busy" :aria-invalid="tried && !emailOk" />
-        <small v-if="tried && !emailOk" class="lead-form__error">{{ t('crm.form.needEmail') }}</small>
-      </label>
+      <!-- One of the agency's clients: their people are on their card, nothing is typed again. -->
+      <div v-if="chosen" class="wide chosen" data-testid="lead-client">
+        <p><span>{{ t('clientCard.client') }}: <b>{{ chosen.name }}</b></span>
+          <button v-if="!client" type="button" class="dialog-btn" :disabled="busy" @click="picked = null">{{ t('clientCard.notThem') }}</button></p>
+        <label v-if="chosen.contacts?.length">
+          <span>{{ t('clientCard.whoAsks') }}</span>
+          <select v-model="contactId" :disabled="busy" data-testid="lead-contact">
+            <option value="">{{ t('crm.form.unknown') }}</option>
+            <option v-for="person in chosen.contacts" :key="person.id" :value="person.id">{{ [person.name, person.role].filter(Boolean).join(' · ') }}</option>
+          </select>
+        </label>
+      </div>
+      <template v-else>
+        <label>
+          <span>{{ t('crm.form.phone') }}</span>
+          <input id="lead-phone" v-model.trim="form.contactPhone" type="tel" maxlength="40" autocomplete="off" :disabled="busy" @change="lookUp" />
+        </label>
+        <label>
+          <span>{{ t('crm.email') }}</span>
+          <input id="lead-email" v-model.trim="form.contactEmail" type="email" maxlength="200" autocomplete="off" :disabled="busy" :aria-invalid="tried && !emailOk" @change="lookUp" />
+          <small v-if="tried && !emailOk" class="lead-form__error">{{ t('crm.form.needEmail') }}</small>
+        </label>
+        <small v-if="lead" class="wide">{{ t('clientCard.sharedContact') }}</small>
+        <div v-for="match in matches" :key="match.id" class="wide chosen" role="status" data-testid="lead-match">
+          <p><span>{{ t('clientCard.already', { name: match.name }) }} ({{ match.by.map((by) => t(`clientCard.same.${by}`)).join(', ') }})</span>
+            <button type="button" class="dialog-btn" :disabled="busy" @click="pick(match)">{{ t('clientCard.useThem') }}</button></p>
+        </div>
+      </template>
       <label>
         <span>{{ t('crm.form.eventType') }}</span>
         <select v-model="form.eventType" :disabled="busy">
@@ -81,11 +100,14 @@ import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import { EVENT_TYPES } from '@/utils/eventTypes'
 import { getUserId } from '@/services/auth.service'
+import { crmService } from '@/services/crm.service'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
   /** The request being corrected; null for a new one. */
   lead: { type: Object, default: null },
+  /** A new request of a client the agency already has, from their card. */
+  client: { type: Object, default: null },
   people: { type: Array, default: () => [] },
   /** Whether this person sees the amounts. */
   amounts: { type: Boolean, default: false },
@@ -100,6 +122,12 @@ const FIELDS = ['name', 'contactPhone', 'contactEmail', 'eventType', 'expectedDa
   'ownerId', 'source', 'nextAction', 'nextActionAt', 'notes']
 const form = reactive(Object.fromEntries(FIELDS.map((field) => [field, ''])))
 const tried = ref(false)
+/** Clients with the phone or e-mail just typed, and the one of them it turned out to be (AG-68). */
+const matches = ref([])
+const picked = ref(null)
+const contactId = ref('')
+const chosen = computed(() => (props.lead ? null : props.client ?? picked.value))
+let asked = 0
 
 const known = computed(() => props.people.some((person) => person.id === form.ownerId))
 const emailOk = computed(() => !form.contactEmail || /^[^\s@]+@[^\s@]+$/.test(form.contactEmail))
@@ -109,15 +137,38 @@ const amountsOk = computed(() => amountOk(form.estimatedBudget) && amountOk(form
 watch(() => props.open, (open) => {
   if (!open) return
   tried.value = false
+  asked += 1
+  matches.value = []
+  picked.value = null
+  contactId.value = props.client?.contacts?.length === 1 ? props.client.contacts[0].id : ''
   for (const field of FIELDS) form[field] = props.lead?.[field] ?? ''
   if (!props.lead) form.ownerId = getUserId() || ''
 }, { immediate: true })
 
+/** Only pointed out: the same phone may be a family's, so who it is stays theirs to say. */
+async function lookUp() {
+  if (props.lead) return
+  const mine = ++asked
+  const contact = { phone: form.contactPhone || null, email: emailOk.value ? form.contactEmail || null : null }
+  const found = contact.phone || contact.email
+    ? await crmService.clientMatches(contact).then((answer) => answer?.data ?? [], () => [])
+    : []
+  if (mine === asked) matches.value = found
+}
+
+function pick(match) {
+  picked.value = match
+  const digits = (text) => (text || '').replace(/\D/g, '').slice(-8)
+  contactId.value = match.contacts.find((person) => (form.contactEmail && person.email?.toLowerCase() === form.contactEmail.toLowerCase())
+    || (form.contactPhone && digits(person.phone) === digits(form.contactPhone)))?.id ?? ''
+}
+
 function save() {
   if (props.busy) return
   tried.value = true
-  if (!form.name || !emailOk.value || !amountsOk.value) {
-    const first = !form.name ? 'lead-name' : !emailOk.value ? 'lead-email' : amountOk(form.estimatedBudget) ? 'lead-fee' : 'lead-budget'
+  const reachable = Boolean(chosen.value) || emailOk.value
+  if (!form.name || !reachable || !amountsOk.value) {
+    const first = !form.name ? 'lead-name' : !reachable ? 'lead-email' : amountOk(form.estimatedBudget) ? 'lead-fee' : 'lead-budget'
     document.getElementById(first)?.focus()
     return
   }
@@ -125,6 +176,11 @@ function save() {
   for (const field of ['estimatedBudget', 'expectedValue']) {
     if (!props.amounts) delete sent[field]
     else if (sent[field] !== null) sent[field] = Math.round(Number(sent[field]) * 100) / 100
+  }
+  if (chosen.value) {
+    delete sent.contactPhone
+    delete sent.contactEmail
+    Object.assign(sent, { clientId: chosen.value.id, contactId: contactId.value || null })
   }
   emit('save', sent)
 }
@@ -138,6 +194,8 @@ function save() {
 .lead-form input, .lead-form select, .lead-form textarea { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: var(--card); color: inherit; font: inherit; font-size: 16px; }
 .lead-form textarea { padding: 10px 12px; resize: vertical; }
 .lead-form [aria-invalid='true'] { border-color: #a4312a; }
+.chosen { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line, #ddd); border-radius: 12px; }
+.chosen p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
 .lead-form__error { margin: 0; color: #a4312a; font-size: 14px; }
 @media (max-width: 520px) { .lead-form { grid-template-columns: minmax(0, 1fr); } }
 

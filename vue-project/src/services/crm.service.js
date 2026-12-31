@@ -59,6 +59,48 @@ export const crmService = {
     return api.get("/crm/leads/loss-reasons");
   },
 
+  // ── clients (AG-68) ────────────────────────────────────────────────────
+
+  clients() {
+    return api.get("/crm/clients");
+  },
+
+  /** The client's people, requests, events, and who else may be the same client. */
+  client(clientId) {
+    return api.get(`/crm/clients/${encodeURIComponent(clientId)}`);
+  },
+
+  createClient(client) {
+    return api.post("/crm/clients", client);
+  },
+
+  updateClient(clientId, client) {
+    return api.put(`/crm/clients/${encodeURIComponent(clientId)}`, client);
+  },
+
+  /** Without an id it is a new person. */
+  saveContact(clientId, contactId, contact) {
+    const all = `/crm/clients/${encodeURIComponent(clientId)}/contacts`;
+    return contactId ? api.put(`${all}/${encodeURIComponent(contactId)}`, contact) : api.post(all, contact);
+  },
+
+  removeContact(clientId, contactId) {
+    return api.del(`/crm/clients/${encodeURIComponent(clientId)}/contacts/${encodeURIComponent(contactId)}`);
+  },
+
+  /** Clients with this phone or e-mail; sent in the body, so neither ends up in an address. */
+  clientMatches(contact) {
+    return api.post("/crm/clients/matches", contact);
+  },
+
+  mergeClients(keepId, otherId) {
+    return api.post(`/crm/clients/${encodeURIComponent(keepId)}/merge`, { otherId });
+  },
+
+  newClientEvent(clientId, event) {
+    return api.post(`/crm/clients/${encodeURIComponent(clientId)}/events`, event);
+  },
+
   // ── proposals (IVY-1003) ───────────────────────────────────────────────
 
   proposalsFor(leadId) {

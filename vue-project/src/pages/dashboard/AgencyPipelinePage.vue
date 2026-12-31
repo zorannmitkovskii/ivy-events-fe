@@ -2,6 +2,9 @@
   <div class="pipeline-page">
     <PageHead :title="t('agencyScreens.clients.title')" :subtitle="t('agencyScreens.clients.subtitle')">
       <template #actions>
+        <button v-if="mayEditClients && tab === 'clients'" type="button" class="btn btn-ghost btn-sm" data-testid="client-new" @click="newClient = true">
+          + {{ t('clientCard.new') }}
+        </button>
         <button v-if="mayEditClients" type="button" class="btn btn-primary btn-sm" @click="openForm(null)">
           + {{ t('agencyScreens.clients.newInquiry') }}
         </button>
@@ -35,10 +38,21 @@
     <p v-if="!mayEditClients" class="quiet" data-testid="clients-read-only">{{ t('memberAccess.clientsReadOnly') }}</p>
 
     <LeadDialog
-      :open="formOpen" :lead="editing" :people="people" :amounts="seesAmounts" :currency="currency"
+      :open="formOpen" :lead="editing" :client="askingAgain" :people="people" :amounts="seesAmounts" :currency="currency"
       :busy="saving" :error="formOpen ? error || '' : ''" @close="formOpen = false" @save="saveLead"
     />
 
+    <div class="view-switch" role="group" :aria-label="t('clientCard.view')">
+      <button v-for="one in ['requests', 'clients']" :key="one" type="button" :class="{ on: tab === one }" :aria-pressed="tab === one" :data-testid="`tab-${one}`" @click="tab = one">{{ t(`clientCard.tabs.${one}`) }}</button>
+    </div>
+
+    <ClientDirectory v-if="tab === 'clients'" ref="directory" @open="showCard" />
+    <ClientCardDialog
+      :client-id="cardId" :creating="newClient" :may-edit="mayEditClients" :may-create-events="mayCreateEvents"
+      @close="closeCard" @opened="showCard" @changed="refresh" @request="askAgain" @event="planAgain"
+    />
+
+    <template v-if="tab === 'requests'">
     <div class="section-line">
       <div>
         <h2>{{ t('agencyScreens.clients.pipeline') }}</h2>
@@ -56,6 +70,9 @@
 
           <article v-for="lead in byStage[stage]" :key="lead.id" class="lead-card" v-bind="marks(lead.id)">
             <b class="lead-name">{{ lead.name }}</b>
+            <button v-if="lead.clientId" type="button" class="link-btn lead-edit" :data-testid="`card-${lead.id}`" @click="showCard(lead.clientId)">
+              {{ lead.clientName && lead.clientName !== lead.name ? lead.clientName : t('clientCard.open') }}
+            </button>
             <small v-if="lead.eventType || lead.expectedDate">{{ whatAndWhen(lead) }}</small>
             <small v-if="lead.contactPhone || lead.contactEmail" class="contact">
               <a v-if="lead.contactPhone" :href="`tel:${lead.contactPhone.replace(/[^+\d]/g, '')}`">{{ lead.contactPhone }}</a>
@@ -104,7 +121,6 @@
       </div>
     </section>
 
-    <NewAgencyEventDialog :open="!!winning" :client="winning" @close="winning = null" @won="load" @invite="inviteCouple" />
 
     <AgencyInvitesPanel v-if="isOwner" ref="invitePanel" kind="CLIENT" />
 
@@ -157,6 +173,8 @@
       </ul>
       <p v-else class="lane-empty">{{ t('agencyScreens.clients.nothingDropped') }}</p>
     </section>
+    </template>
+    <NewAgencyEventDialog :open="!!winning || !!planningFor" :client="winning" :regular="planningFor" @close="winning = planningFor = null" @won="refresh" @invite="inviteCouple" />
   </div>
 </template>
 
@@ -174,9 +192,12 @@ import { useAgencyRole } from '@/composables/useAgencyRole'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import NewAgencyEventDialog from '@/components/agency/NewAgencyEventDialog.vue'
 import LeadDialog from '@/components/agency/LeadDialog.vue'
+import ClientDirectory from '@/components/agency/ClientDirectory.vue'
+import ClientCardDialog from '@/components/agency/ClientCardDialog.vue'
 import { crmService } from '@/services/crm.service'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import useLeadPipeline, { LEAD_STAGES, localToday } from '@/composables/useLeadPipeline'
 import { useLinkedRow } from '@/composables/useLinkedRow'
 import { useAgencyPreferences } from '@/composables/useAgencyPreferences'
@@ -191,7 +212,7 @@ const LOST_REASONS = ['PRICE', 'AVAILABILITY', 'COMPETITOR', 'CANCELLED', 'NO_RE
 const { t, locale } = useI18n()
 
 // Inviting is the owner's; the server refuses a member too.
-const { isOwner, mayEditClients, seesAmounts } = useAgencyRole()
+const { isOwner, mayEditClients, mayCreateEvents, seesAmounts } = useAgencyRole()
 
 /** A lead's fee is drawn in the agency's own currency, from its settings. */
 const { currency, load: loadPreferences } = useAgencyPreferences()
@@ -200,6 +221,44 @@ const {
   leads, byStage, overdue, missingNextAction, error, busyLeadId,
   load, create, update, moveTo, lose,
 } = useLeadPipeline()
+
+// The view and the open card stand in the address, so coming back from an event finds the same card (AG-68).
+const route = useRoute()
+const router = useRouter()
+const inAddress = (changes) => router.replace({ query: Object.fromEntries(
+  Object.entries({ ...route?.query, ...changes }).filter(([, value]) => value)) })
+const tab = computed({
+  get: () => (route?.query?.view === 'clients' ? 'clients' : 'requests'),
+  set: (next) => inAddress({ view: next === 'clients' ? next : '', lead: '' }),
+})
+const cardId = computed(() => (typeof route?.query?.client === 'string' ? route.query.client : ''))
+const directory = ref(null)
+const newClient = ref(false)
+/** The client whose card a new request or event was started from. */
+const askingAgain = ref(null)
+const planningFor = ref(null)
+
+function showCard(id) {
+  newClient.value = false
+  inAddress({ client: id })
+}
+function closeCard() {
+  newClient.value = false
+  if (cardId.value) inAddress({ client: '' })
+}
+function refresh() {
+  load()
+  directory.value?.load()
+}
+function askAgain(client) {
+  closeCard()
+  openForm(null)
+  askingAgain.value = client
+}
+function planAgain(client) {
+  closeCard()
+  planningFor.value = client
+}
 
 const { marks } = useLinkedRow('lead', computed(() => leads.value.length > 0))
 
@@ -252,6 +311,7 @@ const whatAndWhen = (lead) => [lead.eventType && t(`eventTypes.${lead.eventType}
 function openForm(lead) {
   error.value = null
   editing.value = lead
+  askingAgain.value = null
   formOpen.value = true
 }
 
@@ -260,7 +320,9 @@ async function saveLead(details) {
   saving.value = true
   const saved = editing.value ? await update(editing.value.id, details) : await create(details)
   saving.value = false
-  if (saved) formOpen.value = false
+  if (!saved) return
+  formOpen.value = false
+  directory.value?.load()
 }
 
 const onMove = (lead, stage) => moveTo(lead.id, stage)
@@ -291,6 +353,11 @@ async function confirmLoss() {
 .kpi.caution strong {
   color: var(--gold-deep);
 }
+
+.view-switch { display: inline-flex; margin-top: 20px; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.view-switch button { min-height: 44px; padding: 7px 18px; border: 0; background: var(--card); color: var(--ink-2); font-size: 15px; }
+.view-switch button.on { background: var(--ivy); color: var(--on-ivy); }
+.view-switch ~ .card { margin-top: 14px; }
 
 .section-line {
   display: flex;

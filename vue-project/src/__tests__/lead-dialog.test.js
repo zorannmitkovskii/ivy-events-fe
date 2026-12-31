@@ -6,7 +6,7 @@ import mk from '@/i18n/locales/mk.json'
 /** A client's request: what is asked, who answers for it, and moving it along (AG-67). */
 
 const crm = vi.hoisted(() => Object.fromEntries(
-  ['pipeline', 'createLead', 'updateLead', 'moveTo', 'lose', 'leadTeam', 'agencySettings'].map((name) => [name, vi.fn()])))
+  ['pipeline', 'createLead', 'updateLead', 'moveTo', 'lose', 'leadTeam', 'agencySettings', 'clientMatches', 'clients', 'client'].map((name) => [name, vi.fn()])))
 const roles = vi.hoisted(() => new Set())
 const privileges = vi.hoisted(() => ({ mine: vi.fn() }))
 vi.mock('@/services/crm.service', () => ({ crmService: crm }))
@@ -35,6 +35,7 @@ beforeEach(() => {
   __resetPrivileges()
   crm.pipeline.mockResolvedValue({ data: [LEAD] })
   crm.leadTeam.mockResolvedValue({ data: [{ id: 'me', name: 'Јас' }, { id: 'u-2', name: 'Ивана' }] })
+  crm.clientMatches.mockResolvedValue({ data: [] })
   crm.agencySettings.mockResolvedValue({ data: { currency: 'MKD' } })
 })
 
@@ -117,5 +118,43 @@ describe('losing', () => {
     await flushPromises()
     expect(crm.lose).toHaveBeenCalledWith('l-1', 'PRICE', '')
     expect(wrapper.find('#lose-form [role="alert"]').text()).toBe('Нема врска')
+  })
+})
+
+describe('somebody the agency already has (AG-68)', () => {
+  const match = { id: 'c-1', kind: 'COMPANY', name: 'Алфа ДОО', requests: 2, by: ['PHONE'],
+    contacts: [{ id: 'p-1', name: 'Мира', phone: '+389 70 111 222' }, { id: 'p-2', name: 'Сашо' }] }
+
+  async function typed(phone) {
+    const wrapper = await page()
+    await wrapper.findAll('button').find((button) => button.text().includes('Ново барање')).trigger('click')
+    await wrapper.find('#lead-name').setValue('Забава')
+    await wrapper.find('#lead-phone').setValue(phone)
+    await flushPromises()
+    return wrapper
+  }
+
+  it('is offered, and used only when chosen', async () => {
+    crm.clientMatches.mockResolvedValue({ data: [match] })
+    crm.createLead.mockResolvedValue({ data: LEAD })
+    const wrapper = await typed('070111222')
+    expect(crm.clientMatches).toHaveBeenCalledWith({ phone: '070111222', email: null })
+    expect(wrapper.find('[data-testid=lead-match]').text()).toContain('Алфа ДОО')
+
+    await wrapper.find('[data-testid=lead-match] button').trigger('click')
+    await wrapper.find('#lead-form').trigger('submit')
+    await flushPromises()
+    expect(crm.createLead.mock.calls[0][0]).toMatchObject({ name: 'Забава', clientId: 'c-1', contactId: 'p-1' })
+    expect(crm.createLead.mock.calls[0][0]).not.toHaveProperty('contactPhone')
+  })
+
+  it('a check that fails does not stop the request, and unused it stays a new client', async () => {
+    crm.clientMatches.mockRejectedValue(new Error('offline'))
+    crm.createLead.mockResolvedValue({ data: LEAD })
+    const wrapper = await typed('070111222')
+    await wrapper.find('#lead-form').trigger('submit')
+    await flushPromises()
+    expect(crm.createLead.mock.calls[0][0]).toMatchObject({ contactPhone: '070111222' })
+    expect(crm.createLead.mock.calls[0][0]).not.toHaveProperty('clientId')
   })
 })
