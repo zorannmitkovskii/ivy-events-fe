@@ -25,7 +25,7 @@
       <template v-if="form.basis !== 'AGREEMENT'">
         <label class="field"><span>{{ t('vendorServices.price') }}{{ form.pricePublic ? ' *' : '' }}</span>
           <input v-model.number="form.price" type="number" min="1" step="0.01" :required="form.pricePublic" /></label>
-        <label class="check wide"><input v-model="form.pricePublic" type="checkbox" /> {{ t('vendorServices.pricePublic') }}</label>
+        <label class="price-public wide"><input v-model="form.pricePublic" type="checkbox" /> {{ t('vendorServices.pricePublic') }}</label>
       </template>
       <label class="field"><span>{{ t('vendorPortal.currency') }}</span>
         <select v-model="form.currency"><option>MKD</option><option>EUR</option></select></label>
@@ -152,7 +152,7 @@ async function run(action) {
 .wide { grid-column: 1 / -1; }
 .field span { display: block; margin-bottom: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
 .field input, .field select, .field textarea { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; }
-.check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.price-public { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .archived { margin-top: 14px; }
 .error { color: var(--rose-ink); }
 @media (max-width: 640px) { .form { grid-template-columns: 1fr; } }

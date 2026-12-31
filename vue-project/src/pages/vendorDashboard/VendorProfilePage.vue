@@ -103,6 +103,10 @@
         <RouterLink v-if="approvalStatus !== 'APPROVED'" class="text-link" :to="{ name: 'vendor.application' }">
           {{ t('vendorWork.profile.toApplication') }} →
         </RouterLink>
+        <template v-else-if="isOwner && application?.draft && !application.draft.withdrawn">
+          <p class="lede withdraw">{{ t('vendorDraft.withdrawHint') }}</p>
+          <button type="button" class="link-btn" data-testid="withdraw" @click="withdraw">{{ t('vendorDraft.withdraw') }}</button>
+        </template>
       </aside>
     </div>
   </div>
@@ -115,9 +119,8 @@
  * <p>Five tabs over one form, saved together: what the studio is, what it
  * offers, how to reach it, the questions couples ask before they write, and
  * the shared tags it is filed under (picked from the admin's list).
- * Changes go live on save — there is no draft-and-approve step for an
- * already-approved profile yet — so the aside keeps the readiness in view
- * and links the application for a vendor still waiting on approval.
+ * What is written on an approved profile is a draft until Ivy approves it
+ * (VD-10); how to reach the vendor and the prices change at once.
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -129,6 +132,9 @@ import VendorTagPicker from '@/components/vendor/VendorTagPicker.vue'
 import { tagsService } from '@/services/tags.service'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
+import { vendorApplicationService } from '@/services/vendorDirectory.service'
+import { confirmDialog } from '@/composables/useConfirm'
+import { hasRole } from '@/services/auth.service'
 import { useVendorProfile } from '@/composables/useVendorProfile'
 import { useVendorApplication } from '@/composables/useVendorApplication'
 import { useRoute } from 'vue-router'
@@ -142,7 +148,8 @@ const EDITABLE = [
 const { t, locale } = useI18n()
 const { reset: resetCachedProfile, load: reloadCachedProfile } = useVendorProfile()
 
-const { application, locked, load: reloadApplication } = useVendorApplication()
+const { application, locked, load: reloadApplication, replace: replaceApplication } = useVendorApplication()
+const isOwner = hasRole('VENDOR')
 const route = useRoute()
 
 // The list of what is missing links straight to the tab that has it.
@@ -151,7 +158,7 @@ watch(() => route?.query?.tab, (tab) => { active.value = TABS.includes(tab) ? ta
 const form = ref(null)
 const readiness = ref({ percent: 0, steps: [] })
 const approvalStatus = ref('')
-/** An approved profile has no draft beside it: saving is publishing, and the button says so (VS-09). */
+/** What is saved on an approved profile waits for approval; the button and the message say so (VD-10). */
 const isPublic = computed(() => approvalStatus.value === 'APPROVED')
 const loadError = ref('')
 const saveError = ref('')
@@ -186,6 +193,16 @@ onMounted(async () => {
     loadError.value = getErrorMessage(failure)
   }
 })
+
+/** Off the directory, with every booking and conversation kept. */
+async function withdraw() {
+  if (!await confirmDialog(t('vendorDraft.withdrawAsk'), { confirmLabel: t('vendorDraft.withdraw'), danger: true })) return
+  try {
+    replaceApplication(unwrap(await vendorApplicationService.setVisible(false)))
+  } catch (failure) {
+    saveError.value = getErrorMessage(failure)
+  }
+}
 
 async function save() {
   saving.value = true

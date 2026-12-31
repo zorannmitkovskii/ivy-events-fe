@@ -5175,7 +5175,12 @@
       "AGENCY_CLOSING_ASKED": "Agency closing requested",
       "AGENCY_CLOSING_WITHDRAWN": "Closing request withdrawn",
       "AGENCY_CLOSING_REFUSED": "Closing request refused",
-      "VENDOR_SURFACE_CHANGED": "Vendor visibility changed"
+      "VENDOR_SURFACE_CHANGED": "Vendor visibility changed",
+      "VENDOR_DRAFT_SUBMITTED": "Profile changes sent for approval",
+      "VENDOR_DRAFT_APPROVED": "Profile changes approved",
+      "VENDOR_DRAFT_RETURNED": "Profile changes returned",
+      "VENDOR_WITHDRAWN": "Vendor profile taken down",
+      "VENDOR_REPUBLISHED": "Vendor profile published again"
     },
     "entities": {
       "event": "Event",
@@ -5283,7 +5288,8 @@
       "DRAFT": "Drafts",
       "APPROVED": "Approved",
       "SUSPENDED": "Suspended",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "CHANGES": "Changes to public ones"
     }
   },
   "microsite": {
@@ -7736,7 +7742,7 @@
       "descriptionHelp": "Talk about the service and how you work, not about the platform.",
       "city": "City",
       "serviceArea": "Service area",
-      "services": "Services",
+      "services": "Kinds of events",
       "servicesHelp": "E.g. weddings, corporate events, private parties.",
       "delivery": "Delivery time",
       "availability": "Availability",
@@ -7756,13 +7762,13 @@
       "answer": "Answer",
       "removeQuestion": "Remove",
       "addQuestion": "Add question",
-      "saved": "Saved — the changes are public.",
+      "saved": "The draft is saved. The public profile stays as it is until the changes are approved.",
       "save": "Save",
       "preview": "See public preview",
       "statusTitle": "Profile status",
-      "statusHint": "Changes to an approved profile are visible as soon as they are saved.",
+      "statusHint": "Changes to an approved profile are published once approved. The contact and the prices change at once.",
       "toApplication": "Approval application",
-      "saveLive": "Save and publish",
+      "saveLive": "Save draft",
       "savedPrivate": "Saved. The profile is not public yet."
     },
     "microsite": {
@@ -12378,5 +12384,37 @@
     "remove": "Remove {place}",
     "showEmail": "Show the e-mail in public",
     "showPhone": "Show the phone in public"
+  },
+  "vendorDraft": {
+    "EDITING": {
+      "title": "You have changes that are not public",
+      "text": "Couples see the approved profile. Look the changes over and submit them."
+    },
+    "SUBMITTED": {
+      "title": "The changes wait for approval",
+      "text": "Until then the profile cannot be changed. Take them back if you want to change more."
+    },
+    "RETURNED": {
+      "title": "The changes were returned",
+      "text": "Change what is named and submit again. The public profile is as it was."
+    },
+    "withdrawnTitle": "The profile is taken down",
+    "withdrawnText": "It is not in the directory and takes no new requests. Agreed bookings stay.",
+    "preview": "Private preview",
+    "submit": "Submit the changes",
+    "takeBack": "Take back from review",
+    "discard": "Discard the changes",
+    "discardAsk": "The changed texts are deleted and what is public stays. New photos stay in the portfolio.",
+    "republish": "Publish again",
+    "withdraw": "Take the profile down",
+    "withdrawHint": "You can take it off the directory for a while.",
+    "withdrawAsk": "The profile leaves the directory and the public form closes. Agreed bookings and conversations stay.",
+    "photoWaits": "Waits for approval",
+    "admin": {
+      "empty": "No changes are waiting.",
+      "before": "Public now",
+      "after": "New",
+      "approve": "Publish the changes"
+    }
   }
 }

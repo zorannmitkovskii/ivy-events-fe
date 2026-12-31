@@ -85,11 +85,12 @@
 
         <!-- The cover leads the microsite and the marketplace card, so it is
              named on its tile; the rest can be made the cover or moved. -->
+        <span v-if="item.pending" class="cell-cover" data-testid="pending">{{ t('vendorDraft.photoWaits') }}</span>
         <span v-if="item.cover" class="cell-cover">{{ t('vendorWork.portfolio.cover') }}</span>
         <div v-if="!locked" class="cell-tools">
           <button type="button" class="cell-tool" :disabled="busy" :aria-label="t('vendorPortal.describe', { title: item.title || '' })" data-testid="describe" @click="words = { id: item.id, title: item.title || '', alt: item.alt || '' }">✎</button>
           <button
-            v-if="item.kind === 'IMAGE' && !item.cover"
+            v-if="item.kind === 'IMAGE' && !item.cover && !item.pending"
             type="button"
             class="cell-tool"
             :disabled="busy"

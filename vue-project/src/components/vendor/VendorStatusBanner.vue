@@ -42,6 +42,7 @@
       @click="run(restart)"
     >{{ t('vendorStatus.restart') }}</button>
   </section>
+  <VendorDraftBanner v-else-if="status === 'APPROVED' && (application.draft?.state || application.draft?.withdrawn)" :draft="application.draft" />
 </template>
 
 <script setup>
@@ -53,6 +54,7 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import VendorDraftBanner from '@/components/vendor/VendorDraftBanner.vue'
 import { useVendorApplication } from '@/composables/useVendorApplication'
 import { hasRole } from '@/services/auth.service'
 import { getErrorMessage } from '@/services/apiError'

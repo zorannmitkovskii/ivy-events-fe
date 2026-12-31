@@ -85,6 +85,34 @@ export const vendorApplicationService = {
     return api.put("/vendor-portal/application/slug", { slug });
   },
 
+  // ── changes to a public profile (VD-10) ────────────────────────────
+
+  submitDraft() {
+    return api.post("/vendor-portal/application/draft/submit");
+  },
+
+  takeBackDraft() {
+    return api.post("/vendor-portal/application/draft/take-back");
+  },
+
+  discardDraft() {
+    return api.del("/vendor-portal/application/draft");
+  },
+
+  /** Off the directory, or back on it. */
+  setVisible(visible) {
+    return api.put("/vendor-portal/application/visibility", { visible });
+  },
+
+  /** For an administrator: changes that wait, with what was public before. */
+  drafts() {
+    return api.get("/vendor-portal/application/drafts");
+  },
+
+  decideDraft(vendorId, { version, approve, note }) {
+    return api.post(`/vendor-portal/application/${encodeURIComponent(vendorId)}/draft/decision`, { version, approve, note });
+  },
+
   // ── moderation (admin) ──────────────────────────────────────────────
 
   queue(status) {

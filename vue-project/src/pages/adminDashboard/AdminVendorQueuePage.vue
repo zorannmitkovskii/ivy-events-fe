@@ -18,10 +18,11 @@
         type="button"
         :aria-pressed="status === tab"
         @click="show(tab)"
-      >{{ t(`vendorQueue.tabs.${tab}`) }}</button>
+      >{{ t(`vendorQueue.tabs.${tab}`) }}{{ tab === 'CHANGES' && waitingChanges ? ` (${waitingChanges})` : '' }}</button>
     </nav>
 
-    <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
+    <VendorChangesQueue v-if="status === 'CHANGES'" @count="waitingChanges = $event" />
+    <p v-else-if="loading" class="state">{{ t('directory.loading') }}</p>
     <p v-else-if="!items.length" class="state">{{ t(status === 'SUBMITTED' ? 'vendorQueue.empty' : 'vendorQueue.emptyStatus') }}</p>
 
     <ul v-else class="applications">
@@ -118,6 +119,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
+import VendorChangesQueue from '@/components/admin/VendorChangesQueue.vue'
 import VendorDecisionLog from '@/components/admin/VendorDecisionLog.vue'
 import VendorOwnerForm from '@/components/admin/VendorOwnerForm.vue'
 import VendorOpenForm from '@/components/admin/VendorOpenForm.vue'
@@ -126,7 +128,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const STATUSES = ['SUBMITTED', 'CHANGES_REQUESTED', 'DRAFT', 'APPROVED', 'SUSPENDED', 'REJECTED']
+const STATUSES = ['SUBMITTED', 'CHANGES', 'CHANGES_REQUESTED', 'DRAFT', 'APPROVED', 'SUSPENDED', 'REJECTED']
 
 /** What can be decided from each status. The rest wait for the vendor. */
 const DECISIONS = {
@@ -157,7 +159,15 @@ const ownerFor = ref('')
 const newForm = ref(null)
 const ownerBox = ref(null)
 
-onMounted(load)
+/** How many public profiles have changes to read: the bell leads here for them too (VD-10). */
+const waitingChanges = ref(0)
+
+onMounted(async () => {
+  await load()
+  if (status.value === 'CHANGES') return
+  const waiting = await vendorApplicationService.drafts().catch(() => null)
+  waitingChanges.value = (waiting?.data?.data ?? waiting?.data ?? []).length ?? 0
+})
 
 /** Opens the owner form on this vendor. */
 function setOwner(vendor) {
@@ -183,6 +193,8 @@ function show(next) {
 
 async function load() {
   const asked = status.value
+  // The changes tab reads its own list.
+  if (asked === 'CHANGES') return
   loading.value = true
   try {
     const response = await vendorApplicationService.queue(asked)

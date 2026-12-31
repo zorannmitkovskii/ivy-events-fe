@@ -40,7 +40,7 @@ async function stub(page, initial = {}) {
   const view = () => ({
     id: 'v-1', name: state.vendor.name, type: state.vendor.type, slug: 'foto-ana', approvalStatus: state.status,
     reviewNote: state.note, completeness: 40, fields: FIELDS, values: { name: state.vendor.name, city: state.vendor.city },
-    missing: state.missing, toFix: state.toFix, editable: ['DRAFT', 'CHANGES_REQUESTED', 'APPROVED'].includes(state.status),
+    missing: state.missing, toFix: state.toFix, draft: state.draft, editable: state.draft?.state !== 'SUBMITTED' && ['DRAFT', 'CHANGES_REQUESTED', 'APPROVED'].includes(state.status),
   })
   const roles = () => (state.vendor ? ['VENDOR', 'USER'] : ['USER'])
 
@@ -58,6 +58,9 @@ async function stub(page, initial = {}) {
       state.starts.push(state.vendor)
       return ok(route, view())
     }
+    if (path === `${app}/draft/submit`) { state.draft = { ...state.draft, state: 'SUBMITTED' }; return ok(route, view()) }
+    if (path === `${app}/visibility`) { state.draft = { ...state.draft, withdrawn: !request.postDataJSON().visible }; return ok(route, view()) }
+    if (path === '/vendor-portal/services') return ok(route, state.services ?? [])
     if (path === `${app}/submit`) { state.status = 'SUBMITTED'; return ok(route, view()) }
     if (path === `${app}/restart`) { state.status = 'DRAFT'; state.note = null; return ok(route, view()) }
     if (path === app) return state.vendor ? ok(route, view()) : json(route, { success: false }, 403)
@@ -201,6 +204,29 @@ test('a returned profile links straight to what to put right (VD-05)', async ({ 
   await expect(page).toHaveURL(/\/mk\/vendor\/portfolio/)
 })
 
+test('changes to a public profile are sent for approval, and it can be taken down and back (VD-10)', async ({ page }) => {
+  await stub(page, {
+    vendor, status: 'APPROVED', missing: [], draft: { state: 'EDITING', changed: ['description'], newPhotos: 0, withdrawn: false },
+    services: [{ id: 's-1', name: 'Цел ден', basis: 'FIXED', price: 45000, currency: 'MKD', pricePublic: true, internalPrice: 30000, archived: false }],
+  })
+  await signedIn(page, ['VENDOR', 'USER'])
+  await page.goto('/mk/vendor/profile?tab=services')
+  const banner = page.getByTestId('vendor-draft')
+  await expect(banner).toContainText('Имате измени што не се јавни')
+  await expect(page.getByTestId('services-editor')).toContainText('Цел ден')
+  await page.getByTestId('add-service').click()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/vd10a.png`, fullPage: true })
+  await banner.getByTestId('submit-draft').click()
+  await expect(banner).toContainText('Измените чекаат одобрување')
+  await expect(page.getByTestId('profile-locked')).toBeVisible()
+
+  await page.getByTestId('withdraw').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Повлечи го профилот' }).click()
+  await expect(banner).toContainText('Профилот е повлечен')
+  await banner.getByTestId('republish').click()
+  await expect(banner).not.toContainText('Профилот е повлечен')
+})
+
 test('an approved vendor sees no banner', async ({ page }) => {
   await stub(page, { vendor, status: 'APPROVED', missing: [] })
   await signedIn(page, ['VENDOR', 'USER'])
@@ -227,6 +253,10 @@ test.describe('the administrator', () => {
         const status = url.searchParams.get('status')
         calls.queues.push(status)
         return ok(route, ['SUBMITTED', 'APPROVED'].includes(status) ? [item({ approvalStatus: status })] : [])
+      }
+      if (url.pathname.endsWith('/drafts')) {
+        return ok(route, calls.decisions.length ? [] : [{ vendorId: 'v-1', name: 'Фото Ана', version: 2, media: [],
+          changes: [{ field: 'description', before: 'Старо', after: 'Ново' }, { field: 'faq', before: null, after: '[{"question":"Кога?","answer":"Веднаш"}]' }] }])
       }
       if (url.pathname.endsWith('/decisions')) return ok(route, [{ version: 1, decision: 'CHANGES_REQUESTED', decidedBy: 'Зоран', note: 'Краток опис', toFix: ['description'], decidedAt: '2026-12-30T10:00:00Z' }])
       if (url.pathname.endsWith('/decision')) { calls.decisions.push(route.request().postDataJSON()); return ok(route, item()) }
@@ -292,6 +322,20 @@ test.describe('the administrator', () => {
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/vd05a.png`, fullPage: true })
     await page.getByRole('button', { name: 'Побарај измени' }).click()
     await expect.poll(() => calls.decisions).toEqual([{ decision: 'CHANGES_REQUESTED', note: 'Додајте слики', toFix: ['photos'] }])
+  })
+
+  test('reads changes to a public profile beside what it says now (VD-10)', async ({ page }) => {
+    const calls = await stubAdmin(page)
+    await page.getByRole('button', { name: 'Измени на објавени (1)' }).click()
+    const change = page.getByTestId('vendor-change')
+    await expect(change).toContainText('Старо')
+    await expect(change).toContainText('Кога?')
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/vd10b.png` })
+    await change.getByRole('button', { name: 'Побарај измени' }).click()
+    await expect(change.getByRole('alert')).toBeVisible()
+    await change.getByRole('button', { name: 'Објави ги измените' }).click()
+    await expect(page.getByText('Нема измени што чекаат.')).toBeVisible()
+    expect(calls.decisions).toEqual([{ version: 2, approve: true, note: null }])
   })
 
   test('suspends an approved vendor from its own tab', async ({ page }) => {

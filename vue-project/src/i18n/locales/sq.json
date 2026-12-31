@@ -5175,7 +5175,12 @@
       "AGENCY_CLOSING_ASKED": "U kërkua mbyllja e agjencisë",
       "AGENCY_CLOSING_WITHDRAWN": "U tërhoq kërkesa për mbyllje",
       "AGENCY_CLOSING_REFUSED": "U refuzua kërkesa për mbyllje",
-      "VENDOR_SURFACE_CHANGED": "U ndryshua dukshmëria e ofruesve"
+      "VENDOR_SURFACE_CHANGED": "U ndryshua dukshmëria e ofruesve",
+      "VENDOR_DRAFT_SUBMITTED": "Ndryshimet e profilit u dërguan për miratim",
+      "VENDOR_DRAFT_APPROVED": "Ndryshimet e profilit u miratuan",
+      "VENDOR_DRAFT_RETURNED": "Ndryshimet e profilit u kthyen",
+      "VENDOR_WITHDRAWN": "Profili i ofruesit u tërhoq",
+      "VENDOR_REPUBLISHED": "Profili i ofruesit u ripublikua"
     },
     "entities": {
       "event": "Ngjarje",
@@ -5283,7 +5288,8 @@
       "DRAFT": "Draftet",
       "APPROVED": "Të miratuar",
       "SUSPENDED": "Të pezulluar",
-      "REJECTED": "Të refuzuar"
+      "REJECTED": "Të refuzuar",
+      "CHANGES": "Ndryshime te të publikuarit"
     }
   },
   "microsite": {
@@ -7736,7 +7742,7 @@
       "descriptionHelp": "Fol për shërbimin dhe mënyrën e punës, jo për platformën.",
       "city": "Qyteti",
       "serviceArea": "Zona e shërbimit",
-      "services": "Shërbimet",
+      "services": "Llojet e ngjarjeve",
       "servicesHelp": "P.sh. dasma, ngjarje korporative, festa private.",
       "delivery": "Koha e dorëzimit",
       "availability": "Disponueshmëria",
@@ -7756,13 +7762,13 @@
       "answer": "Përgjigja",
       "removeQuestion": "Hiq",
       "addQuestion": "Shto pyetje",
-      "saved": "U ruajt — ndryshimet janë publike.",
+      "saved": "Drafti u ruajt. Profili publik mbetet i njëjtë derisa të miratohen ndryshimet.",
       "save": "Ruaj",
       "preview": "Shiko pamjen publike",
       "statusTitle": "Statusi i profilit",
-      "statusHint": "Ndryshimet në një profil të miratuar shihen sapo ruhen.",
+      "statusHint": "Ndryshimet e një profili të miratuar publikohen pas miratimit. Kontakti dhe çmimet ndryshojnë menjëherë.",
       "toApplication": "Aplikimi për miratim",
-      "saveLive": "Ruaj dhe publiko",
+      "saveLive": "Ruaj draftin",
       "savedPrivate": "U ruajt. Profili ende nuk është publik."
     },
     "microsite": {
@@ -12378,5 +12384,37 @@
     "remove": "Hiq {place}",
     "showEmail": "Shfaqe e-postën publikisht",
     "showPhone": "Shfaqe telefonin publikisht"
+  },
+  "vendorDraft": {
+    "EDITING": {
+      "title": "Keni ndryshime që nuk janë publike",
+      "text": "Çiftet shohin profilin e miratuar. Shikoni ndryshimet dhe dërgojini."
+    },
+    "SUBMITTED": {
+      "title": "Ndryshimet presin miratim",
+      "text": "Deri atëherë profili nuk mund të ndryshohet. Tërhiqini nëse doni të ndryshoni diçka tjetër."
+    },
+    "RETURNED": {
+      "title": "Ndryshimet u kthyen",
+      "text": "Ndryshoni atë që përmendet dhe dërgojeni përsëri. Profili publik është si më parë."
+    },
+    "withdrawnTitle": "Profili është tërhequr",
+    "withdrawnText": "Nuk është në direktori dhe nuk pranon kërkesa të reja. Terminet e dakorduara mbeten.",
+    "preview": "Pamje private",
+    "submit": "Dërgo ndryshimet",
+    "takeBack": "Tërhiqe nga shqyrtimi",
+    "discard": "Hidhi ndryshimet",
+    "discardAsk": "Tekstet e ndryshuara fshihen dhe mbetet ajo që është publike. Fotot e reja mbeten në portofol.",
+    "republish": "Publikoje përsëri",
+    "withdraw": "Tërhiqe profilin",
+    "withdrawHint": "Mund ta hiqni përkohësisht nga direktoria.",
+    "withdrawAsk": "Profili largohet nga direktoria dhe formulari publik mbyllet. Terminet e dakorduara dhe bisedat mbeten.",
+    "photoWaits": "Pret miratim",
+    "admin": {
+      "empty": "Nuk ka ndryshime në pritje.",
+      "before": "Publike tani",
+      "after": "E re",
+      "approve": "Publiko ndryshimet"
+    }
   }
 }
