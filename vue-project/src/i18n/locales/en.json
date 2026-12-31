@@ -5506,7 +5506,25 @@
       "until": "Hold until",
       "lapsed": "The date is no longer held."
     },
-    "confirmDateSure": "Confirm {when}? The client is told at once. The deposit is not marked as paid."
+    "confirmDateSure": "Confirm {when}? The client is told at once. The deposit is not marked as paid.",
+    "cancelEffect": "The date becomes free and both sides see the cancellation with its reason. Payments already recorded stay in the history; a refund is agreed separately.",
+    "dates": {
+      "ask": "Suggest another date",
+      "askHint": "The agreed date stands until the other side accepts the new one.",
+      "note": "Message (optional)",
+      "send": "Send the suggestion",
+      "youAsked": "You suggested {when}. Waiting for an answer.",
+      "theyAsk": "Another date is suggested: {when}",
+      "oldStands": "Until then {when} stands.",
+      "accept": "Accept the new date",
+      "decline": "Keep the old date",
+      "withdraw": "Take the suggestion back",
+      "status": {
+        "ACCEPTED": "accepted",
+        "DECLINED": "not accepted",
+        "WITHDRAWN": "taken back"
+      }
+    }
   },
   "eventTransfer": {
     "title": "Hand the event to the client",

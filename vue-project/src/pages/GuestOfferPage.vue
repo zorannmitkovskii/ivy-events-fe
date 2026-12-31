@@ -27,6 +27,7 @@
         <p><b>{{ t(`deals.stage.${view.booking.stage}`) }}</b> · {{ termText(view.booking.startsAt, view.booking.endsAt, locale) }}</p>
         <p v-if="view.booking.stage !== 'CANCELLED' && view.booking.stage !== 'EXPIRED' && !view.booking.vendorConfirmedAt" class="quiet">{{ t('deals.waitingVendor') }}</p>
         <p v-if="view.booking.stage === 'CANCELLED'">{{ t('deals.cancelledBecause', { reason: view.booking.cancellationReason || '—' }) }}</p>
+        <DateChanges v-else class="other-dates" :changes="view.dateChanges ?? []" side="client" :term="view.booking" :busy="busy" @answer="(yes) => act(() => guestOfferService.answerDate(token, yes, null))" />
       </section>
 
       <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
@@ -41,6 +42,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import DateChanges from '@/components/deals/DateChanges.vue'
 import OfferDecision from '@/components/deals/OfferDecision.vue'
 import OfferSheet from '@/components/deals/OfferSheet.vue'
 import OfferVersions from '@/components/deals/OfferVersions.vue'
@@ -97,6 +99,7 @@ h2 { margin-bottom: 6px; font-size: 18px; }
 .from { font-weight: 600; }
 .standing { padding: 10px 14px; border-radius: 10px; background: #f6ecd4; font-weight: 600; }
 .term { padding-top: 16px; border-top: 1px solid #e3ded2; }
+.other-dates { margin-top: 12px; }
 .quiet { color: #52605a; font-size: 14px; }
 .problem { color: #a4312a; font-weight: 600; }
 </style>

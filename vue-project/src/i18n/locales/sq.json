@@ -5506,7 +5506,25 @@
       "until": "Mbaje deri më",
       "lapsed": "Termini nuk mbahet më."
     },
-    "confirmDateSure": "Të konfirmohet termini {when}? Klienti njoftohet menjëherë. Paradhënia nuk shënohet si e paguar."
+    "confirmDateSure": "Të konfirmohet termini {when}? Klienti njoftohet menjëherë. Paradhënia nuk shënohet si e paguar.",
+    "cancelEffect": "Termini lirohet dhe të dyja palët e shohin anulimin me arsyen. Pagesat e regjistruara mbeten në histori; kthimi merret vesh veçmas.",
+    "dates": {
+      "ask": "Propozo termin tjetër",
+      "askHint": "Termini i rënë dakord vlen derisa pala tjetër ta pranojë të riun.",
+      "note": "Mesazh (jo i detyrueshëm)",
+      "send": "Dërgo propozimin",
+      "youAsked": "Propozove {when}. Pritet përgjigje.",
+      "theyAsk": "Propozohet termin i ri: {when}",
+      "oldStands": "Deri atëherë vlen {when}.",
+      "accept": "Prano terminin e ri",
+      "decline": "Mbaje të vjetrin",
+      "withdraw": "Tërhiqe propozimin",
+      "status": {
+        "ACCEPTED": "pranuar",
+        "DECLINED": "nuk u pranua",
+        "WITHDRAWN": "tërhequr"
+      }
+    }
   },
   "eventTransfer": {
     "title": "Dorëzoje ngjarjen te klienti",

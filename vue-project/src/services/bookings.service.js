@@ -31,6 +31,24 @@ export const bookingsService = {
     return api.post(`/bookings/${at(bookingId)}/cancel`, { reason })
   },
 
+  /** Suggested other dates, newest first; the agreed one stands until the other side says yes. */
+  dateChanges(bookingId) {
+    return api.get(`/bookings/${at(bookingId)}/date-changes`)
+  },
+
+  askDate(bookingId, change) {
+    return api.post(`/bookings/${at(bookingId)}/date-changes`, change)
+  },
+
+  acceptDate(bookingId) {
+    return api.post(`/bookings/${at(bookingId)}/date-changes/accept`)
+  },
+
+  /** The other side's no, or the asking side taking it back. */
+  declineDate(bookingId, note = null) {
+    return api.post(`/bookings/${at(bookingId)}/date-changes/decline`, { note })
+  },
+
   schedule(bookingId) {
     return api.get(`/bookings/${at(bookingId)}/schedule`)
   },

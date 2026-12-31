@@ -39,6 +39,8 @@
       </button>
     </template>
 
+    <DateChanges v-if="booking.clientConfirmedAt && !ended && booking.stage !== 'COMPLETED'" :changes="changes" :side="side" :term="booking" can-ask :busy="busy" @ask="askDate" @answer="answerDate" />
+
     <p v-if="error" class="booking__error" role="alert">{{ error }}</p>
 
     <div v-if="!ended && booking.stage !== 'COMPLETED' && booking.clientConfirmedAt" class="booking__actions">
@@ -57,6 +59,7 @@
 
     <BaseModal :open="cancelling" :title="t('deals.cancelBooking')" @close="cancelling = false">
       <form :id="formId" class="cancel" @submit.prevent="cancel">
+        <p>{{ t('deals.cancelEffect') }}</p>
         <p v-if="soon" class="cancel__warning">{{ t('deals.cancelSoon') }}</p>
         <label :for="`${formId}-reason`">{{ t('deals.cancelReason') }}</label>
         <textarea :id="`${formId}-reason`" v-model.trim="reason" rows="3" maxlength="300" required></textarea>
@@ -74,6 +77,7 @@
 <script setup>
 import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import DateChanges from '@/components/deals/DateChanges.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import { bookingsService } from '@/services/bookings.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -114,7 +118,7 @@ const heldUntil = computed(() => (!ended.value && !props.booking.vendorConfirmed
   ? momentText(props.booking.holdUntil, locale.value) : ''))
 const soon = computed(() => new Date(props.booking.startsAt) - Date.now() < CRITICAL_DAYS * DAY_MS)
 const left = (item) => Number(item.amountDue) - Number(item.amountPaid)
-const rowsOf = (response) => response?.data ?? response ?? []
+const rowsOf = (response) => [response?.data, response].find(Array.isArray) ?? []
 
 async function loadPlan() {
   installments.value = []
@@ -126,6 +130,28 @@ async function loadPlan() {
   } catch (failure) {
     error.value = getErrorMessage(failure)
   }
+}
+
+const changes = ref([])
+
+async function loadChanges() {
+  changes.value = []
+  if (!props.booking.clientConfirmedAt || ended.value) return
+  try {
+    changes.value = rowsOf(await bookingsService.dateChanges(props.booking.id))
+  } catch (failure) {
+    error.value = getErrorMessage(failure)
+  }
+}
+
+async function askDate(change) {
+  if (await run(() => bookingsService.askDate(props.booking.id, change), { reload: false })) await loadChanges()
+}
+
+async function answerDate(yes) {
+  const answered = await run(() => (yes ? bookingsService.acceptDate(props.booking.id) : bookingsService.declineDate(props.booking.id)), { reload: yes })
+  // A conflict leaves the old date and the question both standing.
+  if (answered) await loadChanges()
 }
 
 async function run(action, { reload = true } = {}) {
@@ -169,7 +195,7 @@ async function cancel() {
   cancelling.value = false
 }
 
-watch(() => [props.booking.id, props.booking.stage], loadPlan, { immediate: true })
+watch(() => [props.booking.id, props.booking.stage], () => { loadPlan(); loadChanges() }, { immediate: true })
 </script>
 
 <style scoped src="./deals.css"></style>
