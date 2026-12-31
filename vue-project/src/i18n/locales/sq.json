@@ -12289,5 +12289,17 @@
     "directoryHint": "E fikur: askush nuk shihet në kërkim, filtra dhe sugjerime. Lidhja e ndarë e një profili të miratuar hapet ende.",
     "intake": "Pranohen ofrues të rinj",
     "intakeHint": "E fikur: butonat për hapje profili mungojnë dhe serveri nuk hap të ri."
+  },
+  "vendorContacts": {
+    "title": "Kontaktet e mia për ngjarjen",
+    "hint": "Ofruesit që i keni tashmë. I shohin vetëm ata që e drejtojnë këtë ngjarje; atyre nuk u dërgohet asgjë.",
+    "add": "Shto kontakt",
+    "name": "Emri",
+    "type": "Veprimtaria",
+    "phone": "Telefoni",
+    "email": "E-posta",
+    "note": "Shënim",
+    "needContact": "Shkruani telefon ose e-postë.",
+    "removeSure": "Të fshihet „{name}“?"
   }
 }

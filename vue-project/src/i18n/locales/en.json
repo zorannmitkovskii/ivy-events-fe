@@ -12289,5 +12289,17 @@
     "directoryHint": "Off: nobody shows in search, filters or suggestions. A link already shared to an approved profile still opens.",
     "intake": "New vendors may sign up",
     "intakeHint": "Off: the buttons to open a profile are gone, and the server opens none."
+  },
+  "vendorContacts": {
+    "title": "My contacts for this event",
+    "hint": "Vendors you already have. Only those who run this event see them; nothing is sent to them.",
+    "add": "Add a contact",
+    "name": "Name",
+    "type": "Trade",
+    "phone": "Phone",
+    "email": "E-mail",
+    "note": "Note",
+    "needContact": "Enter a phone or an e-mail.",
+    "removeSure": "Delete “{name}”?"
   }
 }

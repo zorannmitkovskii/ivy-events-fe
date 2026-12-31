@@ -10,6 +10,8 @@
       <EventServicesPanel :key="agreed" :event-id="String(onboardingStore.eventId)" :may-change="seesPrices" />
     </template>
 
+    <EventVendorContacts v-if="onboardingStore.eventId" :key="String(onboardingStore.eventId)" :event-id="String(onboardingStore.eventId)" :start-open="route?.query?.add === 'contact'" />
+
     <p v-if="loading" class="state">{{ t('directory.loading') }}</p>
     <!-- An agency has its own vendors above; "you have asked nobody" would deny them. -->
     <EmptyState v-else-if="!error && !deals.length && (has.vendors || !keepsVendors)" :title="t('deals.emptyTitle')" :body="has.vendors === false ? t('deals.noDirectoryBody') : t('deals.emptyBody')">
@@ -99,9 +101,11 @@
 import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import AgencyQuotesPanel from '@/components/agency/AgencyQuotesPanel.vue'
 import EventServicesPanel from '@/components/agency/EventServicesPanel.vue'
 import { useKeepsVendors } from '@/composables/useKeepsVendors'
+import EventVendorContacts from '@/components/vendor/EventVendorContacts.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import BookingCard from '@/components/deals/BookingCard.vue'
 import { quotesService } from '@/services/quotes.service'
@@ -117,6 +121,7 @@ import { formatDay, formatMoney } from '@/utils/agencyFormat'
  */
 
 const { t, locale } = useI18n()
+const route = useRoute()
 const { has, load: askWhatIsPublic } = usePublicContent()
 
 /** The agency's own prices are for its staff; a couple reads this page too. */
