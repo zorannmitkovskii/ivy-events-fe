@@ -93,7 +93,7 @@ watch(chosen, (now) => {
 async function read(id, pick) {
   const found = await eventTemplatesService.view(id).catch(() => null);
   if (id !== props.eventId) return;
-  plan.value = found;
+  plan.value = found?.options ? found : null;
   key.value = found?.options?.find((one) => (pick ? pick(one) : one.fits))?.key ?? "";
 }
 watch(() => props.eventId, (id) => {
