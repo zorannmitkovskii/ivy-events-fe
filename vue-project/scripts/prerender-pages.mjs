@@ -13,6 +13,7 @@
  * file a crawler gets and the page a person sees cannot say different things.
  */
 
+import { sharePicture } from '../src/config/sharePictures.js'
 import { breadcrumbList } from '../src/utils/breadcrumbs.js'
 import { DEFAULT_CURRENCY, formatMoney } from '../src/utils/agencyFormat.js'
 import { designOfferSchema, faqSchema, HOME_QUESTIONS, offersSchema } from '../src/utils/pageSchemas.js'
@@ -104,13 +105,13 @@ export function pagesFor(lang, messages, data, baseUrl) {
     ...Object.keys(messages).map((locale) => ({ locale, url: `${baseUrl}/${locale}${path ? `/${path}` : ''}` })),
     { locale: 'x-default', url: `${baseUrl}/mk${path ? `/${path}` : ''}` },
   ]
-  const seoOf = (path, title, description, structuredData = null, offer = null) => ({
+  const seoOf = (path, title, description, structuredData = null, offer = null, picture = {}) => ({
     title: title ? `${title} | ${SITE_NAME}` : SITE_NAME,
     description: description ?? t('seo.default.description'),
     canonicalUrl: url(path),
     alternates: alternates(path),
     locale: lang,
-    imageUrl: `${baseUrl}/og-image.jpg`,
+    imageUrl: sharePicture(baseUrl, { ...picture, lang }),
     structuredData,
     offer,
   })
@@ -284,7 +285,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
 
     pages.push({
       segments: [lang, ...page.path.split('/').filter(Boolean)],
-      seo: seoOf(page.canonical ?? page.path, title, description, schema),
+      seo: seoOf(page.canonical ?? page.path, title, description, schema, null, { page: page.seoKey }),
       body: bodyOf(heading, lead, extra),
     })
   }
@@ -339,7 +340,7 @@ export function pagesFor(lang, messages, data, baseUrl) {
       seo: seoOf(path, title, description, crumbs(
         ...(hasPage ? [[t(`seo.designsCategory.${design.category}.title`), `designs/${data.categorySlug(design.category)}`]] : []),
         [title, path],
-      ), designOfferSchema({ pkg, title, url: url(path), baseUrl, locale: lang })),
+      ), designOfferSchema({ pkg, title, url: url(path), baseUrl, locale: lang }), { design: design.id }),
       body: bodyOf(title, description, `${facts}\n${list([back, hasPage ? link(url(comparePath(design.category)), t(`designs.byCategory.${design.category}.compare`)) : link(url('packages'), t('designs.comparePlans')), create])}`),
     })
   }

@@ -4,11 +4,11 @@ import { useI18n } from 'vue-i18n';
 import { applySeo } from '@/composables/useDocumentSeo';
 import { breadcrumbList } from '@/utils/breadcrumbs';
 import { categorySlug, designNameKey, designSeoCopy, designSeoText, hasCategoryPage, isPersonalInvitation } from '@/utils/designSeo';
+import { sharePicture } from '@/config/sharePictures';
 import { DESIGN_PRESETS } from '@/config/designPresets/index.js';
 
 export const SITE_NAME = 'Ivy Events';
 export const BASE_URL = (import.meta.env.VITE_PUBLIC_BASE_URL || 'https://ivyevents.mk').replace(/\/$/, '');
-const DEFAULT_IMAGE = `${BASE_URL}/logo.svg`;
 const LANGS = ['mk', 'en', 'sq'];
 const DEFAULT_LANG = 'mk';
 const LANG_PREFIX = /^\/(mk|en|sq)(?=\/|$)/;
@@ -89,7 +89,7 @@ export function useSeo() {
       title,
       description: copy('description') ?? t('seo.default.description'),
       canonicalUrl: `${BASE_URL}${path}`,
-      imageUrl: DEFAULT_IMAGE,
+      imageUrl: sharePicture(BASE_URL, { design: designSeoCopy(route)?.designId, page: route.name, lang: locale.value }),
       type: 'website',
       locale: locale.value,
       noindex: mode === 'private',

@@ -153,3 +153,22 @@ describe('a page that sets its own tags', () => {
     expect(content('meta[name="robots"]')).toBeNull()
   })
 })
+
+describe('the picture of a shared page', () => {
+  it('is the same the page was written with: the design, the gallery card, else the site', async () => {
+    render()
+    expect(content('meta[property="og:image"]')).toMatch(/\/og-image\.jpg$/)
+    goTo('qrGallery', '/mk/qr-galerija')
+    await nextTick()
+    expect(content('meta[property="og:image"]')).toMatch(/\/share\/qr-gallery-mk\.jpg\?v=\w{8}$/)
+    Object.assign(route, { params: { design: 'art-deco' }, query: {} })
+    goTo('weddingInvitation', '/mk/invitations/art-deco')
+    await nextTick()
+    expect(content('meta[property="og:image"]')).toMatch(/\/share\/art-deco\.jpg\?v=\w{8}$/)
+    // Somebody's own invitation is not the example.
+    Object.assign(route, { query: { eventId: 'e-1' } })
+    goTo('weddingInvitation', '/mk/invitations/art-deco?eventId=e-1')
+    await nextTick()
+    expect(content('meta[property="og:image"]')).toMatch(/\/og-image\.jpg$/)
+  })
+})
