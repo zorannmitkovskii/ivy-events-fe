@@ -5174,7 +5174,8 @@
       "SAVE_THE_DATE": "Ruaje datën",
       "QUOTE_REQUEST": "Kërkesë për ofertë",
       "MARKETING": "E-postë marketingu",
-      "APPROVAL_REQUEST": "Kërkesë për miratim"
+      "APPROVAL_REQUEST": "Kërkesë për miratim",
+      "CLIENT_MESSAGE": "Mesazh për klientin"
     },
     "th": {
       "kind": "Lloji",
@@ -8158,7 +8159,8 @@
       "LEAD_FOLLOW_UP": "Kontakti i radhës me {name}: {action}",
       "CONTRACT_ENDING": "Kontrata „{title}“ me {name} vlen deri më {date}",
       "OFFER_ACCEPTED": "Oferta u pranua: {name}, versioni {version}",
-      "OFFER_RETURNED": "Klienti kërkon ndryshim të ofertës: {name}, versioni {version}"
+      "OFFER_RETURNED": "Klienti kërkon ndryshim të ofertës: {name}, versioni {version}",
+      "CLIENT_MESSAGE": "{name} ju shkroi për „{title}“"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -11551,5 +11553,30 @@
       "CONTRACT": "Kontratat dhe anekset",
       "TASK": "Detyrat dhe afatet"
     }
+  },
+  "clientTalks": {
+    "withClient": "Bisedat me klientin",
+    "withAgency": "Bisedat me agjencinë",
+    "notNotes": "Këtë e lexon klienti. Shënimet e brendshme mbahen veç dhe nuk shfaqen këtu.",
+    "unread": "{n} bisedë e palexuar | {n} biseda të palexuara",
+    "new": "E re",
+    "kind": {
+      "OFFER": "Oferta",
+      "CONTRACT": "Dokumenti",
+      "PROGRAMME": "Programi"
+    },
+    "start": "Hap një bisedë",
+    "about": "Për çfarë",
+    "whom": "Kush nga klienti",
+    "willRead": "Do ta lexojnë",
+    "message": "Mesazhi",
+    "file": "Bashkëngjitje (opsionale, deri në 15 MB)",
+    "send": "Dërgo",
+    "remove": "Hiq: {name}",
+    "confirmRemove": "{name} nuk do ta shohë më këtë bisedë, as mesazhet dhe bashkëngjitjet e mëparshme.",
+    "nobody": "Askush nga klienti nuk e lexon më këtë bisedë.",
+    "client": "Klienti",
+    "agency": "Agjencia",
+    "first": "Për një bisedë, së pari ftoni një person në hapësirë dhe ndani me të një ofertë ose dokument."
   }
 }

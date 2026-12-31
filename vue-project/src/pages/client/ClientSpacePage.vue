@@ -24,6 +24,7 @@
           <ClientSpaceView :view="view" :busy="busy" @offer="offer" @document="document">
             <template #offer="{ one }"><OfferAnswer :key="one.offer.id" :one="one" :may="view.level === 'DECIDE'" :busy="busy" @accept="accept" @return="giveBack" /></template>
             <template #approval="{ one }"><ApprovalAnswer v-if="one.open" :key="one.id" :may="view.level === 'DECIDE'" :busy="busy" @answer="(yes, comment) => decide(one, yes, comment)" /></template>
+            <SpaceTalks :space-id="spaceId" />
           </ClientSpaceView>
         </template>
         <p v-else-if="!error" role="status">{{ t('common.loading') }}</p>
@@ -46,6 +47,7 @@ import ApprovalAnswer from '@/components/clientspace/ApprovalAnswer.vue'
 import ClientSpaceView from '@/components/clientspace/ClientSpaceView.vue'
 import OfferAnswer from '@/components/clientspace/OfferAnswer.vue'
 import SharedWithMe from '@/components/clientspace/SharedWithMe.vue'
+import SpaceTalks from '@/components/clientspace/SpaceTalks.vue'
 import { dayText } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import { saveBlob } from '@/composables/useGuestImport'

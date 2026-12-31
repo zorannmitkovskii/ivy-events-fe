@@ -5174,7 +5174,8 @@
       "SAVE_THE_DATE": "Save the date",
       "QUOTE_REQUEST": "Quote request",
       "MARKETING": "Marketing e-mail",
-      "APPROVAL_REQUEST": "Approval request"
+      "APPROVAL_REQUEST": "Approval request",
+      "CLIENT_MESSAGE": "Message to a client"
     },
     "th": {
       "kind": "Kind",
@@ -8158,7 +8159,8 @@
       "LEAD_FOLLOW_UP": "Next contact with {name}: {action}",
       "CONTRACT_ENDING": "The contract “{title}” with {name} is valid until {date}",
       "OFFER_ACCEPTED": "Offer accepted: {name}, version {version}",
-      "OFFER_RETURNED": "The client asks for changes to the offer: {name}, version {version}"
+      "OFFER_RETURNED": "The client asks for changes to the offer: {name}, version {version}",
+      "CLIENT_MESSAGE": "{name} wrote to you about “{title}”"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -11551,5 +11553,30 @@
       "CONTRACT": "Contracts and annexes",
       "TASK": "Tasks and dates"
     }
+  },
+  "clientTalks": {
+    "withClient": "Conversations with the client",
+    "withAgency": "Conversations with the agency",
+    "notNotes": "The client reads this. Internal notes are kept apart and are never shown here.",
+    "unread": "{n} unread conversation | {n} unread conversations",
+    "new": "New",
+    "kind": {
+      "OFFER": "Offer",
+      "CONTRACT": "Document",
+      "PROGRAMME": "Programme"
+    },
+    "start": "Start a conversation",
+    "about": "About",
+    "whom": "Who at the client",
+    "willRead": "Will be read by",
+    "message": "Message",
+    "file": "Attachment (optional, up to 15 MB)",
+    "send": "Send",
+    "remove": "Remove: {name}",
+    "confirmRemove": "{name} will no longer see this conversation, including earlier messages and attachments.",
+    "nobody": "Nobody at the client reads this conversation any more.",
+    "client": "The client",
+    "agency": "The agency",
+    "first": "To start a conversation, first invite a person to a space and share an offer or document with them."
   }
 }
