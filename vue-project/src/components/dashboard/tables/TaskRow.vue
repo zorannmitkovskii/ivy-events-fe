@@ -13,6 +13,8 @@
           <div class="task-name" :class="{ done: task.status === 'DONE' }">{{ task.title }}</div>
           <div v-if="task.description" class="task-desc">{{ task.description }}</div>
           <div v-if="task.assignee && task.assignee !== 'COUPLE'" class="task-desc task-who">{{ t(`tables.tasks.assignee.${task.assignee}`) }}</div>
+          <div v-if="assigneeName" class="task-desc task-person">{{ t('tables.tasks.givenTo', { name: assigneeName }) }}</div>
+          <div v-if="task.checklist?.length" class="task-desc task-steps">{{ stepsText }}</div>
         </div>
       </div>
     </td>
@@ -37,8 +39,9 @@
       </select>
     </td>
 
-    <td class="due-cell">
+    <td class="due-cell" :class="{ late }">
       {{ task.dueDate && !task.catchUp ? formatDate(task.dueDate) : '—' }}
+      <span v-if="late" class="late-tag">{{ t('agencyTasks.overdueTag') }}</span>
     </td>
 
     <td>
@@ -60,14 +63,22 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { isLate } from '@/utils/taskState';
 
 const { t, locale } = useI18n();
 
 const props = defineProps({
-  task: { type: Object, required: true }
+  task: { type: Object, required: true },
+  assigneeName: { type: String, default: '' }
 });
 
 defineEmits(['toggle-task', 'change-status', 'change-priority', 'edit']);
+
+const late = computed(() => isLate(props.task));
+const stepsText = computed(() => t('tables.tasks.steps.progress', {
+  done: props.task.checklist.filter((step) => step.done).length,
+  n: props.task.checklist.length,
+}));
 
 const statusClass = computed(() => {
   if (props.task.status === 'DONE') return 'pill-done';
@@ -201,6 +212,9 @@ function formatDate(raw) {
   background: var(--dash-cream);
   color: var(--dash-muted);
 }
+
+.due-cell.late { color: var(--rose-ink); font-weight: 600; }
+.late-tag { display: block; font-size: 11.5px; }
 
 .due-cell {
   font-size: 12.5px;

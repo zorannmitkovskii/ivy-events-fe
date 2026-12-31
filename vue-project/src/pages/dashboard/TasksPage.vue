@@ -5,6 +5,10 @@
 
     <DashboardToolbar>
       <template #actions>
+        <div v-if="assignees.length" class="view-toggle" role="group" :aria-label="t('agencyTasks.scopeLabel')">
+          <button type="button" :class="{ on: scope === 'all' }" :aria-pressed="scope === 'all'" data-testid="tasks-all" @click="scope = 'all'">{{ t('agencyTasks.scopeAll') }}</button>
+          <button type="button" :class="{ on: scope === 'mine' }" :aria-pressed="scope === 'mine'" data-testid="tasks-mine" @click="scope = 'mine'">{{ t('agencyTasks.scopeMine') }}</button>
+        </div>
         <div class="view-toggle" role="group" :aria-label="t('tables.tasks.board.view')">
           <button
             type="button"
@@ -33,7 +37,9 @@
 
     <TasksPanel
       v-if="view === 'table'"
+      :key="listKey"
       :tasks="listedTasks"
+      :assignees="assignees"
       @toggle-task="handleToggle"
       @change-status="handleChangeStatus"
       @change-priority="handleChangePriority"
@@ -56,9 +62,14 @@
       :open="modalOpen"
       :type="modalType"
       :task="editingTask"
+      :assignees="assignees"
+      :conflict="conflict"
+      :saving="saving"
       @close="closeModal"
       @submit="handleSubmitTask"
       @remove="handleRemoveTask"
+      @take-saved="edit.takeSaved"
+      @overwrite="(payload) => handleSubmitTask(payload, true)"
     />
   </div>
 </template>
@@ -78,6 +89,9 @@ import TaskBoard from '@/components/dashboard/tables/TaskBoard.vue';
 import { taskBoardService } from '@/services/taskBoard.service';
 import AddTaskModal from '@/components/dashboard/tables/AddTaskModal.vue';
 import { useTasks } from '@/composables/useTasks';
+import { isTaskConflict, useTaskEdit } from '@/composables/useTaskEdit';
+import { getUserId } from '@/services/auth.service';
+import { wholeColumn } from '@/utils/taskState';
 import { onboardingStore } from '@/store/onboarding.store';
 import { confirmDialog } from '@/composables/useConfirm';
 import { getErrorMessage } from '@/services/apiError';
@@ -104,7 +118,6 @@ const view = ref(savedView());
 
 function setView(next) {
   view.value = next;
-  if (next === 'board') loadAssignees();
   try {
     localStorage.setItem(VIEW_KEY, next);
   } catch {
@@ -115,13 +128,29 @@ function setView(next) {
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
-const { tasks, load, createTask, updateTask, toggleTask, updateStatus, updatePriority, removeTask } = useTasks();
+const { tasks, load, createTask, toggleTask, updateStatus, updatePriority, removeTask } = useTasks();
 const toast = useToast();
 
 // Started or finished, a task is ordinary work; only what waits is to catch up on.
 const isCatchUp = (task) => Boolean(task.catchUp) && task.status === 'PENDING';
-const catchUpTasks = computed(() => tasks.value.filter(isCatchUp));
-const listedTasks = computed(() => tasks.value.filter((task) => !isCatchUp(task)));
+const scope = ref('all');
+const myId = getUserId();
+const visibleTasks = computed(() => scope.value === 'mine' ? tasks.value.filter((task) => task.assigneeUserId === myId) : tasks.value);
+const catchUpTasks = computed(() => visibleTasks.value.filter(isCatchUp));
+const listedTasks = computed(() => visibleTasks.value.filter((task) => !isCatchUp(task)));
+
+/** Bumped when the server refuses: a ticked box and a changed select go back to what is saved. */
+const listKey = ref(0);
+
+async function refused(error) {
+  toast.error(isTaskConflict(error) ? t('tables.tasks.conflict.moved') : getErrorMessage(error));
+  await load();
+  listKey.value++;
+}
+
+/** The dropped order with the cards the screen does not show left where they were. */
+const columnAfter = (status, taskIds, movedId) =>
+  wholeColumn(tasks.value.filter((task) => task.status === status && task.id !== movedId), taskIds);
 
 async function clearCatchUp(taskIds, done) {
   await taskBoardService.clearCatchUp(onboardingStore.eventId, taskIds, done);
@@ -131,7 +160,7 @@ async function clearCatchUp(taskIds, done) {
 const assignees = ref([]);
 
 /*
-  Loaded once when the board is first shown. An event with no agency behind
+  Who a task can be given to, for the list, the board and the form. An event with no agency behind
   it has nobody to assign to, and the endpoint answers with an empty list
   rather than an error — so the picker simply stays disabled.
 */
@@ -149,7 +178,12 @@ async function loadAssignees() {
 async function handleReorder(status, taskIds) {
   const eventId = onboardingStore.eventId;
   if (!eventId) return;
-  await taskBoardService.reorder(eventId, status, taskIds);
+  try {
+    await taskBoardService.reorder(eventId, status, columnAfter(status, taskIds));
+  } catch (e) {
+    await refused(e);
+    return;
+  }
   // Reload rather than patch in place: the server decides the numbering,
   // and two copies of an order is how the two stop matching.
   await load();
@@ -158,24 +192,40 @@ async function handleReorder(status, taskIds) {
 async function handleMove(taskId, status, taskIds) {
   const eventId = onboardingStore.eventId;
   if (!eventId) return;
-  await taskBoardService.move(eventId, taskId, status, taskIds);
+  const before = tasks.value;
+  const from = before.find((task) => task.id === taskId)?.status;
+  const order = columnAfter(status, taskIds, taskId);
+  // On screen at once, and back in its column if the server refuses.
+  tasks.value = before.map((task) => (task.id === taskId ? { ...task, status, sortOrder: order.indexOf(taskId) } : task));
+  try {
+    await taskBoardService.move(eventId, taskId, status, order, from);
+  } catch (e) {
+    tasks.value = before;
+    await refused(e);
+    return;
+  }
   await load();
 }
 
 async function handleAssign(taskId, assigneeUserId) {
   const eventId = onboardingStore.eventId;
   if (!eventId) return;
-  await taskBoardService.assign(eventId, taskId, assigneeUserId);
+  try {
+    await taskBoardService.assign(eventId, taskId, assigneeUserId);
+  } catch (e) {
+    await refused(e);
+    return;
+  }
   await load();
 }
 
 const modalOpen = ref(false);
 const modalType = ref('TASK');
-const editingTask = ref(null);
+const edit = useTaskEdit();
+const { task: editingTask, conflict, saving } = edit;
 
 onMounted(async () => {
-  await load();
-  if (view.value === 'board') loadAssignees();
+  await Promise.all([load(), loadAssignees()]);
 });
 
 // Auto-open modal when navigated with ?action=add
@@ -187,36 +237,40 @@ watch(() => route.query.action, (action) => {
 }, { immediate: true });
 
 function openTaskModal() {
-  editingTask.value = null;
+  edit.open(null);
   modalType.value = 'TASK';
   modalOpen.value = true;
 }
 
 function openReminderModal() {
-  editingTask.value = null;
+  edit.open(null);
   modalType.value = 'REMINDER';
   modalOpen.value = true;
 }
 
 function openEditModal(task) {
-  editingTask.value = { ...task };
+  edit.open({ ...task, eventId: onboardingStore.eventId });
   modalType.value = task.type || 'TASK';
   modalOpen.value = true;
 }
 
 function closeModal() {
   modalOpen.value = false;
-  editingTask.value = null;
+  edit.open(null);
 }
 
-async function handleSubmitTask(payload) {
+async function handleSubmitTask(payload, over = false) {
   try {
     if (payload.id) {
-      await updateTask(payload.id, payload);
+      // Somebody was first: the form stays open and says what is saved now.
+      if (!(await (over ? edit.overwrite(payload) : edit.save(payload)))) return;
     } else {
-      await createTask(payload);
+      const { assigneeUserId, ...fields } = payload;
+      const created = await createTask(fields);
+      if (assigneeUserId) await taskBoardService.assign(onboardingStore.eventId, created.id, assigneeUserId);
     }
     closeModal();
+    await load();
   } catch (e) {
     // The form stays open with what was typed.
     toast.error(getErrorMessage(e));
@@ -234,20 +288,26 @@ async function handleRemoveTask(task) {
 }
 
 async function handleToggle(taskId) {
-  await toggleTask(taskId);
+  try {
+    await toggleTask(taskId);
+  } catch (e) {
+    await refused(e);
+  }
 }
 
 async function handleChangeStatus(taskId, status) {
-  await updateStatus(taskId, status);
+  try {
+    await updateStatus(taskId, status);
+  } catch (e) {
+    await refused(e);
+  }
 }
 
 async function handleChangePriority(taskId, priority) {
   try {
     await updatePriority(taskId, priority);
   } catch (e) {
-    toast.error(getErrorMessage(e));
-    // Puts the select back to what is saved.
-    await load();
+    await refused(e);
   }
 }
 </script>

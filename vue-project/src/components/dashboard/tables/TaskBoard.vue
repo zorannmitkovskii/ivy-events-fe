@@ -4,6 +4,7 @@
       v-for="column in columns"
       :key="column.status"
       class="col"
+      :data-status="column.status"
       :class="{ 'col--over': overColumn === column.status }"
       @dragover.prevent="onColumnOver(column.status)"
       @dragleave="onColumnLeave(column.status)"
@@ -26,6 +27,7 @@
 
         <article
           class="card"
+          :data-task="task.id"
           :class="[`card--${priorityOf(task)}`, { 'card--dragging': dragging?.id === task.id }]"
           draggable="true"
           tabindex="0"
@@ -36,8 +38,9 @@
           <p class="card__title" @click="$emit('edit', task)">{{ task.title }}</p>
 
           <div class="card__meta">
-            <span v-if="task.dueDate && !task.catchUp" class="card__due">{{ formatDate(task.dueDate) }}</span>
+            <span v-if="task.dueDate && !task.catchUp" class="card__due" :class="{ 'card__due--late': isLate(task) }">{{ formatDate(task.dueDate) }}<template v-if="isLate(task)"> · {{ t('agencyTasks.overdueTag') }}</template></span>
             <span class="card__priority">{{ t(priorityKey(task)) }}</span>
+            <span v-if="task.checklist?.length" class="card__steps">{{ t('tables.tasks.steps.progress', { done: task.checklist.filter((step) => step.done).length, n: task.checklist.length }) }}</span>
           </div>
 
           <label class="card__assign">
@@ -70,6 +73,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { isLate } from '@/utils/taskState'
 
 /**
  * Tasks as three columns, moved and ordered by dragging.
@@ -285,7 +289,8 @@ function formatDate(value) {
 .card--low { border-left-color: #7f9b86; }
 
 .card__title { margin: 0; font-size: 14px; cursor: pointer; }
-.card__meta { display: flex; gap: 10px; margin-top: 5px; font-size: 12px; color: var(--ink-2, #6b7670); }
+.card__due--late { color: var(--rose-ink); font-weight: 600; }
+.card__meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 5px; font-size: 12px; color: var(--ink-2, #6b7670); }
 .card__priority { color: var(--ink-3, #8a938d); }
 
 .card__assign { display: block; margin-top: 8px; }

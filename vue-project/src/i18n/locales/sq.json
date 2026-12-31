@@ -2515,6 +2515,24 @@
         "hint": "Drag a task to another column for status, or up and down to reorder.",
         "assignee": "Assigned to",
         "unassigned": "Unassigned"
+      },
+      "givenTo": "Përgjegjës: {name}",
+      "priorityFact": "Prioriteti: {level}",
+      "steps": {
+        "title": "Lista e hapave",
+        "progress": "{done} nga {n} hapa",
+        "mark": "Shëno hapin “{text}”",
+        "text": "Hapi {n}",
+        "remove": "Hiqe hapin “{text}”",
+        "placeholder": "Hap i ri",
+        "add": "Shto"
+      },
+      "conflict": {
+        "title": "Dikush tjetër e ndryshoi detyrën ndërsa po e redaktonit.",
+        "saved": "Ndryshimet tuaja nuk janë ruajtur ende. Tani është ruajtur:",
+        "take": "Merre versionin e ruajtur",
+        "overwrite": "Ruaje timin",
+        "moved": "Dikush tjetër e ndryshoi detyrën ndërkohë. Po shfaqim gjendjen e tanishme."
       }
     },
     "listView": "Listë",

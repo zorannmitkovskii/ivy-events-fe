@@ -146,7 +146,7 @@ describe('an owner', () => {
     await wrapper.find('.lane[data-status="DONE"]').trigger('drop')
     await flushPromises()
 
-    expect(moveMock).toHaveBeenCalledWith('e-1', 't-1', 'DONE', null)
+    expect(moveMock).toHaveBeenCalledWith('e-1', 't-1', 'DONE', null, 'PENDING')
     expect(wrapper.find('.lane[data-status="DONE"]').text()).toContain('Catering')
   })
 
@@ -171,7 +171,7 @@ describe('an owner', () => {
     await wrapper.find('.task-card[data-task="t-2"]').trigger('keydown', { key: 'ArrowRight' })
     await flushPromises()
 
-    expect(moveMock).toHaveBeenCalledWith('e-2', 't-2', 'DONE', null)
+    expect(moveMock).toHaveBeenCalledWith('e-2', 't-2', 'DONE', null, 'IN_PROGRESS')
   })
 })
 

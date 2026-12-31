@@ -5,6 +5,11 @@ import { onboardingStore } from "@/store/onboarding.store";
 import { checkDraftLimit } from "@/utils/draftLimits";
 import { getErrorMessage } from "@/services/apiError";
 
+/** What the server answered, over the row on screen: its revision has to follow, or the next edit looks stale. */
+function take(task, answer) {
+  if (task && answer?.id) Object.assign(task, fromApi(answer));
+}
+
 export function useTasks() {
   const eventId = computed(() => onboardingStore.eventId);
 
@@ -45,27 +50,23 @@ export function useTasks() {
     const task = tasks.value.find((t) => t.id === taskId);
     if (!task) return;
     const newStatus = task.status === "DONE" ? "PENDING" : "DONE";
-    await tasksService.updateStatus(taskId, { status: newStatus });
+    const answer = await tasksService.updateStatus(taskId, { status: newStatus });
     task.status = newStatus;
+    take(task, answer);
   }
 
   async function updateStatus(taskId, status) {
-    await tasksService.updateStatus(taskId, { status });
+    const answer = await tasksService.updateStatus(taskId, { status });
     const task = tasks.value.find((t) => t.id === taskId);
     if (task) task.status = status;
+    take(task, answer);
   }
 
   async function updatePriority(taskId, priority) {
-    await tasksService.updatePriority(taskId, { priority });
+    const answer = await tasksService.updatePriority(taskId, { priority });
     const task = tasks.value.find((t) => t.id === taskId);
     if (task) task.priority = priority;
-  }
-
-  async function updateTask(taskId, payload) {
-    const updated = fromApi(await tasksService.update(taskId, toApi(payload)));
-    const idx = tasks.value.findIndex((t) => t.id === taskId);
-    if (idx !== -1) tasks.value[idx] = updated;
-    return updated;
+    take(task, answer);
   }
 
   async function removeTask(taskId) {
@@ -79,7 +80,6 @@ export function useTasks() {
     error,
     load,
     createTask,
-    updateTask,
     toggleTask,
     updateStatus,
     updatePriority,

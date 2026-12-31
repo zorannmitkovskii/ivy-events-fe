@@ -32,11 +32,13 @@ export const taskBoardService = {
    *
    * <p>One call, because a drop is one gesture. Two would leave the card at
    * the bottom of the new column for as long as the second request takes.
+   *
+   * @param from the column the card was in on screen; if somebody moved it since, the drop is refused
    */
-  move(eventId, taskId, status, taskIds) {
+  move(eventId, taskId, status, taskIds, from) {
     return api.put(
       `/events/${encodeURIComponent(eventId)}/task-board/tasks/${encodeURIComponent(taskId)}/move`,
-      { status, taskIds },
+      { status, taskIds, from },
     );
   },
 

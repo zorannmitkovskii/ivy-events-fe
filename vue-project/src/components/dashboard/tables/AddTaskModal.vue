@@ -1,6 +1,17 @@
 <template>
   <BaseModal :open="open" :title="modalTitle" @close="emit('close')">
     <form class="form" @submit.prevent="submit">
+      <div v-if="conflict" ref="conflictBox" class="conflict" role="alert" tabindex="-1" data-testid="task-conflict">
+        <b>{{ t("tables.tasks.conflict.title") }}</b>
+        <p>{{ t("tables.tasks.conflict.saved") }}</p>
+        <ul>
+          <li v-for="line in savedLines" :key="line">{{ line }}</li>
+        </ul>
+        <div class="conflict-actions">
+          <button type="button" data-testid="conflict-take" @click="emit('take-saved')">{{ t("tables.tasks.conflict.take") }}</button>
+          <button type="button" data-testid="conflict-overwrite" @click="submit('overwrite')">{{ t("tables.tasks.conflict.overwrite") }}</button>
+        </div>
+      </div>
       <div class="field">
         <label>{{ t("tables.tasks.form.title") }} *</label>
         <input
@@ -60,38 +71,56 @@
           <option value="HIGH">{{ t("tables.tasks.priorityHigh") }}</option>
         </select>
       </div>
+
+      <div v-if="assignees.length" class="field">
+        <label :for="assigneeId">{{ t("tables.tasks.board.assignee") }}</label>
+        <select :id="assigneeId" class="select" v-model="assignee" data-testid="task-assignee">
+          <option value="">{{ t("tables.tasks.board.unassigned") }}</option>
+          <option v-for="person in assignees" :key="person.id" :value="person.id">{{ person.name || "—" }}</option>
+        </select>
+      </div>
+
+      <TaskChecklist v-if="!isReminder" ref="stepsRef" v-model="checklist" />
     </form>
 
     <template #footer>
-      <ButtonMain v-if="isEdit" class="delete" variant="danger" type="button" data-testid="task-delete" @click="emit('remove', task)">
+      <ButtonMain v-if="isEdit && removable" class="delete" variant="danger" type="button" data-testid="task-delete" @click="emit('remove', task)">
         {{ t("common.delete") }}
       </ButtonMain>
       <ButtonMain variant="outline" type="button" @click="emit('close')">
         {{ t("common.cancel") }}
       </ButtonMain>
-      <ButtonMain variant="main" type="button" @click="submit">
-        {{ isEdit ? t("common.save") : t("common.save") }}
+      <ButtonMain v-if="!conflict" variant="main" type="button" :disabled="saving" data-testid="task-save" @click="submit()">
+        {{ t("common.save") }}
       </ButtonMain>
     </template>
   </BaseModal>
 </template>
 
 <script setup>
-import { ref, watch, computed, useId } from "vue";
+import { ref, watch, computed, nextTick, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import DateInput from "@/components/generic/DateInput.vue";
+import TaskChecklist from "@/components/dashboard/tables/TaskChecklist.vue";
+import { dayText } from "@/composables/useAdminNames";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const props = defineProps({
   open: { type: Boolean, default: false },
   type: { type: String, default: "TASK" },
-  task: { type: Object, default: null }
+  task: { type: Object, default: null },
+  /** `{ id, name }` people it may be given to; none hides the choice. */
+  assignees: { type: Array, default: () => [] },
+  /** What is saved now, when somebody else saved after this form was opened. */
+  conflict: { type: Object, default: null },
+  saving: { type: Boolean, default: false },
+  removable: { type: Boolean, default: true }
 });
 
-const emit = defineEmits(["close", "submit", "remove"]);
+const emit = defineEmits(["close", "submit", "remove", "take-saved", "overwrite"]);
 
 const isEdit = computed(() => !!props.task);
 const isReminder = computed(() => props.type === "REMINDER");
@@ -107,6 +136,11 @@ const REMIND_CHOICES = [0, 1, 3, 7];
 const DEFAULT_REMIND = 1;
 const remindId = useId();
 const remindDaysBefore = ref(DEFAULT_REMIND);
+const assigneeId = useId();
+const assignee = ref("");
+const checklist = ref([]);
+const stepsRef = ref(null);
+const conflictBox = ref(null);
 const errors = ref({ title: "" });
 
 const modalTitle = computed(() => {
@@ -116,10 +150,41 @@ const modalTitle = computed(() => {
     : t("tables.tasks.addTask");
 });
 
+const STATUS_TEXT = { PENDING: "pending", IN_PROGRESS: "inProgress", DONE: "completed" };
+const PRIORITY_TEXT = { LOW: "priorityLow", MEDIUM: "priorityMedium", HIGH: "priorityHigh" };
+
+/** What stands on the server, in the words of the form. */
+const savedLines = computed(() => {
+  const now = props.conflict;
+  if (!now) return [];
+  const line = (key, value) => `${t(key)}: ${value}`;
+  const who = props.assignees.find((person) => person.id === now.assigneeUserId)?.name;
+  const steps = now.checklist ?? [];
+  return [
+    line("tables.tasks.form.title", now.title),
+    now.description && line("tables.tasks.form.description", now.description),
+    line("tables.tasks.form.dueDate", now.dueDate && !now.catchUp ? dayText(now.dueDate.substring(0, 10), locale.value) : "—"),
+    line("tables.tasks.form.status", t(`tables.tasks.${STATUS_TEXT[now.status] ?? "pending"}`)),
+    line("tables.tasks.form.priority", t(`tables.tasks.${PRIORITY_TEXT[now.priority] ?? "priorityMedium"}`)),
+    who && line("tables.tasks.board.assignee", who),
+    steps.length && line("tables.tasks.steps.title", t("tables.tasks.steps.progress", { done: steps.filter((step) => step.done).length, n: steps.length })),
+  ].filter(Boolean);
+});
+
+watch(() => props.conflict, async (now) => {
+  if (!now) return;
+  await nextTick();
+  conflictBox.value?.focus();
+  conflictBox.value?.scrollIntoView?.({ block: "nearest" });
+});
+
 watch(
-  () => props.open,
-  (v) => {
+  [() => props.open, () => props.task],
+  ([v]) => {
     if (v) {
+      assignee.value = props.task?.assigneeUserId || "";
+      checklist.value = (props.task?.checklist ?? []).map((step) => ({ ...step }));
+      stepsRef.value?.clear();
       remindDaysBefore.value = props.task?.remindDaysBefore ?? DEFAULT_REMIND;
       if (props.task) {
         title.value = props.task.title || "";
@@ -141,13 +206,14 @@ watch(
   }
 );
 
-function submit() {
+function submit(as = "submit") {
   errors.value.title = title.value.trim() ? "" : t("tables.tasks.form.titleRequired");
   if (errors.value.title) return;
 
   const payload = {
     title: title.value.trim(),
-    description: description.value.trim() || null,
+    // Empty rather than null on a change: null would leave the old text standing.
+    description: description.value.trim() || (isEdit.value ? "" : null),
     dueDate: dueDate.value || null,
     dueTime: dueTime.value || null,
     status: status.value,
@@ -155,10 +221,17 @@ function submit() {
     remindDaysBefore: remindDaysBefore.value,
     type: props.task?.type || props.type
   };
+  if (!isReminder.value) {
+    const typed = stepsRef.value?.pending();
+    payload.checklist = [...checklist.value, ...(typed ? [{ text: typed, done: false }] : [])]
+      .map((step) => ({ text: step.text.trim(), done: step.done }))
+      .filter((step) => step.text);
+  }
+  if (props.assignees.length) payload.assigneeUserId = assignee.value || null;
 
   if (isEdit.value) payload.id = props.task.id;
 
-  emit("submit", payload);
+  emit(as === "overwrite" ? "overwrite" : "submit", payload);
 }
 </script>
 
@@ -173,7 +246,7 @@ function submit() {
   margin-bottom: 6px;
 }
 
-.input, .select {
+.input, .select, .field :deep(input.input) {
   width: 100%;
   border: 2px solid var(--neutral-300);
   background: var(--bg-main);
@@ -192,6 +265,29 @@ function submit() {
 .hint { margin: 6px 0 0; font-size: 12px; color: var(--neutral-500); }
 
 .delete { margin-right: auto; }
+
+.conflict {
+  padding: 12px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: var(--mist-2);
+  color: var(--ink);
+  font-size: 13.5px;
+}
+.conflict p { margin: 4px 0; }
+.conflict ul { margin: 0 0 10px; padding-left: 18px; }
+.conflict li { overflow-wrap: anywhere; }
+.conflict-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.conflict-actions button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
 
 .textarea {
   resize: vertical;

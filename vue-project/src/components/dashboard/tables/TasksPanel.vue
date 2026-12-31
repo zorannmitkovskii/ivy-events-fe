@@ -13,6 +13,7 @@
         v-for="task in tasks"
         :key="task.id"
         :task="task"
+        :assignee-name="nameOf(task)"
         @toggle-task="$emit('toggle-task', $event)"
         @change-status="(id, val) => $emit('change-status', id, val)"
         @change-priority="(id, val) => $emit('change-priority', id, val)"
@@ -42,8 +43,11 @@ import TaskRow from './TaskRow.vue';
 const { t } = useI18n();
 
 const props = defineProps({
-  tasks: { type: Array, default: () => [] }
+  tasks: { type: Array, default: () => [] },
+  assignees: { type: Array, default: () => [] }
 });
+
+const nameOf = (task) => props.assignees.find((person) => person.id === task.assigneeUserId)?.name || '';
 
 defineEmits(['toggle-task', 'change-status', 'change-priority', 'edit']);
 

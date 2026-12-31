@@ -2695,6 +2695,24 @@
         "hint": "Drag a task to another column for status, or up and down to reorder.",
         "assignee": "Assigned to",
         "unassigned": "Unassigned"
+      },
+      "givenTo": "Assigned to: {name}",
+      "priorityFact": "Priority: {level}",
+      "steps": {
+        "title": "Checklist",
+        "progress": "{done} of {n} steps",
+        "mark": "Tick the step “{text}”",
+        "text": "Step {n}",
+        "remove": "Remove the step “{text}”",
+        "placeholder": "New step",
+        "add": "Add"
+      },
+      "conflict": {
+        "title": "Somebody else changed this task while you were editing it.",
+        "saved": "Your changes are not saved yet. Saved now:",
+        "take": "Use the saved one",
+        "overwrite": "Save mine",
+        "moved": "Somebody else changed this task meanwhile. You now see its current state."
       }
     },
     "listView": "List",

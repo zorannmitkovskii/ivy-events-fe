@@ -96,7 +96,10 @@
             </thead>
             <tbody>
               <tr v-for="task in listRows" :key="task.id" :data-task="task.id" v-bind="marks(task.id)">
-                <td><b>{{ task.title }}</b></td>
+                <td>
+                  <button type="button" class="task-open" @click="openTask(task)"><b>{{ task.title }}</b></button>
+                  <small class="task-facts">{{ taskFacts(task) }}</small>
+                </td>
                 <td>{{ task.eventName }}</td>
                 <td :class="{ late: task.overdue }">{{ task.dueAt ? formatDay(task.dueAt, locale) : t('agencyTasks.noDate') }}</td>
                 <td>
@@ -131,10 +134,24 @@
 
         <template v-else>
           <p class="task-note">{{ t('agencyTasks.keyboardHint') }}</p>
-          <AgencyTaskBoard :tasks="shown" :team="board.team" :can-assign="isOwner" @move="move" @assign="assign" />
+          <AgencyTaskBoard :tasks="shown" :team="board.team" :can-assign="isOwner" @move="move" @assign="assign" @edit="openTask" />
         </template>
       </template>
     </section>
+
+    <AddTaskModal
+      :open="Boolean(editing)"
+      :type="editing?.type || 'TASK'"
+      :task="editing"
+      :assignees="isOwner ? board.team : []"
+      :conflict="conflict"
+      :saving="saving"
+      :removable="false"
+      @close="edit.open(null)"
+      @submit="(payload) => saveTask(payload)"
+      @overwrite="(payload) => saveTask(payload, true)"
+      @take-saved="edit.takeSaved"
+    />
   </div>
 </template>
 
@@ -155,6 +172,12 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import AgencyTaskBoard from '@/components/agency/AgencyTaskBoard.vue'
+import AddTaskModal from '@/components/dashboard/tables/AddTaskModal.vue'
+import { fromApi } from '@/composables/useTasks'
+import { isTaskConflict, useTaskEdit } from '@/composables/useTaskEdit'
+import { tasksService } from '@/services/tasks.service'
+import { useToast } from '@/composables/useToast'
+import { isLate } from '@/utils/taskState'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { taskBoardService } from '@/services/taskBoard.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -190,10 +213,14 @@ const error = ref('')
 const myId = getUserId()
 const firstName = (getFullName() || '').split(' ')[0]
 
+async function loadBoard() {
+  const response = await agencyWorkspaceService.tasks()
+  Object.assign(board, response?.data?.data ?? response?.data ?? {})
+}
+
 onMounted(async () => {
   try {
-    const response = await agencyWorkspaceService.tasks()
-    Object.assign(board, response?.data?.data ?? response?.data ?? {})
+    await loadBoard()
   } catch (failure) {
     error.value = getErrorMessage(failure)
   } finally {
@@ -247,6 +274,38 @@ const overdueCount = computed(() => shown.value.filter((task) => task.overdue).l
 const weekCount = computed(() => shown.value.filter(dueWithinWeek).length)
 const unassignedCount = computed(() => shown.value.filter((task) => !task.assignee && task.status !== 'DONE').length)
 
+const toast = useToast()
+const edit = useTaskEdit()
+const { task: editing, conflict, saving } = edit
+
+/** The row carries what a list needs; the form asks for the whole task. */
+async function openTask(task) {
+  try {
+    edit.open({ ...fromApi(await tasksService.getById(task.id)), eventId: task.eventId })
+  } catch (failure) {
+    toast.error(getErrorMessage(failure))
+  }
+}
+
+async function saveTask(payload, over = false) {
+  try {
+    if (!(await (over ? edit.overwrite(payload) : edit.save(payload)))) return
+    edit.open(null)
+    await loadBoard()
+  } catch (failure) {
+    toast.error(getErrorMessage(failure))
+  }
+}
+
+const PRIORITIES = { HIGH: 'priorityHigh', MEDIUM: 'priorityMedium', LOW: 'priorityLow' }
+
+function taskFacts(task) {
+  return [
+    PRIORITIES[task.priority] && t('tables.tasks.priorityFact', { level: t(`tables.tasks.${PRIORITIES[task.priority]}`).toLowerCase() }),
+    task.steps && t('tables.tasks.steps.progress', { done: task.stepsDone, n: task.steps }),
+  ].filter(Boolean).join(' · ')
+}
+
 /**
  * A drop or an arrow key. Status only: across events a position means nothing,
  * so no order is sent and each event keeps its own.
@@ -255,13 +314,15 @@ async function move(task, status) {
   if (!status || status === task.status) return
   const before = { status: task.status, overdue: task.overdue }
   task.status = status
-  task.overdue = status === 'DONE' ? false : task.overdue
+  task.overdue = isLate(task)
   error.value = ''
   try {
-    await taskBoardService.move(task.eventId, task.id, status, null)
+    await taskBoardService.move(task.eventId, task.id, status, null, before.status)
   } catch (failure) {
     Object.assign(task, before)
-    error.value = t('agencyTasks.moveFailed', { reason: getErrorMessage(failure) })
+    error.value = t('agencyTasks.moveFailed', { reason: isTaskConflict(failure) ? t('tables.tasks.conflict.moved') : getErrorMessage(failure) })
+    // Somebody moved it first: show where it is now.
+    if (isTaskConflict(failure)) await loadBoard().catch(() => {})
   }
 }
 
@@ -416,6 +477,25 @@ function setView(next) {
   color: var(--ink);
   font: inherit;
   font-size: 13.5px;
+}
+
+.task-open {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.task-open:hover {
+  text-decoration: underline;
+}
+
+.task-facts {
+  display: block;
+  color: var(--ink-3);
+  font-size: 12.5px;
 }
 
 .tbl-wrap {

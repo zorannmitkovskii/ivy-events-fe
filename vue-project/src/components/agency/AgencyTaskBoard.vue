@@ -30,7 +30,7 @@
         @keydown.left.prevent="$emit('move', task, neighbour(column.status, -1))"
         @keydown.right.prevent="$emit('move', task, neighbour(column.status, 1))"
       >
-        <b class="task-title">{{ task.title }}</b>
+        <button type="button" class="task-title" @click="$emit('edit', task)">{{ task.title }}</button>
         <span class="task-event">{{ task.eventName }}</span>
         <div class="task-meta">
           <span v-if="task.dueAt" :class="['task-due', { late: task.overdue }]">
@@ -38,6 +38,8 @@
             {{ formatDay(task.dueAt, locale, { withYear: false }) }}
           </span>
           <span v-else class="task-due">{{ t('agencyTasks.noDate') }}</span>
+          <span v-if="PRIORITIES[task.priority]">{{ t(`tables.tasks.${PRIORITIES[task.priority]}`) }}</span>
+          <span v-if="task.steps">{{ t('tables.tasks.steps.progress', { done: task.stepsDone, n: task.steps }) }}</span>
         </div>
 
         <div class="task-assignee">
@@ -85,8 +87,9 @@ const props = defineProps({
   canAssign: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['move', 'assign'])
+const emit = defineEmits(['move', 'assign', 'edit'])
 
+const PRIORITIES = { HIGH: 'priorityHigh', MEDIUM: 'priorityMedium', LOW: 'priorityLow' }
 const STATUSES = ['PENDING', 'IN_PROGRESS', 'DONE']
 
 const { t, locale } = useI18n()
@@ -203,6 +206,12 @@ function neighbour(status, step) {
 }
 
 .task-title {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
   font-size: 14px;
   font-weight: 600;
 }
@@ -214,6 +223,7 @@ function neighbour(status, step) {
 
 .task-meta {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   font-size: 12.5px;
   color: var(--ink-2);
