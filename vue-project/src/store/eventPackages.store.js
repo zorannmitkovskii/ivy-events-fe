@@ -17,16 +17,18 @@ import { EventCategoryEnum } from '@/enums/EventCategory'
  * `{ usedBytes, limitBytes }`, or null without a gallery or a limit; `galleryPeriod` is
  * `{ closed, uploadUntil, accessUntil }`, `closed` being why guests can add nothing.
  *
+ * <p>`services` is what was bought for the event, each with its own end: `[{ type, status, accessUntil }]`.
+ *
  * <p>`notSold` are the packages whose price for this event is agreed with us.
  *
  * <p>`packages` is undefined until it is read and null when it could not be.
  */
-export const eventPackages = reactive({ eventId: '', packages: undefined, hasGallery: undefined, hasPlanning: undefined, hasManagement: undefined, hasInvitationExtras: undefined, galleryUsage: null, galleryPeriod: null, notSold: [] })
+export const eventPackages = reactive({ eventId: '', packages: undefined, hasGallery: undefined, hasPlanning: undefined, hasManagement: undefined, hasInvitationExtras: undefined, galleryUsage: null, galleryPeriod: null, notSold: [], services: [] })
 
 /** @param has the rest of the server's answer: hasGallery, hasPlanning, hasManagement, hasInvitationExtras, galleryUsage, notSold */
 export function setEventPackages(eventId, packages, has = {}) {
   Object.assign(eventPackages, {
-    eventId: eventId || '', packages, hasGallery: has.hasGallery, hasPlanning: has.hasPlanning, hasManagement: has.hasManagement, hasInvitationExtras: has.hasInvitationExtras, galleryUsage: has.galleryUsage ?? null, galleryPeriod: has.galleryPeriod ?? null, notSold: has.notSold ?? [],
+    eventId: eventId || '', packages, hasGallery: has.hasGallery, hasPlanning: has.hasPlanning, hasManagement: has.hasManagement, hasInvitationExtras: has.hasInvitationExtras, galleryUsage: has.galleryUsage ?? null, galleryPeriod: has.galleryPeriod ?? null, notSold: has.notSold ?? [], services: has.services ?? [],
   })
 }
 

@@ -22,6 +22,15 @@
       </ul>
     </template>
 
+    <div v-if="!draftOnly" data-testid="event-services">
+      <h3 class="planning__sub">{{ t("agencyPlanning.services") }}</h3>
+      <ul v-if="services.length" class="planning__blocks">
+        <li v-for="(service, i) in services" :key="i">{{ service }}</li>
+      </ul>
+      <p v-else>{{ t("agencyPlanning.noServices") }}</p>
+      <p class="planning__hint">{{ t("agencyPlanning.servicesApart") }}</p>
+    </div>
+
     <p v-if="error" class="planning__error" role="alert">{{ error }}</p>
     <ButtonMain v-if="action" variant="main" :disabled="busy" data-testid="planning-action" @click="run">
       {{ t(`agencyPlanning.${action}`) }}
@@ -36,6 +45,8 @@ import { useI18n } from "vue-i18n";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
 import { agencyPlanningService } from "@/services/planning.agency";
 import { confirmDialog } from "@/composables/useConfirm";
+import { dayText } from "@/composables/useAdminNames";
+import { eventPackages } from "@/store/eventPackages.store";
 import { getErrorMessage } from "@/services/apiError";
 
 const props = defineProps({
@@ -59,6 +70,13 @@ const full = computed(() => planning.value.state !== "ACTIVE"
 
 /** Why the event cannot be archived yet (AG-49). */
 const blocks = computed(() => (planning.value.mayManage && planning.value.state === "ACTIVE" ? planning.value.archiveBlocks ?? [] : []));
+
+/** What was bought for the event has its own end, whatever becomes of the agency's package (AG-14). */
+const services = computed(() => (eventPackages.eventId === props.eventId ? eventPackages.services : []).map((one) => {
+  const name = t(`adminRevenue.packages.${one.type}`);
+  if (one.status === "READ_ONLY") return t("agencyPlanning.serviceReadOnly", { name });
+  return one.accessUntil ? t("agencyPlanning.serviceUntil", { name, date: dayText(one.accessUntil.slice(0, 10), locale.value) }) : name;
+}));
 
 const action = computed(() => {
   if (!planning.value.mayManage) return "";
@@ -96,6 +114,7 @@ async function run() {
 .planning { display: grid; gap: 10px; justify-items: start; margin-top: 16px; }
 .planning p { margin: 0; }
 .planning__title { margin: 0; font-size: 18px; }
+.planning__sub { margin: 0 0 6px; font-size: 16px; }
 .planning__hint { opacity: 0.8; }
 .planning__links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .planning__links a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; }

@@ -1,6 +1,7 @@
 <template>
   <span class="tags">
     <span :class="['tag', { 'tag--quiet': isDraftEvent(row) }]" data-testid="event-state">{{ state }}</span>
+    <span v-if="awaitsPayment" class="tag tag--quiet" data-testid="event-payment">{{ t('agencyWork.status.PENDING') }}</span>
     <template v-if="row.invitation && row.categoryType !== 'GALLERY'">
       <span class="tag tag--quiet" data-testid="event-invitation">{{ t(`agencyWork.invitation.${row.invitation}`) }}</span>
       <button
@@ -27,11 +28,14 @@ const props = defineProps({ row: { type: Object, required: true } })
 const { t } = useI18n()
 const { openEvent } = useOpenAgencyEvent()
 
-/** Planning decides, except where the event itself has stopped, ended or waits to be paid. */
+/** An invitation waiting to be paid does not stop the planning, so it is said beside it (AG-14). */
+const awaitsPayment = computed(() => props.row.status === 'PENDING' && !!props.row.planning && !props.row.cancelled)
+
+/** Planning decides, except where the event itself has stopped or ended. */
 const state = computed(() => {
   const { status, planning, cancelled } = props.row
   if (cancelled) return t('agencyWork.status.CANCELLED')
-  if (['PENDING', 'COMPLETED', 'SUSPENDED'].includes(status) || !planning) return t(`agencyWork.status.${status}`)
+  if (['COMPLETED', 'SUSPENDED'].includes(status) || !planning) return t(`agencyWork.status.${status}`)
   return t(`agencyWork.status.${planning === 'DRAFT' ? 'DRAFT' : 'ACTIVE'}`)
 })
 </script>

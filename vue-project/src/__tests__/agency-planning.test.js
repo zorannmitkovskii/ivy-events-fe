@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import i18n from '@/i18n'
 import AgencyPlanningCard from '@/components/agency/AgencyPlanningCard.vue'
+import EventStateTags from '@/components/agency/EventStateTags.vue'
+import { setEventPackages } from '@/store/eventPackages.store'
 import { confirmState, settleConfirm } from '@/composables/useConfirm'
 import { ApiError } from '@/services/apiError'
 import { guestsService } from '@/services/guests.service'
@@ -10,6 +12,7 @@ import { householdsService } from '@/services/households.service'
 
 /** An agency's draft is activated only on a clear yes, in the same request that adds the guest (AG-05). */
 
+vi.mock('@/composables/useOpenAgencyEvent', () => ({ useOpenAgencyEvent: () => ({ openEvent: vi.fn() }) }))
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('@/services/api', () => ({ api: { get, post } }))
 
@@ -119,6 +122,21 @@ describe('the card in the event settings', () => {
     const wrapper = await card({ used: 1 })
     expect(wrapper.find('[data-testid="planning-action"]').exists()).toBe(false)
     expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(['/mk/agency/events', '/mk/contact'])
+  })
+
+  it('says what was bought, each with its own end, apart from the package (AG-14)', async () => {
+    setEventPackages('e1', ['INV_PRO'], { services: [
+      { type: 'INV_PRO', status: 'ACTIVE', accessUntil: '2028-01-15T10:00:00' }, { type: 'GALLERY_BASIC', status: 'READ_ONLY', accessUntil: null }] })
+    const bought = (await card({ state: 'ACTIVE', used: 1 })).find('[data-testid="event-services"]')
+    expect(bought.findAll('li').map((li) => li.text())).toEqual(['Покана Pro, важи до 15.01.2028', 'Галерија Basic, само за читање'])
+    setEventPackages('another', ['INV_PRO'], { services: [{ type: 'INV_PRO', status: 'ACTIVE' }] })
+    expect((await card({ state: 'ACTIVE', used: 1 })).find('[data-testid="event-services"]').text()).toContain('Планирањето работи и без нив')
+  })
+
+  it('an invitation that waits to be paid does not hide that the event is planned (AG-14)', () => {
+    const tags = (row) => mount(EventStateTags, { props: { row }, global: { plugins: [i18n], mocks: {} } }).text()
+    expect(tags({ status: 'PENDING', planning: 'ACTIVE' })).toBe('Во подготовкаЧека плаќање')
+    expect(tags({ status: 'PENDING' })).toBe('Чека плаќање')
   })
 
   it('only tells a member without the right', async () => {

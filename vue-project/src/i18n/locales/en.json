@@ -10177,7 +10177,12 @@
       "REPLIES_OPEN": "Guests can still reply.",
       "PAYMENT_PENDING": "A payment is waiting to be confirmed."
     },
-    "confirmArchive": "The event will move to the archive and free one place in the package. Nothing is deleted and the documents can still be read. You can restore it when there is a free place."
+    "confirmArchive": "The event will move to the archive and free one place in the package. Nothing is deleted and the documents can still be read. You can restore it when there is a free place.",
+    "services": "Paid services of the event",
+    "noServices": "No invitation or gallery was bought. Planning works without them.",
+    "servicesApart": "Each service has its own end date and does not depend on the agency’s package.",
+    "serviceUntil": "{name}, valid until {date}",
+    "serviceReadOnly": "{name}, read only"
   },
   "taskPlan": {
     "title": "Suggested tasks",
@@ -10711,5 +10716,49 @@
     "sharedContact": "The phone and email apply to all of this person’s requests.",
     "already": "You already have a client “{name}”",
     "useThem": "Use them"
+  },
+  "vendorPrices": {
+    "open": "Prices",
+    "title": "Agreed prices: {name}",
+    "private": "Only your agency sees these. Clients and the public profile never get them.",
+    "none": "No agreed prices yet.",
+    "failed": "We could not read them.",
+    "add": "Add price",
+    "service": "Service",
+    "price": "Price",
+    "currency": "Currency",
+    "unit": "The price is",
+    "per": {
+      "PACKAGE": "per package",
+      "PERSON": "per person",
+      "HOUR": "per hour",
+      "PIECE": "per piece"
+    },
+    "minimum": "Minimum quantity",
+    "atLeast": "at least {n}",
+    "from": "Valid from",
+    "until": "Valid until",
+    "validFrom": "valid from {date}",
+    "validUntil": "valid until {date}",
+    "cancellation": "Cancellation terms",
+    "state": {
+      "EXPIRED": "Expired",
+      "NOT_YET": "Not valid yet"
+    },
+    "need": "Enter a service and a price.",
+    "badPeriod": "The end is before the start.",
+    "confirmRemove": "Delete the price for “{service}”? What was agreed for events stays.",
+    "taken": {
+      "title": "Agreed with your vendors",
+      "hint": "Only your agency sees this. The agreed price stays the same when the price list changes.",
+      "add": "Add agreed service",
+      "none": "No services agreed for this event yet.",
+      "noPrices": "To add a service, first enter an agreed price for the vendor.",
+      "toPrices": "To your vendors",
+      "quantity": "Quantity",
+      "on": "Agreed on {date}",
+      "tooFew": "The minimum quantity is {n}.",
+      "confirmRemove": "Remove “{service}” by {vendor} from this event?"
+    }
   }
 }

@@ -10177,7 +10177,12 @@
       "REPLIES_OPEN": "Mysafirët ende mund të përgjigjen.",
       "PAYMENT_PENDING": "Një pagesë pret konfirmim."
     },
-    "confirmArchive": "Eventi do të kalojë në arkiv dhe do të lirojë një vend në paketë. Asgjë nuk fshihet dhe dokumentet mund të lexohen ende. Mund ta riktheni kur të ketë vend të lirë."
+    "confirmArchive": "Eventi do të kalojë në arkiv dhe do të lirojë një vend në paketë. Asgjë nuk fshihet dhe dokumentet mund të lexohen ende. Mund ta riktheni kur të ketë vend të lirë.",
+    "services": "Shërbimet e paguara të eventit",
+    "noServices": "Nuk është blerë ftesë ose galeri. Planifikimi funksionon edhe pa to.",
+    "servicesApart": "Çdo shërbim ka afatin e vet dhe nuk varet nga paketa e agjencisë.",
+    "serviceUntil": "{name}, e vlefshme deri më {date}",
+    "serviceReadOnly": "{name}, vetëm për lexim"
   },
   "taskPlan": {
     "title": "Detyra të sugjeruara",
@@ -10711,5 +10716,49 @@
     "sharedContact": "Telefoni dhe email-i vlejnë për të gjitha kërkesat e këtij personi.",
     "already": "Tashmë keni klientin „{name}“",
     "useThem": "Përdore"
+  },
+  "vendorPrices": {
+    "open": "Çmimet",
+    "title": "Çmimet e dakorduara: {name}",
+    "private": "I sheh vetëm agjencia juaj. Klientët dhe profili publik nuk i marrin.",
+    "none": "Ende nuk ka çmime të dakorduara.",
+    "failed": "Nuk arritëm t’i lexojmë.",
+    "add": "Shto çmim",
+    "service": "Shërbimi",
+    "price": "Çmimi",
+    "currency": "Valuta",
+    "unit": "Çmimi është",
+    "per": {
+      "PACKAGE": "për paketë",
+      "PERSON": "për person",
+      "HOUR": "për orë",
+      "PIECE": "për copë"
+    },
+    "minimum": "Sasia minimale",
+    "atLeast": "të paktën {n}",
+    "from": "Vlen nga",
+    "until": "Vlen deri",
+    "validFrom": "vlen nga {date}",
+    "validUntil": "vlen deri më {date}",
+    "cancellation": "Kushtet e anulimit",
+    "state": {
+      "EXPIRED": "E skaduar",
+      "NOT_YET": "Ende nuk vlen"
+    },
+    "need": "Shkruani shërbimin dhe çmimin.",
+    "badPeriod": "Fundi është para fillimit.",
+    "confirmRemove": "Të fshihet çmimi për „{service}“? Ajo që u dakordua për eventet mbetet.",
+    "taken": {
+      "title": "Dakorduar me ofruesit tuaj",
+      "hint": "E sheh vetëm agjencia juaj. Çmimi i dakorduar mbetet i njëjtë edhe kur ndryshon lista.",
+      "add": "Shto shërbim të dakorduar",
+      "none": "Ende nuk ka shërbime të dakorduara për këtë event.",
+      "noPrices": "Për të shtuar shërbim, shkruani së pari një çmim të dakorduar te ofruesi.",
+      "toPrices": "Te ofruesit tuaj",
+      "quantity": "Sasia",
+      "on": "Dakorduar më {date}",
+      "tooFew": "Sasia minimale është {n}.",
+      "confirmRemove": "Të hiqet „{service}“ nga {vendor} për këtë event?"
+    }
   }
 }
