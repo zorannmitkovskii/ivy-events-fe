@@ -19,11 +19,31 @@ export const budgetsService = {
     return api.del(`/budgets/${encodeURIComponent(budgetId)}`);
   },
 
-  createExpense(payload) {
-    return api.post("/expenses", payload);
+  // ── items: planned, agreed and paid (AG-91). Every change answers with the new sums. ──
+
+  overview(eventId) {
+    return api.get("/budget-items", { params: { eventId } });
   },
 
-  removeExpense(expenseId) {
-    return api.del(`/expenses/${encodeURIComponent(expenseId)}`);
-  }
+  /** @param paid what was already given for it */
+  addItem(budgetId, item, paid) {
+    return api.post("/budget-items", { budgetId, item, paid });
+  },
+
+  changeItem(itemId, item) {
+    return api.put(`/budget-items/${encodeURIComponent(itemId)}`, item);
+  },
+
+  removeItem(itemId) {
+    return api.del(`/budget-items/${encodeURIComponent(itemId)}`);
+  },
+
+  /** `payment.id` is made here, so a request sent again is not a second payment. */
+  pay(itemId, payment) {
+    return api.post(`/budget-items/${encodeURIComponent(itemId)}/payments`, payment);
+  },
+
+  takeBack(itemId, paymentId) {
+    return api.del(`/budget-items/${encodeURIComponent(itemId)}/payments/${encodeURIComponent(paymentId)}`);
+  },
 };

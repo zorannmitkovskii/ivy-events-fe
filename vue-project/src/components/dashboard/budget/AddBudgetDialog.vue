@@ -1,5 +1,5 @@
 <template>
-  <BaseModal :open="open" :title="t('budget.createBudget')" @close="close">
+  <BaseModal :open="open" :title="t(budget ? 'budget.changePlan' : 'budget.createBudget')" @close="close">
     <form class="form" @submit.prevent="submit">
       <div class="field">
         <label>{{ t("budget.budgetDialog.name") }} *</label>
@@ -11,7 +11,7 @@
         />
       </div>
 
-      <div class="field">
+      <div v-if="!budget" class="field">
         <label>{{ t("budget.budgetDialog.description") }}</label>
         <input
           class="input"
@@ -69,6 +69,8 @@ const props = defineProps({
   /** What the server answered, and whether it still is. */
   failure: { type: String, default: "" },
   saving: Boolean,
+  /** The budget being corrected; null for a new one. */
+  budget: { type: Object, default: null },
   /** What the event is planned in; an agency's event brings its own. */
   currency: { type: String, default: "MKD" },
 });
@@ -84,9 +86,9 @@ watch(
   () => props.open,
   (v) => {
     if (!v) return;
-    draft.name = "";
+    draft.name = props.budget?.name ?? "";
     draft.description = "";
-    draft.amount = 0;
+    draft.amount = props.budget?.plan ?? 0;
     draft.currency = props.currency;
     error.value = "";
   }

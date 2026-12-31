@@ -9,11 +9,11 @@
       v-if="hasBudget"
       :exportLabel="t('budget.export')"
       :addExpenseLabel="t('budget.addExpense')"
-      :createBudgetLabel="t('budget.createBudget')"
+      :planLabel="t('budget.changePlan')"
       :hasBudget="hasBudget"
-      @export="onExport"
-      @add="onOpenAdd"
-      @create-budget="budgetDialogOpen = true"
+      @export="exportBudgetToCsv({ currency, budget, t })"
+      @add="openItem(null)"
+      @plan="budgetDialogOpen = true"
     />
 
     <div v-if="loadFailed" class="empty-card" role="alert" data-testid="budget-load-failed">
@@ -22,20 +22,13 @@
     </div>
 
     <section v-else-if="hasBudget" class="content">
-      <BudgetSummaryCards
-        :currency="currency"
-        :totalBudget="summary.totalBudget"
-        :totalSpent="summary.totalSpent"
-        :remaining="summary.remaining"
-        :spentPercent="summary.spentPercent"
+      <BudgetSummaryCards :currency="currency" :budget="budget" />
+      <p v-if="actionError" class="action-error" role="alert">{{ actionError }}</p>
+      <BudgetItems
+        :budget="budget" :currency="currency" :may-edit="mayEdit"
+        @pay="paying = $event" @edit="openItem" @remove="onRemove" @take-back="onTakeBack"
       />
-      <BudgetCategoryList
-        :title="t('budget.categories')"
-        :viewAllLabel="t('common.viewAll')"
-        :currency="currency"
-        :categories="categories"
-        @delete-expense="onDeleteExpense"
-      />
+      <p class="apart">{{ t('budget.notIvy') }}</p>
     </section>
 
     <div v-else class="empty-card">
@@ -54,23 +47,22 @@
 
     <AddBudgetDialog
       :open="budgetDialogOpen"
+      :budget="hasBudget ? budget : null"
       :currency="currency"
       :failure="saveError"
       :saving="saving"
       @close="budgetDialogOpen = false"
-      @save="onCreateBudget"
+      @save="(payload) => keep(() => saveBudget(payload), () => { budgetDialogOpen = false })"
     />
-
-    <AddExpenseDialog
-      v-model:open="addDialogOpen"
-      :title="t('budget.addExpense')"
-      :cancelLabel="t('common.cancel')"
-      :saveLabel="t('common.save')"
-      :currency="currency"
-      :categories="allCategories"
-      :failure="saveError"
-      :saving="saving"
-      @save="onCreateExpense"
+    <BudgetItemDialog
+      :open="itemOpen" :item="editing" :currency="currency" :people="people" :failure="saveError" :saving="saving"
+      @close="itemOpen = false"
+      @save="(item, paid) => keep(() => saveItem(editing?.id, item, paid), () => { itemOpen = false })"
+    />
+    <BudgetPayDialog
+      :item="paying" :currency="currency" :failure="saveError" :saving="saving"
+      @close="paying = null"
+      @save="(payment) => keep(() => pay(paying.id, payment), () => { paying = null })"
     />
   </div>
 </template>
@@ -81,42 +73,59 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import PlanningNotice from '@/components/dashboard/packages/PlanningNotice.vue'
 import { computed, ref, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
-
 import BudgetHeader from "@/components/dashboard/budget/BudgetHeader.vue";
 import BudgetSummaryCards from "@/components/dashboard/budget/BudgetSummaryCards.vue";
-import BudgetCategoryList from "@/components/dashboard/budget/BudgetCategoryList.vue";
-import AddExpenseDialog from "@/components/dashboard/budget/AddExpenseDialog.vue";
+import BudgetItems from "@/components/dashboard/budget/BudgetItems.vue";
+import BudgetItemDialog from "@/components/dashboard/budget/BudgetItemDialog.vue";
+import BudgetPayDialog from "@/components/dashboard/budget/BudgetPayDialog.vue";
 import AddBudgetDialog from "@/components/dashboard/budget/AddBudgetDialog.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
-
 import { getErrorMessage } from "@/services/apiError";
+import { hasRole } from "@/services/auth.service";
+import { taskBoardService } from "@/services/taskBoard.service";
+import { onboardingStore } from "@/store/onboarding.store";
+import { managementLocked } from "@/store/eventPackages.store";
 import { useBudget } from "@/composables/useBudget";
 import { exportBudgetToCsv } from "@/utils/budgetExport";
 
 const { t } = useI18n();
-const addDialogOpen = ref(false);
-const budgetDialogOpen = ref(false);
 
 // The budget covers the whole event, not a month; the subtitle used to name a
 // fixed "October 2023".
 const subtitle = computed(() => t("budget.subtitle"));
-
-const { currency, loadFailed, summary, categories, allCategories, hasBudget, loadBudget, createBudget, createExpense, deleteExpense } = useBudget();
-
+const { currency, budget, loadFailed, hasBudget, loadBudget, saveBudget, saveItem, removeItem, pay, takeBack } = useBudget();
 onMounted(loadBudget);
 
+const budgetDialogOpen = ref(false);
+const itemOpen = ref(false);
+const editing = ref(null);
+const paying = ref(null);
 const saving = ref(false);
 const saveError = ref("");
-watch([addDialogOpen, budgetDialogOpen], () => { saveError.value = ""; });
+const actionError = ref("");
+const mayEdit = computed(() => !managementLocked());
+watch([itemOpen, budgetDialogOpen, paying], () => { saveError.value = ""; });
+
+/** The agency's team, and whoever is already named on an item. */
+const team = ref([]);
+const people = computed(() => [...new Set([...team.value, ...(budget.value?.items ?? []).map((item) => item.responsible)].filter(Boolean))]);
+async function openItem(item) {
+  editing.value = item;
+  itemOpen.value = true;
+  if (team.value.length || !(hasRole("AGENCY") || hasRole("AGENCY_MEMBER"))) return;
+  // Only suggestions: without them a name is still typed.
+  const answer = await taskBoardService.assignable(onboardingStore.eventId).catch(() => null);
+  team.value = (answer?.data?.data ?? answer?.data ?? []).map((person) => person.name).filter(Boolean);
+}
 
 /** The dialog stays open with what was typed until the server has it. */
-async function keep(action, dialog) {
+async function keep(action, done) {
   if (saving.value) return;
   saving.value = true;
   saveError.value = "";
   try {
     await action();
-    dialog.value = false;
+    done();
   } catch (e) {
     saveError.value = getErrorMessage(e);
   } finally {
@@ -124,26 +133,17 @@ async function keep(action, dialog) {
   }
 }
 
-function onOpenAdd() {
-  addDialogOpen.value = true;
+async function afterAsking(question, action) {
+  if (!(await confirmDialog(question, { danger: true }))) return;
+  actionError.value = "";
+  try {
+    await action();
+  } catch (e) {
+    actionError.value = getErrorMessage(e);
+  }
 }
-
-async function onDeleteExpense(expense) {
-  if (!(await confirmDialog(t("budget.confirmDeleteExpense", { name: expense.name }), { danger: true }))) return;
-  await deleteExpense(expense.id);
-}
-
-const onCreateBudget = (payload) => keep(() => createBudget(payload), budgetDialogOpen);
-const onCreateExpense = (payload) => keep(() => createExpense(payload), addDialogOpen);
-
-function onExport() {
-  exportBudgetToCsv({
-    month: new Date().toISOString().slice(0, 7),
-    currency: currency.value,
-    summary: summary.value,
-    categories: categories.value
-  });
-}
+const onRemove = (item) => afterAsking(t("budget.confirmDeleteExpense", { name: item.name }), () => removeItem(item.id));
+const onTakeBack = (item, payment) => afterAsking(t("budget.confirmTakeBack", { name: item.name }), () => takeBack(item.id, payment.id));
 </script>
 
 <style scoped>
@@ -151,6 +151,9 @@ function onExport() {
   display: grid;
   gap: 20px;
 }
+
+.apart { margin: 0; font-size: 14px; opacity: 0.8; }
+.action-error { margin: 0; color: var(--rose-ink, #a4312a); font-weight: 600; }
 
 .empty-card {
   background: var(--dash-cream-card);

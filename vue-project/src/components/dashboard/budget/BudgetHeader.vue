@@ -5,6 +5,9 @@
         + {{ addExpenseLabel }}
       </ButtonMain>
 
+      <ButtonMain variant="outline" @click="emit('plan')">
+        {{ planLabel }}
+      </ButtonMain>
       <ButtonMain variant="outline" @click="emit('export')">
         {{ exportLabel }}
       </ButtonMain>
@@ -19,9 +22,9 @@ import DashboardToolbar from "@/components/dashboard/DashboardToolbar.vue";
 defineProps({
   exportLabel: String,
   addExpenseLabel: String,
-  createBudgetLabel: String,
+  planLabel: String,
   hasBudget: { type: Boolean, default: false }
 });
 
-const emit = defineEmits(["add", "export", "createBudget"]);
+const emit = defineEmits(["add", "export", "plan"]);
 </script>

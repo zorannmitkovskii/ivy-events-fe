@@ -1,14 +1,5 @@
-export const BudgetCategory = {
-  VENUE: "VENUE",
-  CATERING: "CATERING",
-  DECORATION: "DECORATION",
-  PHOTOGRAPHY: "PHOTOGRAPHY",
-  ENTERTAINMENT: "ENTERTAINMENT",
-  MUSIC: "MUSIC",
-  FLOWERS: "FLOWERS",
-  ATTIRE: "ATTIRE",
-  TRANSPORTATION: "TRANSPORTATION",
-  OTHER: "OTHER",
-};
-
-export const BUDGET_CATEGORIES = Object.values(BudgetCategory);
+/** The server's codes: the older DECORATION was not one of them, so such an expense was refused. */
+export const BUDGET_CATEGORIES = [
+  "VENUE", "CATERING", "DECOR", "FLOWERS", "PHOTOGRAPHY", "MUSIC", "ENTERTAINMENT",
+  "ATTIRE", "TRANSPORTATION", "STATIONERY", "GIFTS", "OTHER",
+];

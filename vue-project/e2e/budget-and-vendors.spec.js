@@ -1,11 +1,13 @@
 import { test, expect } from '@playwright/test'
 import { signIn } from './support/session.js'
+import { budgetStub } from './support/budget.js'
 
 /** US-11: 50.000 planned and 10.000 paid is 40.000 on both screens; "Vendors" with an empty directory leads back to this event. */
 const EVENT = '78787878-7878-7878-7878-787878787878'
 
 async function open(page, path, { broken = false } = {}) {
-  const state = { budget: null, expenses: [], refuse: false, broken }
+  const state = { budget: null, items: [], refuse: false, broken }
+  const budget = budgetStub(state)
   const json = (body, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) })
   await page.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))
   await page.route('**/v1/api/**', (route) => {
@@ -16,22 +18,10 @@ async function open(page, path, { broken = false } = {}) {
     if (url === '/events') return route.fulfill(json([{ id: EVENT, categoryType: 'WEDDING', status: 'ACTIVE' }]))
     if (url.endsWith('/add-ons')) return route.fulfill(json({ success: true, data: { packages: ['INV_PREMIUM'], hasGallery: true, onSale: [], owned: [] } }))
     if (url === '/public/vendors') return route.fulfill(json({ success: true, data: { content: [], totalElements: 0 } }))
-    if (url === '/budgets' && method === 'POST') { state.budget = request.postDataJSON(); return route.fulfill(json({ id: 'b-1' })) }
-    if (url === '/budgets/summary') {
-      if (state.broken) return route.fulfill(json({ success: false, message: 'x' }, 500))
-      if (!state.budget) return route.fulfill({ status: 200, body: '' })
-      const spent = state.expenses.reduce((sum, e) => sum + e.amount, 0)
-      return route.fulfill(json({
-        id: 'b-1', name: state.budget.name, amount: state.budget.amount, remainAmount: state.budget.amount - spent, currency: state.budget.currency,
-        expensesByCategory: spent ? [{ category: 'VENUE', totalAmount: spent, expenses: state.expenses }] : [],
-      }))
-    }
-    if (url === '/expenses' && method === 'POST') {
-      if (state.refuse) return route.fulfill(json({ success: false, message: 'Трошокот не се зачува', data: { message: 'Трошокот не се зачува' } }, 422))
-      state.expenses.push({ id: `e-${state.expenses.length}`, ...request.postDataJSON() })
-      return route.fulfill(json({ id: 'e' }))
-    }
-    if (method === 'DELETE' && url.startsWith('/expenses/')) { state.expenses.pop(); return route.fulfill({ status: 204, body: '' }) }
+    if (state.broken && url === '/budget-items') return route.fulfill(json({ success: false, message: 'x' }, 500))
+    if (state.refuse && url === '/budget-items' && method === 'POST') return route.fulfill(json({ success: false, message: 'Трошокот не се зачува', data: { message: 'Трошокот не се зачува' } }, 422))
+    const money = budget(method, url, request.postData() ? request.postDataJSON() : null)
+    if (money) return route.fulfill(json(money))
     return route.fulfill(json({ success: true, data: null }))
   })
   await signIn(page, { userId: '12121212-1212-1212-1212-121212121212', eventId: EVENT, roles: ['USER'], packages: ['INV_PREMIUM'] })
@@ -55,18 +45,18 @@ test('one paid expense leaves 40.000 on the details and on the overview; removin
 
   await page.getByRole('button', { name: 'Додај трошок' }).click()
   await dialog.locator('select').selectOption('VENUE')
-  await dialog.locator('input.input:not([type=number])').nth(1).fill('Сала')
-  await dialog.locator('input[type=number]').fill('10000')
+  await dialog.locator('#budget-item-name').fill('Сала')
+  await dialog.locator('#budget-item-paid').fill('10000')
   state.refuse = true
   await dialog.getByRole('button', { name: 'Зачувај' }).click()
   await expect(dialog.getByRole('alert')).toBeVisible()
-  await expect(dialog.locator('input[type=number]')).toHaveValue('10000')
+  await expect(dialog.locator('#budget-item-paid')).toHaveValue('10000')
   state.refuse = false
   await dialog.getByRole('button', { name: 'Зачувај' }).click()
   await expect(dialog).toHaveCount(0)
 
   expect(await digits(page.locator('.card.dark .stat-value'))).toBe('40000')
-  await expect(page.locator('.progress-cell .percent')).toHaveText('20%')
+  await expect(page.locator('[data-sum=agreed]')).toContainText('20%')
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT, fullPage: true })
 
   await page.goto('/mk/dashboard/events/overview')
@@ -76,8 +66,7 @@ test('one paid expense leaves 40.000 on the details and on the overview; removin
   expect(await digits(card.locator('.bb-val').last())).toBe('40000')
 
   await card.getByRole('link').click()
-  await page.getByRole('button', { name: 'Прегледај ги сите' }).click()
-  await page.getByTestId('budget-expense').getByRole('button', { name: 'Избриши' }).click()
+  await page.getByTestId('budget-item').getByRole('button', { name: 'Избриши' }).click()
   await page.getByTestId('confirm-ok').click()
   await expect.poll(() => digits(page.locator('.card.dark .stat-value'))).toBe('50000')
 })

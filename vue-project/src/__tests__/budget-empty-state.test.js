@@ -11,8 +11,8 @@ import i18n from '@/i18n'
 const hasBudget = ref(false)
 vi.mock('@/composables/useBudget', () => ({
   useBudget: () => ({
-    currency: ref('MKD'), summary: ref({}), categories: ref([]), allCategories: ref([]),
-    hasBudget, loadBudget: vi.fn(), createBudget: vi.fn(), createExpense: vi.fn(), deleteExpense: vi.fn(),
+    currency: ref('MKD'), budget: ref({ items: [], overruns: [] }), loadFailed: ref(false),
+    hasBudget, loadBudget: vi.fn(), saveBudget: vi.fn(), saveItem: vi.fn(), removeItem: vi.fn(), pay: vi.fn(), takeBack: vi.fn(),
   }),
 }))
 
@@ -21,7 +21,7 @@ const BudgetPage = (await import('@/pages/userDashboard/BudgetPage.vue')).defaul
 const mountPage = () => mount(BudgetPage, {
   global: {
     plugins: [i18n],
-    stubs: { PageHeader: true, BudgetSummaryCards: true, BudgetCategoryList: true, AddBudgetDialog: true, AddExpenseDialog: true },
+    stubs: { PageHeader: true, BudgetSummaryCards: true, BudgetItems: true, AddBudgetDialog: true, BudgetItemDialog: true, BudgetPayDialog: true },
   },
 })
 
