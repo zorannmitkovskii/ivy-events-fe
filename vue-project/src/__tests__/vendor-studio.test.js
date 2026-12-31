@@ -21,6 +21,7 @@ const service = vi.hoisted(() => ({
   thread: vi.fn(),
   reply: vi.fn(),
   setWorkflow: vi.fn(),
+  history: vi.fn(),
   sendPublicInquiry: vi.fn(),
 }))
 
@@ -156,11 +157,34 @@ describe('the inbox', () => {
     const wrapper = mountWith(VendorInboxPage)
     await flushPromises()
 
-    await wrapper.findAll('button').find((b) => b.text() === 'Mark: booked').trigger('click')
+    await wrapper.findAll('button').find((b) => b.text() === 'Mark as agreed').trigger('click')
     await flushPromises()
 
-    expect(service.setWorkflow).toHaveBeenCalledWith('i-1', 'BOOKED')
-    expect(wrapper.find('.request').text()).toContain('Booked')
+    expect(service.setWorkflow).toHaveBeenCalledWith('i-1', 'BOOKED', null)
+    expect(wrapper.find('.request').text()).toContain('Agreed')
+  })
+
+  it('closes only with a reason, and shows what happened to the inquiry', async () => {
+    service.inbox.mockResolvedValue({ data: [inquiry({})] })
+    service.setWorkflow.mockResolvedValue({ data: inquiry({ workflowStatus: 'CLOSED' }) })
+    service.history.mockResolvedValue({ data: [{ from: 'NEW', to: 'CLOSED', cause: null, reason: 'Wrong number', side: 'VENDOR', at: '2026-09-25T10:00:00Z' }] })
+    const wrapper = mountWith(VendorInboxPage)
+    await flushPromises()
+
+    await wrapper.get('[data-testid="move-CLOSED"]').trigger('click')
+    expect(service.setWorkflow).not.toHaveBeenCalled()
+    document.querySelector('#inbox-reason-text').value = 'Wrong number'
+    document.querySelector('#inbox-reason-text').dispatchEvent(new Event('input'))
+    document.querySelector('#inbox-reason').dispatchEvent(new Event('submit'))
+    await flushPromises()
+    expect(service.setWorkflow).toHaveBeenCalledWith('i-1', 'CLOSED', 'Wrong number')
+    expect(wrapper.get('[data-testid="move-IN_CONVERSATION"]').text()).toBe(en.vendorWork.inbox.reopen)
+
+    const history = wrapper.get('[data-testid="inquiry-history"]')
+    history.element.open = true
+    await history.trigger('toggle')
+    await flushPromises()
+    expect(history.text()).toContain('Wrong number')
   })
 
   it('offers accept and decline only on an Ivy inquiry still waiting for them', async () => {

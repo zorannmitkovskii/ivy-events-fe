@@ -7645,9 +7645,10 @@
     "workflow": {
       "NEW": "New",
       "IN_CONVERSATION": "In conversation",
-      "ANSWERED": "Answered",
-      "BOOKED": "Booked",
-      "CLOSED": "Closed"
+      "ANSWERED": "In conversation, answered",
+      "BOOKED": "Agreed",
+      "CLOSED": "Closed",
+      "QUOTED": "Offer sent"
     },
     "source": {
       "MICROSITE": "Microsite",
@@ -7678,7 +7679,7 @@
       "replyPlaceholder": "Write a short reply…",
       "markAs": {
         "IN_CONVERSATION": "Mark: in conversation",
-        "BOOKED": "Mark: booked",
+        "BOOKED": "Mark as agreed",
         "CLOSED": "Close"
       },
       "send": "Send reply",
@@ -7690,7 +7691,30 @@
       "hours": "{n} h",
       "days": "{n} days",
       "emailed": "E-mailed to the client.",
-      "notEmailed": "Not e-mailed — the client will not see this reply. Call them or try again."
+      "notEmailed": "Not e-mailed — the client will not see this reply. Call them or try again.",
+      "allServices": "All services",
+      "eventFrom": "Event from",
+      "eventTo": "Event until",
+      "reopen": "Open again",
+      "closeTitle": "Close the inquiry",
+      "closeWhy": "Why is it closed? Only your team sees this.",
+      "declineWhy": "Why do you decline? The client receives this message.",
+      "history": {
+        "title": "History of the inquiry",
+        "none": "No changes yet.",
+        "failed": "The history did not load.",
+        "cause": {
+          "MESSAGE": "a message",
+          "VENDOR_DECLINED": "the inquiry was declined",
+          "QUOTE_SENT": "an offer was sent",
+          "QUOTE_ACCEPTED": "the client accepted the offer",
+          "QUOTE_DECLINED": "the client declined the offer",
+          "QUOTE_RETURNED": "the client asked for a change",
+          "QUOTE_EXPIRED": "the offer expired",
+          "BOOKING_CONFIRMED": "the date was confirmed",
+          "BOOKING_CANCELLED": "the booking was cancelled"
+        }
+      }
     },
     "calendar": {
       "kind": {

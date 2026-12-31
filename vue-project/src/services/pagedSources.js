@@ -51,8 +51,9 @@ export function agencyRegistrySource() {
 export function vendorInboxSource() {
   return createPagedSource({
     fetchPage: (params) => vendorWorkspaceService.inboxPage(params),
-    fetchAll: ({ workflow, source, q }) => vendorWorkspaceService.inbox({ workflow, source, q }),
-    keyOf: ({ workflow, source, q }) => [workflow, source, q].map((value) => value || "").join("|"),
+    fetchAll: ({ page: _page, size: _size, ...filters }) => vendorWorkspaceService.inbox(filters),
+    keyOf: ({ workflow, source, q, service, eventFrom, eventTo }) =>
+      [workflow, source, q, service, eventFrom, eventTo].map((value) => value || "").join("|"),
     toList: (answer) => {
       const rows = unwrapVendor(answer);
       return Array.isArray(rows) ? rows : [];

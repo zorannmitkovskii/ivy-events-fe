@@ -19,16 +19,21 @@ export const vendorWorkspaceService = {
   },
 
   /** The same inbox a page at a time, newest first (IVA-12.4). */
-  inboxPage({ workflow, source, q, page = 0, size = 50 } = {}) {
-    return api.get("/vendor-portal/inbox/page", { params: compact({ ...asked({ workflow, source, q }), page, size }) });
+  inboxPage({ page = 0, size = 50, ...filters } = {}) {
+    return api.get("/vendor-portal/inbox/page", { params: compact({ ...asked(filters), page, size }) });
   },
 
   metrics() {
     return api.get("/vendor-portal/inbox/metrics");
   },
 
-  setWorkflow(inquiryId, status) {
-    return api.put(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/workflow`, { status });
+  /** Closing asks for a reason; it stays with the vendor. */
+  setWorkflow(inquiryId, status, reason = null) {
+    return api.put(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/workflow`, { status, reason });
+  },
+
+  history(inquiryId) {
+    return api.get(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/history`);
   },
 
   /** A vendor reply in the thread. Multipart, because the thread takes attachments. */

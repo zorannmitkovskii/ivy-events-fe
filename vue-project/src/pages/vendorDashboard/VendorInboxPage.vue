@@ -15,7 +15,7 @@
       </div>
       <div class="kpi">
         <span>{{ t('vendorWork.workflow.IN_CONVERSATION') }}</span>
-        <strong>{{ count('IN_CONVERSATION') ?? '—' }}</strong>
+        <strong>{{ metrics ? count('IN_CONVERSATION') + count('ANSWERED') : '—' }}</strong>
         <small>{{ t('vendorWork.inbox.conversationNote') }}</small>
       </div>
       <div class="kpi">
@@ -45,6 +45,21 @@
             <option value="">{{ t('vendorWork.inbox.allSources') }}</option>
             <option v-for="source in SOURCES" :key="source" :value="source">{{ t(`vendorWork.source.${source}`) }}</option>
           </select>
+        </label>
+        <label v-if="services.length" class="field">
+          <span>{{ t('vendorWork.publicForm.service') }}</span>
+          <select v-model="filters.service" data-testid="inbox-service">
+            <option value="">{{ t('vendorWork.inbox.allServices') }}</option>
+            <option v-for="service in services" :key="service" :value="service">{{ service }}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>{{ t('vendorWork.inbox.eventFrom') }}</span>
+          <input v-model="filters.eventFrom" type="date" :max="filters.eventTo || undefined" data-testid="inbox-from" />
+        </label>
+        <label class="field">
+          <span>{{ t('vendorWork.inbox.eventTo') }}</span>
+          <input v-model="filters.eventTo" type="date" :min="filters.eventFrom || undefined" />
         </label>
       </div>
 
@@ -123,15 +138,16 @@
               <div class="status-actions">
                 <template v-if="awaitsDecision">
                   <button type="button" class="btn btn-ghost btn-xs" @click="decide('ACCEPTED')">{{ t('inbox.accept') }}</button>
-                  <button type="button" class="btn btn-ghost btn-xs" @click="decide('DECLINED')">{{ t('inbox.decline') }}</button>
+                  <button type="button" class="btn btn-ghost btn-xs" data-testid="decline-inquiry" @click="askWhy('DECLINED')">{{ t('inbox.decline') }}</button>
                 </template>
                 <button
                   v-for="status in manualTargets"
                   :key="status"
                   type="button"
                   class="btn btn-ghost btn-xs"
-                  @click="moveTo(status)"
-                >{{ t(`vendorWork.inbox.markAs.${status}`) }}</button>
+                  :data-testid="`move-${status}`"
+                  @click="status === 'CLOSED' ? askWhy('CLOSED') : moveTo(status)"
+                >{{ t(selected.workflowStatus === 'CLOSED' && status === 'IN_CONVERSATION' ? 'vendorWork.inbox.reopen' : `vendorWork.inbox.markAs.${status}`) }}</button>
               </div>
               <button type="submit" class="btn btn-primary btn-xs" :disabled="!replyBody.trim() || sending">
                 {{ t('vendorWork.inbox.send') }}
@@ -142,10 +158,25 @@
 
           <!-- Only somebody with an account can accept a quote; a microsite visitor gets it in the reply. -->
           <VendorQuotePanel v-if="!isAnonymous(selected) && selected.status !== 'DECLINED'" :inquiry-id="selected.id" :may-write="can('vendor:quotes')" @changed="refresh" />
+          <InquiryHistory :inquiry-id="selected.id" :stage="selected.workflowStatus" />
         </div>
         <p v-else class="detail empty">{{ t('vendorWork.inbox.pick') }}</p>
       </div>
     </section>
+
+    <BaseModal :open="!!asking" :title="t(asking === 'DECLINED' ? 'inbox.decline' : 'vendorWork.inbox.closeTitle')" @close="asking = ''">
+      <form id="inbox-reason" class="reason" @submit.prevent="giveReason">
+        <label for="inbox-reason-text">{{ t(asking === 'DECLINED' ? 'vendorWork.inbox.declineWhy' : 'vendorWork.inbox.closeWhy') }}</label>
+        <textarea id="inbox-reason-text" v-model.trim="reason" rows="3" maxlength="500" required></textarea>
+        <p v-if="error" class="error" role="alert">{{ error }}</p>
+      </form>
+      <template #footer>
+        <button type="button" class="btn btn-ghost btn-sm" @click="asking = ''">{{ t('common.cancel') }}</button>
+        <button type="submit" form="inbox-reason" class="btn btn-primary btn-sm" :disabled="!reason || moving" data-testid="reason-confirm">
+          {{ t(asking === 'DECLINED' ? 'inbox.decline' : 'vendorWork.inbox.markAs.CLOSED') }}
+        </button>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
@@ -164,6 +195,8 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
+import InquiryHistory from '@/components/vendor/InquiryHistory.vue'
 import VendorQuotePanel from '@/components/deals/VendorQuotePanel.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { vendorInboxSource } from '@/services/pagedSources'
@@ -172,9 +205,10 @@ import { inquiriesService } from '@/services/inquiries.service'
 import { usePrivileges } from '@/composables/usePrivileges'
 import { formatDay } from '@/utils/agencyFormat.js'
 
-const WORKFLOW = ['NEW', 'IN_CONVERSATION', 'ANSWERED', 'BOOKED', 'CLOSED']
+/** The five stages of a request (VD-15). An answered one is still a conversation, so it is no filter of its own. */
+const WORKFLOW = ['NEW', 'IN_CONVERSATION', 'QUOTED', 'BOOKED', 'CLOSED']
 const SOURCES = ['MICROSITE', 'DIRECTORY', 'IVY']
-const TONE = { NEW: 'red', IN_CONVERSATION: 'amber', ANSWERED: 'green', BOOKED: 'green', CLOSED: 'slate' }
+const TONE = { NEW: 'red', IN_CONVERSATION: 'amber', ANSWERED: 'green', QUOTED: 'amber', BOOKED: 'green', CLOSED: 'slate' }
 const SEARCH_DEBOUNCE_MS = 250
 /** A screenful and a half; the rest comes with "show more" (IVA-12.4). */
 const PAGE_SIZE = 30
@@ -190,10 +224,18 @@ const inAddress = (key, allowed) => {
   return !allowed || allowed.includes(value) ? value : ''
 }
 
+function dateInAddress(key) {
+  const value = inAddress(key)
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : ''
+}
+
 const filters = reactive({
   q: inAddress('q'),
   workflow: inAddress('workflow', ['AWAITING', ...WORKFLOW]),
   source: inAddress('source', SOURCES),
+  service: inAddress('service'),
+  eventFrom: dateInAddress('eventFrom'),
+  eventTo: dateInAddress('eventTo'),
 })
 const source = vendorInboxSource()
 const items = ref([])
@@ -210,6 +252,14 @@ const replyBody = ref('')
 const loading = ref(false)
 const sending = ref(false)
 const error = ref('')
+
+/** What clients asked for, as they wrote it; the server lists each once. */
+const services = computed(() => metrics.value?.services ?? [])
+
+/** Closing and declining say why; which of the two is being asked. */
+const asking = ref('')
+const reason = ref('')
+const moving = ref(false)
 
 const hasMore = computed(() => loadedPages.value < totalPages.value)
 
@@ -377,26 +427,42 @@ const isAnonymous = (inquiry) => (inquiry.source || 'IVY') !== 'IVY'
 
 const awaitsDecision = computed(() => selected.value?.source === 'IVY' && selected.value?.status === 'SENT')
 
-async function decide(decision) {
+function askWhy(what) {
+  reason.value = ''
+  error.value = ''
+  asking.value = what
+}
+
+async function giveReason() {
+  if (!reason.value || moving.value) return
+  moving.value = true
+  const done = asking.value === 'DECLINED' ? await decide('DECLINED', reason.value) : await moveTo('CLOSED', reason.value)
+  moving.value = false
+  if (done) asking.value = ''
+}
+
+async function decide(decision, note = replyBody.value.trim() || null) {
   if (!selected.value) return
   error.value = ''
   try {
-    await inquiriesService.respond(selected.value.id, decision, replyBody.value.trim() || null)
-    replyBody.value = ''
+    await inquiriesService.respond(selected.value.id, decision, note)
+    if (decision !== 'DECLINED') replyBody.value = ''
     await Promise.all([loadList({ keepPages: true }), loadMetrics(), loadThread()])
+    return true
   } catch (failure) {
     error.value = getErrorMessage(failure)
   }
 }
 
-async function moveTo(status) {
+async function moveTo(status, why = null) {
   if (!selected.value) return
   error.value = ''
   try {
-    const updated = unwrap(await vendorWorkspaceService.setWorkflow(selected.value.id, status))
+    const updated = unwrap(await vendorWorkspaceService.setWorkflow(selected.value.id, status, why))
     items.value = items.value.map((inquiry) => (inquiry.id === updated.id ? { ...inquiry, ...updated } : inquiry))
     if (pinned.value?.id === updated.id) pinned.value = { ...pinned.value, ...updated }
     await loadMetrics()
+    return true
   } catch (failure) {
     error.value = getErrorMessage(failure)
   }
@@ -411,7 +477,7 @@ function humanMinutes(minutes) {
 /** The filters live in the address (IVA-12.4), so a reload or a shared link opens the same list. */
 function filtersChanged() {
   const query = { ...route.query }
-  for (const key of ['q', 'workflow', 'source']) {
+  for (const key of Object.keys(filters)) {
     const value = String(filters[key] || '').trim()
     if (value) query[key] = value
     else delete query[key]
@@ -427,7 +493,7 @@ watch(() => filters.q, () => {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(filtersChanged, SEARCH_DEBOUNCE_MS)
 })
-watch(() => [filters.workflow, filters.source], filtersChanged)
+watch(() => [filters.workflow, filters.source, filters.service, filters.eventFrom, filters.eventTo], filtersChanged)
 watch(selectedId, loadThread)
 // The top-bar search opens an inquiry by link, also while the inbox is showing.
 watch(() => route.query.inquiry, async (id) => {
@@ -447,6 +513,20 @@ onMounted(async () => {
 <style scoped src="../../components/agency/agency-panels.css"></style>
 
 <style scoped>
+.reason {
+  display: grid;
+  gap: 8px;
+}
+
+.reason textarea {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
 .kpi.danger strong {
   color: var(--rose-ink);
 }

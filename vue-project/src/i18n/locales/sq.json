@@ -7645,9 +7645,10 @@
     "workflow": {
       "NEW": "E re",
       "IN_CONVERSATION": "Në bisedë",
-      "ANSWERED": "Përgjigjur",
-      "BOOKED": "E rezervuar",
-      "CLOSED": "E mbyllur"
+      "ANSWERED": "Në bisedë, u përgjigj",
+      "BOOKED": "E rënë dakord",
+      "CLOSED": "E mbyllur",
+      "QUOTED": "Oferta u dërgua"
     },
     "source": {
       "MICROSITE": "Mikro-faqja",
@@ -7678,7 +7679,7 @@
       "replyPlaceholder": "Shkruaj një përgjigje të shkurtër…",
       "markAs": {
         "IN_CONVERSATION": "Shëno: në bisedë",
-        "BOOKED": "Shëno: e rezervuar",
+        "BOOKED": "Shëno: rënë dakord",
         "CLOSED": "Mbyll"
       },
       "send": "Dërgo përgjigjen",
@@ -7690,7 +7691,30 @@
       "hours": "{n} orë",
       "days": "{n} ditë",
       "emailed": "U dërgua me email te klienti.",
-      "notEmailed": "Nuk u dërgua me email — klienti nuk do ta shohë përgjigjen. Telefononi ose provoni përsëri."
+      "notEmailed": "Nuk u dërgua me email — klienti nuk do ta shohë përgjigjen. Telefononi ose provoni përsëri.",
+      "allServices": "Të gjitha shërbimet",
+      "eventFrom": "Ngjarja nga",
+      "eventTo": "Ngjarja deri",
+      "reopen": "Hape përsëri",
+      "closeTitle": "Mbyll kërkesën",
+      "closeWhy": "Pse po mbyllet? Këtë e sheh vetëm ekipi yt.",
+      "declineWhy": "Pse po e refuzon? Klienti e merr këtë mesazh.",
+      "history": {
+        "title": "Historia e kërkesës",
+        "none": "Ende nuk ka ndryshime.",
+        "failed": "Historia nuk u ngarkua.",
+        "cause": {
+          "MESSAGE": "mesazh",
+          "VENDOR_DECLINED": "kërkesa u refuzua",
+          "QUOTE_SENT": "u dërgua ofertë",
+          "QUOTE_ACCEPTED": "klienti e pranoi ofertën",
+          "QUOTE_DECLINED": "klienti e refuzoi ofertën",
+          "QUOTE_RETURNED": "klienti kërkoi ndryshim",
+          "QUOTE_EXPIRED": "oferta skadoi",
+          "BOOKING_CONFIRMED": "termini u konfirmua",
+          "BOOKING_CANCELLED": "rezervimi u anulua"
+        }
+      }
     },
     "calendar": {
       "kind": {
