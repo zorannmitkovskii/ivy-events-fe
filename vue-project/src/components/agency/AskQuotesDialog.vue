@@ -24,6 +24,7 @@
         <p v-if="preview.message" class="message">{{ preview.message }}</p>
         <p>{{ preview.reply }}</p>
       </blockquote>
+      <p v-if="onIvy.length" data-testid="quote-on-ivy">{{ t('agencyQuotes.onIvy') }}: <b>{{ onIvy.map((one) => one.name).join(', ') }}</b></p>
       <p v-if="mailed.length">{{ t('agencyQuotes.mailed') }}: <b>{{ mailed.map((one) => `${one.name} (${one.email})`).join(', ') }}</b></p>
       <p v-if="byHand.length">{{ t('agencyQuotes.byHand') }}: <b>{{ byHand.map((one) => one.name).join(', ') }}</b></p>
     </div>
@@ -31,7 +32,7 @@
     <template #footer>
       <ButtonMain variant="outline" type="button" @click="preview ? (preview = null) : $emit('close')">{{ t(preview ? 'agencyQuotes.back' : 'common.cancel') }}</ButtonMain>
       <ButtonMain v-if="!preview" key="show" variant="main" type="submit" form="ask-quotes" :loading="busy">{{ t('agencyQuotes.preview') }}</ButtonMain>
-      <ButtonMain v-else key="send" variant="main" type="button" :loading="busy" data-testid="quote-send" @click="send">{{ t(mailed.length ? 'agencyQuotes.send' : 'agencyQuotes.write') }}</ButtonMain>
+      <ButtonMain v-else key="send" variant="main" type="button" :loading="busy" data-testid="quote-send" @click="send">{{ t(mailed.length || onIvy.length ? 'agencyQuotes.send' : 'agencyQuotes.write') }}</ButtonMain>
     </template>
   </BaseModal>
 </template>
@@ -56,7 +57,8 @@ const preview = ref(null)
 const busy = ref(false)
 const problem = ref('')
 const mailed = computed(() => preview.value.recipients.filter((one) => one.email))
-const byHand = computed(() => preview.value.recipients.filter((one) => !one.email))
+const byHand = computed(() => preview.value.recipients.filter((one) => !one.email && !one.onIvy))
+const onIvy = computed(() => preview.value.recipients.filter((one) => one.onIvy))
 
 watch(() => props.open, async (open) => {
   if (!open) return

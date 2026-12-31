@@ -8499,7 +8499,12 @@
       "BOOKING_AMOUNT_DECLINED": "{who} nuk e pranoi sasinë e re: {what} ({title})",
       "AGENCY_PARTNER_INVITED": "Agjencia {who} ju fton për bashkëpunim",
       "VENDOR_PARTNER_ACCEPTED": "{who} e pranoi ftesën për bashkëpunim",
-      "VENDOR_PARTNER_DECLINED": "{who} nuk e pranoi ftesën për bashkëpunim"
+      "VENDOR_PARTNER_DECLINED": "{who} nuk e pranoi ftesën për bashkëpunim",
+      "AGENCY_QUOTE_ASKED": "Agjencia {who} kërkon ofertë: {service}",
+      "AGENCY_QUOTE_TAKEN": "Agjencia {who} e pranoi ofertën tuaj: {service}. Termini ende nuk është rezervuar.",
+      "AGENCY_QUOTE_REFUSED": "Agjencia {who} nuk e zgjodhi ofertën tuaj: {service}",
+      "VENDOR_QUOTE_GIVEN": "{who} dërgoi ofertë: {service}",
+      "VENDOR_QUOTE_DECLINED": "{who} nuk mund ta marrë punën: {service}"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -11359,7 +11364,16 @@
     "back": "Prapa",
     "vendor": "Ofruesi",
     "agree": "Dakordo",
-    "confirmAgree": "Të shënohet „{service}“ nga {vendor} si shërbim i dakorduar? Termini do të presë konfirmim."
+    "confirmAgree": "Të shënohet „{service}“ nga {vendor} si shërbim i dakorduar? Termini do të presë konfirmim.",
+    "onIvy": "Do ta marrin kërkesën në portalin e tyre në Ivy",
+    "answersOnIvy": "Përgjigjet përmes Ivy",
+    "version": "versioni {n}",
+    "earlier": "Versionet e mëparshme",
+    "refused": "Oferta u refuzua",
+    "free": "Data është e lirë",
+    "notFree": "Data nuk është konfirmuar si e lirë",
+    "refuse": "Refuzo ofertën",
+    "confirmRefuse": "Të refuzohet oferta nga {vendor}? Do të njoftohet vetëm për ofertën e vet."
   },
   "duplicateEvent": {
     "action": "Dupliko",
@@ -12992,5 +13006,31 @@
     "bad": "Çmimi duhet të jetë më i madh se zero.",
     "fromVendor": "Çmimet që furnitori ju dha përmes Ivy",
     "copy": "Shto në listën tonë"
+  },
+  "agencyAsks": {
+    "title": "Kërkesat për ofertë",
+    "answer": "Përgjigju",
+    "again": "Version i ri",
+    "answerTo": "Përgjigje për {name}",
+    "offer": "Japim ofertë",
+    "cannot": "Nuk mund ta marrim",
+    "fromPartner": "Nga çmimet partnere",
+    "total": "Çmimi i përgjithshëm",
+    "free": "Data është e lirë për ne",
+    "busy": "Kalendari juaj ka tashmë diçka atë ditë.",
+    "note": "Mesazh për agjencinë",
+    "notBooked": "Oferta nuk e rezervon terminin. Termini konfirmohet veçmas.",
+    "send": "Dërgo përgjigjen",
+    "confirmOffer": "Të dërgohet oferta prej {price} te {name}?",
+    "confirmDecline": "Të refuzohet kërkesa nga {name}?",
+    "yours": "Oferta juaj: {price} (versioni {n})",
+    "takenMeans": "Kjo ende nuk e rezervon terminin.",
+    "state": {
+      "WAITING": "Në pritje",
+      "OFFERED": "Oferta u dërgua",
+      "DECLINED": "Refuzuar",
+      "TAKEN": "Pranuar",
+      "REFUSED": "Nuk u zgjodh"
+    }
   }
 }

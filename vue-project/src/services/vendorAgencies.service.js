@@ -12,5 +12,8 @@ export const vendorAgenciesService = {
   /** What this agency is charged, beside the public prices (VD-47). */
   prices: (id) => list(api.get(`${one(id)}/prices`)),
   savePrices: (id, prices) => list(api.put(`${one(id)}/prices`, { prices })),
+  /** What the agencies asked for, and this business's own answers (VD-48). */
+  requests: () => list(api.get(`${AT}/requests`)),
+  reply: (quoteId, answer) => list(api.put(`${AT}/requests/${encodeURIComponent(quoteId)}`, answer)),
   end: (id) => list(api.post(`${one(id)}/end`)),
 }

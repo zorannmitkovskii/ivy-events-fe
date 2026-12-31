@@ -8499,7 +8499,12 @@
       "BOOKING_AMOUNT_DECLINED": "{who} did not accept the new quantity: {what} ({title})",
       "AGENCY_PARTNER_INVITED": "The agency {who} invites you to work together",
       "VENDOR_PARTNER_ACCEPTED": "{who} accepted your invitation to work together",
-      "VENDOR_PARTNER_DECLINED": "{who} did not accept your invitation to work together"
+      "VENDOR_PARTNER_DECLINED": "{who} did not accept your invitation to work together",
+      "AGENCY_QUOTE_ASKED": "The agency {who} asks for a quote: {service}",
+      "AGENCY_QUOTE_TAKEN": "The agency {who} took your offer: {service}. The date is not booked yet.",
+      "AGENCY_QUOTE_REFUSED": "The agency {who} did not choose your offer: {service}",
+      "VENDOR_QUOTE_GIVEN": "{who} sent an offer: {service}",
+      "VENDOR_QUOTE_DECLINED": "{who} cannot take the job: {service}"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -11359,7 +11364,16 @@
     "back": "Back",
     "vendor": "Vendor",
     "agree": "Agree",
-    "confirmAgree": "Record “{service}” by {vendor} as an agreed service? The booking will wait for confirmation."
+    "confirmAgree": "Record “{service}” by {vendor} as an agreed service? The booking will wait for confirmation.",
+    "onIvy": "They get the request in their Ivy portal",
+    "answersOnIvy": "Answers on Ivy",
+    "version": "version {n}",
+    "earlier": "Earlier versions",
+    "refused": "Offer refused",
+    "free": "The date is free",
+    "notFree": "The date is not confirmed as free",
+    "refuse": "Refuse offer",
+    "confirmRefuse": "Refuse the offer from {vendor}? They are told about their own offer only."
   },
   "duplicateEvent": {
     "action": "Duplicate",
@@ -12992,5 +13006,31 @@
     "bad": "The price must be above zero.",
     "fromVendor": "Prices the vendor gave you on Ivy",
     "copy": "Add to our price list"
+  },
+  "agencyAsks": {
+    "title": "Quote requests",
+    "answer": "Answer",
+    "again": "New version",
+    "answerTo": "Answer to {name}",
+    "offer": "We give an offer",
+    "cannot": "We cannot take it",
+    "fromPartner": "From the partner prices",
+    "total": "Total price",
+    "free": "The date is free for us",
+    "busy": "Your calendar already has something on that day.",
+    "note": "Message to the agency",
+    "notBooked": "The offer does not book the date. The date is confirmed separately.",
+    "send": "Send the answer",
+    "confirmOffer": "Send an offer of {price} to {name}?",
+    "confirmDecline": "Decline the request from {name}?",
+    "yours": "Your offer: {price} (version {n})",
+    "takenMeans": "This does not book the date yet.",
+    "state": {
+      "WAITING": "Waiting for your answer",
+      "OFFERED": "Offer sent",
+      "DECLINED": "Declined",
+      "TAKEN": "Accepted",
+      "REFUSED": "Not chosen"
+    }
   }
 }

@@ -64,6 +64,10 @@ export const agencyVendorsService = {
   async answerQuote(eventId, requestId, quoteId, answer) {
     return unwrap(await api.put(`${quotesOf(eventId)}/${requestId}/quotes/${quoteId}`, answer));
   },
+  /** The agency's no; the vendor hears of it when they answer on Ivy (VD-48). */
+  async refuseQuote(eventId, requestId, quoteId) {
+    return unwrap(await api.post(`${quotesOf(eventId)}/${requestId}/quotes/${quoteId}/refuse`));
+  },
   async favouriteQuote(eventId, requestId, quoteId, on) {
     return unwrap(await api.put(`${quotesOf(eventId)}/${requestId}/quotes/${quoteId}/favourite`, { on }));
   },

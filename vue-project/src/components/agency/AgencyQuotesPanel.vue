@@ -23,17 +23,19 @@
         <thead><tr><th>{{ t('agencyQuotes.vendor') }}</th><th>{{ t('vendorPrices.price') }}</th><th>{{ t('agencyQuotes.includes') }}</th><th>{{ t('vendorPrices.until') }}</th><th><span class="sr">{{ t('agencyQuotes.answer') }}</span></th></tr></thead>
         <tbody>
           <tr v-for="quote in request.quotes" :key="quote.id" :class="{ chosen: quote.favourite }" data-testid="quote-row">
-            <td><b>{{ quote.vendorName }}</b><small v-if="quote.favourite" class="tag">{{ t('agencyQuotes.favourite') }}</small><small v-if="quote.note" class="lines">{{ quote.note }}</small></td>
+            <td><b>{{ quote.vendorName }}</b><small v-if="quote.favourite" class="tag">{{ t('agencyQuotes.favourite') }}</small><small v-if="quote.onIvy">{{ t('agencyQuotes.answersOnIvy') }}<template v-if="quote.version > 1">, {{ t('agencyQuotes.version', { n: quote.version }) }}</template></small><small v-if="quote.refused">{{ t('agencyQuotes.refused') }}</small><small v-if="quote.available != null">{{ t(quote.available ? 'agencyQuotes.free' : 'agencyQuotes.notFree') }}</small><small v-if="quote.note" class="lines">{{ quote.note }}</small>
+              <details v-if="quote.versions?.length > 1" data-testid="quote-versions"><summary>{{ t('agencyQuotes.earlier') }}</summary><small v-for="one in quote.versions.slice(1)" :key="one.version" class="lines">{{ t('agencyQuotes.version', { n: one.version }) }}: {{ one.price != null ? formatMoney(one.price, one.currency, locale) : t(`agencyQuotes.state.${one.answer}`) }}{{ one.includes ? `, ${one.includes}` : '' }}</small></details></td>
             <template v-if="quote.answer === 'OFFERED'">
               <td :data-label="t('vendorPrices.price')"><b v-if="quote.price != null">{{ formatMoney(quote.price, quote.currency, locale) }}</b><template v-else>{{ t('agencyQuotes.state.OFFERED') }}</template></td>
-              <td :data-label="t('agencyQuotes.includes')" class="lines">{{ quote.includes || '—' }}</td>
+              <td :data-label="t('agencyQuotes.includes')" class="lines">{{ quote.includes || '—' }}<small v-if="quote.terms" class="lines">{{ t('vendorPrices.cancellation') }}: {{ quote.terms }}</small></td>
               <td :data-label="t('vendorPrices.until')">{{ quote.validUntil ? dayText(quote.validUntil, locale) : '—' }}<strong v-if="quote.expired" class="expired">{{ t('vendorPrices.state.EXPIRED') }}</strong></td>
             </template>
             <td v-else colspan="3">{{ t(`agencyQuotes.state.${quote.answer || 'WAITING'}`) }}</td>
             <td class="do">
-              <button v-if="mayChange" type="button" class="link" :disabled="busy" :aria-label="t('agencyQuotes.answerOf', { name: quote.vendorName })" @click="open(request, quote)">{{ t(quote.answer ? 'ownVendors.edit' : 'agencyQuotes.enter') }}</button>
+              <button v-if="mayChange && !quote.onIvy" type="button" class="link" :disabled="busy" :aria-label="t('agencyQuotes.answerOf', { name: quote.vendorName })" @click="open(request, quote)">{{ t(quote.answer ? 'ownVendors.edit' : 'agencyQuotes.enter') }}</button>
               <button v-if="mayChange && quote.answer === 'OFFERED' && !quote.expired" type="button" class="link" :disabled="busy" :aria-label="`${t('agencyQuotes.agree')}: ${quote.vendorName}`" @click="agree(request, quote)">{{ t('agencyQuotes.agree') }}</button>
               <button v-if="quote.answer === 'OFFERED'" type="button" class="link" :disabled="busy" :aria-pressed="quote.favourite" @click="favourite(request, quote)">{{ t(quote.favourite ? 'agencyQuotes.unfavourite' : 'agencyQuotes.choose') }}</button>
+              <button v-if="mayChange && quote.onIvy && quote.answer === 'OFFERED' && !quote.refused" type="button" class="link" :disabled="busy" :aria-label="`${t('agencyQuotes.refuse')}: ${quote.vendorName}`" data-testid="quote-refuse" @click="refuse(request, quote)">{{ t('agencyQuotes.refuse') }}</button>
             </td>
           </tr>
         </tbody>
@@ -120,12 +122,16 @@ async function run(action) {
 
 const favourite = (request, quote) => run(() => agencyVendorsService.favouriteQuote(props.eventId, request.id, quote.id, !quote.favourite))
 
+async function refuse(request, quote) {
+  if (await confirmDialog(t('agencyQuotes.confirmRefuse', { vendor: quote.vendorName }))) await run(() => agencyVendorsService.refuseQuote(props.eventId, request.id, quote.id))
+}
+
 async function agree(request, quote) {
   if (!(await confirmDialog(t('agencyQuotes.confirmAgree', { vendor: quote.vendorName, service: request.service })))) return
   await run(async () => {
-    await agencyVendorsService.take(props.eventId, { quoteId: quote.id })
+    await agencyVendorsService.take(props.eventId, { quoteId: quote.id, quoteVersion: quote.version })
     emit('agreed')
-    return requests.value
+    return agencyVendorsService.quotes(props.eventId)
   })
 }
 

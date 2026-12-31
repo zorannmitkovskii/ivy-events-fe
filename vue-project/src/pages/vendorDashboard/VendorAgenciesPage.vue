@@ -6,6 +6,22 @@
     <button v-if="!partners && error" type="button" class="btn btn-ghost btn-sm" @click="load">{{ t('directory.retry') }}</button>
 
     <template v-if="partners">
+      <section v-if="requests.length" class="card group" aria-labelledby="agencies-requests">
+        <h2 id="agencies-requests">{{ t('agencyAsks.title') }}</h2>
+        <ul>
+          <li v-for="request in requests" :key="request.id" data-testid="agency-request">
+            <div>
+              <b>{{ request.service }}</b> <span class="pill slate">{{ t(`agencyAsks.state.${request.state}`) }}</span>
+              <small>{{ about(request) }}</small>
+              <p v-if="request.message" class="message">{{ request.message }}</p>
+              <small v-if="request.dayBusy && request.open" class="busy">{{ t('agencyAsks.busy') }}</small>
+              <small v-if="request.versions[0]?.price != null">{{ t('agencyAsks.yours', { price: formatMoney(request.versions[0].price, request.versions[0].currency, locale), n: request.versions[0].version }) }}</small>
+              <small v-if="request.state === 'TAKEN'">{{ t('agencyAsks.takenMeans') }}</small>
+            </div>
+            <div v-if="request.open" class="tools"><button type="button" class="btn btn-sm" :class="request.state === 'WAITING' ? 'btn-primary' : 'btn-ghost'" data-testid="agency-request-answer" @click="answering = request">{{ t(request.versions.length ? 'agencyAsks.again' : 'agencyAsks.answer') }}</button></div>
+          </li>
+        </ul>
+      </section>
       <section class="card group" aria-labelledby="agencies-partners">
         <h2 id="agencies-partners">{{ t('vendorAgencies.partners') }}</h2>
         <p v-if="!partners.length" class="muted">{{ t('vendorAgencies.none') }}</p>
@@ -30,6 +46,7 @@
         </ul>
       </section>
     </template>
+    <AgencyRequestDialog :request="answering" @close="answering = null" @saved="requests = $event; answering = null" />
     <PartnerPricesDialog :partner="pricing" @close="pricing = null" />
   </div>
 </template>
@@ -39,15 +56,21 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import AgencyRequestDialog from '@/components/vendor/AgencyRequestDialog.vue'
 import PartnerPricesDialog from '@/components/vendor/PartnerPricesDialog.vue'
-import { momentText } from '@/composables/useAdminNames'
+import { dayText, momentText } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import { getErrorMessage } from '@/services/apiError'
 import { vendorAgenciesService } from '@/services/vendorAgencies.service'
+import { formatMoney } from '@/utils/agencyFormat'
 
 const { t, locale } = useI18n()
 const partners = ref(null)
 const pricing = ref(null)
+const requests = ref([])
+const answering = ref(null)
+const about = (request) => [request.agencyName, request.date && dayText(request.date, locale.value), request.place, request.guests && t('agencyQuotes.guestCount', { n: request.guests }),
+  request.answerBy && t('agencyQuotes.until', { date: dayText(request.answerBy, locale.value) })].filter(Boolean).join(' · ')
 const error = ref('')
 const busy = ref(false)
 
@@ -56,7 +79,9 @@ onMounted(load)
 async function load() {
   error.value = ''
   try {
-    partners.value = await vendorAgenciesService.list()
+    const [together, asked] = await Promise.all([vendorAgenciesService.list(), vendorAgenciesService.requests()])
+    requests.value = asked
+    partners.value = together
   } catch (failure) {
     error.value = getErrorMessage(failure)
   }
@@ -68,6 +93,7 @@ async function run(action) {
   error.value = ''
   try {
     partners.value = await action()
+    requests.value = await vendorAgenciesService.requests()
   } catch (failure) {
     error.value = getErrorMessage(failure)
   } finally {
@@ -90,6 +116,8 @@ async function end(one) {
 .group small { display: block; color: var(--ink-3); font-size: 14px; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .tools .btn { min-height: 44px; }
+.message { margin: 4px 0; white-space: pre-line; }
+.group .busy { color: var(--rose-ink); }
 .muted { color: var(--ink-3); }
 .error { color: var(--rose-ink); }
 </style>
