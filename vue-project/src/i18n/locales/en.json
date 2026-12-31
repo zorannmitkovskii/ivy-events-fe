@@ -7632,7 +7632,8 @@
         "work": "Work",
         "presentation": "Presentation",
         "management": "Management"
-      }
+      },
+      "clients": "Clients"
     },
     "home": {
       "title": "Dashboard",
@@ -8106,7 +8107,32 @@
         "COMPANY": "Company",
         "AGENCY": "Agency"
       },
-      "requests": "requests: {n}"
+      "requests": "requests: {n}",
+      "title": "Clients",
+      "subtitle": "Your company's contacts and every job with them. Only your team sees them.",
+      "find": "Search",
+      "findHint": "Name, phone, e-mail",
+      "none": "No clients yet. A card is made from a request in “Requests”.",
+      "noMatch": "No such client.",
+      "counts": "Open: {open} · Booked: {booked}",
+      "all": "All clients",
+      "request": "Request",
+      "askedOn": "asked on {day}",
+      "noWork": "No requests on this card.",
+      "contact": "Contact",
+      "note": "Team note",
+      "saved": "Saved",
+      "changes": "Contact changes",
+      "field": {
+        "name": "Name",
+        "email": "E-mail",
+        "phone": "Phone",
+        "kind": "Type"
+      },
+      "openCard": "Open the client's card",
+      "unlink": "Take off the card",
+      "linkTo": "Link to {name}",
+      "make": "Make a card"
     }
   },
   "agencyScreens": {

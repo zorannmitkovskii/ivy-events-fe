@@ -7632,7 +7632,8 @@
         "work": "Puna",
         "presentation": "Prezantimi",
         "management": "Menaxhimi"
-      }
+      },
+      "clients": "Klientët"
     },
     "home": {
       "title": "Paneli",
@@ -8106,7 +8107,32 @@
         "COMPANY": "Kompani",
         "AGENCY": "Agjenci"
       },
-      "requests": "kërkesa: {n}"
+      "requests": "kërkesa: {n}",
+      "title": "Klientët",
+      "subtitle": "Kontaktet e firmës suaj dhe çdo punë me ta. I sheh vetëm ekipi juaj.",
+      "find": "Kërko",
+      "findHint": "Emri, telefoni, e-mail",
+      "none": "Ende nuk ka klientë. Kartela bëhet nga një kërkesë te “Kërkesat”.",
+      "noMatch": "Nuk ka klient të tillë.",
+      "counts": "Të hapura: {open} · Të rezervuara: {booked}",
+      "all": "Të gjithë klientët",
+      "request": "Kërkesë",
+      "askedOn": "kërkuar më {day}",
+      "noWork": "Nuk ka kërkesa në këtë kartelë.",
+      "contact": "Kontakti",
+      "note": "Shënim i ekipit",
+      "saved": "U ruajt",
+      "changes": "Ndryshimet e kontaktit",
+      "field": {
+        "name": "Emri",
+        "email": "E-mail",
+        "phone": "Telefoni",
+        "kind": "Lloji"
+      },
+      "openCard": "Hap kartelën e klientit",
+      "unlink": "Hiqe nga kartela",
+      "linkTo": "Lidhe me {name}",
+      "make": "Krijo kartelë"
     }
   },
   "agencyScreens": {

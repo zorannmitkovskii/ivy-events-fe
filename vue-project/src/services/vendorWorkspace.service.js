@@ -28,6 +28,32 @@ export const vendorWorkspaceService = {
     return api.post("/vendor-portal/inbox", entry);
   },
 
+  /** The vendor's own book of clients (VD-34). */
+  clients(q = "") {
+    return api.get("/vendor-portal/clients", { params: compact({ q }) });
+  },
+
+  client(clientId) {
+    return api.get(`/vendor-portal/clients/${encodeURIComponent(clientId)}`);
+  },
+
+  changeClient(clientId, draft) {
+    return api.put(`/vendor-portal/clients/${encodeURIComponent(clientId)}`, draft);
+  },
+
+  clientSuggestions(inquiryId) {
+    return api.get(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/client`);
+  },
+
+  /** @param clientId null makes a card out of the request */
+  linkClient(inquiryId, clientId) {
+    return api.post(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/client`, { clientId });
+  },
+
+  unlinkClient(inquiryId) {
+    return api.del(`/vendor-portal/inbox/${encodeURIComponent(inquiryId)}/client`);
+  },
+
   metrics() {
     return api.get("/vendor-portal/inbox/metrics");
   },

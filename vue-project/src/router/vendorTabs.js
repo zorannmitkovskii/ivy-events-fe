@@ -25,6 +25,7 @@ export const VENDOR_TABS = [
   // Ungated: an inquiry can reach any approved vendor whatever they do, so an
   // inbox is not something a capability should be able to hide.
   { name: "vendor.inbox", group: "work", privilege: "vendor:inquiries", label: "vendorWork.nav.inbox", capability: null },
+  { name: "vendor.clients", group: "work", privilege: "vendor:inquiries", label: "vendorWork.nav.clients", capability: null },
   { name: "vendor.calendar", group: "work", privilege: "vendor:calendar", label: "vendorWork.nav.calendar", capability: "CALENDAR" },
 
   { name: "vendor.portfolio", group: "presentation", privilege: "vendor:portfolio", label: "vendorWork.nav.portfolio", capability: "GALLERY" },

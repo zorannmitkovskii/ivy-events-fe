@@ -115,6 +115,7 @@
             <div><dt>{{ t('vendorWork.inbox.guests') }}</dt><dd>{{ selected.guestCount || t('vendorWork.inbox.notGiven') }}</dd></div>
           </dl>
 
+          <InquiryClient :inquiry-id="selected.id" :client-id="selected.clientId || null" @changed="patchSelected" />
           <p v-if="isByHand(selected)" class="to-whom" data-testid="own-entry">
             {{ t('vendorWork.entry.ownEntry') }}
             <template v-if="selected.contactPhone"> <a :href="`tel:${selected.contactPhone.replace(/[^+\d]/g, '')}`">{{ selected.contactPhone }}</a></template>
@@ -227,6 +228,7 @@ import { useRoute, useRouter } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import InquiryThread from '@/components/deals/InquiryThread.vue'
+import InquiryClient from '@/components/vendor/InquiryClient.vue'
 import InquiryEntry from '@/components/vendor/InquiryEntry.vue'
 import InquiryHistory from '@/components/vendor/InquiryHistory.vue'
 import VendorQuotePanel from '@/components/deals/VendorQuotePanel.vue'
@@ -485,6 +487,13 @@ async function resend(message) {
   }
   await loadThread()
   sending.value = false
+}
+
+/** What changed on the open inquiry, shown without reading the whole list again. */
+function patchSelected(change) {
+  const { id } = selected.value
+  items.value = items.value.map((inquiry) => (inquiry.id === id ? { ...inquiry, ...change } : inquiry))
+  if (pinned.value?.id === id) pinned.value = { ...pinned.value, ...change }
 }
 
 async function saveNote() {
