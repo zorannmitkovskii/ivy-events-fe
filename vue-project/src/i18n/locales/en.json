@@ -5083,7 +5083,8 @@
       "AGENCY_MEMBER_DEACTIVATED": "Member deactivated",
       "AGENCY_PLANNING_PAUSED": "Planning without invitation paused",
       "AGENCY_PLANNING_RESUMED": "Planning without invitation resumed",
-      "AGENCY_CALENDAR_EXPORTED": "Calendar downloaded"
+      "AGENCY_CALENDAR_EXPORTED": "Calendar downloaded",
+      "SCHEDULE_OVERLAP_KEPT": "Overlapping time kept"
     },
     "entities": {
       "event": "Event",
@@ -8550,7 +8551,8 @@
       "BR_AGENCY_EVENT_LIMIT": "All places for active events are taken. Archive a finished event or ask for a larger package.",
       "BR_AGENCY_EVENT_NOT_FINISHED": "Only a finished event with no guest replies still open can be archived.",
       "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first.",
-      "BR_AGENCY_PLANNING_PAUSED": "New events without an invitation and new guest imports are paused for your agency for now. Your existing events and guests stay available."
+      "BR_AGENCY_PLANNING_PAUSED": "New events without an invitation and new guest imports are paused for your agency for now. Your existing events and guests stay available.",
+      "BR_SCHEDULE_OVERLAP": "The time overlaps with another one. Choose another time or write why it stays."
     },
     "BR_SAVE_THE_DATE_LIMIT": "You already have 3 active pages. Delete one of them to make a new one.",
     "SAVE_THE_DATE_GONE": "This page is no longer available.",
@@ -9888,7 +9890,13 @@
     "paid": "Paid",
     "held": "Held",
     "confirmDelete": "Delete “{title}” from the calendar?",
-    "tasksNote": "Tasks with a deadline are shown here. Suggested ones and those to catch up on are only under “Tasks”."
+    "tasksNote": "Tasks with a deadline are shown here. Suggested ones and those to catch up on are only under “Tasks”.",
+    "until": "Until",
+    "prep": "Preparation before the start",
+    "noPrep": "No preparation",
+    "minutes": "{n} minutes",
+    "organizer": "Organizer",
+    "lead": "Whoever leads the event"
   },
   "moodboard": {
     "title": "Moodboard",
@@ -11002,5 +11010,18 @@
     "latestNone": "No problems recorded.",
     "switch": "Planning without an invitation is on",
     "switchHint": "Off: no new events without an invitation and no new imports. Existing events and guests stay available."
+  },
+  "scheduleOverlap": {
+    "title": "The time overlaps:",
+    "reason": {
+      "ORGANIZER": "Same organizer",
+      "PLACE": "Same place",
+      "VENDOR": "Same vendor"
+    },
+    "hidden": "another event of the agency",
+    "wholeDay": "the whole day",
+    "why": "Why does it stay?",
+    "hint": "Change the time, or write a reason and save again.",
+    "kept": "Overlaps: {reason}"
   }
 }

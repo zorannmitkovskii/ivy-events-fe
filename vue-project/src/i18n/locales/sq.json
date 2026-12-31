@@ -5083,7 +5083,8 @@
       "AGENCY_MEMBER_DEACTIVATED": "Anëtar i çaktivizuar",
       "AGENCY_PLANNING_PAUSED": "Planifikimi pa ftesë u ndal",
       "AGENCY_PLANNING_RESUMED": "Planifikimi pa ftesë u rinis",
-      "AGENCY_CALENDAR_EXPORTED": "U shkarkua kalendari"
+      "AGENCY_CALENDAR_EXPORTED": "U shkarkua kalendari",
+      "SCHEDULE_OVERLAP_KEPT": "U mbajt një orar që mbivendoset"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8550,7 +8551,8 @@
       "BR_AGENCY_EVENT_LIMIT": "Të gjitha vendet për ngjarje aktive janë zënë. Arkivoni një ngjarje të përfunduar ose kërkoni një paketë më të madhe.",
       "BR_AGENCY_EVENT_NOT_FINISHED": "Mund të arkivohet vetëm një ngjarje e përfunduar pa përgjigje të hapura nga mysafirët.",
       "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi.",
-      "BR_AGENCY_PLANNING_PAUSED": "Ngjarjet e reja pa ftesë dhe importet e reja të mysafirëve janë ndalur përkohësisht për agjencinë tuaj. Ngjarjet dhe mysafirët ekzistues mbeten të qasshëm."
+      "BR_AGENCY_PLANNING_PAUSED": "Ngjarjet e reja pa ftesë dhe importet e reja të mysafirëve janë ndalur përkohësisht për agjencinë tuaj. Ngjarjet dhe mysafirët ekzistues mbeten të qasshëm.",
+      "BR_SCHEDULE_OVERLAP": "Orari mbivendoset me një tjetër. Zgjidhni një orar tjetër ose shkruani pse mbetet."
     },
     "BR_SAVE_THE_DATE_LIMIT": "Tashmë keni 3 faqe aktive. Për një të re, fshini njërën prej tyre.",
     "SAVE_THE_DATE_GONE": "Kjo faqe nuk është më në dispozicion.",
@@ -9888,7 +9890,13 @@
     "paid": "E paguar",
     "held": "U mbajt",
     "confirmDelete": "Të fshihet „{title}“ nga kalendari?",
-    "tasksNote": "Këtu janë detyrat me afat. Të sugjeruarat dhe ato për t’u plotësuar janë vetëm te „Detyrat“."
+    "tasksNote": "Këtu janë detyrat me afat. Të sugjeruarat dhe ato për t’u plotësuar janë vetëm te „Detyrat“.",
+    "until": "Deri",
+    "prep": "Përgatitje para fillimit",
+    "noPrep": "Pa përgatitje",
+    "minutes": "{n} minuta",
+    "organizer": "Organizatori",
+    "lead": "Përgjegjësi i ngjarjes"
   },
   "moodboard": {
     "title": "Tabela e frymëzimit",
@@ -11002,5 +11010,18 @@
     "latestNone": "Nuk ka probleme të regjistruara.",
     "switch": "Planifikimi pa ftesë është i ndezur",
     "switchHint": "I fikur: pa ngjarje të reja pa ftesë dhe pa importe të reja. Ngjarjet dhe mysafirët ekzistues mbeten të qasshëm."
+  },
+  "scheduleOverlap": {
+    "title": "Orari mbivendoset:",
+    "reason": {
+      "ORGANIZER": "I njëjti organizator",
+      "PLACE": "I njëjti vend",
+      "VENDOR": "I njëjti furnitor"
+    },
+    "hidden": "një ngjarje tjetër e agjencisë",
+    "wholeDay": "gjithë ditën",
+    "why": "Pse mbetet?",
+    "hint": "Ndryshoni orarin, ose shkruani një arsye dhe ruani përsëri.",
+    "kept": "Mbivendoset: {reason}"
   }
 }

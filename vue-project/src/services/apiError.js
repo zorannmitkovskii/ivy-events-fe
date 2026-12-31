@@ -79,6 +79,7 @@ const CODES = [
   "BR_AGENCY_EVENT_NOT_FINISHED",
   "BR_AGENCY_EVENT_ARCHIVED",
   "BR_AGENCY_PLANNING_PAUSED",
+  "BR_SCHEDULE_OVERLAP",
 ];
 
 /** Errors the server wrote for the person reading them, not for a developer. */

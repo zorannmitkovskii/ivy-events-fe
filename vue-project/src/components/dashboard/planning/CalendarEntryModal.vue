@@ -24,9 +24,30 @@
         </div>
         <label class="field">
           <span>{{ t('eventCalendar.time') }}</span>
-          <input v-model="form.time" class="input" type="time" />
+          <input v-model="form.time" class="input" type="time" data-testid="entry-time" />
         </label>
       </div>
+
+      <div v-if="form.kind === 'MEETING' && form.time" class="two">
+        <label class="field">
+          <span>{{ t('eventCalendar.until') }}</span>
+          <input v-model="form.until" class="input" type="time" data-testid="entry-until" />
+        </label>
+        <label v-if="agency" class="field">
+          <span>{{ t('eventCalendar.prep') }}</span>
+          <select v-model.number="form.prepMinutes" class="input" data-testid="entry-prep">
+            <option v-for="minutes in prepChoices" :key="minutes" :value="minutes">{{ minutes ? t('eventCalendar.minutes', { n: minutes }) : t('eventCalendar.noPrep') }}</option>
+          </select>
+        </label>
+      </div>
+
+      <label v-if="agency && form.kind === 'MEETING'" class="field">
+        <span>{{ t('eventCalendar.organizer') }}</span>
+        <select v-model="form.organizerId" class="input" data-testid="entry-organizer">
+          <option value="">{{ t('eventCalendar.lead') }}</option>
+          <option v-for="person in people" :key="person.id" :value="person.id">{{ person.name }}</option>
+        </select>
+      </label>
 
       <label v-if="form.kind === 'PAYMENT'" class="field">
         <span>{{ t('eventCalendar.amount', { currency }) }}</span>
@@ -42,6 +63,7 @@
         <textarea v-model="form.note" class="input" rows="3" maxlength="1000" />
       </label>
 
+      <OverlapNotice v-model="form.overlapReason" :clashes="clashes" />
       <p v-if="missing" class="err" role="alert">{{ t('eventCalendar.missing') }}</p>
     </form>
 
@@ -54,10 +76,11 @@
 </template>
 
 <script setup>
-import { reactive, ref, useId, watch } from 'vue'
+import { computed, reactive, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
+import OverlapNotice from '@/components/agency/OverlapNotice.vue'
 import DateInput from '@/components/generic/DateInput.vue'
 
 const props = defineProps({
@@ -66,15 +89,22 @@ const props = defineProps({
   entry: { type: Object, default: null },
   currency: { type: String, default: 'MKD' },
   saving: { type: Boolean, default: false },
+  /** Opened by the agency's staff: they say who holds a meeting and are told what it overlaps (AG-60). */
+  agency: { type: Boolean, default: false },
+  /** Who of the agency works on the event: `{ id, name }`. */
+  people: { type: Array, default: () => [] },
+  clashes: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['close', 'submit', 'remove'])
 
 const KINDS = ['MEETING', 'PAYMENT']
+const PREP = [0, 15, 30, 60, 90, 120]
 const { t } = useI18n()
 const formId = useId()
 const dayId = useId()
 const missing = ref(false)
 const form = reactive({})
+const prepChoices = computed(() => (PREP.includes(form.prepMinutes) ? PREP : [...PREP, form.prepMinutes].sort((a, b) => a - b)))
 
 watch(() => props.open, (open) => {
   if (!open) return
@@ -85,6 +115,10 @@ watch(() => props.open, (open) => {
     title: from.title || '',
     day: from.day || '',
     time: (from.time || '').slice(0, 5),
+    until: (from.until || '').slice(0, 5),
+    prepMinutes: from.prepMinutes ?? 0,
+    organizerId: from.organizerId || '',
+    overlapReason: '',
     place: from.place || '',
     amount: from.amount ?? '',
     note: from.note || '',
@@ -99,6 +133,11 @@ function submit() {
     ...form,
     title: form.title.trim(),
     time: form.time || null,
+    until: payment || !form.time ? null : form.until || null,
+    prepMinutes: payment || !form.time ? 0 : form.prepMinutes,
+    organizerId: payment ? null : form.organizerId || null,
+    overlapReason: form.overlapReason.trim() || null,
+    accepted: props.clashes.map((one) => one.id),
     // What the other kind asks for is not kept unseen.
     place: payment ? null : form.place,
     amount: payment && form.amount !== '' ? Number(form.amount) : null,

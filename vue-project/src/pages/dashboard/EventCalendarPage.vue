@@ -63,6 +63,9 @@
       :entry="editing"
       :currency="currency"
       :saving="saving"
+      :agency="agency"
+      :people="people"
+      :clashes="clashes"
       @close="editing = null"
       @submit="save"
       @remove="remove"
@@ -81,6 +84,9 @@ import PlanningNotice from '@/components/dashboard/packages/PlanningNotice.vue'
 import CalendarEntryModal from '@/components/dashboard/planning/CalendarEntryModal.vue'
 import { eventCalendarService } from '@/services/planning.service'
 import { getErrorMessage } from '@/services/apiError'
+import { hasRole } from '@/services/auth.service'
+import { leadOrganizerService } from '@/services/leadOrganizer.service'
+import { clashesOf } from '@/utils/scheduleOverlap'
 import { useAuthUser } from '@/composables/useAuthUser'
 import { useToast } from '@/composables/useToast'
 import { confirmDialog } from '@/composables/useConfirm'
@@ -131,7 +137,8 @@ function money(amount) {
 }
 const detailsOf = (item) => [
   fullDay(item.day),
-  item.time?.slice(0, 5),
+  [item.time, item.until].filter(Boolean).map((time) => time.slice(0, 5)).join('–'),
+  item.overlapReason && t('scheduleOverlap.kept', { reason: item.overlapReason }),
   item.place,
   item.amount != null && money(item.amount),
   item.note,
@@ -143,10 +150,22 @@ function step(months) {
 function goToday() {
   month.value = new Date(now.getFullYear(), now.getMonth(), 1)
 }
+/** Only the agency sees whose meeting it is and what else its people have then (AG-60). */
+const agency = hasRole('AGENCY') || hasRole('AGENCY_MEMBER')
+const people = ref([])
+const clashes = ref([])
+async function loadPeople() {
+  if (!agency || !eventId.value) return
+  const team = await leadOrganizerService.eventTeam(eventId.value).catch(() => null)
+  people.value = team?.members ?? []
+}
+
 function create(day) {
+  clashes.value = []
   editing.value = { day }
 }
 function open(item) {
+  clashes.value = []
   if (isOwn(item)) editing.value = item
   else router.push({ name: PAGE_OF[item.kind], params: { lang: locale.value } })
 }
@@ -173,7 +192,8 @@ async function apply(change) {
     await load()
     return true
   } catch (e) {
-    toast.apiError(e)
+    clashes.value = editing.value ? clashesOf(e) : []
+    if (!clashes.value.length) toast.apiError(e)
     return false
   } finally {
     saving.value = false
@@ -199,7 +219,10 @@ async function remove(item) {
   await apply(() => eventCalendarService.remove(eventId.value, item.id))
 }
 
-onMounted(load)
+onMounted(() => {
+  load()
+  loadPeople()
+})
 </script>
 
 <style scoped>
