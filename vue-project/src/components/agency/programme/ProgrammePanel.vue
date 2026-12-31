@@ -65,6 +65,8 @@
       </li>
     </ol>
 
+    <DayPack v-if="!loading && !ordering" :event-id="eventId" :changes="lines" />
+
     <ProgrammeLineDialog :open="dialog" :event-id="eventId" :line="editing" :people="people" :vendors="vendors" :spaces="spaces" @close="dialog = false" @saved="saved" @remove="remove" />
     <ProgrammePrint :lines="shown" :view="view" :event-name="event?.name || ''" :event-date="event?.date || ''" />
   </div>
@@ -84,6 +86,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
+import DayPack from './DayPack.vue'
 import ProgrammeLineDialog from './ProgrammeLineDialog.vue'
 import ProgrammePrint from './ProgrammePrint.vue'
 import { useLineText } from './useLineText'

@@ -5128,7 +5128,8 @@
       "AGENCY_CONTRACT_SIGNED": "Client contract signed",
       "CRM_CLIENTS_IMPORTED": "Clients imported",
       "CRM_CLIENTS_EXPORTED": "Clients exported",
-      "PROPOSAL_RETURNED": "Offer sent back for changes"
+      "PROPOSAL_RETURNED": "Offer sent back for changes",
+      "event_day_pack_taken": "Day sheet downloaded"
     },
     "entities": {
       "event": "Event",
@@ -11588,5 +11589,23 @@
     "client": "The client",
     "agency": "The agency",
     "first": "To start a conversation, first invite a person to a space and share an offer or document with them."
+  },
+  "dayPack": {
+    "title": "For the day of the event",
+    "hint": "Everyone gets their own sheet to print, with only what they need.",
+    "kind": {
+      "COORDINATOR": "Coordinator",
+      "RECEPTION": "Reception",
+      "CATERING": "Catering"
+    },
+    "what": {
+      "COORDINATOR": "The whole programme with spaces, people, vendors and notes",
+      "RECEPTION": "Name, group and table",
+      "CATERING": "Menu by table, without guest names"
+    },
+    "last": "Last: version {n}, {at}",
+    "outdated": "out of date, there are changes",
+    "take": "Download PDF",
+    "takeNew": "Download new version"
   }
 }

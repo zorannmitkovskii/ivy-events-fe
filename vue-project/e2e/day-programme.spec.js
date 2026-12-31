@@ -37,6 +37,13 @@ async function open(page, state) {
       else state.lines.push({ id: 'p-new', type: null, ...request.postDataJSON() })
       return json({ success: true, data: null })
     }
+    if (path.startsWith(`/events/${EVENT}/day-pack`)) {
+      if (request.method() === 'POST') { state.version = 2; return route.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF' }) }
+      return json({ success: true, data: [
+        { kind: 'COORDINATOR', version: state.version ?? 1, madeAt: '2026-12-31T09:00:00Z', outdated: !state.version },
+        { kind: 'RECEPTION', version: null, madeAt: null, outdated: false }, { kind: 'CATERING', version: 1, madeAt: '2026-12-31T09:00:00Z', outdated: false },
+      ] })
+    }
     if (path.endsWith('/task-board/assignable')) return json({ success: true, data: [{ id: 'u', name: 'Ивана' }] })
     if (path === `/events/${EVENT}`) return json({ id: EVENT, name: 'Ана & Марко', categoryType: 'WEDDING', status: 'ACTIVE', date: '2027-06-12', invitation: { invitationName: 'invitations/coastal-breeze' } })
     if (path === '/events') return json([{ id: EVENT, categoryType: 'WEDDING', status: 'ACTIVE' }])
@@ -48,6 +55,25 @@ async function open(page, state) {
 }
 const shot = (page, name) => process.env.SHOTS && page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true })
 const row = (page, text) => page.getByTestId('programme-line').filter({ hasText: text })
+
+for (const width of [360, 1280]) {
+  test(`the day's papers say which one is out of date, and a new one is taken (${width})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await open(page, { lines: DAY(), retimed: [] })
+    const coordinator = page.getByTestId('day-paper').filter({ hasText: 'Координатор' })
+    await expect(coordinator).toContainText('верзија 1')
+    await expect(coordinator).toContainText('застарена')
+    await expect(page.getByTestId('day-paper').filter({ hasText: 'Кетеринг' })).not.toContainText('застарена')
+    await page.getByTestId('day-pack').scrollIntoViewIfNeeded()
+    await shot(page, `day-pack-${width}`)
+    const file = page.waitForEvent('download')
+    await page.getByTestId('take-COORDINATOR').click()
+    expect((await file).suggestedFilename()).toBe('Координатор.pdf')
+    await expect(coordinator).toContainText('верзија 2')
+    await expect(coordinator).not.toContainText('застарена')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+}
 
 test('the internal programme says who and where, and names what collides', async ({ page }) => {
   const state = { lines: DAY(), retimed: [] }

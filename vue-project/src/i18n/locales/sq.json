@@ -5128,7 +5128,8 @@
       "AGENCY_CONTRACT_SIGNED": "Kontrata me klientin u nënshkrua",
       "CRM_CLIENTS_IMPORTED": "Klientë të importuar",
       "CRM_CLIENTS_EXPORTED": "Klientë të eksportuar",
-      "PROPOSAL_RETURNED": "Oferta u kthye për ndryshim"
+      "PROPOSAL_RETURNED": "Oferta u kthye për ndryshim",
+      "event_day_pack_taken": "U shkarkua fleta për ditën e eventit"
     },
     "entities": {
       "event": "Ngjarje",
@@ -11588,5 +11589,23 @@
     "client": "Klienti",
     "agency": "Agjencia",
     "first": "Për një bisedë, së pari ftoni një person në hapësirë dhe ndani me të një ofertë ose dokument."
+  },
+  "dayPack": {
+    "title": "Për ditën e eventit",
+    "hint": "Secili merr fletën e vet për shtypje, vetëm me atë që i duhet.",
+    "kind": {
+      "COORDINATOR": "Koordinatori",
+      "RECEPTION": "Pritja",
+      "CATERING": "Kateringu"
+    },
+    "what": {
+      "COORDINATOR": "I gjithë programi me hapësira, përgjegjës, ofrues dhe shënime",
+      "RECEPTION": "Emri, grupi dhe tavolina",
+      "CATERING": "Menyja sipas tavolinës, pa emra të ftuarish"
+    },
+    "last": "E fundit: versioni {n}, {at}",
+    "outdated": "e vjetruar, ka ndryshime",
+    "take": "Shkarko PDF",
+    "takeNew": "Shkarko versionin e ri"
   }
 }
