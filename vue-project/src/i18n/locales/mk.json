@@ -6175,7 +6175,9 @@
       "button": "За дизајнот",
       "occasion": "Повод: {occasion}.",
       "close": "Затвори"
-    }
+    },
+    "moreFilters": "Филтри",
+    "chosen": "избрано: {name}"
   },
   "dash": {
     "roleSwitchLabel": "Приказ по улога",

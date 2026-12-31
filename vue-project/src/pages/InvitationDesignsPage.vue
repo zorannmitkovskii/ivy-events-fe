@@ -12,14 +12,8 @@
           </p>
         </div>
         <div class="row">
-          <router-link class="btn" :class="occasion ? 'btn-ghost' : 'btn-primary'" :to="createTo" data-testid="hero-create" @click="passCategory">
+          <router-link class="btn" :class="[occasion ? 'btn-ghost' : 'btn-primary', { 'to-list': occasion && createTo.hash }]" :to="createTo" data-testid="hero-create" @click="passCategory">
             {{ t(createTo.hash ? 'home.hero.choose' : 'header.actions.createInvitation') }}
-          </router-link>
-          <router-link v-if="category === 'CORPORATE'" class="btn btn-ghost" :to="`/${lang}/invitations/corp-conference`">
-            {{ t('designs.agendaExample') }}
-          </router-link>
-          <router-link v-if="category === 'WEDDING'" class="btn btn-ghost" :to="{ name: 'seatingGuide', params: { lang } }" data-testid="to-guide">
-            {{ t('seatingGuide.link') }}
           </router-link>
         </div>
       </div>
@@ -41,8 +35,11 @@
         <!-- Choices on this page, not addresses of their own for a search
              engine: hence buttons. -->
         <div v-if="groups.length" class="choices">
-        <div v-for="group in groups" :key="group.key" class="choice">
-          <span :id="`filter-${group.key}`">{{ group.label }}</span>
+        <component :is="group.key === 'style' ? 'details' : 'div'" v-for="group in groups" :key="group.key" class="choice" :class="`choice-${group.key}`" :open="group.key === 'style' && stylesOpen" @toggle="keepOpen">
+          <summary v-if="group.key === 'style'" data-testid="more-filters">
+            {{ t('designs.moreFilters') }}<b v-if="chosen.style" data-testid="filters-chosen">1<span class="sr-only"> {{ t('designs.chosen', { name: t(`designs.styles.${chosen.style}`) }) }}</span></b>
+          </summary>
+          <span :id="`filter-${group.key}`" class="choice-name">{{ group.label }}</span>
           <div class="filters" role="group" :aria-labelledby="`filter-${group.key}`" :data-testid="`${group.key}-filter`">
             <button
               v-for="option in group.options"
@@ -54,7 +51,7 @@
               @click="pick(group.key, option.value)"
             >{{ option.label }}</button>
           </div>
-        </div>
+        </component>
         </div>
 
         <div v-if="loading" class="empty loading" role="status">{{ t('designs.loading') }}</div>
@@ -129,6 +126,13 @@
               {{ t('designs.more', { n: Math.min(AT_ONCE, shown.length - listed.length) }) }}
             </button>
           </div>
+
+          <p v-if="category === 'CORPORATE'" class="to-guide">
+            <router-link :to="`/${lang}/invitations/corp-conference`">{{ t('designs.agendaExample') }}</router-link>
+          </p>
+          <p v-if="category === 'WEDDING'" class="to-guide">
+            <router-link :to="{ name: 'seatingGuide', params: { lang } }" data-testid="to-guide">{{ t('seatingGuide.link') }}</router-link>
+          </p>
 
           <!-- The list above opens a part at a time. Here every design has its
                link at once, for who knows its name and for search engines. -->
@@ -369,6 +373,12 @@ function replaceQuery(query) {
   return router.replace({ params: route.params, query: { ...rest, ...set } })
 }
 
+/** Left open for an example, the styles are open on the way back: the list keeps its place. */
+const stylesOpen = ref(kept.stylesOpen)
+function keepOpen(event) {
+  stylesOpen.value = kept.stylesOpen = event.target.open
+}
+
 const { saved, isSaved, toggleSaved } = useSavedDesigns()
 
 const shown = computed(() => {
@@ -492,9 +502,9 @@ onMounted(async () => {
 
 <script>
 /** The list of the last visit to this page: Back draws it at once, at its old place. */
-const kept = { list: [] }
+const kept = { list: [], stylesOpen: false }
 /** For tests. */
-export const forgetCatalogue = () => { kept.list = [] }
+export const forgetCatalogue = () => { Object.assign(kept, { list: [], stylesOpen: false }) }
 
 const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.4 4.5 6.9 4.5c2.2 0 3.9 1.2 5.1 3 1.2-1.8 2.9-3 5.1-3 3.5 0 5.5 3.4 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z'
 </script>
@@ -517,7 +527,15 @@ const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.4 4.5 6.9 4.5c2.2 0 3.9 1.2 5
 .ivy-site .list .filters {margin-bottom:18px}
 
 .choice {display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}
-.choice > span {padding-top:10px;font-size:15px;font-weight:600;color:var(--ink-2)}
+.choice > .choice-name {padding-top:10px;font-size:15px;font-weight:600;color:var(--ink-2)}
+.ivy-site .choice-style {display:block;border:0;padding:0}
+.ivy-site .choice-style summary {display:inline-flex;align-items:center;gap:8px;min-height:44px;width:auto;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-family:var(--ui);font-size:15px;font-weight:600;cursor:pointer}
+.choice-style summary::after {margin:0 !important}
+.choice-style summary b {display:grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--ivy);color:#fff;font-size:13px}
+.choice-style .choice-name {display:none}
+.ivy-site .choice-style .filters {margin-top:12px}
+.to-guide {margin:28px 0 0;text-align:center}
+.to-guide a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .ivy-site .choice .filters {margin:0}
 .ivy-site .choice .filters > * {padding-inline:14px;font-size:15px}
 
@@ -554,9 +572,17 @@ const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.4 4.5 6.9 4.5c2.2 0 3.9 1.2 5
 /* Two in a row on a phone, and the filters on one line that slides. */
 @media (max-width:760px) {
   .offer {min-height:4.5em}
+  .ivy-site .page-hero {padding:24px 0 16px}
+  .ivy-site .page-hero h1, .ivy-site .page-hero.of-occasion h1 {font-size:28px;line-height:1.15}
+  .ivy-site .page-hero .lead {margin-top:10px;font-size:16px;line-height:1.5}
+  .ivy-site .page-hero .row {margin-top:16px}
+  /* The list it leads to starts right under it. */
+  .to-list {display:none}
+  .ivy-site .list .filters {margin-bottom:8px}
+  .list-head {margin:10px 0 12px}
   .ivy-site .designs {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
-  .choice {grid-template-columns:minmax(0,1fr);gap:6px}
-  .choice > span {padding-top:0}
+  .choice {grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:8px}
+  .choice > .choice-name {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .filters {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(50% - 50vw) !important;padding-inline:calc(50vw - 50%);padding-block:3px}
   .filters::-webkit-scrollbar {display:none}
   .filters > * {flex:none}

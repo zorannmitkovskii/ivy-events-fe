@@ -6175,7 +6175,9 @@
       "button": "About this design",
       "occasion": "Occasion: {occasion}.",
       "close": "Close"
-    }
+    },
+    "moreFilters": "Filters",
+    "chosen": "chosen: {name}"
   },
   "dash": {
     "roleSwitchLabel": "Workspace",
