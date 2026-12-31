@@ -124,6 +124,20 @@ export const vendorAvailabilityService = {
     return api.del(`/vendor-portal/availability/${encodeURIComponent(blockId)}`);
   },
 
+  /** Working hours and the time around a job (VD-17). */
+  schedule() {
+    return api.get("/vendor-portal/availability/schedule");
+  },
+
+  saveSchedule(settings) {
+    return api.put("/vendor-portal/availability/schedule", settings);
+  },
+
+  /** For a visitor: `{ free }` for one period, and nothing about why not. */
+  publicCheck(slug, from, to) {
+    return api.get(`/public/vendors/${encodeURIComponent(slug)}/availability`, { params: { from, to } });
+  },
+
   /** The secret link to subscribe to this calendar (IVY-1604): `{ path }`. */
   feedLink() {
     return api.get("/vendor-portal/availability/feed");

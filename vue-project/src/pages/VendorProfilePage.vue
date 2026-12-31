@@ -78,6 +78,7 @@
             <span>{{ t('inquiry.date') }}</span>
             <input v-model="inquiry.eventDateLocal" type="date" />
           </label>
+          <DateAvailability v-if="inquiry.eventDateLocal" class="wide" :slug="String(route.params.slug)" :date="inquiry.eventDateLocal" />
           <label class="field">
             <span>{{ t('inquiry.guests') }}</span>
             <input v-model.number="inquiry.guestCount" type="number" min="1" />
@@ -166,6 +167,7 @@ import { isAuthenticated } from '@/services/auth.service'
 import { eventsService } from '@/services/events.service'
 import { vendorSearchEvent } from '@/composables/useVendorSearch'
 import ServicePrices from '@/components/vendor/ServicePrices.vue'
+import DateAvailability from '@/components/vendor/DateAvailability.vue'
 import PublicInquiryForm from '@/components/vendor/PublicInquiryForm.vue'
 import { publicImageUrl } from '@/utils/publicImage'
 import { applySeo } from '@/composables/useDocumentSeo'

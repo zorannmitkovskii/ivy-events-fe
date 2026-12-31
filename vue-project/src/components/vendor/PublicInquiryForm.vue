@@ -25,10 +25,11 @@
           </select></label>
         <label v-if="!flexible" class="field"><span>{{ t('vendorWork.publicForm.date') }} *</span>
           <input v-model="form.eventDate" type="date" required :min="today" /></label>
-        <label v-else class="field"><span>{{ t('vendorWork.publicForm.period') }} *</span>
+        <label v-if="flexible" class="field"><span>{{ t('vendorWork.publicForm.period') }} *</span>
           <input v-model="form.period" required maxlength="120" :placeholder="t('vendorWork.publicForm.periodHint')" data-testid="inquiry-period" /></label>
         <label class="consent span2"><input v-model="flexible" type="checkbox" data-testid="inquiry-flexible" />
           <span>{{ t('vendorWork.publicForm.flexible') }}</span></label>
+        <DateAvailability v-if="!flexible && !disabled && form.eventDate >= today" class="span2" :slug="slug" :date="form.eventDate" />
         <label class="field"><span>{{ t('vendorWork.publicForm.type') }}</span>
           <select v-model="form.eventType">
             <option v-for="label in eventTypeLabels" :key="label" :value="label">{{ label }}</option>
@@ -72,6 +73,7 @@
  */
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import DateAvailability from '@/components/vendor/DateAvailability.vue'
 import { vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
 import { servicePrice } from '@/utils/servicePrice'

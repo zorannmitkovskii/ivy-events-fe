@@ -174,6 +174,7 @@
       </form>
     </section>
 
+    <VendorScheduleForm />
     <CalendarFeedLink />
   </section>
 </template>
@@ -186,6 +187,7 @@ import { computed, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import MonthCalendar from "@/components/vendor/MonthCalendar.vue";
 import VendorCalendarOverview from "@/components/vendor/VendorCalendarOverview.vue";
+import VendorScheduleForm from "@/components/vendor/VendorScheduleForm.vue";
 import CalendarFeedLink from "@/components/vendor/CalendarFeedLink.vue";
 import { usePrivileges } from "@/composables/usePrivileges";
 import { privilegeForRoute } from "@/router/vendorTabs";
@@ -253,6 +255,11 @@ function unwrap(response) {
  */
 function toInstant(dateKey, time) {
   return new Date(`${dateKey}T${time}`).toISOString();
+}
+
+function nextDay(key) {
+  const [year, month, day] = key.split("-").map(Number);
+  return dayKey(new Date(year, month - 1, day + 1));
 }
 
 function formatHours(booking) {
@@ -418,7 +425,8 @@ async function create() {
     await vendorPortalService.createBooking({
       title: draft.title,
       startsAt: toInstant(selectedKey.value, draft.startTime),
-      endsAt: toInstant(selectedKey.value, draft.endTime),
+      // A wedding until two in the morning ends on the next day.
+      endsAt: toInstant(draft.endTime > draft.startTime ? selectedKey.value : nextDay(selectedKey.value), draft.endTime),
       status: "HELD"
     });
     draft.title = "";

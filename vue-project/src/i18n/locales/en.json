@@ -12471,5 +12471,29 @@
       "after": "New",
       "approve": "Publish the changes"
     }
+  },
+  "vendorSchedule": {
+    "title": "Working hours and preparation",
+    "hint": "New dates are checked against this.",
+    "resource": "What is booked",
+    "resourceHint": "For example: the main hall",
+    "hours": "Working days and hours",
+    "hoursHint": "With no day chosen, you are taken to work at any time.",
+    "from": "Start, {day}",
+    "to": "End, {day}",
+    "nextDay": "until the next day",
+    "setupMinutes": "Setting up (min)",
+    "teardownMinutes": "Clearing up (min)",
+    "travelMinutes": "Travel (min)",
+    "dailyJobs": "Jobs per day",
+    "timezone": "Time zone",
+    "saved": "Saved."
+  },
+  "dateAvailability": {
+    "from": "From",
+    "to": "To",
+    "check": "Check if it is free",
+    "free": "Free in this period. The date counts once the vendor confirms it.",
+    "taken": "Not free in this period. You can still ask about another time."
   }
 }

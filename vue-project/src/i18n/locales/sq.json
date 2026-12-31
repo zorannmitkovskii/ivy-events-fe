@@ -12471,5 +12471,29 @@
       "after": "E re",
       "approve": "Publiko ndryshimet"
     }
+  },
+  "vendorSchedule": {
+    "title": "Orari i punës dhe përgatitja",
+    "hint": "Sipas kësaj kontrollohet nëse je i lirë për termin të ri.",
+    "resource": "Çfarë rezervohet",
+    "resourceHint": "Për shembull: salla kryesore",
+    "hours": "Ditët dhe orët e punës",
+    "hoursHint": "Nëse nuk zgjedh asnjë ditë, llogaritet se punon gjithmonë.",
+    "from": "Fillimi, {day}",
+    "to": "Mbarimi, {day}",
+    "nextDay": "deri të nesërmen",
+    "setupMinutes": "Përgatitja (min)",
+    "teardownMinutes": "Pastrimi (min)",
+    "travelMinutes": "Udhëtimi (min)",
+    "dailyJobs": "Angazhime në ditë",
+    "timezone": "Zona kohore",
+    "saved": "U ruajt."
+  },
+  "dateAvailability": {
+    "from": "Nga",
+    "to": "Deri",
+    "check": "Kontrollo nëse është i lirë",
+    "free": "I lirë në këtë periudhë. Data vlen pasi ta konfirmojë ofruesi.",
+    "taken": "Nuk është i lirë në këtë periudhë. Prapë mund të pyesësh për një kohë tjetër."
   }
 }
