@@ -11,6 +11,10 @@
         <label><span>{{ t('deals.form.startsAt') }}</span><input v-model="startsAt" type="datetime-local"></label>
         <label><span>{{ t('deals.form.endsAt') }}</span><input v-model="endsAt" type="datetime-local" :min="startsAt"></label>
       </template>
+      <template v-if="!agreed && choices.length">
+        <p>{{ t('resources.keep') }}</p>
+        <ResourcePicker v-model="picked" :choices="choices" />
+      </template>
       <div class="hold__actions">
         <button type="button" class="deal-btn" @click="open = false">{{ t('common.cancel') }}</button>
         <button type="submit" class="deal-btn deal-btn--main" :disabled="busy || !until" data-testid="hold-save">{{ t('deals.hold.place') }}</button>
@@ -22,12 +26,15 @@
 
 <script setup>
 /** The vendor keeping a date for one client until an hour both can read (VD-21). */
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { confirmDialog } from '@/composables/useConfirm'
 import { getErrorMessage } from '@/services/apiError'
 import { bookingsService } from '@/services/bookings.service'
 import { fromLocalInput, toLocalInput } from '@/utils/localMoment'
+import ResourcePicker from '@/components/vendor/resources/ResourcePicker.vue'
+import { vendorResourcesService } from '@/services/vendorResources.service'
+import { unwrap } from '@/services/vendorWorkspace.service'
 
 const props = defineProps({ quote: { type: Object, required: true }, booking: { type: Object, default: null } })
 const emit = defineEmits(['changed'])
@@ -47,12 +54,35 @@ const held = computed(() => live.value && !!props.booking.holdUntil && !props.bo
 /** The client accepted this time; only the hour of the promise can still move. */
 const agreed = computed(() => live.value && !!props.booking.clientConfirmedAt)
 
-function start() {
+/** Who and what is kept with the date, when the vendor has any written down (VD-45). */
+const choices = ref([])
+const picked = ref([])
+watch([open, startsAt, endsAt], async ([shown, from, to]) => {
+  if (!shown || agreed.value || !from || !to || to <= from) return
+  try {
+    const list = unwrap(held.value ? await vendorResourcesService.choices(props.booking.id)
+      : await vendorResourcesService.choicesAt(fromLocalInput(from), fromLocalInput(to)))
+    if (startsAt.value === from && endsAt.value === to) choices.value = Array.isArray(list) ? list : []
+  } catch {
+    choices.value = []
+  }
+})
+
+async function start() {
   const term = live.value ? props.booking : props.quote
   until.value = toLocalInput(held.value ? props.booking.holdUntil : Date.now() + TWO_DAYS_MS)
   startsAt.value = toLocalInput(term.startsAt)
   endsAt.value = toLocalInput(term.endsAt)
   error.value = ''
+  picked.value = []
+  if (held.value) {
+    try {
+      picked.value = (unwrap(await vendorResourcesService.plan(props.booking.id))?.uses ?? []).map((use) => ({
+        resourceId: use.resourceId, layout: use.layout, quantity: use.kind === 'EQUIPMENT' ? use.quantity : null, from: null, until: null }))
+    } catch {
+      // The date can still be kept without them.
+    }
+  }
   open.value = true
 }
 
@@ -72,7 +102,8 @@ async function run(action) {
 }
 
 const place = () => run(() => bookingsService.hold(props.quote.id, fromLocalInput(until.value),
-  agreed.value ? null : fromLocalInput(startsAt.value), agreed.value ? null : fromLocalInput(endsAt.value)))
+  agreed.value ? null : fromLocalInput(startsAt.value), agreed.value ? null : fromLocalInput(endsAt.value),
+  ...(picked.value.length ? [{ serviceId: null, place: null, travelMinutes: null, guests: null, resources: picked.value }] : [])))
 
 async function release() {
   if (await confirmDialog(t('deals.hold.releaseConfirm'), { confirmLabel: t('deals.hold.release') })) {

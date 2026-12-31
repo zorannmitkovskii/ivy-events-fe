@@ -4,6 +4,7 @@
 
     <p v-if="error" class="error">{{ error }}</p>
 
+    <PlanConflicts ref="conflicts" @open="openDay" />
     <VendorCalendarOverview v-model:view="view" />
 
     <MonthCalendar
@@ -132,6 +133,8 @@
             </div>
           </div>
 
+          <BookingPlan v-if="booking.status !== 'CANCELLED'" class="who" :booking-id="booking.id" @changed="conflicts?.load()" />
+
           <!-- Agreed through an offer: both sides have to hear about a change,
                so it is made in the conversation and not here. -->
           <div v-if="booking.agreed" class="booking-actions agreed" data-testid="agreed-booking">
@@ -189,6 +192,8 @@ import MonthCalendar from "@/components/vendor/MonthCalendar.vue";
 import VendorCalendarOverview from "@/components/vendor/VendorCalendarOverview.vue";
 import VendorScheduleForm from "@/components/vendor/VendorScheduleForm.vue";
 import CalendarFeedLink from "@/components/vendor/CalendarFeedLink.vue";
+import BookingPlan from "@/components/vendor/resources/BookingPlan.vue";
+import PlanConflicts from "@/components/vendor/resources/PlanConflicts.vue";
 import { usePrivileges } from "@/composables/usePrivileges";
 import { privilegeForRoute } from "@/router/vendorTabs";
 import { vendorPortalService, vendorAvailabilityService } from "@/services/vendorPortal.service";
@@ -393,6 +398,16 @@ async function reloadCurrentWindow() {
 function onSelectDay(date, dayBookings) {
   selectedDate.value = date;
   selectedBookings.value = dayBookings;
+}
+
+const conflicts = ref(null);
+
+/** From the list of conflicts; the day is drawn from what the month already holds. */
+async function openDay(startsAt) {
+  const day = new Date(startsAt);
+  selectedDate.value = day;
+  if (!bookings.value.some((booking) => dayKey(new Date(booking.startsAt)) === dayKey(day))) await reload();
+  refreshSelection();
 }
 
 function clearSelection() {

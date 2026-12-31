@@ -39,6 +39,10 @@
       </button>
     </template>
 
+    <BookingPlan v-if="side === 'vendor' && !ended && can('vendor:calendar')" :booking-id="booking.id" />
+
+    <BookingAmounts v-if="booking.clientConfirmedAt && !ended" :booking-id="booking.id" :side="side" />
+
     <DateChanges v-if="booking.clientConfirmedAt && !ended && booking.stage !== 'COMPLETED'" :changes="changes" :side="side" :term="booking" can-ask :busy="busy" @ask="askDate" @answer="answerDate" />
 
     <p v-if="error" class="booking__error" role="alert">{{ error }}</p>
@@ -77,8 +81,11 @@
 <script setup>
 import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import BookingAmounts from '@/components/deals/BookingAmounts.vue'
 import DateChanges from '@/components/deals/DateChanges.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import BookingPlan from '@/components/vendor/resources/BookingPlan.vue'
+import { usePrivileges } from '@/composables/usePrivileges'
 import { bookingsService } from '@/services/bookings.service'
 import { getErrorMessage } from '@/services/apiError'
 import { confirmDialog } from '@/composables/useConfirm'
@@ -100,6 +107,7 @@ const DAY_MS = 86400000
 
 const { t, te, locale } = useI18n()
 const formId = useId()
+const { can } = usePrivileges()
 const busy = ref(false)
 const error = ref('')
 const installments = ref([])

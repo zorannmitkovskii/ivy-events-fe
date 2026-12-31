@@ -19,8 +19,8 @@ export const bookingsService = {
   },
 
   /** Keeps the date for the client of this offer until `until`; again moves the hour. */
-  hold(quoteId, until, startsAt = null, endsAt = null) {
-    return api.post(`/quotes/${at(quoteId)}/hold`, { until, startsAt, endsAt })
+  hold(quoteId, until, startsAt = null, endsAt = null, plan = null) {
+    return api.post(`/quotes/${at(quoteId)}/hold`, { until, startsAt, endsAt, ...(plan && { plan }) })
   },
 
   releaseHold(quoteId) {
