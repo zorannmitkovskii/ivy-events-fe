@@ -350,6 +350,10 @@ const routes = [
           { path: "tasks", name: "agency.tasks", component: () => import("@/pages/dashboard/AgencyTasksPage.vue") },
           { path: "vendors", name: "agency.vendors", component: () => import("@/pages/dashboard/AgencyVendorsPage.vue") },
           { path: "reports", name: "agency.reports", component: () => import("@/pages/dashboard/AgencyReportsPage.vue"), meta: { requiresAgency: true } },
+          ...["requests"].map((kind) => ({
+            path: `reports/${kind}`, name: `agency.reports.${kind}`, props: { kind },
+            component: () => import("@/pages/dashboard/AgencyFiguresPage.vue"), meta: { requiresAgency: true },
+          })),
           // The agency's public site: layout, copy, portfolio, tags, address.
           // The owner's alone — the server refuses a member too.
           { path: "site", name: "agency.site.edit", component: () => import("@/pages/dashboard/AgencySiteEditorPage.vue"), meta: { requiresAgency: true } },

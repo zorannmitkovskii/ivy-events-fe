@@ -7,6 +7,7 @@
         </button>
       </template>
     </PageHead>
+    <ReportTabs current="agency.reports" />
 
     <form class="report-filters" @submit.prevent>
       <label><span>{{ t('agencyScreens.reports.from') }}</span><input v-model="filters.dateFrom" type="date" :max="filters.dateTo || undefined" data-testid="report-from" /></label>
@@ -114,6 +115,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
+import ReportTabs from '@/components/agency/reports/ReportTabs.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -210,6 +212,7 @@ function saveFile(blob, filename) {
 </script>
 
 <style scoped src="../../components/agency/agency-panels.css"></style>
+<style scoped src="../../components/agency/reports/report-filters.css"></style>
 
 <style scoped>
 /* `.kpis`, `.kpi` and `.card` are the design's, in `ivy/dash.css`. */
@@ -221,44 +224,6 @@ a.kpi {
   color: inherit;
   font-family: var(--ui);
   text-decoration: none;
-}
-
-.report-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.report-filters label {
-  display: grid;
-  flex: 1 1 150px;
-  gap: 6px;
-  max-width: 260px;
-  color: var(--ink-3);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.report-filters input,
-.report-filters select {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 400;
-}
-
-.presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .quiet-note.period {

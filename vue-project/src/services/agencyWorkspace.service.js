@@ -8,6 +8,8 @@ import { api } from "@/services/api";
  * assist on and the work assigned to them. The server decides which from the
  * token — nothing sent from here can widen it.
  */
+const filled = (params) => Object.fromEntries(Object.entries(params).filter(([, value]) => value));
+
 export const agencyWorkspaceService = {
   /** @param range how many days ahead "this week" looks: 7 or 14 on the screen */
   home(range = 7) {
@@ -29,6 +31,11 @@ export const agencyWorkspaceService = {
       if (value !== undefined && value !== null && value !== "") params[key] = value;
     }
     return api.get("/analytics/agency/events/export", { params, responseType: "blob" });
+  },
+
+  /** Owner only: requests by source and organizer; `from` and `to` are days a request came (AG-119). */
+  conversion(period) {
+    return api.get("/analytics/agency/reports/conversion", { params: filled(period) });
   },
 
   /** Every task on the viewer's agency events, with who has each one, the team and the events. */

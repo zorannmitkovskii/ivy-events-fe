@@ -12093,5 +12093,36 @@
     "checked": "Last check: {when}",
     "release": "Turn the domain off",
     "askRelease": "Turn {domain} off? The page stops opening there at once. The Ivy address stays."
+  },
+  "agencyFigures": {
+    "tabs": "Reports",
+    "events": "Events",
+    "total": "Total",
+    "show": "Show what",
+    "hide": "Hide",
+    "organizer": "Organizer",
+    "nobody": "No organizer",
+    "left": "No longer in the team",
+    "needsPeriod": "Choose a first and a last day.",
+    "requests": {
+      "tab": "Requests",
+      "subtitle": "How many requests become clients, by source and by organizer.",
+      "choice": "Source",
+      "allChoices": "All sources",
+      "explained": "The period counts the day the request was received, for every column. Conversion is won out of decided requests (won and lost); open ones stand apart. A dash means nothing is decided yet.",
+      "empty": "No requests received in this period.",
+      "bySource": "By source",
+      "byOrganizer": "By organizer",
+      "noSource": "No source written",
+      "received": "Received",
+      "offered": "With an offer",
+      "open": "Open",
+      "won": "Won",
+      "lost": "Lost",
+      "percent": "Conversion",
+      "averageDays": "Average days to decide",
+      "came": "received {day}",
+      "decided": "decided {day}"
+    }
   }
 }

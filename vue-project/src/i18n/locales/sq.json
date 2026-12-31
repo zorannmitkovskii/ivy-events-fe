@@ -12093,5 +12093,36 @@
     "checked": "Kontrolli i fundit: {when}",
     "release": "Çaktivizo domenin",
     "askRelease": "Të çaktivizohet {domain}? Faqja menjëherë nuk hapet më aty. Adresa e Ivy mbetet."
+  },
+  "agencyFigures": {
+    "tabs": "Raportet",
+    "events": "Ngjarjet",
+    "total": "Gjithsej",
+    "show": "Shfaq nga çfarë",
+    "hide": "Fshih",
+    "organizer": "Organizatori",
+    "nobody": "Pa organizator",
+    "left": "Nuk është më në ekip",
+    "needsPeriod": "Zgjidhni datën e fillimit dhe të mbarimit.",
+    "requests": {
+      "tab": "Kërkesat",
+      "subtitle": "Sa kërkesa bëhen klientë, sipas burimit dhe organizatorit.",
+      "choice": "Burimi",
+      "allChoices": "Të gjitha burimet",
+      "explained": "Periudha llogaritet sipas ditës kur është pranuar kërkesa, për të gjitha kolonat. Konvertimi është i fituara nga kërkesat e mbyllura (të fituara dhe të humbura); të hapurat janë veçmas. Vija do të thotë se ende asgjë nuk është mbyllur.",
+      "empty": "Nuk ka kërkesa të pranuara në këtë periudhë.",
+      "bySource": "Sipas burimit",
+      "byOrganizer": "Sipas organizatorit",
+      "noSource": "Pa burim të shënuar",
+      "received": "Të pranuara",
+      "offered": "Me ofertë",
+      "open": "Të hapura",
+      "won": "Të fituara",
+      "lost": "Të humbura",
+      "percent": "Konvertimi",
+      "averageDays": "Mesatarja e ditëve deri në vendim",
+      "came": "pranuar më {day}",
+      "decided": "mbyllur më {day}"
+    }
   }
 }
