@@ -6308,7 +6308,7 @@
   },
   "agencyCalendar": {
     "title": "Calendar",
-    "subtitle": "Every event the agency runs, month by month.",
+    "subtitle": "Events, deadlines, vendor appointments, meetings and payments in one place.",
     "previous": "Previous",
     "next": "Next",
     "today": "Today",
@@ -6316,15 +6316,11 @@
     "createOn": "Create an event on {day}",
     "myTitle": "My calendar",
     "schedule": "Schedule",
-    "scheduleHint": "Events and their deadlines on one calendar.",
+    "scheduleHint": "Days and hours are in the agency’s time zone.",
     "viewLabel": "View",
     "month": "Month",
     "thisWeek": "This week",
-    "weekEmpty": "No events or deadlines in the next 7 days.",
-    "kind": {
-      "event": "Event",
-      "task": "Deadline"
-    },
+    "weekEmpty": "Nothing is planned for these 7 days.",
     "kpi": {
       "events": "Events on the calendar",
       "eventsNote": "Limited by role",
@@ -6335,6 +6331,37 @@
       "month": "Month",
       "monthNote": "Use the arrows to change it",
       "draftsNote": "{n} draft included | {n} drafts included"
+    },
+    "overdue": "Overdue",
+    "cancelled": "Cancelled",
+    "more": "+ {n} more",
+    "records": "{n} record | {n} records",
+    "monthEmpty": "Nothing is planned for this month.",
+    "noneLeft": "No records match the filters in this period.",
+    "kinds": {
+      "EVENT": "Event",
+      "TASK": "Task deadline",
+      "BOOKING": "Vendor appointment",
+      "MEETING": "Meeting",
+      "PAYMENT": "Payment"
+    },
+    "filters": {
+      "kind": "Record type",
+      "allKinds": "All types",
+      "event": "Event",
+      "allEvents": "All events",
+      "person": "Organizer",
+      "everyone": "All organizers",
+      "unnamed": "No name",
+      "due": "Deadline",
+      "anyDue": "Any deadline",
+      "dues": {
+        "overdue": "Overdue",
+        "week": "Next 7 days",
+        "risk": "Next {days} days"
+      },
+      "drafts": "Show drafts",
+      "clear": "Clear filters"
     }
   },
   "agencyTasks": {

@@ -6308,7 +6308,7 @@
   },
   "agencyCalendar": {
     "title": "Kalendari",
-    "subtitle": "Të gjitha ngjarjet e agjencisë, muaj pas muaji.",
+    "subtitle": "Evente, afate, termine me furnitorë, takime dhe pagesa në një vend.",
     "previous": "I mëparshmi",
     "next": "Tjetri",
     "today": "Sot",
@@ -6316,15 +6316,11 @@
     "createOn": "Create an event on {day}",
     "myTitle": "Kalendari im",
     "schedule": "Orari",
-    "scheduleHint": "Ngjarjet dhe afatet në të njëjtin kalendar.",
+    "scheduleHint": "Ditët dhe orët janë sipas zonës kohore të agjencisë.",
     "viewLabel": "Pamja",
     "month": "Muaji",
     "thisWeek": "Këtë javë",
-    "weekEmpty": "Asnjë ngjarje apo afat në 7 ditët e ardhshme.",
-    "kind": {
-      "event": "Ngjarje",
-      "task": "Afat"
-    },
+    "weekEmpty": "Asgjë e planifikuar për këto 7 ditë.",
     "kpi": {
       "events": "Ngjarje në kalendar",
       "eventsNote": "E kufizuar sipas rolit",
@@ -6335,6 +6331,37 @@
       "month": "Muaji",
       "monthNote": "Shigjetat e ndryshojnë muajin",
       "draftsNote": "Përfshirë {n} draft | Përfshirë {n} drafte"
+    },
+    "overdue": "Me vonesë",
+    "cancelled": "I anuluar",
+    "more": "+ edhe {n}",
+    "records": "{n} regjistrim | {n} regjistrime",
+    "monthEmpty": "Asgjë e planifikuar për këtë muaj.",
+    "noneLeft": "Asnjë regjistrim për filtrat e zgjedhur në këtë periudhë.",
+    "kinds": {
+      "EVENT": "Event",
+      "TASK": "Afat detyre",
+      "BOOKING": "Termin me furnitor",
+      "MEETING": "Takim",
+      "PAYMENT": "Pagesë"
+    },
+    "filters": {
+      "kind": "Lloji",
+      "allKinds": "Të gjitha llojet",
+      "event": "Eventi",
+      "allEvents": "Të gjitha eventet",
+      "person": "Organizatori",
+      "everyone": "Të gjithë organizatorët",
+      "unnamed": "Pa emër",
+      "due": "Afati",
+      "anyDue": "Të gjitha afatet",
+      "dues": {
+        "overdue": "Afat i kaluar",
+        "week": "7 ditët e ardhshme",
+        "risk": "{days} ditët e ardhshme"
+      },
+      "drafts": "Shfaq draftet",
+      "clear": "Pastro filtrat"
     }
   },
   "agencyTasks": {

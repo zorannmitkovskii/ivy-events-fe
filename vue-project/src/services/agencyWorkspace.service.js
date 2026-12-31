@@ -36,6 +36,11 @@ export const agencyWorkspaceService = {
     return api.get("/analytics/agency/tasks");
   },
 
+  /** Events, deadlines and appointments on one calendar, in the agency's zone (AG-59). */
+  calendar() {
+    return api.get("/analytics/agency/calendar");
+  },
+
   /**
    * @param filters q, status, withinDays, and leadId (owner) or myRole (member).
    *     Empty values are left out: a blank enum reaches Spring as a 400.
