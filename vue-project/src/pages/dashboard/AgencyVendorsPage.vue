@@ -20,7 +20,7 @@
     <section v-if="isOwner" class="card engagements" aria-labelledby="vendor-engagements">
       <div class="engagements-head">
         <div>
-          <h2 id="vendor-engagements">{{ t('agencyScreens.vendors.engagements') }}</h2>
+          <h2 id="vendor-engagements">{{ t(`agencyScreens.vendors.heading.${statusFilter}`) }}</h2>
           <p class="lede">{{ t('agencyScreens.vendors.engagementsHint') }}</p>
         </div>
         <div v-if="!engagementsFailed" class="status-filter" role="group" :aria-label="t('agencyScreens.vendors.statusLabel')">
@@ -43,8 +43,10 @@
           <div>
             <b>{{ engagement.vendorName }}</b>
             <small>{{ engagementLine(engagement) }}</small>
+            <small v-if="engagement.status === 'HELD' && engagement.holdUntil">{{ t('deals.heldUntil', { when: momentText(engagement.holdUntil, locale) }) }}</small>
+            <router-link v-if="engagement.eventId" class="to-event" :to="{ path: `/${lang}/dashboard/events/quotes`, query: { eventId: engagement.eventId } }">{{ t('agencyScreens.vendors.openEvent') }}</router-link>
           </div>
-          <span :class="['pill', STATUS_TONE[engagement.status]]">{{ t(`agencyScreens.vendors.status.${engagement.status}`) }}</span>
+          <span :class="['pill', STATUS_TONE[standing(engagement)]]">{{ t(`agencyScreens.vendors.status.${standing(engagement)}`) }}</span>
         </li>
       </ul>
       <p v-else class="lane-empty">{{ t(`agencyScreens.vendors.none.${statusFilter}`) }}</p>
@@ -118,6 +120,8 @@ import { useAgencyRole } from '@/composables/useAgencyRole'
 import { usePrivileges } from '@/composables/usePrivileges'
 import AgencyOwnVendors from '@/components/agency/AgencyOwnVendors.vue'
 import { formatDay } from '@/utils/agencyFormat.js'
+import { momentText } from '@/composables/useAdminNames'
+import { termText } from '@/utils/termText'
 
 /*
   The suppliers an agency books from, inside the console rather than out on the
@@ -149,8 +153,10 @@ const cities = ref([])
 const city = ref('')
 const { has, load: askWhatIsPublic } = usePublicContent()
 
-const STATUS_FILTERS = ['ALL', 'HELD', 'CONFIRMED', 'CANCELLED']
-const STATUS_TONE = { HELD: 'amber', CONFIRMED: 'green', CANCELLED: 'slate' }
+const STATUS_FILTERS = ['ALL', 'HELD', 'CONFIRMED', 'CANCELLED', 'EXPIRED']
+/** Nobody called off a date whose holding time ran out (VD-24). */
+const standing = (engagement) => (engagement.stage === 'EXPIRED' ? 'EXPIRED' : engagement.status)
+const STATUS_TONE = { EXPIRED: 'slate', HELD: 'amber', CONFIRMED: 'green', CANCELLED: 'slate' }
 
 /**
  * Every booking on the agency's events — held, confirmed and cancelled — for
@@ -178,14 +184,17 @@ async function loadEngagements() {
 const shownEngagements = computed(() =>
   statusFilter.value === 'ALL'
     ? engagements.value
-    : engagements.value.filter((engagement) => engagement.status === statusFilter.value),
+    : engagements.value.filter((engagement) => standing(engagement) === statusFilter.value),
 )
 
 const countOf = (status) =>
-  status === 'ALL' ? engagements.value.length : engagements.value.filter((e) => e.status === status).length
+  status === 'ALL' ? engagements.value.length : engagements.value.filter((e) => standing(e) === status).length
 
 function engagementLine(engagement) {
-  const date = engagement.eventDate ? formatDay(engagement.eventDate, locale.value) : ''
+  // The vendor's own term once there is one, the same hours the calendar and the event show.
+  const date = engagement.startsAt
+    ? termText(engagement.startsAt, engagement.endsAt, locale.value)
+    : engagement.eventDate ? formatDay(engagement.eventDate, locale.value) : ''
   return [engagement.title, engagement.eventName, date].filter(Boolean).join(' · ')
 }
 
@@ -272,6 +281,8 @@ async function load() {
 <style scoped src="../../components/agency/agency-panels.css"></style>
 
 <style scoped>
+.to-event { display: inline-flex; align-items: center; min-height: 44px; color: var(--ivy); font-size: 14px; }
+
 /* `.toolbar`, `.vcards`, `.vcard`, `.av` and `.chip` are the design's, in
    `ivy/dash.css`. Local: the owner's engagements panel and the two filters —
    a search and a category select, as the 2026 agency design has them. */

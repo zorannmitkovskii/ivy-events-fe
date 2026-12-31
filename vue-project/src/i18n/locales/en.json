@@ -8097,15 +8097,25 @@
         "ALL": "All",
         "HELD": "Awaiting confirmation",
         "CONFIRMED": "Confirmed",
-        "CANCELLED": "Cancelled"
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired"
       },
       "none": {
         "ALL": "No engagements.",
         "HELD": "No vendor is waiting to confirm.",
         "CONFIRMED": "No confirmed engagements.",
-        "CANCELLED": "No cancelled engagements."
+        "CANCELLED": "No cancelled engagements.",
+        "EXPIRED": "No expired holds."
       },
-      "engagementsError": "The engagements could not be loaded."
+      "engagementsError": "The engagements could not be loaded.",
+      "heading": {
+        "ALL": "All engagements",
+        "HELD": "Engagements awaiting confirmation",
+        "CONFIRMED": "Confirmed engagements",
+        "CANCELLED": "Cancelled engagements",
+        "EXPIRED": "Expired holds"
+      },
+      "openEvent": "Open the event"
     },
     "team": {
       "title": "Team",

@@ -8097,15 +8097,25 @@
         "ALL": "Të gjitha",
         "HELD": "Pret konfirmim",
         "CONFIRMED": "I konfirmuar",
-        "CANCELLED": "I anuluar"
+        "CANCELLED": "I anuluar",
+        "EXPIRED": "I skaduar"
       },
       "none": {
         "ALL": "Nuk ka angazhime.",
         "HELD": "Asnjë furnitor nuk pret konfirmim.",
         "CONFIRMED": "Nuk ka angazhime të konfirmuara.",
-        "CANCELLED": "Nuk ka angazhime të anuluara."
+        "CANCELLED": "Nuk ka angazhime të anuluara.",
+        "EXPIRED": "Nuk ka mbajtje të skaduara."
       },
-      "engagementsError": "Angazhimet nuk u ngarkuan."
+      "engagementsError": "Angazhimet nuk u ngarkuan.",
+      "heading": {
+        "ALL": "Të gjitha angazhimet",
+        "HELD": "Angazhime që presin konfirmim",
+        "CONFIRMED": "Angazhime të konfirmuara",
+        "CANCELLED": "Angazhime të anuluara",
+        "EXPIRED": "Mbajtje të skaduara"
+      },
+      "openEvent": "Hape ngjarjen"
     },
     "team": {
       "title": "Ekipi",
