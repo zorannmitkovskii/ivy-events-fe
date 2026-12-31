@@ -162,17 +162,18 @@ describe('vendors', () => {
     expect(await emptyFor('Cancelled')).toBe('No cancelled engagements.')
   })
 
-  it('shows one of each status under its own filter, and all three under "all"', async () => {
+  it('shows one of each status under its own filter, and all of them under "all"', async () => {
     roles.add('AGENCY')
-    mocks.vendors.mockResolvedValue({ data: { engagements: ['HELD', 'CONFIRMED', 'CANCELLED'].map((status) => (
-      { bookingId: status, vendorName: `Vendor ${status}`, title: 'Фото', eventName: 'Forum', status })) } })
+    mocks.vendors.mockResolvedValue({ data: { engagements: ['HELD', 'CONFIRMED', 'CANCELLED', 'EXPIRED'].map((status) => (
+      // The server keeps a lapsed hold among the cancelled, told apart by its stage.
+      { bookingId: status, vendorName: `Vendor ${status}`, title: 'Фото', eventName: 'Forum', status: status === 'EXPIRED' ? 'CANCELLED' : status, stage: status })) } })
     const wrapper = await render(AgencyVendorsPage)
     const buttons = wrapper.findAll('.status-filter button')
-    expect(buttons.map((b) => b.find('b').text())).toEqual(['3', '1', '1', '1'])
+    expect(buttons.map((b) => b.find('b').text())).toEqual(['4', '1', '1', '1', '1'])
 
     await buttons[0].trigger('click')
-    expect(new Set(wrapper.findAll('.engagements .line b').map((b) => b.text())).size).toBe(3)
-    for (const [i, status] of ['HELD', 'CONFIRMED', 'CANCELLED'].entries()) {
+    expect(new Set(wrapper.findAll('.engagements .line b').map((b) => b.text())).size).toBe(4)
+    for (const [i, status] of ['HELD', 'CONFIRMED', 'CANCELLED', 'EXPIRED'].entries()) {
       await buttons[i + 1].trigger('click')
       expect(wrapper.findAll('.engagements .line b').map((b) => b.text())).toEqual([`Vendor ${status}`])
     }

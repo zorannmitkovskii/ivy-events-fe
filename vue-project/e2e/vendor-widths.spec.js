@@ -118,7 +118,7 @@ for (const width of WIDTHS) {
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(cancel).toBeFocused()
     await expect(page).toHaveURL(/inquiry=i-1/)
-    await expect(page.getByTestId('booking-stage')).toHaveText('Датумот е задржан')
+    await expect(page.getByTestId('booking-stage')).toHaveText('Чека потврда')
     // Said in words, not only by a colour.
     await expect(page.getByTestId('confirm-booking')).toHaveText('Потврди го датумот')
   })

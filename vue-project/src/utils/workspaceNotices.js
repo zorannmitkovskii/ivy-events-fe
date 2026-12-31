@@ -10,7 +10,9 @@ export const KINDS = ['ASSIGNMENT', 'SCHEDULE', 'DEADLINE', 'REQUEST', 'APPROVAL
 const inEvent = (section) => (params) => (params.eventId ? { path: `dashboard/events/${section}`, query: { eventId: params.eventId } } : null)
 const overview = inEvent('overview')
 const task = (params) => (params.taskId ? { path: 'agency/tasks', query: { task: params.taskId } } : inEvent('tasks')(params))
-const vendorInbox = () => ({ path: 'vendor/inbox' })
+const vendorInbox = (params) => ({ path: 'vendor/inbox', ...(params?.inquiryId && { query: { inquiry: params.inquiryId } }) })
+/** The same news goes to either side of a deal; each opens it on its own screen (VD-26). */
+const deal = (params) => (params.forVendor ? vendorInbox(params) : inEvent('quotes')(params))
 
 const NOTICES = {
   TASK_GIVEN: ['ASSIGNMENT', task],
@@ -46,6 +48,14 @@ const NOTICES = {
   APPROVAL_REFUSED: ['APPROVAL', inEvent('approvals')],
   OFFER_ACCEPTED: ['APPROVAL', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],
   OFFER_RETURNED: ['APPROVAL', (params) => ({ path: 'agency/pipeline', query: { lead: params.leadId } })],
+  INQUIRY_MESSAGE: ['REQUEST', deal],
+  BOOKING_DATE_ASKED: ['REQUEST', deal],
+  BOOKING_HOLD_PLACED: ['REQUEST', deal],
+  BOOKING_HOLD_ENDED: ['SCHEDULE', deal],
+  BOOKING_CANCELLED: ['SCHEDULE', deal],
+  QUOTE_RETURNED: ['APPROVAL', deal],
+  BOOKING_DATE_ACCEPTED: ['APPROVAL', deal],
+  BOOKING_DATE_DECLINED: ['APPROVAL', deal],
   QUOTE_ACCEPTED: ['APPROVAL', vendorInbox],
   QUOTE_DECLINED: ['APPROVAL', vendorInbox],
   BOOKING_CONFIRMED_VENDOR: ['APPROVAL', vendorInbox],

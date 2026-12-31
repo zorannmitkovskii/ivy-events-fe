@@ -48,6 +48,7 @@ async function stub(page, state) {
       return answer(state.quote)
     }
     if (path === `/inquiries/${INQUIRY}/quotes`) return answer(state.quote ? [state.quote] : [])
+    if (path === '/vendor-portal/quotes/preview') return answer({ subtotal: 30000, tax: 0, total: 30000 })
     if (path === `/inquiries/${INQUIRY}/booking`) return answer(state.booking)
     if (path === '/bookings/b-1/confirm/vendor') {
       state.booking = { ...state.booking, stage: 'CONFIRMED', vendorConfirmedAt: '2026-12-21T11:00:00Z' }
@@ -76,7 +77,7 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 850 }], ['pho
     await page.getByTestId('accept-q-1').click()
     await page.screenshot({ path: info.outputPath('ask.png') })
     await page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Прифати ја цената' }).click()
-    await expect(page.getByTestId('booking-stage')).toHaveText('Задржано, се бара аванс')
+    await expect(page.getByTestId('booking-stage')).toHaveText('Чека потврда')
     await expect(page.locator('[role=dialog], [role=alertdialog]')).toHaveCount(0)
     await expect(page.getByTestId('accept-q-1')).toHaveCount(0)
     expect(calls.map((call) => call.path)).toContain('/quotes/q-1/accept')
@@ -94,6 +95,9 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 850 }], ['pho
     await page.getByTestId('item-description-0').fill('Фотографија')
     await page.getByTestId('item-price-0').fill('30000')
     await page.screenshot({ path: info.outputPath('editor.png'), fullPage: true })
+    await page.getByTestId('preview-quote').click()
+    await expect(page.getByTestId('offer-total')).toContainText('30.000')
+    await page.screenshot({ path: info.outputPath('preview.png'), fullPage: true })
     await page.getByTestId('send-quote').click()
     await expect(page.getByTestId('vendor-quote-panel')).toContainText('Понуда чека одлука')
     expect(calls.find((call) => call.path.endsWith('/quotes')).body.items[0].unitPrice).toBe(30000)
@@ -106,10 +110,11 @@ test('the vendor confirms the held date and gets a payment plan', async ({ page 
   await stub(page, {
     vendor: true,
     quote: { ...QUOTE, status: 'ACCEPTED' },
-    booking: { id: 'b-1', title: 'Цел ден', startsAt: '2027-06-12T14:00:00Z', stage: 'DEPOSIT_REQUIRED', vendorConfirmedAt: null },
+    booking: { id: 'b-1', title: 'Цел ден', startsAt: '2027-06-12T14:00:00Z', status: 'HELD', stage: 'DEPOSIT_REQUIRED', clientConfirmedAt: '2026-12-21T10:00:00Z', vendorConfirmedAt: null },
   })
   await page.goto('/mk/vendor/inbox')
   await page.getByTestId('confirm-booking').click()
+  await page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Потврди го датумот' }).click()
   await expect(page.getByTestId('booking-stage')).toHaveText('Потврдено')
   await page.getByTestId('build-plan').click()
   await expect(page.getByTestId('payment-plan')).toContainText('Аванс')
@@ -125,3 +130,33 @@ test('the bell tells the couple about a new offer and leads to it', async ({ pag
   await expect(page).toHaveURL(/events\/quotes/)
   await expect(page.getByTestId('accept-q-1')).toBeVisible()
 })
+
+for (const [name, viewport] of [['desktop', { width: 1280, height: 850 }], ['phone', { width: 390, height: 844 }]]) {
+  test(`a client without an account answers on the link (${name})`, async ({ page }, info) => {
+    await page.setViewportSize(viewport)
+    await page.addInitScript(() => localStorage.setItem('cookie_consent', 'rejected'))
+    const view = { vendorName: 'Студио Светлина', clientName: 'Ана', versions: [{ ...QUOTE, travelAmount: 500, total: 30500, terms: 'Авансот не се враќа.', startsAt: '2027-06-12T14:00:00Z', endsAt: '2027-06-13T00:00:00Z' }], booking: null, dateChanges: [] }
+    let asked = null
+    await page.route('**/v1/api/**', (route) => {
+      const request = route.request()
+      const path = new URL(request.url()).pathname.replace('/v1/api', '')
+      const answer = (data) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data }) })
+      if (path === '/public/offers/tajna') return answer(view)
+      if (path === '/public/offers/tajna/correction') {
+        asked = request.postDataJSON()
+        return answer({ ...view, versions: [{ ...view.versions[0], status: 'CORRECTION', decisionNote: asked.note }] })
+      }
+      return answer([])
+    })
+    await page.goto('/mk/offer/tajna')
+    await expect(page.getByTestId('offer-total')).toContainText('30.500')
+    await page.screenshot({ path: info.outputPath('offer.png'), fullPage: true })
+    await page.getByTestId('correct-q-1').click()
+    await page.getByLabel('Што да се смени?').fill('Без превоз, молам.')
+    await page.screenshot({ path: info.outputPath('correct.png') })
+    await page.getByTestId('answer-confirm').click()
+    await expect(page.getByTestId('offer-status')).toHaveText('Побарана измена')
+    expect(asked).toEqual({ quoteId: 'q-1', note: 'Без превоз, молам.' })
+    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
+  })
+}

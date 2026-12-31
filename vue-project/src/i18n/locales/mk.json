@@ -5181,7 +5181,16 @@
       "VENDOR_DRAFT_APPROVED": "Одобрени измени на профил",
       "VENDOR_DRAFT_RETURNED": "Вратени измени на профил",
       "VENDOR_WITHDRAWN": "Повлечен профил на добавувач",
-      "VENDOR_REPUBLISHED": "Повторно објавен профил на добавувач"
+      "VENDOR_REPUBLISHED": "Повторно објавен профил на добавувач",
+      "VENDOR_SCHEDULE_SAVED": "Сменето работно време",
+      "VENDOR_QUOTE_DECLINED": "Одбиена понуда",
+      "VENDOR_QUOTE_RETURNED": "Понуда вратена за измена",
+      "VENDOR_HOLD_PLACED": "Задржан термин",
+      "VENDOR_HOLD_RELEASED": "Ослободен задржан термин",
+      "VENDOR_DATE_CHANGE_ASKED": "Предложен нов термин",
+      "VENDOR_DATE_CHANGE_ACCEPTED": "Прифатен нов термин",
+      "VENDOR_DATE_CHANGE_DECLINED": "Одбиен нов термин",
+      "VENDOR_DATE_CHANGE_WITHDRAWN": "Повлечен предлог за термин"
     },
     "entities": {
       "event": "Настан",
@@ -7799,7 +7808,7 @@
           "BOOKING_CANCELLED": "резервацијата е откажана"
         }
       },
-      "recipient": "Го пишеш на",
+      "recipient": "Пишуваш на",
       "askedBy": {
         "ORGANIZER": "организатор на настанот",
         "AGENCY": "агенција",
@@ -8380,7 +8389,15 @@
       "OFFER_RETURNED": "Клиентот бара измена на понудата: {name}, верзија {version}",
       "CLIENT_MESSAGE": "{name} ви пиша за „{title}“",
       "CLIENT_GUEST_CHANGE": "{name} предлага промена кај гостите на „{eventName}“",
-      "VENDOR_CANCELLED": "{vendorName} откажа: {service}"
+      "VENDOR_CANCELLED": "{vendorName} откажа: {service}",
+      "INQUIRY_MESSAGE": "{who} ви пиша за барањето",
+      "QUOTE_RETURNED": "{who} бара измена на понудата: {title}",
+      "BOOKING_HOLD_PLACED": "{who} го задржа терминот за вас до {until}",
+      "BOOKING_HOLD_ENDED": "Терминот повеќе не е задржан: {title} ({who})",
+      "BOOKING_DATE_ASKED": "{who} предлага нов термин: {date} ({title})",
+      "BOOKING_DATE_ACCEPTED": "{who} го прифати новиот термин: {date} ({title})",
+      "BOOKING_DATE_DECLINED": "{who} не го прифати новиот термин: {title}",
+      "BOOKING_CANCELLED": "{who} ја откажа резервацијата: {title}"
     },
     "kinds": {
       "ASSIGNMENT": "Доделено",

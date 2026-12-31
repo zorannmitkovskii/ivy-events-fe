@@ -5181,7 +5181,16 @@
       "VENDOR_DRAFT_APPROVED": "Ndryshimet e profilit u miratuan",
       "VENDOR_DRAFT_RETURNED": "Ndryshimet e profilit u kthyen",
       "VENDOR_WITHDRAWN": "Profili i ofruesit u tërhoq",
-      "VENDOR_REPUBLISHED": "Profili i ofruesit u ripublikua"
+      "VENDOR_REPUBLISHED": "Profili i ofruesit u ripublikua",
+      "VENDOR_SCHEDULE_SAVED": "Orari i punës u ndryshua",
+      "VENDOR_QUOTE_DECLINED": "Oferta u refuzua",
+      "VENDOR_QUOTE_RETURNED": "Oferta u kthye për ndryshim",
+      "VENDOR_HOLD_PLACED": "Termini u mbajt",
+      "VENDOR_HOLD_RELEASED": "Termini i mbajtur u lirua",
+      "VENDOR_DATE_CHANGE_ASKED": "U propozua termin i ri",
+      "VENDOR_DATE_CHANGE_ACCEPTED": "Termini i ri u pranua",
+      "VENDOR_DATE_CHANGE_DECLINED": "Termini i ri u refuzua",
+      "VENDOR_DATE_CHANGE_WITHDRAWN": "Propozimi i terminit u tërhoq"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8380,7 +8389,15 @@
       "OFFER_RETURNED": "Klienti kërkon ndryshim të ofertës: {name}, versioni {version}",
       "CLIENT_MESSAGE": "{name} ju shkroi për „{title}“",
       "CLIENT_GUEST_CHANGE": "{name} propozon ndryshim te të ftuarit e „{eventName}“",
-      "VENDOR_CANCELLED": "{vendorName} anuloi: {service}"
+      "VENDOR_CANCELLED": "{vendorName} anuloi: {service}",
+      "INQUIRY_MESSAGE": "{who} ju shkroi për kërkesën",
+      "QUOTE_RETURNED": "{who} kërkon ndryshim të ofertës: {title}",
+      "BOOKING_HOLD_PLACED": "{who} e mbajti terminin për ju deri më {until}",
+      "BOOKING_HOLD_ENDED": "Termini nuk mbahet më: {title} ({who})",
+      "BOOKING_DATE_ASKED": "{who} propozon një termin të ri: {date} ({title})",
+      "BOOKING_DATE_ACCEPTED": "{who} e pranoi terminin e ri: {date} ({title})",
+      "BOOKING_DATE_DECLINED": "{who} nuk e pranoi terminin e ri: {title}",
+      "BOOKING_CANCELLED": "{who} e anuloi rezervimin: {title}"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",

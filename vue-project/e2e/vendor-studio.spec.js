@@ -89,7 +89,7 @@ test('replying in the inbox marks the inquiry answered', async ({ page }) => {
   await page.getByPlaceholder('Write a short reply…').fill('Слободни сме.')
   await page.getByRole('button', { name: 'Send reply' }).click()
 
-  await expect(page.locator('.request').first()).toContainText('Answered')
+  await expect(page.locator('.request').first()).toContainText('answered')
   expect(calls).toContain('POST /inquiries/i-1/messages')
 })
 

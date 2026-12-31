@@ -193,6 +193,7 @@ const answers = {
 
 /** The one line that says what happens next. */
 function standing(deal) {
+  if (deal.booking && !deal.booking.vendorConfirmedAt && !['CANCELLED', 'EXPIRED'].includes(deal.booking.stage)) return t('deals.awaitsConfirmation')
   if (deal.booking) return t(`deals.stage.${deal.booking.stage || 'TENTATIVE'}`)
   if (deal.quote) return t(`deals.quoteStatus.${deal.quote.status}`)
   return t(deal.inquiryStatus === 'DECLINED' ? 'deals.vendorDeclined' : 'deals.waitingOffer')

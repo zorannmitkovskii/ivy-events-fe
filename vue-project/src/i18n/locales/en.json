@@ -5181,7 +5181,16 @@
       "VENDOR_DRAFT_APPROVED": "Profile changes approved",
       "VENDOR_DRAFT_RETURNED": "Profile changes returned",
       "VENDOR_WITHDRAWN": "Vendor profile taken down",
-      "VENDOR_REPUBLISHED": "Vendor profile published again"
+      "VENDOR_REPUBLISHED": "Vendor profile published again",
+      "VENDOR_SCHEDULE_SAVED": "Working hours changed",
+      "VENDOR_QUOTE_DECLINED": "Offer declined",
+      "VENDOR_QUOTE_RETURNED": "Offer sent back for a change",
+      "VENDOR_HOLD_PLACED": "Date held",
+      "VENDOR_HOLD_RELEASED": "Held date released",
+      "VENDOR_DATE_CHANGE_ASKED": "Another date suggested",
+      "VENDOR_DATE_CHANGE_ACCEPTED": "New date accepted",
+      "VENDOR_DATE_CHANGE_DECLINED": "New date declined",
+      "VENDOR_DATE_CHANGE_WITHDRAWN": "Date suggestion taken back"
     },
     "entities": {
       "event": "Event",
@@ -8380,7 +8389,15 @@
       "OFFER_RETURNED": "The client asks for changes to the offer: {name}, version {version}",
       "CLIENT_MESSAGE": "{name} wrote to you about “{title}”",
       "CLIENT_GUEST_CHANGE": "{name} suggests a change to the guests of “{eventName}”",
-      "VENDOR_CANCELLED": "{vendorName} cancelled: {service}"
+      "VENDOR_CANCELLED": "{vendorName} cancelled: {service}",
+      "INQUIRY_MESSAGE": "{who} wrote to you about the inquiry",
+      "QUOTE_RETURNED": "{who} asks for a change to the offer: {title}",
+      "BOOKING_HOLD_PLACED": "{who} is holding the date for you until {until}",
+      "BOOKING_HOLD_ENDED": "The date is no longer held: {title} ({who})",
+      "BOOKING_DATE_ASKED": "{who} suggests another date: {date} ({title})",
+      "BOOKING_DATE_ACCEPTED": "{who} accepted the new date: {date} ({title})",
+      "BOOKING_DATE_DECLINED": "{who} did not accept the new date: {title}",
+      "BOOKING_CANCELLED": "{who} cancelled the booking: {title}"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",

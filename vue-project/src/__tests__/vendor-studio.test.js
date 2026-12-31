@@ -103,9 +103,20 @@ describe('the vendor home', () => {
 
   it('each figure opens a list of the same scope, and one it was not given is not a zero', async () => {
     const { wrapper } = await nextOf({})
-    const targets = wrapper.findAll('.kpi').map((card) => JSON.parse(card.attributes('data-to')))
+    const targets = wrapper.findAll('.router-link.kpi').map((card) => JSON.parse(card.attributes('data-to')))
     expect(targets[0].query).toEqual({ workflow: 'NEW' })
     expect(targets[1].query).toEqual({ workflow: 'AWAITING' })
+
+    // A number for a list on this page counts exactly the rows of that list.
+    const busy = await nextOf({
+      kpis: { newInquiries: 0, awaitingReply: 0, upcomingEngagements: 1, expiringQuotes: 1, heldDates: 2, micrositePublished: true },
+      expiringQuotes: [{ quoteId: 'q-1', inquiryId: 'i-1', clientName: 'Ana', title: 'Full day', total: 500, currency: 'EUR', expiresAt: '2026-10-05T10:00:00Z' }],
+      heldDates: [{ bookingId: 'b-1', title: 'A', startsAt: '2026-10-17T09:00:00Z', holdUntil: '2026-10-06T10:00:00Z' }, { bookingId: 'b-2', title: 'B', startsAt: '2026-10-18T09:00:00Z' }],
+      nextConfirmed: { bookingId: 'b-9', title: 'Forum', startsAt: '2027-03-01T09:00:00Z' },
+    })
+    expect(busy.wrapper.findAll('[data-testid="expiring-list"] li')).toHaveLength(1)
+    expect(busy.wrapper.findAll('[data-testid="held-list"] li')).toHaveLength(2)
+    expect(busy.wrapper.get('[data-testid="next-confirmed"]').text()).toContain('Forum')
 
     const member = await nextOf({ activities: [], upcoming: [], kpis: { newInquiries: null, awaitingReply: null, upcomingEngagements: null, micrositePublished: false } })
     expect(member.wrapper.findAll('.kpi')).toHaveLength(1)
