@@ -1,170 +1,150 @@
 <template>
-  <div class="approvals-page">
-    <PageHeader :title="t('approvals.title')">
-      <template #actions>
-        <p class="sub">{{ t('approvals.subtitle') }}</p>
+  <div class="approvals">
+    <PageHeader :title="t('approvals.title')" :subtitle="t('approvals.subtitle')">
+      <template v-if="isAgencyStaff" #actions>
+        <button type="button" class="btn btn-primary" :disabled="!approvers.length" data-testid="approval-ask" @click="ask(null)">{{ t('approvals.ask') }}</button>
       </template>
     </PageHeader>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-
-    <form class="composer" @submit.prevent="ask">
-      <input v-model="draft.subjectKey" type="text" :placeholder="t('approvals.subject')" maxlength="120" required />
-      <input v-model="draft.title" type="text" :placeholder="t('approvals.subjectTitle')" maxlength="200" required />
-      <input v-model="draft.dueDate" type="date" :aria-label="t('approvals.due')" />
-      <textarea v-model="draft.description" rows="2" :placeholder="t('approvals.description')"></textarea>
-      <button class="btn" type="submit" :disabled="!canAsk">{{ t('approvals.ask') }}</button>
-    </form>
-
-    <!-- A second live question about the same thing is a client answering the
-         wrong one, so asking again replaces rather than adds. -->
-    <p class="hint">{{ t('approvals.supersedeHint') }}</p>
+    <p v-if="isAgencyStaff && loaded && !approvers.length" class="nobody" data-testid="approval-nobody">{{ t('approvals.nobody') }}</p>
 
     <ul class="list">
-      <li v-for="item in items" :key="item.id" :class="statusClass(item)">
-        <div class="item-head">
-          <span class="item-title">{{ item.title }}</span>
-          <span class="badges">
-            <span class="badge">{{ item.subjectKey }} v{{ item.version }}</span>
-            <span class="badge" :class="item.status.toLowerCase()">
-              {{ t(`approvals.status${item.status}`) }}
-            </span>
-            <span v-if="item.supersededAt" class="badge muted">{{ t('approvals.superseded') }}</span>
-            <span v-else-if="isOverdue(item)" class="badge warn">{{ t('approvals.overdue') }}</span>
-          </span>
+      <li v-for="item in items" :key="item.id" :class="{ old: item.superseded }" data-testid="approval-row">
+        <div class="head">
+          <h2>{{ title(item) }} <small>{{ t('offers.version', { n: item.version }) }}</small></h2>
+          <span class="state" :class="tone(item)">{{ state(item) }}</span>
         </div>
+        <p v-if="item.changed && !item.superseded" class="warn">{{ t(item.status === 'APPROVED' ? 'approvals.changedAfter' : 'approvals.changedWaiting') }}</p>
+        <p v-if="item.note" class="long">{{ item.note }}</p>
+        <p class="quiet">{{ facts(item) }}</p>
+        <p v-if="item.comment" class="comment">{{ item.comment }}</p>
 
-        <p v-if="item.description" class="item-body">{{ item.description }}</p>
-
-        <p v-if="item.decidedAt" class="meta">
-          {{ t('approvals.decidedBy', { who: item.decidedBy, when: day(item.decidedAt) }) }}
-          <span v-if="item.decisionComment"> — {{ item.decisionComment }}</span>
+        <ApprovalContent v-if="shown[item.id]" :kind="item.kind" :content="shown[item.id]" />
+        <p class="acts">
+          <button v-if="item.kind" type="button" class="btn btn-ghost btn-sm" :disabled="busy" :aria-expanded="!!shown[item.id]" @click="look(item)">{{ t(shown[item.id] ? 'approvals.hide' : 'approvals.look') }}</button>
+          <button v-if="isAgencyStaff && item.kind && again(item)" type="button" class="btn btn-ghost btn-sm" :disabled="busy || !approvers.length" @click="ask(item)">{{ t('approvals.newVersion') }}</button>
         </p>
-        <p v-else-if="item.dueDate" class="meta">{{ t('approvals.dueOn', { date: item.dueDate }) }}</p>
-
-        <div v-if="isOpen(item)" class="actions">
-          <input v-model="comments[item.id]" type="text"
-                 :placeholder="t('approvals.comment')" maxlength="1000" />
-          <button class="link-btn" @click="decide(item, 'APPROVED')">{{ t('approvals.approve') }}</button>
-          <!-- A rejection with no comment is a message that says "no" and
-               starts a phone call, so the button waits for one. -->
-          <button class="link-btn danger"
-                  :disabled="!(comments[item.id] || '').trim()"
-                  @click="decide(item, 'REJECTED')">
-            {{ t('approvals.reject') }}
-          </button>
-        </div>
+        <ApprovalAnswer v-if="item.mine" may :busy="busy" @answer="(yes, comment) => decide(item, yes, comment)" />
       </li>
     </ul>
+    <EmptyState v-if="loaded && !items.length" tone="no-results" :title="t('approvals.empty')" />
 
-    <EmptyState v-if="!items.length" tone="no-results" :title="t('approvals.empty')" />
+    <AskApprovalDialog v-if="isAgencyStaff" :open="asking" :event-id="eventId" :approvers="approvers" :again="repeated" @close="asking = false" @sent="sent" />
   </div>
 </template>
 
 <script setup>
-import EmptyState from '@/components/ui/EmptyState.vue'
-import PageHeader from '@/components/ui/PageHeader.vue'
+/** What the client was asked to approve, version by version. The agency asks and reads; the couple whose event it is answers here (AG-77). */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { crmService } from '@/services/crm.service'
-import { getErrorMessage } from '@/services/apiError'
+import AskApprovalDialog from '@/components/agency/AskApprovalDialog.vue'
+import ApprovalAnswer from '@/components/clientspace/ApprovalAnswer.vue'
+import ApprovalContent from '@/components/clientspace/ApprovalContent.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import { dayText, momentText } from '@/composables/useAdminNames'
 import { useAuthUser } from '@/composables/useAuthUser'
+import { localToday } from '@/composables/useLeadPipeline'
+import { getErrorMessage } from '@/services/apiError'
+import { hasRole } from '@/services/auth.service'
+import { crmService } from '@/services/crm.service'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { eventId: currentEventId } = useAuthUser()
+const isAgencyStaff = computed(() => hasRole('AGENCY') || hasRole('AGENCY_MEMBER'))
 const eventId = currentEventId.value
 
 const items = ref([])
-const comments = reactive({})
+const approvers = ref([])
+const loaded = ref(false)
+const shown = reactive({})
 const error = ref('')
+const busy = ref(false)
+const asking = ref(false)
+const repeated = ref(null)
 
-const draft = reactive({ subjectKey: '', title: '', description: '', dueDate: '' })
+const isOpen = (item) => item.status === 'PENDING' && !item.superseded
+const isLate = (item) => isOpen(item) && item.dueDate && item.dueDate < localToday()
+const title = (item) => (item.kind ? t(`approvals.kind.${item.kind}`) : item.title)
+const state = (item) => t(item.superseded && item.status === 'PENDING' ? 'approvals.superseded' : isLate(item) ? 'approvals.overdue' : `approvals.status${item.status}`)
+const tone = (item) => (item.superseded && item.status === 'PENDING' ? '' : isLate(item) || item.status === 'REJECTED' ? 'bad' : item.status === 'APPROVED' ? 'good' : '')
+/** Only the latest of each kind can be followed by a new one. */
+const again = (item) => items.value.find((one) => one.kind === item.kind)?.id === item.id
+const facts = (item) => [
+  item.approver && t('approvals.askedOf', { name: item.approver }),
+  t('approvals.askedOn', { at: momentText(item.askedAt, locale.value) }),
+  item.decidedAt ? t(item.status === 'APPROVED' ? 'approvals.approvedAt' : 'approvals.returnedAt', { at: momentText(item.decidedAt, locale.value) }) : item.dueDate && t('approvals.dueOn', { date: dayText(item.dueDate, locale.value) }),
+].filter(Boolean).join(' · ')
 
-const canAsk = computed(() => draft.subjectKey.trim() && draft.title.trim())
-
-function unwrap(response) {
-  return response?.data ?? response ?? null
-}
-
-const isOpen = (item) => item.status === 'PENDING' && !item.supersededAt
-
-function isOverdue(item) {
-  return isOpen(item) && item.dueDate && item.dueDate < new Date().toISOString().slice(0, 10)
-}
-
-const statusClass = (item) => ({
-  answered: item.status !== 'PENDING',
-  inactive: !!item.supersededAt,
-})
-
-const day = (iso) => new Date(iso).toLocaleDateString()
-
-onMounted(load)
+onMounted(() => run(load))
 
 async function load() {
+  const [list, people] = await Promise.all([crmService.approvals(eventId), isAgencyStaff.value ? crmService.approvers(eventId) : null])
+  items.value = list?.data ?? []
+  approvers.value = people?.data ?? []
+  loaded.value = true
+}
+
+async function run(what) {
+  busy.value = true
+  error.value = ''
   try {
-    items.value = unwrap(await crmService.approvals(eventId)) || []
-    error.value = ''
+    await what()
   } catch (failure) {
     error.value = getErrorMessage(failure)
+  } finally {
+    busy.value = false
   }
 }
 
-async function ask() {
-  try {
-    await crmService.requestApproval(eventId, {
-      subjectKey: draft.subjectKey.trim(),
-      title: draft.title.trim(),
-      description: draft.description,
-      dueDate: draft.dueDate || null,
-    })
-    Object.keys(draft).forEach((key) => { draft[key] = '' })
-    await load()
-  } catch (failure) {
-    // Reload first, then say why: clearing the message after a reload is how a
-    // refusal ends up in the console and never on the screen.
-    await load()
-    error.value = getErrorMessage(failure)
-  }
+const contentOf = async (item) => (await crmService.approvalContent(item.id))?.data ?? null
+
+function look(item) {
+  if (shown[item.id]) delete shown[item.id]
+  else run(async () => { shown[item.id] = await contentOf(item) })
 }
 
-async function decide(item, decision) {
-  try {
-    await crmService.decide(item.id, decision, comments[item.id] || null)
-    comments[item.id] = ''
-    await load()
-  } catch (failure) {
-    await load()
-    error.value = getErrorMessage(failure)
-  }
+/** The words of the last menu are the start of the next one. */
+async function ask(item) {
+  await run(async () => {
+    repeated.value = item && { kind: item.kind, text: item.kind === 'MENU' ? (await contentOf(item))?.text : null }
+    asking.value = true
+  })
+}
+
+async function sent() {
+  asking.value = false
+  await run(load)
+}
+
+/** Answered or replaced meanwhile: the list then says what it is now. */
+function decide(item, yes, comment) {
+  return run(async () => {
+    try {
+      await crmService.decideApproval(item.id, yes, comment)
+    } finally {
+      await load()
+    }
+  })
 }
 </script>
 
 <style scoped>
-.approvals-page { padding: 1.5rem; }
-.page-head h1 { margin: 0; font-size: 1.5rem; }
-.sub { color: #666; margin: 0.25rem 0 1rem; }
-.error { color: #b3261e; }
-.hint { color: #777; font-size: 0.85rem; }
-.composer { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.composer input, .composer textarea { padding: 0.45rem 0.6rem; border: 1px solid #ddd; border-radius: 6px; flex: 1 1 180px; }
-.list { list-style: none; padding: 0; }
-.list li { border: 1px solid #eee; border-radius: 8px; padding: 0.7rem; margin-bottom: 0.5rem; background: #fff; }
-.list li.inactive { opacity: 0.6; }
-.item-head { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
-.item-title { font-weight: 600; }
-.badges { display: flex; gap: 0.3rem; flex-wrap: wrap; }
-.badge { font-size: 0.72rem; padding: 0.1rem 0.4rem; border-radius: 4px; background: #eee; }
-.badge.approved { background: #dceedd; }
-.badge.rejected { background: #f7dcda; }
-.badge.warn { background: #f6e6c8; }
-.badge.muted { color: #888; }
-.item-body { margin: 0.35rem 0; font-size: 0.9rem; }
-.meta { margin: 0.2rem 0; font-size: 0.85rem; color: #555; }
-.actions { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.4rem; flex-wrap: wrap; }
-.actions input { flex: 1 1 200px; padding: 0.35rem 0.5rem; border: 1px solid #ddd; border-radius: 6px; }
-.btn { padding: 0.45rem 0.9rem; border: 0; border-radius: 6px; background: var(--brand); color: var(--on-ivy); cursor: pointer; }
-.link-btn { background: none; border: 0; color: var(--brand); cursor: pointer; padding: 0; font-size: 0.85rem; }
-.link-btn.danger { color: #b3261e; }
-.link-btn:disabled { color: #bbb; cursor: default; }
+.approvals { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.approvals p { margin: 0; overflow-wrap: anywhere; }
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.list > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; border: 1px solid var(--line, #ddd); border-radius: 14px; background: var(--card); }
+.list > li.old { border-style: dashed; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.head h2 { margin: 0; font-size: 18px; }
+.head small, .quiet { color: var(--ink-3); font-size: 14px; font-weight: 400; }
+.state { font-weight: 600; }
+.state.good { color: var(--success); }
+.state.bad, .warn, .error { color: var(--error); }
+.warn, .error { font-weight: 600; }
+.nobody { padding: 14px 16px; border: 1px solid var(--line, #ddd); border-radius: 12px; }
+.long, .comment { white-space: pre-line; }
+.comment { padding-left: 12px; border-left: 3px solid var(--line, #ddd); }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; }
 </style>

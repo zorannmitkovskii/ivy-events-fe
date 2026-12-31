@@ -22,4 +22,5 @@ export const clientSpacesService = {
   offerPdf: (id, offerId) => api.get(`${mine(id)}/offers/${encodeURIComponent(offerId)}/pdf`, { responseType: 'blob' }),
   acceptOffer: (id, offerId) => api.post(`${mine(id)}/offers/${encodeURIComponent(offerId)}/accept`, {}),
   returnOffer: (id, offerId, comment) => api.post(`${mine(id)}/offers/${encodeURIComponent(offerId)}/return`, { comment }),
+  decide: (id, requestId, approve, comment) => api.post(`${mine(id)}/approvals/${encodeURIComponent(requestId)}/decision`, { approve, comment }),
 }

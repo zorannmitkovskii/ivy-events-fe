@@ -156,17 +156,27 @@ export const crmService = {
     return api.get(`/crm/approvals/event/${encodeURIComponent(eventId)}`);
   },
 
-  openApprovals(eventId) {
-    return api.get(`/crm/approvals/event/${encodeURIComponent(eventId)}/open`);
+  approvers(eventId) {
+    return api.get(`/crm/approvals/event/${encodeURIComponent(eventId)}/approvers`);
+  },
+
+  /** What would be sent now. */
+  approvalDraft(eventId, kind) {
+    return api.get(`/crm/approvals/event/${encodeURIComponent(eventId)}/draft`, { params: { kind } });
+  },
+
+  /** What that version said. */
+  approvalContent(requestId) {
+    return api.get(`/crm/approvals/${encodeURIComponent(requestId)}/content`);
   },
 
   requestApproval(eventId, request) {
     return api.post(`/crm/approvals/event/${encodeURIComponent(eventId)}`, request);
   },
 
-  decide(requestId, decision, comment) {
+  decideApproval(requestId, approve, comment) {
     return api.post(`/crm/approvals/${encodeURIComponent(requestId)}/decision`,
-      { decision, comment });
+      { approve, comment });
   },
 
   // ── agency settings (IVY-1004, 1005, 1006) ─────────────────────────────

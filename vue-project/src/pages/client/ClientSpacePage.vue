@@ -23,6 +23,7 @@
           <p v-if="view.date" class="when">{{ dayText(view.date, locale) }}</p>
           <ClientSpaceView :view="view" :busy="busy" @offer="offer" @document="document">
             <template #offer="{ one }"><OfferAnswer :key="one.offer.id" :one="one" :may="view.level === 'DECIDE'" :busy="busy" @accept="accept" @return="giveBack" /></template>
+            <template #approval="{ one }"><ApprovalAnswer v-if="one.open" :key="one.id" :may="view.level === 'DECIDE'" :busy="busy" @answer="(yes, comment) => decide(one, yes, comment)" /></template>
           </ClientSpaceView>
         </template>
         <p v-else-if="!error" role="status">{{ t('common.loading') }}</p>
@@ -41,6 +42,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import ApprovalAnswer from '@/components/clientspace/ApprovalAnswer.vue'
 import ClientSpaceView from '@/components/clientspace/ClientSpaceView.vue'
 import OfferAnswer from '@/components/clientspace/OfferAnswer.vue'
 import SharedWithMe from '@/components/clientspace/SharedWithMe.vue'
@@ -129,6 +131,8 @@ async function accept(one) {
   if (await confirmDialog(t('clientSpace.confirmAccept', { n: one.version }), { confirmLabel: t('clientSpace.accept') })) await answer(() => clientSpacesService.acceptOffer(spaceId.value, one.id))
 }
 const giveBack = (one, comment) => answer(() => clientSpacesService.returnOffer(spaceId.value, one.id, comment))
+
+const decide = (one, yes, comment) => answer(() => clientSpacesService.decide(spaceId.value, one.id, yes, comment))
 
 const offer = (one) => take(() => clientSpacesService.offerPdf(spaceId.value, one.id), `ponuda-v${one.version}.pdf`)
 const document = (paper, signed) => take(() => clientSpacesService.document(spaceId.value, paper.id, signed), signed ? paper.signedName : paper.fileName)

@@ -2,9 +2,20 @@
   <div class="space" data-testid="client-space">
     <p v-if="view.cancelled" class="warn">{{ t('clientSpace.cancelled') }}</p>
 
-    <section v-if="waiting.length" class="card waiting">
+    <section v-if="waiting.length || asked.length" class="card waiting">
       <h2>{{ t('clientSpace.waiting') }}</h2>
-      <ul><li v-for="one in waiting" :key="one.offer.id">{{ offerName(one) }}<small v-if="one.offer.validUntil">{{ t('offers.validUntil') }}: {{ dayText(one.offer.validUntil, locale) }}</small></li></ul>
+      <ul><li v-for="one in waiting" :key="one.offer.id">{{ offerName(one) }}<small v-if="one.offer.validUntil">{{ t('offers.validUntil') }}: {{ dayText(one.offer.validUntil, locale) }}</small></li>
+        <li v-for="one in asked" :key="one.id">{{ approvalName(one) }}<small v-if="one.dueDate">{{ t('approvals.dueOn', { date: dayText(one.dueDate, locale) }) }}</small></li></ul>
+    </section>
+
+    <section v-for="one in approvals" :key="one.id" class="card" data-testid="space-approval">
+      <h2>{{ approvalName(one) }}</h2>
+      <p class="quiet">{{ [t('offers.version', { n: one.version }), t(`approvals.status${one.status}`), one.answeredAt && momentText(one.answeredAt, locale), one.open && one.dueDate && t('approvals.dueOn', { date: dayText(one.dueDate, locale) })].filter(Boolean).join(' · ') }}</p>
+      <p v-if="one.note" class="long">{{ one.note }}</p>
+      <ApprovalContent v-if="one.open && one.content" :kind="one.kind" :content="one.content" />
+      <details v-else-if="one.content"><summary>{{ t('approvals.look') }}</summary><ApprovalContent :kind="one.kind" :content="one.content" /></details>
+      <p v-if="one.comment" class="comment">{{ one.comment }}</p>
+      <slot name="approval" :one="one" />
     </section>
 
     <section v-if="view.tasks.length" class="card">
@@ -64,7 +75,8 @@
 /** What a client sees of their event. The agency looks at the same thing before sharing it (AG-76). */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { dayText } from '@/composables/useAdminNames'
+import ApprovalContent from '@/components/clientspace/ApprovalContent.vue'
+import { dayText, momentText } from '@/composables/useAdminNames'
 import { formatMoney } from '@/utils/agencyFormat.js'
 
 const props = defineProps({
@@ -77,9 +89,12 @@ defineEmits(['offer', 'document'])
 const { t, locale } = useI18n()
 
 const waiting = computed(() => props.view.offers.filter((one) => one.open))
-const empty = computed(() => !props.view.tasks.length && !props.view.offers.length && !props.view.documents.length)
+const approvals = computed(() => props.view.approvals ?? [])
+const asked = computed(() => approvals.value.filter((one) => one.open))
+const empty = computed(() => !approvals.value.length && !props.view.tasks.length && !props.view.offers.length && !props.view.documents.length)
 /** What is ahead first, by day; what is finished last. */
 const tasks = computed(() => [...props.view.tasks].sort((a, b) => a.done - b.done || (a.date ?? '9').localeCompare(b.date ?? '9')))
+const approvalName = (one) => (one.kind ? t(`approvals.kind.${one.kind}`) : one.title)
 const offerName = (one) => one.offer.title || t('clientSpace.offer')
 </script>
 
@@ -99,6 +114,8 @@ const offerName = (one) => one.offer.title || t('clientSpace.offer')
 .reach a { display: inline-flex; align-items: center; min-height: 40px; }
 .total { display: flex; justify-content: space-between; gap: 12px; font-size: 17px; }
 .long { white-space: pre-line; }
+.comment { padding-left: 12px; border-left: 3px solid var(--line, #ddd); white-space: pre-line; }
+details summary { min-height: 44px; padding: 10px 0; font-weight: 600; cursor: pointer; }
 .quiet, small { color: var(--ink-3); font-size: 14px; }
 .warn { padding: 12px 16px; border: 1px solid var(--error); border-radius: 12px; color: var(--error); font-weight: 600; }
 </style>
