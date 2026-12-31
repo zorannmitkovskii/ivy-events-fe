@@ -5205,7 +5205,10 @@
       "VENDOR_AMOUNT_WITHDRAWN": "Quantity request withdrawn",
       "VENDOR_CONTRACT_SIGNED": "Vendor's contract signed",
       "VENDOR_CONTRACT_ENDED": "Vendor's contract ended",
-      "VENDOR_OUTSIDE_JOB_ADDED": "Work agreed outside Ivy written down"
+      "VENDOR_OUTSIDE_JOB_ADDED": "Work agreed outside Ivy written down",
+      "vendor_invite_created": "Invited to a vendor team",
+      "vendor_invite_revoked": "Team invitation withdrawn",
+      "vendor_invite_accepted": "Team invitation accepted"
     },
     "entities": {
       "event": "Event",
@@ -7362,7 +7365,9 @@
       "vendor:settings": "Settings",
       "agency:events-create": "Create agency events",
       "agency:billing": "Pay on the agency's behalf",
-      "agency:crm-edit": "Clients: edit"
+      "agency:crm-edit": "Clients: edit",
+      "vendor:work": "My jobs",
+      "vendor:finance-export": "Export of amounts"
     }
   },
   "createEventDay": {
@@ -8009,7 +8014,7 @@
       "title": "Team & permissions",
       "subtitle": "Team members and their rights in the portal.",
       "members": "Team members",
-      "membersHint": "The owner can invite colleagues with limited access.",
+      "membersHint": "A colleague gets an invitation at their own e-mail, valid for 7 days.",
       "invite": "Invite member",
       "email": "Email",
       "firstName": "First name",
@@ -8029,9 +8034,24 @@
           "name": "Assistant",
           "scope": "Inquiries and calendar",
           "tag": "Operational"
+        },
+        "SALES": {
+          "name": "Sales",
+          "scope": "Requests, clients and offers",
+          "tag": "Clients"
+        },
+        "PERFORMER": {
+          "name": "Performer",
+          "scope": "Only the jobs assigned to them, without amounts",
+          "tag": "On site"
+        },
+        "FINANCE": {
+          "name": "Finance",
+          "scope": "Agreed amounts and their export",
+          "tag": "Amounts"
         }
       },
-      "inviteNote": "Members cannot publish the microsite or manage permissions.",
+      "inviteNote": "A member sees only what the role allows. Only the owner changes permissions and the team.",
       "cancel": "Cancel",
       "send": "Send invite",
       "customRole": "Custom permissions",
@@ -13040,5 +13060,30 @@
     "take": "Accept the new version",
     "confirm": "Agree to the new offer from {vendor}: {price}?",
     "confirmBudget": "Agree to the new offer from {vendor}: {price}? The budget item changes to this price too."
+  },
+  "vendorInvite": {
+    "eyebrow": "Invitation from a vendor",
+    "body": "Your account gets access to their portal. Your own events stay yours.",
+    "dead": {
+      "ACCEPTED": "The invitation has already been used.",
+      "EXPIRED": "The invitation has expired. Ask for a new one.",
+      "REVOKED": "The invitation was withdrawn.",
+      "UNKNOWN": "The link is not right. Check that all of it was copied.",
+      "FAILED": "It cannot be opened right now. Try again a little later."
+    }
+  },
+  "myWork": {
+    "nav": "My jobs",
+    "title": "My jobs",
+    "subtitle": "Only the work assigned to you.",
+    "none": "No job is assigned to you in the next 90 days.",
+    "askOwner": "The owner has not yet said who you are on the \"Team and equipment\" list. Ask them to connect your account.",
+    "linkYourself": "To see your own jobs here, open your name in \"Team and equipment\" and choose your account.",
+    "today": "Today",
+    "with": "with {names}",
+    "notFirm": "not confirmed yet",
+    "account": "Team account",
+    "noAccount": "None",
+    "accountHint": "With it they see their own jobs."
   }
 }

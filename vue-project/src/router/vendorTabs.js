@@ -29,6 +29,8 @@ export const VENDOR_TABS = [
   { name: "vendor.agencies", group: "work", privilege: "vendor:quotes", label: "vendorAgencies.nav", capability: null },
   { name: "vendor.calendar", group: "work", privilege: "vendor:calendar", label: "vendorWork.nav.calendar", capability: "CALENDAR" },
   { name: "vendor.resources", group: "work", privilege: "vendor:calendar", label: "resources.nav", capability: "CALENDAR" },
+  // What the signed-in person is assigned to themselves; all that somebody who only goes to the jobs has (VD-50).
+  { name: "vendor.work", group: "work", privilege: "vendor:work", label: "myWork.nav", capability: null },
 
   { name: "vendor.portfolio", group: "presentation", privilege: "vendor:portfolio", label: "vendorWork.nav.portfolio", capability: "GALLERY" },
   { name: "vendor.packages", group: "presentation", privilege: "vendor:packages", label: "vendorPortal.packages", capability: "PACKAGES" },

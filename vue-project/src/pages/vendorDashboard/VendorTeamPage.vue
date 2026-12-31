@@ -14,13 +14,11 @@
           </button>
         </div>
 
-        <form v-if="inviting" class="invite-form" @submit.prevent="invite">
-          <label class="field"><span>{{ t('vendorWork.team.email') }} *</span><input v-model="draft.email" type="email" required /></label>
-          <label class="field"><span>{{ t('vendorWork.team.firstName') }} *</span><input v-model.trim="draft.firstName" required /></label>
-          <label class="field"><span>{{ t('vendorWork.team.lastName') }} *</span><input v-model.trim="draft.lastName" required /></label>
+        <form v-if="inviting" class="invite-form" @submit.prevent="invite(draft)">
+          <label class="field"><span>{{ t('vendorWork.team.email') }} *</span><input v-model.trim="draft.email" type="email" maxlength="255" required data-testid="invite-email" /></label>
           <label class="field">
             <span>{{ t('vendorWork.team.role') }}</span>
-            <select v-model="draft.role">
+            <select v-model="draft.role" data-testid="invite-role">
               <option v-for="role in ROLES" :key="role" :value="role">{{ t(`vendorWork.team.roles.${role}.name`) }} — {{ t(`vendorWork.team.roles.${role}.scope`) }}</option>
             </select>
           </label>
@@ -31,7 +29,21 @@
           </div>
         </form>
 
+        <div v-if="fresh" class="fresh" role="status" data-testid="invite-link">
+          <p>{{ t(fresh.emailSent ? 'agencyInvites.sent' : 'agencyInvites.notSent', { email: fresh.email }) }} {{ t('agencyInvites.linkHint', { email: fresh.email }) }}</p>
+          <span><input :value="fresh.link" readonly :aria-label="t('agencyInvites.link')" @focus="$event.target.select()" />
+            <button type="button" class="btn btn-ghost btn-sm" @click="copy">{{ t(copied ? 'common.copied' : 'common.copy') }}</button></span>
+        </div>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
+        <ul v-if="invites.length" class="lines">
+          <li v-for="one in invites" :key="one.id" class="line" data-testid="open-invite">
+            <div><b>{{ one.email }}</b><small>{{ t(`vendorWork.team.roles.${one.role}.name`) }} · {{ t(one.status === 'EXPIRED' ? 'agencyInvites.expiredAt' : 'agencyInvites.until', { date: momentText(one.expiresAt, locale) }) }}</small></div>
+            <span class="row-end">
+              <button type="button" class="link-btn quiet" :disabled="busy" @click="invite(one)">{{ t('agencyInvites.resend') }}</button>
+              <button type="button" class="link-btn" :disabled="busy" @click="withdraw(one)">{{ t('agencyInvites.withdraw') }}</button>
+            </span>
+          </li>
+        </ul>
 
         <ul v-if="members.length" class="lines">
           <li v-for="member in members" :key="member.id" class="line">
@@ -77,23 +89,24 @@
 /**
  * The vendor's team (2026 vendor design, "Тим и дозволи").
  *
- * <p>Two named roles on top of the privilege system rather than beside it:
- * an editor looks after the profile and the portfolio, an assistant after
- * inquiries and the calendar. Each is a preset of privileges applied by the
- * server; the per-privilege screen stays one link away for anything finer.
+ * <p>A few named roles on top of the privilege system rather than beside it.
+ * Each is a preset of privileges applied by the server; people come in by an
+ * invitation to their own address, which lasts a week (VD-50); the per-privilege screen stays one link away for anything finer.
  * Only the owner manages the team — the server says so too.
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
+import { vendorInviteLink, vendorTeamService } from '@/services/vendorTeam.service'
+import { momentText } from '@/composables/useAdminNames'
 import { getErrorMessage } from '@/services/apiError'
 import { getUserId, hasRole } from '@/services/auth.service'
 import { initials } from '@/utils/agencyFormat.js'
 
-const ROLES = ['EDITOR', 'ASSISTANT']
+const ROLES = ['SALES', 'PERFORMER', 'FINANCE', 'ASSISTANT', 'EDITOR']
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const isOwner = computed(() => hasRole('VENDOR'))
 const members = ref([])
@@ -101,7 +114,11 @@ const loading = ref(true)
 const busy = ref(false)
 const inviting = ref(false)
 const error = ref('')
-const draft = reactive({ email: '', firstName: '', lastName: '', role: 'ASSISTANT' })
+const draft = reactive({ email: '', role: 'SALES' })
+const invites = ref([])
+/** The link is shown once, right after inviting: people here answer Viber sooner than e-mail. */
+const fresh = ref(null)
+const copied = ref(false)
 
 const fullName = (member) => [member.firstName, member.lastName].filter(Boolean).join(' ') || member.email
 
@@ -110,6 +127,7 @@ async function load() {
   try {
     // The owner is listed by the role query too; removing yourself from here
     // would lock the business out, so the list is everybody else.
+    invites.value = await vendorTeamService.invites()
     members.value = (unwrap(await vendorWorkspaceService.team()) ?? []).filter((member) => member.id !== getUserId())
   } catch (failure) {
     error.value = getErrorMessage(failure)
@@ -123,12 +141,15 @@ onMounted(() => {
   else loading.value = false
 })
 
-async function invite() {
+/** Inviting an address again replaces its earlier link. */
+async function invite({ email, role }) {
   busy.value = true
   error.value = ''
   try {
-    await vendorWorkspaceService.invite({ ...draft })
-    Object.assign(draft, { email: '', firstName: '', lastName: '', role: 'ASSISTANT' })
+    const made = await vendorTeamService.invite(email, role)
+    fresh.value = { email: made.invite.email, emailSent: made.emailSent, link: vendorInviteLink(made.token, locale.value) }
+    copied.value = false
+    draft.email = ''
     inviting.value = false
     await load()
   } catch (failure) {
@@ -136,6 +157,24 @@ async function invite() {
   } finally {
     busy.value = false
   }
+}
+
+async function withdraw(one) {
+  busy.value = true
+  error.value = ''
+  try {
+    await vendorTeamService.revoke(one.id)
+    if (fresh.value?.email === one.email) fresh.value = null
+    await load()
+  } catch (failure) {
+    error.value = getErrorMessage(failure)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function copy() {
+  copied.value = await navigator.clipboard.writeText(fresh.value.link).then(() => true, () => false)
 }
 
 async function remove(member) {
@@ -240,6 +279,13 @@ async function remove(member) {
   color: var(--rose-ink);
   font-size: 13px;
 }
+
+.link-btn { min-height: 44px; }
+.link-btn.quiet { color: var(--ink-2); }
+.fresh { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--mist-2); }
+.fresh p { margin: 0 0 8px; font-size: 14px; overflow-wrap: anywhere; }
+.fresh span { display: flex; gap: 8px; }
+.fresh input { flex: 1; min-width: 0; min-height: 40px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
 
 .empty-box {
   margin-top: 12px;

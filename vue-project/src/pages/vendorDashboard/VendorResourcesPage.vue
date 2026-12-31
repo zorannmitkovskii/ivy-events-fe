@@ -44,6 +44,12 @@
           <label v-for="part in partsFor" :key="part.id" class="tick"><input v-model="form.parts" type="checkbox" :value="part.id" /> {{ part.name }}</label>
         </fieldset>
         <p v-else-if="form.kind === 'TEAM'" class="muted">{{ t('resources.noPeople') }}</p>
+        <label v-if="form.kind === 'PERSON' && form.id && members.length"><span>{{ t('myWork.account') }}</span>
+          <select v-model="form.userId" data-testid="resource-member">
+            <option :value="null">{{ t('myWork.noAccount') }}</option>
+            <option v-for="member in members" :key="member.id" :value="member.id">{{ [member.firstName, member.lastName].filter(Boolean).join(' ') || member.email }} ({{ member.email }})</option>
+          </select><small class="muted">{{ t('myWork.accountHint') }}</small>
+        </label>
         <p v-if="formError" class="error" role="alert">{{ formError }}</p>
       </form>
       <template #footer>
@@ -63,7 +69,9 @@ import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { RESOURCE_KINDS } from '@/config/resourceKinds'
 import { getErrorMessage } from '@/services/apiError'
 import { vendorResourcesService } from '@/services/vendorResources.service'
-import { unwrap } from '@/services/vendorWorkspace.service'
+import { vendorTeamService } from '@/services/vendorTeam.service'
+import { hasRole } from '@/services/auth.service'
+import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 
 const { t } = useI18n()
 const all = ref(null)
@@ -93,7 +101,17 @@ const about = (one) => [
   one.stock?.outOfUse && t('resources.stock.outOf', { n: one.stock.outOfUse }),
 ].filter(Boolean).join(' · ')
 
-onMounted(load)
+/** Only the owner says which account a person is. */
+const members = ref([])
+async function loadMembers() {
+  if (!hasRole('VENDOR')) return
+  members.value = await vendorWorkspaceService.team().then((answer) => unwrap(answer) ?? [], () => [])
+}
+
+onMounted(() => {
+  load()
+  loadMembers()
+})
 
 async function load() {
   error.value = ''
@@ -117,7 +135,7 @@ function start(kind) {
 function edit(one) {
   formError.value = ''
   const { key, blank } = RESOURCE_KINDS.find((kind) => kind.kind === one.kind)
-  form.value = { id: one.id, kind: one.kind, name: one.name, parts: [...one.parts], more: key ? { ...blank(), ...JSON.parse(JSON.stringify(one[key])) } : undefined }
+  form.value = { id: one.id, kind: one.kind, name: one.name, userId: one.userId ?? null, parts: [...one.parts], more: key ? { ...blank(), ...JSON.parse(JSON.stringify(one[key])) } : undefined }
 }
 
 /** An emptied number box holds '' and would be refused. */
@@ -127,7 +145,11 @@ async function save() {
   const { id, kind, name, parts, more } = form.value
   const body = { kind, name, parts, space: null, stock: null }
   if (setup.value.key) body[setup.value.key] = clean(more)
-  if (await run(() => (id ? vendorResourcesService.change(id, body) : vendorResourcesService.add(body)), formError)) form.value = null
+  const { userId } = form.value
+  const linked = all.value.find((one) => one.id === id)?.userId ?? null
+  if (!(await run(() => (id ? vendorResourcesService.change(id, body) : vendorResourcesService.add(body)), formError))) return
+  if (id && userId !== undefined && userId !== linked && !(await run(() => vendorTeamService.link(id, userId), formError))) return
+  form.value = null
 }
 
 async function run(action, where = error) {
@@ -165,6 +187,6 @@ async function run(action, where = error) {
 .resource-form legend { padding: 0; font-weight: 600; }
 .resource-form > label:not(.tick) { display: grid; gap: 5px; }
 .resource-form > label > span { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
-.resource-form > label > input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
+.resource-form > label > input, .resource-form > label > select { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
 .resource-form .tick { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; }
 </style>

@@ -1,0 +1,59 @@
+<template>
+  <div>
+    <PageHead :title="t('myWork.title')" :subtitle="t('myWork.subtitle')" />
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <button v-if="error" type="button" class="btn btn-ghost btn-sm" @click="load">{{ t('directory.retry') }}</button>
+    <p v-else-if="!mine" class="muted">{{ t('common.loading') }}</p>
+    <p v-else-if="!mine.linked" class="card" data-testid="work-unlinked">{{ t(isOwner ? 'myWork.linkYourself' : 'myWork.askOwner') }}</p>
+    <template v-else>
+      <p v-if="!mine.tasks.length" class="card">{{ t('myWork.none') }}</p>
+      <ol v-else class="days">
+        <li v-for="task in mine.tasks" :key="task.bookingId" class="card" data-testid="my-task">
+          <small :class="{ today: isToday(task) }">{{ isToday(task) ? `${t('myWork.today')} · ` : '' }}{{ termText(task.startsAt, task.endsAt, locale) }}</small>
+          <h2>{{ task.title || t('deals.booking') }}</h2>
+          <p v-if="task.place">{{ task.place }}</p>
+          <p class="muted">{{ [task.guests && t('resources.guestCount', { n: task.guests }), task.with.length && t('myWork.with', { names: task.with.join(', ') }), !task.firm && t('myWork.notFirm')].filter(Boolean).join(' · ') }}</p>
+        </li>
+      </ol>
+    </template>
+  </div>
+</template>
+
+<script setup>
+/** The jobs the signed-in person is on, the nearest first; no amounts and nobody else's work (VD-50). */
+import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import { hasRole } from '@/services/auth.service'
+import { getErrorMessage } from '@/services/apiError'
+import { vendorTeamService } from '@/services/vendorTeam.service'
+import { termText } from '@/utils/termText'
+
+const { t, locale } = useI18n()
+const isOwner = hasRole('VENDOR')
+const mine = ref(null)
+const error = ref('')
+
+const isToday = (task) => new Date(task.startsAt).toDateString() === new Date().toDateString()
+
+async function load() {
+  error.value = ''
+  try {
+    mine.value = await vendorTeamService.mine()
+  } catch (failure) {
+    error.value = getErrorMessage(failure)
+  }
+}
+onMounted(load)
+</script>
+
+<style scoped>
+.card { padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.days { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.days h2 { margin: 2px 0; font-size: 18px; overflow-wrap: anywhere; }
+.days p { margin: 2px 0; }
+.days small { font-size: 14px; color: var(--ink-2); }
+.days small.today { font-weight: 700; color: var(--ivy-text, var(--ink)); }
+.muted { color: var(--ink-3); }
+.error { color: var(--rose-ink); }
+</style>

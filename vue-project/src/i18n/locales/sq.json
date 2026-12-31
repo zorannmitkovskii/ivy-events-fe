@@ -5205,7 +5205,10 @@
       "VENDOR_AMOUNT_WITHDRAWN": "U tërhoq kërkesa për sasi",
       "VENDOR_CONTRACT_SIGNED": "U nënshkrua kontrata e furnitorit",
       "VENDOR_CONTRACT_ENDED": "Përfundoi kontrata e furnitorit",
-      "VENDOR_OUTSIDE_JOB_ADDED": "U shënua punë e rënë dakord jashtë Ivy"
+      "VENDOR_OUTSIDE_JOB_ADDED": "U shënua punë e rënë dakord jashtë Ivy",
+      "vendor_invite_created": "Ftesë për ekipin e furnitorit",
+      "vendor_invite_revoked": "Ftesa për ekip u tërhoq",
+      "vendor_invite_accepted": "Ftesa për ekip u pranua"
     },
     "entities": {
       "event": "Ngjarje",
@@ -7362,7 +7365,9 @@
       "vendor:settings": "Settings",
       "agency:events-create": "Krijimi i eventeve të agjencisë",
       "agency:billing": "Pagesa në emër të agjencisë",
-      "agency:crm-edit": "Klientët: ndryshim"
+      "agency:crm-edit": "Klientët: ndryshim",
+      "vendor:work": "Angazhimet e mia",
+      "vendor:finance-export": "Eksporti i shumave"
     }
   },
   "createEventDay": {
@@ -8009,7 +8014,7 @@
       "title": "Ekipi dhe lejet",
       "subtitle": "Anëtarët e ekipit dhe të drejtat në portal.",
       "members": "Anëtarët e ekipit",
-      "membersHint": "Pronari mund të ftojë kolegë me qasje të kufizuar.",
+      "membersHint": "Kolegu merr ftesë në e-postën e vet, e vlefshme 7 ditë.",
       "invite": "Fto anëtar",
       "email": "Email",
       "firstName": "Emri",
@@ -8029,9 +8034,24 @@
           "name": "Asistent",
           "scope": "Kërkesat dhe kalendari",
           "tag": "Operativ"
+        },
+        "SALES": {
+          "name": "Shitje",
+          "scope": "Kërkesat, klientët dhe ofertat",
+          "tag": "Klientët"
+        },
+        "PERFORMER": {
+          "name": "Realizues",
+          "scope": "Vetëm angazhimet e caktuara, pa shuma",
+          "tag": "Në terren"
+        },
+        "FINANCE": {
+          "name": "Financa",
+          "scope": "Shumat e dakorduara dhe eksporti i tyre",
+          "tag": "Shuma"
         }
       },
-      "inviteNote": "Anëtari nuk mund të publikojë mikro-faqen ose të menaxhojë lejet.",
+      "inviteNote": "Anëtari sheh vetëm atë që lejon roli. Lejet dhe ekipin i ndryshon vetëm pronari.",
       "cancel": "Anulo",
       "send": "Dërgo ftesën",
       "customRole": "Leje të veçanta",
@@ -13040,5 +13060,30 @@
     "take": "Prano versionin e ri",
     "confirm": "Të vlejë oferta e re nga {vendor}: {price}?",
     "confirmBudget": "Të vlejë oferta e re nga {vendor}: {price}? Edhe zëri në buxhet ndryshon në këtë çmim."
+  },
+  "vendorInvite": {
+    "eyebrow": "Ftesë nga furnitori",
+    "body": "Llogaria jote merr qasje në portalin e tyre. Ngjarjet e tua mbeten të tuat.",
+    "dead": {
+      "ACCEPTED": "Ftesa është përdorur tashmë.",
+      "EXPIRED": "Ftesa ka skaduar. Kërko një të re.",
+      "REVOKED": "Ftesa është tërhequr.",
+      "UNKNOWN": "Lidhja nuk është e saktë. Kontrollo nëse është kopjuar e tëra.",
+      "FAILED": "Për momentin nuk mund të hapet. Provo pak më vonë."
+    }
+  },
+  "myWork": {
+    "nav": "Angazhimet e mia",
+    "title": "Angazhimet e mia",
+    "subtitle": "Vetëm puna që të është caktuar ty.",
+    "none": "Në 90 ditët e ardhshme nuk ke angazhim të caktuar.",
+    "askOwner": "Pronari ende nuk ka thënë kush je në listën \"Ekipi dhe pajisjet\". Kërko ta lidhë llogarinë tënde.",
+    "linkYourself": "Për t’i parë këtu angazhimet e tua, hape emrin tënd te \"Ekipi dhe pajisjet\" dhe zgjidhe llogarinë tënde.",
+    "today": "Sot",
+    "with": "me {names}",
+    "notFirm": "ende i pakonfirmuar",
+    "account": "Llogaria e ekipit",
+    "noAccount": "Nuk ka",
+    "accountHint": "Me të i sheh angazhimet e veta."
   }
 }

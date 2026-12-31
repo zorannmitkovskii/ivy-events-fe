@@ -51,9 +51,10 @@ export function inviteLink(token, lang = "mk") {
   return `${window.location.origin}/${lang}/agency-invite?token=${encodeURIComponent(token)}`;
 }
 
-export function rememberInvite(token) {
+/** @param {string} [page] whose invitation it is; a vendor's opens on its own page (VD-50) */
+export function rememberInvite(token, page = "agency-invite") {
   try {
-    localStorage.setItem(PENDING_INVITE_KEY, JSON.stringify({ token, at: Date.now() }));
+    localStorage.setItem(PENDING_INVITE_KEY, JSON.stringify({ token, page, at: Date.now() }));
   } catch {
     /* blocked storage: the link in the email still works */
   }
@@ -70,9 +71,9 @@ export function forgetInvite() {
 /** Where to take somebody who opened an invitation and then signed in; null when nobody did. */
 export function pendingInvitePath(lang = "mk") {
   try {
-    const { token, at } = JSON.parse(localStorage.getItem(PENDING_INVITE_KEY)) || {};
+    const { token, page, at } = JSON.parse(localStorage.getItem(PENDING_INVITE_KEY)) || {};
     if (!token || !(Date.now() - at < KEEP_MS)) return null;
-    return `/${lang}/agency-invite?token=${encodeURIComponent(token)}`;
+    return `/${lang}/${page === "vendor-invite" ? page : "agency-invite"}?token=${encodeURIComponent(token)}`;
   } catch {
     return null;
   }

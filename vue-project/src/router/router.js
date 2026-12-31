@@ -174,6 +174,8 @@ const routes = [
         component: () => import("@/pages/auth/AgencyInvitePage.vue"),
         meta: { seo: "private" },
       },
+      // A vendor's invitation to its team (VD-50); the same way in.
+      { path: "vendor-invite", name: "VendorInvite", component: () => import("@/pages/auth/VendorInvitePage.vue"), meta: { seo: "private" } },
       // From the link in the daily mail about tasks; works without an account.
       { path: "task-mail/off", name: "TaskMailOff", component: () => import("@/pages/TaskMailOffPage.vue"), meta: { seo: "private" } },
       // The person's own name, password and account, in their own dashboard's frame.
@@ -486,6 +488,7 @@ const routes = [
           { path: "application", name: "vendor.application", component: () => import("@/pages/vendorDashboard/VendorApplicationPage.vue") },
           { path: "microsite", name: "vendor.microsite", component: () => import("@/pages/vendorDashboard/VendorMicrositePage.vue") },
           { path: "calendar", name: "vendor.calendar", component: VendorCalendarPage },
+          { path: "work", name: "vendor.work", component: () => import("@/pages/vendorDashboard/VendorWorkPage.vue") },
           { path: "resources", name: "vendor.resources", component: () => import("@/pages/vendorDashboard/VendorResourcesPage.vue") },
           // The 2026 vendor design's home, profile, team and insights.
           { path: "home", name: "vendor.home", component: () => import("@/pages/vendorDashboard/VendorHomePage.vue") },

@@ -63,7 +63,7 @@ describe("vendor tabs", () => {
 
     expect(drawn.every((tab) => VENDOR_GROUPS.includes(tab.group))).toBe(true);
     expect(drawn.map((tab) => tab.name)).toEqual([
-      "vendor.home", "vendor.inbox", "vendor.clients", "vendor.agencies", "vendor.calendar", "vendor.resources",
+      "vendor.home", "vendor.inbox", "vendor.clients", "vendor.agencies", "vendor.calendar", "vendor.resources", "vendor.work",
       "vendor.portfolio", "vendor.packages", "vendor.profile", "vendor.microsite",
       "vendor.team", "vendor.insights", "vendor.plan",
     ]);

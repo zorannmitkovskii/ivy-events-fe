@@ -168,10 +168,6 @@ export const vendorWorkspaceService = {
     return api.get("/vendor-portal/users");
   },
 
-  invite(payload) {
-    return api.post("/vendor-portal/users", payload);
-  },
-
   removeMember(userId) {
     return api.del(`/vendor-portal/users/${encodeURIComponent(userId)}`);
   },
