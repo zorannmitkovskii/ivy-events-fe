@@ -5423,7 +5423,8 @@
       "DEPOSIT_REQUIRED": "Mbajtur, kërkohet paradhënie",
       "CONFIRMED": "Konfirmuar",
       "COMPLETED": "Përfunduar",
-      "CANCELLED": "Anuluar"
+      "CANCELLED": "Anuluar",
+      "EXPIRED": "Skaduar"
     },
     "quoteStatus": {
       "SENT": "Oferta pret vendim",
@@ -5492,7 +5493,19 @@
     "linkMailed": "Klienti e mori ofertën me e-mail, me link për përgjigje.",
     "linkNotMailed": "E-maili nuk u dërgua. Dërgojani linkun klientit vetë.",
     "copyLink": "Kopjo linkun e klientit",
-    "copyFailed": "Linku nuk u kopjua."
+    "copyFailed": "Linku nuk u kopjua.",
+    "awaitsConfirmation": "Pret konfirmim",
+    "waitingClient": "Klienti ende nuk e ka pranuar ofertën.",
+    "expiredNote": "Afati i mbajtjes kaloi dhe termini është i lirë. Askush nuk e anuloi.",
+    "hold": {
+      "place": "Mbaje terminin",
+      "change": "Ndrysho afatin",
+      "release": "Liroje terminin",
+      "releaseConfirm": "Termini nuk do të mbahet më për këtë klient. Oferta mbetet.",
+      "hint": "Askush tjetër nuk mund ta marrë terminin deri në afat. Pastaj lirohet vetë.",
+      "until": "Mbaje deri më",
+      "lapsed": "Termini nuk mbahet më."
+    }
   },
   "eventTransfer": {
     "title": "Dorëzoje ngjarjen te klienti",

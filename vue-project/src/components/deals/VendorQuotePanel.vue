@@ -20,7 +20,9 @@
 
       <OfferVersions v-if="versions.length > 1 && !editing" :given="versions" />
 
-      <BookingCard v-if="booking" side="vendor" :booking="booking" :currency="latest?.currency" @changed="load" />
+      <BookingCard v-if="booking" side="vendor" :booking="booking" :currency="latest?.currency" @changed="changed" />
+
+      <HoldTerm v-if="mayHold" :quote="latest" :booking="booking" @changed="changed" />
 
       <button v-if="canWrite && !editing && loaded" type="button" class="deal-btn" data-testid="write-quote" @click="startEditing">
         {{ t(latest ? 'deals.newVersion' : 'deals.writeQuote') }}
@@ -71,6 +73,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import HoldTerm from '@/components/deals/HoldTerm.vue'
 import OfferVersions from '@/components/deals/OfferVersions.vue'
 import OfferSheet from '@/components/deals/OfferSheet.vue'
 import BookingCard from '@/components/deals/BookingCard.vue'
@@ -120,6 +123,15 @@ const preview = ref(null)
 const latest = computed(() => versions.value[0] || null)
 // What was accepted is an agreement; changing the price afterwards is not the vendor's alone to do.
 const canWrite = computed(() => props.mayWrite && (latest.value?.status !== 'ACCEPTED' || ['CANCELLED', 'EXPIRED'].includes(booking.value?.stage)))
+
+/** A live offer, or an accepted one the vendor has not confirmed yet. */
+const mayHold = computed(() => props.mayWrite && loaded.value && !editing.value && !!latest.value
+  && (latest.value.status === 'SENT' || (latest.value.status === 'ACCEPTED' && booking.value?.status === 'HELD')))
+
+async function changed() {
+  await load()
+  emit('changed')
+}
 
 async function load() {
   const inquiryId = props.inquiryId

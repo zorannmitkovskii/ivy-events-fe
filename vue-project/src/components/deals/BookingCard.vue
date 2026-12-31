@@ -4,16 +4,19 @@
       <strong>{{ booking.title || t('deals.booking') }}</strong>
       <span class="booking__stage" :class="`is-${booking.stage}`" data-testid="booking-stage">{{ stageLabel }}</span>
     </header>
-    <p class="booking__date">{{ formatDay(booking.startsAt, locale) }}</p>
+    <p class="booking__date">{{ termText(booking.startsAt, booking.endsAt, locale) }}</p>
+    <p v-if="heldUntil" class="booking__note" data-testid="held-until">{{ t('deals.heldUntil', { when: heldUntil }) }}</p>
+    <p v-else-if="booking.stage !== 'CONFIRMED' && !ended && booking.holdReleasedAt" class="booking__note">{{ t('deals.hold.lapsed') }}</p>
 
     <p v-if="cancelled" class="booking__note">
       {{ t('deals.cancelledBecause', { reason: booking.cancellationReason || '—' }) }}
     </p>
+    <p v-else-if="booking.stage === 'EXPIRED'" class="booking__note">{{ t('deals.expiredNote') }}</p>
     <p v-else-if="!booking.vendorConfirmedAt" class="booking__note">
-      {{ t(side === 'vendor' ? 'deals.vendorShouldConfirm' : 'deals.waitingVendor') }}
+      {{ booking.clientConfirmedAt ? t(side === 'vendor' ? 'deals.vendorShouldConfirm' : 'deals.waitingVendor') : t('deals.waitingClient') }}
     </p>
 
-    <template v-if="!cancelled && booking.vendorConfirmedAt">
+    <template v-if="!ended && booking.vendorConfirmedAt">
       <ul v-if="installments.length" class="pay-plan" data-testid="payment-plan">
         <li v-for="item in installments" :key="item.id">
           <span>
@@ -38,7 +41,7 @@
 
     <p v-if="error" class="booking__error" role="alert">{{ error }}</p>
 
-    <div v-if="!cancelled && booking.stage !== 'COMPLETED'" class="booking__actions">
+    <div v-if="!ended && booking.stage !== 'COMPLETED' && booking.clientConfirmedAt" class="booking__actions">
       <button
         v-if="side === 'vendor' && !booking.vendorConfirmedAt"
         type="button"
@@ -56,7 +59,7 @@
       <form :id="formId" class="cancel" @submit.prevent="cancel">
         <p v-if="soon" class="cancel__warning">{{ t('deals.cancelSoon') }}</p>
         <label :for="`${formId}-reason`">{{ t('deals.cancelReason') }}</label>
-        <textarea :id="`${formId}-reason`" v-model.trim="reason" rows="3" maxlength="500" required></textarea>
+        <textarea :id="`${formId}-reason`" v-model.trim="reason" rows="3" maxlength="300" required></textarea>
       </form>
       <template #footer>
         <button type="button" class="deal-btn" @click="cancelling = false">{{ t('deals.keepBooking') }}</button>
@@ -75,7 +78,9 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import { bookingsService } from '@/services/bookings.service'
 import { getErrorMessage } from '@/services/apiError'
 import { confirmDialog } from '@/composables/useConfirm'
+import { momentText } from '@/composables/useAdminNames'
 import { formatDay, formatMoney } from '@/utils/agencyFormat'
+import { termText } from '@/utils/termText'
 
 /** One booking, for the client or for the vendor: its stage, its payments, and what this side may do. */
 const props = defineProps({
@@ -99,7 +104,14 @@ const cancelling = ref(false)
 const reason = ref('')
 
 const cancelled = computed(() => props.booking.stage === 'CANCELLED')
-const stageLabel = computed(() => t(`deals.stage.${props.booking.stage || 'TENTATIVE'}`))
+/** Called off, or let go because its time ran out: two different ends, neither of them a booking. */
+const ended = computed(() => cancelled.value || props.booking.stage === 'EXPIRED')
+/** A kept date is not a confirmed one, on either side's screen (VD-21). */
+const stageLabel = computed(() => (!ended.value && !props.booking.vendorConfirmedAt
+  ? t('deals.awaitsConfirmation')
+  : t(`deals.stage.${props.booking.stage || 'TENTATIVE'}`)))
+const heldUntil = computed(() => (!ended.value && !props.booking.vendorConfirmedAt && props.booking.holdUntil && !props.booking.holdReleasedAt
+  ? momentText(props.booking.holdUntil, locale.value) : ''))
 const soon = computed(() => new Date(props.booking.startsAt) - Date.now() < CRITICAL_DAYS * DAY_MS)
 const left = (item) => Number(item.amountDue) - Number(item.amountPaid)
 const rowsOf = (response) => response?.data ?? response ?? []
@@ -107,7 +119,7 @@ const rowsOf = (response) => response?.data ?? response ?? []
 async function loadPlan() {
   installments.value = []
   planLoaded.value = false
-  if (cancelled.value || !props.booking.vendorConfirmedAt) return
+  if (ended.value || !props.booking.vendorConfirmedAt) return
   try {
     installments.value = rowsOf(await bookingsService.schedule(props.booking.id))
     planLoaded.value = true
@@ -159,6 +171,7 @@ watch(() => [props.booking.id, props.booking.stage], loadPlan, { immediate: true
 .booking__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .booking__stage { padding: 2px 10px; border-radius: 999px; background: var(--gold-soft, #f6ecd4); font-size: 13px; }
 .booking__stage.is-CONFIRMED, .booking__stage.is-COMPLETED { background: #dfeee1; color: #1f4d3a; }
+.booking__stage.is-EXPIRED { background: var(--mist-2, #ecebe6); color: var(--ink-2, #4b5a52); }
 .booking__stage.is-CANCELLED { background: #f7e1df; color: #8c2a24; }
 .booking__date, .booking__note { color: var(--ink-2, #4b5a52); font-size: 14px; }
 .booking__error { color: #a4312a; font-size: 14px; }

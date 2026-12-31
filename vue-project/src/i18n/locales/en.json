@@ -5423,7 +5423,8 @@
       "DEPOSIT_REQUIRED": "Held, deposit required",
       "CONFIRMED": "Confirmed",
       "COMPLETED": "Completed",
-      "CANCELLED": "Cancelled"
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
     },
     "quoteStatus": {
       "SENT": "Offer waiting for a decision",
@@ -5492,7 +5493,19 @@
     "linkMailed": "The client got the offer by e-mail, with a link to answer.",
     "linkNotMailed": "The e-mail was not sent. Send the client the link yourself.",
     "copyLink": "Copy the client's link",
-    "copyFailed": "The link was not copied."
+    "copyFailed": "The link was not copied.",
+    "awaitsConfirmation": "Awaiting confirmation",
+    "waitingClient": "The client has not accepted the offer yet.",
+    "expiredNote": "The time for holding ran out and the date is free. Nobody cancelled.",
+    "hold": {
+      "place": "Hold the date",
+      "change": "Change the deadline",
+      "release": "Let the date go",
+      "releaseConfirm": "The date will no longer be held for this client. The offer stays.",
+      "hint": "Nobody else can get the date until the deadline. Then it is free again by itself.",
+      "until": "Hold until",
+      "lapsed": "The date is no longer held."
+    }
   },
   "eventTransfer": {
     "title": "Hand the event to the client",
