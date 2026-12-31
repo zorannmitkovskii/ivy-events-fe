@@ -1,4 +1,5 @@
 <script setup>
+import PublishProblems from "@/components/payment/PublishProblems.vue";
 import { ref, computed, onMounted, watch, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -32,7 +33,7 @@ import PaymentStatusCheck from "@/components/payment/PaymentStatusCheck.vue";
 import { paymentCheckOutcome, lastOrderRef, forgetLastOrderRef, LAST_ORDER_REF_KEY } from "@/utils/paymentCheck";
 import { eventsService } from "@/services/events.service";
 import {
-  serverPublishProblems, fixTarget, editorFixLocation, publishFailureKind,
+  serverPublishProblems, publishFailureKind,
   serverPrice, retryAfterTime,
 } from "@/utils/prePublishCheck";
 
@@ -414,25 +415,6 @@ const blockersRef = ref(null);
 // pressing checkout again is the retry (the server will not publish twice).
 const checkoutFailure = ref(null);
 const publishNotice = ref("");
-
-function blockerText(n) {
-  // missingField (INV-601) and publishProblem (INV-603) carry their own message key.
-  if (n.params?.messageKey) return t(n.params.messageKey, { timezone: publishTimezone.value });
-  return t("editSection.guestPreview.notes." + n.textKey, { timezone: publishTimezone.value });
-}
-
-function fixLocation(n) {
-  const fix = fixTarget(n);
-  // No control to open (the public link is made on save): no "Fix" button,
-  // rather than an editor link built from a URL that may be wrong.
-  if (!fix) return "";
-  return editorFixLocation(publishInvitationUrl.value, fix);
-}
-
-function openFix(n) {
-  const to = fixLocation(n);
-  if (to) router.push(to);
-}
 
 async function showPublishBlockers(err, eid) {
   publishBlockers.value = serverPublishProblems(err.validationErrors);
@@ -862,31 +844,15 @@ onMounted(async () => {
           <p v-if="publishNotice" class="publish-notice" role="status" data-testid="publish-already">
             <span aria-hidden="true">✓</span> {{ publishNotice }}
           </p>
-          <div
+          <PublishProblems
             v-if="publishBlockers.length"
             ref="blockersRef"
-            class="publish-blockers"
-            role="alert"
-            tabindex="-1"
-            data-testid="publish-blockers"
-          >
-            <p class="publish-blockers__title">
-              {{ t("editSection.prePublish.serverBlocked", { count: publishBlockers.length }) }}
-            </p>
-            <ul class="publish-blockers__list">
-              <li v-for="n in publishBlockers" :key="n.id" class="publish-blockers__item" data-testid="publish-blocker" :data-field="n.field">
-                <span>{{ blockerText(n) }}</span>
-                <button
-                  v-if="fixLocation(n)"
-                  type="button"
-                  class="publish-blockers__fix"
-                  data-testid="publish-blocker-fix"
-                  @click="openFix(n)"
-                >{{ t("editSection.prePublish.fix") }}</button>
-              </li>
-            </ul>
-            <p class="publish-blockers__hint">{{ t("editSection.prePublish.serverHint") }}</p>
-          </div>
+            :problems="publishBlockers"
+            :timezone="publishTimezone"
+            :invitation-url="publishInvitationUrl"
+            :title="t('editSection.prePublish.serverBlocked', { count: publishBlockers.length })"
+            :hint="t('editSection.prePublish.serverHint')"
+          />
         </div>
       </template>
     </div>
@@ -1352,60 +1318,6 @@ onMounted(async () => {
   color: #101828;
   font-size: 13px;
   overflow-wrap: anywhere;
-}
-
-/* INV-601: what blocks publishing, each with the way to fix it */
-.publish-blockers {
-  width: 100%;
-  margin: 10px 0 0;
-  padding: 10px 12px;
-  border: 1px solid #f3c5bf;
-  border-left: 4px solid #b42318;
-  border-radius: 8px;
-  background: #fef3f2;
-  color: #101828;
-  font-size: 13px;
-}
-.publish-blockers:focus-visible {
-  outline: 3px solid var(--brand-gold, #c4956a);
-  outline-offset: 2px;
-}
-.publish-blockers__title {
-  margin: 0 0 6px;
-  font-weight: 700;
-}
-.publish-blockers__list {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.publish-blockers__item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-  overflow-wrap: anywhere;
-}
-.publish-blockers__fix {
-  min-height: 36px;
-  padding: 4px 12px;
-  border: 1px solid rgba(16, 24, 40, 0.25);
-  border-radius: 8px;
-  background: #fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.publish-blockers__fix:focus-visible {
-  outline: 3px solid var(--brand-gold, #c4956a);
-  outline-offset: 2px;
-}
-.publish-blockers__hint {
-  margin: 8px 0 0;
-  color: #475467;
 }
 
 /* ---- A premium design ---- */

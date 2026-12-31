@@ -14,6 +14,12 @@
       </div>
     </div>
 
+    <EmptyState v-else-if="event?.id === 'demo'" :title="t('setup.noEventTitle')" :body="t('setup.noEventBody')">
+      <template #action>
+        <router-link class="btn btn-primary" :to="{ name: 'EventCategoryPage', params: { lang: locale } }">{{ t('setup.noEventAction') }}</router-link>
+      </template>
+    </EmptyState>
+
     <EmptyState v-else-if="withoutInvitation" :title="t('withoutInvitation.linksTitle')" :body="t('withoutInvitation.linksBody')" />
 
     <template v-else-if="event">
@@ -25,10 +31,25 @@
         </ButtonMain>
       </div>
 
-      <!-- Inactive banner -->
-      <div v-if="isInactive" class="inactive-banner">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        {{ t('invitationLinks.activateToShare') }}
+      <!-- Nobody can open it yet: what is left, in the order it is done (US-03). -->
+      <div v-if="!isActive" data-testid="share-not-yet">
+        <PublishProblems
+          v-if="problems.length"
+          :problems="problems"
+          :timezone="event.timezone || ''"
+          :invitation-url="editorUrl"
+          :title="t('invitationLinks.fillFirst', { count: problems.length })"
+        />
+        <PublishCallout v-if="canPublish" :category="event.categoryType" class="share-publish">
+          <router-link v-if="previewTo" class="btn btn-ghost" :to="previewTo">{{ t('publishStep.preview') }}</router-link>
+        </PublishCallout>
+        <div v-else class="inactive-banner" role="status">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>{{ t(`invitationLinks.notYet.${notYet}`) }}</span>
+          <ButtonMain v-if="notYet === 'pending'" variant="main" @click="loadEvent">{{ t('invitationLinks.checkAgain') }}</ButtonMain>
+          <router-link v-if="notYet === 'gallery'" class="btn btn-primary" :to="{ name: 'dashboard.packages', params: { lang: locale } }">{{ t('printCard.seePackages') }}</router-link>
+          <router-link v-if="notYet === 'noDesign'" class="btn btn-primary" :to="{ name: 'dashboard.invitations', params: { lang: locale } }">{{ t('invitationLinks.chooseDesign') }}</router-link>
+        </div>
       </div>
 
       <div v-else class="links-grid">
@@ -134,6 +155,10 @@ import InvitationVideoCard from "@/components/dashboard/settings/InvitationVideo
 import { trackOfTheme } from "@/config/musicTracks.js";
 import LinkCard from "@/components/dashboard/settings/LinkCard.vue";
 import { eventAddressService, invitationLinkFor } from "@/services/eventAddress.service";
+import PublishCallout from "@/components/dashboard/overview/PublishCallout.vue";
+import PublishProblems from "@/components/payment/PublishProblems.vue";
+import { canOfferPublish } from "@/utils/publishStep";
+import { serverPublishProblems } from "@/utils/prePublishCheck";
 import { getErrorMessage } from "@/services/apiError";
 import { galleryLinkService } from "@/services/galleryLink.service";
 import { confirmDialog } from "@/composables/useConfirm";
@@ -153,10 +178,37 @@ const error = ref(null);
 const eventId = ref(onboardingStore.eventId);
 
 const isGallery = computed(() => onboardingStore.selectedCategory === EventCategoryEnum.GALLERY);
-const isInactive = computed(() => {
-  const s = event.value?.status || onboardingStore.eventStatus || '';
-  return s !== 'ACTIVE';
+const status = computed(() => event.value?.status || onboardingStore.eventStatus || "");
+const isActive = computed(() => status.value === "ACTIVE");
+const design = computed(() => designOfEvent(event.value));
+const canPublish = computed(() =>
+  canOfferPublish({ status: status.value, category: event.value?.categoryType, hasInvitation: !!design.value }));
+
+/** Why there is nothing to share, where "Publish" is not the next step. */
+const notYet = computed(() => {
+  if (status.value === "PENDING") return "pending";
+  if (status.value !== "DRAFT") return "over";
+  if (isGallery.value) return "gallery";
+  return design.value ? "draft" : "noDesign";
 });
+
+/** What the server would refuse the publish for, asked before anybody pays. */
+const problems = ref([]);
+const editorUrl = computed(() =>
+  design.value ? `/${locale.value}/invitations/${design.value}?eventId=${eventId.value}` : "");
+const previewTo = computed(() =>
+  design.value ? { path: `/${locale.value}/invitations/${design.value}`, query: { preview: "1", eventId: eventId.value } } : null);
+
+async function loadProblems() {
+  problems.value = [];
+  if (status.value !== "DRAFT" || !design.value || isGallery.value) return;
+  try {
+    const res = await eventsService.publishProblems(eventId.value);
+    problems.value = serverPublishProblems((res?.data ?? res)?.problems);
+  } catch {
+    // Not known here: the server says it again when publishing starts.
+  }
+}
 
 /**
  * IVA-4.4: `{ galleryUrl, token, legacy }` from the gallery-link endpoint.
@@ -226,9 +278,8 @@ const withoutInvitation = computed(() => event.value?.id !== "demo" && plannedWi
 
 const editInvitationUrl = computed(() => {
   if (!event.value || event.value.id === 'demo' || !eventId.value) return '';
-  const design = designOfEvent(event.value);
-  if (!design) return '';
-  return router.resolve(invitationEditorRoute({ lang: locale.value, design, eventId: eventId.value })).href;
+  if (!design.value) return '';
+  return router.resolve(invitationEditorRoute({ lang: locale.value, design: design.value, eventId: eventId.value })).href;
 });
 
 function openEditInvitation() {
@@ -278,6 +329,7 @@ async function loadEvent() {
       const match = Object.values(EventCategoryEnum).find(v => v === upper);
       setSelectedCategory(match || cat);
     }
+    await loadProblems();
   } catch (e) {
     error.value = getErrorMessage(e);
   } finally {
@@ -381,6 +433,11 @@ onMounted(loadEvent);
   color: var(--dash-muted);
   text-align: center;
   justify-content: center;
+  flex-wrap: wrap;
+}
+
+.share-publish {
+  margin-top: 16px;
 }
 
 @media (max-width: 640px) {

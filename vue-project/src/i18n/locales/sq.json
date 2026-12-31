@@ -2660,7 +2660,17 @@
     "copied": "Kopjuar!",
     "downloadQr": "Shkarko Kodin QR",
     "noLink": "Asnjë link i disponueshëm ende.",
-    "activateToShare": "Aktivizo ngjarjen për të ndarë lidhjet me mysafirët."
+    "activateToShare": "Aktivizo ngjarjen për të ndarë lidhjet me mysafirët.",
+    "fillFirst": "Para publikimit plotësoni sa vijon ({count}):",
+    "checkAgain": "Kontrollo përsëri",
+    "chooseDesign": "Zgjidh dizajnin",
+    "notYet": {
+      "pending": "Pagesa ende po konfirmohet. Lidhjet shfaqen këtu sapo ngjarja të bëhet aktive.",
+      "draft": "Ftesa ende nuk është publikuar. Lidhjet për mysafirët shfaqen këtu pasi të publikohet.",
+      "gallery": "Galeria ende nuk është aktive. Zgjidhni një paketë dhe lidhja për mysafirët shfaqet këtu.",
+      "noDesign": "Kjo ngjarje ende nuk ka ftesë. Zgjidhni së pari dizajnin, pastaj mund ta publikoni dhe ta ndani.",
+      "over": "Kjo ngjarje nuk është më aktive, prandaj nuk ka lidhje për të ndarë."
+    }
   },
   "invitationVideo": {
     "title": "Video e ftesës",

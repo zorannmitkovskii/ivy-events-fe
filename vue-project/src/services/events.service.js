@@ -40,6 +40,11 @@ export const eventsService = {
     return api.get(`/events/${encodeURIComponent(eventId)}`);
   },
 
+  /** What is left to fill in before publishing: { problems: { field: reason } } (US-03). */
+  publishProblems(eventId) {
+    return api.get(`/events/${encodeURIComponent(eventId)}/publish-problems`);
+  },
+
   /** What the signed-in user may do on this event: { canEditInvitation, scopes } (TD-06 §10). */
   myAccess(eventId) {
     return api.get(`/events/${encodeURIComponent(eventId)}/my-access`);

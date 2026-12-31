@@ -2840,7 +2840,17 @@
     "copied": "Copied!",
     "downloadQr": "Download QR Code",
     "noLink": "No link available yet.",
-    "activateToShare": "Activate your event to share links with guests."
+    "activateToShare": "Activate your event to share links with guests.",
+    "fillFirst": "Fill in the following before publishing ({count}):",
+    "checkAgain": "Check again",
+    "chooseDesign": "Choose a design",
+    "notYet": {
+      "pending": "The payment is still being confirmed. The links appear here as soon as the event is active.",
+      "draft": "The invitation is not published yet. The links for guests appear here once it is.",
+      "gallery": "The gallery is not active yet. Choose a package and the link for guests appears here.",
+      "noDesign": "This event has no invitation yet. Choose a design first, then you can publish and share it.",
+      "over": "This event is no longer active, so there are no links to share."
+    }
   },
   "invitationVideo": {
     "title": "Video of the invitation",
