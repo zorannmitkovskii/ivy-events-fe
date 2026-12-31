@@ -14,7 +14,7 @@
       </div>
       <div class="ms-form">
         <ServicePrices :services="offers" />
-        <PublicInquiryForm v-if="slug" :slug="slug" :disabled="formDisabled" />
+        <PublicInquiryForm v-if="slug" :services="offers" :slug="slug" :disabled="formDisabled" />
       </div>
     </div>
   </section>

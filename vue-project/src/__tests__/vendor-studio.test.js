@@ -207,10 +207,10 @@ describe('the public inquiry form', () => {
     const inputs = wrapper.findAll('input')
     await inputs.at(0).setValue(values.name)
     await inputs.at(1).setValue(values.email)
-    await inputs.at(2).setValue(values.date)
-    await inputs.at(3).setValue(values.city)
+    await wrapper.find('input[type="date"]').setValue(values.date)
+    await wrapper.find('input[maxlength="80"]').setValue(values.city)
     await wrapper.find('textarea').setValue(values.message)
-    await wrapper.find('.consent input').setValue(true)
+    await wrapper.find('[data-testid="inquiry-consent"]').setValue(true)
   }
 
   it('sends to the vendor by slug and thanks the visitor', async () => {

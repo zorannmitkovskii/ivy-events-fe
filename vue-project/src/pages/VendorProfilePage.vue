@@ -59,7 +59,7 @@
 
         <!-- No account, no detour through sign-in: what they typed would be lost.
              A signed-in client keeps the form whose thread they can follow. -->
-        <PublicInquiryForm v-if="inquiryOpen && !signedIn" class="public-inquiry" :slug="String(route.params.slug)" from-directory />
+        <PublicInquiryForm v-if="inquiryOpen && !signedIn" class="public-inquiry" :slug="String(route.params.slug)" :services="vendor.services ?? []" from-directory />
 
         <form v-if="inquiryOpen && signedIn && !inquirySent" class="inquiry" @submit.prevent="sendInquiry">
           <label class="field">

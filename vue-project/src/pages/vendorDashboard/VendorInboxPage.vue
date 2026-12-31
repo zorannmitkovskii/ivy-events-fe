@@ -65,7 +65,7 @@
           >
             <span>
               <b>{{ inquiry.organizerName || t('inbox.someone') }}</b>
-              <small>{{ [inquiry.eventType, day(inquiry.eventDate), inquiry.location].filter(Boolean).join(' · ') }}</small>
+              <small>{{ [inquiry.service || inquiry.eventType, day(inquiry.eventDate) || inquiry.period, inquiry.location].filter(Boolean).join(' · ') }}</small>
               <small>{{ t(`vendorWork.source.${inquiry.source || 'IVY'}`) }} · {{ day(inquiry.createdAt) }}</small>
             </span>
             <span :class="['pill', TONE[inquiry.workflowStatus]]">{{ t(`vendorWork.workflow.${inquiry.workflowStatus || 'NEW'}`) }}</span>
@@ -89,7 +89,8 @@
 
           <dl class="facts">
             <div><dt>{{ t('vendorWork.inbox.eventType') }}</dt><dd>{{ selected.eventType || '—' }}</dd></div>
-            <div><dt>{{ t('vendorWork.inbox.date') }}</dt><dd>{{ day(selected.eventDate) || '—' }}</dd></div>
+            <div><dt>{{ t('vendorWork.inbox.date') }}</dt><dd>{{ day(selected.eventDate) || selected.period || '—' }}</dd></div>
+            <div v-if="selected.service"><dt>{{ t('vendorWork.publicForm.service') }}</dt><dd>{{ selected.service }}</dd></div>
             <div><dt>{{ t('vendorWork.inbox.city') }}</dt><dd>{{ selected.location || '—' }}</dd></div>
             <div><dt>{{ t('vendorWork.inbox.guests') }}</dt><dd>{{ selected.guestCount || t('vendorWork.inbox.notGiven') }}</dd></div>
           </dl>

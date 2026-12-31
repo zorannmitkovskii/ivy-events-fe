@@ -7936,7 +7936,14 @@
       "required": "Plotëso fushat e detyrueshme.",
       "badEmail": "Shkruaj një email të vlefshëm.",
       "pastDate": "Data nuk mund të jetë në të kaluarën.",
-      "needConsent": "Duhet pëlqimi yt që të përgjigjemi."
+      "needConsent": "Duhet pëlqimi yt që të përgjigjemi.",
+      "phone": "Telefoni",
+      "service": "Shërbimi",
+      "anyService": "Pyetje e përgjithshme",
+      "period": "Periudha e përafërt",
+      "periodHint": "Shembull: fundi i majit",
+      "flexible": "Nuk kam datë të saktë",
+      "notConfirmed": "Data nuk është e konfirmuar derisa ofruesi t’ju përgjigjet."
     }
   },
   "agencyScreens": {

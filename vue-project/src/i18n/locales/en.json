@@ -7936,7 +7936,14 @@
       "required": "Fill in the required fields.",
       "badEmail": "Enter a valid email.",
       "pastDate": "The date cannot be in the past.",
-      "needConsent": "We need your consent to reply."
+      "needConsent": "We need your consent to reply.",
+      "phone": "Phone",
+      "service": "Service",
+      "anyService": "A general question",
+      "period": "Rough time",
+      "periodHint": "Example: the end of May",
+      "flexible": "I have no exact date",
+      "notConfirmed": "The date is not confirmed until the vendor answers you."
     }
   },
   "agencyScreens": {

@@ -53,10 +53,10 @@ describe('an inquiry from the directory page', () => {
     const inputs = wrapper.findAll('.public-inquiry input')
     await inputs[0].setValue('Ana')
     await inputs[1].setValue('ana@example.com')
-    await inputs[2].setValue('2099-10-03')
-    await inputs[3].setValue('Ohrid')
+    await wrapper.find('.public-inquiry input[type="date"]').setValue('2099-10-03')
+    await wrapper.find('.public-inquiry input[maxlength="80"]').setValue('Ohrid')
     await wrapper.find('.public-inquiry textarea').setValue('A wedding for 80.')
-    await wrapper.find('.consent input').setValue(true)
+    await wrapper.find('[data-testid="inquiry-consent"]').setValue(true)
     await wrapper.find('.public-inquiry form').trigger('submit')
     await flushPromises()
 

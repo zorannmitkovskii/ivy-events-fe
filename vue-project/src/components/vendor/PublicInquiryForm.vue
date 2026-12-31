@@ -4,6 +4,7 @@
       <span class="badge">{{ t('vendorWork.publicForm.sentBadge') }}</span>
       <h3>{{ t('vendorWork.publicForm.thanks') }}</h3>
       <p>{{ t('vendorWork.publicForm.sentBody') }}</p>
+      <p>{{ t('vendorWork.publicForm.notConfirmed') }}</p>
     </div>
 
     <form v-else novalidate @submit.prevent="submit">
@@ -15,8 +16,19 @@
           <input v-model="form.name" required maxlength="120" autocomplete="name" /></label>
         <label class="field"><span>{{ t('vendorWork.publicForm.email') }} *</span>
           <input v-model="form.email" type="email" required maxlength="200" autocomplete="email" /></label>
-        <label class="field"><span>{{ t('vendorWork.publicForm.date') }} *</span>
+        <label class="field"><span>{{ t('vendorWork.publicForm.phone') }}</span>
+          <input v-model="form.phone" type="tel" maxlength="40" autocomplete="tel" :placeholder="t('vendorWork.publicForm.optional')" /></label>
+        <label v-if="services.length" class="field"><span>{{ t('vendorWork.publicForm.service') }}</span>
+          <select v-model="form.service" data-testid="inquiry-service">
+            <option value="">{{ t('vendorWork.publicForm.anyService') }}</option>
+            <option v-for="service in services" :key="service.id" :value="service.name">{{ service.name }} · {{ servicePrice(service, t, locale) }}</option>
+          </select></label>
+        <label v-if="!flexible" class="field"><span>{{ t('vendorWork.publicForm.date') }} *</span>
           <input v-model="form.eventDate" type="date" required :min="today" /></label>
+        <label v-else class="field"><span>{{ t('vendorWork.publicForm.period') }} *</span>
+          <input v-model="form.period" required maxlength="120" :placeholder="t('vendorWork.publicForm.periodHint')" data-testid="inquiry-period" /></label>
+        <label class="consent span2"><input v-model="flexible" type="checkbox" data-testid="inquiry-flexible" />
+          <span>{{ t('vendorWork.publicForm.flexible') }}</span></label>
         <label class="field"><span>{{ t('vendorWork.publicForm.type') }}</span>
           <select v-model="form.eventType">
             <option v-for="label in eventTypeLabels" :key="label" :value="label">{{ label }}</option>
@@ -35,7 +47,7 @@
         </label>
 
         <label class="consent span2">
-          <input v-model="form.consent" type="checkbox" required />
+          <input v-model="form.consent" data-testid="inquiry-consent" type="checkbox" required />
           {{ t('vendorWork.publicForm.consent') }}
         </label>
       </div>
@@ -62,6 +74,7 @@ import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
+import { servicePrice } from '@/utils/servicePrice'
 import { useEventCategories } from '@/composables/usePublicCatalog'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
 
@@ -71,11 +84,13 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   /** On the vendor's page in the Ivy directory, not on their microsite. */
   fromDirectory: { type: Boolean, default: false },
+  /** What the vendor offers now, to choose from. */
+  services: { type: Array, default: () => [] },
 })
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 /*
   The kinds of event a visitor can ask about are Ivy's event categories, from
@@ -97,20 +112,22 @@ const eventTypeLabels = computed(() => [
 const today = new Date().toISOString().slice(0, 10)
 const blank = () => ({
   name: '', email: '', eventDate: '', eventType: '', city: '', guests: null,
-  message: '', consent: false, website: '',
+  message: '', consent: false, website: '', phone: '', service: '', period: '',
 })
 const form = reactive(blank())
+/** No date yet, only a rough time (VD-13). */
+const flexible = ref(false)
 const sending = ref(false)
 const sent = ref(false)
 const error = ref('')
 
 /** Checked here so a missing field is named before a round trip; the server checks again. */
 function problem() {
-  if (!form.name.trim() || !form.city.trim() || !form.message.trim() || !form.eventDate) {
+  if (!form.name.trim() || !form.city.trim() || !form.message.trim() || !(flexible.value ? form.period.trim() : form.eventDate)) {
     return t('vendorWork.publicForm.required')
   }
   if (!EMAIL.test(form.email.trim())) return t('vendorWork.publicForm.badEmail')
-  if (form.eventDate < today) return t('vendorWork.publicForm.pastDate')
+  if (!flexible.value && form.eventDate < today) return t('vendorWork.publicForm.pastDate')
   if (!form.consent) return t('vendorWork.publicForm.needConsent')
   return ''
 }
@@ -129,6 +146,11 @@ async function submit() {
       message: form.message.trim(),
       guests: form.guests || null,
       eventType: form.eventType || null,
+      phone: form.phone.trim() || null,
+      service: form.service || null,
+      // One or the other: a date typed before saying "flexible" is not sent.
+      eventDate: flexible.value ? null : form.eventDate,
+      period: flexible.value ? form.period.trim() : null,
       fromDirectory: props.fromDirectory,
     })
     sent.value = true
