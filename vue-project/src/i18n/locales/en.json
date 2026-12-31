@@ -8823,11 +8823,13 @@
       "BR_AGENCY_PLANNING_PAUSED": "New events without an invitation and new guest imports are paused for your agency for now. Your existing events and guests stay available.",
       "BR_SCHEDULE_OVERLAP": "The time overlaps with another one. Choose another time or write why it stays.",
       "BR_TASK_CIRCLE": "The tasks would wait for each other. Remove one of the links.",
-      "BR_TASK_BLOCKED": "To be finished first: {tasks}."
+      "BR_TASK_BLOCKED": "To be finished first: {tasks}.",
+      "CONFLICT_TERM_TAKEN": "That time is already taken."
     },
     "BR_SAVE_THE_DATE_LIMIT": "You already have 3 active pages. Delete one of them to make a new one.",
     "SAVE_THE_DATE_GONE": "This page is no longer available.",
-    "reference": "Support reference: {reference}"
+    "reference": "Support reference: {reference}",
+    "nextFreeStart": "First free start: {when}."
   },
   "uploadErrors": {
     "tooLarge": "The image is too large to upload. Please choose a smaller image.",

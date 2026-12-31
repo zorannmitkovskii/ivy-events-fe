@@ -8823,11 +8823,13 @@
       "BR_AGENCY_PLANNING_PAUSED": "Ngjarjet e reja pa ftesë dhe importet e reja të mysafirëve janë ndalur përkohësisht për agjencinë tuaj. Ngjarjet dhe mysafirët ekzistues mbeten të qasshëm.",
       "BR_SCHEDULE_OVERLAP": "Orari mbivendoset me një tjetër. Zgjidhni një orar tjetër ose shkruani pse mbetet.",
       "BR_TASK_CIRCLE": "Detyrat do të prisnin njëra-tjetrën. Hiqni një nga lidhjet.",
-      "BR_TASK_BLOCKED": "Duhet përfunduar më parë: {tasks}."
+      "BR_TASK_BLOCKED": "Duhet përfunduar më parë: {tasks}.",
+      "CONFLICT_TERM_TAKEN": "Ky termin është i zënë."
     },
     "BR_SAVE_THE_DATE_LIMIT": "Tashmë keni 3 faqe aktive. Për një të re, fshini njërën prej tyre.",
     "SAVE_THE_DATE_GONE": "Kjo faqe nuk është më në dispozicion.",
-    "reference": "Referenca për mbështetje: {reference}"
+    "reference": "Referenca për mbështetje: {reference}",
+    "nextFreeStart": "Fillimi i parë i lirë: {when}."
   },
   "uploadErrors": {
     "tooLarge": "Fotoja është shumë e madhe për t'u ngarkuar. Zgjidhni një foto më të vogël.",

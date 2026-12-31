@@ -61,6 +61,7 @@ const CODES = [
   "CONFLICT_OBJECT_ALREADY_EXISTS",
   "CONFLICT_EVENT_ALREADY_PUBLISHED",
   "CONFLICT_PRICE_CHANGED",
+  "CONFLICT_TERM_TAKEN",
   "FEATURED_FULL",
   "CONFLICT_PAYMENT_IN_PROGRESS",
   "CONFLICT_PAYMENT_ALREADY_SETTLED",
@@ -101,6 +102,14 @@ function byStatus(status) {
   return t("unknown");
 }
 
+/** The date is somebody else's; the next free start is said when the server found one (VD-18). */
+function termTaken(nextStart) {
+  const start = nextStart ? new Date(nextStart) : null;
+  if (!start || Number.isNaN(start.getTime())) return t("codes.CONFLICT_TERM_TAKEN");
+  const when = start.toLocaleString(i18n.global.locale.value, { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Skopje" });
+  return `${t("codes.CONFLICT_TERM_TAKEN")} ${i18n.global.t("errors.nextFreeStart", { when })}`;
+}
+
 /** For a fault of ours the person can do nothing but ask, so they get what to ask with. */
 export function withReference(text, error) {
   return error?.reference && error.status >= 500 ? `${text} ${i18n.global.t("errors.reference", { reference: error.reference })}` : text;
@@ -128,6 +137,7 @@ export function getErrorMessage(error, texts = {}) {
   if (status && texts[status]) return texts[status];
   if (error instanceof ApiError) {
     if (WRITTEN_FOR_PEOPLE.test(error.errorCode || "") && inReadersLanguage(error.detail)) return error.detail;
+    if (error.errorCode === "CONFLICT_TERM_TAKEN") return termTaken(error.validationErrors?.nextStart);
     if (CODES.includes(error.errorCode)) return t(`codes.${error.errorCode}`, error.validationErrors ?? {});
     return withReference(byStatus(error.status), error);
   }
