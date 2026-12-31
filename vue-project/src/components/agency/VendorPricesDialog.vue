@@ -19,6 +19,22 @@
     </ul>
     <p v-else-if="loaded">{{ t('vendorPrices.none') }}</p>
 
+    <section v-if="partner.length && !formOpen" class="partner" aria-labelledby="partner-list">
+      <h3 id="partner-list">{{ t('partnerPrices.fromVendor') }}</h3>
+      <ul class="prices">
+        <li v-for="price in partner" :key="price.id" data-testid="partner-offered">
+          <div class="what">
+            <b>{{ price.service }}</b>
+            <span v-if="price.price != null">{{ money(price) }} {{ t(`vendorPrices.per.${unitOf(price)}`) }}</span>
+            <strong v-if="price.state !== 'VALID'" class="state">{{ t(`vendorPrices.state.${price.state}`) }}</strong>
+            <small>{{ details(price) }}</small>
+            <small v-if="price.terms" class="terms">{{ price.terms }}</small>
+          </div>
+          <div v-if="mayChange && price.state !== 'EXPIRED'" class="do"><button type="button" class="link" data-testid="partner-copy" @click="copy(price)">{{ t('partnerPrices.copy') }}</button></div>
+        </li>
+      </ul>
+    </section>
+
     <form v-if="mayChange && formOpen" id="vendor-price" class="form" novalidate @submit.prevent="save">
       <label class="wide"><span>{{ t('vendorPrices.service') }} *</span><input id="price-service" v-model.trim="form.service" class="input" type="text" maxlength="160" /></label>
       <label><span>{{ t('vendorPrices.price') }} *</span><input id="price-price" v-model="form.price" class="input" type="number" min="0" step="0.01" inputmode="decimal" /></label>
@@ -58,6 +74,7 @@ const { t, locale } = useI18n()
 const EMPTY = { service: '', price: '', currency: 'MKD', unit: 'PACKAGE', minimum: '', validFrom: '', validUntil: '', cancellationTerms: '' }
 const form = reactive({ ...EMPTY })
 const prices = ref([])
+const partner = ref([])
 const loaded = ref(false)
 const failed = ref(false)
 const formOpen = ref(false)
@@ -74,6 +91,7 @@ const details = (price) => [
 
 watch(() => props.vendor, (vendor) => {
   prices.value = []
+  partner.value = []
   loaded.value = false
   formOpen.value = false
   problem.value = ''
@@ -83,8 +101,9 @@ watch(() => props.vendor, (vendor) => {
 async function load() {
   const id = props.vendor.id
   try {
-    const all = await agencyVendorsService.prices()
+    const [all, offered] = await Promise.all([agencyVendorsService.prices(), props.vendor.vendorId ? agencyVendorsService.partnerPrices().catch(() => []) : []])
     if (props.vendor?.id !== id) return
+    partner.value = offered.filter((price) => price.agencyVendorId === id)
     prices.value = all.filter((price) => price.agencyVendorId === id)
     failed.value = false
     loaded.value = true
@@ -98,6 +117,16 @@ function edit(price) {
   for (const key of Object.keys(EMPTY)) form[key] = price?.[key] ?? EMPTY[key]
   problem.value = ''
   formOpen.value = true
+}
+
+/** The agency's list knows fewer units than the vendor's. */
+const unitOf = (price) => ({ HOUR: 'HOUR', PERSON: 'PERSON', PORTION: 'PERSON', PIECE: 'PIECE', KILOGRAM: 'PIECE' }[price.basis] || 'PACKAGE')
+
+/** Into the agency's own list, through its own form: a later change by the vendor changes nothing here. */
+function copy(price) {
+  edit(null)
+  Object.assign(form, { service: price.basis === 'KILOGRAM' ? `${price.service} (kg)` : price.service, price: price.price, currency: price.currency, unit: unitOf(price), minimum: price.minimum ?? '',
+    validFrom: price.validFrom || '', validUntil: price.validUntil || '', cancellationTerms: price.terms || '' })
 }
 
 async function run(action) {
@@ -130,6 +159,8 @@ async function remove(price) {
 
 <style scoped src="../dashboard/budget/budget-form.css"></style>
 <style scoped>
+.partner { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line, #ddd); }
+.partner h3 { margin: 0 0 8px; font-size: 16px; }
 .hint { margin: 0 0 12px; font-size: 14px; opacity: 0.85; }
 .prices { display: grid; margin: 0 0 12px; padding: 0; list-style: none; }
 .prices li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--line, #ddd); }

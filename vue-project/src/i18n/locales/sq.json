@@ -12979,5 +12979,18 @@
     "decline": "Refuzo",
     "end": "Përfundo bashkëpunimin",
     "confirmEnd": "Të përfundohet bashkëpunimi me “{name}”? Ajo që është dakorduar mbetet."
+  },
+  "partnerPrices": {
+    "open": "Çmimet partnere",
+    "title": "Çmimet për {name}",
+    "hint": "I sheh vetëm kjo agjenci. Pa çmim partner vlen çmimi juaj i rregullt. Ndryshimi këtu nuk e ndryshon ofertën e dërguar.",
+    "noServices": "Së pari shtoni shërbime dhe çmime në profil.",
+    "noPublic": "Çmimi i rregullt: me marrëveshje",
+    "public": "Çmimi i rregullt: {price}",
+    "price": "Çmimi partner",
+    "terms": "Kushtet",
+    "bad": "Çmimi duhet të jetë më i madh se zero.",
+    "fromVendor": "Çmimet që furnitori ju dha përmes Ivy",
+    "copy": "Shto në listën tonë"
   }
 }

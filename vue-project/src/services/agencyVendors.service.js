@@ -74,6 +74,10 @@ export const agencyVendorsService = {
   async partnerships() {
     return unwrap(await api.get("/agency/vendors/partnerships")) || [];
   },
+  /** What the vendors who work with this agency charge it on Ivy (VD-47); read only. */
+  async partnerPrices() {
+    return unwrap(await api.get("/agency/vendors/partner-prices")) || [];
+  },
   async invite(id) {
     return unwrap(await api.post(`${at(id)}/partnership`)) || [];
   },

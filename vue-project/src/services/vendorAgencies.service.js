@@ -9,5 +9,8 @@ const list = async (answer) => unwrap(await answer) || []
 export const vendorAgenciesService = {
   list: () => list(api.get(AT)),
   answer: (id, accept) => list(api.post(`${one(id)}/answer`, { accept })),
+  /** What this agency is charged, beside the public prices (VD-47). */
+  prices: (id) => list(api.get(`${one(id)}/prices`)),
+  savePrices: (id, prices) => list(api.put(`${one(id)}/prices`, { prices })),
   end: (id) => list(api.post(`${one(id)}/end`)),
 }

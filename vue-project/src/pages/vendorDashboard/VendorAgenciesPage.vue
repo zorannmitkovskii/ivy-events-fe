@@ -21,12 +21,16 @@
                 <button type="button" class="btn btn-primary btn-sm" :disabled="busy" data-testid="partner-accept" @click="run(() => vendorAgenciesService.answer(one.id, true))">{{ t('vendorAgencies.accept') }}</button>
                 <button type="button" class="btn btn-ghost btn-sm" :disabled="busy" data-testid="partner-decline" @click="run(() => vendorAgenciesService.answer(one.id, false))">{{ t('vendorAgencies.decline') }}</button>
               </template>
-              <button v-else type="button" class="btn btn-ghost btn-sm" :disabled="busy" data-testid="partner-end" @click="end(one)">{{ t('vendorAgencies.end') }}</button>
+              <template v-else>
+                <button type="button" class="btn btn-ghost btn-sm" data-testid="partner-prices" @click="pricing = one">{{ t('partnerPrices.open') }}</button>
+                <button type="button" class="btn btn-ghost btn-sm" :disabled="busy" data-testid="partner-end" @click="end(one)">{{ t('vendorAgencies.end') }}</button>
+              </template>
             </div>
           </li>
         </ul>
       </section>
     </template>
+    <PartnerPricesDialog :partner="pricing" @close="pricing = null" />
   </div>
 </template>
 
@@ -35,6 +39,7 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import PartnerPricesDialog from '@/components/vendor/PartnerPricesDialog.vue'
 import { momentText } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import { getErrorMessage } from '@/services/apiError'
@@ -42,6 +47,7 @@ import { vendorAgenciesService } from '@/services/vendorAgencies.service'
 
 const { t, locale } = useI18n()
 const partners = ref(null)
+const pricing = ref(null)
 const error = ref('')
 const busy = ref(false)
 

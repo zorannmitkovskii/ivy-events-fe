@@ -12979,5 +12979,18 @@
     "decline": "Decline",
     "end": "Stop working together",
     "confirmEnd": "Stop working with “{name}”? What was already agreed stays."
+  },
+  "partnerPrices": {
+    "open": "Partner prices",
+    "title": "Prices for {name}",
+    "hint": "Only this agency sees them. Without a partner price your regular one holds. A change here does not change an offer already sent.",
+    "noServices": "First add services and prices to your profile.",
+    "noPublic": "Regular price: by agreement",
+    "public": "Regular price: {price}",
+    "price": "Partner price",
+    "terms": "Terms",
+    "bad": "The price must be above zero.",
+    "fromVendor": "Prices the vendor gave you on Ivy",
+    "copy": "Add to our price list"
   }
 }
