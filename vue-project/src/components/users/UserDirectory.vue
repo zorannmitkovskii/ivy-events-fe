@@ -62,7 +62,7 @@
 
       <template #cell-check="{ row }">
         <input
-          type="checkbox" :checked="selected.has(row.id)" :disabled="isProtected(row)"
+          type="checkbox" :checked="selected.has(row.id)" :disabled="isProtected(row) || leavesByHandover(row)"
           :title="isProtected(row) ? t('userDirectory.protected') : undefined"
           :aria-label="nameOf(row)" @change="toggleRow(row)"
         />
@@ -102,7 +102,8 @@
           <button class="action-btn action-btn--edit" @click="openEdit(row)" :title="t('userDirectory.edit')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
-          <button v-if="!isProtected(row)" class="action-btn action-btn--danger" @click="remove(row)" :title="t('userDirectory.delete')">
+          <button v-if="leavesByHandover(row)" class="text-action" type="button" :aria-label="`${t('deactivateMember.confirm')}: ${nameOf(row)}`" data-testid="user-deactivate" @click="emit('deactivate', { id: row.id, name: nameOf(row) })">{{ t('deactivateMember.confirm') }}</button>
+          <button v-else-if="!isProtected(row)" class="action-btn action-btn--danger" @click="remove(row)" :title="t('userDirectory.delete')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
         </div>
@@ -277,6 +278,8 @@ const props = defineProps({
   showPackages: { type: Boolean, default: false },
   /** Roles whose holders this caller must not delete. */
   protectedRoles: { type: Array, default: () => ['ADMIN'] },
+  /** Whose holders are not deleted but leave through `deactivate`, with their work handed over (AG-55). */
+  handoverRoles: { type: Array, default: () => [] },
   /** What a newly opened create dialog starts with. */
   defaultRoles: { type: Array, default: () => ['USER'] },
   /**
@@ -301,6 +304,7 @@ const columns = computed(() => [
   { key: 'actions', label: t('userDirectory.actions'), align: 'right' },
 ])
 
+const emit = defineEmits(['deactivate'])
 const { t } = useI18n()
 const { packageName, kindName } = useAdminNames()
 
@@ -451,7 +455,7 @@ function toggleRow(user) {
 }
 
 /** The accounts of this page that may be acted on: an administrator is no part of "all". */
-const selectable = computed(() => paginated.value.filter(r => !isProtected(r)))
+const selectable = computed(() => paginated.value.filter(r => !isProtected(r) && !leavesByHandover(r)))
 
 const allPageSelected = computed(() =>
   selectable.value.length > 0 && selectable.value.every(r => selected.value.has(r.id))
@@ -737,6 +741,10 @@ async function save() {
 }
 
 /* ---- delete ---- */
+function leavesByHandover(user) {
+  return !isProtected(user) && rolesOf(user).some(role => props.handoverRoles.includes(role))
+}
+
 async function remove(user) {
   if (isProtected(user)) return
   if (!(await confirmDialog(t('userDirectory.confirmDelete', { name: nameOf(user) }), { danger: true, confirmLabel: t('userDirectory.delete') }))) return
@@ -750,7 +758,7 @@ async function remove(user) {
 }
 
 /** A page that frames the directory may offer "create" from its own header. */
-defineExpose({ openCreate })
+defineExpose({ openCreate, reload })
 </script>
 
 <style scoped>
@@ -1005,4 +1013,5 @@ defineExpose({ openCreate })
   .form-grid { grid-template-columns: 1fr; }
   .page-header { flex-direction: column; }
 }
+.text-action { min-height: 44px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 </style>

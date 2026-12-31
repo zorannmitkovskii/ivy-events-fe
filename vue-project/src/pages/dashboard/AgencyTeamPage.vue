@@ -86,6 +86,8 @@
         :role-options="ROLE_OPTIONS"
         :protected-roles="PROTECTED_ROLES"
         :default-roles="DEFAULT_ROLES"
+        :handover-roles="DEFAULT_ROLES"
+        @deactivate="leaving = $event"
       />
       <!--
         Said once, on the screen where it bites. An agency owner who tries to
@@ -94,6 +96,7 @@
       -->
       <p class="note">{{ t('agencyTeam.roleNote') }}</p>
     </section>
+    <DeactivateMemberDialog :member="leaving" @close="leaving = null" @done="left" />
   </div>
 </template>
 
@@ -112,6 +115,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import AgencyInvitesPanel from '@/components/agency/AgencyInvitesPanel.vue'
+import DeactivateMemberDialog from '@/components/agency/DeactivateMemberDialog.vue'
 import UserDirectory from '@/components/users/UserDirectory.vue'
 import { useLinkedRow } from '@/composables/useLinkedRow'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
@@ -130,6 +134,7 @@ const privilegesLink = computed(() => `/${lang.value}/agency/privileges`)
 const directory = ref(null)
 const invites = ref(null)
 const home = ref(null)
+const leaving = ref(null)
 
 const members = computed(() => home.value?.team?.members ?? [])
 const { marks } = useLinkedRow('member', computed(() => members.value.length > 0))
@@ -157,7 +162,17 @@ function invite() {
   invites.value?.focus()
 }
 
-onMounted(async () => {
+/** Their row and their load are gone, and so are the invitations they sent. */
+function left() {
+  leaving.value = null
+  directory.value?.reload()
+  invites.value?.reload()
+  loadWorkload()
+}
+
+onMounted(loadWorkload)
+
+async function loadWorkload() {
   try {
     const response = await agencyWorkspaceService.home()
     home.value = response?.data?.data ?? response?.data ?? null
@@ -165,7 +180,7 @@ onMounted(async () => {
     // The accounts table below is the page's job; a missing workload is not.
     home.value = null
   }
-})
+}
 </script>
 
 <style scoped src="../../components/agency/agency-panels.css"></style>

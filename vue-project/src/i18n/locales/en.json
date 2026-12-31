@@ -5061,7 +5061,8 @@
       "EVENT_REINSTATED": "Cancelled event brought back",
       "event_guests_exported": "Guest list downloaded",
       "AGENCY_EVENTS_EXPORTED": "Event list downloaded",
-      "CRM_CLIENT_MERGED": "Clients merged"
+      "CRM_CLIENT_MERGED": "Clients merged",
+      "AGENCY_MEMBER_DEACTIVATED": "Member deactivated"
     },
     "entities": {
       "event": "Event",
@@ -10879,5 +10880,19 @@
       "REFUND": "Record that {vendor} returned {paid}?",
       "COST": "Record that {paid} with {vendor} stays a cost?"
     }
+  },
+  "deactivateMember": {
+    "title": "Deactivate: {name}",
+    "confirm": "Deactivate",
+    "what": "Access to the agency ends at once. The personal account and the history stay.",
+    "invites": "Invitations not accepted that will be closed: {n}",
+    "all": "One person for everything",
+    "choose": "Choose who takes over",
+    "nobody": "Leave the tasks to nobody",
+    "leads": "Leads the event",
+    "tasks": "Open tasks: {n}",
+    "nothing": "No coming events to lead and no open tasks.",
+    "missing": "Choose who takes over “{event}”.",
+    "noColleagues": "There is no other active member to take over the work."
   }
 }

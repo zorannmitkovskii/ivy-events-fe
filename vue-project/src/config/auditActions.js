@@ -83,6 +83,7 @@ export const AUDIT_ACTIONS = [
   'ENTITLEMENT_LOCKED_READ_ONLY',
   'WORKSPACE_PRIVILEGES_SET',
   'WORKSPACE_MEMBER_REMOVED',
+  'AGENCY_MEMBER_DEACTIVATED',
   'user.created',
   'user.updated',
   'user.enabled',

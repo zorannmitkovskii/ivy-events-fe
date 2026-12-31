@@ -154,7 +154,7 @@ function focus(address) {
 }
 
 onMounted(load)
-defineExpose({ focus })
+defineExpose({ focus, reload: load })
 </script>
 
 <style scoped src="./agency-panels.css"></style>

@@ -5061,7 +5061,8 @@
       "EVENT_REINSTATED": "U kthye eventi i anuluar",
       "event_guests_exported": "U shkarkua lista e mysafirëve",
       "AGENCY_EVENTS_EXPORTED": "U shkarkua lista e eventeve",
-      "CRM_CLIENT_MERGED": "Klientë të bashkuar"
+      "CRM_CLIENT_MERGED": "Klientë të bashkuar",
+      "AGENCY_MEMBER_DEACTIVATED": "Anëtar i çaktivizuar"
     },
     "entities": {
       "event": "Ngjarje",
@@ -10879,5 +10880,19 @@
       "REFUND": "Të shënohet se {vendor} ktheu {paid}?",
       "COST": "Të shënohet se {paid} te {vendor} mbeten shpenzim?"
     }
+  },
+  "deactivateMember": {
+    "title": "Çaktivizo: {name}",
+    "confirm": "Çaktivizo",
+    "what": "Qasja në agjenci përfundon menjëherë. Llogaria personale dhe historiku mbeten.",
+    "invites": "Ftesa të papranuara që do të mbyllen: {n}",
+    "all": "Një person për të gjitha",
+    "choose": "Zgjidhni zëvendësimin",
+    "nobody": "Lëri detyrat pa përgjegjës",
+    "leads": "Udhëheq eventin",
+    "tasks": "Detyra të hapura: {n}",
+    "nothing": "Nuk ka evente të ardhshme që i udhëheq as detyra të hapura.",
+    "missing": "Zgjidhni zëvendësimin për „{event}“.",
+    "noColleagues": "Nuk ka anëtar tjetër aktiv që mund ta marrë punën."
   }
 }

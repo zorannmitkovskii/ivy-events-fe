@@ -117,12 +117,13 @@ describe('the roles an agency may hand out', () => {
 })
 
 describe('who can be removed', () => {
-  it('offers no delete for the agency owner, who cannot be re-created here', async () => {
+  it('deactivates a member instead of deleting them, and offers neither for the owner (AG-55)', async () => {
     const wrapper = await render()
     const rows = wrapper.findAll('tbody tr')
 
-    expect(rows[0].find('.action-btn--danger').exists()).toBe(true)
-    expect(rows[1].find('.action-btn--danger').exists()).toBe(false)
+    expect(rows[0].find('[data-testid=user-deactivate]').exists()).toBe(true)
+    expect(rows[1].find('[data-testid=user-deactivate]').exists()).toBe(false)
+    expect(wrapper.find('.action-btn--danger').exists()).toBe(false)
   })
 })
 
