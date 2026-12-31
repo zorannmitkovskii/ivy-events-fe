@@ -24,7 +24,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AgencyMicrosite from '@/components/agency/microsite/AgencyMicrosite.vue'
 import { agencySiteService } from '@/services/agencySite.service'
 import { applySeo } from '@/composables/useDocumentSeo'
@@ -36,6 +36,7 @@ const DESCRIPTION_LIMIT = 160
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 
 const lang = computed(() => route.params.lang || locale.value || 'mk')
 const site = ref(null)
@@ -64,6 +65,11 @@ async function load() {
   error.value = ''
   try {
     site.value = await agencySiteService.publicSite(route.params.slug, lang.value)
+    if (site.value && site.value.slug !== route.params.slug) {
+      // The agency's previous address: the reader goes on to the present one (AG-112).
+      await router.replace({ params: { ...route.params, slug: site.value.slug }, query: route.query })
+      return
+    }
     if (site.value) applySiteSeo(site.value)
     else missing.value = true
   } catch (e) {

@@ -25,12 +25,12 @@
 <script setup>
 /** The whole portfolio, photo by photo; the layouts above show only its first few. */
 import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useSiteText } from './useSiteText'
 import { projectMeta } from './siteView'
 
 const props = defineProps({ site: { type: Object, required: true } })
 
-const { t } = useI18n()
+const { t } = useSiteText()
 const picked = ref('')
 
 const albums = computed(() => (props.site.projects || []).filter((project) => project.media?.length))

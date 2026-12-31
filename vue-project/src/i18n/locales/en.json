@@ -5146,7 +5146,11 @@
       "event_guest_proposal_decided": "Answered a guest suggestion",
       "EVENT_FINISHED": "Event finished",
       "EVENT_FINISH_UNDONE": "Event reopened",
-      "EVENT_HANDED_OVER": "Materials given to a client"
+      "EVENT_HANDED_OVER": "Materials given to a client",
+      "AGENCY_SITE_PUBLISHED": "Public site published",
+      "AGENCY_SITE_WITHDRAWN": "Public site taken down",
+      "AGENCY_SITE_RESTORED": "Public site version restored",
+      "AGENCY_SITE_ADDRESS_CHANGED": "Public site address changed"
     },
     "entities": {
       "event": "Event",
@@ -8586,7 +8590,9 @@
       "addTestimonial": "Add recommendation",
       "testimonialPublic": "Allowed to be published.",
       "testimonialHidden": "Not on the site: enter who allowed it.",
-      "removeTestimonialAsk": "Delete the recommendation?"
+      "removeTestimonialAsk": "Delete the recommendation?",
+      "keepOldAddress": "The old address “{address}” leads to the new one",
+      "previewLanguage": "Preview language"
     },
     "albums": {
       "title": "Photos from our events",
@@ -8604,6 +8610,18 @@
     },
     "testimonials": {
       "title": "What our clients say"
+    },
+    "versions": {
+      "title": "Published versions",
+      "hint": "Going back puts an earlier version into the draft. Withdrawn photos and old contacts do not come back, and the projects stay as they are now.",
+      "none": "The site has not been published yet.",
+      "number": "Version {number}",
+      "live": "Live now",
+      "show": "View",
+      "hide": "Back to the draft",
+      "restore": "Restore to draft",
+      "ask": "Restore version {number}? The words and the layout of the draft will be replaced. The public page does not change until you publish.",
+      "restored": "The version is back in the draft. Review it and publish."
     }
   },
   "vendorOwner": {

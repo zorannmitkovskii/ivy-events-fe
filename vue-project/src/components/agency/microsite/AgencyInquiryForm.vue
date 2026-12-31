@@ -60,7 +60,7 @@
  * the consent box. In the editor's preview it is shown but sends nothing.
  */
 import { reactive, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useSiteText } from './useSiteText'
 import { agencySiteService } from '@/services/agencySite.service'
 import { getErrorMessage } from '@/services/apiError'
 
@@ -72,7 +72,7 @@ const props = defineProps({
 const EVENT_TYPES = ['corporate', 'conference', 'private', 'other']
 const MAX_MESSAGE = 1500
 
-const { t } = useI18n()
+const { t } = useSiteText()
 
 const blank = () => ({ name: '', email: '', type: '', date: '', city: '', guests: null, message: '', consent: false, website: '' })
 const form = reactive(blank())

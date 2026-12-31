@@ -9,11 +9,11 @@
 <script setup>
 /** The agency's public contact, the same on every model of its page. */
 import { computed } from "vue";
-import { useI18n } from "vue-i18n";
+import { useSiteText } from "./useSiteText";
 import { languageName } from "./siteView";
 
 const props = defineProps({ site: { type: Object, required: true } });
-const { t, locale } = useI18n();
+const { t, locale } = useSiteText();
 
 const lines = computed(() => [
   { key: "email", value: props.site.email },

@@ -15,9 +15,9 @@
 <script setup>
 /** What clients said, once they allowed it to be shown. */
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useSiteText } from './useSiteText'
 
 const props = defineProps({ site: { type: Object, required: true } })
-const { t } = useI18n()
+const { t } = useSiteText()
 const said = computed(() => props.site.testimonials || [])
 </script>

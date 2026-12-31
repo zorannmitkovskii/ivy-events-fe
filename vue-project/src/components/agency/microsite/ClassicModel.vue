@@ -98,7 +98,7 @@
 <script setup>
 /** 01 · Classic: services, realised events, process and the form on one clear page. */
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useSiteText } from './useSiteText'
 import AmPhoto from './AmPhoto.vue'
 import AgencyInquiryForm from './AgencyInquiryForm.vue'
 import SiteAlbums from './SiteAlbums.vue'
@@ -114,7 +114,7 @@ const props = defineProps({
 /** The design's grid holds three cases; more belong in the portfolio layout. */
 const MAX_CASES = 3
 
-const { t } = useI18n()
+const { t } = useSiteText()
 
 const content = computed(() => props.site.content)
 const hero = computed(() => content.value.hero || {})

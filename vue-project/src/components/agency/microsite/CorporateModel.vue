@@ -87,7 +87,7 @@
 <script setup>
 /** 04 · Corporate: capabilities, formats, a method and a brief, for business clients. */
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useSiteText } from './useSiteText'
 import AmPhoto from './AmPhoto.vue'
 import AgencyInquiryForm from './AgencyInquiryForm.vue'
 import SiteAlbums from './SiteAlbums.vue'
@@ -103,7 +103,7 @@ const props = defineProps({
 /** The design's glyphs, for a capability the agency gave none. */
 const SYMBOLS = ['◇', '▤', '✳']
 
-const { t } = useI18n()
+const { t } = useSiteText()
 
 const content = computed(() => props.site.content)
 const hero = computed(() => content.value.hero || {})

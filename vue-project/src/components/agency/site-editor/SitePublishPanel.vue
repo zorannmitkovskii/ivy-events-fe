@@ -3,7 +3,7 @@
     <div class="se-status" :class="{ live: published }">
       <strong>{{ published ? t('agencySite.editor.live') : t('agencySite.editor.draft') }}</strong>
       <span v-if="published && publicPath">
-        <RouterLink :to="publicPath" target="_blank" rel="noopener">{{ publicPath }}</RouterLink>
+        <RouterLink v-for="code in SUPPORTED_LOCALES" :key="code" :to="`/${code}${publicPath}`" target="_blank" rel="noopener">/{{ code }}{{ publicPath }}</RouterLink>
         <template v-if="host"> · {{ host }}</template>
         <em v-if="changed">{{ t('agencySite.editor.changedHint') }}</em>
       </span>
@@ -29,6 +29,10 @@
         <input v-model="settings.slug" maxlength="63" pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" required
                :placeholder="t('agencySite.editor.slugPlaceholder')" />
         <small>{{ t('agencySite.editor.slugHint') }}</small>
+      </label>
+      <label v-if="moving" class="se-keep wide">
+        <input v-model="settings.keepOldAddress" type="checkbox" />
+        {{ t('agencySite.editor.keepOldAddress', { address: savedSlug }) }}
       </label>
       <label class="se-field">
         <span>{{ t('agencySite.editor.fields.email') }}</span>
@@ -68,22 +72,27 @@
  * <p>The address is also the agency's subdomain. It is claimed when saved, so
  * a taken one is refused here rather than on the day of publishing.
  */
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import { SUPPORTED_LOCALES } from '@/i18n'
 
-defineProps({
+const props = defineProps({
   published: { type: Boolean, default: false },
   /** The draft says something visitors do not see yet. */
   changed: { type: Boolean, default: false },
   publicPath: { type: String, default: '' },
   host: { type: String, default: '' },
   busy: { type: Boolean, default: false },
+  /** The address the site has now; empty before it was ever published. */
+  savedSlug: { type: String, default: '' },
 })
 defineEmits(['save', 'publish'])
 
 const settings = defineModel('settings', { type: Object, required: true })
 
 const { t } = useI18n()
+const moving = computed(() => !!props.savedSlug && !!settings.value.slug && settings.value.slug !== props.savedSlug)
 </script>
 
 <style scoped>
@@ -107,6 +116,18 @@ const { t } = useI18n()
 .se-status span {
   flex: 1;
   color: var(--ink-3);
+}
+
+.se-status a {
+  display: inline-block;
+  margin-right: 10px;
+}
+
+.se-keep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
 }
 
 .se-status em {

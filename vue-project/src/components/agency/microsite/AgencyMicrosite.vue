@@ -26,20 +26,22 @@
  * visitor gets. The layouts read one content document; a section a layout has
  * no room for is simply not drawn.
  */
-import { computed, onMounted } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { computed, onMounted, toRef } from 'vue'
 import { RouterLink } from 'vue-router'
 import ClassicModel from './ClassicModel.vue'
 import PortfolioModel from './PortfolioModel.vue'
 import EditorialModel from './EditorialModel.vue'
 import CorporateModel from './CorporateModel.vue'
 import { filled, jumpTo } from './siteView'
+import { provideSiteLanguage, useSiteText } from './useSiteText'
 import './agency-microsite.css'
 
 const props = defineProps({
   site: { type: Object, required: true },
   preview: { type: Boolean, default: false },
   lang: { type: String, default: 'mk' },
+  /** The language of the page's own words when it is not the reader's; its messages must be loaded. */
+  language: { type: String, default: '' },
 })
 
 const LAYOUTS = {
@@ -54,7 +56,9 @@ const FONTS_ID = 'agency-site-fonts'
 const FONTS_URL = 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700'
   + '&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap'
 
-const { t } = useI18n()
+const language = toRef(props, 'language')
+provideSiteLanguage(language)
+const { t } = useSiteText(language)
 
 const modelKey = computed(() => {
   const key = String(props.site.model || 'CLASSIC').toLowerCase()

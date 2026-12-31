@@ -21,8 +21,13 @@ const service = vi.hoisted(() => ({
   uploadImage: vi.fn(),
   createProject: vi.fn(),
   updateProjectPhoto: vi.fn(),
+  versions: vi.fn(),
+  version: vi.fn(),
+  restore: vi.fn(),
 }))
 vi.mock('@/services/agencySite.service', () => ({ agencySiteService: service }))
+const confirm = vi.hoisted(() => vi.fn())
+vi.mock('@/composables/useConfirm', () => ({ confirmDialog: confirm }))
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
@@ -53,6 +58,7 @@ const tab = (wrapper, name) => wrapper.findAll('.se-tabs button').find((b) => b.
 beforeEach(() => {
   Object.values(service).forEach((fn) => fn.mockReset())
   service.view.mockResolvedValue(saved())
+  service.versions.mockResolvedValue([])
   service.tagCatalog.mockResolvedValue([{ slug: 'konferencii', name: 'Conferences' }, { slug: 'svadbi', name: 'Weddings' }])
 })
 
@@ -177,6 +183,44 @@ describe('the agency site editor', () => {
 
     expect(service.publish).toHaveBeenCalledWith(true)
     expect(wrapper.find('.se-status .btn-primary').exists()).toBe(false)
+  })
+
+  it('shows an earlier version and puts it back into the draft only when confirmed', async () => {
+    service.view.mockResolvedValue(saved({ published: true, version: 2 }))
+    service.versions.mockResolvedValue([{ number: 2, publishedAt: '2026-12-30T10:00:00Z', live: true }, { number: 1, publishedAt: '2026-12-01T10:00:00Z', live: false }])
+    service.version.mockResolvedValue({ ...saved(), content: { hero: { title: 'The first words' } } })
+    service.restore.mockResolvedValue(saved({ published: true, version: 2, changed: true, content: { hero: { title: 'The first words' } } }))
+    const wrapper = await render()
+    await tab(wrapper, 'SEO & publishing').trigger('click')
+    const old = wrapper.findAll('.se-versions li')[1]
+
+    await old.findAll('button')[0].trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.se-preview h1').text()).toContain('The first words')
+
+    confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true)
+    await old.findAll('button')[1].trigger('click')
+    await flushPromises()
+    expect(service.restore).not.toHaveBeenCalled()
+    await old.findAll('button')[1].trigger('click')
+    await flushPromises()
+    expect(service.restore).toHaveBeenCalledWith(1)
+    expect(wrapper.text()).toContain('not published yet')
+  })
+
+  it('offers the old address to lead to the new one', async () => {
+    service.view.mockResolvedValue(saved({ published: true, version: 1 }))
+    service.saveSettings.mockResolvedValue(saved({ published: true, version: 1, slug: 'nova' }))
+    const wrapper = await render()
+    await tab(wrapper, 'SEO & publishing').trigger('click')
+    expect(wrapper.find('.se-keep').exists()).toBe(false)
+
+    await wrapper.findAll('.se-publish input').find((input) => input.element.value === 'ivena').setValue('nova')
+    expect(wrapper.find('.se-keep').text()).toContain('ivena')
+    await wrapper.find('.se-publish form').trigger('submit')
+    await flushPromises()
+
+    expect(service.saveSettings).toHaveBeenCalledWith(expect.objectContaining({ slug: 'nova', keepOldAddress: true }))
   })
 
   it('shows the server refusal, such as a taken address', async () => {

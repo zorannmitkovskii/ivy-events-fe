@@ -5146,7 +5146,11 @@
       "event_guest_proposal_decided": "U përgjigj propozimit për të ftuarin",
       "EVENT_FINISHED": "Ngjarja u përfundua",
       "EVENT_FINISH_UNDONE": "Ngjarja u rihap",
-      "EVENT_HANDED_OVER": "Materiale të dorëzuara te klienti"
+      "EVENT_HANDED_OVER": "Materiale të dorëzuara te klienti",
+      "AGENCY_SITE_PUBLISHED": "Faqja publike u publikua",
+      "AGENCY_SITE_WITHDRAWN": "Faqja publike u hoq",
+      "AGENCY_SITE_RESTORED": "U kthye një version i faqes publike",
+      "AGENCY_SITE_ADDRESS_CHANGED": "U ndryshua adresa e faqes publike"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8586,7 +8590,9 @@
       "addTestimonial": "Shto rekomandim",
       "testimonialPublic": "E lejuar për publikim.",
       "testimonialHidden": "Nuk shihet në faqe: shënoni kush e ka lejuar.",
-      "removeTestimonialAsk": "Të fshihet rekomandimi?"
+      "removeTestimonialAsk": "Të fshihet rekomandimi?",
+      "keepOldAddress": "Adresa e vjetër “{address}” të çojë te e reja",
+      "previewLanguage": "Gjuha e pamjes paraprake"
     },
     "albums": {
       "title": "Foto nga ngjarjet tona",
@@ -8604,6 +8610,18 @@
     },
     "testimonials": {
       "title": "Çfarë thonë klientët tanë"
+    },
+    "versions": {
+      "title": "Versionet e publikuara",
+      "hint": "Kthimi e vendos një version të mëparshëm në draft. Fotot e tërhequra dhe kontaktet e vjetra nuk kthehen, ndërsa projektet mbeten siç janë tani.",
+      "none": "Faqja ende nuk është publikuar.",
+      "number": "Versioni {number}",
+      "live": "E publikuar tani",
+      "show": "Shiko",
+      "hide": "Kthehu te drafti",
+      "restore": "Ktheje në draft",
+      "ask": "Të kthehet versioni {number}? Tekstet dhe pamja e draftit do të zëvendësohen. Faqja publike nuk ndryshon derisa ta publikoni.",
+      "restored": "Versioni u kthye në draft. Shikojeni dhe publikojeni."
     }
   },
   "vendorOwner": {

@@ -63,7 +63,7 @@
 <script setup>
 /** 02 · Portfolio: dark and photo-led; services and the form stay within reach. */
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useSiteText } from './useSiteText'
 import AmPhoto from './AmPhoto.vue'
 import AgencyInquiryForm from './AgencyInquiryForm.vue'
 import SiteAlbums from './SiteAlbums.vue'
@@ -79,7 +79,7 @@ const props = defineProps({
 /** The mosaic's four cells: one tall, two small, one wide. */
 const TILE_COUNT = 4
 
-const { t } = useI18n()
+const { t } = useSiteText()
 
 const content = computed(() => props.site.content)
 const hero = computed(() => content.value.hero || {})

@@ -50,11 +50,21 @@
             v-model:settings="settings"
             :published="view.published"
             :changed="view.changed"
-            :public-path="publicPath"
+            :public-path="view.slug ? `/a/${view.slug}` : ''"
+            :saved-slug="view.version ? view.slug || '' : ''"
             :host="view.host || ''"
             :busy="busy"
             @save="saveSettings"
             @publish="publish"
+          />
+          <SiteVersions
+            v-if="active === 'publish'"
+            :versions="versions"
+            :published="view.published"
+            :shown="earlier?.number ?? null"
+            :busy="busy"
+            @show="showVersion"
+            @restore="restore"
           />
 
           <p v-if="notice" class="se-saved" role="status">{{ notice }}</p>
@@ -64,7 +74,11 @@
 
       <section class="card se-preview-card" :aria-label="t('agencySite.editor.preview')">
         <div class="se-preview-head">
-          <strong>{{ t('agencySite.editor.preview') }}</strong>
+          <strong>{{ earlier ? t('agencySite.versions.number', { number: earlier.number }) : t('agencySite.editor.preview') }}</strong>
+          <div class="se-devices" role="group" :aria-label="t('agencySite.editor.previewLanguage')">
+            <button v-for="code in SUPPORTED_LOCALES" :key="code" type="button" :class="{ on: previewLanguage === code }"
+                    :aria-pressed="previewLanguage === code" @click="readIn(code)">{{ code.toUpperCase() }}</button>
+          </div>
           <div class="se-devices" role="group">
             <button type="button" :class="{ on: device === 'desktop' }" :aria-pressed="device === 'desktop'" @click="device = 'desktop'">
               {{ t('agencySite.editor.desktop') }}
@@ -75,7 +89,7 @@
           </div>
         </div>
         <div class="se-preview" :class="{ phone: device === 'phone' }">
-          <AgencyMicrosite :site="previewSite" :lang="lang" preview />
+          <AgencyMicrosite :site="earlier?.site || previewSite" :lang="lang" :language="previewLanguage" preview />
         </div>
       </section>
     </div>
@@ -101,6 +115,8 @@ import SiteProjectsEditor from '@/components/agency/site-editor/SiteProjectsEdit
 import SiteTestimonialsEditor from '@/components/agency/site-editor/SiteTestimonialsEditor.vue'
 import SiteTagsPicker from '@/components/agency/site-editor/SiteTagsPicker.vue'
 import SitePublishPanel from '@/components/agency/site-editor/SitePublishPanel.vue'
+import SiteVersions from '@/components/agency/site-editor/SiteVersions.vue'
+import { loadLocaleMessages, SUPPORTED_LOCALES } from '@/i18n'
 import { publicFields, publicPortfolio } from '@/components/agency/microsite/siteView'
 import { normalizeContent } from '@/components/agency/site-editor/normalizeContent'
 import { agencySiteService } from '@/services/agencySite.service'
@@ -122,6 +138,15 @@ const busy = ref(false)
 const error = ref('')
 const notice = ref('')
 
+const versions = ref([])
+/** `{ number, site }` while the preview shows an earlier version instead of the draft. */
+const earlier = ref(null)
+const previewLanguage = ref(lang.value)
+
+async function readIn(code) {
+  if (await loadLocaleMessages(code)) previewLanguage.value = code
+}
+
 const model = ref('CLASSIC')
 const content = ref(normalizeContent({}))
 const imageUrls = ref({})
@@ -142,8 +167,27 @@ const previewSite = computed(() => ({
   ...publicPortfolio(projects.value, testimonials.value),
 }))
 
+async function loadVersions() {
+  versions.value = await agencySiteService.versions().catch(() => versions.value) || []
+}
+
+async function showVersion(number) {
+  if (earlier.value?.number === number) {
+    earlier.value = null
+    return
+  }
+  error.value = ''
+  try {
+    earlier.value = { number, site: await agencySiteService.version(number, lang.value) }
+  } catch (e) {
+    error.value = getErrorMessage(e)
+  }
+}
+
 /** Takes the server's answer as the new truth, drafts included. */
 function adopt(next) {
+  if (next.version !== view.value?.version) loadVersions()
+  earlier.value = null
   view.value = next
   model.value = next.model || 'CLASSIC'
   content.value = normalizeContent(next.content)
@@ -151,6 +195,7 @@ function adopt(next) {
   projects.value = [...(next.projects || [])]
   testimonials.value = [...(next.testimonials || [])]
   settings.value = Object.fromEntries(SETTINGS_FIELDS.map((field) => [field, next[field] || '']))
+  settings.value.keepOldAddress = true
 }
 
 async function run(action, doneMessage) {
@@ -184,6 +229,7 @@ const saveModel = (next) => {
 const saveContent = () => run(() => agencySiteService.saveContent(content.value), t('agencySite.editor.saved'))
 const saveTags = (slugs) => run(() => agencySiteService.setTags(slugs), t('agencySite.editor.saved'))
 const saveSettings = () => run(() => agencySiteService.saveSettings(settings.value), t('agencySite.editor.saved'))
+const restore = (number) => run(() => agencySiteService.restore(number), t('agencySite.versions.restored'))
 const publish = (live) => run(
   () => agencySiteService.publish(live),
   live ? t('agencySite.editor.publishedNotice') : t('agencySite.editor.unpublishedNotice'),
@@ -274,6 +320,8 @@ onMounted(async () => {
 
 .se-preview-head {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;

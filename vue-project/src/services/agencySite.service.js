@@ -41,6 +41,19 @@ export const agencySiteService = {
     return api.post(`${SITE}/publish?live=${live ? 'true' : 'false'}`, {}).then(unwrap)
   },
 
+  versions() {
+    return api.get(`${SITE}/versions`).then(unwrap)
+  },
+
+  /** An earlier version, as a visitor would see it now: without what was withdrawn since. */
+  version(number, locale) {
+    return api.get(`${SITE}/versions/${number}`, { params: { locale } }).then(unwrap)
+  },
+
+  restore(number) {
+    return api.post(`${SITE}/versions/${number}/restore`, {}).then(unwrap)
+  },
+
   setTags(slugs) {
     return api.put(`${SITE}/tags`, { slugs }).then(unwrap)
   },
