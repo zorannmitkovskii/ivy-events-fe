@@ -52,7 +52,7 @@ export const agencyWorkspaceService = {
   },
 
   removeAbsence(id) {
-    return api.delete(`/analytics/agency/team-week/absences/${encodeURIComponent(id)}`);
+    return api.del(`/analytics/agency/team-week/absences/${encodeURIComponent(id)}`);
   },
 
   /** What the calendar's filters leave of a period, as an .ics file (AG-61). Payments never are in it. */

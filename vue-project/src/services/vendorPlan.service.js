@@ -36,7 +36,7 @@ export const vendorPlanService = {
   },
 
   leaveFeatured() {
-    return api.delete("/vendor-portal/plan/featured/waitlist");
+    return api.del("/vendor-portal/plan/featured/waitlist");
   },
 
   /** Downloads an invoice or pro-forma PDF (signed in, so not a plain link). */
@@ -88,7 +88,7 @@ export const adminVendorPlanService = {
   },
 
   removeFromFeaturedList(id) {
-    return api.delete(`/admin/vendor-featured/waitlist/${encodeURIComponent(id)}`);
+    return api.del(`/admin/vendor-featured/waitlist/${encodeURIComponent(id)}`);
   },
 
   prices() {

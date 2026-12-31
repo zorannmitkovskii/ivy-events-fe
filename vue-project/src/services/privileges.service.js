@@ -39,6 +39,6 @@ export const privilegesService = {
   },
 
   removeMember(workspaceType, userId) {
-    return api.delete(`/workspaces/${workspaceType}/members/${userId}`);
+    return api.del(`/workspaces/${workspaceType}/members/${userId}`);
   },
 };

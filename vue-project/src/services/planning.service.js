@@ -9,7 +9,7 @@ export const eventCalendarService = {
   list: (eventId) => api.get(url(eventId, 'calendar')).then(unwrap),
   add: (eventId, entry) => api.post(url(eventId, 'calendar'), entry).then(unwrap),
   change: (eventId, id, entry) => api.put(url(eventId, `calendar/${id}`), entry).then(unwrap),
-  remove: (eventId, id) => api.delete(url(eventId, `calendar/${id}`)),
+  remove: (eventId, id) => api.del(url(eventId, `calendar/${id}`)),
   /** The same meeting, held by a colleague (AG-54). */
   reassign: (eventId, id, organizerId) => api.put(url(eventId, `calendar/${id}/organizer`), { organizerId }).then(unwrap),
 }
@@ -24,7 +24,7 @@ export const moodboardService = {
     return api.post(url(eventId, 'moodboard/images'), form).then(unwrap)
   },
   change: (eventId, id, item) => api.put(url(eventId, `moodboard/${id}`), item).then(unwrap),
-  remove: (eventId, id) => api.delete(url(eventId, `moodboard/${id}`)),
+  remove: (eventId, id) => api.del(url(eventId, `moodboard/${id}`)),
 }
 
 /** The couple's own playlist: its Spotify address and its songs. */
