@@ -5260,7 +5260,10 @@
       "VENDOR_CLOSING_ASKED": "Closing of a business profile asked for",
       "VENDOR_CLOSING_WITHDRAWN": "Closing of a business profile withdrawn",
       "VENDOR_CLOSING_REFUSED": "Closing of a business profile refused",
-      "VENDOR_CLOSING_CLOSED": "Business profile closed"
+      "VENDOR_CLOSING_CLOSED": "Business profile closed",
+      "AGENCY_PLAN_PRICE_CHANGED": "Agency plan price changed",
+      "AGENCY_PLAN_PAID": "Agency plan paid",
+      "BILLING_ACCOUNT_CHANGED": "Invoice account changed"
     },
     "entities": {
       "event": "Event",
@@ -5318,7 +5321,8 @@
       "MARKETING": "Marketing e-mail",
       "APPROVAL_REQUEST": "Approval request",
       "CLIENT_MESSAGE": "Message to a client",
-      "AGENCY_MESSAGE": "Message from an agency to a client"
+      "AGENCY_MESSAGE": "Message from an agency to a client",
+      "INVOICE": "Agency pro-forma invoice"
     },
     "th": {
       "kind": "Kind",
@@ -6199,7 +6203,9 @@
       "packages": "Packages",
       "addOns": "Extra services",
       "orders": "To do",
-      "vendorPlans": "Vendor plans"
+      "vendorPlans": "Vendor plans",
+      "agencyPlan": "Agency plan",
+      "billingAccount": "Invoice account"
     },
     "afterPayment": "What happens after payment",
     "kinds": {
@@ -8469,7 +8475,6 @@
       "planEvents": "Active events",
       "planExpires": "Valid until",
       "noPlan": "No plan details.",
-      "planNote": "Changing the plan goes through a separate billing flow.",
       "workingTitle": "Working defaults",
       "ownerOnly": "Only the agency owner can change these settings.",
       "prefsSaved": "Settings saved.",
@@ -9756,9 +9761,9 @@
     "vatIncluded": "Prices include VAT.",
     "billingFirst": "Fill in your company details below before paying.",
     "payCard": "Pay by card",
-    "payBank": "Pay by bank transfer",
+    "payBank": "Pay by invoice",
     "bankTitle": "Bank transfer",
-    "bankText": "Pay {amount} MKD with reference {reference}. Your plan is extended once we confirm the payment.",
+    "bankText": "Pay {amount} MKD with reference {reference}. We have e-mailed you the pro-forma invoice. Your plan is extended once we confirm the payment.",
     "payee": "Payee",
     "bankName": "Bank",
     "account": "Account",
@@ -9779,12 +9784,12 @@
     "invoiceLater": "These are test documents. Real invoices are coming soon.",
     "source": {
       "CARD": "Card",
-      "BANK": "Bank transfer",
+      "BANK": "Invoice",
       "ADMIN": "From Ivy Events"
     },
     "method": {
       "CPAY": "Card",
-      "BANK_TRANSFER": "Bank transfer"
+      "BANK_TRANSFER": "Invoice"
     },
     "paymentStatus": {
       "PENDING": "Awaiting payment",
@@ -9845,10 +9850,10 @@
       "exemptOff": "Charge again",
       "founderOn": "Make founder",
       "founderOff": "Remove founder",
-      "transfersFilter": "Bank transfers",
-      "transfersIntro": "Bank transfers from vendors awaiting confirmation. Confirm once you see the payment on the statement.",
+      "transfersFilter": "Invoice payments",
+      "transfersIntro": "Invoice payments from agencies and vendors awaiting confirmation. Confirm once you see the payment on the statement.",
       "pricesTitle": "Plan prices",
-      "pricesIntro": "Prices apply to new payments. Founders pay 30% less.",
+      "pricesIntro": "Prices apply to new payments. A year costs 10 months and is calculated for you. Founders pay 30% less.",
       "plan": "Plan",
       "period": "Period",
       "price": "Price (MKD)",
@@ -13646,5 +13651,36 @@
     "refuse": "Refuse",
     "closeSure": "“{name}” is no longer public. Nothing is deleted.",
     "closed": "The profile is closed and not public. To open it again, write to us."
+  },
+  "agencyPlan": {
+    "buy": "Get the agency plan",
+    "renew": "Renew the plan",
+    "yearNote": "12 months for the price of 10",
+    "renewNote": "Paid until {date}. The new period starts when this one ends.",
+    "withoutEnd": "Your plan has no end date, so there is nothing to pay.",
+    "notSold": "The agency plan is not on sale yet.",
+    "ownerPays": "The agency owner pays for the plan.",
+    "bankText": "Pay {amount} MKD with reference {reference}. We have e-mailed you the pro-forma invoice. The plan starts once we confirm the payment.",
+    "eventBankText": "Pay {amount} MKD with reference {reference}. We have e-mailed you the pro-forma invoice. The package starts once we confirm the payment.",
+    "payments": "Payments and documents",
+    "giveUp": "Cancel the pro-forma invoice",
+    "giveUpAsk": "If you have already paid, do not cancel it. Otherwise you can pay another way.",
+    "keep": "No, keep it"
+  },
+  "adminBilling": {
+    "plan": {
+      "VENDOR": "Vendor plan",
+      "FEATURED": "Featured place",
+      "AGENCY": "Agency plan"
+    },
+    "agencyTitle": "Agency plan",
+    "agencyIntro": "The price applies to new payments. While it is not on sale, agencies do not see the payment option.",
+    "month": "Monthly price (MKD)",
+    "year": "Yearly price (10 months)",
+    "onSale": "On sale",
+    "accountTitle": "Invoice account",
+    "accountIntro": "This account is printed on pro-forma invoices for agencies and vendors.",
+    "accountNone": "No account is entered. Until there is one, companies can only pay by card.",
+    "accountFormat": "15 digits, or an IBAN starting with MK."
   }
 }

@@ -1,4 +1,5 @@
-import apiClient, { api } from "@/services/api";
+import { api } from "@/services/api";
+import { savePdf } from "@/utils/savePdf";
 import { withVerifiedEmail } from "@/composables/useEmailVerification";
 
 /** Unwraps the server's `{ data }` envelope. */
@@ -45,19 +46,8 @@ export const vendorPlanService = {
   },
 
   /** Downloads an invoice or pro-forma PDF (signed in, so not a plain link). */
-  async download(paymentId, kind = "invoice") {
-    const res = await apiClient.get(`/vendor-portal/plan/documents/${encodeURIComponent(paymentId)}`, {
-      params: { kind },
-      responseType: "blob",
-    });
-    const url = URL.createObjectURL(res.data);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${kind}-${String(paymentId).slice(0, 8)}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  download(paymentId, kind = "invoice") {
+    return savePdf(`/vendor-portal/plan/documents/${encodeURIComponent(paymentId)}`, `${kind}-${String(paymentId).slice(0, 8)}.pdf`, { kind });
   },
 };
 

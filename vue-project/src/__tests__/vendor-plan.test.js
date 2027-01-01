@@ -157,6 +157,14 @@ describe('the plan page', () => {
     expect(m.redirect).not.toHaveBeenCalled()
   })
 
+  it('offers only the card while Ivy has no account to pay to', async () => {
+    m.plan.mockResolvedValue(ok(planOf({ bank: null })))
+    const wrapper = show(VendorPlanPage)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="pay-card"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="pay-bank"]').exists()).toBe(false)
+  })
+
   it('reloads the prices when the server says the price changed', async () => {
     m.plan.mockResolvedValueOnce(ok(planOf())).mockResolvedValue(ok(planOf({ prices: [PRICES[0], { ...PRICES[1], price: 5900 }] })))
     m.checkout.mockRejectedValue(new ApiError({ errorCode: 'CONFLICT_PRICE_CHANGED', status: 409, detail: 'Цената е сменета.' }))
@@ -292,10 +300,11 @@ describe('the admin', () => {
     m.savePrices.mockImplementation(async (body) => ok(body))
     const wrapper = show(VendorPlanPricesPanel)
     await flushPromises()
-    await wrapper.get('[data-testid="price-BASIC-YEAR"]').setValue(5900)
+    await wrapper.get('[data-testid="price-BASIC-MONTH"]').setValue(590)
+    expect(wrapper.get('[data-testid="price-BASIC-YEAR"]').text()).toBe('5.900')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
-    expect(m.savePrices).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ plan: 'BASIC', period: 'YEAR', price: 5900 })]))
+    expect(m.savePrices).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ plan: 'BASIC', period: 'MONTH', price: 590 })]))
     expect(wrapper.text()).toContain(mk.vendorPlan.saved)
   })
 })

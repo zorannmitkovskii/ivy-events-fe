@@ -43,7 +43,7 @@
       <div class="actions">
         <button type="button" class="btn btn-primary" :disabled="busy || !chosen || !billingReady"
                 data-testid="featured-card-pay" @click="pay('CARD')">{{ t('vendorPlan.payCard') }}</button>
-        <button type="button" class="btn btn-ghost" :disabled="busy || !chosen || !billingReady"
+        <button v-if="byInvoice" type="button" class="btn btn-ghost" :disabled="busy || !chosen || !billingReady"
                 data-testid="featured-bank-pay" @click="pay('BANK')">{{ t('vendorPlan.payBank') }}</button>
       </div>
       <p v-if="!view.place" class="note">{{ t('vendorPlan.featured.holdNote') }}</p>
@@ -72,11 +72,13 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BankTransferDetails from '@/components/vendor/BankTransferDetails.vue'
 import { unwrapPlan, vendorPlanService } from '@/services/vendorPlan.service'
+import { planMoney as money } from '@/utils/planMoney'
 import { getErrorMessage } from '@/services/apiError'
 import { redirectToCpay } from '@/utils/redirectToCpay'
 import { skopjeDate } from '@/utils/skopjeDay'
 
-defineProps({ billingReady: { type: Boolean, default: false } })
+/** byInvoice: whether Ivy has an account a firm can pay to. */
+defineProps({ billingReady: { type: Boolean, default: false }, byInvoice: { type: Boolean, default: false } })
 const emit = defineEmits(['changed'])
 
 const { t, te, locale } = useI18n()
@@ -121,11 +123,6 @@ function left(iso) {
   const minutes = Math.max(0, Math.floor((new Date(iso).getTime() - now.value) / 60000))
   return minutes >= 60 ? t('vendorPlan.featured.hoursLeft', { n: Math.floor(minutes / 60) })
     : t('vendorPlan.featured.minutesLeft', { n: minutes })
-}
-
-function money(value) {
-  if (value == null) return ''
-  return Math.round(Number(value)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
 async function load() {

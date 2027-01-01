@@ -23,7 +23,8 @@
             <td>{{ row.plan }}</td>
             <td>{{ t(`vendorPlan.period.${row.period}`) }}</td>
             <td>
-              <input v-model.number="row.price" type="number" min="1" step="1" required
+              <template v-if="row.period === 'YEAR'"><b :data-testid="`price-${row.plan}-YEAR`">{{ planMoney(yearOf(row)) }}</b></template>
+              <input v-else v-model.number="row.price" type="number" min="1" step="1" required
                      :data-testid="`price-${row.plan}-${row.period}`" :aria-label="`${row.plan} ${row.period}`" />
               {{ row.currency }}
             </td>
@@ -46,8 +47,11 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminVendorPlanService, unwrapPlan } from '@/services/vendorPlan.service'
 import { getErrorMessage } from '@/services/apiError'
+import { planMoney, YEAR_IN_MONTHS } from '@/utils/planMoney'
 
 const { t } = useI18n()
+/** A year is never typed: it is ten months of the same plan. */
+const yearOf = (year) => YEAR_IN_MONTHS * (rows.value.find((row) => row.plan === year.plan && row.period === 'MONTH')?.price || 0)
 const rows = ref([])
 const loading = ref(true)
 const busy = ref(false)

@@ -28,4 +28,9 @@ const { t } = useI18n()
 .transfer dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0 0; }
 .transfer dt { color: var(--muted, #6b7280); }
 .transfer dd { margin: 0; }
+
+@media (max-width: 480px) {
+  .transfer dl { grid-template-columns: 1fr; gap: 0; }
+  .transfer dd { margin-bottom: 8px; }
+}
 </style>

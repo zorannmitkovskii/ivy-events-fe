@@ -23,7 +23,7 @@
           <div class="periods" role="radiogroup">
             <label v-for="price in prices" :key="price.period" class="period" :class="{ on: period === price.period }">
               <input v-model="period" type="radio" name="period" :value="price.period" />
-              <span class="name">{{ t(`vendorPlan.period.${price.period}`) }}</span>
+              <span class="name">{{ t(`vendorPlan.period.${price.period}`) }}<small v-if="price.period === 'YEAR'">{{ t('agencyPlan.yearNote') }}</small></span>
               <span class="amount" :data-testid="`price-${price.period}`">
                 {{ money(price.price) }} {{ t('vendorPlan.den') }}
                 <s v-if="price.discountPct" class="was">{{ money(price.basePrice) }}</s>
@@ -37,7 +37,7 @@
           <div class="actions">
             <button type="button" class="btn btn-primary" :disabled="busy || !chosen || !plan.billing"
                     data-testid="pay-card" @click="pay('CARD')">{{ t('vendorPlan.payCard') }}</button>
-            <button type="button" class="btn btn-ghost" :disabled="busy || !chosen || !plan.billing"
+            <button v-if="plan.bank" type="button" class="btn btn-ghost" :disabled="busy || !chosen || !plan.billing"
                     data-testid="pay-bank" @click="pay('BANK')">{{ t('vendorPlan.payBank') }}</button>
           </div>
           <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -48,7 +48,7 @@
 
       <VendorRights />
 
-      <FeaturedPlanCard :billing-ready="!!plan.billing" @changed="load({ force: true })" />
+      <FeaturedPlanCard :billing-ready="!!plan.billing" :by-invoice="!!plan.bank" @changed="load({ force: true })" />
 
       <section class="card">
         <div class="head">
@@ -118,6 +118,7 @@ import VendorRights from '@/components/vendor/VendorRights.vue'
 import { unwrapPlan, vendorPlanService } from '@/services/vendorPlan.service'
 import { useVendorPlan } from '@/composables/useVendorPlan'
 import { getErrorMessage } from '@/services/apiError'
+import { planMoney as money } from '@/utils/planMoney'
 import { redirectToCpay } from '@/utils/redirectToCpay'
 
 const { t, locale } = useI18n()
@@ -154,12 +155,6 @@ function day(iso) {
   return new Date(iso).toLocaleDateString(LOCALES[locale.value] || 'mk-MK', {
     day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Skopje',
   })
-}
-
-/** 3430 → "3.430", as Macedonian writes it. */
-function money(value) {
-  if (value == null) return ''
-  return Math.round(Number(value)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
 async function saveBilling() {
@@ -238,6 +233,7 @@ async function download(doc, kind) {
   padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
 }
 .period.on { border-color: var(--forest, #1E3D30); background: var(--mist-2); }
+.period .name small { display: block; color: var(--muted, #6b7280); font-size: 12.5px; }
 .period .amount { font-weight: 700; }
 .period .was { margin-left: 6px; font-weight: 400; color: var(--muted, #6b7280); }
 .period .off { font-size: 12px; color: #7a5a12; font-weight: 600; }

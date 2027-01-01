@@ -5260,7 +5260,10 @@
       "VENDOR_CLOSING_ASKED": "U kërkua mbyllja e profilit të biznesit",
       "VENDOR_CLOSING_WITHDRAWN": "U tërhoq mbyllja e profilit të biznesit",
       "VENDOR_CLOSING_REFUSED": "U refuzua mbyllja e profilit të biznesit",
-      "VENDOR_CLOSING_CLOSED": "U mbyll profili i biznesit"
+      "VENDOR_CLOSING_CLOSED": "U mbyll profili i biznesit",
+      "AGENCY_PLAN_PRICE_CHANGED": "Çmimi i paketës për agjenci u ndryshua",
+      "AGENCY_PLAN_PAID": "Paketa e agjencisë u pagua",
+      "BILLING_ACCOUNT_CHANGED": "Llogaria për fatura u ndryshua"
     },
     "entities": {
       "event": "Ngjarje",
@@ -5318,7 +5321,8 @@
       "MARKETING": "E-postë marketingu",
       "APPROVAL_REQUEST": "Kërkesë për miratim",
       "CLIENT_MESSAGE": "Mesazh për klientin",
-      "AGENCY_MESSAGE": "Mesazh nga agjencia te klienti"
+      "AGENCY_MESSAGE": "Mesazh nga agjencia te klienti",
+      "INVOICE": "Profaturë për agjenci"
     },
     "th": {
       "kind": "Lloji",
@@ -6199,7 +6203,9 @@
       "packages": "Paketat",
       "addOns": "Shërbime shtesë",
       "orders": "Për t’u kryer",
-      "vendorPlans": "Planet e furnizuesve"
+      "vendorPlans": "Planet e furnizuesve",
+      "agencyPlan": "Paketa për agjenci",
+      "billingAccount": "Llogaria për fatura"
     },
     "afterPayment": "Çfarë ndodh pas pagesës",
     "kinds": {
@@ -8469,7 +8475,6 @@
       "planEvents": "Ngjarje aktive",
       "planExpires": "E vlefshme deri",
       "noPlan": "Nuk ka të dhëna për paketën.",
-      "planNote": "Ndryshimi i paketës bëhet përmes një procesi të veçantë faturimi.",
       "workingTitle": "Parametrat e punës",
       "ownerOnly": "Vetëm pronari i agjencisë mund t’i ndryshojë këto cilësime.",
       "prefsSaved": "Cilësimet u ruajtën.",
@@ -9756,9 +9761,9 @@
     "vatIncluded": "Çmimet përfshijnë TVSH-në.",
     "billingFirst": "Para pagesës plotësoni të dhënat e kompanisë më poshtë.",
     "payCard": "Paguaj me kartë",
-    "payBank": "Paguaj me fletëpagesë",
+    "payBank": "Paguaj me faturë",
     "bankTitle": "Pagesë përmes bankës",
-    "bankText": "Paguani {amount} den. me numër reference {reference}. Plani vazhdon kur ta konfirmojmë pagesën.",
+    "bankText": "Paguani {amount} den. me numër reference {reference}. Profaturën jua dërguam me e-mail. Plani vazhdon kur ta konfirmojmë pagesën.",
     "payee": "Marrësi",
     "bankName": "Banka",
     "account": "Llogaria",
@@ -9779,12 +9784,12 @@
     "invoiceLater": "Këto janë dokumente prove. Faturat e vërteta vijnë së shpejti.",
     "source": {
       "CARD": "Kartë",
-      "BANK": "Fletëpagesë",
+      "BANK": "Faturë",
       "ADMIN": "Nga Ivy Events"
     },
     "method": {
       "CPAY": "Kartë",
-      "BANK_TRANSFER": "Fletëpagesë"
+      "BANK_TRANSFER": "Faturë"
     },
     "paymentStatus": {
       "PENDING": "Pret pagesën",
@@ -9845,10 +9850,10 @@
       "exemptOff": "Rikthe pagesën",
       "founderOn": "Bëje themelues",
       "founderOff": "Hiqe themeluesin",
-      "transfersFilter": "Fletëpagesa",
-      "transfersIntro": "Fletëpagesa nga furnizuesit që presin konfirmim. Konfirmojeni kur ta shihni në ekstrakt.",
+      "transfersFilter": "Pagesa me faturë",
+      "transfersIntro": "Pagesa me faturë nga agjencitë dhe furnizuesit që presin konfirmim. Konfirmojini kur ta shihni pagesën në ekstrakt.",
       "pricesTitle": "Çmimet e planeve",
-      "pricesIntro": "Çmimet vlejnë për pagesat e reja. Themeluesit paguajnë 30% më pak.",
+      "pricesIntro": "Çmimet vlejnë për pagesat e reja. Çmimi vjetor është 10 mujorë dhe llogaritet vetë. Themeluesit paguajnë 30% më pak.",
       "plan": "Plani",
       "period": "Periudha",
       "price": "Çmimi (den.)",
@@ -13646,5 +13651,36 @@
     "refuse": "Refuzo",
     "closeSure": "„{name}“ nuk është më publik. Asgjë nuk fshihet.",
     "closed": "Profili është mbyllur dhe nuk është publik. Për ta hapur përsëri, na shkruaj."
+  },
+  "agencyPlan": {
+    "buy": "Merrni paketën për agjenci",
+    "renew": "Vazhdoni paketën",
+    "yearNote": "12 muaj me çmimin e 10",
+    "renewNote": "E paguar deri më {date}. Periudha e re fillon kur të mbarojë kjo.",
+    "withoutEnd": "Paketa juaj nuk ka afat, prandaj nuk ka çfarë të paguhet.",
+    "notSold": "Paketa për agjenci ende nuk është në shitje.",
+    "ownerPays": "Paketën e paguan pronari i agjencisë.",
+    "bankText": "Paguani {amount} den. me numër reference {reference}. Profaturën jua dërguam me e-mail. Paketa fillon kur ta konfirmojmë pagesën.",
+    "eventBankText": "Paguani {amount} den. me numër reference {reference}. Profaturën jua dërguam me e-mail. Paketa aktivizohet kur ta konfirmojmë pagesën.",
+    "payments": "Pagesat dhe dokumentet",
+    "giveUp": "Anulo profaturën",
+    "giveUpAsk": "Nëse keni paguar tashmë, mos e anuloni. Përndryshe mund të paguani ndryshe.",
+    "keep": "Jo, mbaje"
+  },
+  "adminBilling": {
+    "plan": {
+      "VENDOR": "Plan për furnizues",
+      "FEATURED": "Vend i veçuar",
+      "AGENCY": "Paketë për agjenci"
+    },
+    "agencyTitle": "Paketa për agjenci",
+    "agencyIntro": "Çmimi vlen për pagesat e reja. Derisa nuk është në shitje, agjencitë nuk e shohin mundësinë e pagesës.",
+    "month": "Çmimi mujor (den.)",
+    "year": "Çmimi vjetor (10 mujorë)",
+    "onSale": "Në shitje",
+    "accountTitle": "Llogaria për fatura",
+    "accountIntro": "Kjo llogari shkruhet në profaturat për agjenci dhe furnizues.",
+    "accountNone": "Nuk ka llogari të shënuar. Derisa të ketë, kompanitë mund të paguajnë vetëm me kartë.",
+    "accountFormat": "15 shifra, ose IBAN që fillon me MK."
   }
 }

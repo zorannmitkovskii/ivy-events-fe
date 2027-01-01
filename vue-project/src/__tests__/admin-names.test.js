@@ -19,6 +19,7 @@ describe('the admin in Macedonian (AD-12)', () => {
     expect(eventStatus('DRAFT')).toBe('Нацрт')
     expect(packageName('INV_PRO')).toBe('Покана Pro')
     // What a payment bought is codes and an extra service's own name together.
+    expect(packageNames(['VENDOR_PLAN:BASIC:YEAR', 'VENDOR_PLAN:FEATURED:MONTH', 'AGENCY_PLAN:YEAR'])).toBe('План за добавувач, годишно, Истакнато место, месечно, Пакет за агенција, годишно')
     expect(packageNames(['INV_PRO', 'Дополнителен простор'])).toBe('Покана Pro, Дополнителен простор')
   })
 

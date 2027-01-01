@@ -54,7 +54,7 @@ function show(component, props) {
   return mount(component, { props, attachTo: document.body, global: { plugins: [i18n],
     stubs: { RouterLink: link, 'router-link': link, SitePage: { template: '<div><slot /></div>' }, PageHero: true } } })
 }
-async function card(view, props = { billingReady: true }) {
+async function card(view, props = { billingReady: true, byInvoice: true }) {
   m.featured.mockResolvedValue(ok(view))
   const wrapper = show(FeaturedPlanCard, props)
   await flushPromises()

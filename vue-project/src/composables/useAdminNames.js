@@ -52,7 +52,12 @@ export function useAdminNames() {
   const { t, te, locale } = useI18n()
   const named = (group, code) => (code && te(`${group}.${code}`) ? t(`${group}.${code}`) : readable(code))
 
-  const packageName = (code) => named('adminRevenue.packages', code)
+  /** "VENDOR_PLAN:BASIC:YEAR", "AGENCY_PLAN:MONTH": whose plan, and for how long. */
+  const packageName = (code) => {
+    const [, whose, kind, period] = /^(VENDOR|AGENCY)_PLAN:(?:(BASIC|FEATURED):)?(MONTH|YEAR)$/.exec(code ?? '') ?? []
+    if (!whose) return named('adminRevenue.packages', code)
+    return `${t(`adminBilling.plan.${kind === 'FEATURED' ? kind : whose}`)}, ${t(`vendorPlan.period.${period}`).toLowerCase()}`
+  }
 
   return {
     packageName,
