@@ -8037,7 +8037,7 @@
       },
       "publish": "Publiko",
       "unpublish": "Kthe në draft",
-      "savedLive": "U ruajt. Ndryshimet shihen në faqen publike."
+      "savedLive": "U ruajt në skicë. Vizitorët shohin versionin e fundit të publikuar."
     },
     "team": {
       "title": "Ekipi dhe lejet",
@@ -13477,5 +13477,15 @@
       "due_date": "Afati",
       "link": "Lidhja"
     }
+  },
+  "micrositeVersions": {
+    "title": "Versionet e publikuara",
+    "number": "Versioni {number}",
+    "live": "Këtë e shohin vizitorët",
+    "restore": "Ktheje",
+    "restoreAsk": "Versioni {number} do ta zëvendësojë skicën e tanishme. Vizitorët nuk shohin asgjë të re derisa ta publikosh. Fotografitë e fshira nuk kthehen.",
+    "waiting": "Ke ndryshime që vizitorët ende nuk i shohin.",
+    "publish": "Publiko ndryshimet",
+    "publishAsk": "Vizitorët menjëherë do ta shohin faqen si në pamjen paraprake. Adresa mbetet e njëjtë."
   }
 }

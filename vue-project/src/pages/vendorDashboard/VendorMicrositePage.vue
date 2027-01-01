@@ -138,6 +138,7 @@
         <span :class="['pill', settings.published ? 'green' : 'amber']">
           {{ settings.published ? t('vendorWork.microsite.live') : t('vendorWork.microsite.draftLong') }}
         </span>
+        <p v-if="waiting" class="waiting" role="status" data-testid="microsite-waiting">{{ t('micrositeVersions.waiting') }}</p>
         <ul class="lines">
           <li class="line">
             <div><b>{{ t('vendorWork.microsite.check.profile') }}</b><small>{{ approved ? t('vendorWork.approval.APPROVED') : t('vendorWork.microsite.check.profileTodo') }}</small></div>
@@ -154,10 +155,12 @@
         </ul>
         <div class="buttons">
           <RouterLink class="btn btn-primary btn-sm" :to="{ name: 'vendor.microsite.preview' }">{{ t('vendorWork.microsite.preview') }} ↗</RouterLink>
-          <button type="button" class="btn btn-ghost btn-sm" @click="publish(!settings.published)">
+          <button v-if="waiting" type="button" class="btn btn-primary btn-sm" data-testid="publish-version" @click="publishVersion">{{ t('micrositeVersions.publish') }}</button>
+          <button type="button" class="btn btn-ghost btn-sm" @click="settings.published ? publish(false) : publishVersion()">
             {{ settings.published ? t('vendorWork.microsite.unpublish') : t('vendorWork.microsite.publish') }}
           </button>
         </div>
+        <MicrositeVersions :version="settings.version" :published="settings.published" @restored="restored" />
       </aside>
     </div>
   </div>
@@ -176,6 +179,8 @@ import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import { api } from '@/services/api'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
+import MicrositeVersions from '@/components/vendor/microsite/MicrositeVersions.vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { getErrorMessage } from '@/services/apiError'
 import { useVendorProfile } from '@/composables/useVendorProfile'
 import { resolveVendorHost } from '@/services/vendorHost'
@@ -202,6 +207,8 @@ const settings = reactive({
   domainError: null,
   verificationToken: null,
   content: {},
+  version: null,
+  changed: false,
 })
 const slugDraft = ref('')
 const claimDetails = ref(null)
@@ -254,6 +261,19 @@ async function run(action, { confirm = false } = {}) {
 
 const chooseTheme = (theme) => run(async () => apply(unwrap(await vendorWorkspaceService.setTheme(theme))), { confirm: true })
 const publish = (live) => run(async () => apply(unwrap(await vendorWorkspaceService.publish(live))))
+
+/** Visitors still read the version before these changes. */
+const waiting = computed(() => settings.published && settings.changed)
+
+/** Visitors get a new page only after the vendor says so, having been told where to look first. */
+async function publishVersion() {
+  if (await confirmDialog(t('micrositeVersions.publishAsk'), { confirmLabel: t('vendorWork.microsite.publish') })) await publish(true)
+}
+
+function restored(answer) {
+  apply(answer)
+  saved.value = true
+}
 
 const settingsPayload = () => ({
   sections: { ...settings.sections },
@@ -572,6 +592,8 @@ const release = () => run(async () => {
   min-width: 90px;
   color: var(--ink-3);
 }
+
+.waiting { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--gold-tint, var(--mist-2)); color: var(--ink); font-size: 14px; }
 
 .buttons {
   display: flex;

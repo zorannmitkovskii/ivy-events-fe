@@ -160,6 +160,15 @@ export const vendorWorkspaceService = {
     return api.post("/vendor-portal/microsite/publish", null, { params: { live } });
   },
 
+  micrositeVersions() {
+    return api.get("/vendor-portal/microsite/versions");
+  },
+
+  /** Into the draft; visitors see it after the next publish. */
+  restoreMicrosite(number) {
+    return api.post(`/vendor-portal/microsite/versions/${number}/restore`);
+  },
+
   setSlug(slug) {
     return api.put("/vendor-portal/application/slug", { slug });
   },

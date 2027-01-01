@@ -8037,7 +8037,7 @@
       },
       "publish": "Publish",
       "unpublish": "Back to draft",
-      "savedLive": "Saved. The changes are on the public page."
+      "savedLive": "Saved in the draft. Visitors see the last published version."
     },
     "team": {
       "title": "Team & permissions",
@@ -13477,5 +13477,15 @@
       "due_date": "Deadline",
       "link": "Link"
     }
+  },
+  "micrositeVersions": {
+    "title": "Published versions",
+    "number": "Version {number}",
+    "live": "Visitors see this one",
+    "restore": "Take it back",
+    "restoreAsk": "Version {number} will replace the current draft. Visitors see nothing new until you publish. Deleted photos do not come back.",
+    "waiting": "You have changes visitors do not see yet.",
+    "publish": "Publish the changes",
+    "publishAsk": "Visitors will at once see the page as in the preview. The address stays the same."
   }
 }
