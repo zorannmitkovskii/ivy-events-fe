@@ -3313,7 +3313,9 @@
       "notNow": "You do not pay now.",
       "change": "Change package",
       "forAnother": "You chose “{plan}” ({occasion}), but this event is for another occasion. The plan you chose is for a new event.",
-      "newEvent": "Make a new event"
+      "newEvent": "Make a new event",
+      "gone": "The package in this link does not exist or is no longer sold.",
+      "pick": "Choose a package"
     },
     "recommended": "Recommended",
     "save": "Save {price}",

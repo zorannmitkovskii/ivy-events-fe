@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { setLocale } from "@/i18n";
 import { isAuthenticated, hasRole } from "@/services/auth.service";
-import { onboardingStore } from "@/store/onboarding.store";
+import { onboardingStore, setChosenPackage } from "@/store/onboarding.store";
 import { startNewEvent } from "@/utils/creationDraft";
 import { startLoading, stopLoading } from "@/store/loading.store";
 import { useVendorProfile } from "@/composables/useVendorProfile";
@@ -21,6 +21,7 @@ import { loadAllLooks, loadLook } from "@/animated/designs.js";
 import { loadInvitationEditor } from "@/components/invitations/editor/loadEditor";
 import { isGuestPage, isInvitationEditor } from "@/utils/invitationPageKey";
 import { categoryOfSlug, hasCategoryPage } from "@/utils/designSeo";
+import { packageInAddress } from "@/utils/packageLink";
 
 const NotFoundPage = () => import("@/pages/NotFoundPage.vue");
 const DEFAULT_LANG = "mk";
@@ -622,6 +623,8 @@ const router = createRouter({
   },
 });
 
+const TAKES_PACKAGE = new Set(["signup", "login", "dashboard.packages"]);
+
 router.beforeEach(async (to, from) => {
   // Here, not in beforeEnter: that one does not run when only :design changes
   // (one invitation to another), so an unknown design could slip through.
@@ -632,6 +635,11 @@ router.beforeEach(async (to, from) => {
     if (startsNewBuilder(to)) {
       return { name: "EventInvitationsPage", params: { lang: to.params.lang }, replace: true };
     }
+  }
+  // A copied link of a price button: the same package as a click on it (NEW-01).
+  if (TAKES_PACKAGE.has(to.name) && (to.name !== from.name || to.query.plan !== from.query.plan || to.query.product !== from.query.product)) {
+    const named = packageInAddress(to.query);
+    if (named) setChosenPackage(named.packageType, named.category);
   }
   // The same page with another occasion or question in its address waits for nothing.
   if (to.path !== from.path) startLoading();

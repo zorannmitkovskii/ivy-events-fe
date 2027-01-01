@@ -32,10 +32,10 @@
       </div></div>
       <!-- The same start as the gallery's own price card: it is remembered, nothing is bought. -->
       <template v-if="valid && megabytes > 0">
-        <router-link v-if="enough" class="btn btn-primary next" :to="startTo" data-testid="size-choose" @click="choosePackage(enough, 'GALLERY')">
+        <router-link v-if="enough" class="btn btn-primary next" :to="startTo(enough, 'GALLERY')" data-testid="size-choose" @click="choosePackage(enough, 'GALLERY')">
           {{ $t('qrGallery.size.choose', { plan: packageName(enough, locale), price: priceText(enough, locale) }) }}
         </router-link>
-        <router-link v-else class="btn btn-ghost next" :to="{ name: 'contact', params: startTo.params }" data-testid="size-write">{{ $t('qrGallery.size.write') }}</router-link>
+        <router-link v-else class="btn btn-ghost next" :to="{ name: 'contact', params: { lang: $route.params.lang || 'mk' } }" data-testid="size-write">{{ $t('qrGallery.size.write') }}</router-link>
       </template>
       <p class="formula">{{ $t('qrGallery.size.formula') }}</p>
 

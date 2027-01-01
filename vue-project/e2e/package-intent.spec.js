@@ -94,3 +94,38 @@ test('another language keeps the chosen occasion and the card in view', async ({
   await expect(card).toBeInViewport()
   expect(Math.abs(await page.evaluate(() => window.scrollY) - before)).toBeLessThan(200)
 })
+
+for (const lang of ['mk', 'en', 'sq']) {
+  for (const [card, plan, price] of [[0, 'basic', /2[.,]000/], [1, 'premium', /3[.,]000/]]) {
+    test(`a copied link opens with the ${plan} gallery in a clean profile, and after a refresh (NEW-01, ${lang})`, async ({ page, browser }) => {
+      await visitor(page, { draft: false })
+      await page.goto(`/${lang}/packages?category=gallery`)
+      const href = await page.getByTestId('plan').nth(card).locator('a.btn').getAttribute('href')
+      expect(href).toBe(`/${lang}/auth/signup?product=gallery&plan=${plan}`)
+
+      const clean = await (await browser.newContext({ baseURL: new URL(page.url()).origin })).newPage()
+      await visitor(clean, { draft: false })
+      await clean.goto(href)
+      const chosen = clean.getByTestId('chosen-plan')
+      await expect(chosen).toContainText(price)
+      await clean.reload()
+      await expect(chosen).toContainText(price)
+      await clean.context().close()
+    })
+  }
+}
+
+test('a package that is not there says so and leads to the choice; an agency is not asked about one (NEW-01)', async ({ page }) => {
+  await visitor(page, { draft: false })
+  for (const wrong of ['product=gallery&plan=gold', 'product=nema&plan=pro', 'product=gallery']) {
+    await page.goto(`/mk/auth/signup?${wrong}`)
+    await expect(page.getByTestId('chosen-plan-gone'), wrong).toBeVisible()
+    await expect(page.getByTestId('chosen-plan')).toHaveCount(0)
+  }
+  await page.goto('/mk/auth/signup?product=gallery&plan=premium')
+  await expect(page.getByTestId('chosen-plan')).toContainText('3.000')
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('onboarding_state_v1')).selectedPackageType)
+  await page.goto('/mk/auth/signup?type=agency')
+  await expect.poll(kept).toBe('')
+  await expect(page.getByTestId('chosen-plan')).toHaveCount(0)
+})

@@ -3133,7 +3133,9 @@
       "notNow": "Tani nuk paguani.",
       "change": "Ndrysho paketën",
       "forAnother": "Zgjodhët „{plan}“ ({occasion}), por kjo ngjarje është për rast tjetër. Paketa e zgjedhur është për një ngjarje të re.",
-      "newEvent": "Krijo ngjarje të re"
+      "newEvent": "Krijo ngjarje të re",
+      "gone": "Paketa në këtë link nuk ekziston ose nuk shitet më.",
+      "pick": "Zgjidhni një paketë"
     },
     "recommended": "E rekomanduar",
     "save": "Kurseni {price}",

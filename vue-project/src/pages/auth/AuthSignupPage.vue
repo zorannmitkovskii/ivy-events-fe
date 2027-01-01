@@ -305,7 +305,7 @@ import { internalRedirect } from "@/utils/internalRedirect";
 import { resumeVendorSignup } from "@/services/vendorOnboarding.service";
 import { agencyRegistryService, stashApplication } from "@/services/agencyRegistry.service";
 import { resumePendingGoogleSignIn, startGoogleSignIn } from '@/services/googleOAuth';
-import { setEmail, setTempPassword, setTempUsername, clearTempCredentials } from "@/store/onboarding.store";
+import { setChosenPackage, setEmail, setTempPassword, setTempUsername, clearTempCredentials } from "@/store/onboarding.store";
 import { forgetSignupForm, rememberedSignupForm, rememberSignupForm } from "@/store/signupForm.store";
 import { passwordProblems } from "@/utils/passwordRules";
 import { trackStep } from "@/composables/useSiteAnalytics";
@@ -324,6 +324,7 @@ import ButtonMain from "@/components/generic/ButtonMain.vue";
 import GoogleButton from "@/components/auth/GoogleButton.vue";
 import DraftAuthNotice from "@/components/auth/DraftAuthNotice.vue";
 import ChosenPlan from "@/components/landingPage/ChosenPlan.vue";
+import { packageInAddress } from "@/utils/packageLink";
 import BusinessIntro from "@/components/auth/BusinessIntro.vue";
 
 const router = useRouter();
@@ -407,6 +408,11 @@ watch(
 const part = ref(1);
 const contactTitle = ref(null);
 watch(accountType, () => { part.value = 1; });
+// A business account is not buying a couple's package; back to a personal one, the address still names it (NEW-01).
+watch(business, (now) => {
+  const named = now ? {} : packageInAddress(route.query);
+  if (named) setChosenPackage(named.packageType, named.category);
+}, { immediate: !!business.value });
 
 async function goToPart(n) {
   part.value = n;

@@ -54,7 +54,7 @@
 
           <p class="desc">{{ whoFor(pkg) }}</p>
 
-          <router-link class="btn" :class="isPopular(pkg) ? 'btn-primary' : 'btn-ghost'" :to="startTo" @click="choosePackage(pkg, category)">
+          <router-link class="btn" :class="isPopular(pkg) ? 'btn-primary' : 'btn-ghost'" :to="startTo(pkg, category)" @click="choosePackage(pkg, category)">
             {{ $t('packages.choosePlan', { plan: packageName(pkg, locale) }) }}
           </router-link>
 
