@@ -41,6 +41,6 @@ export const workOrdersService = {
     return unwrap(await api.post(`${open(token)}/confirmation`, { version, name }))
   },
   async file(token, id) {
-    return (await api.get(`${open(token)}/files/${encodeURIComponent(id)}`, { responseType: 'blob' })).data
+    return api.get(`${open(token)}/files/${encodeURIComponent(id)}`, { responseType: 'blob' })
   },
 }

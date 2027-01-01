@@ -14,7 +14,13 @@
       <ButtonMain class="rotate-btn" variant="outline" :disabled="rotating" @click="rotate">
         {{ t('vendorPortal.feed.rotate') }}
       </ButtonMain>
+      <ButtonMain class="stop-btn" variant="outline" :disabled="rotating" @click="stop">
+        {{ t('vendorPortal.feed.stop') }}
+      </ButtonMain>
     </div>
+    <ButtonMain v-else-if="!loading && !error" class="make-btn" variant="secondary" :disabled="rotating" @click="change(() => vendorAvailabilityService.rotateFeedLink(), 'rotateFailed')">
+      {{ t('vendorPortal.feed.make') }}
+    </ButtonMain>
     <p v-if="url" class="hint">{{ t('vendorPortal.feed.privateHint') }}</p>
   </section>
 </template>
@@ -65,13 +71,22 @@ async function copy() {
 
 async function rotate() {
   if (!(await confirmDialog(t('vendorPortal.feed.rotateConfirm'), { confirmLabel: t('vendorPortal.feed.rotate') }))) return;
+  await change(() => vendorAvailabilityService.rotateFeedLink(), 'rotateFailed');
+}
+
+async function stop() {
+  if (!(await confirmDialog(t('vendorPortal.feed.stopConfirm'), { confirmLabel: t('vendorPortal.feed.stop') }))) return;
+  await change(() => vendorAvailabilityService.withdrawFeedLink(), 'stopFailed');
+}
+
+async function change(action, failed) {
   rotating.value = true;
   error.value = "";
   try {
-    url.value = toUrl(await vendorAvailabilityService.rotateFeedLink());
+    url.value = toUrl(await action());
     copied.value = false;
   } catch {
-    error.value = t('vendorPortal.feed.rotateFailed');
+    error.value = t(`vendorPortal.feed.${failed}`);
   } finally {
     rotating.value = false;
   }

@@ -188,6 +188,7 @@
 
     <VendorScheduleForm />
     <CalendarFeedLink />
+    <CalendarFile />
   </section>
 </template>
 
@@ -201,6 +202,7 @@ import MonthCalendar from "@/components/vendor/MonthCalendar.vue";
 import VendorCalendarOverview from "@/components/vendor/VendorCalendarOverview.vue";
 import VendorScheduleForm from "@/components/vendor/VendorScheduleForm.vue";
 import CalendarFeedLink from "@/components/vendor/CalendarFeedLink.vue";
+import CalendarFile from "@/components/vendor/CalendarFile.vue";
 import BookingPapers from "@/components/deals/BookingPapers.vue";
 import OutsideJobForm from "@/components/vendor/OutsideJobForm.vue";
 import BookingPlan from "@/components/vendor/resources/BookingPlan.vue";

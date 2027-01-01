@@ -106,7 +106,7 @@ export const vendorWorkspaceService = {
 
   async attachment(inquiryId, messageId) {
     const url = `/inquiries/${encodeURIComponent(inquiryId)}/messages/${encodeURIComponent(messageId)}/attachment`;
-    return (await api.get(url, { responseType: "blob" })).data;
+    return api.get(url, { responseType: "blob" });
   },
 
   thread(inquiryId) {

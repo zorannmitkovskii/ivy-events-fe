@@ -12,5 +12,5 @@ export const vendorNumbersService = {
   history: (what) => asked('history', what),
   capacity: (from, to) => asked('insights/capacity', { from, to }),
   results: (from, to) => asked('insights/results', { from, to }),
-  resultsFile: async (from, to) => (await api.get('/vendor-portal/insights/results.csv', { params: { from, to }, responseType: 'blob' })).data,
+  resultsFile: (from, to) => api.get('/vendor-portal/insights/results.csv', { params: { from, to }, responseType: 'blob' }),
 }

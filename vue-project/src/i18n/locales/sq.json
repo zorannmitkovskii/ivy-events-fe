@@ -4322,7 +4322,11 @@
       "rotate": "Lidhje e re",
       "rotateConfirm": "Lidhja e vjetër do të ndalojë së punuari dhe kalendarët që e përdorin nuk do të përditësohen më. Vazhdo?",
       "rotateFailed": "Lidhja e re nuk u krijua. Provo përsëri.",
-      "privateHint": "Kjo lidhje është private: kushdo që e ka mund të shohë rezervimet e tua. Nëse e ndave gabimisht, krijo një të re."
+      "privateHint": "Kjo lidhje është private: kushdo që e ka mund të shohë rezervimet e tua. Nëse e ndave gabimisht, krijo një të re.",
+      "make": "Krijo lidhje",
+      "stop": "Tërhiqe lidhjen",
+      "stopConfirm": "Askush nuk do ta shohë më kalendarin përmes lidhjes dhe kalendarët e abonuar do të ndalojnë së përditësuari. Vazhdo?",
+      "stopFailed": "Lidhja nuk u tërhoq. Provo përsëri."
     },
     "notUploaded": "Nuk u ngarkuan: {names}.",
     "uploadAgain": "Provo përsëri",
@@ -4335,7 +4339,16 @@
     "notAccepted": "Nuk u pranuan: {names}. Lejohen JPG, PNG, WEBP dhe GIF deri në 15 MB.",
     "describe": "Ndrysho përshkrimin: {title}",
     "mediaAlt": "Çfarë shihet në foto",
-    "mediaAltHelp": "Për njerëzit që përdorin lexues ekrani."
+    "mediaAltHelp": "Për njerëzit që përdorin lexues ekrani.",
+    "file": {
+      "title": "Shkarko një herë",
+      "description": "Një skedar me terminet e një periudhe. Ndryshe nga abonimi, nuk ndryshon vetë: pas një ndryshimi shkarkoje sërish dhe terminet zhvendosen, nuk dyfishohen.",
+      "from": "Nga",
+      "to": "Deri",
+      "whose": "Vetëm për (të gjitha, nëse asgjë nuk zgjidhet)",
+      "get": "Shkarko .ics",
+      "inside": "Lidhja dhe skedari mbajnë vetëm titullin, kohën dhe nëse është konfirmuar. Shënimet, kontaktet dhe çmimet mbeten këtu."
+    }
   },
   "catering": {
     "title": "Menuja e restorantit",

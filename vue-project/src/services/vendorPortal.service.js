@@ -147,4 +147,15 @@ export const vendorAvailabilityService = {
   rotateFeedLink() {
     return api.post("/vendor-portal/availability/feed/rotate");
   },
+
+  /** No link at all, until a new one is asked for (VD-72). */
+  withdrawFeedLink() {
+    return api.del("/vendor-portal/availability/feed");
+  },
+
+  /** One period as a calendar file, once; with `resources`, only the jobs they are on. */
+  async file(from, to, resources = []) {
+    const params = { from, to, ...(resources.length ? { resources: resources.join(",") } : {}) };
+    return api.get("/vendor-portal/availability/file", { params, responseType: "blob" });
+  },
 };

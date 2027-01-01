@@ -13,6 +13,7 @@ vi.mock('@/services/vendorPortal.service', () => ({
 vi.mock('@/composables/usePrivileges', () => ({ usePrivileges: () => ({ can: (right) => m.rights.includes(right) }) }))
 vi.mock('@/components/ui/PageHeader.vue', () => ({ default: { template: '<header />' } }))
 vi.mock('@/components/vendor/CalendarFeedLink.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/components/vendor/CalendarFile.vue', () => ({ default: { template: '<div />' } }))
 vi.mock('@/components/vendor/VendorCalendarOverview.vue', () => ({ default: { template: '<div />' } }))
 vi.mock('@/components/vendor/MonthCalendar.vue', () => ({
   default: {
