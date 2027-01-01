@@ -102,12 +102,44 @@
     <AdminRefundsPanel v-if="status === REFUNDS" />
     <AdminCorrectionsPanel v-else-if="status === CORRECTIONS" />
 
+    <AdminTable
+      v-else-if="!isAwaiting"
+      :page="page + 1"
+      :label="t('adminPayments.title')"
+      :columns="columns"
+      :rows="payments"
+      :row-name="nameOf"
+      :actions="actionsFor"
+      :loading="loading"
+      :error="error"
+      :empty-title="t('adminPayments.empty')"
+      :total-pages="pages"
+      :from="page * PAGE_SIZE + 1"
+      :to="page * PAGE_SIZE + payments.length"
+      :total="total"
+      data-testid="payments-table"
+      @update:page="go($event - 1)"
+      @details="detail = $event"
+      @retry="load"
+    >
+      <template #cell-what="{ row }">
+        <b class="what">{{ row.customerEmail || row.eventName || t('adminPayments.noCustomer') }}</b>
+        <small>{{ row.bought?.length ? packageNames(row.bought) : packageName(row.packageType) }}</small>
+      </template>
+      <template #cell-amount="{ row }">{{ money(row.amount, row.currency) }}</template>
+      <template #cell-status="{ row }">
+        <StatusPill :tone="paymentTone(row.status)" :label="t(`adminPayments.statuses.${row.status || 'PENDING'}`)" />
+        <small v-if="missingReference(row) === 'check'" class="to-check" data-testid="ref-to-check">{{ t('adminPayments.refToCheck') }}</small>
+      </template>
+      <template #cell-date="{ row }">{{ row.createdAt ? when(row.createdAt) : '—' }}</template>
+    </AdminTable>
+
     <p v-else-if="loading" class="empty">{{ t('common.loading') }}</p>
 
     <p v-else-if="error" class="empty" role="alert">{{ error }}</p>
 
     <!-- CPay round 2 (5): payments CPay never confirmed, with why, and the admin's decision. -->
-    <template v-else-if="isAwaiting">
+    <template v-else>
       <div v-if="awaiting.length" class="card tbl-card">
         <table class="tbl" data-testid="awaiting-table">
           <caption class="sr-only">{{ t('adminPayments.awaitingFilter') }}</caption>
@@ -178,55 +210,7 @@
       </div>
     </template>
 
-    <template v-else-if="payments.length">
-      <div class="card tbl-card">
-        <table class="tbl" data-testid="payments-table">
-          <caption class="sr-only">{{ t('adminPayments.title') }}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ t('adminPayments.orderRef') }}</th>
-              <th scope="col">{{ t('adminPayments.cpayRef') }}</th>
-              <th scope="col">{{ t('adminPayments.customer') }}</th>
-              <th scope="col">{{ t('adminPayments.package') }}</th>
-              <th scope="col">{{ t('adminPayments.amount') }}</th>
-              <th scope="col">{{ t('adminPayments.paidAt') }}</th>
-              <th scope="col">{{ t('adminPayments.when') }}</th>
-              <th scope="col">{{ t('adminPayments.status') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="payment in payments" :key="payment.id" :data-testid="`payment-row-${payment.id}`">
-              <td><code>{{ payment.providerOrderRef || '—' }}</code></td>
-              <td>
-                <small v-if="missingReference(payment)" :class="{ 'to-check': missingReference(payment) === 'check' }" data-testid="cpay-ref-missing">
-                  {{ explain(missingReference(payment)) }}
-                </small>
-                <code v-else data-testid="cpay-ref">{{ payment.providerTransactionRef || '—' }}</code>
-              </td>
-              <td>{{ payment.customerEmail || '—' }}</td>
-              <td>{{ payment.bought?.length ? packageNames(payment.bought) : packageName(payment.packageType) }}</td>
-              <td class="nowrap">{{ money(payment.amount, payment.currency) }}</td>
-              <td class="nowrap">{{ payment.paidAt ? when(payment.paidAt) : '—' }}</td>
-              <td class="nowrap">{{ payment.createdAt ? when(payment.createdAt) : '—' }}</td>
-              <td>
-                <span class="chip" :class="toneFor(payment.status)">
-                  {{ t(`adminPayments.statuses.${payment.status || 'PENDING'}`) }}
-                </span>
-                <button v-if="payment.status === 'SUCCESS' && payment.provider !== 'GIFT'" type="button" class="act" :data-testid="`any-refund-${payment.providerOrderRef}`" @click="refunding = payment">{{ t('adminPayments.refunds.record') }}</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div v-if="pages > 1" class="pager">
-        <button type="button" :disabled="page === 0" @click="go(page - 1)">{{ t('adminPayments.previous') }}</button>
-        <span>{{ t('adminPayments.pageOf', { page: page + 1, pages }) }}</span>
-        <button type="button" :disabled="page + 1 >= pages" @click="go(page + 1)">{{ t('adminPayments.next') }}</button>
-      </div>
-    </template>
-
-    <p v-else class="empty">{{ t('adminPayments.empty') }}</p>
+    <PaymentDetails :payment="detail" @close="detail = null" @refund="refundFromDetail" />
 
     <RefundDialog :payment="refunding" @close="refunding = null" @done="onRefunded" />
 
@@ -311,11 +295,16 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import StatusPill from '@/components/ui/StatusPill.vue'
+import AdminTable from '@/components/admin/AdminTable.vue'
+import PaymentDetails from '@/components/admin/payments/PaymentDetails.vue'
 import AdminCorrectionsPanel from '@/components/admin/AdminCorrectionsPanel.vue'
 import RefundDialog from '@/components/admin/RefundDialog.vue'
 import AdminRefundsPanel from '@/components/admin/AdminRefundsPanel.vue'
 import { paymentsService } from '@/services/payments.service'
 import { getErrorMessage } from '@/services/apiError'
+import { useMoney } from '@/composables/useMoney'
+import { canRefund, paymentTone } from '@/utils/adminPayments'
 import { copyText } from '@/utils/copyText'
 import {
   downloadCsv,
@@ -365,8 +354,9 @@ const REF_REUSED = 'CONFLICT_CPAY_REF_REUSED'
 const EXPORT_PAGE_SIZE = 100
 const EXPORT_MAX_PAGES = 100
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { packageName, packageNames, moment: when } = useAdminNames()
+const { money } = useMoney()
 
 const payments = ref([])
 const awaiting = ref([])
@@ -412,7 +402,26 @@ const statusFilters = computed(() => [
   ...STATUSES.map((value) => ({ value, label: t(`adminPayments.statuses.${value}`) })),
 ])
 
+const columns = computed(() => [
+  { key: 'what', label: t('adminPayments.customer'), phone: 'main' },
+  { key: 'status', label: t('adminPayments.status'), phone: 'status' },
+  { key: 'date', label: t('adminPayments.when'), phone: 'date' },
+  { key: 'amount', label: t('adminPayments.amount'), align: 'right', phone: 'sum' },
+])
+
+/** The payment whose details are open. */
+const detail = ref(null)
 const refunding = ref(null)
+const nameOf = (row) => [row.customerEmail || row.eventName, money(row.amount, row.currency)].filter(Boolean).join(', ')
+const actionsFor = (row) => (canRefund(row)
+  ? [{ key: 'refund', label: t('adminPayments.refunds.record'), testid: `refund-${row.id}`, run: () => { refunding.value = row } }]
+  : [])
+
+async function refundFromDetail(payment) {
+  detail.value = null
+  await nextTick()
+  refunding.value = payment
+}
 
 async function onRefunded(payment) {
   refunding.value = null
@@ -524,22 +533,6 @@ async function exportList(kind) {
 
 const explain = (reason) => t(`adminPayments.noReference.${reason}`)
 
-function money(amount, currency) {
-  if (amount == null) return '—'
-  try {
-    return new Intl.NumberFormat(locale.value, {
-      style: 'currency',
-      currency: currency || 'MKD',
-      // The same amount as in the copy and the file (AD-01).
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(amount)
-  } catch {
-    return `${amount} ${currency || ''}`.trim()
-  }
-}
-
-
 /** How long it has waited: minutes, then hours, then days. */
 function age(minutes) {
   const m = Math.max(0, Number(minutes) || 0)
@@ -551,13 +544,6 @@ function age(minutes) {
 function reasonText(row) {
   const key = `adminPayments.awaiting.reasons.${row.reason || 'NO_BANK_RESPONSE'}`
   return t(key, { detail: row.reasonDetail || '—' })
-}
-
-/** Green for the one that worked, gold for waiting, red for the rest. */
-function toneFor(value) {
-  if (value === 'SUCCESS') return 'ok'
-  if (value === 'PENDING') return 'wait'
-  return 'no'
 }
 
 function openDecision(row, kind) {
@@ -624,7 +610,8 @@ async function finishDecision() {
 </script>
 
 <style scoped>
-.to-check { color: #8a4530; font-weight: 600; }
+.what { font-weight: 600; }
+small.to-check { color: var(--error); font-weight: 600; }
 /* `.toolbar`, `.tbl`, `.card`, `.chip` and `.pager` are the design's, in
    `ivy/dash.css`. Local: the filter pills, the reference column, and the card
    around the table. Not `.tbl-round`: that is the seating plan's round table

@@ -2,7 +2,7 @@
   <Teleport to="body" :disabled="editPanelMode">
     <Transition name="modal">
       <div v-if="open"
-        :class="editPanelMode ? 'ivy-panel' : 'ivy-overlay'"
+        :class="editPanelMode ? 'ivy-panel' : ['ivy-overlay', { 'ivy-overlay--side': side }]"
         @mousedown.self="!editPanelMode && $emit('close')"
       >
         <!-- INV-503: a dialog only when it covers the page; inside the editor's
@@ -54,6 +54,8 @@ const props = defineProps({
   open: Boolean,
   title: String,
   subModal: { type: Boolean, default: false },
+  /** Along the right edge, beside the list it came from; the whole screen on a phone. */
+  side: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["close"]);
@@ -229,6 +231,25 @@ onBeforeUnmount(() => {
   padding: 16px 20px;
   border-top: 1px solid var(--brand-dark);
 }
+
+.ivy-overlay--side { justify-content: flex-end; align-items: stretch; }
+.ivy-overlay--side .ivy-modal { width: min(560px, 100%); max-width: none; max-height: none; border-width: 0 0 0 1px; border-radius: 0; }
+.ivy-overlay--side .ivy-modal__header { position: sticky; top: 0; z-index: 1; background: var(--card); }
+.ivy-overlay--side .ivy-modal__close { min-width: 44px; min-height: 44px; }
+.ivy-overlay--side .ivy-modal__title { overflow-wrap: anywhere; }
+.ivy-overlay--side .ivy-modal__body { flex: 1; }
+.ivy-overlay--side .ivy-modal__footer { flex-wrap: wrap; }
+@media (max-width: 640px) { .ivy-overlay--side .ivy-modal { width: 100%; border: 0; } }
+
+/* What such a panel lists: a name and its value. */
+.ivy-modal .facts { display: grid; gap: 12px; width: 100%; margin: 0; }
+.ivy-modal .facts > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 12px; }
+.ivy-modal .facts dt { font-size: 14px; color: var(--ink-2); }
+.ivy-modal .facts dd { margin: 0; font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
+.ivy-modal .facts code { font-size: 13px; }
+.ivy-modal .facts-action { min-height: 44px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--card); color: var(--ink); font: 600 14px var(--font-ui); cursor: pointer; }
+.ivy-modal .facts-action:hover { background: var(--sunken); }
+@media (max-width: 640px) { .ivy-modal .facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 
 /* Transition */
 .modal-enter-active,

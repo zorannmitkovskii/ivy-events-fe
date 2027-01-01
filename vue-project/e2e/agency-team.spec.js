@@ -172,8 +172,8 @@ test('an event granted to an organizer survives a refresh', async ({ page }) => 
   await signIn(page, { userId: OWNER, eventId: EVENT, lang: 'en', roles: ['AGENCY', 'USER'] })
   await page.goto('/en/agency/users')
 
-  await page.locator('tbody tr').first().hover()
-  await page.locator('.action-btn--edit').first().click()
+  await page.getByTestId('row-menu').first().click()
+  await page.getByTestId('user-edit').click()
   await page.locator('.dialog').getByText('Ana & Marko').click()
   await page.getByRole('button', { name: 'Update', exact: true }).click()
 
@@ -181,8 +181,8 @@ test('an event granted to an organizer survives a refresh', async ({ page }) => 
   expect(updateCalls[0].body.eventIds).toEqual([EVENT])
 
   await page.reload()
-  await page.locator('tbody tr').first().hover()
-  await page.locator('.action-btn--edit').first().click()
+  await page.getByTestId('row-menu').first().click()
+  await page.getByTestId('user-edit').click()
 
   await expect(page.locator(`.dialog input[value="${EVENT}"]`)).toBeChecked()
 })

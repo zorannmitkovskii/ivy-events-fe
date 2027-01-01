@@ -1,3 +1,4 @@
+import RowMenu from '@/components/admin/RowMenu.vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -153,7 +154,7 @@ describe('the links a role needs', () => {
     })
     await flushPromises()
 
-    await wrapper.find('.action-btn--edit').trigger('click')
+    wrapper.findComponent(RowMenu).props('actions').find((action) => action.key === 'edit').run()
     await flushPromises()
 
     expect(wrapper.find('[data-testid="link-vendor"] select').element.value).toBe('v-1')

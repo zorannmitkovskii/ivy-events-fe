@@ -6996,7 +6996,9 @@
     "noReference": {
       "gift": "Paid with a gift, no bank",
       "check": "No reference: check in cPay"
-    }
+    },
+    "refToCheck": "Check the cPay reference",
+    "noCustomer": "No customer address"
   },
   "tasks": {
     "assignee": {
@@ -14201,5 +14203,17 @@
       "RENTAL": "Rental",
       "OTHER": "Other"
     }
+  },
+  "adminTable": {
+    "details": "Details",
+    "detailsFor": "Details: {name}",
+    "more": "More",
+    "moreFor": "More actions: {name}",
+    "actions": "Actions",
+    "failed": "Could not load",
+    "retry": "Try again",
+    "selectAll": "Select all on this page",
+    "select": "Select: {name}",
+    "code": "Technical code"
   }
 }

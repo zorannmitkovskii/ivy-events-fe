@@ -49,6 +49,7 @@ for (const width of [1280, 375]) {
 test('a refund of an ordinary payment is recorded with its reason', async ({ page }) => {
   const row = { id: 'p-9', providerOrderRef: 'aa11', provider: 'CPAY', customerEmail: 'a@b.mk', packageType: 'INV_PRO', amount: 4999, currency: 'MKD', status: 'SUCCESS', bought: ['INV_PRO'] }
   const sent = await open(page, '/mk/admin/payments', { 'GET /admin/payments': { content: [row], totalElements: 1 } })
+  await page.getByTestId('row-details').first().click()
   await page.getByTestId('any-refund-aa11').click()
   await page.getByTestId('any-refund-reference').fill('R-1')
   await page.getByTestId('any-refund-note').fill('се премислија')

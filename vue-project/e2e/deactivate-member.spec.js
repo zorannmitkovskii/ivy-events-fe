@@ -35,8 +35,10 @@ for (const width of [1280, 375]) {
     await signIn(page, { userId: '11111111-1111-1111-1111-111111111111', eventId: EVENT, roles: ['AGENCY', 'USER'] })
     await page.goto('/mk/agency/users')
 
-    await expect(page.getByTestId('user-deactivate')).toHaveCount(1)
-    await expect(page.locator('.action-btn--danger')).toHaveCount(0)
+    // On a phone the actions are at the foot of the details.
+    await page.getByTestId(width < 600 ? 'row-details' : 'row-menu').last().click()
+    await expect(page.getByTestId('user-edit')).toBeVisible()
+    await expect(page.getByTestId('user-delete')).toHaveCount(0)
     await page.getByTestId('user-deactivate').click()
     const dialog = page.locator('.ivy-modal')
     const rows = dialog.getByTestId('handover')

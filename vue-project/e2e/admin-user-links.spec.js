@@ -40,7 +40,8 @@ test('an administrator makes an account a vendor owner, choosing the vendor with
   await signIn(page, { userId: ADMIN, eventId: 'none', lang: 'en', roles: ['ADMIN', 'USER'] })
   await page.goto('/en/admin/users')
 
-  await page.locator('tbody tr', { hasText: 'Ana' }).locator('.action-btn--edit').click()
+  await page.locator('tbody tr', { hasText: 'Ana' }).getByTestId('row-menu').click()
+  await page.getByTestId('user-edit').click()
   const dialog = page.locator('.dialog')
 
   await dialog.locator('input[type="checkbox"][value="USER"]').uncheck()
@@ -63,7 +64,8 @@ test('an agency role without an agency is refused in the dialog, before anything
   await signIn(page, { userId: ADMIN, eventId: 'none', lang: 'en', roles: ['ADMIN', 'USER'] })
   await page.goto('/en/admin/users')
 
-  await page.locator('tbody tr', { hasText: 'Ana' }).locator('.action-btn--edit').click()
+  await page.locator('tbody tr', { hasText: 'Ana' }).getByTestId('row-menu').click()
+  await page.getByTestId('user-edit').click()
   const dialog = page.locator('.dialog')
   await dialog.locator('input[type="checkbox"][value="AGENCY_MEMBER"]').check()
   await dialog.locator('.btn-save').click()

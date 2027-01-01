@@ -10,129 +10,89 @@
       </template>
     </PageHeader>
 
-    <!-- Toolbar -->
-    <Toolbar v-model:search="searchQuery" :search-placeholder="t('adminEvents.search')">
+    <AdminTable
+      v-model:search="searchQuery"
+      v-model:page="page"
+      :search-placeholder="t('adminEvents.search')"
+      :label="t('adminEvents.title')"
+      :columns="columns"
+      :rows="events"
+      :row-name="(row) => row.name"
+      :actions="actionsFor"
+      :loading="loading"
+      :error="loadError"
+      :error-title="t('adminEvents.loadFailed')"
+      :empty-title="t('adminEvents.empty')"
+      :total-pages="totalPages"
+      :from="startIndex"
+      :to="endIndex"
+      :total="total"
+      @details="openDetail"
+      @retry="fetchEvents()"
+    >
       <template #filters>
-        <select v-model="selectedCategory" class="filter-select">
-        <option value="">{{ t('adminEvents.allCategories') }}</option>
-        <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ kindName(cat) }}</option>
+        <select v-model="selectedCategory" class="filter-select" :aria-label="t('adminEvents.category')">
+          <option value="">{{ t('adminEvents.allCategories') }}</option>
+          <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ kindName(cat) }}</option>
         </select>
         <select v-model="selectedStatus" class="filter-select" :aria-label="t('adminEvents.status')" data-testid="status-filter">
           <option value="">{{ t('adminEvents.allStatuses') }}</option>
           <option v-for="status in STATUSES" :key="status" :value="status">{{ t(`adminOverview.status.${status}`) }}</option>
         </select>
       </template>
-    </Toolbar>
 
-    <!-- The service and the day are two things (AD-08). -->
-    <p v-if="selectedStatus === 'ACTIVE'" class="text-sub" data-testid="active-note">{{ t('adminEvents.activeNote') }}</p>
+      <template #above>
+        <!-- The service and the day are two things (AD-08). -->
+        <p v-if="selectedStatus === 'ACTIVE'" class="text-sub" data-testid="active-note">{{ t('adminEvents.activeNote') }}</p>
 
-<!-- Bulk Actions -->
-    <Transition name="bulk-fade">
-      <div v-if="selected.size > 0" class="bulk-bar">
-        <span class="bulk-count">{{ t('adminEvents.selected', { n: selected.size }) }}</span>
-        <button class="bulk-btn bulk-btn--danger" @click="bulkDelete">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          {{ $t('common.delete') }}
-        </button>
-        <button class="bulk-btn" @click="clearSelection">{{ t('adminEvents.clear') }}</button>
-        <span v-if="bulkError" class="bulk-error">{{ bulkError }}</span>
-      </div>
-    </Transition>
+        <!-- Bulk Actions -->
+        <Transition name="bulk-fade">
+          <div v-if="selected.size > 0" class="bulk-bar">
+            <span class="bulk-count">{{ t('adminEvents.selected', { n: selected.size }) }}</span>
+            <button class="bulk-btn bulk-btn--danger" @click="bulkDelete">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              {{ $t('common.delete') }}
+            </button>
+            <button class="bulk-btn" @click="clearSelection">{{ t('adminEvents.clear') }}</button>
+            <span v-if="bulkError" class="bulk-error">{{ bulkError }}</span>
+          </div>
+        </Transition>
+      </template>
 
-    <!-- Table Card -->
-    <DataTable
-      :columns="columns"
-      :rows="events"
-      row-key="id"
-      :loading="loading"
-      :error="loadError"
-      :error-title="t('adminEvents.loadFailed')"
-      :empty-title="t('adminEvents.empty')"
-    >
       <template #head-checkbox>
-        <input type="checkbox" :checked="allPageSelected" :indeterminate="somePageSelected" @change="toggleAllPage" />
+        <input type="checkbox" :aria-label="t('adminTable.selectAll')" :checked="allPageSelected" :indeterminate="somePageSelected" @change="toggleAllPage" />
       </template>
-
       <template #cell-checkbox="{ row }">
-        <input type="checkbox" :checked="selected.has(row.id)" @change="toggleRow(row.id)" />
+        <input type="checkbox" :aria-label="t('adminTable.select', { name: row.name || '—' })" :checked="selected.has(row.id)" @change="toggleRow(row.id)" />
       </template>
-
-      <template #cell-eventName="{ row }">
-        <div class="cell-main">
-        <div class="icon-box icon-box--indigo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        </div>
-        <div>
-        <div class="cell-title cell-title--link" @click="openDetail(row)">{{ row.name || '—' }}</div>
-        <div class="text-sub">ID: {{ row.id }}</div>
-        </div>
-        </div>
-      </template>
-
-      <template #cell-category="{ row }">
-        <StatusPill tone="info">{{ kindName(row.categoryType) }}</StatusPill>
-      </template>
-
+      <template #cell-eventName="{ row }"><b class="event-name">{{ row.name || '—' }}</b></template>
+      <template #cell-category="{ row }">{{ kindName(row.categoryType) }}</template>
+      <template #cell-status="{ row }"><StatusPill :tone="toneOf(row.status)" :label="eventStatus(row.status)" /></template>
       <template #cell-date="{ row }">
-        <span>{{ row.date ? day(row.date) : t('adminOverview.undated') }}</span>
-        <span v-if="isPast(row.date)" class="text-sub past" data-testid="past">{{ t('adminEvents.past') }}</span>
+        {{ row.date ? day(row.date) : t('adminOverview.undated') }}
+        <small v-if="isPast(row.date)" data-testid="past">{{ t('adminEvents.past') }}</small>
       </template>
-
-      <template #cell-status="{ row }">
-        <span class="status" :class="statusClass(row.status)">
-        <span class="status-dot"></span>
-        {{ eventStatus(row.status) }}
-        </span>
-      </template>
-
-      <template #cell-actions="{ row }">
-        <div class="actions">
-        <button
-        v-if="row.status !== 'ACTIVE'"
-        class="action-btn action-btn--activate"
-        @click="openActivate(row)"
-        :title="$t('adminEvents.activateAssign')"
-        >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        </button>
-        <button class="action-btn action-btn--edit" @click="openEdit(row)" :title="t('adminEvents.edit')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        </button>
-        <button class="action-btn action-btn--danger" @click="remove(row)" :title="t('adminEvents.delete')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-        </button>
-        </div>
-      </template>
-      <template v-if="total > 0" #footer>
-        <ListPager v-model:page="page" :total-pages="totalPages" :from="startIndex" :to="endIndex" :total="total" />
-      </template>
-    </DataTable>
+    </AdminTable>
 
     <!-- Delete error -->
     <p v-if="deleteError" class="inline-error">{{ deleteError }}</p>
 
     <!-- Detail Dialog -->
-    <div v-if="detailOpen" class="dialog-overlay" @click.self="closeDetail">
-      <div class="dialog dialog--wide">
-        <div class="dialog-header">
-          <h3>{{ detail?.name || t('adminEvents.info') }}</h3>
-          <button class="dialog-close" @click="closeDetail">&times;</button>
-        </div>
-
-        <div class="dialog-body" v-if="detailLoading">
+    <BaseModal :open="detailOpen" side :title="detailRow?.name || t('adminEvents.info')" @close="closeDetail">
+        <div v-if="detailLoading">
           <div class="loading"><div class="spinner"></div><span>{{ $t('adminEvents.loading') }}</span></div>
         </div>
 
-        <div class="dialog-body" v-else-if="detail">
+        <div v-else-if="detail">
           <!-- Info -->
           <div class="detail-section">
             <h4 class="detail-heading">{{ t('adminEvents.info') }}</h4>
             <div class="detail-grid">
               <div class="detail-item"><span class="detail-label">{{ t('adminEvents.category') }}</span><StatusPill tone="info">{{ kindName(detail.categoryType) }}</StatusPill></div>
-              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.status') }}</span><span class="status" :class="statusClass(detail.status)"><span class="status-dot"></span>{{ eventStatus(detail.status) }}</span></div>
+              <div class="detail-item"><span class="detail-label">{{ t('adminEvents.status') }}</span><StatusPill :tone="toneOf(detail.status)" :label="eventStatus(detail.status)" /></div>
               <div class="detail-item"><span class="detail-label">{{ t('adminEvents.date') }}</span><span>{{ detail.date ? day(detail.date) : t('adminOverview.undated') }}</span></div>
               <div class="detail-item"><span class="detail-label">{{ t('adminEvents.adminCreated') }}</span><span>{{ t(detail.adminCreated ? 'common.yes' : 'common.no') }}</span></div>
+              <div class="detail-item detail-item--code"><span class="detail-label">{{ t('adminTable.code') }}</span><code>{{ detailRow.id }}</code></div>
               <div v-if="detail.groomName" class="detail-item"><span class="detail-label">{{ t('adminEvents.groom') }}</span><span>{{ detail.groomName }}</span></div>
               <div v-if="detail.brideName" class="detail-item"><span class="detail-label">{{ t('adminEvents.bride') }}</span><span>{{ detail.brideName }}</span></div>
             </div>
@@ -194,12 +154,13 @@
             </div>
           </div>
         </div>
+        <p v-else class="form-error" role="alert">{{ t('adminEvents.detailsFailed') }}</p>
 
-        <div class="dialog-footer">
-          <button class="btn-cancel" @click="closeDetail">{{ t('adminEvents.close') }}</button>
-        </div>
-      </div>
-    </div>
+      <!-- On a phone the row has no menu, so everything is here too. -->
+      <template #footer>
+        <button v-for="action in detailRow ? actionsFor(detailRow) : []" :key="action.key" type="button" class="btn-cancel" :class="{ 'btn-danger': action.danger }" @click="fromDetail(action)">{{ action.label }}</button>
+      </template>
+    </BaseModal>
 
     <!-- Activate Dialog -->
     <div v-if="activateDialogOpen" class="dialog-overlay" @click.self="closeActivateDialog">
@@ -309,10 +270,9 @@
 <script setup>
 import { useAdminNames } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
-import DataTable from '@/components/ui/DataTable.vue'
-import ListPager from '@/components/ui/ListPager.vue'
+import AdminTable from '@/components/admin/AdminTable.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
-import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useI18n } from "vue-i18n";
 
@@ -320,16 +280,15 @@ const { t: tt } = useI18n()
 
 const columns = computed(() => [
   { key: 'checkbox', label: '' },
-  { key: 'eventName', label: tt('adminEvents.eventName') },
+  { key: 'eventName', label: tt('adminEvents.eventName'), phone: 'main' },
   { key: 'category', label: tt('adminEvents.category') },
-  { key: 'date', label: tt('adminEvents.date') },
-  { key: 'status', label: tt('adminEvents.status') },
-  { key: 'actions', label: tt('adminEvents.actions'), align: 'right' },
+  { key: 'status', label: tt('adminEvents.status'), phone: 'status' },
+  { key: 'date', label: tt('adminEvents.date'), phone: 'date' },
 ])
 
 const { t } = useI18n();
 const { kindName, eventStatus, packageName, packageStatus, day, momentDay } = useAdminNames();
-import { ref, reactive, computed, onBeforeUnmount, onMounted, watch } from "vue";
+import { ref, reactive, computed, nextTick, onBeforeUnmount, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { eventsService } from "@/services/events.service";
 import { adminEventsSource } from "@/services/pagedSources";
@@ -669,7 +628,26 @@ const detailOpen = ref(false);
 const detail = ref(null);
 const detailLoading = ref(false);
 
+/** The row the details are about; they arrive after it. */
+const detailRow = ref(null);
+
+/** What is done rarely: in the row's menu, and at the foot of the details. */
+function actionsFor(row) {
+  return [
+    ...(row.status !== "ACTIVE" ? [{ key: "activate", label: t("adminEvents.activateAssign"), run: () => openActivate(row) }] : []),
+    { key: "edit", label: t("adminEvents.edit"), run: () => openEdit(row) },
+    { key: "delete", label: t("adminEvents.delete"), danger: true, run: () => remove(row) },
+  ];
+}
+
+async function fromDetail(action) {
+  closeDetail();
+  await nextTick();
+  action.run();
+}
+
 async function openDetail(row) {
+  detailRow.value = row;
   detailOpen.value = true;
   detailLoading.value = true;
   detail.value = null;
@@ -735,12 +713,8 @@ async function remove(ev) {
   }
 }
 
-function statusClass(status) {
-  if (status === "ACTIVE") return "status--green";
-  if (status === "DRAFT") return "status--yellow";
-  if (status === "PENDING") return "status--blue";
-  return "status--red";
-}
+const TONES = { ACTIVE: "ok", DRAFT: "warn", PENDING: "info", COMPLETED: "neutral", ARCHIVED: "neutral" };
+const toneOf = (status) => TONES[status] ?? "error";
 
 /** Its day is over in Skopje; today is not past yet. */
 function isPast(date) {
@@ -750,7 +724,9 @@ function isPast(date) {
 
 <style scoped>
 /* ---- Bulk bar ---- */
-.past { display: block; }
+.event-name { font-weight: 600; }
+.detail-item--code { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.btn-danger { color: var(--error); border-color: var(--error); }
 .bulk-bar {
   display: flex;
   align-items: center;
@@ -793,12 +769,6 @@ function isPast(date) {
 .bulk-fade-enter-active, .bulk-fade-leave-active { transition: opacity 0.2s, transform 0.2s; }
 .bulk-fade-enter-from, .bulk-fade-leave-to { opacity: 0; transform: translateY(-8px); }
 
-/* ---- Selection ---- */
-.th-check, .td-check { width: 40px; text-align: center; }
-.th-check input, .td-check input { width: 16px; height: 16px; cursor: pointer; accent-color: var(--brand-main); }
-.row-selected { background: #f0f4ff !important; }
-
-
 .btn-create {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 10px 20px; border: none; border-radius: 10px;
@@ -822,28 +792,7 @@ function isPast(date) {
 .spinner { width: 20px; height: 20px; border: 2.5px solid var(--line); border-top-color: var(--brand-main); border-radius: 50%; animation: spin 0.6s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Table card */
-
-.table thead tr { background: var(--sunken); border-bottom: 1px solid var(--line); }
-.table th { padding: 14px 20px; font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
-.table td { padding: 14px 20px; font-size: 14px; border-bottom: 1px solid var(--sunken); vertical-align: middle; }
-.table tbody tr:last-child td { border-bottom: none; }
-
-.row-hover:hover { background: var(--sunken); }
-
-.empty { text-align: center; color: var(--ink-4); padding: 40px 20px !important; }
-
-/* Cell styles */
-.cell-main { display: flex; align-items: center; gap: 12px; }
-.icon-box { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.icon-box svg { width: 18px; height: 18px; }
-.icon-box--indigo { background: #eef2ff; color: #4f46e5; }
-
-.cell-title { font-weight: 600; color: var(--brand-main); }
-.cell-title--link { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-.cell-title--link:hover { opacity: 0.8; }
-.text-sub { font-size: 12px; color: var(--ink-4); margin-top: 2px; }
-.text-muted { color: var(--ink-3); }
+.text-sub { margin: 0 0 12px; font-size: 13px; color: var(--ink-2); }
 
 /* Pills & status */
 
@@ -857,35 +806,6 @@ function isPast(date) {
 .status--yellow .status-dot { background: #f59e0b; }
 .status--blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
 .status--blue .status-dot { background: #3b82f6; }
-
-/* Actions */
-.td-actions { text-align: right; }
-/* Always visible: DataTable rows carry no hover class, and touch screens have no hover. */
-.actions { display: flex; justify-content: flex-end; gap: 6px; }
-
-.action-btn {
-  width: 32px; height: 32px; border-radius: 8px; border: none;
-  display: inline-flex; align-items: center; justify-content: center;
-  cursor: pointer; transition: all 0.15s; background: transparent; color: var(--ink-4);
-}
-.action-btn svg { width: 16px; height: 16px; }
-.action-btn--activate:hover { background: #ecfdf5; color: #059669; }
-.action-btn--edit:hover { background: #eff6ff; color: #2563eb; }
-.action-btn--danger:hover { background: #fef2f2; color: #dc2626; }
-
-/* Pagination */
-.pagination-info strong { color: var(--ink); }
-.pagination-btns { display: flex; gap: 4px; }
-
-.pg-btn {
-  padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 13px; font-weight: 500; background: var(--card); color: var(--ink-2);
-  cursor: pointer; transition: all 0.15s;
-}
-.pg-btn:hover:not(:disabled) { background: var(--sunken); }
-.pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.pg-btn--active { background: var(--brand-main); color: var(--on-ivy); border-color: var(--brand-main); }
-.pg-btn--active:hover { background: var(--brand-dark); }
 
 /* ---- Dialog ---- */
 .dialog-overlay {

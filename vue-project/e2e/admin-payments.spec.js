@@ -47,10 +47,10 @@ test('payments render as a table in a card, one row per attempt, not in a circle
   await signIn(page, { userId: ADMIN, eventId: 'none', lang: 'en', roles: ['ADMIN'] })
   await page.goto('/en/admin/payments')
 
-  await expect(page.locator('.tbl-card table.tbl tbody tr')).toHaveCount(3)
+  await expect(page.locator('[data-testid=payments-table] tbody tr')).toHaveCount(3)
   await expect(page.locator('.tbl-round')).toHaveCount(0)
 
-  const card = page.locator('.tbl-card')
+  const card = page.locator('.admin-table__card')
   const box = await card.boundingBox()
   expect(box.width).toBeGreaterThan(box.height * 1.5)
 
@@ -185,6 +185,7 @@ test('reconciliation (390px, mk): SUCCESS + period → the CPay reference is lis
   await signIn(page, { userId: ADMIN, eventId: 'none', lang: 'mk', roles: ['ADMIN'] })
   await page.goto('/mk/admin/payments')
 
+  await page.getByRole('button', { name: 'Одбивам' }).click()
   await page.getByRole('button', { name: 'Успешно', exact: true }).click()
   await page.getByLabel('Од', { exact: true }).fill('2026-10-05')
   await page.getByLabel('Од', { exact: true }).dispatchEvent('change')
@@ -192,8 +193,10 @@ test('reconciliation (390px, mk): SUCCESS + period → the CPay reference is lis
   await page.getByLabel('До', { exact: true }).dispatchEvent('change')
 
   await expect.poll(() => requests.at(-1)).toMatchObject({ status: 'SUCCESS', from: '2026-10-05', to: '2026-10-11', page: '0' })
-  await expect(page.getByRole('columnheader', { name: 'CPay референца' })).toBeVisible()
-  await expect(page.getByTestId('payment-row-a').getByTestId('cpay-ref')).toHaveText('R7731905')
+  // The reference is in the payment's details, not in the row (AUI-02).
+  await page.locator('[data-row=a]').getByTestId('row-details').click()
+  await expect(page.getByTestId('payment-details').getByTestId('cpay-ref')).toHaveText('R7731905')
+  await page.keyboard.press('Escape')
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),

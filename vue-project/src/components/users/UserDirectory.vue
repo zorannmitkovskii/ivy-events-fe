@@ -10,8 +10,33 @@
       </template>
     </PageHeader>
 
-    <!-- Toolbar -->
-    <Toolbar v-model:search="searchQuery" :search-placeholder="t('userDirectory.search')">
+    <!--
+      A failed load is stated, never rendered as an empty table: "no users
+      found" under a backend that refused the request reads as "you have no
+      team", which is a different and far more alarming thing.
+    -->
+    <AdminTable
+      v-model:search="searchQuery"
+      v-model:page="page"
+      :search-placeholder="t('userDirectory.search')"
+      :label="title"
+      :columns="columns"
+      :rows="paginated"
+      :row-name="nameOf"
+      :row-class="(row) => (selected.has(row.id) ? 'row-selected' : null)"
+      :actions="actionsFor"
+      :loading="loading"
+      :error="loadError"
+      :error-title="t('userDirectory.loadFailedTitle')"
+      :empty-title="t('userDirectory.empty')"
+      :total-pages="totalPages"
+      :from="startIndex"
+      :to="endIndex"
+      :total="users.length"
+      :more="hasMore"
+      @details="detailRow = $event"
+      @retry="fetchUsers"
+    >
       <template #filters>
         <select v-model="roleFilter" class="filter-select" :aria-label="t('userDirectory.allRoles')">
         <option value="">{{ t('userDirectory.allRoles') }}</option>
@@ -22,97 +47,56 @@
         <option v-for="pt in packageTypeOptions" :key="pt" :value="pt">{{ pt }}</option>
         </select>
       </template>
-    </Toolbar>
 
-    <!--
-      Loading and a failed load are both the table's own states now. A failed
-      load is stated, never rendered as an empty table: "no users found" under
-      a backend that refused the request reads as "you have no team", which is
-      a different and far more alarming thing than "we could not ask".
-    -->
+      <template #above>
+        <!-- Bulk Actions -->
+        <Transition name="bulk-fade">
+          <div v-if="selected.size > 0" class="bulk-bar">
+            <span class="bulk-count">{{ t('userDirectory.selected', { count: selected.size }) }}</span>
+            <button class="bulk-btn bulk-btn--danger" :disabled="deleting" data-testid="bulk-delete" @click="bulkDelete">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              {{ t('userDirectory.delete') }}
+            </button>
+            <button class="bulk-btn" @click="clearSelection">{{ t('userDirectory.clear') }}</button>
+          </div>
+        </Transition>
 
-    <!-- Bulk Actions -->
-    <Transition name="bulk-fade">
-      <div v-if="selected.size > 0" class="bulk-bar">
-        <span class="bulk-count">{{ t('userDirectory.selected', { count: selected.size }) }}</span>
-        <button class="bulk-btn bulk-btn--danger" :disabled="deleting" data-testid="bulk-delete" @click="bulkDelete">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          {{ t('userDirectory.delete') }}
-        </button>
-        <button class="bulk-btn" @click="clearSelection">{{ t('userDirectory.clear') }}</button>
-      </div>
-    </Transition>
-
-    <p v-if="actionError" class="form-error" role="alert">{{ actionError }}</p>
-
-    <DataTable
-      :columns="columns"
-      :rows="paginated"
-      row-key="id"
-      :loading="loading"
-      :loading-label="t('userDirectory.loading')"
-      :error="loadError"
-      :error-title="t('userDirectory.loadFailedTitle')"
-      :empty-title="t('userDirectory.empty')"
-      :row-class="(row) => (selected.has(row.id) ? 'row-selected' : null)"
-    >
-      <template #head-check>
-        <input type="checkbox" :checked="allPageSelected" :indeterminate="somePageSelected" @change="toggleAllPage" />
+        <p v-if="actionError" class="form-error" role="alert">{{ actionError }}</p>
       </template>
 
+      <template #head-check>
+        <input type="checkbox" :aria-label="t('adminTable.selectAll')" :checked="allPageSelected" :indeterminate="somePageSelected" @change="toggleAllPage" />
+      </template>
       <template #cell-check="{ row }">
         <input
           type="checkbox" :checked="selected.has(row.id)" :disabled="isProtected(row) || leavesByHandover(row)"
           :title="isProtected(row) ? t('userDirectory.protected') : undefined"
-          :aria-label="nameOf(row)" @change="toggleRow(row)"
+          :aria-label="t('adminTable.select', { name: nameOf(row) })" @change="toggleRow(row)"
         />
       </template>
-
       <template #cell-user="{ row }">
-        <div class="cell-main">
-          <div class="avatar" :class="avatarColor(row)">
-            {{ initials(row) }}
-          </div>
-          <div>
-            <div class="cell-title">{{ row.firstName }} {{ row.lastName }}</div>
-            <div class="text-sub">{{ row.email || '—' }}</div>
-          </div>
-        </div>
+        <b class="user-name">{{ nameOf(row) }}</b>
+        <small>{{ row.email || '—' }}</small>
       </template>
-
-      <template #cell-role="{ row }">
-        <span class="pill" :class="getRolePillClass(row)">{{ displayRole(row) }}</span>
-      </template>
-
-      <template #cell-package="{ row }">
-        <template v-if="row.packages && row.packages.length">
-          <span v-for="pt in row.packages" :key="pt" class="pill pill--gray pill--gap">{{ packageName(pt) }}</span>
-        </template>
-        <span v-else class="pill pill--gray">{{ packageName(row.packageType) }}</span>
-      </template>
-
+      <template #cell-role="{ row }">{{ displayRole(row) }}</template>
+      <template #cell-package="{ row }">{{ packagesOf(row) }}</template>
       <template #cell-status="{ row }">
-        <StatusPill :tone="row.active !== false ? 'ok' : 'error'">
-          {{ row.active !== false ? t('userDirectory.active') : t('userDirectory.inactive') }}
-        </StatusPill>
+        <StatusPill :tone="row.active !== false ? 'ok' : 'error'" :label="row.active !== false ? t('userDirectory.active') : t('userDirectory.inactive')" />
       </template>
+    </AdminTable>
 
-      <template #cell-actions="{ row }">
-        <div class="actions">
-          <button class="action-btn action-btn--edit" @click="openEdit(row)" :title="t('userDirectory.edit')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          </button>
-          <button v-if="leavesByHandover(row)" class="text-action" type="button" :aria-label="`${t('deactivateMember.confirm')}: ${nameOf(row)}`" data-testid="user-deactivate" @click="emit('deactivate', { id: row.id, name: nameOf(row) })">{{ t('deactivateMember.confirm') }}</button>
-          <button v-else-if="!isProtected(row)" class="action-btn action-btn--danger" @click="remove(row)" :title="t('userDirectory.delete')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          </button>
-        </div>
+    <BaseModal :open="Boolean(detailRow)" side :title="detailRow ? nameOf(detailRow) : ''" @close="detailRow = null">
+      <dl v-if="detailRow" class="facts">
+        <div><dt>{{ t('userDirectory.email') }}</dt><dd>{{ detailRow.email || '—' }}</dd></div>
+        <div><dt>{{ t('userDirectory.role') }}</dt><dd>{{ displayRole(detailRow) }}</dd></div>
+        <div v-if="showPackages"><dt>{{ t('userDirectory.package') }}</dt><dd>{{ packagesOf(detailRow) }}</dd></div>
+        <div><dt>{{ t('userDirectory.status') }}</dt><dd>{{ detailRow.active !== false ? t('userDirectory.active') : t('userDirectory.inactive') }}</dd></div>
+        <div><dt>{{ t('adminTable.code') }}</dt><dd><code>{{ detailRow.id }}</code></dd></div>
+      </dl>
+      <template #footer>
+        <button v-for="action in detailRow ? actionsFor(detailRow) : []" :key="action.key" type="button" class="btn-cancel" :class="{ 'btn-danger': action.danger }" :data-testid="action.testid" @click="fromDetail(action)">{{ action.label }}</button>
       </template>
-
-      <template v-if="users.length > 0" #footer>
-        <ListPager v-model:page="page" :total-pages="totalPages" :from="startIndex" :to="endIndex" :total="users.length" :more="hasMore" />
-      </template>
-    </DataTable>
+    </BaseModal>
 
     <!-- Create/Edit Dialog -->
     <div v-if="dialogOpen" class="dialog-overlay" @click.self="closeDialog">
@@ -256,10 +240,9 @@
  */
 import { useAdminNames } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
-import Toolbar from '@/components/ui/Toolbar.vue'
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
-import DataTable from '@/components/ui/DataTable.vue'
-import ListPager from '@/components/ui/ListPager.vue'
+import { ref, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
+import AdminTable from '@/components/admin/AdminTable.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
 import { useI18n } from 'vue-i18n'
@@ -297,11 +280,10 @@ const props = defineProps({
  */
 const columns = computed(() => [
   { key: 'check', label: '', width: '44px' },
-  { key: 'user', label: t('userDirectory.user') },
-  { key: 'role', label: t('userDirectory.role') },
+  { key: 'user', label: t('userDirectory.user'), phone: 'main' },
+  { key: 'role', label: t('userDirectory.role'), phone: 'date' },
   ...(props.showPackages ? [{ key: 'package', label: t('userDirectory.package') }] : []),
-  { key: 'status', label: t('userDirectory.status') },
-  { key: 'actions', label: t('userDirectory.actions'), align: 'right' },
+  { key: 'status', label: t('userDirectory.status'), phone: 'status' },
 ])
 
 const emit = defineEmits(['deactivate'])
@@ -524,20 +506,26 @@ async function deleteAll(chosen) {
   deleting.value = false
 }
 
+/* ---- details and actions ---- */
+const detailRow = ref(null)
+
+/** What is done rarely: in the row's menu, and at the foot of the details. */
+function actionsFor(user) {
+  const edit = { key: 'edit', label: t('userDirectory.edit'), testid: 'user-edit', run: () => openEdit(user) }
+  if (leavesByHandover(user)) return [edit, { key: 'deactivate', label: t('deactivateMember.confirm'), testid: 'user-deactivate', run: () => emit('deactivate', { id: user.id, name: nameOf(user) }) }]
+  if (isProtected(user)) return [edit]
+  return [edit, { key: 'delete', label: t('userDirectory.delete'), danger: true, testid: 'user-delete', run: () => remove(user) }]
+}
+
+async function fromDetail(action) {
+  detailRow.value = null
+  await nextTick()
+  action.run()
+}
+
+const packagesOf = (user) => (user.packages?.length ? user.packages : [user.packageType]).map(packageName).join(', ')
+
 /* ---- helpers ---- */
-const avatarColors = ['avatar--indigo', 'avatar--teal', 'avatar--rose', 'avatar--amber']
-
-function initials(user) {
-  const f = (user.firstName || '')[0] || ''
-  const l = (user.lastName || '')[0] || ''
-  return (f + l).toUpperCase() || '?'
-}
-
-function avatarColor(user) {
-  const hash = (user.id || 0) % avatarColors.length
-  return avatarColors[hash]
-}
-
 function rolesOf(user) {
   return Array.isArray(user.roles) ? user.roles : (user.role ? [user.role] : [])
 }
@@ -545,16 +533,6 @@ function rolesOf(user) {
 function displayRole(user) {
   const roles = rolesOf(user)
   return roles.length ? roles.map(roleLabel).join(', ') : '—'
-}
-
-function getRolePillClass(user) {
-  const roles = rolesOf(user)
-  if (roles.includes('ADMIN')) return 'pill--purple'
-  if (roles.includes('AGENCY')) return 'pill--purple'
-  if (roles.includes('AGENCY_MEMBER')) return 'pill--teal'
-  if (roles.includes('VENDOR')) return 'pill--amber'
-  if (roles.includes('VENDOR_MEMBER')) return 'pill--rose'
-  return 'pill--blue'
 }
 
 /* ---- agency and vendor links (platform administrator only) ---- */
@@ -787,17 +765,10 @@ defineExpose({ openCreate, reload })
 .bulk-fade-enter-active, .bulk-fade-leave-active { transition: opacity 0.2s, transform 0.2s; }
 .bulk-fade-enter-from, .bulk-fade-leave-to { opacity: 0; transform: translateY(-8px); }
 
-/* ---- Selection ---- */
-.th-check, .td-check { width: 40px; text-align: center; }
-.th-check input, .td-check input { width: 16px; height: 16px; cursor: pointer; accent-color: var(--brand-main); }
-.row-selected { background: #f0f4ff !important; }
+:deep(.row-selected) { background: var(--brand-pale); }
+.user-name { font-weight: 600; }
 
 .admin-page { max-width: 1200px; }
-
-.page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
-.page-title { font-size: 24px; font-weight: 700; color: var(--neutral-900); margin: 0; }
-/* Was var(--ink-3) — 4.37:1, just under the floor. */
-.page-subtitle { font-size: 14px; color: var(--ink-2); margin: 4px 0 0; }
 
 .btn-create {
   display: inline-flex; align-items: center; gap: 6px;
@@ -808,115 +779,14 @@ defineExpose({ openCreate, reload })
 }
 .btn-create:hover { background: var(--brand-dark); }
 
-.header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-.search-input {
-  width: 100%; padding: 9px 14px 9px 38px;
-  border: 1px solid var(--line); border-radius: 10px;
-  font-size: 14px; background: var(--card); outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.search-input:focus { border-color: var(--brand-main); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
-
 .filter-select {
   padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
   font-size: 14px; background: var(--card); cursor: pointer; outline: none; min-width: 140px;
 }
 .filter-select:focus { border-color: var(--brand-main); }
 
-.loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 60px 0; color: var(--ink-2); font-size: 14px; }
-.spinner { width: 20px; height: 20px; border: 2.5px solid var(--line); border-top-color: var(--brand-main); border-radius: 50%; animation: spin 0.6s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.load-error {
-  padding: 12px 16px; background: #fef2f2; border: 1px solid #fecaca;
-  border-radius: 10px; color: #dc2626; font-size: 14px; font-weight: 500;
-}
-
-.table-card { background: var(--card); border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,0.04); overflow: hidden; }
-.table-wrap { overflow-x: auto; }
-
-.table { width: 100%; border-collapse: collapse; text-align: left; }
-.table thead tr { background: var(--sunken); border-bottom: 1px solid var(--line); }
-.table th { padding: 14px 20px; font-size: 11px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
-.th-right { text-align: right; }
-.table td { padding: 14px 20px; font-size: 14px; border-bottom: 1px solid var(--sunken); vertical-align: middle; }
-.table tbody tr:last-child td { border-bottom: none; }
-
-.row-hover { transition: background 0.15s; }
-.row-hover:hover { background: var(--sunken); }
-.empty { text-align: center; color: #556070; padding: 40px 20px !important; }
-
-.cell-main { display: flex; align-items: center; gap: 12px; }
-
-.avatar {
-  width: 38px; height: 38px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
-  letter-spacing: 0.02em;
-}
-.avatar--indigo { background: #4f46e5; }
-.avatar--teal { background: #0d9488; }
-.avatar--rose { background: #e11d48; }
-.avatar--amber { background: #d97706; }
-
-.cell-title { font-weight: 600; color: var(--brand-main); }
-/* Was var(--ink-4) — 2.56:1 against the row, below the 4.5:1 floor. */
-.text-sub { font-size: 12px; color: #556070; margin-top: 2px; }
-
-.pill { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-.pill--blue { background: #eff6ff; color: #2563eb; }
-.pill--purple { background: #f3e8ff; color: #7c3aed; }
-.pill--teal { background: #f0fdfa; color: #0d9488; }
-.pill--amber { background: #fffbeb; color: #b45309; }
-.pill--rose { background: #fff1f2; color: #be123c; }
 .link-mode { display: flex; gap: 16px; margin-bottom: 8px; }
 .link-hint { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-3); }
-.pill--gray { background: var(--sunken); color: var(--ink-2); }
-.pill--gap { margin-right: 4px; margin-bottom: 2px; }
-
-.status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-.status-dot { width: 6px; height: 6px; border-radius: 50%; }
-.status--green { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
-.status--green .status-dot { background: #10b981; }
-.status--red { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-.status--red .status-dot { background: #ef4444; }
-
-.td-actions { text-align: right; }
-/*
-  The controls are visible, not revealed on hover (IVY-1206). A column headed
-  ДЕЈСТВА that is empty until the pointer happens to cross the row is empty for
-  anybody on a touch screen and for anybody navigating by keyboard — and it
-  reads as a table with a blank column to everyone else.
-*/
-.actions { display: flex; justify-content: flex-end; gap: 6px; }
-
-.action-btn {
-  width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
-  display: inline-flex; align-items: center; justify-content: center;
-  cursor: pointer; transition: all 0.15s; background: var(--card); color: var(--ink-2);
-}
-
-.action-btn:focus-visible { outline: 2px solid var(--brand-main); outline-offset: 2px; }
-.action-btn svg { width: 16px; height: 16px; }
-.action-btn--edit:hover { background: #eff6ff; color: #2563eb; }
-.action-btn--danger:hover { background: #fef2f2; color: #dc2626; }
-
-.pagination-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-top: 1px solid var(--line); flex-wrap: wrap; gap: 12px; }
-.pagination-info { font-size: 13px; color: var(--ink-2); }
-.pagination-info strong { color: var(--ink); }
-.pagination-btns { display: flex; gap: 4px; }
-
-.pg-btn {
-  padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px;
-  font-size: 13px; font-weight: 500; background: var(--card); color: var(--ink-2);
-  cursor: pointer; transition: all 0.15s;
-}
-.pg-btn:hover:not(:disabled) { background: var(--sunken); }
-.pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.pg-btn--active { background: var(--brand-main); color: var(--on-ivy); border-color: var(--brand-main); }
-.pg-btn--active:hover { background: var(--brand-dark); }
-
 /* ---- Dialog ---- */
 .dialog-overlay {
   position: fixed; inset: 0; z-index: 1000;
@@ -998,6 +868,7 @@ defineExpose({ openCreate, reload })
   background: var(--card); color: var(--ink-2); font-size: 14px; font-weight: 500;
   cursor: pointer; transition: all 0.15s;
 }
+.btn-danger { color: var(--error); border-color: var(--error); }
 .btn-cancel:hover { background: var(--sunken); }
 
 .btn-save {
@@ -1011,7 +882,5 @@ defineExpose({ openCreate, reload })
 
 @media (max-width: 600px) {
   .form-grid { grid-template-columns: 1fr; }
-  .page-header { flex-direction: column; }
 }
-.text-action { min-height: 44px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 </style>

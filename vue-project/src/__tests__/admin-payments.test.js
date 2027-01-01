@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import AdminPaymentsPage from '@/pages/adminDashboard/AdminPaymentsPage.vue'
+import PaymentDetails from '@/components/admin/payments/PaymentDetails.vue'
 import { ApiError } from '@/services/apiError'
 import en from '@/i18n/locales/en.json'
 import mk from '@/i18n/locales/mk.json'
@@ -105,7 +106,7 @@ describe('the payments list', () => {
     await flushPromises()
 
     expect(wrapper.find('.tbl-round').exists()).toBe(false)
-    expect(wrapper.find('.card > table.tbl').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="payments-table"] table').exists()).toBe(true)
     expect(wrapper.findAll('tbody tr')).toHaveLength(2)
     wrapper.unmount()
   })
@@ -267,19 +268,24 @@ describe('CPay reconciliation: CPay reference, period, copy / CSV', () => {
     ...extra,
   })
 
-  it('the list shows the CPay transaction reference and when it was paid, in labelled columns', async () => {
+  const details = async (wrapper, id) => {
+    await wrapper.get(`[data-row="${id}"] [data-testid="row-details"]`).trigger('click')
+    return wrapper.getComponent(PaymentDetails)
+  }
+
+  it('the row says who, what, when and how much; the references are in the details (AUI-02)', async () => {
     listMock.mockResolvedValue({ data: { content: [paid('a'), payment('b', 'PENDING')], totalElements: 2 } })
     const wrapper = mountPage()
     await flushPromises()
 
-    const headers = wrapper.findAll('[data-testid="payments-table"] th').map((th) => th.text())
-    expect(headers).toEqual(expect.arrayContaining(['Reference (Details2)', 'CPay reference', 'Paid', 'Amount']))
     wrapper.findAll('[data-testid="payments-table"] th').forEach((th) => expect(th.attributes('scope')).toBe('col'))
-    const row = wrapper.get('[data-testid="payment-row-a"]')
-    expect(row.get('[data-testid="cpay-ref"]').text()).toBe('TXa')
-    expect(row.text()).toContain('ORD-a')
+    const row = wrapper.get('[data-row="a"]')
     expect(row.text()).toContain('a@ivy.test')
-    expect(wrapper.get('[data-testid="payment-row-b"] [data-testid="cpay-ref"]').text()).toBe('—')
+    expect(row.text()).not.toContain('ORD-a')
+    const opened = await details(wrapper, 'a')
+    expect(opened.get('[data-testid="cpay-ref"]').text()).toBe('TXa')
+    expect(opened.text()).toContain('ORD-a')
+    expect((await details(wrapper, 'b')).get('[data-testid="cpay-ref"]').text()).toBe('—')
     wrapper.unmount()
   })
 
@@ -294,11 +300,12 @@ describe('CPay reconciliation: CPay reference, period, copy / CSV', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    const cell = (id) => wrapper.get(`[data-testid="payment-row-${id}"]`)
-    expect(cell('g').text()).toContain('Paid with a gift, no bank')
-    expect(cell('old').get('.to-check').text()).toBe('No reference: check in cPay')
-    expect(cell('old').text()).toContain('1,490.5')
-    expect(cell('f').find('[data-testid="cpay-ref-missing"]').exists()).toBe(false)
+    expect(wrapper.get('[data-row="old"]').find('[data-testid="ref-to-check"]').exists()).toBe(true)
+    expect(wrapper.get('[data-row="old"]').text()).toContain('1,490.5')
+    expect(wrapper.get('[data-row="g"]').find('[data-testid="ref-to-check"]').exists()).toBe(false)
+    expect((await details(wrapper, 'g')).text()).toContain('Paid with a gift, no bank')
+    expect((await details(wrapper, 'old')).get('.to-check').text()).toBe('No reference: check in cPay')
+    expect((await details(wrapper, 'f')).find('[data-testid="cpay-ref-missing"]').exists()).toBe(false)
 
     await wrapper.get('[data-testid="copy-list"]').trigger('click')
     await flushPromises()

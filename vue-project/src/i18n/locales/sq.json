@@ -6996,7 +6996,9 @@
     "noReference": {
       "gift": "Paguar me dhuratë, pa bankë",
       "check": "Pa referencë: kontrollo në cPay"
-    }
+    },
+    "refToCheck": "Kontrollo referencën cPay",
+    "noCustomer": "Pa adresë të blerësit"
   },
   "tasks": {
     "assignee": {
@@ -14201,5 +14203,17 @@
       "RENTAL": "Qira",
       "OTHER": "Tjetër"
     }
+  },
+  "adminTable": {
+    "details": "Detaje",
+    "detailsFor": "Detaje: {name}",
+    "more": "Më shumë",
+    "moreFor": "Më shumë veprime: {name}",
+    "actions": "Veprime",
+    "failed": "Ngarkimi dështoi",
+    "retry": "Provo përsëri",
+    "selectAll": "Zgjidh të gjitha në faqe",
+    "select": "Zgjidh: {name}",
+    "code": "Kodi teknik"
   }
 }

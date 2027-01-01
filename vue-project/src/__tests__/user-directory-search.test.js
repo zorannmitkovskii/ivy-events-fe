@@ -1,3 +1,4 @@
+import RowMenu from '@/components/admin/RowMenu.vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -36,6 +37,12 @@ beforeEach(() => {
   svc.getAdminUsersPage.mockResolvedValue({ items: people(1, 2), nextFirst: 2, hasMore: false })
 })
 afterEach(() => { wrapper?.unmount(); vi.useRealTimers() })
+
+/** Runs one action of a row's menu. */
+const act = async (row, key) => {
+  wrapper.findAllComponents(RowMenu)[row].props('actions').find((action) => action.key === key).run()
+  await wrapper.vm.$nextTick()
+}
 
 describe('searching users', () => {
   it('asks the server once, after the typing stops', async () => {
@@ -87,7 +94,7 @@ describe('editing before the user has loaded', () => {
     const answer = later()
     svc.getAdminUser.mockReturnValue(answer.promise)
     await open()
-    await wrapper.find('.action-btn--edit').trigger('click')
+    await act(0, 'edit')
     expect(wrapper.find('.dialog fieldset').element.disabled).toBe(true)
     expect(wrapper.find('.btn-save').element.disabled).toBe(true)
 
@@ -103,7 +110,7 @@ describe('editing before the user has loaded', () => {
   it('stays closed when the user could not be loaded', async () => {
     svc.getAdminUser.mockRejectedValue(new Error('down'))
     await open()
-    await wrapper.find('.action-btn--edit').trigger('click')
+    await act(0, 'edit')
     await flushPromises()
     expect(wrapper.find('.form-error').text()).toBe(en.userDirectory.loadUserFailed)
     expect(wrapper.find('.btn-save').element.disabled).toBe(true)
@@ -114,10 +121,9 @@ describe('editing before the user has loaded', () => {
     svc.getAdminUser.mockReturnValueOnce(first.promise)
       .mockResolvedValueOnce({ id: 'u2', firstName: 'Second', lastName: 'X', email: 'u2@x.mk', roles: ['USER'] })
     await open()
-    const edit = wrapper.findAll('.action-btn--edit')
-    await edit[0].trigger('click')
+    await act(0, 'edit')
     await wrapper.find('.dialog-close').trigger('click')
-    await edit[1].trigger('click')
+    await act(1, 'edit')
     await flushPromises()
     first.resolve({ id: 'u1', firstName: 'First', lastName: 'X', email: 'u1@x.mk', roles: ['ADMIN'] })
     await flushPromises()

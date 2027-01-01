@@ -1,3 +1,4 @@
+import RowMenu from '@/components/admin/RowMenu.vue'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -119,11 +120,9 @@ describe('the roles an agency may hand out', () => {
 describe('who can be removed', () => {
   it('deactivates a member instead of deleting them, and offers neither for the owner (AG-55)', async () => {
     const wrapper = await render()
-    const rows = wrapper.findAll('tbody tr')
+    const offered = wrapper.findAllComponents(RowMenu).map((menu) => menu.props('actions').map((action) => action.key))
 
-    expect(rows[0].find('[data-testid=user-deactivate]').exists()).toBe(true)
-    expect(rows[1].find('[data-testid=user-deactivate]').exists()).toBe(false)
-    expect(wrapper.find('.action-btn--danger').exists()).toBe(false)
+    expect(offered).toEqual([['edit', 'deactivate'], ['edit']])
   })
 })
 
