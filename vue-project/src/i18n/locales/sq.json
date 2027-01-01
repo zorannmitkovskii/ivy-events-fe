@@ -13090,7 +13090,8 @@
     "notFirm": "ende i pakonfirmuar",
     "account": "Llogaria e ekipit",
     "noAccount": "Nuk ka",
-    "accountHint": "Me të i sheh angazhimet e veta."
+    "accountHint": "Me të i sheh angazhimet e veta.",
+    "todo": "Detyrat e mia"
   },
   "memberTimes": {
     "title": "Ditët e lira dhe ndërrimet",
@@ -13113,7 +13114,8 @@
     "nobody": "Për momentin askush",
     "nobodyHint": "Angazhimet mbeten me emrin e vjetër derisa t’ia caktosh dikujt tjetër.",
     "none": "Nuk ka angazhime të ardhshme as kërkesa të hapura.",
-    "handOver": "Kaloji dhe hiqe"
+    "handOver": "Kaloji dhe hiqe",
+    "tasks": "Detyra të papërfunduara: {n}"
   },
   "job": {
     "open": "Urdhri i punës",
@@ -13155,5 +13157,77 @@
     "which": "Angazhimi",
     "newOne": "I ri në kalendar",
     "until": "Mbaron në"
+  },
+  "jobTasks": {
+    "title": "Detyrat",
+    "add": "Shto detyrë",
+    "none": "Nuk ka detyra për këtë angazhim.",
+    "due": "Deri më {when}",
+    "late": "Me vonesë, afati ishte {when}",
+    "doneBy": "E kryer: {name}, {when}",
+    "needs": {
+      "NOTE": "Kërkon shënim në përfundim",
+      "FILE": "Kërkon skedar në përfundim"
+    },
+    "finish": "E kryer",
+    "reopen": "Ktheje si të pakryer",
+    "list": "Lista e gatshme",
+    "apply": "Shto këto detyra",
+    "removeList": "Fshije listën",
+    "saveAs": "Ruaji këto si listë",
+    "saveList": "Ruaje listën",
+    "removeListSure": "Të fshihet lista „{name}“? Detyrat e shtuara mbeten.",
+    "removeSure": "Të fshihet detyra „{title}“?",
+    "what": "Çfarë duhet bërë",
+    "when": "Afati sipas",
+    "anchor": {
+      "START": "fillimit të angazhimit",
+      "END": "fundit të angazhimit",
+      "DATE": "datës së saktë"
+    },
+    "date": "Data dhe ora",
+    "howMuch": "Sa",
+    "unit": "Njësia",
+    "hours": "orë",
+    "days": "ditë",
+    "minutes": "minuta",
+    "side": "Para apo pas",
+    "before": "para",
+    "after": "pas",
+    "who": "Kush",
+    "anybody": "Kushdo nga ekipi",
+    "proof": "Dëshmi në përfundim",
+    "proofs": {
+      "NONE": "Nuk duhet",
+      "NOTE": "Shënim",
+      "FILE": "Skedar"
+    },
+    "proofNote": "Shënim",
+    "ready": {
+      "PHOTO": {
+        "name": "Foto dhe video",
+        "equipment": "Përgatit pajisjet dhe bateritë",
+        "plan": "Dakordo planin e xhirimit me klientin",
+        "shoot": "Xhirimi",
+        "backup": "Bëj kopje rezervë të materialit",
+        "select": "Zgjedhja e kuadrove",
+        "edit": "Përpunimi"
+      },
+      "VENUE": {
+        "name": "Sallë dhe restorant",
+        "capacity": "Kontrollo kapacitetin dhe tavolinat",
+        "menu": "Konfirmo menynë dhe numrin e mysafirëve",
+        "setup": "Vendosja e sallës",
+        "check": "Kontrolli i zërit dhe dritës",
+        "handover": "Dorëzimi i sallës"
+      },
+      "GENERAL": {
+        "name": "Lista e përgjithshme",
+        "confirm": "Konfirmo detajet me klientin",
+        "prepare": "Përgatit materialet dhe pajisjet",
+        "arrive": "Mbërritja dhe vendosja",
+        "clear": "Pastro dhe mblidh pajisjet"
+      }
+    }
   }
 }

@@ -9,6 +9,10 @@
       <ul v-if="mine.times.length" class="card times" data-testid="my-times">
         <li v-for="one in mine.times" :key="one.id"><b>{{ t(`memberTimes.kind.${one.kind}`) }}</b> {{ termText(one.startsAt, one.endsAt, locale) }}{{ one.note ? ` · ${one.note}` : '' }}</li>
       </ul>
+      <section v-if="todo.length" class="card todo" data-testid="my-todo">
+        <h2>{{ t('myWork.todo') }}</h2>
+        <ul><li v-for="one in todo" :key="one.id"><RouterLink :to="{ name: 'vendor.job', params: { lang: locale, bookingId: one.bookingId } }">{{ one.title }}</RouterLink><small :class="{ late: new Date(one.dueAt) < new Date() }">{{ momentText(one.dueAt, locale) }} · {{ one.job || t('deals.booking') }}</small></li></ul>
+      </section>
       <p v-if="!mine.tasks.length" class="card">{{ t('myWork.none') }}</p>
       <ol v-else class="days">
         <li v-for="task in mine.tasks" :key="task.bookingId" class="card" data-testid="my-task">
@@ -27,14 +31,17 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import { momentText } from '@/composables/useAdminNames'
 import { hasRole } from '@/services/auth.service'
 import { getErrorMessage } from '@/services/apiError'
+import { vendorJobsService } from '@/services/vendorJobs.service'
 import { vendorTeamService } from '@/services/vendorTeam.service'
 import { termText } from '@/utils/termText'
 
 const { t, locale } = useI18n()
 const isOwner = hasRole('VENDOR')
 const mine = ref(null)
+const todo = ref([])
 const error = ref('')
 
 const isToday = (task) => new Date(task.startsAt).toDateString() === new Date().toDateString()
@@ -43,6 +50,7 @@ async function load() {
   error.value = ''
   try {
     mine.value = await vendorTeamService.mine()
+    if (mine.value?.linked) todo.value = await vendorJobsService.myTasks()
   } catch (failure) {
     error.value = getErrorMessage(failure)
   }
@@ -59,6 +67,12 @@ onMounted(load)
 .days p { margin: 2px 0; }
 .days small { font-size: 14px; color: var(--ink-2); }
 .days small.today { font-weight: 700; color: var(--ivy-text, var(--ink)); }
+.todo { margin-bottom: 12px; }
+.todo h2 { margin: 0 0 8px; font-size: 18px; }
+.todo ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.todo a { color: inherit; font-weight: 600; }
+.todo small { display: block; color: var(--ink-3); }
+.todo small.late { color: var(--rose-ink); font-weight: 600; }
 .muted { color: var(--ink-3); }
 .error { color: var(--rose-ink); }
 </style>

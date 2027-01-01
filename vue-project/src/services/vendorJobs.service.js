@@ -23,6 +23,19 @@ export const vendorJobsService = {
   file: (bookingId, id) => api.get(`${job(bookingId)}/files/${at(id)}`, { responseType: 'blob' }),
   followTerm: (bookingId) => one(api.post(`${job(bookingId)}/term`)),
 
+  tasks: (bookingId) => list(api.get(`${job(bookingId)}/tasks`)),
+  addTask: (bookingId, task) => list(api.post(`${job(bookingId)}/tasks`, task)),
+  changeTask: (bookingId, id, task) => list(api.put(`${job(bookingId)}/tasks/${at(id)}`, task)),
+  removeTask: (bookingId, id) => list(api.del(`${job(bookingId)}/tasks/${at(id)}`)),
+  applyTasks: (bookingId, source, lines) => list(api.post(`${job(bookingId)}/tasks/apply`, { source, lines })),
+  finishTask: (bookingId, id, note, file) => list(api.post(`${job(bookingId)}/tasks/${at(id)}/done`, withFile(file, { note }))),
+  reopenTask: (bookingId, id) => list(api.del(`${job(bookingId)}/tasks/${at(id)}/done`)),
+  proof: (bookingId, id) => api.get(`${job(bookingId)}/tasks/${at(id)}/proof`, { responseType: 'blob' }),
+  myTasks: () => list(api.get('/vendor-portal/my-tasks')),
+  templates: () => list(api.get('/vendor-portal/job-templates')),
+  saveTemplate: (name, lines) => list(api.post('/vendor-portal/job-templates', { name, lines })),
+  removeTemplate: (id) => list(api.del(`/vendor-portal/job-templates/${at(id)}`)),
+
   /** Orders agencies sent, in the calendar or not yet. */
   agencyOrders: () => list(api.get('/vendor-portal/agency-orders')),
   receive: (serviceId, form) => one(api.post(`/vendor-portal/agency-orders/${at(serviceId)}`, form)),

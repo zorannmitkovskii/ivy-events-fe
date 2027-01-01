@@ -13090,7 +13090,8 @@
     "notFirm": "not confirmed yet",
     "account": "Team account",
     "noAccount": "None",
-    "accountHint": "With it they see their own jobs."
+    "accountHint": "With it they see their own jobs.",
+    "todo": "My tasks"
   },
   "memberTimes": {
     "title": "Days off and shifts",
@@ -13113,7 +13114,8 @@
     "nobody": "Nobody for now",
     "nobodyHint": "The jobs stay under the old name until you assign them to somebody else.",
     "none": "No jobs ahead and no open requests.",
-    "handOver": "Hand over and remove"
+    "handOver": "Hand over and remove",
+    "tasks": "Open tasks: {n}"
   },
   "job": {
     "open": "Work order",
@@ -13155,5 +13157,77 @@
     "which": "Booking",
     "newOne": "New in the calendar",
     "until": "Ends at"
+  },
+  "jobTasks": {
+    "title": "Tasks",
+    "add": "Add task",
+    "none": "No tasks for this job.",
+    "due": "By {when}",
+    "late": "Late, it was due {when}",
+    "doneBy": "Done: {name}, {when}",
+    "needs": {
+      "NOTE": "Asks for a note when done",
+      "FILE": "Asks for a file when done"
+    },
+    "finish": "Done",
+    "reopen": "Mark as not done",
+    "list": "Ready list",
+    "apply": "Add these tasks",
+    "removeList": "Delete this list",
+    "saveAs": "Save these as a list",
+    "saveList": "Save list",
+    "removeListSure": "Delete the list “{name}”? Tasks already added stay.",
+    "removeSure": "Delete the task “{title}”?",
+    "what": "What is to be done",
+    "when": "Deadline by",
+    "anchor": {
+      "START": "the start of the job",
+      "END": "the end of the job",
+      "DATE": "an exact date"
+    },
+    "date": "Date and time",
+    "howMuch": "How much",
+    "unit": "Unit",
+    "hours": "hours",
+    "days": "days",
+    "minutes": "minutes",
+    "side": "Before or after",
+    "before": "before",
+    "after": "after",
+    "who": "Who",
+    "anybody": "Anybody on the job",
+    "proof": "Proof when done",
+    "proofs": {
+      "NONE": "Not needed",
+      "NOTE": "Note",
+      "FILE": "File"
+    },
+    "proofNote": "Note",
+    "ready": {
+      "PHOTO": {
+        "name": "Photo and video",
+        "equipment": "Prepare equipment and batteries",
+        "plan": "Agree the shooting plan with the client",
+        "shoot": "Shooting",
+        "backup": "Back up the material",
+        "select": "Select the shots",
+        "edit": "Editing"
+      },
+      "VENUE": {
+        "name": "Venue and restaurant",
+        "capacity": "Check capacity and table layout",
+        "menu": "Confirm menu and number of guests",
+        "setup": "Set up the hall",
+        "check": "Check sound and light",
+        "handover": "Hand the hall back"
+      },
+      "GENERAL": {
+        "name": "General list",
+        "confirm": "Confirm the details with the client",
+        "prepare": "Prepare materials and equipment",
+        "arrive": "Arrive and set up",
+        "clear": "Clear up and collect the equipment"
+      }
+    }
   }
 }

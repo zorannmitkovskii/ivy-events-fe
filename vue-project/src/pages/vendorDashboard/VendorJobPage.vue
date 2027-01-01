@@ -15,6 +15,7 @@
       </div>
       <JobCard :job="job" :busy="busy" @edit="editing = true" @attach="(file) => run(() => vendorJobsService.attach(id, file))"
         @detach="detach" @download="download" @confirm="run(() => vendorJobsService.confirm(id, job.stamp), true)" />
+      <JobTasks v-if="job.firm || job.cancelled" :booking-id="id" :manages="job.manages" :open="!job.cancelled" :vendor-type="vendorType" />
       <JobForm :open="editing" :job="job" @close="editing = false" @saved="saved" />
     </template>
   </div>
@@ -28,11 +29,13 @@ import { useRoute, useRouter } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import JobCard from '@/components/vendor/job/JobCard.vue'
 import JobForm from '@/components/vendor/job/JobForm.vue'
+import JobTasks from '@/components/vendor/job/JobTasks.vue'
 import { momentText } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import { saveBlob } from '@/composables/useGuestImport'
 import { getErrorMessage } from '@/services/apiError'
 import { vendorJobsService } from '@/services/vendorJobs.service'
+import { vendorPortalService } from '@/services/vendorPortal.service'
 import { termText } from '@/utils/termText'
 
 const { t, locale } = useI18n()
@@ -43,6 +46,9 @@ const job = ref(null)
 const error = ref('')
 const busy = ref(false)
 const editing = ref(false)
+/** Which ready list of work is offered first. */
+const vendorType = ref('')
+vendorPortalService.me().then((me) => { vendorType.value = (me?.data ?? me)?.type ?? '' }).catch(() => {})
 
 watch(id, load, { immediate: true })
 

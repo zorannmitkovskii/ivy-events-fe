@@ -3,10 +3,11 @@
     <p v-if="!leaving && !error">{{ t('common.loading') }}</p>
     <div v-if="leaving" class="leaving">
       <p>{{ t('leaving.what') }}</p>
-      <template v-if="leaving.jobs.length || leaving.inquiries">
+      <template v-if="leaving.jobs.length || leaving.inquiries || leaving.tasks">
         <p v-if="leaving.jobs.length"><b>{{ t('leaving.jobs', { n: leaving.jobs.length }) }}</b></p>
         <ul><li v-for="job in leaving.jobs.slice(0, 8)" :key="job.bookingId">{{ job.title || t('deals.booking') }} · {{ momentText(job.startsAt, locale) }}</li></ul>
         <p v-if="leaving.inquiries">{{ t('leaving.inquiries', { n: leaving.inquiries }) }}</p>
+        <p v-if="leaving.tasks">{{ t('leaving.tasks', { n: leaving.tasks }) }}</p>
         <label>{{ t('leaving.who') }}
           <select v-model="to" data-testid="leaving-to">
             <option :value="null">{{ t('leaving.nobody') }}</option>
