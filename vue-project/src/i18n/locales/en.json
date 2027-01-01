@@ -5217,7 +5217,10 @@
       "VENDOR_JOB_CLOSED": "Job closed",
       "VENDOR_JOB_REOPENED": "Job reopened",
       "VENDOR_BOOKING_EXPIRED": "Booking expired",
-      "VENDOR_RESULTS_EXPORTED": "Vendor amounts downloaded"
+      "VENDOR_RESULTS_EXPORTED": "Vendor amounts downloaded",
+      "VENDOR_MESSAGE_SENT": "Ready message sent",
+      "VENDOR_MESSAGE_SCHEDULED": "Message to client scheduled",
+      "VENDOR_MESSAGE_CALLED_OFF": "Scheduled message called off"
     },
     "entities": {
       "event": "Event",
@@ -13414,6 +13417,65 @@
       "amount": "amount {n}",
       "until": "until {when}",
       "rows": "{n} rows"
+    }
+  },
+  "readyMessage": {
+    "title": "Ready message and reminder",
+    "about": "About",
+    "language": "Language",
+    "lang": {
+      "mk": "Macedonian",
+      "sq": "Albanian",
+      "en": "English"
+    },
+    "kind": {
+      "ANSWER": "First answer",
+      "OFFER_EXPIRING": "The offer expires",
+      "ADVANCE_DUE": "Payment deadline",
+      "DELIVERY": "The result is ready"
+    },
+    "nothing": {
+      "ANSWER": "The request is closed.",
+      "OFFER_EXPIRING": "There is no valid offer waiting for an answer.",
+      "ADVANCE_DUE": "There is no agreed payment waiting.",
+      "DELIVERY": "Nothing has been handed over yet."
+    },
+    "text": "Text",
+    "missing": "There is nothing for: {names}. Complete the request or change the text.",
+    "when": "When to send",
+    "now": "Now",
+    "later": "At a chosen moment",
+    "moment": "Day and hour",
+    "laterNote": "Between 8 and 21. If the offer changes or the payment comes in by then, it is not sent.",
+    "schedule": "Schedule",
+    "callOff": "Call off",
+    "state": {
+      "SCHEDULED": "Will be sent {when}",
+      "STOPPED": "Will not be sent: the offer, payment or result has changed.",
+      "SENDING": "We are not sure it was sent. Check the conversation.",
+      "SENT": "Sent {when}",
+      "FAILED": "It was not sent. Check the conversation and send it again.",
+      "CANCELLED_VENDOR": "Called off",
+      "CANCELLED_CHANGED": "Not sent: the offer, payment or result changed.",
+      "CANCELLED_LATE": "It did not leave in time, so it was stopped."
+    },
+    "edit": "Edit texts",
+    "wordsTitle": "Wording of the ready messages",
+    "placesHint": "A click puts the detail where the cursor is. You see every message whole before it is sent.",
+    "saved": "Saved.",
+    "back": "Back to the basic text",
+    "place": {
+      "client": "Client",
+      "service": "Service",
+      "date": "Event date",
+      "vendor": "Your name",
+      "offer": "Offer",
+      "total": "Total",
+      "valid_until": "Valid until",
+      "payment": "Payment",
+      "amount": "Amount",
+      "due_date": "Deadline",
+      "link": "Link"
     }
   }
 }

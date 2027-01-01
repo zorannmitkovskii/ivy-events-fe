@@ -182,6 +182,8 @@
             <p v-if="mayWrite" class="note">{{ t('vendorWork.inbox.replyNote') }}</p>
           </form>
 
+          <ReadyMessage v-if="mayWrite" :inquiry-id="selected.id" @sent="afterReady" />
+
           <!-- A client without an account answers the offer on its own link. -->
           <VendorQuotePanel v-if="selected.status !== 'DECLINED'" :inquiry-id="selected.id" :offer-path="selected.offerPath || ''" :job="job" :may-write="can('vendor:quotes')" @changed="refresh" />
           <form class="own-note" @submit.prevent="saveNote">
@@ -238,6 +240,7 @@ import InquiryThread from '@/components/deals/InquiryThread.vue'
 import InquiryClient from '@/components/vendor/InquiryClient.vue'
 import InquiryEntry from '@/components/vendor/InquiryEntry.vue'
 import InquiryPlan from '@/components/vendor/InquiryPlan.vue'
+import ReadyMessage from '@/components/vendor/ReadyMessage.vue'
 import InquiryHistory from '@/components/vendor/InquiryHistory.vue'
 import VendorQuotePanel from '@/components/deals/VendorQuotePanel.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
@@ -458,6 +461,8 @@ async function loadThread() {
     thread.value = []
   }
 }
+
+const afterReady = () => Promise.all([refresh(), loadThread()])
 
 const hasReply = computed(() => !!(replyBody.value.trim() || proposedDate.value || file.value))
 

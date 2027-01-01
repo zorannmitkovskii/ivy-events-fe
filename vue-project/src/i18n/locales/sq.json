@@ -5217,7 +5217,10 @@
       "VENDOR_JOB_CLOSED": "U mbyll angazhimi",
       "VENDOR_JOB_REOPENED": "U rihap angazhimi",
       "VENDOR_BOOKING_EXPIRED": "Rezervim i skaduar",
-      "VENDOR_RESULTS_EXPORTED": "U shkarkuan shumat e ofruesit"
+      "VENDOR_RESULTS_EXPORTED": "U shkarkuan shumat e ofruesit",
+      "VENDOR_MESSAGE_SENT": "U dërgua mesazh i gatshëm",
+      "VENDOR_MESSAGE_SCHEDULED": "U planifikua mesazh për klientin",
+      "VENDOR_MESSAGE_CALLED_OFF": "U anulua mesazhi i planifikuar"
     },
     "entities": {
       "event": "Ngjarje",
@@ -13414,6 +13417,65 @@
       "amount": "shuma {n}",
       "until": "deri më {when}",
       "rows": "{n} rreshta"
+    }
+  },
+  "readyMessage": {
+    "title": "Mesazh i gatshëm dhe kujtesë",
+    "about": "Për çfarë",
+    "language": "Gjuha",
+    "lang": {
+      "mk": "maqedonisht",
+      "sq": "shqip",
+      "en": "anglisht"
+    },
+    "kind": {
+      "ANSWER": "Përgjigjja e parë",
+      "OFFER_EXPIRING": "Oferta skadon",
+      "ADVANCE_DUE": "Afati i pagesës",
+      "DELIVERY": "Rezultati është gati"
+    },
+    "nothing": {
+      "ANSWER": "Kërkesa është mbyllur.",
+      "OFFER_EXPIRING": "Nuk ka ofertë të vlefshme që pret përgjigje.",
+      "ADVANCE_DUE": "Nuk ka këst të dakorduar që pret pagesë.",
+      "DELIVERY": "Ende nuk është dorëzuar asnjë rezultat."
+    },
+    "text": "Teksti",
+    "missing": "Nuk ka të dhënë për: {names}. Plotëso kërkesën ose ndrysho tekstin.",
+    "when": "Kur të dërgohet",
+    "now": "Tani",
+    "later": "Në një moment të zgjedhur",
+    "moment": "Dita dhe ora",
+    "laterNote": "Mes orës 8 dhe 21. Nëse deri atëherë oferta ndryshon ose kësti paguhet, mesazhi nuk dërgohet.",
+    "schedule": "Planifiko",
+    "callOff": "Anulo",
+    "state": {
+      "SCHEDULED": "Do të dërgohet {when}",
+      "STOPPED": "Nuk do të dërgohet: oferta, kësti ose rezultati ka ndryshuar.",
+      "SENDING": "Nuk jemi të sigurt nëse u dërgua. Kontrollo bisedën.",
+      "SENT": "U dërgua {when}",
+      "FAILED": "Nuk u dërgua. Kontrollo bisedën dhe dërgoje përsëri.",
+      "CANCELLED_VENDOR": "U anulua",
+      "CANCELLED_CHANGED": "Nuk u dërgua: oferta, kësti ose rezultati ndryshoi.",
+      "CANCELLED_LATE": "Nuk u nis me kohë, prandaj u ndal."
+    },
+    "edit": "Ndrysho tekstet",
+    "wordsTitle": "Tekstet e mesazheve të gatshme",
+    "placesHint": "Një klik e vendos të dhënën te kursori. Çdo mesazh e sheh të plotë para se ta dërgosh.",
+    "saved": "U ruajt.",
+    "back": "Kthe tekstin bazë",
+    "place": {
+      "client": "Klienti",
+      "service": "Shërbimi",
+      "date": "Data e ngjarjes",
+      "vendor": "Emri yt",
+      "offer": "Oferta",
+      "total": "Totali",
+      "valid_until": "Vlen deri më",
+      "payment": "Kësti",
+      "amount": "Shuma",
+      "due_date": "Afati",
+      "link": "Lidhja"
     }
   }
 }
