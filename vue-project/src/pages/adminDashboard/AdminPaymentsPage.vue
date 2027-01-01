@@ -9,12 +9,12 @@
           v-for="option in statusFilters"
           :key="option.value"
           type="button"
-          :data-testid="{ [AWAITING]: 'filter-awaiting', [TRANSFERS]: 'filter-transfers', [REFUNDS]: 'filter-refunds' }[option.value]"
+          :data-testid="{ [AWAITING]: 'filter-awaiting', [TRANSFERS]: 'filter-transfers', [REFUNDS]: 'filter-refunds', [CORRECTIONS]: 'filter-corrections' }[option.value]"
           :aria-pressed="status === option.value"
           @click="select(option.value)"
         >{{ option.label }}</button>
       </div>
-      <span v-if="status !== REFUNDS" class="muted small">{{
+      <span v-if="!OWN_PANEL.includes(status)" class="muted small">{{
         isAwaiting ? t('adminPayments.awaiting.count', { n: total }) : t('adminPayments.count', { n: total })
       }}</span>
     </div>
@@ -34,7 +34,7 @@
     <p v-else-if="status === TRANSFERS" class="muted intro">{{ t('vendorPlan.admin.transfersIntro') }}</p>
 
     <!-- Weekly reconciliation with the CPay merchant portal: a period, and the filtered list out. -->
-    <template v-else-if="status !== REFUNDS">
+    <template v-else-if="!OWN_PANEL.includes(status)">
       <p class="muted intro">{{ t('adminPayments.reconcileIntro') }}</p>
       <div class="recon">
         <fieldset class="period" data-testid="period">
@@ -100,6 +100,7 @@
     </template>
 
     <AdminRefundsPanel v-if="status === REFUNDS" />
+    <AdminCorrectionsPanel v-else-if="status === CORRECTIONS" />
 
     <p v-else-if="loading" class="empty">{{ t('common.loading') }}</p>
 
@@ -211,6 +212,7 @@
                 <span class="chip" :class="toneFor(payment.status)">
                   {{ t(`adminPayments.statuses.${payment.status || 'PENDING'}`) }}
                 </span>
+                <button v-if="payment.status === 'SUCCESS' && payment.provider !== 'GIFT'" type="button" class="act" :data-testid="`any-refund-${payment.providerOrderRef}`" @click="refunding = payment">{{ t('adminPayments.refunds.record') }}</button>
               </td>
             </tr>
           </tbody>
@@ -225,6 +227,8 @@
     </template>
 
     <p v-else class="empty">{{ t('adminPayments.empty') }}</p>
+
+    <RefundDialog :payment="refunding" @close="refunding = null" @done="onRefunded" />
 
     <BaseModal
       :open="!!decision"
@@ -306,6 +310,8 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import AdminCorrectionsPanel from '@/components/admin/AdminCorrectionsPanel.vue'
+import RefundDialog from '@/components/admin/RefundDialog.vue'
 import AdminRefundsPanel from '@/components/admin/AdminRefundsPanel.vue'
 import { paymentsService } from '@/services/payments.service'
 import { getErrorMessage } from '@/services/apiError'
@@ -345,6 +351,9 @@ import {
 const ALL = ''
 const AWAITING = 'AWAITING'
 const REFUNDS = 'REFUNDS'
+const CORRECTIONS = 'CORRECTIONS'
+// These read their own lists.
+const OWN_PANEL = [REFUNDS, CORRECTIONS]
 // TD-12: vendors' bank transfers waiting for an admin to confirm them.
 const TRANSFERS = 'TRANSFERS'
 const PAGE_SIZE = 25
@@ -392,8 +401,18 @@ const statusFilters = computed(() => [
   { value: AWAITING, label: t('adminPayments.awaitingFilter') },
   { value: TRANSFERS, label: t('vendorPlan.admin.transfersFilter') },
   { value: REFUNDS, label: t('adminPayments.refundsFilter') },
+  { value: CORRECTIONS, label: t('corrections.tab') },
   ...STATUSES.map((value) => ({ value, label: t(`adminPayments.statuses.${value}`) })),
 ])
+
+const refunding = ref(null)
+
+async function onRefunded(payment) {
+  refunding.value = null
+  notice.value = t('adminPayments.refunds.done', { ref: payment.providerOrderRef })
+  await nextTick()
+  noticeRef.value?.focus()
+}
 
 onMounted(load)
 
@@ -401,8 +420,7 @@ function select(value) {
   status.value = value
   page.value = 0
   notice.value = ''
-  // The refunds panel reads its own list.
-  if (value !== REFUNDS) load()
+  if (!OWN_PANEL.includes(value)) load()
 }
 
 function go(next) {
