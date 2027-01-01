@@ -5369,7 +5369,8 @@
       "NO_ANSWER": "Shërbimi nuk u përgjigj.",
       "OTHER": "Mesazhi nuk mund të përgatitej."
     },
-    "expired": "Më i vjetër se 48 orë, nuk dërgohet."
+    "expired": "Më i vjetër se 48 orë, nuk dërgohet.",
+    "shownOf": "Shfaqen {shown} më të fundit nga {total}."
   },
   "vendorQueue": {
     "title": "Miratimi i ofruesve",
@@ -5991,7 +5992,33 @@
     "chartPeriod": "Sipas datës së ngjarjes, nga {from} deri më {to}.",
     "chartSum": "Grafiku tregon {counted} nga {total} ngjarje.",
     "chartUndated": "Pa datë: {n}.",
-    "chartOutside": "Jashtë këtyre muajve: {n}."
+    "chartOutside": "Jashtë këtyre muajve: {n}.",
+    "today": {
+      "platform": "Shtrirja: gjithë platforma",
+      "allDates": "të gjitha datat",
+      "since": "nga {date}",
+      "until": "deri më {date}",
+      "scope": "Gjendja tani. Periudha më lart nuk i fsheh këto raste.",
+      "none": "Nuk ka raste të hapura",
+      "open": "Hap",
+      "retry": "Provo përsëri",
+      "failed": "Nuk u ngarkua: {what}.",
+      "loading": "Duke u ngarkuar: {what}",
+      "payments": "pagesë me kartelë për verifikim | pagesa me kartelë për verifikim",
+      "transfers": "transfertë bankare për verifikim | transferta bankare për verifikim",
+      "agencies": "agjenci pret miratim | agjenci presin miratim",
+      "vendors": "profesionist pret miratim | profesionistë presin miratim",
+      "changes": "ndryshim profili pret miratim | ndryshime profilesh presin miratim",
+      "mail": "mesazh i dështuar | mesazhe të dështuara",
+      "names": {
+        "payments": "pagesat me kartelë",
+        "transfers": "transfertat bankare",
+        "agencies": "agjencitë për miratim",
+        "vendors": "profesionistët për miratim",
+        "changes": "ndryshimet e profileve",
+        "mail": "mesazhet e dështuara"
+      }
+    }
   },
   "agencyOverview": {
     "title": "Paneli i agjencisë",

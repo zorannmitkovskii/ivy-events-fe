@@ -18,6 +18,7 @@
 
       <section class="card">
         <h2>{{ t('mailOutbox.failedTitle') }}</h2>
+        <p v-if="(overview.counts?.FAILED ?? 0) > (overview.failed?.length ?? 0)" class="state" data-testid="failed-shown">{{ t('mailOutbox.shownOf', { shown: overview.failed?.length ?? 0, total: overview.counts.FAILED }) }}</p>
         <p v-if="!overview.failed?.length" class="state">{{ t('mailOutbox.noFailed') }}</p>
         <div v-else class="table-wrap">
           <table>

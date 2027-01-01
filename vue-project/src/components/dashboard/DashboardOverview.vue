@@ -7,7 +7,7 @@
       </div>
 
       <div class="refresh">
-        <button type="button" class="refresh-btn" :disabled="loading" @click="load">
+        <button type="button" class="refresh-btn" :disabled="loading" @click="refresh">
           {{ loading ? t('adminOverview.refreshing') : t('adminOverview.refresh') }}
         </button>
         <!--
@@ -45,8 +45,11 @@
     -->
     <DashboardFilters v-if="showFilters" v-bind="filterBindings" />
 
-    <!-- The platform screen reads the tiles as its way in, so they lead there. -->
-    <QuickNavGrid v-if="navFirst && showNavGrid" :items="navItemsWithBadges" />
+    <!-- Which events the figures count, next to the control that changes it. -->
+    <p v-if="scope && data" class="scope" data-testid="scope">{{ scopeLabel }}</p>
+
+    <!-- What waits for a decision, before any figure. -->
+    <slot name="first" />
 
     <!-- The answer first. Everything below it is context. -->
     <section
@@ -155,7 +158,7 @@
       />
     </section>
 
-    <QuickNavGrid v-if="!navFirst && showNavGrid" :items="navItemsWithBadges" />
+    <QuickNavGrid v-if="showNavGrid" :items="navItemsWithBadges" />
 
   </div>
 </template>
@@ -203,10 +206,11 @@ const props = defineProps({
   showTaskHealth: { type: Boolean, default: true },
   /** Guest numbers: the guests card and the RSVP donut. */
   showGuests: { type: Boolean, default: true },
-  /** The quick-nav tiles above everything else instead of under the charts. */
-  navFirst: { type: Boolean, default: false },
-  /** The filters above everything else instead of folded under the data. */
+  /** Whose events are counted, said with the period; nothing when empty. */
+  scope: { type: String, default: '' },
 })
+
+const emit = defineEmits(['refresh'])
 
 const EVENT_TYPES = Object.values(EventCategoryEnum)
 
@@ -255,8 +259,7 @@ const filterBindings = computed(() => ({
 /**
  * The tiles carry live counts, so they are not only navigation — that is why
  * they stayed. What changed is where: under the answer and the numbers, not
- * in front of them (IVY-1401) — unless the screen asks for them first with
- * `navFirst`, as the platform one does.
+ * in front of them (IVY-1401).
  */
 const navItemsWithBadges = computed(() =>
   props.navItems.map((item) => ({
@@ -370,6 +373,20 @@ const lastUpdatedLabel = computed(() =>
     : ''
 )
 
+const scopeLabel = computed(() => {
+  const { from, to, categoryType } = appliedFilters.value
+  const day = (value) => value.split('-').reverse().join('.')
+  const period = from && to ? `${day(from)} – ${day(to)}`
+    : from ? t('adminOverview.today.since', { date: day(from) })
+      : to ? t('adminOverview.today.until', { date: day(to) }) : t('adminOverview.today.allDates')
+  return [props.scope, period, categoryType ? t(`eventTypes.${categoryType}`) : t('adminOverview.allTypes')].join(' · ')
+})
+
+function refresh() {
+  load()
+  emit('refresh')
+}
+
 async function load() {
   if (loading.value) return
   loading.value = true
@@ -454,6 +471,12 @@ defineExpose({ reload: load })
 
 .sub {
   margin: 4px 0 0;
+  color: var(--text-muted, #52514e);
+}
+
+.scope {
+  margin: -12px 0 0;
+  font-size: 14px;
   color: var(--text-muted, #52514e);
 }
 

@@ -80,7 +80,7 @@ describe('where the filters sit', () => {
   })
 
   it('comes before the quick links too', async () => {
-    const wrapper = await render({ navFirst: true })
+    const wrapper = await render({ scope: 'Whole platform' })
     const blocks = wrapper.findAll('.dashboard-overview > *').map((block) => block.element)
     const filtersAt = blocks.findIndex((element) => element.matches('.filters-fold'))
     const cardsAt = blocks.findIndex((element) => element.matches('.cards'))

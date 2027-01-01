@@ -305,6 +305,7 @@
 </template>
 
 <script setup>
+import { useRoute, useRouter } from 'vue-router'
 import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -369,8 +370,14 @@ const { packageName, packageNames, moment: when } = useAdminNames()
 
 const payments = ref([])
 const awaiting = ref([])
-const status = ref(ALL)
-const page = ref(0)
+/** In the address, so a link, a reload and Back open the same rows. */
+const route = useRoute()
+const router = useRouter()
+const asked = (key) => (typeof route?.query?.[key] === 'string' ? route.query[key] : '')
+const isDay = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '')
+
+const status = ref([AWAITING, TRANSFERS, REFUNDS, CORRECTIONS, ...STATUSES].includes(asked('status')) ? asked('status') : ALL)
+const page = ref(Math.max(0, (Number.parseInt(asked('page'), 10) || 1) - 1))
 const total = ref(0)
 const loading = ref(true)
 const error = ref('')
@@ -378,8 +385,8 @@ const notice = ref('')
 const noticeRef = ref(null)
 
 // Reconciliation period (ISO dates, both days included) and the export in progress ('copy' | 'csv' | '').
-const from = ref('')
-const to = ref('')
+const from = ref(isDay(asked('from')))
+const to = ref(isDay(asked('to')))
 const exporting = ref('')
 const periodInvalid = computed(() => !!(from.value && to.value && from.value > to.value))
 
@@ -414,17 +421,24 @@ async function onRefunded(payment) {
   noticeRef.value?.focus()
 }
 
-onMounted(load)
+onMounted(() => (OWN_PANEL.includes(status.value) ? null : load()))
+
+function writeAddress() {
+  const query = { status: status.value, from: from.value, to: to.value, page: page.value ? String(page.value + 1) : '' }
+  router?.replace({ query: Object.fromEntries(Object.entries(query).filter(([, value]) => value)) })?.catch?.(() => {})
+}
 
 function select(value) {
   status.value = value
   page.value = 0
   notice.value = ''
+  writeAddress()
   if (!OWN_PANEL.includes(value)) load()
 }
 
 function go(next) {
   page.value = next
+  writeAddress()
   load()
 }
 
@@ -463,6 +477,7 @@ function applyPeriod() {
   if (periodInvalid.value) return
   page.value = 0
   notice.value = ''
+  writeAddress()
   load()
 }
 

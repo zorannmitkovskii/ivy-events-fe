@@ -83,8 +83,8 @@ test('the grid offers five cards and each one lands somewhere real', async ({ pa
 
 // Overdue work per event and guest numbers are an agency's concern, not the
 // platform's (decided 2026-09-13): the payload still carries them, the screen
-// leaves them out, and the tiles lead.
-test('the platform dashboard leads with the tiles and leaves out task health and guest numbers', async ({ page }) => {
+// leaves them out. What waits leads, then the figures, the tiles last (AUI-01).
+test('the platform dashboard ends with the tiles and leaves out task health and guest numbers', async ({ page }) => {
   await page.route('**/v1/api/**', (route) => route.fulfill({
     status: 200, contentType: 'application/json',
     body: JSON.stringify({ success: true, message: null, data: {
@@ -109,7 +109,7 @@ test('the platform dashboard leads with the tiles and leaves out task health and
 
   const tiles = await page.locator('.nav-card').first().boundingBox()
   const cards = await page.locator('.cards').boundingBox()
-  expect(tiles.y).toBeLessThan(cards.y)
+  expect(tiles.y).toBeGreaterThan(cards.y)
 })
 
 test('an agency owner typing the admin URL is sent to their own dashboard', async ({ page }) => {

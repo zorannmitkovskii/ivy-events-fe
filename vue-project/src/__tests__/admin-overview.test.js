@@ -12,7 +12,7 @@ import en from '@/i18n/locales/en.json'
  * {@code dashboard-overview.test.js}, where the agency screen still shows them.
  * What is this screen's own: one request, the status breakdown, and what it
  * leaves out (decided 2026-09-13). Overdue work per event and guest numbers are
- * an agency's concern; on the platform screen the quick-nav tiles lead instead.
+ * an agency's concern; the quick-nav tiles come last.
  */
 
 const { adminMock } = vi.hoisted(() => ({ adminMock: vi.fn() }))
@@ -112,10 +112,10 @@ describe('what the platform screen leaves out', () => {
     expect(text).not.toContain('80%')
   })
 
-  it('puts the quick-nav tiles before the cards', async () => {
+  it('puts the quick-nav tiles after the cards (AUI-01)', async () => {
     const wrapper = await render(busyPlatform)
     const tile = wrapper.find('.nav-card').element
     const cards = wrapper.find('.cards').element
-    expect(tile.compareDocumentPosition(cards) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(tile.compareDocumentPosition(cards) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
   })
 })

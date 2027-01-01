@@ -5369,7 +5369,8 @@
       "NO_ANSWER": "The service did not answer.",
       "OTHER": "The message could not be prepared."
     },
-    "expired": "Older than 48 hours, not sent."
+    "expired": "Older than 48 hours, not sent.",
+    "shownOf": "Showing the latest {shown} of {total}."
   },
   "vendorQueue": {
     "title": "Vendor approval",
@@ -5991,7 +5992,33 @@
     "chartPeriod": "By event date, from {from} to {to}.",
     "chartSum": "The chart shows {counted} of {total} events.",
     "chartUndated": "No date: {n}.",
-    "chartOutside": "Outside these months: {n}."
+    "chartOutside": "Outside these months: {n}.",
+    "today": {
+      "platform": "Scope: whole platform",
+      "allDates": "all dates",
+      "since": "from {date}",
+      "until": "until {date}",
+      "scope": "As of now. The period above does not hide these cases.",
+      "none": "No open cases",
+      "open": "Open",
+      "retry": "Try again",
+      "failed": "Could not load: {what}.",
+      "loading": "Loading: {what}",
+      "payments": "card payment to reconcile | card payments to reconcile",
+      "transfers": "bank transfer to reconcile | bank transfers to reconcile",
+      "agencies": "agency awaiting approval | agencies awaiting approval",
+      "vendors": "vendor awaiting approval | vendors awaiting approval",
+      "changes": "profile change awaiting approval | profile changes awaiting approval",
+      "mail": "failed message | failed messages",
+      "names": {
+        "payments": "card payments",
+        "transfers": "bank transfers",
+        "agencies": "agencies to approve",
+        "vendors": "vendors to approve",
+        "changes": "profile changes",
+        "mail": "failed messages"
+      }
+    }
   },
   "agencyOverview": {
     "title": "Agency dashboard",

@@ -8,8 +8,10 @@
     :nav-items="navItems"
     :show-task-health="false"
     :show-guests="false"
-    nav-first
+    :scope="t('adminOverview.today.platform')"
+    @refresh="attention?.reload()"
   >
+    <template #first><AttentionToday ref="attention" /></template>
     <template #cards="{ filters }">
       <RevenueCard :from="filters.from" :to="filters.to" />
     </template>
@@ -26,16 +28,18 @@
  *
  * <p><b>No task health and no guest numbers here</b> (decided 2026-09-13).
  * Overdue work per event and RSVP breakdowns are an agency's concern, not the
- * platform's; the agency screen keeps them. The quick-nav tiles lead instead.
+ * platform's; the agency screen keeps them. What waits for an administrator
+ * leads instead (AUI-01), then the figures, and the quick-nav tiles last.
  *
  * <p><b>The quick-nav grid lists only routes that exist today.</b> Reports and
  * system settings are absent rather than present-and-broken — a tile leading
  * nowhere teaches the reader to distrust the whole grid. They arrive with
  * IVY-1103, which creates the pages they need.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import AttentionToday from '@/components/admin/overview/AttentionToday.vue'
 import DashboardOverview from '@/components/dashboard/DashboardOverview.vue'
 import RevenueCard from '@/components/dashboard/RevenueCard.vue'
 import { analyticsService } from '@/services/analytics.service'
@@ -43,6 +47,9 @@ import { Icons } from '@/utils/icons.js'
 
 const { t } = useI18n()
 const route = useRoute()
+
+/** Read again with the figures, when "Refresh" is pressed. */
+const attention = ref(null)
 
 const lang = computed(() => route.params.lang || 'mk')
 
