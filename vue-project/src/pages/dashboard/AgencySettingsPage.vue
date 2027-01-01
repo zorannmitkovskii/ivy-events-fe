@@ -121,8 +121,7 @@
       <div v-if="active === 'notifications'" class="pane"><MyNotifications /></div>
       <div v-if="active === 'reminders'" class="pane"><ReminderRules /></div>
 
-      <!-- Plan: read from the agency's subscription; changing it is a
-           billing flow of its own. -->
+      <!-- Plan: what the agency has, and paying for it. -->
       <div v-show="active === 'plan'" class="pane">
         <dl v-if="plan" class="readonly">
           <div><dt>{{ t('agencyScreens.settings.planTier') }}</dt><dd>{{ plan.tier || '—' }}</dd></div>
@@ -133,7 +132,7 @@
         </dl>
         <p v-else class="hint">{{ t('agencyScreens.settings.noPlan') }}</p>
         <p class="hint">{{ t('agencyScreens.settings.planRule') }}</p>
-        <p class="hint">{{ t('agencyScreens.settings.planNote') }}</p>
+        <AgencyPlanBilling v-if="active === 'plan'" @fill="active = 'profile'" />
       </div>
 
       <div v-if="active === 'data'" class="pane"><AgencyData /></div>
@@ -149,13 +148,14 @@
  *
  * <p>The at-risk window, the working defaults (timezone, currency,
  * language), the notifications and the branding all save to endpoints the
- * agency owns; the plan is read-only, because changing it is a billing flow of
- * its own. A member reads the preferences but only the owner changes them —
+ * agency owns; the plan is paid for in
+ * {@code AgencyPlanBilling}. A member reads the preferences but only the owner changes them —
  * the server refuses a member's save as well.
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
+import AgencyPlanBilling from '@/components/agency/AgencyPlanBilling.vue'
 import AgencyBrandForm from '@/components/agency/AgencyBrandForm.vue'
 import AgencyProfileForm from '@/components/agency/AgencyProfileForm.vue'
 import MessageTemplates from '@/components/agency/MessageTemplates.vue'

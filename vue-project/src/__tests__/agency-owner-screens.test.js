@@ -47,6 +47,7 @@ vi.mock('@/services/crm.service', () => ({
     agencySettings: mocks.agencySettings,
   },
 }))
+vi.mock('@/services/agencyPlan.service', () => ({ agencyPlanService: { billing: () => Promise.resolve({ withoutEnd: false, prices: null, documents: [] }) } }))
 vi.mock('@/services/vendorDirectory.service', () => ({ vendorDirectoryService: { search: mocks.search, cities: () => Promise.resolve({ data: ['Skopje'] }) } }))
 vi.mock('@/services/agencyVendors.service', () => ({ agencyVendorsService: { list: () => Promise.resolve([]) } }))
 vi.mock('@/services/publicCatalog.service', () => ({
@@ -306,11 +307,12 @@ describe('settings', () => {
     expect(wrapper.text()).toContain('Brand saved.')
   })
 
-  it('shows the plan read-only, and says where it is changed', async () => {
+  it('shows the plan, and says when it is not on sale', async () => {
     const wrapper = await render(AgencySettingsPage)
-    await wrapper.findAll('.settings-tabs button').at(3).trigger('click')
+    await wrapper.findAll('.settings-tabs button').find((tab) => tab.text() === 'Plan').trigger('click')
+    await flushPromises()
 
     expect(wrapper.text()).toContain('PRO')
-    expect(wrapper.text()).toContain('separate billing flow')
+    expect(wrapper.text()).toContain('not on sale yet')
   })
 })
