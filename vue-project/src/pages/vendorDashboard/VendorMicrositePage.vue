@@ -92,41 +92,6 @@
           <div class="span2">
             <button type="submit" class="btn btn-primary btn-sm">{{ t('vendorWork.microsite.saveSeo') }}</button>
           </div>
-
-          <div class="span2 domain">
-            <h3>{{ t('microsite.domain') }}</h3>
-            <template v-if="!settings.customDomain">
-              <label class="field">
-                <span>{{ t('microsite.yourDomain') }}</span>
-                <input v-model="domain" type="text" placeholder="studio-ana.mk" />
-              </label>
-              <button type="button" class="btn btn-ghost btn-sm" :disabled="!domain.trim()" @click="claim">{{ t('microsite.claim') }}</button>
-            </template>
-            <template v-else>
-              <p class="domain-name">{{ settings.customDomain }}</p>
-              <p class="status" :class="domainClass">{{ t(`microsite.domainStatus.${settings.domainStatus}`) }}</p>
-              <p v-if="settings.domainError" class="help">{{ settings.domainError }}</p>
-              <!-- Step two. Ownership is proven; the site goes live once the
-                   domain points at us and answers over HTTPS — which the check
-                   below tests for real rather than assumes. -->
-              <div v-if="settings.domainStatus === 'VERIFIED'" class="record" data-testid="domain-point-step">
-                <p>{{ t('microsite.pointHint') }}</p>
-                <p><span>CNAME</span> {{ pointTarget }}</p>
-                <p class="help">{{ t('microsite.pointApexHint', { target: pointTarget }) }}</p>
-              </div>
-              <!-- The record to publish, spelled out. A vendor doing this once a year
-                   should not have to work out what "TXT at a subdomain" means. -->
-              <div v-if="claimDetails" class="record">
-                <p><span>{{ t('microsite.recordType') }}</span> TXT</p>
-                <p><span>{{ t('microsite.recordName') }}</span> {{ claimDetails.recordName }}</p>
-                <p><span>{{ t('microsite.recordValue') }}</span> {{ claimDetails.token }}</p>
-              </div>
-              <div class="buttons">
-                <button type="button" class="btn btn-ghost btn-sm" @click="verify">{{ t('microsite.checkNow') }}</button>
-                <button type="button" class="link-btn danger" @click="release">{{ t('microsite.release') }}</button>
-              </div>
-            </template>
-          </div>
         </form>
 
         <p v-if="saved" class="saved" role="status">{{ settings.published ? t('vendorWork.microsite.savedLive') : t('vendorWork.microsite.saved') }}</p>
@@ -172,13 +137,12 @@
  * The vendor's microsite settings (2026 vendor design, "Микро-сајт").
  *
  * <p>Three tabs: how it looks, which sections it shows, and where it lives —
- * the address, what search engines read, and a custom domain. The aside keeps
+ * the address and what search engines read. The aside keeps
  * the one decision that matters in view: whether the page is public.
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
-import { api } from '@/services/api'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import MicrositeVersions from '@/components/vendor/microsite/MicrositeVersions.vue'
 import { confirmDialog } from '@/composables/useConfirm'
@@ -204,10 +168,6 @@ const settings = reactive({
   seoTitle: '',
   seoDescription: '',
   slug: '',
-  customDomain: null,
-  domainStatus: 'NONE',
-  domainError: null,
-  verificationToken: null,
   content: {},
   color: null,
   logoKey: null,
@@ -215,8 +175,6 @@ const settings = reactive({
   changed: false,
 })
 const slugDraft = ref('')
-const claimDetails = ref(null)
-const domain = ref('')
 const error = ref('')
 const saved = ref(false)
 const portfolio = ref([])
@@ -227,22 +185,10 @@ const number = (index) => String(index + 1).padStart(2, '0')
 const approved = computed(() => profile.value?.approvalStatus === 'APPROVED')
 const linkPrefix = computed(() => `${resolveVendorHost().platformDomain}/vendors/`)
 
-/** The name a vendor's own domain should point at: their free platform address. */
-const pointTarget = computed(() => `${settings.slug || slugDraft.value || '…'}.${resolveVendorHost().platformDomain}`)
-
-const domainClass = computed(() => ({
-  ok: settings.domainStatus === 'ACTIVE',
-  warn: ['PENDING_VERIFICATION', 'VERIFIED'].includes(settings.domainStatus),
-  bad: settings.domainStatus === 'FAILED',
-}))
-
 function apply(loaded) {
   if (!loaded) return
   Object.assign(settings, loaded, { sections: { ...settings.sections, ...loaded.sections } })
   slugDraft.value = loaded.slug ?? slugDraft.value
-  if (settings.customDomain && settings.verificationToken) {
-    claimDetails.value = { recordName: `_ivy-verify.${settings.customDomain}`, token: settings.verificationToken }
-  }
 }
 
 onMounted(async () => {
@@ -313,20 +259,6 @@ function saveSeo() {
     apply(unwrap(await vendorWorkspaceService.saveMicrositeSettings(settingsPayload())))
   }, { confirm: true })
 }
-
-const claim = () => run(async () => {
-  claimDetails.value = unwrap(await api.post('/vendor-portal/microsite/domain', { domain: domain.value.trim() }))
-  domain.value = ''
-  apply(unwrap(await vendorWorkspaceService.microsite()))
-})
-
-const verify = () => run(async () => apply(unwrap(await api.post('/vendor-portal/microsite/domain/verify'))))
-
-const release = () => run(async () => {
-  await api.del('/vendor-portal/microsite/domain')
-  claimDetails.value = null
-  apply(unwrap(await vendorWorkspaceService.microsite()))
-})
 </script>
 
 <style scoped src="../../components/agency/agency-panels.css"></style>
@@ -547,62 +479,9 @@ const release = () => run(async () => {
   border-radius: 0;
 }
 
-.domain {
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-
-.domain h3,
 .card h3 {
   margin: 0 0 6px;
   font-size: 18px;
-}
-
-.domain-name {
-  font-family: ui-monospace, monospace;
-}
-
-.status {
-  display: inline-block;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--mist-2);
-  font-size: 13px;
-}
-
-.status.ok {
-  background: var(--mist);
-  color: var(--ivy);
-}
-
-.status.warn {
-  background: var(--gold-soft);
-  color: var(--gold-deep);
-}
-
-.status.bad {
-  background: var(--rose);
-  color: var(--rose-ink);
-}
-
-.record {
-  margin: 10px 0;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--mist-2);
-  font-family: ui-monospace, monospace;
-  font-size: 13px;
-  word-break: break-all;
-}
-
-.record p {
-  margin: 0 0 6px;
-}
-
-.record span {
-  display: inline-block;
-  min-width: 90px;
-  color: var(--ink-3);
 }
 
 .waiting { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--gold-tint, var(--mist-2)); color: var(--ink); font-size: 14px; }

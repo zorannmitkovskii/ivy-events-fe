@@ -57,7 +57,6 @@
             @save="saveSettings"
             @publish="publish"
           />
-          <SiteDomain v-if="active === 'publish'" :host="view.host || ''" />
           <SiteVersions
             v-if="active === 'publish'"
             :versions="versions"
@@ -116,7 +115,6 @@ import SiteProjectsEditor from '@/components/agency/site-editor/SiteProjectsEdit
 import SiteTestimonialsEditor from '@/components/agency/site-editor/SiteTestimonialsEditor.vue'
 import SiteTagsPicker from '@/components/agency/site-editor/SiteTagsPicker.vue'
 import SitePublishPanel from '@/components/agency/site-editor/SitePublishPanel.vue'
-import SiteDomain from '@/components/agency/site-editor/SiteDomain.vue'
 import SiteVersions from '@/components/agency/site-editor/SiteVersions.vue'
 import { loadLocaleMessages, SUPPORTED_LOCALES } from '@/i18n'
 import { publicFields, publicPortfolio } from '@/components/agency/microsite/siteView'

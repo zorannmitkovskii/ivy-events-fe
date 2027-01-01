@@ -51,4 +51,9 @@ test('the vendor sets a logo and a colour, and is warned about one too light', a
   await expect(look.getByTestId('color-weak')).toHaveCount(0)
   await expect.poll(() => sent).toEqual(['PUT', '#fff3b0', '#aa3322'])
   if (process.env.SHOTS) await look.screenshot({ path: `${process.env.SHOTS}/own-edit.png` })
+  // The address is the one under Ivy; a domain of one's own is not offered.
+  await page.getByRole('tab').last().click()
+  await expect(page.locator('.slug input')).toHaveValue('eho')
+  await expect(page.getByText('Сопствен домен')).toHaveCount(0)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/addr.png` })
 })

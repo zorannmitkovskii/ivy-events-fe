@@ -5390,21 +5390,6 @@
     "publish": "Publiko",
     "unpublish": "Hiq",
     "preview": "Shiko",
-    "domain": "Domen i vetin",
-    "yourDomain": "Domeni yt",
-    "claim": "Kërko",
-    "recordType": "Lloji",
-    "recordName": "Emri",
-    "recordValue": "Vlera",
-    "checkNow": "Kontrollo tani",
-    "release": "Lësho domenin",
-    "domainStatus": {
-      "NONE": "Asnjë domen i kërkuar.",
-      "PENDING_VERIFICATION": "Në pritje të regjistrimit TXT në DNS.",
-      "VERIFIED": "Pronësia u konfirmua. Domeni ende duhet të drejtohet te ne.",
-      "ACTIVE": "Aktiv përmes HTTPS.",
-      "FAILED": "Dështoi."
-    },
     "previewBack": "Kthehu te cilësimet",
     "previewNote": "Kështu e shohin vizitorët. Zgjedhja ruhet te cilësimet.",
     "site": {
@@ -5419,9 +5404,7 @@
       "notFound": "Ky profil nuk është këtu.",
       "notFoundHint": "Adresa mund të ketë ndryshuar, ose profili ende nuk është publikuar.",
       "browseAll": "Shiko të gjithë profesionistët"
-    },
-    "pointHint": "Hapi 2: drejtojeni domenin te Ivy Events. Certifikata HTTPS lëshohet automatikisht; pastaj shtypni „Kontrollo tani“.",
-    "pointApexHint": "Për domenin kryesor (pa www), ku CNAME nuk lejohet, shtoni një rekord A drejt së njëjtës adresë IP si {target}."
+    }
   },
   "inbox": {
     "title": "Kërkesat e klientëve",
@@ -12489,27 +12472,6 @@
     "send": "Dërgo",
     "sent": "Mesazhi u dërgua dhe u shënua te bisedat.",
     "note": "Klienti përgjigjet në e-mailin e agjencisë, të dhënë në mesazh."
-  },
-  "agencyDomain": {
-    "title": "Domeni i vet",
-    "intro": "Faqja publike mund të hapet edhe në një domen tuajin.",
-    "ivyStays": "Adresa {address} vazhdon të punojë.",
-    "locked": "Domeni i vet është pjesë e planit për agjenci me markë të vet.",
-    "name": "Domeni juaj",
-    "start": "Vazhdo",
-    "ownerWait": "Pronësia ende nuk është konfirmuar. Në domen nuk shfaqet asgjë.",
-    "ownerOk": "Pronësia është konfirmuar",
-    "secureWait": "Lidhja e sigurt (HTTPS) ende nuk është gati",
-    "secureOk": "Domeni punon me lidhje të sigurt (HTTPS)",
-    "step1": "Hapi 1: vërtetoni se domeni është juaji",
-    "step1Text": "Hapni cilësimet DNS aty ku e keni blerë domenin dhe shtoni këtë regjistrim. Pastaj shtypni „Kontrollo tani“.",
-    "step2": "Hapi 2: drejtojeni domenin te Ivy",
-    "step2Text": "Shtoni edhe këtë regjistrim. Certifikatën e vendos Ivy; pastaj kontrolloni përsëri.",
-    "copy": "Kopjo",
-    "copied": "U kopjua",
-    "checked": "Kontrolli i fundit: {when}",
-    "release": "Çaktivizo domenin",
-    "askRelease": "Të çaktivizohet {domain}? Faqja menjëherë nuk hapet më aty. Adresa e Ivy mbetet."
   },
   "agencyFigures": {
     "tabs": "Raportet",

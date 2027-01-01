@@ -54,24 +54,6 @@ export const agencySiteService = {
     return api.post(`${SITE}/versions/${number}/restore`, {}).then(unwrap)
   },
 
-  // ── its own domain (AG-115) ──
-
-  domain() {
-    return api.get(`${SITE}/domain`).then(unwrap)
-  },
-
-  claimDomain(domain) {
-    return api.post(`${SITE}/domain`, { domain }).then(unwrap)
-  },
-
-  checkDomain() {
-    return api.post(`${SITE}/domain/check`, {}).then(unwrap)
-  },
-
-  releaseDomain() {
-    return api.del(`${SITE}/domain`).then(unwrap)
-  },
-
   setTags(slugs) {
     return api.put(`${SITE}/tags`, { slugs }).then(unwrap)
   },
