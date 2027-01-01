@@ -13577,5 +13577,25 @@
       "keep": "Lëre",
       "hide": "Fshihe"
     }
+  },
+  "vendorRights": {
+    "title": "Çfarë ke në Ivy",
+    "same": "Këtë e ka çdo ofrues. Plani vendos vetëm nëse profili është publik, dhe vendi i veçuar se ku qëndron në drejtori.",
+    "apart": "Ky është abonimi në Ivy. Ajo që klientët të paguajnë ty është e ndarë: asnjë termin dhe asnjë shërbim i rënë dakord nuk fshihet kur mbaron plani.",
+    "over": "Mbi kufirin, por gjithçka mbetet. Një i ri shtohet kur të ketë vend.",
+    "unknown": "e padisponueshme",
+    "free": "{used}, pa kufi",
+    "of": "{used} nga {limit}",
+    "what": {
+      "services": "Shërbime në listën e çmimeve",
+      "photos": "Foto dhe video",
+      "albums": "Albume",
+      "requests": "Kërkesa deri tani",
+      "bookings": "Termine të ardhshme",
+      "resources": "Ekipi, hapësira dhe pajisje",
+      "priceRules": "Rregulla çmimesh",
+      "jobTemplates": "Shabllone pune",
+      "team": "Njerëz në ekip"
+    }
   }
 }

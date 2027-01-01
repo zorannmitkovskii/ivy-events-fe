@@ -46,6 +46,8 @@
         </section>
       </div>
 
+      <VendorRights />
+
       <FeaturedPlanCard :billing-ready="!!plan.billing" @changed="load({ force: true })" />
 
       <section class="card">
@@ -112,6 +114,7 @@ import { useI18n } from 'vue-i18n'
 import BankTransferDetails from '@/components/vendor/BankTransferDetails.vue'
 import FeaturedPlanCard from '@/components/vendor/FeaturedPlanCard.vue'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import VendorRights from '@/components/vendor/VendorRights.vue'
 import { unwrapPlan, vendorPlanService } from '@/services/vendorPlan.service'
 import { useVendorPlan } from '@/composables/useVendorPlan'
 import { getErrorMessage } from '@/services/apiError'

@@ -13,6 +13,11 @@ export const vendorPlanService = {
     return api.get("/vendor-portal/plan");
   },
 
+  /** `[{ what, used, limit }]`; null is "not known" for used and "none" for limit (VD-73). */
+  rights() {
+    return api.get("/vendor-portal/plan/rights");
+  },
+
   saveBilling(billing) {
     return api.put("/vendor-portal/plan/billing", billing);
   },

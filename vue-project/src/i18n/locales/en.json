@@ -13577,5 +13577,25 @@
       "keep": "Keep it",
       "hide": "Hide it"
     }
+  },
+  "vendorRights": {
+    "title": "What you have on Ivy",
+    "same": "Every vendor has this. The plan only decides whether the profile is public, and the featured place where it stands in the directory.",
+    "apart": "This is the subscription to Ivy. What clients pay you is separate: no term and no agreed service is hidden when the plan ends.",
+    "over": "Over the limit, but everything stays. A new one fits once there is room.",
+    "unknown": "unavailable",
+    "free": "{used}, no limit",
+    "of": "{used} of {limit}",
+    "what": {
+      "services": "Services in the price list",
+      "photos": "Photos and videos",
+      "albums": "Albums",
+      "requests": "Requests so far",
+      "bookings": "Upcoming terms",
+      "resources": "Crew, spaces and equipment",
+      "priceRules": "Price rules",
+      "jobTemplates": "Job templates",
+      "team": "People on the team"
+    }
   }
 }

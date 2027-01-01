@@ -13,14 +13,14 @@ import { ApiError } from '@/services/apiError'
  */
 
 const m = vi.hoisted(() => ({
-  plan: vi.fn(), saveBilling: vi.fn(), checkout: vi.fn(), download: vi.fn(),
+  rights: vi.fn(), plan: vi.fn(), saveBilling: vi.fn(), checkout: vi.fn(), download: vi.fn(),
   featured: vi.fn(), list: vi.fn(), extend: vi.fn(), exempt: vi.fn(), founder: vi.fn(), prices: vi.fn(), savePrices: vi.fn(),
   redirect: vi.fn(), can: vi.fn(() => true), routeName: 'vendor.dashboard',
 }))
 
 vi.mock('@/services/vendorPlan.service', () => ({
   unwrapPlan: (res) => (res && typeof res === 'object' && 'data' in res ? res.data : res),
-  vendorPlanService: { featured: m.featured, plan: m.plan, saveBilling: m.saveBilling, checkout: m.checkout, download: m.download },
+  vendorPlanService: { featured: m.featured, rights: m.rights, plan: m.plan, saveBilling: m.saveBilling, checkout: m.checkout, download: m.download },
   adminVendorPlanService: { list: m.list, extend: m.extend, exempt: m.exempt, founder: m.founder, prices: m.prices, savePrices: m.savePrices },
 }))
 vi.mock('@/utils/redirectToCpay', () => ({ redirectToCpay: m.redirect }))
