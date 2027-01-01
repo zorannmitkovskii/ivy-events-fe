@@ -82,6 +82,7 @@
         <RouterLink v-if="isOwner" class="text-link" :to="{ name: 'vendor.privileges' }">{{ t('vendorWork.team.finePermissions') }} →</RouterLink>
       </aside>
     </div>
+    <section v-if="isOwner" class="card handover"><AgencyHandover words="vendor" /></section>
     <LeavingDialog :member="leavingMember" @close="leavingMember = null" @removed="removed" />
   </div>
 </template>
@@ -98,6 +99,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import AgencyHandover from '@/components/agency/AgencyHandover.vue'
 import LeavingDialog from '@/components/vendor/LeavingDialog.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { vendorInviteLink, vendorTeamService } from '@/services/vendorTeam.service'
@@ -189,6 +191,7 @@ function removed() {
 <style scoped src="../../components/agency/agency-panels.css"></style>
 
 <style scoped>
+.handover { margin-top: 20px; }
 .two-col {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.85fr);

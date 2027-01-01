@@ -1,16 +1,16 @@
 <template>
-  <section v-if="waiting.length || error" class="closings" data-testid="agency-closings">
-    <h2>{{ t('agencyClosing.adminTitle') }}</h2>
+  <section v-if="waiting.length || error" class="closings" :data-testid="`${words}-closings`">
+    <h2>{{ t(`${words}Closing.adminTitle`) }}</h2>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <article v-for="one in waiting" :key="one.id">
-      <h3>{{ one.agency }}</h3>
+      <h3>{{ one.agency ?? one.vendor }}</h3>
       <p>{{ one.reason || '—' }}</p>
-      <ClosingSurvey :survey="one.survey" />
-      <label v-if="one.survey.open"><input v-model="reviewed[one.id]" type="checkbox" /> {{ t('agencyClosing.reviewed') }}</label>
-      <label>{{ t('agencyClosing.note') }}<textarea v-model="notes[one.id]" rows="2" maxlength="1000"></textarea></label>
+      <ClosingSurvey :survey="one.survey" :words="words" />
+      <label v-if="one.survey.open"><input v-model="reviewed[one.id]" type="checkbox" /> {{ t(`${words}Closing.reviewed`) }}</label>
+      <label>{{ t(`${words}Closing.note`) }}<textarea v-model="notes[one.id]" rows="2" maxlength="1000"></textarea></label>
       <div class="acts">
-        <button type="button" class="btn btn-primary btn-sm" :disabled="busy || (one.survey.open && !reviewed[one.id])" @click="close(one)">{{ t('agencyClosing.close') }}</button>
-        <button type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="decide('refuse', one)">{{ t('agencyClosing.refuse') }}</button>
+        <button type="button" class="btn btn-primary btn-sm" :disabled="busy || (one.survey.open && !reviewed[one.id])" @click="close(one)">{{ t(`${words}Closing.close`) }}</button>
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="decide('refuse', one)">{{ t(`${words}Closing.refuse`) }}</button>
       </div>
     </article>
   </section>
@@ -22,9 +22,14 @@ import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ClosingSurvey from '@/components/agency/ClosingSurvey.vue'
 import { confirmDialog } from '@/composables/useConfirm'
-import { agencyHandoverService } from '@/services/agencyHandover.service'
+import { agencyHandoverService, vendorHandoverService } from '@/services/agencyHandover.service'
 import { getErrorMessage } from '@/services/apiError'
 
+const props = defineProps({
+  /** Which words: an agency's, or a vendor's business profile (VD-77). */
+  words: { type: String, default: 'agency' },
+})
+const service = props.words === 'vendor' ? vendorHandoverService : agencyHandoverService
 const emit = defineEmits(['changed'])
 const { t } = useI18n()
 const waiting = ref([])
@@ -47,13 +52,13 @@ async function run(work) {
     busy.value = false
   }
 }
-onMounted(() => run(agencyHandoverService.waiting))
+onMounted(() => run(service.waiting))
 
 const decide = async (what, one) => {
-  if (await run(() => agencyHandoverService[what](one.id, { reviewed: Boolean(reviewed[one.id]), note: notes[one.id]?.trim() || null }))) emit('changed')
+  if (await run(() => service[what](one.id, { reviewed: Boolean(reviewed[one.id]), note: notes[one.id]?.trim() || null }))) emit('changed')
 }
 async function close(one) {
-  if (await confirmDialog(t('agencyClosing.closeSure', { name: one.agency }), { danger: true, confirmLabel: t('agencyClosing.close') })) await decide('close', one)
+  if (await confirmDialog(t(`${props.words}Closing.closeSure`, { name: one.agency ?? one.vendor }), { danger: true, confirmLabel: t(`${props.words}Closing.close`) })) await decide('close', one)
 }
 </script>
 

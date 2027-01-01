@@ -1,38 +1,40 @@
 <template>
   <div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <section data-testid="agency-transfer">
-      <h3>{{ t('agencyTransfer.title') }}</h3>
-      <p class="hint">{{ t('agencyTransfer.hint') }}</p>
+    <section :data-testid="`${words}-transfer`">
+      <h3>{{ t(`${words}Transfer.title`) }}</h3>
+      <p class="hint">{{ t(`${words}Transfer.hint`) }}</p>
       <div v-if="offer" class="look">
-        <p>{{ t('agencyTransfer.waiting', { name: offer.to, day: day(offer.expiresAt) }) }}</p>
-        <button type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="withdraw">{{ t('agencyTransfer.withdraw') }}</button>
+        <p>{{ t(`${words}Transfer.waiting`, { name: offer.to, day: day(offer.expiresAt) }) }}</p>
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="withdraw">{{ t(`${words}Transfer.withdraw`) }}</button>
       </div>
-      <p v-else-if="loaded && !people.length" class="hint">{{ t('agencyTransfer.nobody') }}</p>
+      <p v-else-if="loaded && !people.length" class="hint">{{ t(`${words}Transfer.nobody`) }}</p>
       <form v-else class="acts" @submit.prevent="give">
-        <label>{{ t('agencyTransfer.to') }}
+        <label>{{ t(`${words}Transfer.to`) }}
           <select v-model="to" required>
-            <option value="" disabled>{{ t('agencyTransfer.choose') }}</option>
+            <option value="" disabled>{{ t(`${words}Transfer.choose`) }}</option>
             <option v-for="one in people" :key="one.id" :value="one.id">{{ one.name || '—' }}</option>
           </select>
         </label>
-        <button type="submit" class="btn btn-primary btn-sm" :disabled="busy || !to">{{ t('agencyTransfer.offer') }}</button>
+        <button type="submit" class="btn btn-primary btn-sm" :disabled="busy || !to">{{ t(`${words}Transfer.offer`) }}</button>
       </form>
     </section>
 
-    <section v-if="closing" data-testid="agency-closing">
-      <h3>{{ t('agencyClosing.title') }}</h3>
-      <p class="hint">{{ t('agencyClosing.hint') }}</p>
-      <ClosingSurvey :survey="closing.survey" />
+    <section v-if="closing" :data-testid="`${words}-closing`">
+      <h3>{{ t(`${words}Closing.title`) }}</h3>
+      <p class="hint">{{ t(`${words}Closing.hint`) }}</p>
+      <ClosingSurvey :survey="closing.survey" :words="words" />
       <div v-if="closing.request?.status === 'OPEN'" class="look">
-        <p>{{ t(closing.request.needsReview ? 'agencyClosing.review' : 'agencyClosing.sent', { day: day(closing.request.createdAt) }) }}</p>
-        <button type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="withdrawClosing">{{ t('agencyClosing.withdraw') }}</button>
+        <p>{{ t(closing.request.needsReview ? `${words}Closing.review` : `${words}Closing.sent`, { day: day(closing.request.createdAt) }) }}</p>
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="withdrawClosing">{{ t(`${words}Closing.withdraw`) }}</button>
       </div>
+      <!-- A vendor's team still opens its records after closing; an agency's cannot sign in. -->
+      <p v-else-if="closing.request?.status === 'CLOSED' && closing.survey.isPublic === false" class="look">{{ t('vendorClosing.closed') }}</p>
       <form v-else @submit.prevent="ask">
-        <p v-if="closing.request?.status === 'REFUSED'" class="look">{{ t('agencyClosing.refused', { note: closing.request.note || '—' }) }}</p>
-        <p v-if="closing.survey.open" class="hint">{{ t('agencyClosing.stillOpen') }}</p>
-        <label>{{ t('agencyClosing.reason') }}<textarea v-model="reason" rows="3" maxlength="1000"></textarea></label>
-        <div class="acts"><button type="submit" class="btn btn-ghost btn-sm error" :disabled="busy">{{ t('agencyClosing.ask') }}</button></div>
+        <p v-if="closing.request?.status === 'REFUSED'" class="look">{{ t(`${words}Closing.refused`, { note: closing.request.note || '—' }) }}</p>
+        <p v-if="closing.survey.open" class="hint">{{ t(`${words}Closing.stillOpen`) }}</p>
+        <label>{{ t(`${words}Closing.reason`) }}<textarea v-model="reason" rows="3" maxlength="1000"></textarea></label>
+        <div class="acts"><button type="submit" class="btn btn-ghost btn-sm error" :disabled="busy">{{ t(`${words}Closing.ask`) }}</button></div>
       </form>
     </section>
   </div>
@@ -44,12 +46,18 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ClosingSurvey from '@/components/agency/ClosingSurvey.vue'
 import { confirmDialog } from '@/composables/useConfirm'
-import { agencyHandoverService } from '@/services/agencyHandover.service'
+import { agencyHandoverService, vendorHandoverService } from '@/services/agencyHandover.service'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
 import { getUserId } from '@/services/auth.service'
+import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { formatDay } from '@/utils/agencyFormat.js'
 
+const props = defineProps({
+  /** Which words: an agency's, or a vendor's business profile (VD-77). */
+  words: { type: String, default: 'agency' },
+})
+const service = props.words === 'vendor' ? vendorHandoverService : agencyHandoverService
 const { t, locale } = useI18n()
 const day = (value) => formatDay(value, locale.value)
 const people = ref([])
@@ -60,6 +68,15 @@ const closing = ref(null)
 const reason = ref('')
 const busy = ref(false)
 const error = ref('')
+
+async function team() {
+  if (props.words === 'vendor') {
+    return (unwrap(await vendorWorkspaceService.team()) ?? [])
+      .map((one) => ({ id: one.id, name: [one.firstName, one.lastName].filter(Boolean).join(' ') || one.email }))
+  }
+  const home = await agencyWorkspaceService.home()
+  return (home?.data?.data ?? home?.data)?.team?.members ?? []
+}
 
 async function run(work) {
   busy.value = true
@@ -75,26 +92,25 @@ async function run(work) {
 
 onMounted(() => {
   run(async () => {
-    offer.value = await agencyHandoverService.transfer()
-    const home = await agencyWorkspaceService.home()
-    people.value = ((home?.data?.data ?? home?.data)?.team?.members ?? []).filter((one) => one.id !== getUserId())
+    offer.value = await service.transfer()
+    people.value = (await team()).filter((one) => one.id !== getUserId())
     loaded.value = true
   })
-  run(async () => { closing.value = await agencyHandoverService.closing() })
+  run(async () => { closing.value = await service.closing() })
 })
 
 async function give() {
   const name = people.value.find((one) => one.id === to.value)?.name || ''
-  if (!(await confirmDialog(t('agencyTransfer.sure', { name }), { confirmLabel: t('agencyTransfer.offer') }))) return
-  await run(async () => { offer.value = await agencyHandoverService.offer(to.value) })
+  if (!(await confirmDialog(t(`${props.words}Transfer.sure`, { name }), { confirmLabel: t(`${props.words}Transfer.offer`) }))) return
+  await run(async () => { offer.value = await service.offer(to.value) })
 }
-const withdraw = () => run(async () => { offer.value = await agencyHandoverService.withdraw() })
+const withdraw = () => run(async () => { offer.value = await service.withdraw() })
 
 async function ask() {
-  if (!(await confirmDialog(t('agencyClosing.sure'), { danger: true, confirmLabel: t('agencyClosing.ask') }))) return
-  await run(async () => { closing.value = await agencyHandoverService.askClosing(reason.value.trim() || null) })
+  if (!(await confirmDialog(t(`${props.words}Closing.sure`), { danger: true, confirmLabel: t(`${props.words}Closing.ask`) }))) return
+  await run(async () => { closing.value = await service.askClosing(reason.value.trim() || null) })
 }
-const withdrawClosing = () => run(async () => { closing.value = await agencyHandoverService.withdrawClosing() })
+const withdrawClosing = () => run(async () => { closing.value = await service.withdrawClosing() })
 </script>
 
 <style scoped>

@@ -11,6 +11,7 @@
       </p>
     </header>
 
+    <AgencyClosings words="vendor" @changed="load" />
     <nav class="status-tabs" :aria-label="t('vendorQueue.title')">
       <button
         v-for="tab in STATUSES"
@@ -120,6 +121,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
+import AgencyClosings from '@/components/admin/AgencyClosings.vue'
 import ReportedReviews from '@/components/admin/ReportedReviews.vue'
 import VendorChangesQueue from '@/components/admin/VendorChangesQueue.vue'
 import VendorDecisionLog from '@/components/admin/VendorDecisionLog.vue'
