@@ -36,6 +36,7 @@ export const VENDOR_TABS = [
   { name: "vendor.packages", group: "presentation", privilege: "vendor:packages", label: "vendorPortal.packages", capability: "PACKAGES" },
   { name: "vendor.profile", group: "presentation", privilege: "vendor:profile", label: "vendorWork.nav.profile", capability: null },
   { name: "vendor.microsite", group: "presentation", privilege: "vendor:profile", label: "vendorWork.nav.microsite", capability: null },
+  { name: "vendor.reviews", group: "presentation", privilege: "vendor:profile", label: "reviews.vendor.title", capability: null },
 
   { name: "vendor.team", group: "management", privilege: "vendor:team", label: "vendorWork.nav.team", capability: null },
   { name: "vendor.insights", group: "management", privilege: "vendor:overview", label: "vendorWork.nav.insights", capability: null },

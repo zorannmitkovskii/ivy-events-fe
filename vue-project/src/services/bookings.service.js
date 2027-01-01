@@ -63,6 +63,15 @@ export const bookingsService = {
     return api.post(`/bookings/${at(bookingId)}/delivery/${at(id)}`, { received, note })
   },
 
+  /** What the client said after the job, and whether they may (VD-71). */
+  review(bookingId) {
+    return api.get(`/bookings/${at(bookingId)}/review`)
+  },
+
+  saveReview(bookingId, word) {
+    return api.put(`/bookings/${at(bookingId)}/review`, word)
+  },
+
   schedule(bookingId) {
     return api.get(`/bookings/${at(bookingId)}/schedule`)
   },

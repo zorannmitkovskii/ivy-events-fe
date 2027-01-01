@@ -5238,7 +5238,8 @@
       "VENDOR_RESULTS_EXPORTED": "Vendor amounts downloaded",
       "VENDOR_MESSAGE_SENT": "Ready message sent",
       "VENDOR_MESSAGE_SCHEDULED": "Message to client scheduled",
-      "VENDOR_MESSAGE_CALLED_OFF": "Scheduled message called off"
+      "VENDOR_MESSAGE_CALLED_OFF": "Scheduled message called off",
+      "VENDOR_REVIEW_CHANGED": "Review changed"
     },
     "entities": {
       "event": "Event",
@@ -5347,7 +5348,8 @@
       "APPROVED": "Approved",
       "SUSPENDED": "Suspended",
       "REJECTED": "Rejected",
-      "CHANGES": "Changes to public ones"
+      "CHANGES": "Changes to public ones",
+      "REVIEWS": "Reported reviews"
     }
   },
   "microsite": {
@@ -13516,5 +13518,51 @@
     "empty": "An empty album is not shown on the page.",
     "play": "Play: {title}",
     "all": "Show all {count}"
+  },
+  "reviews": {
+    "title": "How did it go?",
+    "write": "Leave a rating",
+    "change": "Change",
+    "rating": "Rating",
+    "words": "What was good, what could be better (optional)",
+    "privateFirst": "Only the vendor reads this. It is public only if you tick the box below.",
+    "consent": "I agree that the rating and my words are shown on the vendor's public profile. I can change my mind at any time.",
+    "name": "Name to show",
+    "save": "Save",
+    "answer": "The vendor's answer",
+    "how": "The average of the public ratings. Private and hidden ones are not counted.",
+    "standing": {
+      "private": "Only the vendor sees it.",
+      "public": "Shown on the public profile.",
+      "checked": "Hidden for now while we look into a report.",
+      "hidden": "Hidden by an administrator. The vendor still sees it."
+    },
+    "report": {
+      "title": "Report a review",
+      "means": "An administrator reads it. A bad rating alone is no reason to remove a review.",
+      "why": "What is wrong?",
+      "sent": "Reported"
+    },
+    "vendor": {
+      "title": "Reviews",
+      "subtitle": "What clients said after a finished job. You can answer or report, but not delete.",
+      "none": "No reviews yet. A client can leave one once the agreed date has passed.",
+      "average": "Public average {average} from {n} ratings",
+      "reply": "Reply",
+      "answerPublic": "The answer is public, under the review.",
+      "answerPrivate": "Only the client sees the answer.",
+      "state": {
+        "PUBLIC": "Public",
+        "PRIVATE": "Private",
+        "CHECKED": "Being checked",
+        "HIDDEN": "Hidden"
+      }
+    },
+    "admin": {
+      "none": "No reported reviews.",
+      "why": "Reports: {n}",
+      "keep": "Keep it",
+      "hide": "Hide it"
+    }
   }
 }

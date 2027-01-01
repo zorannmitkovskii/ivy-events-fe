@@ -132,9 +132,7 @@
         <ul v-else class="reviews">
           <li v-for="review in reviews" :key="review.id">
             <div class="review-head">
-              <span class="stars" :aria-label="t('vendorProfile.stars', { n: review.rating })">
-                {{ '★'.repeat(review.rating) }}<span class="dim">{{ '★'.repeat(5 - review.rating) }}</span>
-              </span>
+              <ReviewStars :rating="review.rating" />
               <span class="author">{{ review.authorName || t('vendorProfile.anonymous') }}</span>
               <!-- Said out loud which reviews a person vouched for rather than
                    the system verifying a booking. -->
@@ -146,11 +144,13 @@
             <p v-if="review.vendorResponse" class="response">
               <strong>{{ vendor.name }}:</strong> {{ review.vendorResponse }}
             </p>
-            <button class="link-btn" @click="report(review)">{{ t('vendorProfile.report') }}</button>
+            <span v-if="reported.has(review.id)" role="status">{{ t('reviews.report.sent') }}</span>
+            <button v-else-if="signedIn" type="button" class="link-btn" @click="reporting = review.id">{{ t('vendorProfile.report') }}</button>
           </li>
         </ul>
 
-        <p v-if="rating?.howCalculated" class="how">{{ rating.howCalculated }}</p>
+        <p v-if="reviews.length" class="how">{{ t('reviews.how') }}</p>
+        <ReviewReport :review-id="reporting" @close="reporting = ''" @sent="(id) => { reported.add(id); reporting = '' }" />
       </section>
     </article>
   </div>
@@ -161,12 +161,14 @@ import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { vendorDirectoryService, vendorReviewService } from '@/services/vendorDirectory.service'
+import { vendorDirectoryService } from '@/services/vendorDirectory.service'
 import { inquiriesService } from '@/services/inquiries.service'
 import { isAuthenticated } from '@/services/auth.service'
 import { eventsService } from '@/services/events.service'
 import { vendorSearchEvent } from '@/composables/useVendorSearch'
 import ServicePrices from '@/components/vendor/ServicePrices.vue'
+import ReviewStars from '@/components/deals/ReviewStars.vue'
+import ReviewReport from '@/components/vendor/ReviewReport.vue'
 import DateAvailability from '@/components/vendor/DateAvailability.vue'
 import PublicInquiryForm from '@/components/vendor/PublicInquiryForm.vue'
 import { publicImageUrl } from '@/utils/publicImage'
@@ -333,14 +335,8 @@ const detailFields = computed(() => {
     !SHOWN_ELSEWHERE.includes(field.key) && vendor.value.values[field.key])
 })
 
-async function report(review) {
-  try {
-    await vendorReviewService.report(review.id)
-    await loadReviews()
-  } catch {
-    // Reporting while signed out is the ordinary case; nothing useful to say.
-  }
-}
+const reporting = ref('')
+const reported = reactive(new Set())
 
 function mediaSrc(key) {
   return publicImageUrl(key)
@@ -389,8 +385,6 @@ function readable(value) {
 .reviews { list-style: none; margin: 0; padding: 0; }
 .reviews li { padding: 14px 0; border-bottom: 1px solid #f0eee8; }
 .review-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.stars { color: #b8954e; letter-spacing: 1px; }
-.stars .dim { color: #ddd8cf; }
 .author { font-weight: 600; font-size: 14px; }
 .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #f0efe9; color: #6b6b6b; }
 .review-text { margin: 6px 0 0; }

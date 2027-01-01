@@ -152,26 +152,26 @@ export const vendorApplicationService = {
   },
 };
 
-/** Reviews from the couple's and the vendor's side. */
+/** Reviews from the vendor's, a reader's and the administrator's side; the client's are with the booking. */
 export const vendorReviewService = {
-  reviewable(eventId) {
-    return api.get(`/events/${encodeURIComponent(eventId)}/reviewable-vendors`);
+  mine() {
+    return api.get("/vendor-portal/reviews");
   },
 
-  submit(eventId, { bookingId, authorName, rating, comment }) {
-    return api.post(`/events/${encodeURIComponent(eventId)}/reviews`,
-      { bookingId, authorName, rating, comment });
-  },
-
-  edit(reviewId, { rating, comment }) {
-    return api.put(`/reviews/${encodeURIComponent(reviewId)}`, { rating, comment });
-  },
-
+  /** Empty words take the answer back. */
   respond(reviewId, response) {
-    return api.post(`/reviews/${encodeURIComponent(reviewId)}/response`, { response });
+    return api.put(`/vendor-portal/reviews/${encodeURIComponent(reviewId)}/response`, { response });
   },
 
-  report(reviewId) {
-    return api.post(`/reviews/${encodeURIComponent(reviewId)}/report`);
+  report(reviewId, reason) {
+    return api.post(`/reviews/${encodeURIComponent(reviewId)}/report`, { reason });
+  },
+
+  reported() {
+    return api.get("/reviews/queue");
+  },
+
+  moderate(reviewId, decision, note) {
+    return api.post(`/reviews/${encodeURIComponent(reviewId)}/moderate`, { decision, note });
   },
 };

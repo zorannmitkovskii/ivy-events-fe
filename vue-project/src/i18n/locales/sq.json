@@ -5238,7 +5238,8 @@
       "VENDOR_RESULTS_EXPORTED": "U shkarkuan shumat e ofruesit",
       "VENDOR_MESSAGE_SENT": "U dërgua mesazh i gatshëm",
       "VENDOR_MESSAGE_SCHEDULED": "U planifikua mesazh për klientin",
-      "VENDOR_MESSAGE_CALLED_OFF": "U anulua mesazhi i planifikuar"
+      "VENDOR_MESSAGE_CALLED_OFF": "U anulua mesazhi i planifikuar",
+      "VENDOR_REVIEW_CHANGED": "Vlerësimi u ndryshua"
     },
     "entities": {
       "event": "Ngjarje",
@@ -5347,7 +5348,8 @@
       "APPROVED": "Të miratuar",
       "SUSPENDED": "Të pezulluar",
       "REJECTED": "Të refuzuar",
-      "CHANGES": "Ndryshime te të publikuarit"
+      "CHANGES": "Ndryshime te të publikuarit",
+      "REVIEWS": "Vlerësime të raportuara"
     }
   },
   "microsite": {
@@ -13516,5 +13518,51 @@
     "empty": "Albumi bosh nuk shfaqet në faqe.",
     "play": "Luaje: {title}",
     "all": "Shfaqi të gjitha {count}"
+  },
+  "reviews": {
+    "title": "Si shkoi?",
+    "write": "Lini vlerësim",
+    "change": "Ndrysho",
+    "rating": "Vlerësimi",
+    "words": "Çfarë ishte mirë, çfarë mund të ishte më mirë (sipas dëshirës)",
+    "privateFirst": "Këtë e lexon vetëm ofruesi. Bëhet publike vetëm nëse shënoni kutinë më poshtë.",
+    "consent": "Pajtohem që vlerësimi dhe fjalët e mia të shfaqen në profilin publik të ofruesit. Mund të ndryshoj mendje në çdo kohë.",
+    "name": "Emri që shfaqet",
+    "save": "Ruaj",
+    "answer": "Përgjigjja e ofruesit",
+    "how": "Mesatarja e vlerësimeve publike. Ato private dhe të fshehura nuk llogariten.",
+    "standing": {
+      "private": "E sheh vetëm ofruesi.",
+      "public": "Shfaqet në profilin publik.",
+      "checked": "Përkohësisht e fshehur derisa ta shqyrtojmë raportimin.",
+      "hidden": "E fshehur nga administratori. Ofruesi ende e sheh."
+    },
+    "report": {
+      "title": "Raporto vlerësimin",
+      "means": "E lexon administratori. Një vlerësim i dobët nuk është vetvetiu arsye për heqje.",
+      "why": "Çfarë nuk është në rregull?",
+      "sent": "U raportua"
+    },
+    "vendor": {
+      "title": "Vlerësime",
+      "subtitle": "Çfarë thanë klientët pas punës së përfunduar. Mund të përgjigjeni ose raportoni, por jo të fshini.",
+      "none": "Ende nuk ka vlerësime. Klienti mund të lërë vlerësim pasi të kalojë termini i rënë dakord.",
+      "average": "Mesatarja publike {average} nga {n} vlerësime",
+      "reply": "Përgjigju",
+      "answerPublic": "Përgjigjja shihet publikisht, nën vlerësim.",
+      "answerPrivate": "Përgjigjen e sheh vetëm klienti.",
+      "state": {
+        "PUBLIC": "Publik",
+        "PRIVATE": "Privat",
+        "CHECKED": "Në shqyrtim",
+        "HIDDEN": "I fshehur"
+      }
+    },
+    "admin": {
+      "none": "Nuk ka vlerësime të raportuara.",
+      "why": "Raportime: {n}",
+      "keep": "Lëre",
+      "hide": "Fshihe"
+    }
   }
 }

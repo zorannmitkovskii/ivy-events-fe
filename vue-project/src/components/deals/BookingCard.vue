@@ -45,6 +45,8 @@
 
     <ClientDelivery v-if="side === 'client' && booking.vendorConfirmedAt && !ended" :of="booking.id" :read="readDelivery" :reply="replyDelivery" />
 
+    <ClientReview v-if="side === 'client' && booking.vendorConfirmedAt && !ended && over" :booking-id="booking.id" />
+
     <BookingAmounts v-if="booking.clientConfirmedAt && !ended" :booking-id="booking.id" :side="side" />
 
     <BookingPapers v-if="booking.clientConfirmedAt && (side === 'client' || can('vendor:quotes'))" :booking-id="booking.id" :side="side" />
@@ -90,6 +92,7 @@ import { useI18n } from 'vue-i18n'
 import BookingAmounts from '@/components/deals/BookingAmounts.vue'
 import BookingPapers from '@/components/deals/BookingPapers.vue'
 import ClientDelivery from '@/components/deals/ClientDelivery.vue'
+import ClientReview from '@/components/deals/ClientReview.vue'
 import DateChanges from '@/components/deals/DateChanges.vue'
 import SharedProgress from '@/components/deals/SharedProgress.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -133,6 +136,7 @@ const stageLabel = computed(() => (!ended.value && !props.booking.vendorConfirme
   : t(`deals.stage.${props.booking.stage || 'TENTATIVE'}`)))
 const heldUntil = computed(() => (!ended.value && !props.booking.vendorConfirmedAt && props.booking.holdUntil && !props.booking.holdReleasedAt
   ? momentText(props.booking.holdUntil, locale.value) : ''))
+const over = computed(() => new Date(props.booking.endsAt || props.booking.startsAt) < Date.now())
 const soon = computed(() => new Date(props.booking.startsAt) - Date.now() < CRITICAL_DAYS * DAY_MS)
 const left = (item) => Number(item.amountDue) - Number(item.amountPaid)
 const rowsOf = (response) => [response?.data, response].find(Array.isArray) ?? []

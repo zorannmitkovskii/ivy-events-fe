@@ -487,6 +487,7 @@ const routes = [
           { path: "agencies", name: "vendor.agencies", component: () => import("@/pages/vendorDashboard/VendorAgenciesPage.vue") },
           { path: "application", name: "vendor.application", component: () => import("@/pages/vendorDashboard/VendorApplicationPage.vue") },
           { path: "microsite", name: "vendor.microsite", component: () => import("@/pages/vendorDashboard/VendorMicrositePage.vue") },
+          { path: "reviews", name: "vendor.reviews", component: () => import("@/pages/vendorDashboard/VendorReviewsPage.vue") },
           { path: "calendar", name: "vendor.calendar", component: VendorCalendarPage },
           { path: "work", name: "vendor.work", component: () => import("@/pages/vendorDashboard/VendorWorkPage.vue") },
           // One job; no tab of its own, and the server tells who may open it (VD-52).

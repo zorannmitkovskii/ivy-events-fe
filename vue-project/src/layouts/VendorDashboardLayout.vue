@@ -96,6 +96,7 @@ const icons = {
   'vendor.packages': DashIcons.budget,
   'vendor.profile': DashIcons.guests,
   'vendor.microsite': DashIcons.link,
+  'vendor.reviews': DashIcons.messages,
   'vendor.team': DashIcons.team,
   'vendor.insights': DashIcons.reports,
   'vendor.plan': DashIcons.budget,

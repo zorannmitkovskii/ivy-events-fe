@@ -22,6 +22,7 @@
     </nav>
 
     <VendorChangesQueue v-if="status === 'CHANGES'" @count="waitingChanges = $event" />
+    <ReportedReviews v-else-if="status === 'REVIEWS'" />
     <p v-else-if="loading" class="state">{{ t('directory.loading') }}</p>
     <p v-else-if="!items.length" class="state">{{ t(status === 'SUBMITTED' ? 'vendorQueue.empty' : 'vendorQueue.emptyStatus') }}</p>
 
@@ -119,6 +120,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
+import ReportedReviews from '@/components/admin/ReportedReviews.vue'
 import VendorChangesQueue from '@/components/admin/VendorChangesQueue.vue'
 import VendorDecisionLog from '@/components/admin/VendorDecisionLog.vue'
 import VendorOwnerForm from '@/components/admin/VendorOwnerForm.vue'
@@ -128,7 +130,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const STATUSES = ['SUBMITTED', 'CHANGES', 'CHANGES_REQUESTED', 'DRAFT', 'APPROVED', 'SUSPENDED', 'REJECTED']
+const STATUSES = ['SUBMITTED', 'CHANGES', 'CHANGES_REQUESTED', 'DRAFT', 'APPROVED', 'SUSPENDED', 'REJECTED', 'REVIEWS']
 
 /** What can be decided from each status. The rest wait for the vendor. */
 const DECISIONS = {
