@@ -62,7 +62,8 @@
       </div>
     </section>
 
-    <MicrositeExtras :tags="tags" :posts="relatedPosts" :links="links" />
+    <MicrositeAlbums :albums="albums" />
+    <MicrositeExtras :tags="tags" :posts="relatedPosts" :links="looseLinks" />
 
     <MicrositeContact
       id="ms-contact"
@@ -82,6 +83,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MicrositeContact from './MicrositeContact.vue'
+import MicrositeAlbums from './MicrositeAlbums.vue'
 import MicrositeExtras from './MicrositeExtras.vue'
 import MicrositeFoot from './MicrositeFoot.vue'
 import { MICROSITE_PROPS, photoStyle, useMicrosite } from './useMicrosite'
@@ -90,7 +92,7 @@ const props = defineProps(MICROSITE_PROPS)
 const { t } = useI18n()
 
 const {
-  content, vendor, say, links, hero, gallery, services, faq,
+  content, vendor, say, albums, looseLinks, hero, gallery, services, faq,
   intro, place, tags, relatedPosts, number, kind,
 } = useMicrosite(props)
 

@@ -129,6 +129,19 @@
 .vms .ms-list a { display: block; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
 .vms .ms-list small { display: block; font-size: 11px; opacity: .7; letter-spacing: .08em; text-transform: uppercase; }
 
+.vms .ms-albums { padding: 60px 0 0; }
+.vms .ms-albums article + article { margin-top: 48px; }
+.vms .ms-albums h2 { margin-bottom: 18px; font-size: clamp(24px, 3vw, 36px); }
+.vms .ms-album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 46%), 1fr)); gap: 10px; margin-bottom: 14px; }
+.vms .ms-album-grid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.vms .ms-albums .line-button { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.vms .ms-video { margin: 0 0 14px; }
+.vms .ms-video iframe, .vms .ms-video button { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #16211b; color: #fff; cursor: pointer; }
+.vms .ms-video button span { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #ffffff24; font-size: 20px; }
+.vms .ms-video button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.vms .ms-video figcaption { padding-top: 8px; font-size: 14px; }
+.vms .ms-video a { display: inline-block; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+
 /* ── Класичен ────────────────────────────────────────────────── */
 .vms.classic { background: #fbfaf6; color: #203e30; --accent: #1d4533; }
 .vms.classic .site-nav { border-bottom: 1px solid #e6e9df; }
@@ -310,7 +323,7 @@
   .vms .section-inner { width: calc(100% - 44px); }
   .vms .site-foot { flex-direction: column; align-items: flex-start; padding: 24px; }
   .vms .ms-form .inquiry-form { padding: 21px; }
-  .vms.classic .hero, .vms.classic .split-title, .vms .contact-grid, .vms.gallery .offer,
+  .vms.classic .hero, .vms.classic .split-title, .vms:is(.classic, .gallery, .scene, .textual) .contact-grid, .vms.gallery .offer,
   .vms.scene .chapter, .vms.textual .folio-layout { grid-template-columns: 1fr; }
   .vms.classic .hero-copy { padding: 58px 26px 48px; }
   .vms.classic .hero-copy h1 { font-size: 55px; }

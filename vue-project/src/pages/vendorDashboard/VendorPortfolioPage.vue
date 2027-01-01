@@ -43,7 +43,7 @@
           <option value="AUDIO">{{ t('vendorPortal.mediaKind.AUDIO') }}</option>
         </select>
         <input v-model="draft.title" :placeholder="t('vendorPortal.mediaTitle')" />
-        <input v-model="draft.url" :placeholder="t('vendorPortal.mediaUrl')" type="url" required />
+        <input v-model="draft.url" :placeholder="t('vendorPortal.mediaUrl')" inputmode="url" required />
         <button class="btn-primary" type="submit" :disabled="busy">
           {{ t('vendorPortal.addLink') }}
         </button>
@@ -121,6 +121,8 @@
         <button type="button" class="words-cancel" @click="words = null">{{ t('vendorPortal.cancel') }}</button></div>
     </form>
 
+    <PortfolioAlbums :items="items" :locked="locked" />
+
     <!-- Opened from a tile: the full picture, and the arrows to walk the grid. -->
     <div v-if="lightbox !== null" class="lightbox" role="dialog" aria-modal="true" @click.self="closeLightbox">
       <button class="lb-close" :aria-label="t('vendorPortal.close')" @click="closeLightbox">×</button>
@@ -146,6 +148,7 @@
 <script setup>
 import { getErrorMessage } from "@/services/apiError";
 import PageHeader from '@/components/ui/PageHeader.vue'
+import PortfolioAlbums from '@/components/vendor/PortfolioAlbums.vue'
 import { computed, onMounted, onBeforeUnmount, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useVendorProfile } from "@/composables/useVendorProfile";

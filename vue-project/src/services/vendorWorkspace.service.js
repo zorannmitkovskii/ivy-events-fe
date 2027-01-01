@@ -131,6 +131,15 @@ export const vendorWorkspaceService = {
     return api.put(`/vendor-portal/media/${encodeURIComponent(mediaId)}/cover`);
   },
 
+  albums() {
+    return api.get("/vendor-portal/albums");
+  },
+
+  /** Saved whole, as shown: an album left out is gone, its pictures stay. */
+  saveAlbums(albums) {
+    return api.put("/vendor-portal/albums", { albums });
+  },
+
   profile() {
     return api.get("/vendor-portal/profile");
   },

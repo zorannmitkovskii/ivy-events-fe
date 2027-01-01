@@ -47,6 +47,14 @@ export function useMicrosite(props) {
   const images = computed(() => (props.media ?? []).filter((item) => item.kind === 'IMAGE'))
   const links = computed(() => (props.media ?? []).filter((item) => item.kind !== 'IMAGE'))
 
+  /** By theme, as the vendor sorted them; what is in an album is not listed a second time (VD-68). */
+  const albums = computed(() => (props.albums ?? []).map((album) => ({
+    ...album,
+    images: images.value.filter((item) => album.mediaIds.includes(item.id)),
+    links: links.value.filter((item) => album.mediaIds.includes(item.id)),
+  })).filter((album) => album.images.length || album.links.length))
+  const looseLinks = computed(() => links.value.filter((item) => !albums.value.some((album) => album.mediaIds.includes(item.id))))
+
   const byId = computed(() => new Map(images.value.map((item) => [item.id, item])))
   const imageUrl = (mediaId) => byId.value.get(mediaId)?.url ?? ''
 
@@ -92,7 +100,7 @@ export function useMicrosite(props) {
 
   return {
     model, content, vendor, show, say,
-    images, links, imageUrl, hero, heroImage, gallery, services, faq, eventTypes,
+    images, links, albums, looseLinks, imageUrl, hero, heroImage, gallery, services, faq, eventTypes,
     chapters, steps, intro, place, email, tags, relatedPosts, number, kind, tagline,
   }
 }
@@ -106,6 +114,7 @@ export function photoStyle(url) {
 export const MICROSITE_PROPS = {
   vendor: { type: Object, required: true },
   media: { type: Array, default: () => [] },
+  albums: { type: Array, default: () => [] },
   /** The microsite's content, gaps already filled by the server. */
   content: { type: Object, default: () => ({}) },
   /** The profile's public extras: tagline, contact, service area. */

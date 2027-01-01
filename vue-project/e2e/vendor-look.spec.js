@@ -58,12 +58,18 @@ for (const width of [1280, 390]) {
 
   test(`every look shows the same pictures and words in the private preview (${width})`, async ({ page }) => {
     const sent = await open(page, width, '/mk/vendor/microsite/preview')
-    for (const model of ['classic', 'gallery', 'textual']) {
+    for (const model of ['classic', 'gallery', 'scene', 'textual']) {
       await page.locator('.themes button').nth(['classic', 'gallery', 'scene', 'textual'].indexOf(model)).click()
       const site = page.locator(`[data-model="${model}"]`)
       await expect(site.getByRole('heading', { level: 1 })).toContainText('Моменти')
-      await expect(site).toContainText('Свадби')
-      await expect(site.locator('.photo').first()).toBeVisible()
+      // The scene tells a story in chapters; it lists neither services nor the gallery.
+      if (model !== 'scene') {
+        await expect(site).toContainText('Свадби')
+        await expect(site.locator('.photo').first()).toBeVisible()
+      }
+      // The page hides what sticks out, so the form is measured itself.
+      const form = await site.locator('.ms-form').boundingBox()
+      if (form) expect(form.x + form.width).toBeLessThanOrEqual(width)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
     }
     expect(sent).toEqual([])

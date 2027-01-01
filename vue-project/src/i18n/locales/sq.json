@@ -13487,5 +13487,16 @@
     "waiting": "Ke ndryshime që vizitorët ende nuk i shohin.",
     "publish": "Publiko ndryshimet",
     "publishAsk": "Vizitorët menjëherë do ta shohin faqen si në pamjen paraprake. Adresa mbetet e njëjtë."
+  },
+  "micrositeAlbums": {
+    "title": "Albumet",
+    "hint": "Renditi punët sipas temës, p.sh. „Dasma“ ose „Portrete“. Shfaqen në mikro-sajt.",
+    "new": "Album i ri",
+    "name": "Emri i albumit",
+    "add": "Shto album",
+    "remove": "Hiqe",
+    "empty": "Albumi bosh nuk shfaqet në faqe.",
+    "play": "Luaje: {title}",
+    "all": "Shfaqi të gjitha {count}"
   }
 }

@@ -24,13 +24,7 @@
       </div>
       <div v-if="links.length">
         <h2>{{ t('microsite.site.listen') }}</h2>
-        <ul class="ms-list">
-          <li v-for="item in links" :key="item.id">
-            <a :href="item.url" target="_blank" rel="noopener">
-              <small>{{ t(`vendorPortal.mediaKind.${item.kind}`) }}</small>{{ item.title || item.url }}
-            </a>
-          </li>
-        </ul>
+        <MicrositeVideo v-for="item in links" :key="item.id" :item="item" />
       </div>
     </div>
   </section>
@@ -39,6 +33,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import MicrositeVideo from './MicrositeVideo.vue'
 
 defineProps({
   tags: { type: Array, default: () => [] },

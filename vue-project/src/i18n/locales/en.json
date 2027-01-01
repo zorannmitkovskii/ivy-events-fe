@@ -13487,5 +13487,16 @@
     "waiting": "You have changes visitors do not see yet.",
     "publish": "Publish the changes",
     "publishAsk": "Visitors will at once see the page as in the preview. The address stays the same."
+  },
+  "micrositeAlbums": {
+    "title": "Albums",
+    "hint": "Sort the work by theme, such as “Weddings” or “Portraits”. They appear on the microsite.",
+    "new": "New album",
+    "name": "Album name",
+    "add": "Add an album",
+    "remove": "Remove",
+    "empty": "An empty album is not shown on the page.",
+    "play": "Play: {title}",
+    "all": "Show all {count}"
   }
 }

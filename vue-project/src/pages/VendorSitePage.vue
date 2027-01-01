@@ -19,6 +19,7 @@
       v-else-if="vendor"
       :vendor="vendor"
       :media="media"
+      :albums="albums"
       :content="content"
       :theme="theme"
       :details="details"
@@ -44,6 +45,7 @@ const route = useRoute()
 
 const vendor = ref(null)
 const media = ref([])
+const albums = ref([])
 const content = ref({})
 const theme = ref('CLASSIC')
 const loading = ref(true)
@@ -111,6 +113,7 @@ onMounted(async () => {
     }
     theme.value = view.theme || 'CLASSIC'
     media.value = view.media ?? []
+albums.value = view.albums ?? []
     content.value = view.content ?? {}
     details.value = view.details ?? {}
     sections.value = view.sections ?? {}
