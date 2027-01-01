@@ -159,7 +159,7 @@
 <script setup>
 import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { vendorDirectoryService, vendorReviewService } from '@/services/vendorDirectory.service'
 import { inquiriesService } from '@/services/inquiries.service'
@@ -171,9 +171,11 @@ import DateAvailability from '@/components/vendor/DateAvailability.vue'
 import PublicInquiryForm from '@/components/vendor/PublicInquiryForm.vue'
 import { publicImageUrl } from '@/utils/publicImage'
 import { applySeo } from '@/composables/useDocumentSeo'
+import { SITE_NAME } from '@/composables/useSeo'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 
 const lang = computed(() => route.params.lang || 'mk')
 
@@ -262,6 +264,7 @@ async function load() {
   try {
     const response = await vendorDirectoryService.bySlug(route.params.slug, lang.value)
     vendor.value = response?.data ?? response
+    if (movedOn()) return
     applyMetadata()
     await loadReviews()
   } catch (e) {
@@ -271,9 +274,21 @@ async function load() {
     const status = e?.status ?? e?.response?.status
     if (status === 410 || e?.errorCode === 'VENDOR_UNAVAILABLE') unavailable.value = true
     else notFound.value = true
+    // Nobody is here, and a search engine is told so (VD-70).
+    applySeo({ title: SITE_NAME, noindex: true, type: 'website' })
   } finally {
     loading.value = false
   }
+}
+
+/** An address from before, or another trade in it: the same vendor, under the one address they have now. */
+function movedOn() {
+  const category = (vendor.value?.type || 'OTHER').toLowerCase().replace(/_/g, '-')
+  const slug = vendor.value?.slug
+  if (!slug || (slug === route.params.slug && category === route.params.category)) return false
+  const same = slug === route.params.slug
+  router.replace({ name: route.name, params: { ...route.params, category, slug }, query: route.query })
+  return !same
 }
 
 async function loadReviews() {

@@ -33,15 +33,16 @@
 import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import VendorMicrosite from '@/components/vendor/VendorMicrosite.vue'
 import { api } from '@/services/api'
-import { applySeo } from '@/composables/useDocumentSeo'
+import { applySeo, setNoindex } from '@/composables/useDocumentSeo'
 import { SITE_NAME } from '@/composables/useSeo'
 import { resolveVendorHost } from '@/services/vendorHost'
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 
 const vendor = ref(null)
 const media = ref([])
@@ -86,7 +87,7 @@ function unwrap(response) {
 onMounted(async () => {
   // The slug comes from the hostname in production and from the path in local
   // development, where there is no wildcard DNS to resolve one.
-  const { host, slug } = resolveVendorHost(route.params.slug)
+  const { host, slug, platformDomain, viaHost } = resolveVendorHost(route.params.slug)
 
   if (!slug) {
     missing.value = true
@@ -99,6 +100,15 @@ onMounted(async () => {
     if (!view?.profile) {
       missing.value = true
       return
+    }
+
+    // An address from before: the page moves to the one they have now (VD-70).
+    if (view.slug && view.slug !== slug && host.endsWith(`.${platformDomain}`)) {
+      if (viaHost) {
+        window.location.replace(`https://${view.slug}.${platformDomain}/${lang.value}`)
+        return
+      }
+      router.replace({ params: { ...route.params, slug: view.slug }, query: route.query })
     }
 
     // One answer carries the whole page. The server decides what this
@@ -129,6 +139,7 @@ albums.value = view.albums ?? []
       error.value = getErrorMessage(e)
     }
   } finally {
+    if (missing.value) setNoindex(true)
     loading.value = false
   }
 })

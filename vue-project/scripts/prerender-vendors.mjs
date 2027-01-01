@@ -24,7 +24,7 @@
 import { LANGUAGES, getJson, readTemplate, renderHtml, settings, writePage } from './prerender-shared.mjs'
 
 /** How many vendors to fetch per directory page while walking the list. */
-const PAGE_SIZE = 100
+const PAGE_SIZE = 48
 
 const { apiBase, outDir } = settings()
 
@@ -71,8 +71,9 @@ async function fetchAllVendors() {
     const content = body?.data?.content ?? []
     all.push(...content)
 
-    if (content.length < PAGE_SIZE) break
+    // The server decides how long a page is; asked for more it gives less, which is not the end of the list.
     page++
+    if (page >= (body?.data?.totalPages ?? 0)) break
   }
   return all.filter(vendor => vendor.slug)
 }

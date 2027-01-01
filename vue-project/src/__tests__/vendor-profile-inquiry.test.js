@@ -27,7 +27,7 @@ vi.mock('@/services/publicCatalog.service', () => ({
 }))
 vi.mock('vue-router', async () => ({
   ...(await vi.importActual('vue-router')),
-  useRoute: () => ({ params: { lang: 'en', slug: 'studio' }, query: {} }),
+  useRoute: () => ({ params: { lang: 'en', category: 'photography', slug: 'studio' }, query: {} }),
 }))
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
