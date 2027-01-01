@@ -27,15 +27,18 @@ export const DEFAULT_CURRENCY = 'MKD'
  * <p>Chrome ships no Macedonian locale data, and without it Intl prints US
  * grouping and "MKD" on a Macedonian page. The denar is then spelled out by
  * hand — the same fallback the vendor microsite uses.
+ *
+ * @param cents two decimals where the amount has them
  */
-export function formatMoney(amount, currency = DEFAULT_CURRENCY, locale = 'mk') {
+export function formatMoney(amount, currency = DEFAULT_CURRENCY, locale = 'mk', { cents = false } = {}) {
   const value = Number(amount) || 0
+  const digits = cents && !Number.isInteger(value) ? 2 : 0
   const code = currency || DEFAULT_CURRENCY
   try {
     if (code === DEFAULT_CURRENCY && !Intl.NumberFormat.supportedLocalesOf([locale]).length) {
-      return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(value)} ${String(locale).startsWith('sq') ? 'den' : 'ден.'}`
+      return `${new Intl.NumberFormat('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)} ${String(locale).startsWith('sq') ? 'den' : 'ден.'}`
     }
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(value)
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: code, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
   } catch {
     return `${value} ${code}`
   }

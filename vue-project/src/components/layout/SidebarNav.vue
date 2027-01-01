@@ -92,6 +92,7 @@
 </template>
 
 <script setup>
+import { useAgencyRole } from '@/composables/useAgencyRole'
 import { computed, ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -140,6 +141,7 @@ const hasPackage = (type) => !!eventPackages.packages?.includes(type)
 const hasInvPremium = computed(() => hasPackage('INV_PREMIUM'))
 // Agency staff work for an agency, whose plan is the agency's — the couple's
 // Premium upsell on every event screen was an offer they cannot act on.
+const { seesAmounts } = useAgencyRole()
 const isAgencyStaff = computed(() => hasRole('AGENCY') || hasRole('AGENCY_MEMBER'))
 // Offered once it is known that the event does not have it.
 const sold = ref([])
@@ -173,6 +175,7 @@ const allNavItems = [
   { key: 'tasks', group: 'plan', path: 'tasks', labelKey: 'sidebar.tasks', icon: DashIcons.tasks },
   { key: 'calendar', group: 'plan', path: 'calendar', labelKey: 'sidebar.calendar', icon: DashIcons.calendar },
   { key: 'budget', group: 'plan', path: 'budget', labelKey: 'sidebar.budget', icon: DashIcons.budget },
+  { key: 'finance', group: 'plan', path: 'finance', labelKey: 'sidebar.finance', icon: DashIcons.budget },
   { key: 'moodboard', group: 'plan', path: 'moodboard', labelKey: 'sidebar.moodboard', icon: DashIcons.gallery },
   { key: 'quotes', group: 'plan', path: 'quotes', labelKey: 'sidebar.vendors', icon: DashIcons.vendors },
   { key: 'catering', group: 'plan', path: 'catering', labelKey: 'sidebar.catering', icon: DashIcons.catering },
@@ -203,6 +206,8 @@ const navGroups = computed(() => {
     if (it.key === 'links') return !withoutInvitation.value
     // Approvals pass between a couple and its agency; without one there are none.
     // The agency's own papers; a client sees what is shared in their space (AG-80).
+    // What the client pays the agency and what it keeps: for who may see its amounts (AG-96).
+    if (it.key === 'finance') return isAgencyStaff.value && seesAmounts.value
     if (it.key === 'documents') return isAgencyStaff.value
     if (it.key === 'approvals') return isAgencyStaff.value || hasAgency.value
     return true
