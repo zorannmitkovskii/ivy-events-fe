@@ -23,6 +23,7 @@
       </section>
       <JobTasks v-if="job.firm || job.cancelled" :booking-id="id" :manages="job.manages" :open="!job.cancelled && !closed" :vendor-type="vendorType" />
       <JobDelivery v-if="(job.firm || job.cancelled) && (!job.cancelled || job.manages)" :key="id" :booking-id="id" :manages="job.manages" :open="!job.cancelled" :starts-at="job.startsAt" @closed="closed = $event" />
+      <JobMoney v-if="(job.firm || job.cancelled) && can('vendor:quotes')" :booking-id="id" :issuer="vendorName" />
       <JobForm :open="editing" :job="job" @close="editing = false" @saved="saved" />
       <BaseModal :open="calling" :title="t('job.callOff')" @close="calling = false">
         <form id="job-off" class="fields" @submit.prevent="callOff">
@@ -50,16 +51,19 @@ import JobCard from '@/components/vendor/job/JobCard.vue'
 import JobDay from '@/components/vendor/job/JobDay.vue'
 import JobDelivery from '@/components/vendor/job/JobDelivery.vue'
 import JobForm from '@/components/vendor/job/JobForm.vue'
+import JobMoney from '@/components/vendor/job/JobMoney.vue'
 import JobTasks from '@/components/vendor/job/JobTasks.vue'
 import { momentText } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
 import { saveBlob } from '@/composables/useGuestImport'
+import { usePrivileges } from '@/composables/usePrivileges'
 import { getErrorMessage } from '@/services/apiError'
 import { vendorJobsService } from '@/services/vendorJobs.service'
 import { vendorPortalService } from '@/services/vendorPortal.service'
 import { termText } from '@/utils/termText'
 
 const { t, locale } = useI18n()
+const { can } = usePrivileges()
 const route = useRoute()
 const router = useRouter()
 const id = computed(() => String(route.params.bookingId))
@@ -73,7 +77,12 @@ const calling = ref(false)
 const reason = ref('')
 /** Which ready list of work is offered first. */
 const vendorType = ref('')
-vendorPortalService.me().then((me) => { vendorType.value = (me?.data ?? me)?.type ?? '' }).catch(() => {})
+const vendorName = ref('')
+vendorPortalService.me().then((me) => {
+  const { type, name } = me?.data ?? me ?? {}
+  vendorType.value = type ?? ''
+  vendorName.value = name ?? ''
+}).catch(() => {})
 
 /** From two days before, as on the server; afterwards it stays to be read. */
 const EARLY = 2 * 24 * 3600 * 1000
