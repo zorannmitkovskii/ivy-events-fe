@@ -32,6 +32,7 @@
           <small v-else-if="row.advanceOutcome">{{ t(`serviceBudget.outcome.${row.advanceOutcome}`) }}</small>
           <p v-if="orderOf(row)" class="term" data-testid="work-order-state">{{ t('workOrder.name') }}: <b>{{ t(`workOrder.state.${orderOf(row).state}`) }}</b></p>
           <p v-if="orderOf(row)?.outdated && orderOf(row).token" class="warn">{{ t('workOrder.outdated') }}</p>
+          <ServiceChanges v-if="mayChange && orderOf(row)?.token" :event-id="eventId" :service-id="row.id" @changed="load" />
           <SharedProgress :progress="(desk.progress ?? []).filter((one) => one.serviceId === row.id)" />
           <p v-if="ratingOf(row)" class="term">{{ t('vendorRating.yours', ratingOf(row).marks) }}</p>
           <small>{{ t('vendorPrices.taken.on', { date: dayText(row.agreedOn, locale) }) }}</small>
@@ -85,6 +86,7 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
 import ServiceBookingDialog from '@/components/agency/ServiceBookingDialog.vue'
 import ServiceToBudgetDialog from '@/components/agency/ServiceToBudgetDialog.vue'
+import ServiceChanges from '@/components/agency/ServiceChanges.vue'
 import ServiceRatingDialog from '@/components/agency/ServiceRatingDialog.vue'
 import SharedProgress from '@/components/deals/SharedProgress.vue'
 import WorkOrderDialog from '@/components/agency/WorkOrderDialog.vue'

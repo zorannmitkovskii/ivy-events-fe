@@ -42,6 +42,11 @@ export const vendorJobsService = {
   changeMark: (bookingId, id, { shared, solved }) => list(api.put(`${job(bookingId)}/marks/${at(id)}`, { shared, solved })),
   removeMark: (bookingId, id) => list(api.del(`${job(bookingId)}/marks/${at(id)}`)),
 
+  /** An agency's order: the agency answers what is asked, and hears of a job called off in the same moment (VD-55). */
+  askChange: (bookingId, change) => one(api.post(`${job(bookingId)}/changes`, change)),
+  withdrawChange: (bookingId) => one(api.del(`${job(bookingId)}/changes`)),
+  callOff: (bookingId, reason) => one(api.post(`${job(bookingId)}/cancel`, { reason })),
+
   /** Orders agencies sent, in the calendar or not yet. */
   agencyOrders: () => list(api.get('/vendor-portal/agency-orders')),
   receive: (serviceId, form) => one(api.post(`/vendor-portal/agency-orders/${at(serviceId)}`, form)),

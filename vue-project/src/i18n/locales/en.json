@@ -5211,7 +5211,8 @@
       "vendor_invite_accepted": "Team invitation accepted",
       "VENDOR_JOB_WRITTEN": "Work order written",
       "VENDOR_JOB_RECEIVED": "Agency order received",
-      "VENDOR_JOB_TERM_FOLLOWED": "New term of the order taken"
+      "VENDOR_JOB_TERM_FOLLOWED": "New term of the order taken",
+      "VENDOR_JOB_CALLED_OFF": "Agency order called off"
     },
     "entities": {
       "event": "Event",
@@ -5556,7 +5557,24 @@
       }
     },
     "pdf": "Download PDF",
-    "pdfName": "Offer"
+    "pdfName": "Offer",
+    "change": {
+      "ask": "Suggest a change",
+      "hint": "What is agreed stands until the other side accepts the change.",
+      "youAsk": "You suggested a change. Waiting for an answer.",
+      "theyAsk": "The other side suggests a change",
+      "term": "Term",
+      "place": "Place",
+      "scope": "Scope",
+      "newPlace": "New place (if it changes)",
+      "newScope": "What changes in the service",
+      "answerBy": "Answer by (optional)",
+      "until": "Answer by {when}. Until then the old stands.",
+      "stands": "The old stands until there is an answer.",
+      "overdue": "The time to answer has passed. The old stands.",
+      "accept": "Accept the change",
+      "decline": "Keep it as it was"
+    }
   },
   "eventTransfer": {
     "title": "Hand the event to the client",
@@ -8528,7 +8546,11 @@
       "AGENCY_QUOTE_REFUSED": "The agency {who} did not choose your offer: {service}",
       "VENDOR_QUOTE_GIVEN": "{who} sent an offer: {service}",
       "VENDOR_QUOTE_DECLINED": "{who} cannot take the job: {service}",
-      "AGENCY_WORK_ORDER": "The agency {who} sent a work order: {service}"
+      "AGENCY_WORK_ORDER": "The agency {who} sent a work order: {service}",
+      "AGENCY_WORK_CANCELLED": "The agency {who} cancelled the service: {service}. The date is free.",
+      "AGENCY_CHANGE_ACCEPTED": "The agency {who} accepted the change: {service}",
+      "AGENCY_CHANGE_DECLINED": "The agency {who} did not accept the change: {service}",
+      "VENDOR_CHANGE_ASKED": "{who} asks to change the order: {service}"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -13147,7 +13169,10 @@
     "otherTerm": "The agency changed the term: {when}. Your calendar still has the old one.",
     "followTerm": "Put the new term in the calendar",
     "agencyWrites": "The agency writes the address, contact and duties. The team schedule is yours.",
-    "asksAgain": "After a change the team confirms the order again."
+    "asksAgain": "After a change the team confirms the order again.",
+    "changes": "Changes with the agency",
+    "callOff": "Call off this job",
+    "callOffMeans": "The date is freed and the agency learns at once that it needs somebody else. Finished tasks stay written."
   },
   "agencyOrders": {
     "title": "Work orders from agencies",

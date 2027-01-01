@@ -5211,7 +5211,8 @@
       "vendor_invite_accepted": "Ftesa për ekip u pranua",
       "VENDOR_JOB_WRITTEN": "U shkrua urdhri i punës",
       "VENDOR_JOB_RECEIVED": "U pranua urdhri nga agjencia",
-      "VENDOR_JOB_TERM_FOLLOWED": "U mor termini i ri i urdhrit"
+      "VENDOR_JOB_TERM_FOLLOWED": "U mor termini i ri i urdhrit",
+      "VENDOR_JOB_CALLED_OFF": "U anulua urdhri i agjencisë"
     },
     "entities": {
       "event": "Ngjarje",
@@ -5556,7 +5557,24 @@
       }
     },
     "pdf": "Shkarko PDF",
-    "pdfName": "Oferta"
+    "pdfName": "Oferta",
+    "change": {
+      "ask": "Propozo ndryshim",
+      "hint": "Ajo që është dakorduar vlen derisa pala tjetër ta pranojë ndryshimin.",
+      "youAsk": "Propozove ndryshim. Pritet përgjigje.",
+      "theyAsk": "Pala tjetër propozon ndryshim",
+      "term": "Termini",
+      "place": "Vendi",
+      "scope": "Vëllimi",
+      "newPlace": "Vendi i ri (nëse ndryshon)",
+      "newScope": "Çfarë ndryshon në shërbim",
+      "answerBy": "Përgjigje deri më (jo e detyrueshme)",
+      "until": "Përgjigje deri më {when}. Deri atëherë vlen e vjetra.",
+      "stands": "Derisa të ketë përgjigje, vlen e vjetra.",
+      "overdue": "Afati për përgjigje kaloi. Vlen e vjetra.",
+      "accept": "Pranoje ndryshimin",
+      "decline": "Mbaje si ishte"
+    }
   },
   "eventTransfer": {
     "title": "Dorëzoje ngjarjen te klienti",
@@ -8528,7 +8546,11 @@
       "AGENCY_QUOTE_REFUSED": "Agjencia {who} nuk e zgjodhi ofertën tuaj: {service}",
       "VENDOR_QUOTE_GIVEN": "{who} dërgoi ofertë: {service}",
       "VENDOR_QUOTE_DECLINED": "{who} nuk mund ta marrë punën: {service}",
-      "AGENCY_WORK_ORDER": "Agjencia {who} dërgoi urdhër pune: {service}"
+      "AGENCY_WORK_ORDER": "Agjencia {who} dërgoi urdhër pune: {service}",
+      "AGENCY_WORK_CANCELLED": "Agjencia {who} e anuloi shërbimin: {service}. Termini është i lirë.",
+      "AGENCY_CHANGE_ACCEPTED": "Agjencia {who} e pranoi ndryshimin: {service}",
+      "AGENCY_CHANGE_DECLINED": "Agjencia {who} nuk e pranoi ndryshimin: {service}",
+      "VENDOR_CHANGE_ASKED": "{who} kërkon ndryshim në urdhër: {service}"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -13147,7 +13169,10 @@
     "otherTerm": "Agjencia e ndryshoi terminin: {when}. Kalendari yt ka ende të vjetrin.",
     "followTerm": "Vendose terminin e ri në kalendar",
     "agencyWrites": "Adresën, kontaktin dhe detyrat i shkruan agjencia. Orari i ekipit është yti.",
-    "asksAgain": "Pas ndryshimit, ekipi e konfirmon përsëri urdhrin."
+    "asksAgain": "Pas ndryshimit, ekipi e konfirmon përsëri urdhrin.",
+    "changes": "Ndryshimet me agjencinë",
+    "callOff": "Anuloje angazhimin",
+    "callOffMeans": "Termini lirohet dhe agjencia mëson menjëherë se i duhet zëvendësim. Detyrat e kryera mbeten të shënuara."
   },
   "agencyOrders": {
     "title": "Urdhra pune nga agjencitë",

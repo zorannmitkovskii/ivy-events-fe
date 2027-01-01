@@ -125,3 +125,26 @@ test('a performer sees their own tasks first and opens the job (VD-53)', async (
   await page.getByTestId('my-task').getByRole('link').click()
   await expect(page.getByTestId('job-day')).toBeVisible()
 })
+
+test('the vendor asks the agency for a change and calls the job off with a reason (VD-55)', async ({ page }) => {
+  const agency = { serviceId: 's-1', agency: 'Агенција Сонце', event: 'Гала вечер', service: 'Фотографирање', version: 1, open: true, otherTerm: null }
+  const asked = { id: 'c-1', status: 'ASKED', askedBySide: 'VENDOR', startsAt: soon(4), endsAt: JOB.endsAt, wasStartsAt: JOB.startsAt, wasEndsAt: JOB.endsAt, place: 'Сала Езеро', wasPlace: 'Сала Арка', scope: 'И дрон', answerBy: soon(2), note: null }
+  const sent = await open(page, '/mk/vendor/jobs/b-1', { width: 390, job: { ...JOB, agency } })
+  await page.route('**/vendor-portal/jobs/b-1/changes', (route) => {
+    sent.push({ at: 'changes', body: route.request().postDataJSON() })
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { ...JOB, agency, changes: [asked] } }) })
+  })
+  await page.getByTestId('date-ask').click()
+  await expect(page.getByTestId('date-send')).toBeDisabled()
+  await page.getByTestId('change-place').fill('Сала Езеро')
+  await page.getByTestId('change-scope').fill('И дрон')
+  await page.getByTestId('date-send').click()
+  await expect(page.getByTestId('date-change-open')).toContainText('Сала Езеро')
+  expect(sent[0].body).toMatchObject({ startsAt: JOB.startsAt, endsAt: JOB.endsAt, place: 'Сала Езеро', scope: 'И дрон', answerBy: null })
+  await page.getByTestId('date-change-open').scrollIntoViewIfNeeded()
+  await shot(page, 'job-change')
+  await page.getByTestId('job-call-off').click()
+  await page.getByTestId('job-off-reason').fill('Болест')
+  await page.getByTestId('job-off-send').click()
+  await expect.poll(() => sent.at(-1)).toMatchObject({ at: '/vendor-portal/jobs/b-1/cancel', body: { reason: 'Болест' } })
+})

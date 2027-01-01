@@ -16,8 +16,23 @@
       <JobDay v-if="onTheDay" :key="id" :booking-id="id" :open="!job.cancelled" :agency="!!job.agency" />
       <JobCard :job="job" :busy="busy" @edit="editing = true" @attach="(file) => run(() => vendorJobsService.attach(id, file))"
         @detach="detach" @download="download" @confirm="run(() => vendorJobsService.confirm(id, job.stamp), true)" />
+      <section v-if="job.agency && job.firm && job.manages" class="job-card">
+        <h2>{{ t('job.changes') }}</h2>
+        <DateChanges :changes="job.changes" side="vendor" :term="job" :can-ask="job.agency.open" :busy="busy" @ask="(change) => run(() => vendorJobsService.askChange(id, change))" @answer="run(() => vendorJobsService.withdrawChange(id))" />
+        <button type="button" class="deal-btn deal-btn--quiet off" data-testid="job-call-off" @click="reason = ''; calling = true">{{ t('job.callOff') }}</button>
+      </section>
       <JobTasks v-if="job.firm || job.cancelled" :booking-id="id" :manages="job.manages" :open="!job.cancelled" :vendor-type="vendorType" />
       <JobForm :open="editing" :job="job" @close="editing = false" @saved="saved" />
+      <BaseModal :open="calling" :title="t('job.callOff')" @close="calling = false">
+        <form id="job-off" class="fields" @submit.prevent="callOff">
+          <p>{{ t('job.callOffMeans') }}</p>
+          <label>{{ t('deals.cancelReason') }}<textarea v-model.trim="reason" rows="3" maxlength="300" required data-testid="job-off-reason"></textarea></label>
+        </form>
+        <template #footer>
+          <button type="button" class="dialog-btn" @click="calling = false">{{ t('deals.keepBooking') }}</button>
+          <button type="submit" form="job-off" class="dialog-btn dialog-btn--main" :disabled="busy || !reason" data-testid="job-off-send">{{ t('job.callOff') }}</button>
+        </template>
+      </BaseModal>
     </template>
   </div>
 </template>
@@ -28,6 +43,8 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import DateChanges from '@/components/deals/DateChanges.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import JobCard from '@/components/vendor/job/JobCard.vue'
 import JobDay from '@/components/vendor/job/JobDay.vue'
 import JobForm from '@/components/vendor/job/JobForm.vue'
@@ -48,6 +65,8 @@ const job = ref(null)
 const error = ref('')
 const busy = ref(false)
 const editing = ref(false)
+const calling = ref(false)
+const reason = ref('')
 /** Which ready list of work is offered first. */
 const vendorType = ref('')
 vendorPortalService.me().then((me) => { vendorType.value = (me?.data ?? me)?.type ?? '' }).catch(() => {})
@@ -89,6 +108,11 @@ function saved(now) {
   editing.value = false
 }
 
+async function callOff() {
+  await run(() => vendorJobsService.callOff(id.value, reason.value))
+  calling.value = false
+}
+
 async function detach(file) {
   if (await confirmDialog(t('job.detachSure', { name: file.name }), { danger: true })) await run(() => vendorJobsService.detach(id.value, file.id))
 }
@@ -105,8 +129,9 @@ const back = () => (window.history.state?.back ? router.back() : router.push({ n
 </script>
 
 <style scoped src="@/components/vendor/job/job.css"></style>
+<style scoped src="@/components/deals/deals.css"></style>
 <style scoped>
 .job { display: grid; gap: 14px; max-width: 820px; }
 .job > p { margin: 0; }
-.back { justify-self: start; }
+.back, .off { justify-self: start; }
 </style>

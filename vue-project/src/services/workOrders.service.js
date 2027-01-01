@@ -17,6 +17,14 @@ export const workOrdersService = {
     return unwrap(await api.del(`${of(eventId)}/${encodeURIComponent(serviceId)}/work-order`))
   },
 
+  /** What the vendor asked to change; every answer gives the list again (VD-55). */
+  async changes(eventId, serviceId) {
+    return unwrap(await api.get(`${of(eventId)}/${encodeURIComponent(serviceId)}/changes`)) || []
+  },
+  async answerChange(eventId, serviceId, id, accept) {
+    return unwrap(await api.post(`${of(eventId)}/${encodeURIComponent(serviceId)}/changes/${encodeURIComponent(id)}`, { accept, note: null })) || []
+  },
+
   // The vendor's side: the link is all they have.
   async read(token) {
     return unwrap(await api.get(open(token)))
