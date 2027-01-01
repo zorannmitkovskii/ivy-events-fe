@@ -13119,7 +13119,8 @@
     "account": "Team account",
     "noAccount": "None",
     "accountHint": "With it they see their own jobs.",
-    "todo": "My tasks"
+    "todo": "My tasks",
+    "freeToday": "Nothing for you today. What comes next is below."
   },
   "memberTimes": {
     "title": "Days off and shifts",
@@ -13328,5 +13329,16 @@
     "closeSure": "Once closed the order can only be read. Payments do not change.",
     "closed": "The job was closed, {when}",
     "reopen": "Open it again"
+  },
+  "dayPlan": {
+    "today": "Today",
+    "pick": "Day",
+    "free": "No work on that day.",
+    "addJob": "Enter an agreed job",
+    "confirmed": "{n} confirmed",
+    "held": "{n} held",
+    "open": "free",
+    "due": "To be collected",
+    "noDue": "No payments are late or due in the next 14 days."
   }
 }

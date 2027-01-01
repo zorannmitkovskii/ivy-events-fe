@@ -18,3 +18,21 @@ export function skopjeDate(iso, locale, withTime = false) {
     ...(withTime ? { hour: '2-digit', minute: '2-digit', hour12: false } : {}),
   })
 }
+
+const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Skopje', year: 'numeric', month: '2-digit', day: '2-digit' })
+
+/** The day a moment falls on in Skopje, "2027-06-12"; wherever the reader's own clock is. */
+export const skopjeDay = (value = new Date()) => DAY.format(new Date(value))
+
+/** Another day, counted on the calendar and not in hours. */
+export function daysFrom(day, days) {
+  const date = new Date(`${day}T12:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
+/** Whether something that lasts touches that day; what ends at midnight sharp does not touch the next. */
+export function touchesDay(startsAt, endsAt, day) {
+  const last = endsAt ? skopjeDay(new Date(endsAt).getTime() - 1) : skopjeDay(startsAt)
+  return skopjeDay(startsAt) <= day && last >= day
+}

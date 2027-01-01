@@ -11,10 +11,10 @@
       </ul>
       <section v-if="todo.length" class="card todo" data-testid="my-todo">
         <h2>{{ t('myWork.todo') }}</h2>
-        <ul><li v-for="one in todo" :key="one.id"><RouterLink :to="{ name: 'vendor.job', params: { lang: locale, bookingId: one.bookingId } }">{{ one.title }}</RouterLink><small :class="{ late: new Date(one.dueAt) < new Date() }">{{ momentText(one.dueAt, locale) }} · {{ one.job || t('deals.booking') }}</small></li></ul>
+        <ul><li v-for="one in todo" :key="one.id" :class="{ now: skopjeDay(one.dueAt) <= today }"><RouterLink :to="{ name: 'vendor.job', params: { lang: locale, bookingId: one.bookingId } }">{{ one.title }}</RouterLink><small :class="{ late: new Date(one.dueAt) < new Date() }">{{ momentText(one.dueAt, locale) }} · {{ one.job || t('deals.booking') }}</small></li></ul>
       </section>
-      <p v-if="!mine.tasks.length" class="card">{{ t('myWork.none') }}</p>
-      <ol v-else class="days">
+      <p v-if="!mine.tasks.some(isToday) && !todo.some((one) => skopjeDay(one.dueAt) <= today)" class="card free" data-testid="work-free">{{ t(mine.tasks.length ? 'myWork.freeToday' : 'myWork.none') }}</p>
+      <ol v-if="mine.tasks.length" class="days">
         <li v-for="task in mine.tasks" :key="task.bookingId" class="card" data-testid="my-task">
           <small :class="{ today: isToday(task) }">{{ isToday(task) ? `${t('myWork.today')} · ` : '' }}{{ termText(task.startsAt, task.endsAt, locale) }}</small>
           <h2><RouterLink :to="{ name: 'vendor.job', params: { lang: locale, bookingId: task.bookingId } }">{{ task.title || t('deals.booking') }}</RouterLink></h2>
@@ -36,6 +36,7 @@ import { hasRole } from '@/services/auth.service'
 import { getErrorMessage } from '@/services/apiError'
 import { vendorJobsService } from '@/services/vendorJobs.service'
 import { vendorTeamService } from '@/services/vendorTeam.service'
+import { skopjeDay, touchesDay } from '@/utils/skopjeDay'
 import { termText } from '@/utils/termText'
 
 const { t, locale } = useI18n()
@@ -44,7 +45,9 @@ const mine = ref(null)
 const todo = ref([])
 const error = ref('')
 
-const isToday = (task) => new Date(task.startsAt).toDateString() === new Date().toDateString()
+const today = skopjeDay()
+/** By the clock of the country, not of the phone: a job past midnight is still tonight's and tomorrow's. */
+const isToday = (task) => touchesDay(task.startsAt, task.endsAt, today)
 
 async function load() {
   error.value = ''
@@ -67,6 +70,8 @@ onMounted(load)
 .days p { margin: 2px 0; }
 .days small { font-size: 14px; color: var(--ink-2); }
 .days small.today { font-weight: 700; color: var(--ivy-text, var(--ink)); }
+.free { margin: 0 0 12px; }
+.todo li.now a { text-decoration: underline; }
 .todo { margin-bottom: 12px; }
 .todo h2 { margin: 0 0 8px; font-size: 18px; }
 .todo ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }

@@ -13119,7 +13119,8 @@
     "account": "Llogaria e ekipit",
     "noAccount": "Nuk ka",
     "accountHint": "Me të i sheh angazhimet e veta.",
-    "todo": "Detyrat e mia"
+    "todo": "Detyrat e mia",
+    "freeToday": "Sot nuk ke punë. Më poshtë është ajo që vjen."
   },
   "memberTimes": {
     "title": "Ditët e lira dhe ndërrimet",
@@ -13328,5 +13329,16 @@
     "closeSure": "Pas mbylljes urdhri vetëm lexohet. Pagesat nuk ndryshojnë.",
     "closed": "Puna u mbyll, {when}",
     "reopen": "Hape përsëri"
+  },
+  "dayPlan": {
+    "today": "Sot",
+    "pick": "Dita",
+    "free": "Atë ditë nuk ka punë.",
+    "addJob": "Shto një punë të dakorduar",
+    "confirmed": "{n} konfirmuar",
+    "held": "{n} e mbajtur",
+    "open": "e lirë",
+    "due": "Për t’u arkëtuar",
+    "noDue": "Nuk ka këste të vonuara ose që skadojnë në 14 ditët e ardhshme."
   }
 }

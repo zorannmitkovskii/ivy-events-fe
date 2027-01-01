@@ -52,6 +52,8 @@
         </RouterLink>
       </div>
 
+      <DayPriorities />
+
       <div class="section-line">
         <div>
           <h2>{{ t('vendorWork.home.attention') }}</h2>
@@ -166,6 +168,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import DayPriorities from '@/components/vendor/insight/DayPriorities.vue'
 import ReadinessMeter from '@/components/vendor/ReadinessMeter.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
