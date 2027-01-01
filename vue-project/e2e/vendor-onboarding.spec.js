@@ -227,6 +227,50 @@ test('changes to a public profile are sent for approval, and it can be taken dow
   await expect(banner).not.toContainText('Профилот е повлечен')
 })
 
+for (const width of [390, 1280]) {
+  test(`an older window does not save over a newer profile, and keeps what was typed (VST-01, ${width})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await stub(page, { vendor, status: 'APPROVED', missing: [] })
+    let saved = { name: 'Фото Ана', description: 'Прв опис', tagline: 'Тивко', city: 'Скопје', approvalStatus: 'APPROVED', faq: [], version: '1' }
+    const puts = []
+    await page.route('**/v1/api/vendor-portal/profile', (route) => {
+      if (route.request().method() !== 'PUT') return ok(route, saved)
+      const sent = route.request().postDataJSON()
+      puts.push(sent)
+      if (sent.version !== saved.version) return json(route, { success: false, data: { errorCode: 'CONFLICT_PROFILE_CHANGED', status: 409, detail: 'Сменето' } }, 409)
+      saved = { ...saved, ...sent, version: String(Number(saved.version) + 1) }
+      return ok(route, saved)
+    })
+    await signedIn(page, ['VENDOR', 'USER'])
+    await page.goto('/mk/vendor/profile')
+    const description = page.getByLabel(/^Опис/).first()
+    await expect(description).toHaveValue('Прв опис')
+
+    // Somebody else saves and is approved while this window stays open.
+    saved = { ...saved, description: 'Одобрен опис', tagline: 'Ново мото', version: '2' }
+    await description.fill('Мој опис')
+    const save = page.locator('.profile-form button[type="submit"]')
+    await save.click()
+    const changed = page.getByTestId('profile-changed')
+    await expect(changed).toContainText('Вашите измени не се зачувани')
+    await expect(description).toHaveValue('Мој опис')
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/vst01a-${width}.png`, fullPage: true })
+
+    await changed.getByRole('button', { name: 'Вчитај ја новата верзија' }).click()
+    await expect(description).toHaveValue('Одобрен опис')
+    await expect(changed.locator('li')).toHaveCount(1)
+    await expect(changed).toContainText('Мој опис')
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/vst01b-${width}.png`, fullPage: true })
+    await changed.getByRole('button', { name: /Стави го мојот текст/ }).click()
+    await expect(description).toHaveValue('Мој опис')
+    await save.click()
+    await expect(page.locator('.saved')).toBeVisible()
+    // What the other one wrote elsewhere is still there.
+    expect(puts.at(-1)).toMatchObject({ description: 'Мој опис', tagline: 'Ново мото', version: '2' })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+}
+
 test('an approved vendor sees no banner', async ({ page }) => {
   await stub(page, { vendor, status: 'APPROVED', missing: [] })
   await signedIn(page, ['VENDOR', 'USER'])

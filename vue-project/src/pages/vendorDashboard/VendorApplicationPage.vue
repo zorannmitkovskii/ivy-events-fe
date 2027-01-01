@@ -43,6 +43,8 @@
           />
         </label>
 
+        <ProfileChanged :stale="changed.stale.value" :busy="changed.busy.value" :typed="changed.typed.value" @reload="changed.reload" @use="changed.use" @dismiss="changed.dismiss" />
+
         <div class="buttons">
           <button class="btn" type="button" :disabled="busy" @click="save">{{ profile.approvalStatus === 'APPROVED' ? t('vendorWork.profile.saveLive') : t('vendorApp.save') }}</button>
           <button
@@ -72,7 +74,7 @@
         </button>
       </section>
 
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <p v-if="error || changed.problem.value" class="error" role="alert">{{ error || changed.problem.value }}</p>
     </template>
   </div>
 </template>
@@ -83,6 +85,8 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
 import { useVendorApplication } from '@/composables/useVendorApplication'
+import { useProfileVersion } from '@/composables/useProfileVersion'
+import ProfileChanged from '@/components/vendor/ProfileChanged.vue'
 
 const { t } = useI18n()
 
@@ -98,6 +102,13 @@ const newSlug = ref('')
 function unwrap(response) {
   return response?.data ?? response ?? null
 }
+
+const changed = useProfileVersion({
+  form: () => values,
+  read: async () => useLoadedProfile(unwrap(await vendorApplicationService.mine())),
+  words: (key, value) => String(value ?? ''),
+  label: (key) => t(profile.value?.fields?.find((field) => field.key === key)?.labelKey ?? key, readable(key)),
+})
 
 onMounted(load)
 
@@ -116,6 +127,7 @@ function useLoadedProfile(loaded) {
   replace(loaded)
   Object.keys(values).forEach(key => delete values[key])
   Object.assign(values, loaded?.values || {})
+  changed.filled(loaded?.draft?.version)
 }
 
 /** What the application needs that is neither saved nor typed in this form. */
@@ -131,10 +143,11 @@ async function save() {
     // value, not a field containing nothing.
     const payload = Object.fromEntries(
       Object.entries(values).map(([key, value]) => [key, value === '' ? null : value]))
-    useLoadedProfile(unwrap(await vendorApplicationService.updateFields(payload)))
+    useLoadedProfile(unwrap(await vendorApplicationService.updateFields(payload, changed.current())))
+    changed.dismiss()
     return true
   } catch (e) {
-    error.value = getErrorMessage(e)
+    if (!changed.refused(e)) error.value = getErrorMessage(e)
     return false
   } finally {
     busy.value = false

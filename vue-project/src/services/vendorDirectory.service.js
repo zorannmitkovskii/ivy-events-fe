@@ -70,8 +70,9 @@ export const vendorApplicationService = {
     return api.post("/vendor-portal/application/start", { name, type, city, phone, lang });
   },
 
-  updateFields(fields) {
-    return api.put("/vendor-portal/application/fields", fields);
+  /** @param version the one the form was filled from; an older one is refused (VST-01) */
+  updateFields(fields, version) {
+    return api.put("/vendor-portal/application/fields", fields, { params: version ? { version } : {} });
   },
 
   submit() {

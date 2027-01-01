@@ -86,6 +86,8 @@
           </div>
           </fieldset>
 
+          <ProfileChanged :stale="changed.stale.value" :busy="changed.busy.value" :typed="changed.typed.value" @reload="changed.reload" @use="changed.use" @dismiss="changed.dismiss" />
+          <p v-if="changed.problem.value" class="error" role="alert">{{ changed.problem.value }}</p>
           <p v-if="saveError" class="error" role="alert">{{ saveError }}</p>
           <p v-if="savedAt" class="saved" role="status">{{ isPublic ? t('vendorWork.profile.saved') : t('vendorWork.profile.savedPrivate') }}</p>
 
@@ -137,6 +139,8 @@ import { confirmDialog } from '@/composables/useConfirm'
 import { hasRole } from '@/services/auth.service'
 import { useVendorProfile } from '@/composables/useVendorProfile'
 import { useVendorApplication } from '@/composables/useVendorApplication'
+import { useProfileVersion } from '@/composables/useProfileVersion'
+import ProfileChanged from '@/components/vendor/ProfileChanged.vue'
 import { useRoute } from 'vue-router'
 
 const TABS = ['basic', 'services', 'contact', 'faq', 'tags']
@@ -170,6 +174,26 @@ const tags = ref([])
 /** The tags tab is labelled from the shared tags' own copy. */
 const tabLabel = (tab) => (tab === 'tags' ? t('tags.picker.tab') : t(`vendorWork.profile.tab.${tab}`))
 
+const LABELS = {
+  name: 'vendorWork.profile.name', tagline: 'vendorWork.profile.tagline', description: 'vendorWork.profile.description',
+  city: 'vendorWork.profile.city', serviceArea: 'vendorRegions.title', services: 'vendorWork.profile.services',
+  delivery: 'vendorWork.profile.delivery', availabilityMode: 'vendorWork.profile.availability', included: 'vendorWork.profile.included',
+  email: 'vendorWork.profile.email', phone: 'vendorWork.profile.phone', website: 'vendorWork.profile.website',
+  faq: 'vendorWork.profile.tab.faq', showEmail: 'vendorRegions.showEmail', showPhone: 'vendorRegions.showPhone',
+}
+/** Saved from another window meanwhile: what was typed here is kept beside the new version (VST-01). */
+const changed = useProfileVersion({
+  form: () => form.value,
+  read: async () => apply(unwrap(await vendorWorkspaceService.profile())),
+  words(key, value) {
+    if (key === 'faq') return (value ?? []).map((item) => `${item.question}\n${item.answer}`).join('\n\n')
+    if (key === 'availabilityMode') return t(`vendorWork.profile.availabilityMode.${value}`)
+    if (typeof value === 'boolean') return t(value ? 'common.yes' : 'common.no')
+    return String(value ?? '')
+  },
+  label: (key) => (LABELS[key] ? t(LABELS[key]) : 'Instagram'),
+})
+
 function apply(profile) {
   const next = Object.fromEntries(EDITABLE.map((key) => [key, profile?.[key] ?? '']))
   next.availabilityMode = next.availabilityMode || 'ON_REQUEST'
@@ -177,6 +201,7 @@ function apply(profile) {
   next.showPhone = profile?.showPhone !== false
   next.faq = (profile?.faq ?? []).map((item) => ({ question: item.question ?? '', answer: item.answer ?? '' }))
   form.value = next
+  changed.filled(profile?.version)
   readiness.value = profile?.readiness ?? { percent: 0, steps: [] }
   approvalStatus.value = profile?.approvalStatus ?? ''
 }
@@ -213,16 +238,18 @@ async function save() {
       ...form.value,
       // Half-filled questions are dropped rather than saved as empty rows on the site.
       faq: form.value.faq.filter((item) => item.question.trim() && item.answer.trim()),
+      version: changed.current() ?? undefined,
     }
     apply(unwrap(await vendorWorkspaceService.saveProfile(payload)))
     tags.value = (unwrap(await tagsService.setMine(tags.value, locale.value)) ?? []).map((tag) => tag.slug)
+    changed.dismiss()
     savedAt.value = Date.now()
     // The sidebar's name comes from the cached profile; a renamed studio should show it.
     resetCachedProfile()
     reloadCachedProfile()
     reloadApplication()
   } catch (failure) {
-    saveError.value = getErrorMessage(failure)
+    if (!changed.refused(failure)) saveError.value = getErrorMessage(failure)
   } finally {
     saving.value = false
   }

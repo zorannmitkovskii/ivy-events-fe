@@ -14262,5 +14262,15 @@
     "selectAll": "Zgjidh të gjitha në faqe",
     "select": "Zgjidh: {name}",
     "code": "Kodi teknik"
+  },
+  "profileChanged": {
+    "stale": "Profili u ndryshua në një dritare tjetër ose nga një anëtar tjetër. Ndryshimet tuaja nuk janë ruajtur dhe janë ende këtu.",
+    "reload": "Ngarko versionin e ri",
+    "compare": "Teksti juaj u ruajt",
+    "hint": "Formulari tani ka versionin e ri. Zgjidhni çfarë nga tuajat të kthehet, pastaj ruani.",
+    "now": "Tani",
+    "mine": "Ju shkruat",
+    "use": "Vendos tekstin tim",
+    "dismiss": "Mbaj versionin e ri"
   }
 }

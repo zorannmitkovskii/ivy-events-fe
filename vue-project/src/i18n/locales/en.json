@@ -14262,5 +14262,15 @@
     "selectAll": "Select all on this page",
     "select": "Select: {name}",
     "code": "Technical code"
+  },
+  "profileChanged": {
+    "stale": "The profile was changed in another window or by another member. Your changes are not saved and are still here.",
+    "reload": "Load the new version",
+    "compare": "Your text is kept",
+    "hint": "The form now holds the new version. Choose what of yours to put back, then save.",
+    "now": "Now",
+    "mine": "You wrote",
+    "use": "Use my text",
+    "dismiss": "Keep the new version"
   }
 }
