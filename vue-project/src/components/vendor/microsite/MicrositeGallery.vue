@@ -2,7 +2,7 @@
   <!-- 02 · Галерија — портфолио на прво место: big title, mosaic, services, request. -->
   <div class="vms gallery" data-model="gallery">
     <header class="site-nav">
-      <a class="wordmark" href="#ms-top">{{ vendor.name }}<span> /</span></a>
+      <a class="wordmark" href="#ms-top"><MicrositeMark :vendor="vendor"><span> /</span></MicrositeMark></a>
       <nav :aria-label="t('vendorMicrosite.common.navigation')">
         <a v-if="gallery.length" href="#ms-work">{{ t('vendorMicrosite.nav.projects') }}</a>
         <a v-if="services.length" href="#ms-offer">{{ t('vendorMicrosite.nav.services') }}</a>
@@ -84,6 +84,7 @@
 </template>
 
 <script setup>
+import MicrositeMark from '@/components/vendor/microsite/MicrositeMark.vue'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MicrositeContact from './MicrositeContact.vue'

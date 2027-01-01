@@ -86,6 +86,7 @@
 .vms .site-nav nav a { font-size: 12px; font-weight: 600; }
 .vms .site-nav nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .vms .wordmark { white-space: nowrap; letter-spacing: .02em; }
+.vms .wordmark .mark { display: block; max-width: 180px; height: 44px; object-fit: contain; object-position: left center; }
 
 .vms .site-foot {
   display: flex;
@@ -378,3 +379,7 @@
 @media (prefers-reduced-motion: reduce) {
   .vms *, .vms *::before, .vms *::after { transition: none !important; animation: none !important; }
 }
+
+/* The studio's own colour (VD-76): on what is pressed, never on words or behind them. */
+.vms.own-colour { --accent: var(--own); }
+.vms.own-colour .ms-button, .vms.own-colour.classic .nav-cta, .vms.own-colour .inquiry-form button[type='submit'] { background: var(--own); color: var(--on-own); }

@@ -191,6 +191,17 @@ export const vendorWorkspaceService = {
   },
 
   /** Anonymous, from the public microsite. */
+  /** PNG or JPG up to 1 MB. */
+  setLogo(file) {
+    const body = new FormData();
+    body.append("file", file);
+    return api.put("/vendor-portal/logo", body);
+  },
+
+  removeLogo() {
+    return api.del("/vendor-portal/logo");
+  },
+
   sendPublicInquiry(slug, payload) {
     return api.post(`/public/vendors/${encodeURIComponent(slug)}/inquiries`, payload);
   },

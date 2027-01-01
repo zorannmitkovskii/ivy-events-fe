@@ -122,6 +122,8 @@ export const MICROSITE_PROPS = {
   /** Which optional sections the vendor switched on. Missing keys count as on. */
   sections: { type: Object, default: () => ({}) },
   theme: { type: String, default: 'CLASSIC' },
+  /** The studio's own colour for its buttons; empty is the model's (VD-76). */
+  color: { type: String, default: '' },
   /** Enables the inquiry form. */
   slug: { type: String, default: '' },
   /** The vendor's own preview draws the form but never sends it. */

@@ -2,7 +2,7 @@
   <!-- 04 · Текстуален — уреднички стил: approach, services, questions, request. -->
   <div class="vms textual" data-model="textual">
     <header class="site-nav">
-      <a class="wordmark" href="#ms-top">{{ vendor.name }} /</a>
+      <a class="wordmark" href="#ms-top"><MicrositeMark :vendor="vendor"> /</MicrositeMark></a>
       <nav :aria-label="t('vendorMicrosite.common.navigation')">
         <a v-if="approach.title" href="#ms-approach">{{ t('vendorMicrosite.nav.approach') }}</a>
         <a v-if="services.length" href="#ms-services">{{ t('vendorMicrosite.nav.services') }}</a>
@@ -80,6 +80,7 @@
 </template>
 
 <script setup>
+import MicrositeMark from '@/components/vendor/microsite/MicrositeMark.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MicrositeContact from './MicrositeContact.vue'

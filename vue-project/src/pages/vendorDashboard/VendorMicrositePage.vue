@@ -40,6 +40,7 @@
             </button>
           </div>
           <p class="help">{{ t('vendorWork.microsite.themeHelp') }}</p>
+          <StudioLook :logo-key="settings.logoKey || ''" :waits="approved" :color="settings.color || ''" @color="chooseColor" @logo="reload" />
         </div>
 
         <div v-if="active === 'content'" class="pane">
@@ -186,6 +187,7 @@ import { useVendorProfile } from '@/composables/useVendorProfile'
 import { resolveVendorHost } from '@/services/vendorHost'
 import { vendorPortalService } from '@/services/vendorPortal.service'
 import MicrositeContentEditor from '@/components/vendor/microsite/MicrositeContentEditor.vue'
+import StudioLook from '@/components/vendor/StudioLook.vue'
 import { THEMES } from '@/components/vendor/microsite/useMicrosite'
 
 const TABS = ['design', 'content', 'sections', 'seo']
@@ -207,6 +209,8 @@ const settings = reactive({
   domainError: null,
   verificationToken: null,
   content: {},
+  color: null,
+  logoKey: null,
   version: null,
   changed: false,
 })
@@ -279,6 +283,7 @@ const settingsPayload = () => ({
   sections: { ...settings.sections },
   seoTitle: settings.seoTitle || null,
   seoDescription: settings.seoDescription || null,
+  color: settings.color || null,
 })
 
 /** The content tab's save: the whole wording, cleaned and checked by the server. */
@@ -289,6 +294,13 @@ async function saveContent(content) {
 }
 
 const saveSettings = () => run(async () => apply(unwrap(await vendorWorkspaceService.saveMicrositeSettings(settingsPayload()))), { confirm: true })
+
+function chooseColor(color) {
+  settings.color = color || null
+  return saveSettings()
+}
+
+const reload = () => run(async () => apply(unwrap(await vendorWorkspaceService.microsite())))
 
 /** The address first, then the texts — a taken slug should not leave the SEO half-saved. */
 function saveSeo() {

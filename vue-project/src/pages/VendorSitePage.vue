@@ -22,6 +22,7 @@
       :albums="albums"
       :content="content"
       :theme="theme"
+      :color="color"
       :details="details"
       :sections="sections"
       :slug="siteSlug"
@@ -61,6 +62,7 @@ const marketplaceHref = computed(() => `https://${resolveVendorHost().platformDo
 
 const details = ref({})
 const sections = ref({})
+const color = ref('')
 const siteSlug = ref('')
 
 /** A search result's snippet is about this long; more is cut off anyway. */
@@ -123,6 +125,7 @@ onMounted(async () => {
       canonicalUrl: view.canonicalUrl,
     }
     theme.value = view.theme || 'CLASSIC'
+    color.value = view.color ?? ''
     media.value = view.media ?? []
 albums.value = view.albums ?? []
     content.value = view.content ?? {}

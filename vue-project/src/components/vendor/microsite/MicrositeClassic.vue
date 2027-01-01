@@ -2,7 +2,7 @@
   <!-- 01 · Класичен — услуги + доверба: profile, services, work, request. -->
   <div class="vms classic" data-model="classic">
     <header class="site-nav">
-      <a class="wordmark" href="#ms-top">{{ vendor.name }}<span>.</span></a>
+      <a class="wordmark" href="#ms-top"><MicrositeMark :vendor="vendor"><span>.</span></MicrositeMark></a>
       <nav :aria-label="t('vendorMicrosite.common.navigation')">
         <a v-if="services.length" href="#ms-services">{{ t('vendorMicrosite.nav.services') }}</a>
         <a v-if="gallery.length" href="#ms-work">{{ t('vendorMicrosite.nav.work') }}</a>
@@ -99,6 +99,7 @@
 </template>
 
 <script setup>
+import MicrositeMark from '@/components/vendor/microsite/MicrositeMark.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MicrositeContact from './MicrositeContact.vue'

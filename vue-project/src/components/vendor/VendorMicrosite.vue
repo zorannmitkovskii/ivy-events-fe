@@ -7,7 +7,7 @@
     chapters, or words first. What they share is below the story: the topics,
     the inquiry form and the footer, drawn the same in all four.
   -->
-  <component :is="modelComponent" v-bind="$props" />
+  <component :is="modelComponent" v-bind="$props" :class="{ 'own-colour': color }" :style="color ? { '--own': color, '--on-own': textOn(color) } : null" />
 </template>
 
 <script setup>
@@ -16,6 +16,7 @@ import MicrositeClassic from '@/components/vendor/microsite/MicrositeClassic.vue
 import MicrositeGallery from '@/components/vendor/microsite/MicrositeGallery.vue'
 import MicrositeScene from '@/components/vendor/microsite/MicrositeScene.vue'
 import MicrositeTextual from '@/components/vendor/microsite/MicrositeTextual.vue'
+import { textOn } from '@/composables/useBrandContrast'
 import { MICROSITE_PROPS, MODEL_OF_THEME } from '@/components/vendor/microsite/useMicrosite'
 
 const props = defineProps(MICROSITE_PROPS)

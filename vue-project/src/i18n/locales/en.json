@@ -13619,5 +13619,18 @@
     "directoryHidden": "The directory is not open to visitors right now. The profile opens only by its link.",
     "since": "Views are measured from {day}. There is no data before that.",
     "note": "Your own views and known bots are not counted. Several openings within half an hour are one visit. Who looked is not written down."
+  },
+  "studioLook": {
+    "logo": "Logo",
+    "upload": "Upload a logo",
+    "uploading": "Uploading…",
+    "remove": "Remove",
+    "logoHint": "PNG or JPG, up to 1 MB. It stands on your pages and on new offers. Offers already sent stay as they are.",
+    "waits": "Visitors see a new logo once the changes to the profile are approved.",
+    "color": "Button colour",
+    "colorHint": "For the microsite. Visitors see it once you publish.",
+    "weak": "This colour is hard to see on white. Try a darker one.",
+    "sample": "Request an offer",
+    "model": "Back to the design’s colour"
   }
 }

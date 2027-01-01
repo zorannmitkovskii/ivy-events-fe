@@ -33,6 +33,7 @@
       :albums="albums"
       :content="content"
       :theme="theme"
+      :color="color"
       :details="details"
       :sections="sections"
       :slug="vendor.slug || ''"
@@ -61,6 +62,7 @@ const content = ref({})
 const theme = ref('CLASSIC')
 const details = ref({})
 const sections = ref({})
+const color = ref('')
 const loading = ref(true)
 const error = ref('')
 
@@ -84,6 +86,7 @@ albums.value = view.albums ?? []
   content.value = view.content ?? {}
   details.value = view.details ?? {}
   sections.value = view.sections ?? {}
+  color.value = view.color ?? ''
   if (THEMES.includes(view.theme)) theme.value = view.theme
 }
 
@@ -103,7 +106,8 @@ async function showDraft() {
   const saved = unwrap(settings) ?? {}
   const stored = saved.content ?? {}
 
-  vendor.value = profile
+  color.value = saved.color ?? ''
+  vendor.value = { ...profile, logoKey: saved.logoKey }
   media.value = unwrap(mediaRows) ?? []
   details.value = unwrap(profileDetails) ?? {}
   sections.value = saved.sections ?? {}

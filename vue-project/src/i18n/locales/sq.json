@@ -13619,5 +13619,18 @@
     "directoryHidden": "Drejtoria nuk është e hapur për vizitorë tani. Profili hapet vetëm me lidhje.",
     "since": "Shikimet maten nga {day}. Para kësaj nuk ka të dhëna.",
     "note": "Shikimet e tua dhe botët e njohur nuk numërohen. Disa hapje brenda gjysmë ore janë një vizitë. Nuk shënohet kush ka shikuar."
+  },
+  "studioLook": {
+    "logo": "Logoja",
+    "upload": "Ngarko logon",
+    "uploading": "Po ngarkohet…",
+    "remove": "Hiqe",
+    "logoHint": "PNG ose JPG, deri në 1 MB. Qëndron në faqet e tua dhe në ofertat e reja. Ofertat e dërguara mbeten siç janë.",
+    "waits": "Vizitorët e shohin logon e re pasi të miratohen ndryshimet e profilit.",
+    "color": "Ngjyra e butonave",
+    "colorHint": "Për mikrofaqen. Vizitorët e shohin kur ta publikosh.",
+    "weak": "Kjo ngjyrë shihet vështirë në të bardhë. Provo një më të errët.",
+    "sample": "Kërko ofertë",
+    "model": "Kthe ngjyrën e pamjes"
   }
 }
