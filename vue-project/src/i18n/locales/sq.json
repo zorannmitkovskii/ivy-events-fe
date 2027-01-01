@@ -5208,7 +5208,10 @@
       "VENDOR_OUTSIDE_JOB_ADDED": "U shënua punë e rënë dakord jashtë Ivy",
       "vendor_invite_created": "Ftesë për ekipin e furnitorit",
       "vendor_invite_revoked": "Ftesa për ekip u tërhoq",
-      "vendor_invite_accepted": "Ftesa për ekip u pranua"
+      "vendor_invite_accepted": "Ftesa për ekip u pranua",
+      "VENDOR_JOB_WRITTEN": "U shkrua urdhri i punës",
+      "VENDOR_JOB_RECEIVED": "U pranua urdhri nga agjencia",
+      "VENDOR_JOB_TERM_FOLLOWED": "U mor termini i ri i urdhrit"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8524,7 +8527,8 @@
       "AGENCY_QUOTE_TAKEN": "Agjencia {who} e pranoi ofertën tuaj: {service}. Termini ende nuk është rezervuar.",
       "AGENCY_QUOTE_REFUSED": "Agjencia {who} nuk e zgjodhi ofertën tuaj: {service}",
       "VENDOR_QUOTE_GIVEN": "{who} dërgoi ofertë: {service}",
-      "VENDOR_QUOTE_DECLINED": "{who} nuk mund ta marrë punën: {service}"
+      "VENDOR_QUOTE_DECLINED": "{who} nuk mund ta marrë punën: {service}",
+      "AGENCY_WORK_ORDER": "Agjencia {who} dërgoi urdhër pune: {service}"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -13110,5 +13114,46 @@
     "nobodyHint": "Angazhimet mbeten me emrin e vjetër derisa t’ia caktosh dikujt tjetër.",
     "none": "Nuk ka angazhime të ardhshme as kërkesa të hapura.",
     "handOver": "Kaloji dhe hiqe"
+  },
+  "job": {
+    "open": "Urdhri i punës",
+    "card": "Urdhri i punës",
+    "notWritten": "Urdhri nuk është shkruar ende. Më poshtë është ajo që dihet nga marrëveshja.",
+    "editSchedule": "Ndrysho orarin",
+    "arrives": "Mbërritja",
+    "address": "Adresa",
+    "contact": "Kontakti në vend",
+    "contactName": "Emri i kontaktit",
+    "contactPhone": "Telefoni i kontaktit",
+    "guests": "Mysafirë",
+    "with": "Ekipi",
+    "services": "E dakorduar",
+    "duties": "Çfarë duhet bërë",
+    "schedule": "Orari i ekipit",
+    "scheduleHint": "16:00 përgatitja\\\\n17:00 fillimi",
+    "files": "Bashkëngjitjet",
+    "attach": "Shto skedar",
+    "detachSure": "Të hiqet „{name}“ nga urdhri?",
+    "confirm": "E lexova urdhrin",
+    "confirmed": "E konfirmove urdhrin.",
+    "changed": "Urdhri ndryshoi pasi e konfirmove. Lexoje dhe konfirmoje përsëri.",
+    "readBy": "{name} e lexoi, {when}",
+    "readOld": "{name} lexoi një version më të vjetër, {when}",
+    "notFirm": "Termini nuk është konfirmuar ende. Urdhri mund të shkruhet pas konfirmimit.",
+    "fromAgency": "Urdhër nga {agency}, ngjarja: {event}. Versioni {n}.",
+    "otherTerm": "Agjencia e ndryshoi terminin: {when}. Kalendari yt ka ende të vjetrin.",
+    "followTerm": "Vendose terminin e ri në kalendar",
+    "agencyWrites": "Adresën, kontaktin dhe detyrat i shkruan agjencia. Orari i ekipit është yti.",
+    "asksAgain": "Pas ndryshimit, ekipi e konfirmon përsëri urdhrin."
+  },
+  "agencyOrders": {
+    "title": "Urdhra pune nga agjencitë",
+    "withdrawn": "Agjencia e tërhoqi urdhrin.",
+    "open": "Hape urdhrin",
+    "receive": "Prano urdhrin",
+    "means": "Termini hyn në kalendarin tënd si angazhim i konfirmuar.",
+    "which": "Angazhimi",
+    "newOne": "I ri në kalendar",
+    "until": "Mbaron në"
   }
 }

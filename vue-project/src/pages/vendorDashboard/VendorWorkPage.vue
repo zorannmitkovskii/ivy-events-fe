@@ -13,7 +13,7 @@
       <ol v-else class="days">
         <li v-for="task in mine.tasks" :key="task.bookingId" class="card" data-testid="my-task">
           <small :class="{ today: isToday(task) }">{{ isToday(task) ? `${t('myWork.today')} · ` : '' }}{{ termText(task.startsAt, task.endsAt, locale) }}</small>
-          <h2>{{ task.title || t('deals.booking') }}</h2>
+          <h2><RouterLink :to="{ name: 'vendor.job', params: { lang: locale, bookingId: task.bookingId } }">{{ task.title || t('deals.booking') }}</RouterLink></h2>
           <p v-if="task.place">{{ task.place }}</p>
           <p class="muted">{{ [task.guests && t('resources.guestCount', { n: task.guests }), task.with.length && t('myWork.with', { names: task.with.join(', ') }), !task.firm && t('myWork.notFirm')].filter(Boolean).join(' · ') }}</p>
         </li>
@@ -55,6 +55,7 @@ onMounted(load)
 .times { margin: 0 0 12px; list-style: none; }
 .days { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .days h2 { margin: 2px 0; font-size: 18px; overflow-wrap: anywhere; }
+.days a { color: inherit; }
 .days p { margin: 2px 0; }
 .days small { font-size: 14px; color: var(--ink-2); }
 .days small.today { font-weight: 700; color: var(--ivy-text, var(--ink)); }

@@ -1,0 +1,100 @@
+<template>
+  <div class="job">
+    <button type="button" class="btn btn-ghost btn-sm back" @click="back">← {{ t('common.back') }}</button>
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <button v-if="error && !job" type="button" class="btn btn-ghost btn-sm" @click="load">{{ t('directory.retry') }}</button>
+    <p v-else-if="!job" class="muted">{{ t('common.loading') }}</p>
+    <template v-if="job">
+      <PageHead :title="job.title || t('deals.booking')" :subtitle="termText(job.startsAt, job.endsAt, locale)" />
+      <p v-if="job.cancelled" class="changed" role="status" data-testid="job-cancelled">{{ t('deals.cancelledBecause', { reason: job.cancelledBecause || '—' }) }}</p>
+      <p v-else-if="!job.firm" class="changed" role="status">{{ t('job.notFirm') }}</p>
+      <p v-if="job.agency" class="muted">{{ t('job.fromAgency', { agency: job.agency.agency, event: job.agency.event, n: job.agency.version }) }}</p>
+      <div v-if="job.agency?.otherTerm && !job.cancelled" class="changed" role="status" data-testid="job-other-term">
+        <p>{{ t('job.otherTerm', { when: momentText(job.agency.otherTerm, locale) }) }}</p>
+        <button v-if="job.manages" type="button" class="btn btn-primary btn-sm" :disabled="busy" @click="run(() => vendorJobsService.followTerm(id))">{{ t('job.followTerm') }}</button>
+      </div>
+      <JobCard :job="job" :busy="busy" @edit="editing = true" @attach="(file) => run(() => vendorJobsService.attach(id, file))"
+        @detach="detach" @download="download" @confirm="run(() => vendorJobsService.confirm(id, job.stamp), true)" />
+      <JobForm :open="editing" :job="job" @close="editing = false" @saved="saved" />
+    </template>
+  </div>
+</template>
+
+<script setup>
+/** One job, for whoever runs the calendar and for whoever goes to it; the server decides what each may (VD-52). */
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import JobCard from '@/components/vendor/job/JobCard.vue'
+import JobForm from '@/components/vendor/job/JobForm.vue'
+import { momentText } from '@/composables/useAdminNames'
+import { confirmDialog } from '@/composables/useConfirm'
+import { saveBlob } from '@/composables/useGuestImport'
+import { getErrorMessage } from '@/services/apiError'
+import { vendorJobsService } from '@/services/vendorJobs.service'
+import { termText } from '@/utils/termText'
+
+const { t, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const id = computed(() => String(route.params.bookingId))
+const job = ref(null)
+const error = ref('')
+const busy = ref(false)
+const editing = ref(false)
+
+watch(id, load, { immediate: true })
+
+async function load() {
+  const asked = id.value
+  error.value = ''
+  try {
+    const read = await vendorJobsService.read(asked)
+    if (asked === id.value) job.value = read
+  } catch (failure) {
+    error.value = getErrorMessage(failure)
+  }
+}
+
+/** @param {boolean} again read the newest when the server says this one is no longer it */
+async function run(action, again = false) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    job.value = await action()
+  } catch (failure) {
+    if (again && failure.status === 409) await load()
+    error.value = getErrorMessage(failure)
+  } finally {
+    busy.value = false
+  }
+}
+
+function saved(now) {
+  job.value = now
+  editing.value = false
+}
+
+async function detach(file) {
+  if (await confirmDialog(t('job.detachSure', { name: file.name }), { danger: true })) await run(() => vendorJobsService.detach(id.value, file.id))
+}
+
+async function download(file) {
+  try {
+    saveBlob(await vendorJobsService.file(id.value, file.id), file.name)
+  } catch (failure) {
+    error.value = getErrorMessage(failure)
+  }
+}
+
+const back = () => (window.history.state?.back ? router.back() : router.push({ name: 'vendor.work', params: { lang: locale.value } }))
+</script>
+
+<style scoped src="@/components/vendor/job/job.css"></style>
+<style scoped>
+.job { display: grid; gap: 14px; max-width: 820px; }
+.job > p { margin: 0; }
+.back { justify-self: start; }
+</style>

@@ -232,6 +232,9 @@ export const AUDIT_ACTIONS = [
   'CRM_CLIENTS_EXPORTED',
   'AGENCY_CALENDAR_EXPORTED',
   'SCHEDULE_OVERLAP_KEPT',
+  'VENDOR_JOB_WRITTEN',
+  'VENDOR_JOB_RECEIVED',
+  'VENDOR_JOB_TERM_FOLLOWED',
 ]
 
 /** What an action was done to, as `auditLog.entities.<key>`; the server's search ignores the case. */

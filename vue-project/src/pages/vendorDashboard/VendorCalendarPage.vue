@@ -135,6 +135,8 @@
             </div>
           </div>
 
+          <RouterLink v-if="booking.status === 'CONFIRMED'" class="btn-secondary who" data-testid="job-open" :to="{ name: 'vendor.job', params: { lang: locale, bookingId: booking.id } }">{{ t('job.open') }}</RouterLink>
+
           <BookingPlan v-if="booking.status !== 'CANCELLED'" class="who" :booking-id="booking.id" @changed="conflicts?.load()" />
 
           <BookingPapers v-if="booking.outsideSource && can('vendor:quotes')" class="who" side="vendor" :booking-id="booking.id" />

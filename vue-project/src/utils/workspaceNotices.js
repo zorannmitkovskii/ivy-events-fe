@@ -10,6 +10,8 @@ export const KINDS = ['ASSIGNMENT', 'SCHEDULE', 'DEADLINE', 'REQUEST', 'APPROVAL
 const inEvent = (section) => (params) => (params.eventId ? { path: `dashboard/events/${section}`, query: { eventId: params.eventId } } : null)
 const overview = inEvent('overview')
 const task = (params) => (params.taskId ? { path: 'agency/tasks', query: { task: params.taskId } } : inEvent('tasks')(params))
+/** A job opens itself; who got the news without one goes to the list. */
+const vendorJob = (params) => (params.bookingId ? { path: `vendor/jobs/${encodeURIComponent(params.bookingId)}` } : vendorAgencies())
 const vendorAgencies = () => ({ path: 'vendor/agencies' })
 const vendorInbox = (params) => ({ path: 'vendor/inbox', ...(params?.inquiryId && { query: { inquiry: params.inquiryId } }) })
 /** The same news goes to either side of a deal; each opens it on its own screen (VD-26). */
@@ -44,6 +46,7 @@ const NOTICES = {
   CLIENT_GUEST_CHANGE: ['REQUEST', inEvent('guests')],
   EVENT_CONNECTED_AGENCY: ['REQUEST', overview],
   AGENCY_QUOTE_ASKED: ['REQUEST', vendorAgencies],
+  AGENCY_WORK_ORDER: ['REQUEST', vendorJob],
   AGENCY_QUOTE_TAKEN: ['APPROVAL', vendorAgencies],
   AGENCY_QUOTE_REFUSED: ['APPROVAL', vendorAgencies],
   VENDOR_QUOTE_GIVEN: ['REQUEST', inEvent('quotes')],

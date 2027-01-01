@@ -6,6 +6,7 @@
     <button v-if="!partners && error" type="button" class="btn btn-ghost btn-sm" @click="load">{{ t('directory.retry') }}</button>
 
     <template v-if="partners">
+      <AgencyOrders />
       <section v-if="requests.length" class="card group" aria-labelledby="agencies-requests">
         <h2 id="agencies-requests">{{ t('agencyAsks.title') }}</h2>
         <ul>
@@ -56,6 +57,7 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import AgencyOrders from '@/components/vendor/job/AgencyOrders.vue'
 import AgencyRequestDialog from '@/components/vendor/AgencyRequestDialog.vue'
 import PartnerPricesDialog from '@/components/vendor/PartnerPricesDialog.vue'
 import { dayText, momentText } from '@/composables/useAdminNames'

@@ -5208,7 +5208,10 @@
       "VENDOR_OUTSIDE_JOB_ADDED": "Work agreed outside Ivy written down",
       "vendor_invite_created": "Invited to a vendor team",
       "vendor_invite_revoked": "Team invitation withdrawn",
-      "vendor_invite_accepted": "Team invitation accepted"
+      "vendor_invite_accepted": "Team invitation accepted",
+      "VENDOR_JOB_WRITTEN": "Work order written",
+      "VENDOR_JOB_RECEIVED": "Agency order received",
+      "VENDOR_JOB_TERM_FOLLOWED": "New term of the order taken"
     },
     "entities": {
       "event": "Event",
@@ -8524,7 +8527,8 @@
       "AGENCY_QUOTE_TAKEN": "The agency {who} took your offer: {service}. The date is not booked yet.",
       "AGENCY_QUOTE_REFUSED": "The agency {who} did not choose your offer: {service}",
       "VENDOR_QUOTE_GIVEN": "{who} sent an offer: {service}",
-      "VENDOR_QUOTE_DECLINED": "{who} cannot take the job: {service}"
+      "VENDOR_QUOTE_DECLINED": "{who} cannot take the job: {service}",
+      "AGENCY_WORK_ORDER": "The agency {who} sent a work order: {service}"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -13110,5 +13114,46 @@
     "nobodyHint": "The jobs stay under the old name until you assign them to somebody else.",
     "none": "No jobs ahead and no open requests.",
     "handOver": "Hand over and remove"
+  },
+  "job": {
+    "open": "Work order",
+    "card": "Work order",
+    "notWritten": "The order is not written yet. Below is what the agreement already says.",
+    "editSchedule": "Edit the schedule",
+    "arrives": "Arrival",
+    "address": "Address",
+    "contact": "Contact there",
+    "contactName": "Contact name",
+    "contactPhone": "Contact phone",
+    "guests": "Guests",
+    "with": "Team",
+    "services": "Agreed",
+    "duties": "What is to be done",
+    "schedule": "Team schedule",
+    "scheduleHint": "16:00 set-up\\\\n17:00 start",
+    "files": "Attachments",
+    "attach": "Add a file",
+    "detachSure": "Remove “{name}” from the order?",
+    "confirm": "I have read the order",
+    "confirmed": "You confirmed the order.",
+    "changed": "The order changed after you confirmed it. Read it and confirm again.",
+    "readBy": "{name} read it, {when}",
+    "readOld": "{name} read an older version, {when}",
+    "notFirm": "The date is not confirmed yet. The order can be written once it is.",
+    "fromAgency": "Order from {agency}, event: {event}. Version {n}.",
+    "otherTerm": "The agency changed the term: {when}. Your calendar still has the old one.",
+    "followTerm": "Put the new term in the calendar",
+    "agencyWrites": "The agency writes the address, contact and duties. The team schedule is yours.",
+    "asksAgain": "After a change the team confirms the order again."
+  },
+  "agencyOrders": {
+    "title": "Work orders from agencies",
+    "withdrawn": "The agency withdrew the order.",
+    "open": "Open order",
+    "receive": "Receive order",
+    "means": "The term enters your calendar as a confirmed booking.",
+    "which": "Booking",
+    "newOne": "New in the calendar",
+    "until": "Ends at"
   }
 }

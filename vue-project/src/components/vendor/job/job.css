@@ -1,0 +1,15 @@
+.job-card { display: grid; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.job-card h2 { margin: 0; font-size: 18px; }
+.job-card h3 { margin: 6px 0 0; font-size: 15px; }
+.job-card p { margin: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.words { white-space: pre-line; }
+.muted { color: var(--ink-3); }
+.error { color: var(--rose-ink); }
+.ok { color: var(--ivy-text, var(--ink)); font-weight: 600; }
+.changed { padding: 10px 12px; border-radius: 10px; background: var(--gold-soft, #f6ecd4); color: #22302a; }
+.fields { display: grid; gap: 12px; }
+.fields label { display: grid; gap: 4px; font-size: 14px; }
+.fields input:not([type='checkbox']), .fields textarea, .fields select { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; font: inherit; }
+.pair { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
