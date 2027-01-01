@@ -64,14 +64,23 @@ for (const width of [1280, 375]) {
     const at = `/events/${EVENT}/payments/invoice`
     const waiting = { paymentId: 'p-2', reference: 'abcdef1234', amount: 1500, currency: 'MKD', bank }
     const sent = await open(page, '/mk/dashboard/events/packages', { width, answers: {
-      [`GET ${at}`]: { offered: true, waiting: null }, [`POST ${at}`]: waiting, [`DELETE ${at}`]: null,
+      [`GET /events/${EVENT}/add-ons`]: { packages: [], onSale: [], owned: [], upgradeCredits: {}, notSold: [], agencyPercent: 30 }, [`GET ${at}`]: { offered: true, waiting: null }, [`POST ${at}`]: waiting, [`DELETE ${at}`]: null,
     } })
     await page.locator('.add-cart-btn').first().click()
     await page.getByTestId('pay-by-invoice').scrollIntoViewIfNeeded()
     await shot(page, `event-invoice-cart-${width}`)
     await page.getByTestId('pay-by-invoice').click()
+    await expect(page.getByTestId('order-review')).toContainText('Ана и Марко')
+    await expect(page.getByTestId('order-review')).toContainText('Бршлен ДООЕЛ')
+    await expect(page.getByTestId('review-method')).toHaveText('Фактура')
+    await expect(page.getByTestId('review-total')).toHaveText('1050 MKD')
+    await shot(page, `order-review-${width}`)
+    await page.getByTestId('review-cancel').click()
+    expect(sent.filter(([ask]) => ask.startsWith('POST'))).toEqual([])
+    await page.getByTestId('pay-by-invoice').click()
+    await page.getByTestId('review-confirm').click()
     await expect(page.getByTestId('invoice-waiting')).toContainText('abcdef1234')
-    expect(sent.find(([ask]) => ask === `POST ${at}`)[1]).toMatchObject({ packageTypes: ['INV_PRO'], amount: 1500, lang: 'mk' })
+    expect(sent.find(([ask]) => ask === `POST ${at}`)[1]).toMatchObject({ packageTypes: ['INV_PRO'], amount: 1050, lang: 'mk' })
     await shot(page, `event-invoice-${width}`)
     await fits(page, width)
     await page.getByTestId('invoice-cancel').click()
@@ -112,6 +121,7 @@ test('the administrator enters the account and the agencies’ price', async ({ 
   const sent = await open(page, '/mk/admin/packages', { roles: ['ADMIN'], answers: {
     'GET /admin/billing-account': null, 'PUT /admin/billing-account': bank,
     'GET /admin/agency-plan-price': { month: 1990, year: 19900, active: false }, 'PUT /admin/agency-plan-price': { month: 2000, year: 20000, active: true },
+    'GET /admin/agency-discount': { percent: 30, active: false, version: 1 }, 'PUT /admin/agency-discount': { percent: 25, active: true, version: 2 },
   } })
   await page.getByTestId('tab-billingAccount').click()
   await expect(page.getByTestId('billing-account-none')).toBeVisible()
@@ -128,5 +138,10 @@ test('the administrator enters the account and the agencies’ price', async ({ 
   await page.getByTestId('agency-plan-price').getByRole('button').click()
   await expect(page.getByTestId('agency-plan-price').getByRole('status')).toBeVisible()
   await shot(page, 'admin-agency-price')
-  expect(sent.filter(([ask]) => ask.startsWith('PUT')).map(([, body]) => body)).toEqual([bank, { month: 2000, active: true }])
+  await page.getByTestId('discount-percent').fill('25')
+  await page.getByTestId('discount-active').check()
+  await page.getByTestId('agency-discount').getByRole('button').click()
+  await expect(page.getByTestId('agency-discount').getByRole('status')).toBeVisible()
+  await shot(page, 'admin-agency-price')
+  expect(sent.filter(([ask]) => ask.startsWith('PUT')).map(([, body]) => body)).toEqual([bank, { month: 2000, active: true }, { percent: 25, active: true }])
 })

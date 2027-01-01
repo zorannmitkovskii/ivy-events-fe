@@ -15,6 +15,7 @@ import { useGiftOffer } from "@/composables/useGiftOffer";
 import { giftDay } from "@/utils/gift";
 import InvoiceWaiting from "@/components/dashboard/packages/InvoiceWaiting.vue";
 import { useEventInvoice } from "@/composables/useEventInvoice";
+import OrderReview from "@/components/dashboard/packages/OrderReview.vue";
 import OrderBuyer from "@/components/dashboard/packages/OrderBuyer.vue";
 import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
@@ -24,7 +25,7 @@ import { galleryDates, PARTY_CATEGORIES, savingOf } from "@/utils/packagePrice";
 import { chosenPackageCategory, onboardingStore, setChosenPackage } from "@/store/onboarding.store";
 import { addedFeatures } from "@/utils/packageFeatures";
 import { useAuthUser } from "@/composables/useAuthUser";
-import { refreshAccessToken } from "@/services/auth.service";
+import { hasRole, refreshAccessToken } from "@/services/auth.service";
 import { cpayService } from "@/services/cpay.service";
 import { redirectToCpay } from "@/utils/redirectToCpay";
 import { trackCheckout } from "@/composables/useSiteAnalytics";
@@ -53,6 +54,7 @@ const error = ref(null);
 const eventCategory = ref("");
 const eventDesign = ref("");
 const eventDate = ref("");
+const eventName = ref("");
 // A premium design is not published with the basic package.
 const designNeedsMore = computed(() => needsHigherPackage(eventDesign.value, addOns.value.packages));
 const isGalleryEvent = computed(() => (eventCategory.value || onboardingStore.selectedCategory) === "GALLERY");
@@ -103,6 +105,7 @@ async function loadEventCategory() {
     // The category chosen at the start stands in; a wrong price is refused at checkout.
   }
   eventDate.value = event?.date || "";
+  eventName.value = event?.name || "";
   eventDesign.value = presetIdOf(event?.invitation?.invitationName);
   eventCategory.value = event?.categoryType || onboardingStore.selectedCategory || "";
 }
@@ -168,7 +171,7 @@ const betterOffer = computed(() => {
 const MOST_EXTRAS = 4;
 
 /** Said once, on the package itself: bought new, not as an upgrade or with a coupon. */
-const saving = computed(() => (!discountResult.value?.valid
+const saving = computed(() => (!percentOff.value
   && !addOns.value.packages.some(type => type.startsWith("INV_"))
   ? savingOf(soldInvitations.value, packagesOf("GALLERY")) : 0));
 const savingInCart = computed(() => (cart.value.some(item => item.packageType === "INV_PREMIUM") ? saving.value : 0));
@@ -260,7 +263,7 @@ const cartLines = computed(() => {
 
 /* ---- Extra services ---- */
 // Also the packages the event has, and what they take off each higher one (upgradeCredits).
-const NO_ADD_ONS = { packages: [], hasGallery: false, onSale: [], owned: [], upgradeCredits: {}, notSold: [] };
+const NO_ADD_ONS = { packages: [], hasGallery: false, onSale: [], owned: [], upgradeCredits: {}, notSold: [], agencyPercent: null };
 const addOns = ref(NO_ADD_ONS);
 
 const offered = computed(() => {
@@ -494,6 +497,29 @@ function orderNow() {
   };
 }
 
+/* ---- AG-16: an agency sees who pays, what and how before anything is started ---- */
+const reviewing = ref("");
+const regularTotal = computed(() => cart.value.reduce((sum, item) => {
+  const types = cart.value.filter(one => !one.addOn).map(one => one.packageType);
+  return sum + Number(item.basePrice || 0) - (item.addOn ? 0 : upgradeCredit(addOns.value.upgradeCredits, item.packageType, types));
+}, 0));
+
+/** @param {"CARD"|"INVOICE"} method */
+function startPaying(method) {
+  if (!cart.value.length || checkoutLoading.value || giftChecking.value || invoiceBusy.value) return undefined;
+  if (!gift.value && (hasRole("AGENCY") || hasRole("AGENCY_MEMBER"))) {
+    reviewing.value = method;
+    return undefined;
+  }
+  return method === "CARD" ? checkout() : payByInvoice();
+}
+
+function confirmPaying() {
+  const method = reviewing.value;
+  reviewing.value = "";
+  return method === "CARD" ? checkout() : payByInvoice();
+}
+
 /* ---- AG-18: an agency may pay by invoice ---- */
 const invoice = useEventInvoice(() => String(eventId.value || authEventId.value || ""));
 const { offered: invoiceOffered, waiting: invoiceWaiting } = invoice;
@@ -689,6 +715,10 @@ const discountCode = ref("");
 const appliedDiscountCode = ref("");
 const discountLoading = ref(false);
 const discountResult = ref(null);
+/** One discount, never both: the coupon's or the agency's (AG-15), whichever is larger. The server does the same. */
+const percentOff = computed(() => Math.max(Number(addOns.value.agencyPercent) || 0,
+  (discountResult.value?.valid && Number(discountResult.value.discountPercent)) || 0));
+const ownPrice = computed(() => percentOff.value > 0 && percentOff.value === Number(addOns.value.agencyPercent));
 const discountError = ref(null);
 
 function localized(i18nObj, fallback) {
@@ -705,8 +735,7 @@ function formatPrice(price, currency) {
 
 function priceWithDiscount(base) {
   if (base == null) return base;
-  if (!discountResult.value?.valid || !discountResult.value.discountPercent) return base;
-  return Math.round(base * (1 - discountResult.value.discountPercent / 100));
+  return percentOff.value ? Math.round(base * (1 - percentOff.value / 100)) : base;
 }
 
 function getDisplayPrice(pkg) {
@@ -840,6 +869,11 @@ onMounted(async () => {
       <PaymentStatusCheck :reference="pendingPaymentRef" @paid="onPaymentPaid" @failed="onPaymentFailed" />
     </div>
 
+    <OrderReview
+      :open="!!reviewing" :event-id="String(eventId || authEventId || '')" :event-name="eventName" :items="cartLines" :gallery="cartGallery"
+      :method="reviewing || 'CARD'" :total="cartTotal" :regular="regularTotal" :currency="cartCurrency" :money="formatPrice"
+      @close="reviewing = ''" @confirm="confirmPaying"
+    />
     <InvoiceWaiting v-if="invoiceWaiting" :invoice="invoiceWaiting" :busy="invoiceBusy" :error="invoiceError" @cancel="giveUpInvoice" />
 
     <div v-if="chosenForAnother" class="better-offer chosen-other" role="status" data-testid="chosen-for-another">
@@ -923,7 +957,7 @@ onMounted(async () => {
           <button
             class="cart-checkout-btn"
             :disabled="checkoutLoading || giftChecking"
-            @click="checkout"
+            @click="startPaying('CARD')"
           >
             <span v-if="checkoutLoading" class="cart-spinner"></span>
             <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -939,7 +973,7 @@ onMounted(async () => {
             class="cart-invoice-btn"
             :disabled="checkoutLoading || giftChecking || invoiceBusy"
             data-testid="pay-by-invoice"
-            @click="payByInvoice"
+            @click="startPaying('INVOICE')"
           >{{ t("vendorPlan.payBank") }}</button>
           <p v-if="checkoutError" class="cart-error" role="alert">{{ checkoutError }}</p>
           <p v-if="checkoutFailure === 'failed'" class="cart-error-hint" data-testid="checkout-retry-hint">
@@ -1075,12 +1109,12 @@ onMounted(async () => {
             <template v-if="creditOn(pkg)">
               <span class="price-old">{{ formatPrice(pkg.currentPrice ?? pkg.price, pkg.currency) }}</span>
               <span class="price-amount">{{ formatPrice(getDisplayPrice(pkg), pkg.currency) }}</span>
-              <span v-if="discountResult?.valid && discountResult.discountPercent" class="price-badge">-{{ discountResult.discountPercent }}%</span>
+              <span v-if="percentOff" class="price-badge">-{{ percentOff }}%</span>
             </template>
-            <template v-else-if="discountResult?.valid && discountResult.discountPercent">
+            <template v-else-if="percentOff">
               <span class="price-old">{{ formatPrice(pkg.currentPrice ?? pkg.price, pkg.currency) }}</span>
               <span class="price-amount">{{ formatPrice(getDisplayPrice(pkg), pkg.currency) }}</span>
-              <span class="price-badge">-{{ discountResult.discountPercent }}%</span>
+              <span class="price-badge">-{{ percentOff }}%</span>
             </template>
             <template v-else-if="pkg.activeDiscount && pkg.discount">
               <span class="price-old">{{ formatPrice(pkg.price, pkg.currency) }}</span>
@@ -1090,6 +1124,7 @@ onMounted(async () => {
             <span v-else class="price-amount">{{ formatPrice(pkg.currentPrice ?? pkg.price, pkg.currency) }}</span>
           </div>
 
+          <p v-if="ownPrice" class="upgrade-note" data-testid="agency-price">{{ t("agencyPlan.ownPrice") }}</p>
           <p v-if="creditOn(pkg)" class="upgrade-note" data-testid="upgrade-note">
             {{ t("packages.upgradeNote", { paid: formatPrice(creditOn(pkg), pkg.currency) }) }}
           </p>
