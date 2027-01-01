@@ -14,6 +14,7 @@
           {{ t(`vendorType.${vendor.type}`, readable(vendor.type)) }}
           <template v-if="vendor.city"> · {{ vendor.city }}</template>
         </p>
+        <p v-if="vendor.day" class="day" :class="vendor.day.toLowerCase()" data-testid="card-day">{{ t(`directory.day.${vendor.day}`) }}</p>
         <p v-if="regions" class="meta" data-testid="card-regions">{{ t('directory.alsoWorksIn', { places: regions }) }}</p>
         <p v-if="vendor.service" class="service" data-testid="card-service">
           {{ vendor.service.name }} · <strong>{{ servicePrice(vendor.service, t, locale) }}</strong>
@@ -47,6 +48,8 @@ const props = defineProps({
   featured: { type: Boolean, default: false },
   /** The event this search is for, so the request finds its way back to it (VD-14). */
   eventId: { type: String, default: '' },
+  /** The day that was searched for, so the request starts with it and asks again. */
+  date: { type: String, default: '' },
 })
 
 const { t, locale } = useI18n()
@@ -57,7 +60,7 @@ const tipId = computed(() => `featured-${props.vendor.id}`)
  *  does and the directory's own facets are crawlable. */
 const to = computed(() => {
   const category = (props.vendor.type || 'OTHER').toLowerCase().replace(/_/g, '-')
-  return { path: `/${locale.value}/vendors/${category}/${props.vendor.slug}`, query: props.eventId ? { event: props.eventId } : {} }
+  return { path: `/${locale.value}/vendors/${category}/${props.vendor.slug}`, query: { ...(props.eventId && { event: props.eventId }), ...(props.date && { date: props.date }) } }
 })
 
 /** Where else they work; a long list is cut, the profile has it whole. */
@@ -92,6 +95,9 @@ function readable(type) {
 .card-body { min-width: 0; }
 .name { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 .meta { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-3); }
+.day { display: inline-block; margin: 6px 0 0; padding: 2px 10px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.day.free { border-color: var(--ivy); color: var(--ivy); }
+.day.busy { color: var(--rose-ink); }
 .blurb { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); }
 .rating { margin: 8px 0 0; font-size: 13px; color: var(--brand-gold); }
 .founder {

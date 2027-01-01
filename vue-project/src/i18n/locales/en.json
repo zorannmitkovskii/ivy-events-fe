@@ -4899,7 +4899,25 @@
     "emptyLead": "There are no vendors in the directory yet.",
     "ownContact": "Add a contact I have",
     "kept": "Your criteria are kept while this tab is open.",
-    "alsoWorksIn": "Also works in: {places}"
+    "alsoWorksIn": "Also works in: {places}",
+    "date": "Date",
+    "budget": "Budget up to",
+    "currency": "Currency",
+    "MKD": "MKD",
+    "unitLabel": "What the budget is for",
+    "unit": {
+      "PACKAGE": "for the whole service",
+      "PERSON": "per person",
+      "HOUR": "per hour"
+    },
+    "budgetNote": "Only published prices in that unit and currency are compared. Vendors whose price is by agreement are not listed while a budget is set.",
+    "dateNote": "Those who are free come first. The date is checked again before it is confirmed.",
+    "day": {
+      "FREE": "Available",
+      "CHECK": "Date to be checked",
+      "BUSY": "Busy"
+    },
+    "without": "Without “{what}”: {count}"
   },
   "vendorProfile": {
     "notFound": "This profile is not available.",

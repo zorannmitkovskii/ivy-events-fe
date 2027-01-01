@@ -34,7 +34,21 @@
         :aria-label="t('directory.searchPlaceholder')"
       />
 
+      <label class="wish"><span>{{ t('directory.date') }}</span>
+        <input v-model="filters.date" type="date" :min="today" data-testid="directory-date" /></label>
+      <label class="wish"><span>{{ t('directory.budget') }}</span>
+        <input v-model="filters.budget" type="number" min="1" step="any" inputmode="decimal" data-testid="directory-budget" /></label>
+      <select v-if="filters.budget" v-model="filters.currency" class="short" :aria-label="t('directory.currency')">
+        <option value="MKD">{{ t('directory.MKD') }}</option>
+        <option value="EUR">EUR</option>
+      </select>
+      <select v-if="filters.budget" v-model="filters.unit" :aria-label="t('directory.unitLabel')" data-testid="directory-unit">
+        <option v-for="unit in UNITS" :key="unit" :value="unit">{{ t(`directory.unit.${unit}`) }}</option>
+      </select>
+
       <button class="btn btn-primary" type="submit">{{ t('directory.search') }}</button>
+      <p v-if="filters.budget" class="wish-note">{{ t('directory.budgetNote') }}</p>
+      <p v-if="filters.date" class="wish-note">{{ t('directory.dateNote') }}</p>
     </form>
 
     <!-- The shared tags vendors picked. Only the ones somebody carries: a chip
@@ -73,6 +87,12 @@
     </div>
     <div v-else-if="status === 'no-match'" class="state" data-testid="directory-no-match">
       <p>{{ t('directory.noResults') }}</p>
+      <!-- One thing less, and only where that helps (VD-69). -->
+      <ul v-if="without.length" class="without" data-testid="directory-without">
+        <li v-for="one in without" :key="one.key">
+          <button type="button" class="btn btn-primary" @click="drop(one.key)">{{ t('directory.without', { what: one.label, count: one.count }) }}</button>
+        </li>
+      </ul>
       <button type="button" class="btn btn-ghost" @click="clearFilters">{{ t('directory.clearFilters') }}</button>
       <router-link v-if="ownContact" class="btn btn-ghost" :to="ownContact">{{ t('directory.ownContact') }}</router-link>
     </div>
@@ -86,7 +106,7 @@
       </section>
 
       <ul v-if="results.length" class="cards" data-testid="directory-results">
-        <li v-for="vendor in results" :key="vendor.id"><VendorDirectoryCard :vendor="vendor" :event-id="planner ? String(eventId) : ''" /></li>
+        <li v-for="vendor in results" :key="vendor.id"><VendorDirectoryCard :vendor="vendor" :event-id="planner ? String(eventId) : ''" :date="route.query.date || ''" /></li>
       </ul>
     </template>
 
@@ -170,12 +190,21 @@ const tagChips = computed(() => tags.value.filter((tag) => tag.vendorCount > 0))
 /** /vendors/photography is the directory of that trade; a choice in the filter goes before it. */
 const typeFromAddress = () => String(route.query.type || route.params.category || '').toUpperCase().replace(/-/g, '_')
 
-const filters = reactive({
+const UNITS = ['PACKAGE', 'PERSON', 'HOUR']
+const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Skopje' })
+
+const fromAddress = () => ({
   q: route.query.q || '',
   type: typeFromAddress(),
   city: route.query.city || '',
   tag: route.query.tag || '',
+  budget: route.query.budget || '',
+  unit: UNITS.includes(route.query.unit) ? route.query.unit : 'PACKAGE',
+  currency: route.query.currency === 'EUR' ? 'EUR' : 'MKD',
+  // A day from an old link is no longer one to search for.
+  date: route.query.date >= today ? route.query.date : '',
 })
+const filters = reactive(fromAddress())
 
 onMounted(async () => {
   // Back in the directory without filters: the ones from before, in this tab.
@@ -201,10 +230,7 @@ onBeforeUnmount(() => rememberVendorScroll(window.scrollY))
 // shared. The pagination and filters stay in the query string rather than in
 // component state alone.
 watch(() => [route.query, route.params.category], () => {
-  filters.q = route.query.q || ''
-  filters.type = typeFromAddress()
-  filters.city = route.query.city || ''
-  filters.tag = route.query.tag || ''
+  Object.assign(filters, fromAddress())
   page.value = Number(route.query.page || 0)
   rememberVendorSearch(route.query)
   load()
@@ -247,11 +273,14 @@ async function loadTags() {
 
 async function load() {
   status.value = 'loading'
+  without.value = []
   try {
-    const wanted = { type: filters.type, city: filters.city, q: filters.q, tag: filters.tag }
+    const wanted = { ...filters }
+    const { type, city, q, tag } = filters
     const [response, onTop] = await Promise.all([
       vendorDirectoryService.search({ ...wanted, page: page.value }),
-      page.value === 0 && (filters.type || filters.city) ? loadFeatured(wanted) : [],
+      // A paid place says nothing about the budget or the day, so it is not put over them.
+      page.value === 0 && (type || city) && !filters.budget && !filters.date ? loadFeatured({ type, city, q, tag }) : [],
     ])
     const body = response?.data ?? response
     featured.value = onTop
@@ -265,6 +294,7 @@ async function load() {
     // Nothing for these filters: is it the filters, or is the base still empty?
     else if (baseHasVendors.value === null) baseHasVendors.value = await anybodyListed()
     status.value = hasResults.value ? 'ready' : baseHasVendors.value ? 'no-match' : 'empty'
+    if (status.value === 'no-match') suggest(wanted)
   } catch {
     results.value = []
     featured.value = []
@@ -272,7 +302,32 @@ async function load() {
   }
 }
 
-const isFiltered = () => Boolean(filters.type || filters.city || filters.q || filters.tag)
+const isFiltered = () => Boolean(filters.type || filters.city || filters.q || filters.tag || filters.budget || filters.date)
+
+/** What is found with one criterion less; the day leaves nobody out, so it is never the reason. */
+const without = ref([])
+async function suggest(wanted) {
+  const set = ['budget', 'city', 'q', 'tag', 'type'].filter((key) => wanted[key])
+  if (set.length < 2) return
+  const labels = {
+    budget: () => t('directory.budget'), city: () => wanted.city, q: () => `„${wanted.q}“`,
+    tag: () => `#${tags.value.find((one) => one.slug === wanted.tag)?.name ?? wanted.tag}`, type: () => t(`vendorType.${wanted.type}`, readable(wanted.type)),
+  }
+  const found = await Promise.all(set.map(async (key) => {
+    try {
+      const response = await vendorDirectoryService.search({ ...wanted, [key]: '', date: '', size: 1 })
+      return { key, label: labels[key](), count: (response?.data ?? response)?.totalElements ?? 0 }
+    } catch {
+      return { key, count: 0 }
+    }
+  }))
+  if (status.value === 'no-match') without.value = found.filter((one) => one.count > 0)
+}
+
+function drop(key) {
+  filters[key] = ''
+  search()
+}
 
 async function anybodyListed() {
   const response = await vendorDirectoryService.search({ page: 0 })
@@ -280,7 +335,7 @@ async function anybodyListed() {
 }
 
 function clearFilters() {
-  Object.assign(filters, { q: '', type: '', city: '', tag: '' })
+  Object.assign(filters, { q: '', type: '', city: '', tag: '', budget: '', date: '' })
   search()
 }
 
@@ -315,6 +370,8 @@ function pushQuery() {
   if (filters.type) query.type = filters.type
   if (filters.city) query.city = filters.city
   if (filters.tag) query.tag = filters.tag
+  if (filters.budget) Object.assign(query, { budget: String(filters.budget), unit: filters.unit, currency: filters.currency })
+  if (filters.date) query.date = filters.date
   if (page.value > 0) query.page = page.value
   if (route.query.event) query.event = route.query.event
   // A trade in the path is one of the filters: leaving it out of the query takes it away.
@@ -339,6 +396,12 @@ function readable(type) {
 }
 .filters select { flex: 1 1 200px; min-width: 0; }
 .search { flex: 1 1 240px; }
+.filters .wish { display: flex; flex: 1 1 200px; align-items: center; gap: 8px; min-width: 0; color: var(--ink-2); font-size: 14px; }
+.filters .wish input { flex: 1; min-width: 0; }
+.filters .wish span { white-space: nowrap; }
+.filters .short { flex: 0 1 100px; }
+.wish-note { flex-basis: 100%; margin: 0; color: var(--ink-3); font-size: 13px; }
+.without { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
 /* The site styles every button inside `.filters` as a chip; this one searches. */
 .filters .btn-primary { min-height: 48px; padding: 0 24px; border-color: var(--ivy); background: var(--ivy); color: var(--on-ivy); font-size: 16px; font-weight: 600; }
 .filters .btn-primary:hover { color: var(--on-ivy); }

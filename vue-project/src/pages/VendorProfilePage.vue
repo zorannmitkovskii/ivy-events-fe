@@ -59,7 +59,7 @@
 
         <!-- No account, no detour through sign-in: what they typed would be lost.
              A signed-in client keeps the form whose thread they can follow. -->
-        <PublicInquiryForm v-if="inquiryOpen && !signedIn" class="public-inquiry" :slug="String(route.params.slug)" :services="vendor.services ?? []" from-directory />
+        <PublicInquiryForm v-if="inquiryOpen && !signedIn" class="public-inquiry" :slug="String(route.params.slug)" :services="vendor.services ?? []" :date="String(route.query.date || '')" from-directory />
 
         <form v-if="inquiryOpen && signedIn && !inquirySent" class="inquiry" @submit.prevent="sendInquiry">
           <label class="field">
@@ -197,7 +197,7 @@ const inquiry = reactive({
   organizerName: '',
   contactEmail: '',
   contactPhone: '',
-  eventDateLocal: '',
+  eventDateLocal: String(route.query.date || ''),
   guestCount: null,
   budgetMin: null,
   budgetMax: null,

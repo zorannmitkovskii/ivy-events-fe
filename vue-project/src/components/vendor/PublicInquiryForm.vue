@@ -88,6 +88,8 @@ const props = defineProps({
   fromDirectory: { type: Boolean, default: false },
   /** What the vendor offers now, to choose from. */
   services: { type: Array, default: () => [] },
+  /** The day searched for in the directory. */
+  date: { type: String, default: '' },
 })
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -116,7 +118,7 @@ const blank = () => ({
   name: '', email: '', eventDate: '', eventType: '', city: '', guests: null,
   message: '', consent: false, website: '', phone: '', service: '', period: '',
 })
-const form = reactive(blank())
+const form = reactive({ ...blank(), eventDate: props.date })
 /** No date yet, only a rough time (VD-13). */
 const flexible = ref(false)
 const sending = ref(false)

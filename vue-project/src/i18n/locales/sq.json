@@ -4899,7 +4899,25 @@
     "emptyLead": "Në drejtori ende nuk ka ofrues.",
     "ownContact": "Shto një kontakt që e kam",
     "kept": "Kriteret ruhen derisa kjo skedë është e hapur.",
-    "alsoWorksIn": "Punon edhe në: {places}"
+    "alsoWorksIn": "Punon edhe në: {places}",
+    "date": "Data",
+    "budget": "Buxheti deri në",
+    "currency": "Valuta",
+    "MKD": "MKD",
+    "unitLabel": "Për çfarë është buxheti",
+    "unit": {
+      "PACKAGE": "për gjithë shërbimin",
+      "PERSON": "për person",
+      "HOUR": "për orë"
+    },
+    "budgetNote": "Krahasohen vetëm çmimet e publikuara në atë njësi dhe valutë. Ofruesit me çmim sipas marrëveshjes nuk janë në listë derisa ka buxhet.",
+    "dateNote": "Të parët janë ata që janë të lirë. Termini kontrollohet përsëri para konfirmimit.",
+    "day": {
+      "FREE": "I lirë",
+      "CHECK": "Termini për t’u kontrolluar",
+      "BUSY": "I zënë"
+    },
+    "without": "Pa „{what}“: {count}"
   },
   "vendorProfile": {
     "notFound": "Ky profil nuk është i disponueshëm.",

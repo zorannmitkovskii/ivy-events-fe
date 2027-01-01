@@ -7,12 +7,14 @@ import { api } from "@/services/api";
  * them create one to look is how a marketplace stays empty.
  */
 export const vendorDirectoryService = {
-  search({ type, city, q, tag, page = 0, size = 24 } = {}) {
+  search({ type, city, q, tag, budget, unit, currency, date, page = 0, size = 24 } = {}) {
     const params = { page, size };
     if (type) params.type = type;
     if (city) params.city = city;
     if (q) params.q = q;
     if (tag) params.tag = tag;
+    if (budget) Object.assign(params, { budget, unit, currency });
+    if (date) params.date = date;
     return api.get("/public/vendors", { params });
   },
 
