@@ -46,6 +46,18 @@ export const STATIC_PAGES = [
   { path: 'privacy', seoKey: 'privacy' },
 ]
 
+/**
+ * What /vendors is at the moment, as VendorDirectoryPage.vue shows it: the key
+ * of its lead, and whether it is a search result (NEW-02). The running server
+ * puts the right one in place (docker/directory-page.sh).
+ */
+export const DIRECTORY_STATES = {
+  open: null,
+  invite: 'directory.vendorsLead',
+  empty: 'directory.emptyLead',
+  closed: 'directory.closedLead',
+}
+
 const at = (object, key) => key.split('.').reduce((value, part) => value?.[part], object)
 
 /** The address people write to; not in the language files, where a bare `@` breaks the message. */
@@ -292,6 +304,24 @@ export function pagesFor(lang, messages, data, baseUrl) {
         paragraph(`${t('contact.info.location')}: ${t('contact.info.city')}`),
         paragraph(t('contact.leadText')),
       ].join('\n')
+    }
+
+    if (page.seoKey === 'VendorDirectory') {
+      const versionOf = (state, segments) => {
+        const said = DIRECTORY_STATES[state] && t(DIRECTORY_STATES[state])
+        return {
+          segments,
+          seo: { ...seoOf(page.path, title, said || description, null, null, { page: page.seoKey }), noindex: !!said },
+          body: said
+            ? bodyOf(t('directory.vendorsHeading'), said, state === 'invite'
+              ? [heading2(t('directory.stepsTitle')), `<ol>\n${['step1', 'step2', 'step3'].map((step) => `<li>${escapeHtml(t(`directory.${step}`))}</li>`).join('\n')}\n</ol>`, anchor(url('become-vendor'), t('directory.openProfile'))].join('\n') : '')
+            : bodyOf(t('directory.heading'), t('directory.lead')),
+        }
+      }
+      // Until the server has looked, the page that promises nothing.
+      pages.push(versionOf('invite', [lang, 'vendors']),
+        ...Object.keys(DIRECTORY_STATES).map((state) => versionOf(state, ['_directory', state, lang])))
+      continue
     }
 
     pages.push({

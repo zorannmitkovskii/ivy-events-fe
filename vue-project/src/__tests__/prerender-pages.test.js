@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { STATIC_PAGES, firstParts, pagesFor, translator, withBody, withPreloads, withPriceRange } from '../../scripts/prerender-pages.mjs'
+import { DIRECTORY_STATES, STATIC_PAGES, firstParts, pagesFor, translator, withBody, withPreloads, withPriceRange } from '../../scripts/prerender-pages.mjs'
 import { renderHtml } from '../../scripts/prerender-shared.mjs'
 import { CATEGORY_PAGES, categorySlug, designSeoKind } from '@/utils/designSeo'
 import { similarDesigns } from '@/utils/similarDesigns'
@@ -39,10 +39,13 @@ const SHELL = `<!DOCTYPE html>
 const page = (lang, ...segments) =>
   pagesFor(lang, messages, data, BASE).find((p) => p.segments.join('/') === [lang, ...segments].join('/'))
 
+/** Without the ready-made versions of /vendors, which are not addresses. */
+const ownPages = (lang) => pagesFor(lang, messages, data, BASE).filter((p) => p.segments[0] !== '_directory')
+
 describe('the pages written at build time', () => {
   it('covers every static page, category and design in each language', () => {
     for (const lang of ['mk', 'en', 'sq']) {
-      const pages = pagesFor(lang, messages, data, BASE)
+      const pages = ownPages(lang)
       expect(pages).toHaveLength(STATIC_PAGES.length + CATEGORY_PAGES.length + designs.length)
       expect(new Set(pages.map((p) => p.segments.join('/'))).size).toBe(pages.length)
     }
@@ -50,7 +53,7 @@ describe('the pages written at build time', () => {
 
   it('gives every page its own title and a description, never a raw key', () => {
     for (const lang of ['mk', 'en', 'sq']) {
-      const pages = pagesFor(lang, messages, data, BASE)
+      const pages = ownPages(lang)
       for (const p of pages) {
         expect(p.seo.title, p.segments.join('/')).toMatch(/ \| Ivy Events$/)
         expect(p.seo.title).not.toMatch(/\{|seo\./)
@@ -353,4 +356,32 @@ it('the seating guide has its table, its five steps and its author, and the wedd
     expect(page(lang, 'designs', 'wedding').body).toContain(`${BASE}/${lang}/raspored-po-masi`)
     expect(page(lang, 'designs', 'birthday').body).not.toContain('raspored-po-masi')
   }
+})
+
+describe('the vendor directory before the app runs (NEW-02)', () => {
+  const html = (lang, ...segments) => {
+    const found = pagesFor(lang, messages, data, BASE).find((p) => p.segments.join('/') === segments.join('/'))
+    return withBody(renderHtml(SHELL, found.seo, { ogType: 'website' }), lang, found.body)
+  }
+  for (const lang of ['mk', 'en', 'sq']) {
+    it(`says in ${lang} what the page shows, and is a search result only when open`, () => {
+      const { directory } = messages[lang]
+      const own = `<link rel="canonical" href="${BASE}/${lang}/vendors">`
+      for (const [state, lead] of [['invite', directory.vendorsLead], ['empty', directory.emptyLead], ['closed', directory.closedLead]]) {
+        const page = html(lang, '_directory', state, lang)
+        expect(page).toContain('<meta name="robots" content="noindex, follow">')
+        expect(page).toContain(`<meta name="description" content="${lead}">`)
+        expect(page).toContain(`<h1>${directory.vendorsHeading}</h1>`)
+        expect(page).toContain(own)
+      }
+      const open = html(lang, '_directory', 'open', lang)
+      expect(open).not.toContain('noindex')
+      expect(open).toContain(messages[lang].seo.VendorDirectory.description)
+      expect(open).toContain(`<h1>${directory.heading}</h1>`)
+      expect(html(lang, lang, 'vendors')).toBe(html(lang, '_directory', 'invite', lang))
+    })
+  }
+  it('has a page for every state the container can find', () => {
+    expect(Object.keys(DIRECTORY_STATES)).toEqual(['open', 'invite', 'empty', 'closed'])
+  })
 })

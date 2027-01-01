@@ -32,7 +32,7 @@ RUN if [ -n "$PRERENDER_API_BASE" ]; then \
 FROM nginx:alpine
 
 # Install envsubst for runtime env injection
-RUN apk add --no-cache gettext
+RUN apk add --no-cache gettext curl
 
 # Copy built frontend
 COPY --from=build /frontend/dist /usr/share/nginx/html
@@ -52,7 +52,8 @@ COPY docker/entrypoint.sh /entrypoint.sh
 # Strip CR: a checkout with core.autocrlf=true (Windows) writes CRLF, and
 # "/bin/sh\r" does not exist, so the container restarted forever with
 # "exec /entrypoint.sh: no such file or directory".
-RUN sed -i "s/\r$//" /entrypoint.sh && chmod +x /entrypoint.sh
+COPY docker/directory-page.sh /directory-page.sh
+RUN sed -i "s/\r$//" /entrypoint.sh /directory-page.sh && chmod +x /entrypoint.sh /directory-page.sh
 
 EXPOSE 80
 

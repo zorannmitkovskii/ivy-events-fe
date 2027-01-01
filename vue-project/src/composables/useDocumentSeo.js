@@ -92,6 +92,13 @@ export function setNoindex(noindex) {
   setMeta('name', 'robots', noindex ? 'noindex, follow' : null)
 }
 
+/** The same for what it says about itself. */
+export function setDescription(text) {
+  setMeta('name', 'description', text)
+  setMeta('property', 'og:description', text)
+  setMeta('name', 'twitter:description', text)
+}
+
 /** Writes one kind of a page's own data in place of what there was of that kind. */
 export function setPageSchema(key, data, page) {
   document.head.querySelectorAll(`script[${SCHEMA}="${key}"]`).forEach((tag) => tag.remove())

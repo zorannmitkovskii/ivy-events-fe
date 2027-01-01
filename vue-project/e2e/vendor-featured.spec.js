@@ -18,6 +18,8 @@ const FULL = { ...VIEW, free: 0, canBuy: false, canJoin: true }
 const PLAN = { vendorId: 'v-1', plan: 'BASIC', status: 'FREE_PERIOD', paidUntil: '2027-04-30T22:00:00Z', founder: true,
   prices: [{ plan: 'BASIC', period: 'YEAR', price: 3430, basePrice: 4900, discountPct: 30, currency: 'MKD' }],
   history: [], documents: [], invoicesAreReal: false,
+  // Paying by transfer is offered once Ivy has an account (VD-74).
+  bank: { payee: 'IvyEvents', bankName: 'Банка', account: '300000000000000' },
   billing: { companyName: 'Студио ДООЕЛ', taxId: '4030001234567', address: 'Улица 1', city: 'Скопје', vatPayer: true } }
 const GROUP = { type: 'PHOTOGRAPHY', cityKey: 'skopje', city: 'Скопје', free: 1,
   places: [{ place: 1, vendorId: 'v-1', name: vendor(1).name, status: 'ACTIVE', endsAt: '2027-03-10T11:00:00Z', source: 'CARD' },
@@ -128,7 +130,12 @@ for (const [name, viewport] of [['computer', { width: 1280, height: 900 }], ['ph
       await expect(page.getByTestId('directory-empty').getByRole('link')).toHaveAttribute('href', `/${lang}/become-vendor`)
       await expect(page.getByTestId('directory-filters')).toHaveCount(0)
       await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, follow')
+      await expect(page.locator('meta[name=description]')).toHaveAttribute('content', t.vendorsLead)
       expect(await wide(page)).toBeLessThanOrEqual(0)
+      // The next public page starts over (NEW-02).
+      await page.locator(`footer a[href="/${lang}/faq"]`).first().click()
+      await expect(page).toHaveURL(new RegExp(`/${lang}/faq`))
+      await expect(page.locator('meta[name=robots]')).toHaveCount(0)
     })
   }
 }

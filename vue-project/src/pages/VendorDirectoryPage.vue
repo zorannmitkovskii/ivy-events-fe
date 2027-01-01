@@ -146,7 +146,7 @@ import { homeForCurrentUser } from '@/router/landing'
 import { vendorDirectoryService } from '@/services/vendorDirectory.service'
 import { tagsService } from '@/services/tags.service'
 import VendorDirectoryCard from '@/components/vendor/VendorDirectoryCard.vue'
-import { setNoindex } from '@/composables/useDocumentSeo'
+import { setDescription, setNoindex } from '@/composables/useDocumentSeo'
 import { useVendorTypes } from '@/composables/usePublicCatalog'
 import { usePublicContent } from '@/composables/usePublicContent'
 
@@ -247,9 +247,11 @@ const lead = computed(() => {
 })
 
 /** An empty directory, or a trade nobody is in, is not a search result; with the first profile it is again. */
-watch([status, () => route.fullPath, locale], ([now]) => {
+watch([status, () => route.fullPath, locale, lead], ([now]) => {
   if (now === 'loading' || now === 'error') return
   setNoindex(now === 'empty' || (now === 'no-match' && !!route.params.category))
+  // Nobody to compare yet: the same words as the first HTML (prerender-pages.mjs).
+  if (now === 'empty') setDescription(t(lead.value))
 }, { flush: 'post' })
 
 async function loadCities() {

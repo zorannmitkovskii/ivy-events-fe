@@ -177,5 +177,8 @@ if ! nginx -t >/dev/null 2>&1; then
 fi
 echo "[entrypoint] CSP (report-only):" && cat "$CSP_FILE" || true
 
+# What /vendors says before the app runs follows the admin's switch (NEW-02).
+/directory-page.sh "$HTML_DIR" "${VITE_API_BASE_URL%/}" &
+
 # Start nginx in foreground
 exec nginx -g 'daemon off;'
