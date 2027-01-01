@@ -13597,5 +13597,27 @@
       "jobTemplates": "Shabllone pune",
       "team": "Njerëz në ekip"
     }
+  },
+  "profileReach": {
+    "title": "Çfarë sjell profili publik",
+    "from": "Nga ku",
+    "step": {
+      "views": "Shikime",
+      "forms": "Formular i hapur",
+      "requests": "Kërkesa",
+      "agreed": "Të dakorduara"
+    },
+    "source": {
+      "DIRECTORY": "Drejtoria e Ivy",
+      "DIRECT": "Lidhje direkte",
+      "AGENCY": "Agjenci",
+      "MICROSITE": "Mikrofaqja jote",
+      "before": "Para matjes"
+    },
+    "unavailable": "e padisponueshme",
+    "notPublic": "Profili nuk është publik tani, prandaj askush nuk mund ta shohë.",
+    "directoryHidden": "Drejtoria nuk është e hapur për vizitorë tani. Profili hapet vetëm me lidhje.",
+    "since": "Shikimet maten nga {day}. Para kësaj nuk ka të dhëna.",
+    "note": "Shikimet e tua dhe botët e njohur nuk numërohen. Disa hapje brenda gjysmë ore janë një vizitë. Nuk shënohet kush ka shikuar."
   }
 }

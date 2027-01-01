@@ -32,6 +32,7 @@
 <script setup>
 import { getErrorMessage } from '@/services/apiError'
 import { computed, onMounted, ref } from 'vue'
+import { tellSeen } from '@/services/vendorReach.service'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import VendorMicrosite from '@/components/vendor/VendorMicrosite.vue'
@@ -129,6 +130,7 @@ albums.value = view.albums ?? []
     sections.value = view.sections ?? {}
     siteSlug.value = view.slug ?? view.profile.slug ?? ''
     applySiteSeo(view.profile)
+    tellSeen(siteSlug.value, 'VIEW', 'MICROSITE')
   } catch (e) {
     if (e?.status === 404 || e?.response?.status === 404) {
       missing.value = true

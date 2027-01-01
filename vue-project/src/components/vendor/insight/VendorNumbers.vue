@@ -6,6 +6,7 @@
     </form>
     <template v-if="from && to && from <= to">
       <RequestPath :from="from" :to="to" />
+      <ProfileReach :from="from" :to="to" />
       <CapacityUse v-if="can('vendor:calendar')" :from="from" :to="to" />
       <MoneyResults v-if="can('vendor:bookings')" :from="from" :to="to" />
     </template>
@@ -18,6 +19,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CapacityUse from '@/components/vendor/insight/CapacityUse.vue'
 import MoneyResults from '@/components/vendor/insight/MoneyResults.vue'
+import ProfileReach from '@/components/vendor/insight/ProfileReach.vue'
 import RequestPath from '@/components/vendor/insight/RequestPath.vue'
 import { usePrivileges } from '@/composables/usePrivileges'
 import { daysFrom, skopjeDay } from '@/utils/skopjeDay'

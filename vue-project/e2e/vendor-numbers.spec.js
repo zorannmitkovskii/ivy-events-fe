@@ -42,6 +42,11 @@ async function open(page, path, { roles = ['VENDOR'], privileges = ALL, width = 
       const all = requests ? { source: null, requests, offered: 5, agreed: 3, percent: 30 } : { source: null, ...NONE }
       return ok({ all, bySource: [{ ...all, source: 'IVY' }, { source: 'PHONE', ...NONE }], firstAnswerMinutes: requests ? 180 : null, byHand: requests ? 2 : 0 })
     }
+    if (at === '/vendor-portal/insights/reach') {
+      return ok({ from: url.searchParams.get('from'), to: url.searchParams.get('to'), measuredSince: `${day(0)}T09:00:00Z`, listed: true, directoryOpen: false, lines: [
+        { from: 'DIRECTORY', views: 12, forms: 4, requests: 3, agreed: 1 }, { from: 'DIRECT', views: 0, forms: 0, requests: 0, agreed: 0 },
+        { from: 'AGENCY', views: null, forms: null, requests: 2, agreed: 1 }, { from: null, views: null, forms: null, requests: 5, agreed: 0 }] })
+    }
     if (at === '/vendor-portal/insights/capacity') return ok([{ resourceId: 'r-1', name: 'Марко Илиев', available: 2400, confirmed: 1200, held: 180, percent: 50, jobs: [{ ...BOOKED, held: false }] }])
     if (at === '/vendor-portal/insights/results') {
       return ok({
@@ -102,7 +107,7 @@ for (const width of [1280, 390]) {
     await fits(page)
     await shot(page, `numbers-${width}`)
     await page.getByTestId('numbers-from').fill(day(-10))
-    await expect.poll(() => asked.filter((one) => one.includes(`from=${day(-10)}`)).length).toBe(3)
+    await expect.poll(() => asked.filter((one) => one.includes(`from=${day(-10)}`)).length).toBe(4)
   })
 }
 
@@ -128,3 +133,16 @@ test('the owner follows one request to its cancelling; a member is told it is th
   expect(seen.some((one) => one.startsWith('/vendor-portal/history'))).toBe(false)
   await other.close()
 })
+
+for (const width of [1280, 390]) {
+  test(`what the public profile brings, not measured is not zero (VD-75, ${width})`, async ({ page }) => {
+    await open(page, '/mk/vendor/insights', { width })
+    const box = page.getByTestId('profile-reach')
+    await expect(box.getByRole('row', { name: /Директен линк/ })).toContainText('0')
+    await expect(box.getByRole('row', { name: /Агенција/ })).toContainText('недостапно')
+    await expect(box.getByTestId('reach-hidden')).toContainText('Именикот моментално не е отворен')
+    await expect(box).toContainText('Порано нема податоци')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+    if (process.env.SHOTS) await box.screenshot({ path: `${process.env.SHOTS}/reach-${width}.png` })
+  })
+}

@@ -63,6 +63,15 @@ export function isTestSource(source) {
   return /^(test|proverka|тест|проверка)/.test(source || '')
 }
 
+/** Whether this visit is one of our own tries. Only reads: nothing is kept, so it needs no consent. */
+export function isTestVisit() {
+  try {
+    return isTestSource(landed) || isTestSource(JSON.parse(localStorage.getItem(KEY) || 'null')?.source)
+  } catch {
+    return false
+  }
+}
+
 /** The source of this visit, else the last one within 30 days. Only call with consent. */
 export function visitSource(now = Date.now()) {
   try {

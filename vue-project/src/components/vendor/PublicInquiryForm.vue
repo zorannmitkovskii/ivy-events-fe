@@ -7,7 +7,7 @@
       <p>{{ t('vendorWork.publicForm.notConfirmed') }}</p>
     </div>
 
-    <form v-else novalidate @submit.prevent="submit">
+    <form v-else novalidate @submit.prevent="submit" @focusin.once="started">
       <h3>{{ t('vendorWork.publicForm.title') }}</h3>
       <p class="intro">{{ t('vendorWork.publicForm.intro') }}</p>
 
@@ -75,6 +75,7 @@ import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DateAvailability from '@/components/vendor/DateAvailability.vue'
 import { vendorWorkspaceService } from '@/services/vendorWorkspace.service'
+import { tellSeen } from '@/services/vendorReach.service'
 import { getErrorMessage } from '@/services/apiError'
 import { servicePrice } from '@/utils/servicePrice'
 import { useEventCategories } from '@/composables/usePublicCatalog'
@@ -86,6 +87,8 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   /** On the vendor's page in the Ivy directory, not on their microsite. */
   fromDirectory: { type: Boolean, default: false },
+  /** How the visitor got to that page (VD-75). */
+  cameFrom: { type: String, default: '' },
   /** What the vendor offers now, to choose from. */
   services: { type: Array, default: () => [] },
   /** The day searched for in the directory. */
@@ -136,6 +139,11 @@ function problem() {
   return ''
 }
 
+/** On the vendor's own site the form is always there: starting to fill it in is opening it. */
+function started() {
+  if (!props.disabled && !props.fromDirectory) tellSeen(props.slug, 'FORM', 'MICROSITE')
+}
+
 async function submit() {
   if (props.disabled) return
   error.value = problem()
@@ -156,6 +164,7 @@ async function submit() {
       eventDate: flexible.value ? null : form.eventDate,
       period: flexible.value ? form.period.trim() : null,
       fromDirectory: props.fromDirectory,
+      cameFrom: props.cameFrom || null,
     })
     sent.value = true
     Object.assign(form, blank())

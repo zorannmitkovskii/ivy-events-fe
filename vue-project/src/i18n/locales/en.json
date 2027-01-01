@@ -13597,5 +13597,27 @@
       "jobTemplates": "Job templates",
       "team": "People on the team"
     }
+  },
+  "profileReach": {
+    "title": "What the public profile brings",
+    "from": "From",
+    "step": {
+      "views": "Views",
+      "forms": "Form opened",
+      "requests": "Requests",
+      "agreed": "Agreed"
+    },
+    "source": {
+      "DIRECTORY": "Ivy directory",
+      "DIRECT": "Direct link",
+      "AGENCY": "Agency",
+      "MICROSITE": "Your microsite",
+      "before": "Before measuring"
+    },
+    "unavailable": "unavailable",
+    "notPublic": "The profile is not public right now, so nobody can see it.",
+    "directoryHidden": "The directory is not open to visitors right now. The profile opens only by its link.",
+    "since": "Views are measured from {day}. There is no data before that.",
+    "note": "Your own views and known bots are not counted. Several openings within half an hour are one visit. Who looked is not written down."
   }
 }

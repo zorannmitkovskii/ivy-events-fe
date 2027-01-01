@@ -59,7 +59,7 @@
 
         <!-- No account, no detour through sign-in: what they typed would be lost.
              A signed-in client keeps the form whose thread they can follow. -->
-        <PublicInquiryForm v-if="inquiryOpen && !signedIn" class="public-inquiry" :slug="String(route.params.slug)" :services="vendor.services ?? []" :date="String(route.query.date || '')" from-directory />
+        <PublicInquiryForm v-if="inquiryOpen && !signedIn" class="public-inquiry" :slug="String(route.params.slug)" :services="vendor.services ?? []" :date="String(route.query.date || '')" from-directory :came-from="from" />
 
         <form v-if="inquiryOpen && signedIn && !inquirySent" class="inquiry" @submit.prevent="sendInquiry">
           <label class="field">
@@ -172,6 +172,7 @@ import ReviewReport from '@/components/vendor/ReviewReport.vue'
 import DateAvailability from '@/components/vendor/DateAvailability.vue'
 import PublicInquiryForm from '@/components/vendor/PublicInquiryForm.vue'
 import { publicImageUrl } from '@/utils/publicImage'
+import { cameFrom, tellSeen } from '@/services/vendorReach.service'
 import { applySeo } from '@/composables/useDocumentSeo'
 import { SITE_NAME } from '@/composables/useSeo'
 
@@ -190,6 +191,9 @@ const notFound = ref(false)
 const unavailable = ref(false)
 
 const inquiryOpen = ref(false)
+/** Read once, before the address is put right: that keeps the page before, but a language change does not. */
+const from = cameFrom()
+watch(inquiryOpen, (open) => { if (open) tellSeen(vendor.value?.slug, 'FORM', from) })
 const signedIn = isAuthenticated()
 const inquirySent = ref(false)
 const inquiryError = ref('')
@@ -227,6 +231,7 @@ async function sendInquiry() {
       budgetMax: inquiry.budgetMax,
       location: event.value?.location || vendor.value.city,
       requirements: inquiry.requirements,
+      cameFrom: from,
     })
     inquirySent.value = true
     inquiryOpen.value = false
@@ -267,6 +272,7 @@ async function load() {
     const response = await vendorDirectoryService.bySlug(route.params.slug, lang.value)
     vendor.value = response?.data ?? response
     if (movedOn()) return
+    tellSeen(vendor.value.slug, 'VIEW', from)
     applyMetadata()
     await loadReviews()
   } catch (e) {
