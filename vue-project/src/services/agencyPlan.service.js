@@ -50,6 +50,14 @@ export const adminBillingService = {
     return unwrap(await api.get("/admin/agency-plan-price"));
   },
 
+  async agencyDiscount() {
+    return unwrap(await api.get("/admin/agency-discount"));
+  },
+
+  async saveAgencyDiscount({ percent, active }) {
+    return unwrap(await api.put("/admin/agency-discount", { percent, active }));
+  },
+
   async saveAgencyPrice({ month, active }) {
     return unwrap(await api.put("/admin/agency-plan-price", { month, active }));
   },

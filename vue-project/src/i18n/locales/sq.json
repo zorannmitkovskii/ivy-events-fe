@@ -5263,7 +5263,8 @@
       "VENDOR_CLOSING_CLOSED": "U mbyll profili i biznesit",
       "AGENCY_PLAN_PRICE_CHANGED": "Çmimi i paketës për agjenci u ndryshua",
       "AGENCY_PLAN_PAID": "Paketa e agjencisë u pagua",
-      "BILLING_ACCOUNT_CHANGED": "Llogaria për fatura u ndryshua"
+      "BILLING_ACCOUNT_CHANGED": "Llogaria për fatura u ndryshua",
+      "AGENCY_DISCOUNT_CHANGED": "Zbritja për agjenci u ndryshua"
     },
     "entities": {
       "event": "Ngjarje",
@@ -13665,7 +13666,8 @@
     "payments": "Pagesat dhe dokumentet",
     "giveUp": "Anulo profaturën",
     "giveUpAsk": "Nëse keni paguar tashmë, mos e anuloni. Përndryshe mund të paguani ndryshe.",
-    "keep": "Jo, mbaje"
+    "keep": "Jo, mbaje",
+    "ownPrice": "Çmimi për agjenci"
   },
   "adminBilling": {
     "plan": {
@@ -13681,6 +13683,27 @@
     "accountTitle": "Llogaria për fatura",
     "accountIntro": "Kjo llogari shkruhet në profaturat për agjenci dhe furnizues.",
     "accountNone": "Nuk ka llogari të shënuar. Derisa të ketë, kompanitë mund të paguajnë vetëm me kartë.",
-    "accountFormat": "15 shifra, ose IBAN që fillon me MK."
+    "accountFormat": "15 shifra, ose IBAN që fillon me MK.",
+    "discountTitle": "Zbritje për agjenci",
+    "discountIntro": "Për paketat e ngjarjeve, për agjenci me paketë të paguar. Klientët e shohin çmimin e rregullt. Shërbimet shtesë janë pa zbritje.",
+    "percent": "Zbritja (%)",
+    "discountOn": "Zbritja vlen",
+    "saveDiscount": "Ruaj zbritjen"
+  },
+  "orderReview": {
+    "title": "Kontrolloni para se të paguani",
+    "event": "Ngjarja",
+    "items": "Çfarë paguani",
+    "buyer": "Paguan",
+    "noBuyer": "Agjencia juaj. Nuk është shënuar firmë për faturë.",
+    "period": "Vlen",
+    "forEvent": "Për këtë ngjarje",
+    "gallery": "Ngarkim deri më {upload}, qasje deri më {access}",
+    "method": "Mënyra e pagesës",
+    "CARD": "Kartelë",
+    "INVOICE": "Faturë",
+    "total": "Gjithsej",
+    "regular": "Çmimi i rregullt {amount}",
+    "after": "Ftesa bëhet publike vetëm kur të arrijë pagesa. Nëse anuloni, drafti mbetet i ruajtur."
   }
 }

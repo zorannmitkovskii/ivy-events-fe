@@ -5263,7 +5263,8 @@
       "VENDOR_CLOSING_CLOSED": "Business profile closed",
       "AGENCY_PLAN_PRICE_CHANGED": "Agency plan price changed",
       "AGENCY_PLAN_PAID": "Agency plan paid",
-      "BILLING_ACCOUNT_CHANGED": "Invoice account changed"
+      "BILLING_ACCOUNT_CHANGED": "Invoice account changed",
+      "AGENCY_DISCOUNT_CHANGED": "Agency discount changed"
     },
     "entities": {
       "event": "Event",
@@ -13665,7 +13666,8 @@
     "payments": "Payments and documents",
     "giveUp": "Cancel the pro-forma invoice",
     "giveUpAsk": "If you have already paid, do not cancel it. Otherwise you can pay another way.",
-    "keep": "No, keep it"
+    "keep": "No, keep it",
+    "ownPrice": "Agency price"
   },
   "adminBilling": {
     "plan": {
@@ -13681,6 +13683,27 @@
     "accountTitle": "Invoice account",
     "accountIntro": "This account is printed on pro-forma invoices for agencies and vendors.",
     "accountNone": "No account is entered. Until there is one, companies can only pay by card.",
-    "accountFormat": "15 digits, or an IBAN starting with MK."
+    "accountFormat": "15 digits, or an IBAN starting with MK.",
+    "discountTitle": "Discount for agencies",
+    "discountIntro": "For event packages, for agencies with a paid plan. Clients see the regular price. Extra services are not discounted.",
+    "percent": "Discount (%)",
+    "discountOn": "The discount applies",
+    "saveDiscount": "Save discount"
+  },
+  "orderReview": {
+    "title": "Check before you pay",
+    "event": "Event",
+    "items": "What you pay for",
+    "buyer": "Paid by",
+    "noBuyer": "Your agency. No company is entered for the invoice.",
+    "period": "Valid",
+    "forEvent": "For this event",
+    "gallery": "Uploads until {upload}, access until {access}",
+    "method": "Payment method",
+    "CARD": "Card",
+    "INVOICE": "Invoice",
+    "total": "Total",
+    "regular": "Regular price {amount}",
+    "after": "The invitation goes public only when the payment arrives. If you cancel, the draft stays saved."
   }
 }

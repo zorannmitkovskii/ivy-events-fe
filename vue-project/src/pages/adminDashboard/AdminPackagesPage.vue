@@ -18,7 +18,7 @@
     <AddOnsPanel v-if="tab === 'addOns'" />
     <AddOnOrdersPanel v-if="tab === 'orders'" />
     <VendorPlanPricesPanel v-if="tab === 'vendorPlans'" />
-    <AgencyPlanPricePanel v-if="tab === 'agencyPlan'" />
+    <template v-if="tab === 'agencyPlan'"><AgencyPlanPricePanel /><AgencyDiscountPanel /></template>
     <BillingAccountPanel v-if="tab === 'billingAccount'" />
 
     <template v-if="tab === 'packages'">
@@ -260,6 +260,7 @@ import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import AddOnsPanel from '@/components/admin/AddOnsPanel.vue'
 import AddOnOrdersPanel from '@/components/admin/AddOnOrdersPanel.vue'
+import AgencyDiscountPanel from '@/components/admin/AgencyDiscountPanel.vue'
 import AgencyPlanPricePanel from '@/components/admin/AgencyPlanPricePanel.vue'
 import BillingAccountPanel from '@/components/admin/BillingAccountPanel.vue'
 import VendorPlanPricesPanel from '@/components/admin/VendorPlanPricesPanel.vue'
