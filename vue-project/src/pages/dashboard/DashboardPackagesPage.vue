@@ -13,6 +13,8 @@ import GiftCodeBox from "@/components/gift/GiftCodeBox.vue";
 import { giftsService } from "@/services/gifts.service";
 import { useGiftOffer } from "@/composables/useGiftOffer";
 import { giftDay } from "@/utils/gift";
+import InvoiceWaiting from "@/components/dashboard/packages/InvoiceWaiting.vue";
+import { useEventInvoice } from "@/composables/useEventInvoice";
 import OrderBuyer from "@/components/dashboard/packages/OrderBuyer.vue";
 import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
 import { packageService } from "@/services/package.service";
@@ -475,6 +477,66 @@ const checkoutLabel = computed(() => {
     : t("packages.checkout");
 });
 
+/** What is in the cart, as the server is asked for it. */
+function orderNow() {
+  return {
+    amount: cartTotal.value,
+    currency: cartCurrency.value,
+    description: "Payment",
+    // CPay round 2 (4): no userId and no e-mail — the server takes both from
+    // the token (there is no separate "invoice e-mail" field to send).
+    telephone: user.value?.phone || "",
+    eventId: eventId.value || authEventId.value,
+    packageTypes: cart.value.filter(c => !c.addOn).map(c => c.packageType),
+    addOnIds: cart.value.filter(c => c.addOn).map(c => c.id),
+    // CPay fix 1: the server validates the coupon again and prices with it.
+    ...(appliedDiscountCode.value ? { discountCode: appliedDiscountCode.value } : {}),
+  };
+}
+
+/* ---- AG-18: an agency may pay by invoice ---- */
+const invoice = useEventInvoice(() => String(eventId.value || authEventId.value || ""));
+const { offered: invoiceOffered, waiting: invoiceWaiting } = invoice;
+const invoiceBusy = ref(false);
+const invoiceError = ref("");
+
+async function payByInvoice() {
+  if (!cart.value.length || checkoutLoading.value || invoiceBusy.value) return;
+  invoiceBusy.value = true;
+  invoiceError.value = "";
+  checkoutError.value = null;
+  checkoutFailure.value = null;
+  publishNotice.value = "";
+  publishBlockers.value = [];
+  try {
+    await invoice.start({ ...orderNow(), lang: locale.value });
+    cart.value = [];
+    await nextTick();
+    document.querySelector('[data-testid="invoice-waiting"]')?.scrollIntoView?.({ block: "center" });
+  } catch (e) {
+    // Sent already, from another tab or by a colleague: show that one.
+    if (e?.validationErrors?.invoice) await invoice.load();
+    else await explainRefusal(e);
+  } finally {
+    invoiceBusy.value = false;
+  }
+}
+
+async function giveUpInvoice() {
+  if (invoiceBusy.value) return;
+  invoiceBusy.value = true;
+  invoiceError.value = "";
+  try {
+    await invoice.cancel();
+  } catch (e) {
+    // Paid or given up meanwhile.
+    await invoice.load();
+    invoiceError.value = getErrorMessage(e);
+  } finally {
+    invoiceBusy.value = false;
+  }
+}
+
 async function checkout() {
   if (!cart.value.length || checkoutLoading.value || giftChecking.value) return;
   checkoutLoading.value = true;
@@ -485,19 +547,7 @@ async function checkout() {
 
   try {
     if (gift.value) return await redeemGift();
-    const payload = {
-      amount: cartTotal.value,
-      currency: cartCurrency.value,
-      description: "Payment",
-      // CPay round 2 (4): no userId and no e-mail — the server takes both from
-      // the token (there is no separate "invoice e-mail" field to send).
-      telephone: user.value?.phone || "",
-      eventId: eventId.value || authEventId.value,
-      packageTypes: cart.value.filter(c => !c.addOn).map(c => c.packageType),
-      addOnIds: cart.value.filter(c => c.addOn).map(c => c.id),
-      // CPay fix 1: the server validates the coupon again and prices with it.
-      ...(appliedDiscountCode.value ? { discountCode: appliedDiscountCode.value } : {}),
-    };
+    const payload = orderNow();
     const res = await cpayService.initPayment(payload);
     const data = res?.data ?? res;
     const paymentUrl = data.paymentUrl;
@@ -517,41 +567,46 @@ async function checkout() {
       checkoutLoading.value = false;
       return;
     }
-    const kind = publishFailureKind(e);
-    if (kind === "notReady") {
-      await showPublishBlockers(e, eventId.value || authEventId.value);
-    } else if (kind === "alreadyPublished") {
-      publishNotice.value = t("editSection.prePublish.alreadyPublished");
-    } else if (kind === "forbidden") {
-      checkoutError.value = t("editSection.prePublish.forbidden");
-    } else if (kind === "priceChanged") {
-      const price = serverPrice(e);
-      checkoutError.value = price
-        ? t("packages.checkoutIssue.priceChanged", { amount: formatPrice(price.amount, price.currency) })
-        : getErrorMessage(e);
-      await refreshPrices();
-    } else if (kind === "paymentInProgress") {
-      const time = retryAfterTime(e, locale.value);
-      checkoutError.value = time
-        ? t("packages.checkoutIssue.inProgress", { time })
-        : t("packages.checkoutIssue.inProgressSoon");
-      // The payment in progress is the one this tab started: offer to check it.
-      pendingPaymentRef.value = lastOrderRef();
-      pendingSettled.value = false;
-    } else if (kind === "designNeedsPackage") {
-      // The design was changed since this page was opened.
-      eventDesign.value = e.validationErrors?.design || eventDesign.value;
-      cart.value = cart.value.filter(item => !tooLowForDesign(item));
-      checkoutError.value = t("packages.premiumDesign.included");
-    } else if (kind === "discountInvalid") {
-      clearDiscount();
-      checkoutError.value = t("packages.checkoutIssue.discountInvalid");
-    } else {
-      checkoutError.value = getErrorMessage(e);
-    }
-    checkoutFailure.value = kind === "notReady" ? null : kind;
+    await explainRefusal(e);
     checkoutLoading.value = false;
   }
+}
+
+/** Why the server did not start the payment, in words, with what the buyer can do about it. */
+async function explainRefusal(e) {
+  const kind = publishFailureKind(e);
+  if (kind === "notReady") {
+    await showPublishBlockers(e, eventId.value || authEventId.value);
+  } else if (kind === "alreadyPublished") {
+    publishNotice.value = t("editSection.prePublish.alreadyPublished");
+  } else if (kind === "forbidden") {
+    checkoutError.value = t("editSection.prePublish.forbidden");
+  } else if (kind === "priceChanged") {
+    const price = serverPrice(e);
+    checkoutError.value = price
+      ? t("packages.checkoutIssue.priceChanged", { amount: formatPrice(price.amount, price.currency) })
+      : getErrorMessage(e);
+    await refreshPrices();
+  } else if (kind === "paymentInProgress") {
+    const time = retryAfterTime(e, locale.value);
+    checkoutError.value = time
+      ? t("packages.checkoutIssue.inProgress", { time })
+      : t("packages.checkoutIssue.inProgressSoon");
+    // The payment in progress is the one this tab started: offer to check it.
+    pendingPaymentRef.value = lastOrderRef();
+    pendingSettled.value = false;
+  } else if (kind === "designNeedsPackage") {
+    // The design was changed since this page was opened.
+    eventDesign.value = e.validationErrors?.design || eventDesign.value;
+    cart.value = cart.value.filter(item => !tooLowForDesign(item));
+    checkoutError.value = t("packages.premiumDesign.included");
+  } else if (kind === "discountInvalid") {
+    clearDiscount();
+    checkoutError.value = t("packages.checkoutIssue.discountInvalid");
+  } else {
+    checkoutError.value = getErrorMessage(e);
+  }
+  checkoutFailure.value = kind === "notReady" ? null : kind;
 }
 
 /* ---- IVA-10.4: "Check my payment" ---- */
@@ -785,6 +840,8 @@ onMounted(async () => {
       <PaymentStatusCheck :reference="pendingPaymentRef" @paid="onPaymentPaid" @failed="onPaymentFailed" />
     </div>
 
+    <InvoiceWaiting v-if="invoiceWaiting" :invoice="invoiceWaiting" :busy="invoiceBusy" :error="invoiceError" @cancel="giveUpInvoice" />
+
     <div v-if="chosenForAnother" class="better-offer chosen-other" role="status" data-testid="chosen-for-another">
       <p>{{ t("packages.chosen.forAnother", {
         plan: localized(chosenForAnother.pkg.nameI18n, chosenForAnother.pkg.name),
@@ -876,6 +933,14 @@ onMounted(async () => {
             </svg>
             {{ checkoutLabel }}
           </button>
+          <button
+            v-if="invoiceOffered && !invoiceWaiting && !gift"
+            type="button"
+            class="cart-invoice-btn"
+            :disabled="checkoutLoading || giftChecking || invoiceBusy"
+            data-testid="pay-by-invoice"
+            @click="payByInvoice"
+          >{{ t("vendorPlan.payBank") }}</button>
           <p v-if="checkoutError" class="cart-error" role="alert">{{ checkoutError }}</p>
           <p v-if="checkoutFailure === 'failed'" class="cart-error-hint" data-testid="checkout-retry-hint">
             {{ t("editSection.prePublish.retryHint") }}
@@ -1310,6 +1375,19 @@ onMounted(async () => {
   transition: all 0.2s;
   box-shadow: 0 2px 12px rgba(184, 149, 78, 0.3);
 }
+
+.cart-invoice-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--ivy);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ivy);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cart-invoice-btn:disabled { opacity: .6; cursor: default; }
 
 .cart-checkout-btn:hover:not(:disabled) {
   box-shadow: 0 4px 20px rgba(184, 149, 78, 0.45);
