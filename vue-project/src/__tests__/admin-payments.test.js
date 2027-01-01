@@ -33,6 +33,7 @@ vi.mock('@/utils/copyText', () => ({ copyText: copyTextMock }))
 vi.mock('@/services/payments.service', () => ({
   paymentsService: {
     list: listMock,
+    history: () => Promise.reject(new Error('not asked here')),
     awaitingConfirmation: awaitingMock,
     markPaid: markPaidMock,
     markFailed: markFailedMock,
@@ -285,7 +286,7 @@ describe('CPay reconciliation: CPay reference, period, copy / CSV', () => {
     const opened = await details(wrapper, 'a')
     expect(opened.get('[data-testid="cpay-ref"]').text()).toBe('TXa')
     expect(opened.text()).toContain('ORD-a')
-    expect((await details(wrapper, 'b')).get('[data-testid="cpay-ref"]').text()).toBe('—')
+    expect((await details(wrapper, 'b')).get('[data-testid="cpay-ref-missing"]').text()).toContain('only a successful payment')
     wrapper.unmount()
   })
 
@@ -305,7 +306,7 @@ describe('CPay reconciliation: CPay reference, period, copy / CSV', () => {
     expect(wrapper.get('[data-row="g"]').find('[data-testid="ref-to-check"]').exists()).toBe(false)
     expect((await details(wrapper, 'g')).text()).toContain('Paid with a gift, no bank')
     expect((await details(wrapper, 'old')).get('.to-check').text()).toBe('No reference: check in cPay')
-    expect((await details(wrapper, 'f')).find('[data-testid="cpay-ref-missing"]').exists()).toBe(false)
+    expect((await details(wrapper, 'f')).find('.to-check').exists()).toBe(false)
 
     await wrapper.get('[data-testid="copy-list"]').trigger('click')
     await flushPromises()

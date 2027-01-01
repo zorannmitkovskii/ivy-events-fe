@@ -119,7 +119,7 @@
       :total="total"
       data-testid="payments-table"
       @update:page="go($event - 1)"
-      @details="detail = $event"
+      @details="openDetail($event.id)"
       @retry="load"
     >
       <template #cell-what="{ row }">
@@ -210,7 +210,7 @@
       </div>
     </template>
 
-    <PaymentDetails :payment="detail" @close="detail = null" @refund="refundFromDetail" />
+    <PaymentDetails :payment="detail" @close="closeDetail" @refund="refundFromDetail" />
 
     <RefundDialog :payment="refunding" @close="refunding = null" @done="onRefunded" />
 
@@ -409,8 +409,23 @@ const columns = computed(() => [
   { key: 'amount', label: t('adminPayments.amount'), align: 'right', phone: 'sum' },
 ])
 
-/** The payment whose details are open. */
-const detail = ref(null)
+/** The payment whose details are open; in the address, so Back from the audit log opens them again (AUI-03). */
+const openId = ref(asked('payment'))
+const detail = computed(() => payments.value.find((row) => row.id === openId.value) ?? null)
+
+function openDetail(id) {
+  openId.value = id
+  writeAddress()
+}
+
+/** Focus goes to the row it was opened from, also when the address opened it. */
+async function closeDetail() {
+  const id = openId.value
+  openDetail('')
+  await nextTick()
+  document.querySelector(`[data-row="${CSS.escape(id)}"] [data-testid="row-details"]`)?.focus()
+}
+
 const refunding = ref(null)
 const nameOf = (row) => [row.customerEmail || row.eventName, money(row.amount, row.currency)].filter(Boolean).join(', ')
 const actionsFor = (row) => (canRefund(row)
@@ -418,8 +433,7 @@ const actionsFor = (row) => (canRefund(row)
   : [])
 
 async function refundFromDetail(payment) {
-  detail.value = null
-  await nextTick()
+  await closeDetail()
   refunding.value = payment
 }
 
@@ -433,12 +447,13 @@ async function onRefunded(payment) {
 onMounted(() => (OWN_PANEL.includes(status.value) ? null : load()))
 
 function writeAddress() {
-  const query = { status: status.value, from: from.value, to: to.value, page: page.value ? String(page.value + 1) : '' }
+  const query = { status: status.value, from: from.value, to: to.value, page: page.value ? String(page.value + 1) : '', payment: openId.value }
   router?.replace({ query: Object.fromEntries(Object.entries(query).filter(([, value]) => value)) })?.catch?.(() => {})
 }
 
 function select(value) {
   status.value = value
+  openId.value = ''
   page.value = 0
   notice.value = ''
   writeAddress()
@@ -447,6 +462,7 @@ function select(value) {
 
 function go(next) {
   page.value = next
+  openId.value = ''
   writeAddress()
   load()
 }

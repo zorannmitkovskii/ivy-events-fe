@@ -4984,7 +4984,8 @@
       "clear": "Clear",
       "badPeriod": "The start date is after the end date.",
       "allActions": "All actions",
-      "allEntities": "All kinds"
+      "allEntities": "All kinds",
+      "entityId": "Record ID"
     },
     "th": {
       "occurredAt": "Time",
@@ -6998,7 +6999,53 @@
       "check": "No reference: check in cPay"
     },
     "refToCheck": "Check the cPay reference",
-    "noCustomer": "No customer address"
+    "noCustomer": "No customer address",
+    "details": {
+      "channel": "Channel",
+      "channels": {
+        "CPAY": "Card, through cPay",
+        "BANK_TRANSFER": "Invoice payment",
+        "GIFT": "Gift"
+      },
+      "internalRef": "Our reference",
+      "externalRef": "Reference from cPay",
+      "transferRef": "Reference from the bank",
+      "notPaidRef": "None: only a successful payment gets one.",
+      "noInternalRef": "None: the attempt never reached the bank.",
+      "copy": "Copy",
+      "copied": "Copied: {ref}",
+      "copyFailed": "Copying failed. Select the reference and copy it by hand.",
+      "history": "What happened",
+      "counts": "Attempts: {attempts} · Payments: {paid}",
+      "attempt": "Attempt {n}",
+      "started": "Started",
+      "failed": "The history did not load.",
+      "auditLink": "Open in the audit log",
+      "activation": "Activation",
+      "activations": {
+        "NOT_PAID": "None, it is not paid",
+        "WAITING": "Paid, but what was bought is not on yet",
+        "DUPLICATE": "Paid twice. The second payment has to be refunded.",
+        "DESIGN_NOT_COVERED": "The package is on; the event waits for a design it covers",
+        "DONE": "On, once"
+      },
+      "reasons": {
+        "DUPLICATE_PAYMENT_REFUND_NEEDED": "Already paid before: this payment has to be refunded",
+        "PREMIUM_DESIGN_NOT_COVERED": "The chosen design is not in the paid package",
+        "LATE_SUCCESS_AFTER_EXPIRY": "The bank confirmed late, after the attempt expired",
+        "MANUAL_CONFIRMATION": "An administrator confirmed it as paid",
+        "MANUAL_FAILURE": "An administrator marked it as failed",
+        "COVERED_BY_GIFT": "Covered by a gift",
+        "EXPIRED_NO_BANK_ANSWER": "Expired with no answer from the bank",
+        "EXPIRED_REPLACED_BY_NEW_PAYMENT": "Replaced by a new attempt",
+        "REFUND_RECORDED": "A refund was recorded",
+        "NEEDS_CONFIRMATION": "The bank answered \"paid\" without confirming the transaction",
+        "CPAY_MISMATCH": "The bank’s answer does not match the payment",
+        "CPAY_REF_REUSED": "The cPay reference already belongs to another payment",
+        "PENDING_TOO_LONG": "Has waited longer than expected",
+        "GIFT_USED_ELSEWHERE": "The gift was already used for another event"
+      }
+    }
   },
   "tasks": {
     "assignee": {

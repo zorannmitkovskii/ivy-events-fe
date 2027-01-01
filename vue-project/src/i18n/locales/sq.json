@@ -4984,7 +4984,8 @@
       "clear": "Pastro",
       "badPeriod": "Data e fillimit është pas datës së mbarimit.",
       "allActions": "Të gjitha veprimet",
-      "allEntities": "Të gjitha llojet"
+      "allEntities": "Të gjitha llojet",
+      "entityId": "ID e regjistrimit"
     },
     "th": {
       "occurredAt": "Koha",
@@ -6998,7 +6999,53 @@
       "check": "Pa referencë: kontrollo në cPay"
     },
     "refToCheck": "Kontrollo referencën cPay",
-    "noCustomer": "Pa adresë të blerësit"
+    "noCustomer": "Pa adresë të blerësit",
+    "details": {
+      "channel": "Kanali",
+      "channels": {
+        "CPAY": "Kartë, përmes cPay",
+        "BANK_TRANSFER": "Pagesë me faturë",
+        "GIFT": "Dhuratë"
+      },
+      "internalRef": "Referenca jonë",
+      "externalRef": "Referenca nga cPay",
+      "transferRef": "Referenca nga banka",
+      "notPaidRef": "Nuk ka: merret vetëm për pagesë të suksesshme.",
+      "noInternalRef": "Nuk ka: përpjekja nuk arriti te banka.",
+      "copy": "Kopjo",
+      "copied": "U kopjua: {ref}",
+      "copyFailed": "Kopjimi dështoi. Zgjidh referencën dhe kopjoje me dorë.",
+      "history": "Çfarë ndodhi",
+      "counts": "Përpjekje: {attempts} · Pagesa: {paid}",
+      "attempt": "Përpjekja {n}",
+      "started": "Filloi",
+      "failed": "Historiku nuk u ngarkua.",
+      "auditLink": "Hape në regjistër",
+      "activation": "Aktivizimi",
+      "activations": {
+        "NOT_PAID": "Nuk ka, nuk është paguar",
+        "WAITING": "U pagua, por ajo që u ble nuk është aktivizuar ende",
+        "DUPLICATE": "U pagua dy herë. Pagesa e dytë duhet të kthehet.",
+        "DESIGN_NOT_COVERED": "Paketa është aktive; eventi pret një dizajn që ajo e mbulon",
+        "DONE": "Aktive, një herë"
+      },
+      "reasons": {
+        "DUPLICATE_PAYMENT_REFUND_NEEDED": "Ishte paguar më parë: kjo pagesë duhet të kthehet",
+        "PREMIUM_DESIGN_NOT_COVERED": "Dizajni i zgjedhur nuk është në paketën e paguar",
+        "LATE_SUCCESS_AFTER_EXPIRY": "Banka konfirmoi vonë, pasi përpjekja skadoi",
+        "MANUAL_CONFIRMATION": "Një administrator konfirmoi se është paguar",
+        "MANUAL_FAILURE": "Një administrator e shënoi si të dështuar",
+        "COVERED_BY_GIFT": "Mbuluar me dhuratë",
+        "EXPIRED_NO_BANK_ANSWER": "Skadoi pa përgjigje nga banka",
+        "EXPIRED_REPLACED_BY_NEW_PAYMENT": "U zëvendësua me përpjekje të re",
+        "REFUND_RECORDED": "U regjistrua kthimi i parave",
+        "NEEDS_CONFIRMATION": "Banka u përgjigj „e paguar“ pa konfirmuar transaksionin",
+        "CPAY_MISMATCH": "Përgjigjja e bankës nuk përputhet me pagesën",
+        "CPAY_REF_REUSED": "Referenca e cPay i përket një pagese tjetër",
+        "PENDING_TOO_LONG": "Pret më gjatë se sa pritej",
+        "GIFT_USED_ELSEWHERE": "Dhurata është përdorur tashmë për një event tjetër"
+      }
+    }
   },
   "tasks": {
     "assignee": {

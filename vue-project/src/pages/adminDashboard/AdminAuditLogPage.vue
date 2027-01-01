@@ -29,6 +29,10 @@
         </select>
       </label>
       <label>
+        <span>{{ t('auditLog.filter.entityId') }}</span>
+        <input v-model="filters.entityId" type="text" autocomplete="off" spellcheck="false" data-testid="filter-entityId" />
+      </label>
+      <label>
         <span>{{ t('auditLog.filter.from') }}</span>
         <input v-model="filters.from" type="date" data-testid="filter-from" />
       </label>
@@ -120,6 +124,7 @@
 import { useAdminNames } from '@/composables/useAdminNames'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { getErrorMessage } from '@/services/apiError'
 import { auditService } from '@/services/audit.service'
 import { AUDIT_ACTIONS, AUDIT_ENTITIES, actionKey } from '@/config/auditActions'
@@ -166,11 +171,15 @@ const technical = (row) => [
 
 const PAGE_SIZE = 50
 
-const blank = () => ({ eventId: '', actorId: '', action: '', entityType: '', from: '', to: '' })
+const blank = () => ({ eventId: '', actorId: '', action: '', entityType: '', entityId: '', from: '', to: '' })
+
+/** A screen that links here says which record it means (AUI-03). */
+const route = useRoute()
+const linked = () => Object.fromEntries(Object.keys(blank()).map((key) => [key, typeof route?.query?.[key] === 'string' ? route.query[key] : '']))
 
 /** What is typed in the form; `applied` is what the list on screen was asked with. */
-const filters = reactive(blank())
-let applied = blank()
+const filters = reactive(linked())
+let applied = { ...filters }
 
 const rows = ref([])
 const page = ref(0)
@@ -201,6 +210,7 @@ async function load(toPage) {
       actorId: applied.actorId,
       action: applied.action,
       entityType: applied.entityType,
+      entityId: applied.entityId,
       from: dayStart(applied.from),
       // The server's `to` is exclusive and the form's last day is included.
       to: dayStart(applied.to, 1),

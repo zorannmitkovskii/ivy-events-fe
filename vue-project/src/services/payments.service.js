@@ -8,6 +8,11 @@ import { api } from '@/services/api'
  * became of it, and who it was for.
  */
 export const paymentsService = {
+  /** Admin: every attempt for one order, what happened when, and whether what was bought is on (AUI-03). */
+  history(paymentId) {
+    return api.get(`/admin/payments/${encodeURIComponent(paymentId)}/history`)
+  },
+
   /**
    * @param status one of SUCCESS / PENDING / FAILED / REFUNDED, or omitted for
    *   all of them. Omitted rather than sent blank — an empty enum parameter
