@@ -34,7 +34,8 @@
           <p class="note">{{ t('vendorPlan.vatIncluded') }}</p>
 
           <p v-if="!plan.billing" class="note warn" data-testid="billing-needed">{{ t('vendorPlan.billingFirst') }}</p>
-          <div class="actions">
+          <PaidActivating v-if="plan.activating" :reference="plan.activating" />
+          <div v-else class="actions">
             <button type="button" class="btn btn-primary" :disabled="busy || !chosen || !plan.billing"
                     data-testid="pay-card" @click="pay('CARD')">{{ t('vendorPlan.payCard') }}</button>
             <button v-if="plan.bank" type="button" class="btn btn-ghost" :disabled="busy || !chosen || !plan.billing"
@@ -119,6 +120,7 @@ import { unwrapPlan, vendorPlanService } from '@/services/vendorPlan.service'
 import { useVendorPlan } from '@/composables/useVendorPlan'
 import { getErrorMessage } from '@/services/apiError'
 import { planMoney as money } from '@/utils/planMoney'
+import PaidActivating from '@/components/payment/PaidActivating.vue'
 import { redirectToCpay } from '@/utils/redirectToCpay'
 
 const { t, locale } = useI18n()
@@ -191,7 +193,8 @@ async function pay(method) {
     await load({ force: true })
   } catch (e) {
     // The price changed under the page: show the new one before anything is paid.
-    if (e?.errorCode === 'CONFLICT_PRICE_CHANGED') await load({ force: true })
+    if (['CONFLICT_PRICE_CHANGED', 'CONFLICT_PAYMENT_IN_PROGRESS'].includes(e?.errorCode)) await load({ force: true })
+    if (plan.value?.activating) return
     error.value = getErrorMessage(e)
   } finally {
     busy.value = false

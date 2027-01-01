@@ -34,6 +34,7 @@ import { getErrorMessage } from "@/services/apiError";
 import publicApi from "@/services/backendApi";
 import PremiumBadge from "@/components/ui/PremiumBadge.vue";
 import PricingFeature from "@/components/cards/PricingFeature.vue";
+import PaidActivating from "@/components/payment/PaidActivating.vue";
 import PaymentStatusCheck from "@/components/payment/PaymentStatusCheck.vue";
 import { paymentCheckOutcome, lastOrderRef, forgetLastOrderRef, LAST_ORDER_REF_KEY } from "@/utils/paymentCheck";
 import { eventsService } from "@/services/events.service";
@@ -643,6 +644,11 @@ async function explainRefusal(e) {
       ? t("packages.checkoutIssue.priceChanged", { amount: formatPrice(price.amount, price.currency) })
       : getErrorMessage(e);
     await refreshPrices();
+  } else if (kind === "paymentInProgress" && e.validationErrors?.paid) {
+    // AST-02: the money is in; no time to "try again" is said and no button is left to do it with.
+    activating.value = true;
+    pendingPaymentRef.value = lastOrderRef() || pendingPaymentRef.value;
+    pendingSettled.value = false;
   } else if (kind === "paymentInProgress") {
     const time = retryAfterTime(e, locale.value);
     checkoutError.value = time
@@ -672,6 +678,8 @@ async function explainRefusal(e) {
 const pendingPaymentRef = ref("");
 /** The check answered paid or failed: the "still waiting" line no longer holds. */
 const pendingSettled = ref(false);
+/** AST-02: paid, and the server is still switching it on. */
+const activating = ref(false);
 
 /** A fresh token (it carries the packages), then what this event has now. */
 async function reloadEntitlements() {
@@ -685,6 +693,7 @@ async function reloadEntitlements() {
 
 async function onPaymentPaid() {
   forgetSentCart();
+  activating.value = false;
   pendingSettled.value = true;
   forgetLastOrderRef();
   cart.value = [];
@@ -695,6 +704,7 @@ async function onPaymentPaid() {
 
 function onPaymentFailed() {
   // Nothing waits any more: a new payment may start.
+  activating.value = false;
   pendingSettled.value = true;
   forgetLastOrderRef();
   checkoutError.value = null;
@@ -715,6 +725,7 @@ async function lookForPaymentFromElsewhere() {
     if (/^[A-Za-z0-9_-]{1,64}$/.test(reference) && !pendingPaymentRef.value) {
       pendingPaymentRef.value = reference;
       pendingSettled.value = false;
+      activating.value = pending.activating === true;
     }
   } catch {
     // The page stands without the notice.
@@ -727,6 +738,7 @@ async function lookForPendingPayment() {
   try {
     const res = await cpayService.getPaymentStatus(reference);
     const outcome = paymentCheckOutcome(res && typeof res === "object" && "data" in res ? res.data : res);
+    activating.value = outcome === "activating";
     if (outcome === "pending" || outcome === "activating") pendingPaymentRef.value = reference;
     else if (outcome === "paid") {
       // Paid while the buyer was away from this page: show what it bought.
@@ -894,8 +906,10 @@ onMounted(async () => {
     </div>
 
     <!-- IVA-10.4: a payment started from this tab that the bank has not confirmed yet -->
+    <PaidActivating v-if="activating && !pendingPaymentRef" />
     <div v-if="pendingPaymentRef" class="pending-payment" data-testid="pending-payment">
-      <p v-if="!pendingSettled" class="pending-payment__text">{{ t("cpay.check.pendingNotice", { ref: pendingPaymentRef }) }}</p>
+      <PaidActivating v-if="activating" :reference="pendingPaymentRef" />
+      <p v-else-if="!pendingSettled" class="pending-payment__text">{{ t("cpay.check.pendingNotice", { ref: pendingPaymentRef }) }}</p>
       <PaymentStatusCheck :reference="pendingPaymentRef" @paid="onPaymentPaid" @failed="onPaymentFailed" />
     </div>
 
@@ -986,6 +1000,7 @@ onMounted(async () => {
           <p v-if="gift && Number(gift.lost) > 0" class="cart-gift-lost" data-testid="gift-lost">
             {{ t("gift.redeem.lost", { amount: formatPrice(gift.lost, gift.currency) }) }}
           </p>
+          <template v-if="!activating">
           <button
             class="cart-checkout-btn"
             :disabled="checkoutLoading || giftChecking"
@@ -1015,6 +1030,7 @@ onMounted(async () => {
             data-testid="client-pays"
             @click="sendPayLink"
           >{{ t("payLink.clientPays") }}</button>
+          </template>
           <p v-if="checkoutError" class="cart-error" role="alert">{{ checkoutError }}</p>
           <p v-if="checkoutFailure === 'failed'" class="cart-error-hint" data-testid="checkout-retry-hint">
             {{ t("editSection.prePublish.retryHint") }}

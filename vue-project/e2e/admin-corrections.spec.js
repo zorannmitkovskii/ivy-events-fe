@@ -60,7 +60,8 @@ test('a refund of an ordinary payment is recorded with its reason', async ({ pag
 
 test('whoever paid is told it is being switched on, not asked to pay again', async ({ page }) => {
   await open(page, '/mk/payment/result?ref=abc123', { 'GET /payments/abc123/publication': { paymentStatus: 'PENDING', eventId: 'e-1', eventStatus: 'PENDING', published: false, activating: true } }, ['USER'])
-  await expect(page.getByTestId('payment-result-title')).toHaveText('Платено, активацијата е во тек')
+  await expect(page.getByTestId('payment-result-title')).toHaveText('Уплатата е примена. Активацијата е во тек.')
+  await expect(page.locator('.order-id')).toHaveText('Референца за поддршка: abc123')
   await expect(page.getByTestId('retry-payment')).toHaveCount(0)
   await shot(page, 'activating')
 })

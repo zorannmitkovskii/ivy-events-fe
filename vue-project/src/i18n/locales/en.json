@@ -3056,7 +3056,7 @@
       "notFound": "We could not find a payment with this reference.",
       "error": "We could not check the payment. Please try again.",
       "pendingNotice": "You have a payment that is still waiting for confirmation (order {ref}).",
-      "activating": "Paid, we are switching it on. Do not pay again."
+      "activating": "The payment is received. It is being switched on. Do not pay again."
     },
     "pay": "Pay with cPay",
     "upgrade": "Upgrade",
@@ -3136,8 +3136,13 @@
         "openGuests": "Open the guest list"
       },
       "canceledTitle": "The payment was cancelled",
-      "activatingTitle": "Paid, we are switching it on",
+      "activatingTitle": "The payment is received. It is being switched on.",
       "activatingDesc": "The bank confirmed your payment. The service will start by itself in a few minutes. Do not pay again."
+    },
+    "activating": {
+      "text": "The payment is received. It is being switched on.",
+      "note": "Do not pay again. The service will start by itself.",
+      "reference": "Reference for support"
     }
   },
   "packages": {

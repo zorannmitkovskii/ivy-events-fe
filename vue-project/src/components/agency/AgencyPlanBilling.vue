@@ -1,6 +1,7 @@
 <template>
   <div v-if="view" class="billing" data-testid="agency-billing">
     <p v-if="view.withoutEnd" class="hint">{{ t('agencyPlan.withoutEnd') }}</p>
+    <PaidActivating v-else-if="view.activating" :reference="view.activating" />
     <p v-else-if="!view.prices" class="hint" data-testid="agency-not-sold">{{ t('agencyPlan.notSold') }}</p>
     <template v-else>
       <h3>{{ t(paid ? 'agencyPlan.renew' : 'agencyPlan.buy') }}</h3>
@@ -54,6 +55,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PaidActivating from '@/components/payment/PaidActivating.vue'
 import BankTransferDetails from '@/components/vendor/BankTransferDetails.vue'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 import { agencyPlanService } from '@/services/agencyPlan.service'
@@ -102,7 +104,8 @@ async function pay(method) {
     await load()
   } catch (e) {
     // The price changed under the page: show the new one before anything is paid.
-    if (e?.errorCode === 'CONFLICT_PRICE_CHANGED') await load()
+    if (['CONFLICT_PRICE_CHANGED', 'CONFLICT_PAYMENT_IN_PROGRESS'].includes(e?.errorCode)) await load()
+    if (view.value?.activating) return
     error.value = getErrorMessage(e)
   } finally {
     busy.value = false

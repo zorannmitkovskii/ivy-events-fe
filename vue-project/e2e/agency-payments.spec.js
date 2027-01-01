@@ -89,6 +89,29 @@ for (const width of [1280, 375]) {
   })
 }
 
+test('money that is in and not switched on leaves nothing to pay with (AST-02)', async ({ page }) => {
+  const view = { tier: 'FREE', active: true, withoutEnd: false, prices: { month: 1990, year: 19900, active: true }, bank, buyer, terms: [], documents: [], activating: 'ab12cd34ef' }
+  await open(page, '/mk/agency/settings?tab=plan', { width: 390, answers: { 'GET /crm/agency/billing': view } })
+  await expect(page.getByTestId('paid-activating')).toContainText('Уплатата е примена. Активацијата е во тек.')
+  await expect(page.getByTestId('paid-activating')).toContainText('ab12cd34ef')
+  await expect(page.getByTestId('agency-pay-card')).toHaveCount(0)
+  await expect(page.getByTestId('agency-pay-invoice')).toHaveCount(0)
+  await shot(page, 'agency-activating-390')
+  await fits(page, 390)
+
+  const event = await page.context().newPage()
+  await open(event, '/mk/dashboard/events/packages', { width: 390, answers: {
+    [`GET /events/${EVENT}/payments/pending`]: { reference: 'ff00aa11bb', startedAt: '2027-01-01T10:00:00Z', activating: true } } })
+  await expect(event.getByTestId('paid-activating')).toContainText('ff00aa11bb')
+  await event.locator('.add-cart-btn').first().click()
+  await expect(event.locator('.cart-total-amount')).toBeVisible()
+  await expect(event.locator('.cart-checkout-btn')).toHaveCount(0)
+  await expect(event.getByTestId('pay-by-invoice')).toHaveCount(0)
+  await event.getByTestId('paid-activating').scrollIntoViewIfNeeded()
+  await shot(event, 'event-activating-390')
+  await fits(event, 390)
+})
+
 test('without Ivy’s account only the card is offered', async ({ page }) => {
   await open(page, '/mk/agency/settings?tab=plan', { answers: {
     'GET /crm/agency/billing': { tier: 'FREE', active: true, withoutEnd: false, prices: { month: 1990, year: 19900, active: true }, bank: null, buyer, terms: [], documents: [] } } })

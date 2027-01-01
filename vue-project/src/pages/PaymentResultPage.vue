@@ -42,7 +42,7 @@
 
       <p v-if="phase === 'error' && errorText" class="result-error" role="alert">{{ errorText }}</p>
 
-      <p v-if="orderRef" class="order-id">{{ t("cpay.orderId") }}: {{ orderRef }}</p>
+      <p v-if="orderRef" class="order-id">{{ t(phase === "activating" ? "cpay.activating.reference" : "cpay.orderId") }}: {{ orderRef }}</p>
 
       <!-- IVA-10.4: while the payment waits, the buyer can ask for its state. -->
       <PaymentStatusCheck

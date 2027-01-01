@@ -2876,7 +2876,7 @@
       "notFound": "Nuk gjetëm pagesë me këtë referencë.",
       "error": "Nuk mundëm ta kontrollojmë pagesën. Provoni përsëri.",
       "pendingNotice": "Keni një pagesë që ende pret konfirmim (porosia {ref}).",
-      "activating": "E paguar, aktivizimi është në vazhdim. Mos paguani përsëri."
+      "activating": "Pagesa u pranua. Aktivizimi është në vazhdim. Mos paguani përsëri."
     },
     "pay": "Paguaj me cPay",
     "upgrade": "Përmirëso",
@@ -2956,8 +2956,13 @@
         "openGuests": "Hap listën e mysafirëve"
       },
       "canceledTitle": "Pagesa u anulua",
-      "activatingTitle": "E paguar, aktivizimi është në vazhdim",
+      "activatingTitle": "Pagesa u pranua. Aktivizimi është në vazhdim.",
       "activatingDesc": "Banka e konfirmoi pagesën. Shërbimi do të aktivizohet vetë për disa minuta. Mos paguani përsëri."
+    },
+    "activating": {
+      "text": "Pagesa u pranua. Aktivizimi është në vazhdim.",
+      "note": "Mos paguani përsëri. Shërbimi do të aktivizohet vetë.",
+      "reference": "Referenca për mbështetje"
     }
   },
   "packages": {
