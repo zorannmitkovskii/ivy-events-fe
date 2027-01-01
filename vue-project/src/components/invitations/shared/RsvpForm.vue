@@ -421,7 +421,8 @@ async function onSubmit() {
     const status = e?.status ?? e?.response?.status;
     // 422: the invitation does not take replies (not bought) — not a
     // connection problem, and trying again would not help.
-    submitMessage.value = t(status === 429 ? 'invitation.rsvpTooMany'
+    const seats = e?.validationErrors?.seats;
+    submitMessage.value = seats != null ? t('rsvpPage.full', { count: seats }) : t(status === 429 ? 'invitation.rsvpTooMany'
       : status === 422 ? 'invitation.rsvpClosed'
       : isPersonal.value && status === 403 ? 'invitation.linkRefused' : 'invitation.rsvpError');
   } finally {

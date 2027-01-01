@@ -1,3 +1,6 @@
+/** An answering page on its own: the one service bought without a package (AG-30). */
+export const RSVP_PAGE = 'RSVP_PAGE'
+
 /** The packages an extra service can be offered with. */
 export const CARRIERS = Object.freeze(['INV_BASIC', 'INV_PRO', 'INV_PREMIUM', 'GALLERY_BASIC', 'GALLERY_PREMIUM'])
 
@@ -25,6 +28,8 @@ export function carriersFor(kind) {
  */
 export function offeredAddOns(onSale, packages, owned, gallery = true) {
   return onSale.filter((addOn) => {
+    // The answering page is for an event without an invitation; every invitation takes answers already.
+    if (addOn.feature === RSVP_PAGE) return !packages.some((type) => type.startsWith('INV_') || type === RSVP_PAGE)
     if (!addOn.packages.some((type) => packages.includes(type))) return false
     if (addOn.kind === 'STORAGE' && !gallery) return false
     if (addOn.feature && packages.includes(addOn.feature)) return false

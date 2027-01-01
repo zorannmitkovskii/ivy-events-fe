@@ -68,7 +68,7 @@
           </select>
         </label>
 
-        <fieldset class="field">
+        <fieldset v-if="!alone(form)" class="field">
           <legend>{{ t('adminAddOns.packages') }}</legend>
           <label v-for="type in carriersFor(form.kind)" :key="type" class="choice">
             <input v-model="form.packages" type="checkbox" :value="type">
@@ -109,13 +109,13 @@ import StatusPill from '@/components/ui/StatusPill.vue'
 import { confirmDialog } from '@/composables/useConfirm'
 import { addOnsService } from '@/services/addOns.service'
 import { getErrorMessage } from '@/services/apiError'
-import { carriersFor } from '@/utils/addOns'
+import { carriersFor, RSVP_PAGE } from '@/utils/addOns'
 
 /** The administrator's price list of extra services. */
 const LANGUAGES = ['mk', 'sq', 'en']
 const KINDS = ['STORAGE', 'FEATURE', 'MANUAL']
 /** Functions the application can switch on; mirrors the backend's list. */
-const FEATURES = ['ADVANCED_CHECKIN']
+const FEATURES = ['ADVANCED_CHECKIN', RSVP_PAGE]
 
 const { t } = useI18n()
 const rows = ref([])
@@ -179,6 +179,9 @@ function open(row) {
   }
 }
 
+/** Bought without a package, so none is asked for. */
+const alone = (service) => service.kind === 'FEATURE' && service.feature === RSVP_PAGE
+
 function close() {
   if (!saving.value) form.value = null
 }
@@ -186,7 +189,7 @@ function close() {
 function problemWith(request) {
   if (!request.nameI18n.mk.trim()) return t('adminAddOns.errors.name')
   if (request.kind === 'STORAGE' && !(request.storageGb >= 1)) return t('adminAddOns.errors.gigabytes')
-  if (!request.packages.length) return t('adminAddOns.errors.packages')
+  if (!request.packages.length && request.feature !== RSVP_PAGE) return t('adminAddOns.errors.packages')
   if (request.price != null && !(request.price > 0)) return t('adminAddOns.errors.price')
   if (request.active && request.price == null) return t('adminAddOns.errors.activePrice')
   return ''
@@ -200,7 +203,7 @@ async function save() {
     storageGb: kind === 'STORAGE' ? form.value.storageGb : null,
     feature: kind === 'FEATURE' ? form.value.feature : null,
     // A package chosen before the kind changed may not be on offer any more.
-    packages: form.value.packages.filter((type) => carriersFor(kind).includes(type)),
+    packages: alone(form.value) ? [] : form.value.packages.filter((type) => carriersFor(kind).includes(type)),
   }
   formError.value = problemWith(request)
   if (formError.value || saving.value) return
