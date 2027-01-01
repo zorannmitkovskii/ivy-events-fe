@@ -13340,5 +13340,25 @@
     "open": "free",
     "due": "To be collected",
     "noDue": "No payments are late or due in the next 14 days."
+  },
+  "requestPath": {
+    "title": "From request to agreement",
+    "by": "Counted by",
+    "byDay": {
+      "RECEIVED": "the day the request came",
+      "REALISED": "the day of the event"
+    },
+    "from": "From",
+    "to": "To",
+    "requests": "Requests",
+    "offered": "With an offer",
+    "agreed": "Agreed",
+    "percent": "Request to agreement",
+    "firstAnswer": "Typical first answer",
+    "source": "Source",
+    "minutes": "{n} min",
+    "hours": "{n} h",
+    "byHand": "Besides these, {n} confirmed dates were entered by hand, without a request. They are not in the percentage.",
+    "note": "Several versions of one offer count as one request with an offer. Cancelled ones are not agreed."
   }
 }

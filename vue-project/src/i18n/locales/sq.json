@@ -13340,5 +13340,25 @@
     "open": "e lirë",
     "due": "Për t’u arkëtuar",
     "noDue": "Nuk ka këste të vonuara ose që skadojnë në 14 ditët e ardhshme."
+  },
+  "requestPath": {
+    "title": "Nga kërkesa te marrëveshja",
+    "by": "Numërohet sipas",
+    "byDay": {
+      "RECEIVED": "ditës kur erdhi kërkesa",
+      "REALISED": "ditës së ngjarjes"
+    },
+    "from": "Nga",
+    "to": "Deri",
+    "requests": "Kërkesa",
+    "offered": "Me ofertë",
+    "agreed": "Të dakorduara",
+    "percent": "Nga kërkesa në marrëveshje",
+    "firstAnswer": "Përgjigjja e parë zakonisht",
+    "source": "Burimi",
+    "minutes": "{n} min",
+    "hours": "{n} orë",
+    "byHand": "Përveç këtyre, {n} data të konfirmuara janë shënuar me dorë, pa kërkesë. Nuk hyjnë në përqindje.",
+    "note": "Disa versione të së njëjtës ofertë numërohen si një kërkesë me ofertë. Të anuluarat nuk janë të dakorduara."
   }
 }

@@ -75,6 +75,7 @@
           </li>
         </ul>
       </section>
+      <VendorNumbers />
       <p class="note">{{ t('vendorWork.insights.note') }}</p>
     </template>
   </div>
@@ -90,6 +91,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
+import VendorNumbers from '@/components/vendor/insight/VendorNumbers.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { INQUIRY_SOURCES } from '@/config/inquirySources.js'
 import { getErrorMessage } from '@/services/apiError'

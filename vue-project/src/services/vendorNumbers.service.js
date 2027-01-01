@@ -6,4 +6,6 @@ const asked = async (path, params) => unwrap(await api.get(`/vendor-portal/${pat
 /** The signed-in vendor in numbers; every one comes with what it was counted from. */
 export const vendorNumbersService = {
   priorities: (day) => asked('priorities', { day }),
+  /** @param by RECEIVED by the day the request came, REALISED by the day of the work */
+  path: (from, to, by) => asked('insights/path', { from, to, by }),
 }
