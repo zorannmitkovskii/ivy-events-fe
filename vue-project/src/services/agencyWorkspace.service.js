@@ -43,6 +43,15 @@ export const agencyWorkspaceService = {
     return api.get("/analytics/agency/reports/team", { params: period });
   },
 
+  /** Sales, costs and margin of all events (AG-120). */
+  financeReport(asked) {
+    return api.get("/analytics/agency/reports/finance", { params: filled(asked) });
+  },
+
+  exportFinanceReport(asked) {
+    return api.get("/analytics/agency/reports/finance/export", { params: filled(asked), responseType: "blob" });
+  },
+
   /** Owner only: vendors of one category, compared (AG-122). */
   vendorReport(asked) {
     return api.get("/analytics/agency/reports/vendors", { params: filled(asked) });

@@ -52,6 +52,7 @@ import { useRoute } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import ReportTable from '@/components/agency/reports/ReportTable.vue'
 import ReportTabs from '@/components/agency/reports/ReportTabs.vue'
+import { financeReport } from '@/components/agency/reports/financeReport.js'
 import { requestsReport } from '@/components/agency/reports/requestsReport.js'
 import { teamReport } from '@/components/agency/reports/teamReport.js'
 import { vendorsReport } from '@/components/agency/reports/vendorsReport.js'
@@ -61,7 +62,7 @@ import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { getErrorMessage } from '@/services/apiError'
 import { formatDay, formatMoney } from '@/utils/agencyFormat.js'
 
-const REPORTS = { requests: requestsReport, team: teamReport, vendors: vendorsReport }
+const REPORTS = { requests: requestsReport, team: teamReport, vendors: vendorsReport, finance: financeReport }
 const props = defineProps({ kind: { type: String, required: true } })
 const report = REPORTS[props.kind]
 
@@ -106,7 +107,7 @@ async function load() {
 watch(filters, load, { immediate: true })
 
 const tools = computed(() => ({
-  t, lang: route?.params?.lang || 'mk',
+  t, lang: route?.params?.lang || 'mk', locale: locale.value,
   day: (iso) => formatDay(iso, locale.value),
   money: (amounts) => Object.entries(amounts).map(([currency, amount]) => formatMoney(amount, currency, locale.value)).join(' + ') || null,
 }))

@@ -16,6 +16,7 @@ const REPORTS = [
   { name: 'agency.reports.requests', label: 'agencyFigures.requests.tab' },
   { name: 'agency.reports.team', label: 'agencyFigures.team.tab' },
   { name: 'agency.reports.vendors', label: 'agencyFigures.vendors.tab' },
+  { name: 'agency.reports.finance', label: 'agencyFigures.finance.tab' },
 ]
 defineProps({ current: { type: String, required: true } })
 
