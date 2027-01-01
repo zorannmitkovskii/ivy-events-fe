@@ -1,5 +1,5 @@
 import { createI18n } from "vue-i18n";
-import { guestLoaders, loaders, preloaded } from "@/i18n/messages";
+import { guestLoaders, loaders, preloaded, siteLoaders } from "@/i18n/messages";
 
 export const SUPPORTED_LOCALES = ["mk", "en", "sq"];
 
@@ -43,6 +43,15 @@ export function macedonianPlural(count, forms) {
   return forms === 2 ? Number(MK_PLURAL.select(count) !== "one") : Math.min(count, forms - 1);
 }
 
+/**
+ * A text that is not there. While only a part of the language is (a guest's, a
+ * public page's) the whole file is fetched at once, and the text appears with it.
+ */
+function askForTheRest(code, key) {
+  if (import.meta.env.DEV) console.warn(`[intlify] Not found '${key}' key in '${code}' locale messages.`);
+  if (code === i18n.global.locale.value && !loaded.has(code)) loadLocaleMessages(code).catch(() => {});
+}
+
 const i18n = createI18n({
   legacy: false, // ✅ REQUIRED for useI18n()
   locale: detectLocale(),
@@ -53,6 +62,7 @@ const i18n = createI18n({
   fallbackLocale: FALLBACK_LOCALE,
   messages: preloaded || {},
   pluralRules: { mk: macedonianPlural },
+  missing: askForTheRest,
 });
 
 const loaded = new Set(preloaded ? Object.keys(preloaded) : []);
@@ -83,28 +93,35 @@ export function loadLocaleMessages(code) {
   return job;
 }
 
-const guestReady = new Map();
+const partReady = new Map();
 
 /**
  * The texts of an invitation alone, for a guest: a tenth of the language file.
  * The whole file follows when the page is quiet, and whenever another page
- * asks for the language (`setLocale` without `guest`).
+ * asks for the language (`setLocale` without `guest` or `site`).
  */
-export function loadGuestMessages(code) {
+export const loadGuestMessages = (code) => loadPart("guest", guestLoaders, code);
+
+/** The same for a public page: without the texts of the panels (WEB-02). */
+export const loadSiteMessages = (code) => loadPart("site", siteLoaders, code);
+
+function loadPart(part, from, code) {
   if (!isSupported(code)) return Promise.resolve(false);
   if (loaded.has(code)) return Promise.resolve(true);
-  if (!guestReady.has(code)) {
-    guestReady.set(code, guestLoaders[code]()
+  const key = `${part}:${code}`;
+  if (!partReady.has(key)) {
+    partReady.set(key, from[code]()
       .then((mod) => {
-        if (!loaded.has(code)) i18n.global.setLocaleMessage(code, mod.default || mod);
+        // Beside the other part, if the visitor already has it.
+        if (!loaded.has(code)) i18n.global.mergeLocaleMessage(code, mod.default || mod);
         return true;
       })
       .catch(() => {
-        guestReady.delete(code);
+        partReady.delete(key);
         return loadLocaleMessages(code);
       }));
   }
-  return guestReady.get(code);
+  return partReady.get(key);
 }
 
 function applyLocale(newLocale) {
@@ -129,7 +146,7 @@ function applyLocale(newLocale) {
  * was in. Synchronous when the language is already loaded; always returns a
  * promise the router can wait on.
  */
-export function setLocale(newLocale, { guest = false } = {}) {
+export function setLocale(newLocale, { guest = false, site = false } = {}) {
   if (!isSupported(newLocale)) {
     console.warn(`[i18n] Unsupported locale: ${newLocale}`);
     return Promise.resolve(false);
@@ -140,7 +157,7 @@ export function setLocale(newLocale, { guest = false } = {}) {
     return Promise.resolve(true);
   }
 
-  return (guest ? loadGuestMessages : loadLocaleMessages)(newLocale)
+  return (guest ? loadGuestMessages : site ? loadSiteMessages : loadLocaleMessages)(newLocale)
     .then(() => {
       applyLocale(newLocale);
       return true;

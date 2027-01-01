@@ -1,8 +1,8 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-import router, { SHOWS_NO_DESIGN } from './router/router.js'
+import router, { SHOWS_NO_DESIGN, SITE_PAGES } from './router/router.js'
 import { designSeoCopy } from '@/utils/designSeo'
-import i18n, { initialLocale, loadGuestMessages, loadLocaleMessages, setLocale } from '@/i18n'
+import i18n, { initialLocale, loadGuestMessages, loadLocaleMessages, loadSiteMessages, setLocale } from '@/i18n'
 import { loadAllLooks, loadLook } from '@/animated/designs.js'
 import { isGuestPage } from '@/utils/invitationPageKey'
 import { isVideoVisit } from '@/utils/videoVisit'
@@ -78,6 +78,7 @@ async function bootstrap() {
   const opened = router.resolve(window.location.pathname + window.location.search);
   const viewed = isGuestPage(opened, { onOwnAddress: resolveVendorHost().viaHost });
   const guest = viewed && !isAuthenticated();
+  const site = !viewed && SITE_PAGES.has(opened.name) && !isAuthenticated();
   const ahead = (part) => part.catch(() => {}); // asked again, and reported, where it is used
   if (viewed) {
     ahead(opened.name === 'stdGuest' ? import('@/pages/save-the-date/GuestSaveTheDatePage.vue')
@@ -89,8 +90,8 @@ async function bootstrap() {
     for (const { components } of opened.matched) if (typeof components?.default === 'function') ahead(components.default());
   }
   try {
-    await (guest ? loadGuestMessages(lang) : loadLocaleMessages(lang));
-    await setLocale(lang, { guest });
+    await (guest ? loadGuestMessages : site ? loadSiteMessages : loadLocaleMessages)(lang);
+    await setLocale(lang, { guest, site });
   } catch (err) {
     console.warn('[i18n] initial language failed to load', err);
   }
@@ -113,6 +114,7 @@ async function bootstrap() {
   const demo = !!designSeoCopy(opened)?.designId;
   if (SHOWS_NO_DESIGN.has(opened.name)) setTimeout(() => ahead(loadAllLooks()), 3000);
   if (guest) setTimeout(() => ahead(loadLocaleMessages(lang)), demo ? 1500 : 12000);
+  if (site) setTimeout(() => ahead(loadLocaleMessages(lang)), 8000);
 
   // Site traffic (IVY-906). After mount so a counter never delays first paint,
   // and with the router so a view is one route rather than one full page load.

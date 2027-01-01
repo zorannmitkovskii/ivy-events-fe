@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DIRECTORY_STATES, STATIC_PAGES, firstParts, pagesFor, translator, withBody, withPreloads, withPriceRange } from '../../scripts/prerender-pages.mjs'
+import { DIRECTORY_STATES, STATIC_PAGES, firstParts, firstPicture, pagesFor, translator, withBody, withPreloads, withPriceRange } from '../../scripts/prerender-pages.mjs'
 import { renderHtml } from '../../scripts/prerender-shared.mjs'
 import { CATEGORY_PAGES, categorySlug, designSeoKind } from '@/utils/designSeo'
 import { similarDesigns } from '@/utils/similarDesigns'
@@ -308,10 +308,14 @@ describe('the price range in the structured data', () => {
 
 describe('what a page asks for first', () => {
   it('its own language, and for a design its page and the few texts it shows', () => {
-    expect(firstParts('sq', ['sq', 'packages'])).toEqual(['src/i18n/locales/sq.json'])
+    expect(firstParts('sq', ['sq', 'packages'])).toEqual(['virtual:site-texts/sq'])
+    expect(firstParts('sq', ['sq'])).toEqual(['virtual:site-texts/sq'])
+    expect(firstParts('sq', ['sq', 'blog'])).toEqual(['src/i18n/locales/sq.json'])
     expect(firstParts('mk', ['mk', 'invitations', 'garden-gate'])).toEqual(['virtual:guest-texts/mk', 'UnifiedWeddingInvitation'])
     expect(withPreloads('<head></head>', ['assets/mk-1.js'])).toContain('<link rel="modulepreload" crossorigin href="/assets/mk-1.js">')
     expect(withPreloads('<head></head>', [])).toBe('<head></head>')
+    expect(withPreloads('<head></head>', [], firstPicture(['mk']))).toContain('as="image" href="/thumbnails/elegant-chateau.webp"')
+    expect(firstPicture(['mk', 'faq'])).toBeNull()
   })
 })
 

@@ -59,6 +59,8 @@ const DESIGN_ROUTES = new Set(["weddingInvitation", "weddingInvitationPrivate"])
 // asks for it at once when it is the page being opened.
 /** Pages that draw no design: they do not wait for the colourings of all of them. */
 export const SHOWS_NO_DESIGN = new Set(["home", "packages", "pricing", "qrGallery", "seatingGuide", "forAgencies", "faq", "about", "terms", "privacy"]);
+/** The pages people land on: until somebody signs in they take only the public texts (vite/guestTexts.js). */
+export const SITE_PAGES = new Set([...SHOWS_NO_DESIGN, "contact", "designs", "designsCategory"]);
 
 const HomePage = () => import("@/pages/marketing/HomePage.vue");
 const PricingPage = () => import("@/pages/marketing/PricingPage.vue");
@@ -653,7 +655,7 @@ router.beforeEach(async (to, from) => {
   const guestPage = isGuestPage(to, { onOwnAddress: onSubdomain.viaHost });
   const guest = guestPage && !isAuthenticated();
   await Promise.all([
-    setLocale(lang, { guest }),
+    setLocale(lang, { guest, site: SITE_PAGES.has(to.name) && !isAuthenticated() }),
     // Without its colours an invitation still opens, in the design's first ones.
     guestPage || to.name === "RsvpSuccessSubmitPage" ? loadLook(to.params.design).catch(() => {}) : SHOWS_NO_DESIGN.has(to.name) || loadAllLooks(),
     DESIGN_ROUTES.has(to.name) && isInvitationEditor(to) ? loadInvitationEditor() : null,

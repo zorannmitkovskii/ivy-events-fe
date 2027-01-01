@@ -16,3 +16,4 @@ export const loaders = {
 };
 
 export const guestLoaders = loaders;
+export const siteLoaders = loaders;

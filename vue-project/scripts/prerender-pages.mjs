@@ -13,6 +13,7 @@
  * file a crawler gets and the page a person sees cannot say different things.
  */
 
+import { HOME_EXAMPLES } from '../src/config/homeExamples.js'
 import { sharePicture } from '../src/config/sharePictures.js'
 import { breadcrumbList } from '../src/utils/breadcrumbs.js'
 import { DEFAULT_CURRENCY, formatMoney } from '../src/utils/agencyFormat.js'
@@ -429,13 +430,21 @@ export function withPriceRange(html, packages = {}) {
 
 const DESIGN_PAGE = 'UnifiedWeddingInvitation'
 
+/** First address part of the router's SITE_PAGES; the home page has none. */
+export const PUBLIC_TEXTS = new Set([undefined, 'packages', 'pricing', 'qr-galerija', 'raspored-po-masi', 'za-agencii', 'faq', 'about', 'terms', 'privacy', 'contact', 'designs'])
+
 /** What a page cannot draw without, as the build's manifest names it: its texts, and for a design the page. */
 export function firstParts(lang, segments) {
   const design = segments[1] === 'invitations' && segments[2]
-  return design ? [`virtual:guest-texts/${lang}`, DESIGN_PAGE] : [`src/i18n/locales/${lang}.json`]
+  if (design) return [`virtual:guest-texts/${lang}`, DESIGN_PAGE]
+  return [PUBLIC_TEXTS.has(segments[1]) ? `virtual:site-texts/${lang}` : `src/i18n/locales/${lang}.json`]
 }
 
 /** Asked for with the page and not once the app has run: a slow phone waits for one round trip less. */
-export function withPreloads(html, files) {
-  return html.replace('</head>', `${files.map((file) => `    <link rel="modulepreload" crossorigin href="/${file}">\n`).join('')}</head>`)
+export function withPreloads(html, files, picture) {
+  const image = picture ? `    <link rel="preload" as="image" href="${picture}" fetchpriority="high">\n` : ''
+  return html.replace('</head>', `${files.map((file) => `    <link rel="modulepreload" crossorigin href="/${file}">\n`).join('')}${image}</head>`)
 }
+
+/** The picture a page opens with: the first example of the home page (HomeHero.vue). */
+export const firstPicture = (segments) => (segments.length === 1 ? `/thumbnails/${HOME_EXAMPLES[0].design}.webp` : null)

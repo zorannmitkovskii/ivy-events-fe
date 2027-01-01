@@ -19,7 +19,7 @@ import { readFile, mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { LANGUAGES, getJson, readTemplate, renderHtml, settings, writePage } from './prerender-shared.mjs'
-import { firstParts, pagesFor, withBody, withPreloads, withPriceRange } from './prerender-pages.mjs'
+import { firstParts, firstPicture, pagesFor, withBody, withPreloads, withPriceRange } from './prerender-pages.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const BASE_URL = (process.env.VITE_PUBLIC_BASE_URL || 'https://ivyevents.mk').replace(/\/$/, '')
@@ -131,7 +131,7 @@ async function main() {
   let written = 0
   for (const lang of LANGUAGES) {
     for (const page of pagesFor(lang, all, data, BASE_URL)) {
-      const html = withPreloads(withBody(renderHtml(template, page.seo, { ogType: 'website' }), lang, page.body), chunks(lang, page.segments))
+      const html = withPreloads(withBody(renderHtml(template, page.seo, { ogType: 'website' }), lang, page.body), chunks(lang, page.segments), firstPicture(page.segments))
       await writePage(outDir, page.segments, html)
       written++
     }

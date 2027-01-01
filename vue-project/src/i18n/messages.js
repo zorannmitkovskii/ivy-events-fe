@@ -23,3 +23,10 @@ export const guestLoaders = {
   en: () => import("virtual:guest-texts/en"),
   sq: () => import("virtual:guest-texts/sq"),
 };
+
+/** What the public pages show (vite/guestTexts.js), for a visitor who has not signed in. */
+export const siteLoaders = {
+  mk: () => import("virtual:site-texts/mk"),
+  en: () => import("virtual:site-texts/en"),
+  sq: () => import("virtual:site-texts/sq"),
+};
