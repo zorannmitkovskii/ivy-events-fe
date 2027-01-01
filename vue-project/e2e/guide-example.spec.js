@@ -1,3 +1,4 @@
+/* global process */
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { exampleResult } from '../src/utils/seatingExample.js'
@@ -24,7 +25,7 @@ async function stub(page, rows) {
     if (path.endsWith('/seating/tables')) return wrapped(tables())
     if (path.endsWith('/seating/unseated')) return wrapped(guests.filter((g) => !g.table).map(plain))
     if (path.endsWith('/seating/lock')) return wrapped({ granted: true, readOnly: false, lock: null })
-    if (path.endsWith('/seating/seat')) {
+    if (/\/seating\/seat(-group)?$/.test(path)) {
       const sent = JSON.stringify(route.request().postDataJSON())
       const to = tables().find(({ id }) => sent.includes(`"${id}"`))
       guests.filter(({ id }) => sent.includes(`"${id}"`)).forEach((g) => { g.table = to.title })
