@@ -1,9 +1,9 @@
 .title { margin: 0 0 4px; font-size: 18px; }
 .muted { color: var(--ink-3); }
-.bill-form { display: grid; gap: 14px; max-width: 460px; margin-top: 16px; }
+.bill-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 460px; margin-top: 16px; }
 .bill-form p { margin: 0; }
 .bill-field { display: grid; gap: 6px; }
-.bill-field input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.bill-field input, .bill-field select { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
 .bill-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .bill-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
 .warn { color: #b45309; font-weight: 600; }
@@ -11,3 +11,4 @@
 .ok { color: var(--brand-main); font-weight: 600; }
 .bill-save { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--brand-main); color: var(--on-ivy); font: inherit; font-weight: 600; cursor: pointer; }
 .bill-save:disabled { opacity: .6; cursor: default; }
+.bill-field input[type="file"] { padding: 9px 12px; }

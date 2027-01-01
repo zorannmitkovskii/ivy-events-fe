@@ -8,7 +8,7 @@
         <i class="bi bi-x-circle-fill"></i>
       </div>
       <div v-else-if="isWaiting" class="result-icon pending" aria-hidden="true">
-        <div class="result-spinner" :class="{ still: phase === 'slow' }"></div>
+        <div class="result-spinner" :class="{ still: phase === 'slow' || phase === 'activating' }"></div>
       </div>
       <div v-else class="result-icon expired" aria-hidden="true">
         <i class="bi bi-exclamation-circle-fill"></i>
@@ -116,6 +116,7 @@ import { safeAddressUrl, safePublicUrl, editorLocation } from "@/utils/publishOu
 import PublishedInvitation from "@/components/payment/PublishedInvitation.vue";
 import InvitationShare from "@/components/payment/InvitationShare.vue";
 import RsvpNextStep from "@/components/payment/RsvpNextStep.vue";
+import { payLinkOf } from "@/services/paymentLink.service";
 import PaymentStatusCheck from "@/components/payment/PaymentStatusCheck.vue";
 
 /**
@@ -154,6 +155,10 @@ const orderRef = computed(() =>
   firstString(route.query.ref) || firstString(route.query.orderId) || storedRef()
 );
 
+// AG-26: an agency's client has no account; what became of the money is on their link.
+const payLink = payLinkOf(orderRef.value);
+if (payLink) router.replace({ name: "payLink", params: { lang: lang.value, token: payLink }, query: { back: "1" } });
+
 const signedIn = isAuthenticated();
 const { phase: serverPhase, data, error, check } = usePublishConfirmation(() => orderRef.value);
 const phase = computed(() => (signedIn ? serverPhase.value : "signedOut"));
@@ -161,7 +166,7 @@ const phase = computed(() => (signedIn ? serverPhase.value : "signedOut"));
 const checking = ref(false);
 const headingRef = ref(null);
 
-const isWaiting = computed(() => ["loading", "confirming", "slow"].includes(phase.value));
+const isWaiting = computed(() => ["loading", "confirming", "slow", "activating"].includes(phase.value));
 
 const eventId = computed(() => (data.value?.eventId ? String(data.value.eventId) : ""));
 // The invitation's own address once it has one, its ordinary link otherwise.
@@ -185,6 +190,7 @@ const TITLES = {
   loading: "cpay.publish.loadingTitle",
   confirming: "cpay.publish.confirmingTitle",
   slow: "cpay.publish.slowTitle",
+  activating: "cpay.publish.activatingTitle",
   published: "cpay.publish.publishedTitle",
   paid: "cpay.publish.paidTitle",
   failed: "cpay.publish.failedTitle",
@@ -196,6 +202,7 @@ const TITLES = {
 const DESCRIPTIONS = {
   confirming: "cpay.publish.confirmingDesc",
   slow: "cpay.publish.slowDesc",
+  activating: "cpay.publish.activatingDesc",
   published: "cpay.publish.publishedDesc",
   paid: "cpay.publish.paidDesc",
   failed: "cpay.publish.failedDesc",
@@ -224,7 +231,7 @@ const failedReason = computed(() => {
 const errorText = computed(() => (error.value ? getErrorMessage(error.value) : ""));
 // IVA-10.4: offered while nothing is settled yet. The status is public, so a
 // buyer whose session ended in the meantime can still ask.
-const showPaymentCheck = computed(() => !!orderRef.value && ["confirming", "slow", "signedOut"].includes(phase.value));
+const showPaymentCheck = computed(() => !!orderRef.value && ["confirming", "slow", "activating", "signedOut"].includes(phase.value));
 
 /** The check said "paid": let the page confirm what the payment published or bought. */
 function onCheckedPaid() {

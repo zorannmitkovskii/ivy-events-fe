@@ -30,12 +30,14 @@ export const MAX_CHECK_ERRORS = 3
  * The outcome of one server answer:
  * - `published` — payment SUCCESS and the event's invitation ACTIVE (server says so)
  * - `confirming` — payment PENDING, or paid while the event has not turned ACTIVE yet
+ * - `activating` — the bank confirmed the money and the server is still switching it on (AG-19)
  * - `failed` — the payment ended without publishing (FAILED / CANCELED / EXPIRED)
  * - `paid` — a successful payment that publishes no invitation (no event, a
  *   gallery, an add-on to an event that is not live)
  */
 export function publishOutcome(dto) {
   if (!dto || typeof dto !== 'object') return 'confirming'
+  if (dto.activating === true) return 'activating'
   const payment = String(dto.paymentStatus || 'PENDING').toUpperCase()
   if (FAILED_PAYMENTS.has(payment)) return 'failed'
   if (payment !== 'SUCCESS') return 'confirming'

@@ -9,6 +9,7 @@ import { CONFIRM_POLL_DELAYS, MAX_CHECK_ERRORS, publishOutcome } from '@/utils/p
  * - `loading` — the first answer has not come yet
  * - `confirming` — payment or publication not confirmed yet; checks continue
  * - `slow` — still not confirmed after the checks ran out; a manual `check()` goes on
+ * - `activating` — paid, and the server is still switching it on; checks continue
  * - `published` | `failed` | `paid` — the server's answer (see `publishOutcome`)
  * - `error` — the server could not be asked (several times in a row); `check()` retries
  * - `forbidden` (403), `notFound` (404, or no reference at all)
@@ -40,7 +41,7 @@ export function usePublishConfirmation(orderRef, {
     clearTimer()
     if (stopped || gen !== generation) return
     if (step >= delays.length) {
-      phase.value = 'slow'
+      if (phase.value !== 'activating') phase.value = 'slow'
       return
     }
     const wait = delays[step]
@@ -85,6 +86,7 @@ export function usePublishConfirmation(orderRef, {
       return
     }
     phase.value = outcome
+    if (outcome === 'activating') scheduleNext(gen)
   }
 
   /** Starts (or restarts, after `slow` or `error`) asking the server. */

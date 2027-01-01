@@ -4,6 +4,7 @@
  *
  * - `paid` — SUCCESS
  * - `pending` — PENDING: the bank has not answered yet
+ * - `activating` — ACTIVATING: the bank confirmed it and the server is still switching it on (AG-19)
  * - `failed` — FAILED / CANCELED / EXPIRED
  * - `unknown` — anything else (a word this client does not know is never
  *   turned into "paid" or "failed")
@@ -14,6 +15,7 @@ export function paymentCheckOutcome(answer) {
   const word = String(answer ?? '').replace(/["\s]/g, '').toUpperCase()
   if (word === 'SUCCESS') return 'paid'
   if (word === 'PENDING') return 'pending'
+  if (word === 'ACTIVATING') return 'activating'
   if (FAILED.has(word)) return 'failed'
   return 'unknown'
 }
