@@ -33,6 +33,7 @@
           <p v-if="orderOf(row)" class="term" data-testid="work-order-state">{{ t('workOrder.name') }}: <b>{{ t(`workOrder.state.${orderOf(row).state}`) }}</b></p>
           <p v-if="orderOf(row)?.outdated && orderOf(row).token" class="warn">{{ t('workOrder.outdated') }}</p>
           <ServiceChanges v-if="mayChange && orderOf(row)?.token" :event-id="eventId" :service-id="row.id" @changed="load" />
+          <ClientDelivery v-if="mayChange && orderOf(row)?.token" :of="row.id" :read="() => workOrdersService.delivery(eventId, row.id)" :reply="(...answer) => workOrdersService.answerDelivery(eventId, row.id, ...answer)" />
           <SharedProgress :progress="(desk.progress ?? []).filter((one) => one.serviceId === row.id)" />
           <p v-if="ratingOf(row)" class="term">{{ t('vendorRating.yours', ratingOf(row).marks) }}</p>
           <small>{{ t('vendorPrices.taken.on', { date: dayText(row.agreedOn, locale) }) }}</small>
@@ -88,6 +89,7 @@ import ServiceBookingDialog from '@/components/agency/ServiceBookingDialog.vue'
 import ServiceToBudgetDialog from '@/components/agency/ServiceToBudgetDialog.vue'
 import ServiceChanges from '@/components/agency/ServiceChanges.vue'
 import ServiceRatingDialog from '@/components/agency/ServiceRatingDialog.vue'
+import ClientDelivery from '@/components/deals/ClientDelivery.vue'
 import SharedProgress from '@/components/deals/SharedProgress.vue'
 import WorkOrderDialog from '@/components/agency/WorkOrderDialog.vue'
 import { dayText } from '@/composables/useAdminNames'

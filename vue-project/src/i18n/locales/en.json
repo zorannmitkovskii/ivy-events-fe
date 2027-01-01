@@ -5212,7 +5212,10 @@
       "VENDOR_JOB_WRITTEN": "Work order written",
       "VENDOR_JOB_RECEIVED": "Agency order received",
       "VENDOR_JOB_TERM_FOLLOWED": "New term of the order taken",
-      "VENDOR_JOB_CALLED_OFF": "Agency order called off"
+      "VENDOR_JOB_CALLED_OFF": "Agency order called off",
+      "VENDOR_JOB_DELIVERED": "Result handed over",
+      "VENDOR_JOB_CLOSED": "Job closed",
+      "VENDOR_JOB_REOPENED": "Job reopened"
     },
     "entities": {
       "event": "Event",
@@ -8550,7 +8553,10 @@
       "AGENCY_WORK_CANCELLED": "The agency {who} cancelled the service: {service}. The date is free.",
       "AGENCY_CHANGE_ACCEPTED": "The agency {who} accepted the change: {service}",
       "AGENCY_CHANGE_DECLINED": "The agency {who} did not accept the change: {service}",
-      "VENDOR_CHANGE_ASKED": "{who} asks to change the order: {service}"
+      "VENDOR_CHANGE_ASKED": "{who} asks to change the order: {service}",
+      "JOB_DELIVERED": "{who} handed over the result: {title}. Check it and confirm you have it.",
+      "JOB_RECEIVED": "{who} confirmed receiving it: {title}",
+      "JOB_CORRECTION": "{who} asks for a correction: {title}"
     },
     "kinds": {
       "ASSIGNMENT": "Assigned",
@@ -13284,5 +13290,43 @@
     "hide": "Hide",
     "undo": "Take back",
     "undoSure": "Take back “{what}”?"
+  },
+  "delivery": {
+    "title": "What was handed over",
+    "handover": "Handover and closing",
+    "promised": "Promised by {date}",
+    "by": "Deliver by",
+    "version": "Version {n}",
+    "status": {
+      "SENT": "waiting for an answer",
+      "RECEIVED": "received",
+      "CORRECTION": "correction asked",
+      "REPLACED": "replaced by a newer one"
+    },
+    "byHand": "written down by the vendor",
+    "open": "Open the result",
+    "until": "the link works until {when}",
+    "expired": "the link expired on {when}",
+    "said": "Answer: {words}",
+    "receive": "Confirm receipt",
+    "correct": "Ask for a correction",
+    "what": "What is to be put right in this version",
+    "send": "Hand over",
+    "another": "Hand over a new version",
+    "how": "How it is handed over",
+    "kind": {
+      "LINK": "Link to files",
+      "RECORD": "Record that it was done"
+    },
+    "link": "Private link",
+    "expires": "Link works until (optional)",
+    "note": "Message (optional)",
+    "done": "What was done",
+    "handHint": "The client is not on Ivy. Write their answer down when you get it.",
+    "owed": "Still to be paid: {amount}",
+    "close": "Close the job",
+    "closeSure": "Once closed the order can only be read. Payments do not change.",
+    "closed": "The job was closed, {when}",
+    "reopen": "Open it again"
   }
 }

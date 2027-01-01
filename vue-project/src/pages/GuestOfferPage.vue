@@ -28,6 +28,7 @@
         <p v-if="view.booking.stage !== 'CANCELLED' && view.booking.stage !== 'EXPIRED' && !view.booking.vendorConfirmedAt" class="quiet">{{ t('deals.waitingVendor') }}</p>
         <p v-if="view.booking.stage === 'CANCELLED'">{{ t('deals.cancelledBecause', { reason: view.booking.cancellationReason || '—' }) }}</p>
         <DateChanges v-else class="other-dates" :changes="view.dateChanges ?? []" side="client" :term="view.booking" :busy="busy" @answer="(yes) => act(() => guestOfferService.answerDate(token, yes, null))" />
+        <DeliveredVersions v-if="view.delivery && !['CANCELLED', 'EXPIRED'].includes(view.booking.stage)" :key="`delivery-${turn}`" :versions="view.delivery.versions" :deliver-by="view.delivery.deliverBy" can-answer :busy="busy" @answer="(id, yes, note) => act(() => guestOfferService.answerDelivery(token, id, yes, note))" />
         <AmountList v-if="view.amounts?.amounts.length && !['CANCELLED', 'EXPIRED'].includes(view.booking.stage)" :key="turn" :amounts="view.amounts.amounts" side="client" :busy="busy"
           @ask="(id, what) => act(() => guestOfferService.askAmount(token, id, what))" @answer="(id, yes, note) => act(() => guestOfferService.answerAmount(token, id, yes, note))" />
       </section>
@@ -46,6 +47,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import AmountList from '@/components/deals/AmountList.vue'
 import DateChanges from '@/components/deals/DateChanges.vue'
+import DeliveredVersions from '@/components/deals/DeliveredVersions.vue'
 import OfferDecision from '@/components/deals/OfferDecision.vue'
 import OfferSheet from '@/components/deals/OfferSheet.vue'
 import OfferVersions from '@/components/deals/OfferVersions.vue'

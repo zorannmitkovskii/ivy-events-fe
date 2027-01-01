@@ -13,15 +13,16 @@
         <p>{{ t('job.otherTerm', { when: momentText(job.agency.otherTerm, locale) }) }}</p>
         <button v-if="job.manages" type="button" class="btn btn-primary btn-sm" :disabled="busy" @click="run(() => vendorJobsService.followTerm(id))">{{ t('job.followTerm') }}</button>
       </div>
-      <JobDay v-if="onTheDay" :key="id" :booking-id="id" :open="!job.cancelled" :agency="!!job.agency" />
-      <JobCard :job="job" :busy="busy" @edit="editing = true" @attach="(file) => run(() => vendorJobsService.attach(id, file))"
+      <JobDay v-if="onTheDay" :key="id" :booking-id="id" :open="!job.cancelled && !closed" :agency="!!job.agency" />
+      <JobCard :job="job" :closed="closed" :busy="busy" @edit="editing = true" @attach="(file) => run(() => vendorJobsService.attach(id, file))"
         @detach="detach" @download="download" @confirm="run(() => vendorJobsService.confirm(id, job.stamp), true)" />
-      <section v-if="job.agency && job.firm && job.manages" class="job-card">
+      <section v-if="job.agency && job.firm && job.manages && !closed" class="job-card">
         <h2>{{ t('job.changes') }}</h2>
         <DateChanges :changes="job.changes" side="vendor" :term="job" :can-ask="job.agency.open" :busy="busy" @ask="(change) => run(() => vendorJobsService.askChange(id, change))" @answer="run(() => vendorJobsService.withdrawChange(id))" />
         <button type="button" class="deal-btn deal-btn--quiet off" data-testid="job-call-off" @click="reason = ''; calling = true">{{ t('job.callOff') }}</button>
       </section>
-      <JobTasks v-if="job.firm || job.cancelled" :booking-id="id" :manages="job.manages" :open="!job.cancelled" :vendor-type="vendorType" />
+      <JobTasks v-if="job.firm || job.cancelled" :booking-id="id" :manages="job.manages" :open="!job.cancelled && !closed" :vendor-type="vendorType" />
+      <JobDelivery v-if="(job.firm || job.cancelled) && (!job.cancelled || job.manages)" :key="id" :booking-id="id" :manages="job.manages" :open="!job.cancelled" :starts-at="job.startsAt" @closed="closed = $event" />
       <JobForm :open="editing" :job="job" @close="editing = false" @saved="saved" />
       <BaseModal :open="calling" :title="t('job.callOff')" @close="calling = false">
         <form id="job-off" class="fields" @submit.prevent="callOff">
@@ -47,6 +48,7 @@ import DateChanges from '@/components/deals/DateChanges.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import JobCard from '@/components/vendor/job/JobCard.vue'
 import JobDay from '@/components/vendor/job/JobDay.vue'
+import JobDelivery from '@/components/vendor/job/JobDelivery.vue'
 import JobForm from '@/components/vendor/job/JobForm.vue'
 import JobTasks from '@/components/vendor/job/JobTasks.vue'
 import { momentText } from '@/composables/useAdminNames'
@@ -65,6 +67,8 @@ const job = ref(null)
 const error = ref('')
 const busy = ref(false)
 const editing = ref(false)
+/** A closed job is read, not changed. */
+const closed = ref(false)
 const calling = ref(false)
 const reason = ref('')
 /** Which ready list of work is offered first. */

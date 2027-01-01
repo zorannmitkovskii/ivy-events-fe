@@ -5212,7 +5212,10 @@
       "VENDOR_JOB_WRITTEN": "U shkrua urdhri i punës",
       "VENDOR_JOB_RECEIVED": "U pranua urdhri nga agjencia",
       "VENDOR_JOB_TERM_FOLLOWED": "U mor termini i ri i urdhrit",
-      "VENDOR_JOB_CALLED_OFF": "U anulua urdhri i agjencisë"
+      "VENDOR_JOB_CALLED_OFF": "U anulua urdhri i agjencisë",
+      "VENDOR_JOB_DELIVERED": "U dorëzua rezultati",
+      "VENDOR_JOB_CLOSED": "U mbyll angazhimi",
+      "VENDOR_JOB_REOPENED": "U rihap angazhimi"
     },
     "entities": {
       "event": "Ngjarje",
@@ -8550,7 +8553,10 @@
       "AGENCY_WORK_CANCELLED": "Agjencia {who} e anuloi shërbimin: {service}. Termini është i lirë.",
       "AGENCY_CHANGE_ACCEPTED": "Agjencia {who} e pranoi ndryshimin: {service}",
       "AGENCY_CHANGE_DECLINED": "Agjencia {who} nuk e pranoi ndryshimin: {service}",
-      "VENDOR_CHANGE_ASKED": "{who} kërkon ndryshim në urdhër: {service}"
+      "VENDOR_CHANGE_ASKED": "{who} kërkon ndryshim në urdhër: {service}",
+      "JOB_DELIVERED": "{who} e dorëzoi rezultatin: {title}. Kontrollo dhe konfirmo pranimin.",
+      "JOB_RECEIVED": "{who} konfirmoi pranimin: {title}",
+      "JOB_CORRECTION": "{who} kërkon korrigjim: {title}"
     },
     "kinds": {
       "ASSIGNMENT": "Caktuar",
@@ -13284,5 +13290,43 @@
     "hide": "Fshih",
     "undo": "Hiqe",
     "undoSure": "Të hiqet shënimi „{what}“?"
+  },
+  "delivery": {
+    "title": "Rezultati i dorëzuar",
+    "handover": "Dorëzimi dhe mbyllja",
+    "promised": "Premtuar deri më {date}",
+    "by": "Afati i dorëzimit",
+    "version": "Versioni {n}",
+    "status": {
+      "SENT": "në pritje të përgjigjes",
+      "RECEIVED": "e pranuar",
+      "CORRECTION": "kërkohet korrigjim",
+      "REPLACED": "e zëvendësuar me më të re"
+    },
+    "byHand": "e shënuar nga ofruesi",
+    "open": "Hape rezultatin",
+    "until": "lidhja vlen deri më {when}",
+    "expired": "lidhja skadoi më {when}",
+    "said": "Përgjigja: {words}",
+    "receive": "Konfirmo pranimin",
+    "correct": "Kërko korrigjim",
+    "what": "Çfarë duhet korrigjuar në këtë version",
+    "send": "Dorëzo",
+    "another": "Dorëzo version të ri",
+    "how": "Si dorëzohet",
+    "kind": {
+      "LINK": "Lidhje me skedarët",
+      "RECORD": "Shënim se është kryer"
+    },
+    "link": "Lidhja private",
+    "expires": "Lidhja vlen deri më (jo e detyrueshme)",
+    "note": "Mesazh (jo i detyrueshëm)",
+    "done": "Çfarë u krye",
+    "handHint": "Klienti nuk është në Ivy. Shënoje përgjigjen e tij kur ta marrësh.",
+    "owed": "Mbetet për t’u paguar: {amount}",
+    "close": "Mbylle punën",
+    "closeSure": "Pas mbylljes urdhri vetëm lexohet. Pagesat nuk ndryshojnë.",
+    "closed": "Puna u mbyll, {when}",
+    "reopen": "Hape përsëri"
   }
 }

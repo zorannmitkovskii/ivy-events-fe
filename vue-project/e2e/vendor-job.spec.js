@@ -148,3 +148,37 @@ test('the vendor asks the agency for a change and calls the job off with a reaso
   await page.getByTestId('job-off-send').click()
   await expect.poll(() => sent.at(-1)).toMatchObject({ at: '/vendor-portal/jobs/b-1/cancel', body: { reason: 'Болест' } })
 })
+
+test('versions are handed over, a hall leaves a record, and a closed job is only read (VD-56)', async ({ page }) => {
+  const sent = []
+  let given = { deliverBy: null, closedAt: null, versions: [], clientAnswers: false, owed: [{ currency: 'MKD', amount: 15000 }] }
+  await open(page, '/mk/vendor/work', { width: 390, job: { ...JOB, startsAt: soon(-20), endsAt: soon(-12) } })
+  await page.route('**/vendor-portal/jobs/b-1/{delivery,closing}**', async (route) => {
+    const how = route.request().method()
+    const body = route.request().postDataJSON()
+    if (how !== 'GET') sent.push({ how, body })
+    if (route.request().url().endsWith('/closing')) given = { ...given, closedAt: how === 'POST' ? soon(0) : null }
+    else if (how === 'POST') given = { ...given, versions: [{ id: `v-${given.versions.length}`, version: given.versions.length + 1, ...body, sentAt: soon(0), by: 'Ана Петрова', status: 'SENT' }, ...given.versions.map((one) => ({ ...one, status: 'REPLACED' }))] }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: given }) })
+  })
+  await page.getByTestId('my-task').getByRole('link').click()
+  await page.getByTestId('deliver-open').click()
+  await page.getByTestId('deliver-url').fill('https://photos.example/1')
+  await page.getByTestId('deliver-send').click()
+  await expect(page.getByTestId('delivery-version')).toHaveCount(1)
+  await page.getByTestId('deliver-open').click()
+  await page.getByTestId('deliver-RECORD').check()
+  await page.getByTestId('deliver-note').fill('Салата е предадена')
+  await page.getByTestId('job-delivery').screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/job-deliver.png` : undefined })
+  await page.getByTestId('deliver-send').click()
+  await expect(page.getByTestId('delivery-status')).toHaveText(['чека одговор', 'заменета со понова'])
+  expect(sent[1].body).toEqual({ kind: 'RECORD', url: null, note: 'Салата е предадена', expiresAt: null })
+  await expect(page.getByTestId('job-owed')).toContainText('15.000')
+  await page.getByTestId('job-close').click()
+  await page.getByRole('button', { name: 'Затвори ја работата' }).last().click()
+  await expect(page.getByTestId('job-closed')).toBeVisible()
+  await expect(page.getByTestId('job-edit')).toHaveCount(0)
+  await expect(page.getByTestId('job-owed')).toBeVisible()
+  await fits(page)
+  await shot(page, 'job-closed')
+})

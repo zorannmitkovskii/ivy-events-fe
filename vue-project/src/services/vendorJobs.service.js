@@ -47,6 +47,14 @@ export const vendorJobsService = {
   withdrawChange: (bookingId) => one(api.del(`${job(bookingId)}/changes`)),
   callOff: (bookingId, reason) => one(api.post(`${job(bookingId)}/cancel`, { reason })),
 
+  /** `{ deliverBy, closedAt, versions, clientAnswers, owed }` (VD-56) */
+  delivery: (bookingId) => one(api.get(`${job(bookingId)}/delivery`)),
+  promise: (bookingId, deliverBy) => one(api.put(`${job(bookingId)}/delivery`, { deliverBy })),
+  deliver: (bookingId, what) => one(api.post(`${job(bookingId)}/delivery`, what)),
+  answeredByHand: (bookingId, id, received, note) => one(api.post(`${job(bookingId)}/delivery/${at(id)}/answer`, { received, note })),
+  close: (bookingId) => one(api.post(`${job(bookingId)}/closing`)),
+  reopen: (bookingId) => one(api.del(`${job(bookingId)}/closing`)),
+
   /** Orders agencies sent, in the calendar or not yet. */
   agencyOrders: () => list(api.get('/vendor-portal/agency-orders')),
   receive: (serviceId, form) => one(api.post(`/vendor-portal/agency-orders/${at(serviceId)}`, form)),

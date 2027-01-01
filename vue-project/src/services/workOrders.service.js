@@ -25,6 +25,14 @@ export const workOrdersService = {
     return unwrap(await api.post(`${of(eventId)}/${encodeURIComponent(serviceId)}/changes/${encodeURIComponent(id)}`, { accept, note: null })) || []
   },
 
+  /** What the vendor handed over for one service (VD-56). */
+  async delivery(eventId, serviceId) {
+    return unwrap(await api.get(`${of(eventId)}/${encodeURIComponent(serviceId)}/delivery`))
+  },
+  async answerDelivery(eventId, serviceId, id, received, note) {
+    return unwrap(await api.post(`${of(eventId)}/${encodeURIComponent(serviceId)}/delivery/${encodeURIComponent(id)}`, { received, note }))
+  },
+
   // The vendor's side: the link is all they have.
   async read(token) {
     return unwrap(await api.get(open(token)))

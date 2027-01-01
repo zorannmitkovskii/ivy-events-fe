@@ -54,6 +54,15 @@ export const bookingsService = {
     return api.get(`/bookings/${at(bookingId)}/progress`)
   },
 
+  /** What the vendor handed over, and the client's answer to one version (VD-56). */
+  delivery(bookingId) {
+    return api.get(`/bookings/${at(bookingId)}/delivery`)
+  },
+
+  answerDelivery(bookingId, id, received, note) {
+    return api.post(`/bookings/${at(bookingId)}/delivery/${at(id)}`, { received, note })
+  },
+
   schedule(bookingId) {
     return api.get(`/bookings/${at(bookingId)}/schedule`)
   },

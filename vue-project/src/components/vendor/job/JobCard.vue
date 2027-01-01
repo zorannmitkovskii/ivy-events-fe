@@ -2,7 +2,7 @@
   <section class="job-card" aria-labelledby="job-what" data-testid="job-card">
     <div class="head">
       <h2 id="job-what">{{ t('job.card') }}</h2>
-      <button v-if="job.manages && !job.cancelled" type="button" class="btn btn-ghost btn-sm" data-testid="job-edit" @click="$emit('edit')">{{ t(fromAgency ? 'job.editSchedule' : 'common.edit') }}</button>
+      <button v-if="job.manages && !job.cancelled && !closed" type="button" class="btn btn-ghost btn-sm" data-testid="job-edit" @click="$emit('edit')">{{ t(fromAgency ? 'job.editSchedule' : 'common.edit') }}</button>
     </div>
     <p v-if="!job.written" class="muted">{{ t('job.notWritten') }}</p>
     <dl>
@@ -21,13 +21,13 @@
       <ul v-if="job.files.length" class="files">
         <li v-for="file in job.files" :key="file.id">
           <button type="button" class="name" @click="$emit('download', file)">{{ file.name }}</button>
-          <button v-if="job.manages && !job.cancelled" type="button" class="btn btn-ghost btn-sm" :disabled="busy" :aria-label="`${t('common.remove')}: ${file.name}`" @click="$emit('detach', file)">{{ t('common.remove') }}</button>
+          <button v-if="job.manages && !job.cancelled && !closed" type="button" class="btn btn-ghost btn-sm" :disabled="busy" :aria-label="`${t('common.remove')}: ${file.name}`" @click="$emit('detach', file)">{{ t('common.remove') }}</button>
         </li>
       </ul>
-      <label v-if="job.manages && !job.cancelled && job.files.length < 10" class="btn btn-ghost btn-sm attach">{{ t('job.attach') }}<input type="file" :disabled="busy" data-testid="job-file" @change="attach" /></label>
+      <label v-if="job.manages && !job.cancelled && !closed && job.files.length < 10" class="btn btn-ghost btn-sm attach">{{ t('job.attach') }}<input type="file" :disabled="busy" data-testid="job-file" @change="attach" /></label>
     </template>
 
-    <template v-if="!job.cancelled && job.firm">
+    <template v-if="!job.cancelled && !closed && job.firm">
       <div v-if="job.mine !== true" class="receipt">
         <p v-if="job.mine === false" class="changed" role="status" data-testid="job-changed">{{ t('job.changed') }}</p>
         <button type="button" class="btn btn-primary" :disabled="busy" data-testid="job-confirm" @click="$emit('confirm')">{{ t('job.confirm') }}</button>
@@ -46,7 +46,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { momentText } from '@/composables/useAdminNames'
 
-const props = defineProps({ job: { type: Object, required: true }, busy: { type: Boolean, default: false } })
+const props = defineProps({ job: { type: Object, required: true }, closed: { type: Boolean, default: false }, busy: { type: Boolean, default: false } })
 const emit = defineEmits(['edit', 'attach', 'detach', 'download', 'confirm'])
 
 const { t, locale } = useI18n()

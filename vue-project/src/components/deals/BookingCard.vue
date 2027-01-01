@@ -43,6 +43,8 @@
 
     <SharedProgress v-if="side === 'client'" :progress="progress" />
 
+    <ClientDelivery v-if="side === 'client' && booking.vendorConfirmedAt && !ended" :of="booking.id" :read="readDelivery" :reply="replyDelivery" />
+
     <BookingAmounts v-if="booking.clientConfirmedAt && !ended" :booking-id="booking.id" :side="side" />
 
     <BookingPapers v-if="booking.clientConfirmedAt && (side === 'client' || can('vendor:quotes'))" :booking-id="booking.id" :side="side" />
@@ -87,6 +89,7 @@ import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BookingAmounts from '@/components/deals/BookingAmounts.vue'
 import BookingPapers from '@/components/deals/BookingPapers.vue'
+import ClientDelivery from '@/components/deals/ClientDelivery.vue'
 import DateChanges from '@/components/deals/DateChanges.vue'
 import SharedProgress from '@/components/deals/SharedProgress.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -166,6 +169,9 @@ async function loadProgress() {
   if (props.side !== 'client' || !props.booking.vendorConfirmedAt) return
   progress.value = rowsOf(await bookingsService.progress?.(props.booking.id)?.catch(() => null))
 }
+
+const readDelivery = async () => (await bookingsService.delivery(props.booking.id))?.data
+const replyDelivery = async (...answer) => (await bookingsService.answerDelivery(props.booking.id, ...answer))?.data
 
 async function askDate(change) {
   if (await run(() => bookingsService.askDate(props.booking.id, change), { reload: false })) await loadChanges()

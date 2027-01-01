@@ -236,6 +236,9 @@ export const AUDIT_ACTIONS = [
   'VENDOR_JOB_RECEIVED',
   'VENDOR_JOB_TERM_FOLLOWED',
   'VENDOR_JOB_CALLED_OFF',
+  'VENDOR_JOB_DELIVERED',
+  'VENDOR_JOB_CLOSED',
+  'VENDOR_JOB_REOPENED',
 ]
 
 /** What an action was done to, as `auditLog.entities.<key>`; the server's search ignores the case. */

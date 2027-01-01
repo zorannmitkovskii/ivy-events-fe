@@ -1,5 +1,5 @@
 <template>
-  <section class="job-card" aria-labelledby="job-day" data-testid="job-day">
+  <section v-if="open || rows.length" class="job-card" aria-labelledby="job-day" data-testid="job-day">
     <h2 id="job-day">{{ t('jobDay.title') }}</h2>
     <div v-if="open" class="presses">
       <button v-for="kind in ['ARRIVED', 'STARTED', 'DONE']" :key="kind" type="button" class="big" :class="{ on: has(kind) }" :disabled="has(kind)" :data-testid="`mark-${kind}`" @click="press({ kind })">{{ has(kind) ? '✓ ' : '' }}{{ t(`jobDay.kind.${kind}`) }}</button>

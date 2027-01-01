@@ -13,6 +13,7 @@ export const guestOfferService = {
   decline: (token, quoteId, note) => api.post(`${at(token)}/decline`, { quoteId, note }),
   correction: (token, quoteId, note) => api.post(`${at(token)}/correction`, { quoteId, note }),
   answerDate: (token, accept, note) => api.post(`${at(token)}/date-change`, { accept, note }),
+  answerDelivery: (token, id, accept, note) => api.post(`${at(token)}/delivery/${encodeURIComponent(id)}`, { accept, note }),
   askAmount: (token, id, form) => api.post(`${at(token)}/amounts/${encodeURIComponent(id)}/ask`, form),
   answerAmount: (token, id, accept, note) => api.post(`${at(token)}/amounts/${encodeURIComponent(id)}/answer`, { accept, note }),
 }

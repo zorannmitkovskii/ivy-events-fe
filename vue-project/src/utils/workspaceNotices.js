@@ -12,6 +12,8 @@ const overview = inEvent('overview')
 const task = (params) => (params.taskId ? { path: 'agency/tasks', query: { task: params.taskId } } : inEvent('tasks')(params))
 /** A job opens itself; who got the news without one goes to the list. */
 const vendorJob = (params) => (params.bookingId ? { path: `vendor/jobs/${encodeURIComponent(params.bookingId)}` } : vendorAgencies())
+/** The vendor reads the answer on the job, whoever received it where the service is. */
+const handedOver = (params) => (params.forVendor || (params.bookingId && !params.eventId) ? vendorJob(params) : inEvent('quotes')(params))
 const vendorAgencies = () => ({ path: 'vendor/agencies' })
 const vendorInbox = (params) => ({ path: 'vendor/inbox', ...(params?.inquiryId && { query: { inquiry: params.inquiryId } }) })
 /** The same news goes to either side of a deal; each opens it on its own screen (VD-26). */
@@ -50,6 +52,9 @@ const NOTICES = {
   AGENCY_CHANGE_ACCEPTED: ['APPROVAL', vendorJob],
   AGENCY_CHANGE_DECLINED: ['APPROVAL', vendorJob],
   VENDOR_CHANGE_ASKED: ['REQUEST', inEvent('quotes')],
+  JOB_DELIVERED: ['REQUEST', inEvent('quotes')],
+  JOB_RECEIVED: ['APPROVAL', handedOver],
+  JOB_CORRECTION: ['REQUEST', handedOver],
   AGENCY_WORK_ORDER: ['REQUEST', vendorJob],
   AGENCY_QUOTE_TAKEN: ['APPROVAL', vendorAgencies],
   AGENCY_QUOTE_REFUSED: ['APPROVAL', vendorAgencies],
