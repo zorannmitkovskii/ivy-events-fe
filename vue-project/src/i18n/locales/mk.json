@@ -5293,7 +5293,9 @@
       "VENDOR_MONEY_PRICE_SET": "Внесена цена за работа",
       "VENDOR_MONEY_RECEIVED": "Евидентирана уплата за работа",
       "VENDOR_MONEY_RETURNED": "Евидентиран поврат за работа",
-      "VENDOR_MONEY_REFUND_DECIDED": "Одлука за поврат по откажување"
+      "VENDOR_MONEY_REFUND_DECIDED": "Одлука за поврат по откажување",
+      "AGENCY_OFFER_ACCEPTED": "Агенција прифати понуда од добавувач",
+      "AGENCY_SERVICE_CANCELLED": "Агенција откажа услуга од добавувач"
     },
     "entities": {
       "event": "Настан",

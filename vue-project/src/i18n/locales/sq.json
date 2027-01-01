@@ -5293,7 +5293,9 @@
       "VENDOR_MONEY_PRICE_SET": "U vendos çmimi i punës",
       "VENDOR_MONEY_RECEIVED": "U regjistrua pagesë për punën",
       "VENDOR_MONEY_RETURNED": "U regjistrua kthim për punën",
-      "VENDOR_MONEY_REFUND_DECIDED": "Vendim për kthim pas anulimit"
+      "VENDOR_MONEY_REFUND_DECIDED": "Vendim për kthim pas anulimit",
+      "AGENCY_OFFER_ACCEPTED": "Agjencia pranoi ofertën e furnizuesit",
+      "AGENCY_SERVICE_CANCELLED": "Agjencia anuloi shërbimin e furnizuesit"
     },
     "entities": {
       "event": "Ngjarje",

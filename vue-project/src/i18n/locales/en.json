@@ -5293,7 +5293,9 @@
       "VENDOR_MONEY_PRICE_SET": "Job price set",
       "VENDOR_MONEY_RECEIVED": "Job payment recorded",
       "VENDOR_MONEY_RETURNED": "Job refund recorded",
-      "VENDOR_MONEY_REFUND_DECIDED": "Refund decision after cancellation"
+      "VENDOR_MONEY_REFUND_DECIDED": "Refund decision after cancellation",
+      "AGENCY_OFFER_ACCEPTED": "Agency accepted a vendor’s offer",
+      "AGENCY_SERVICE_CANCELLED": "Agency cancelled a vendor’s service"
     },
     "entities": {
       "event": "Event",
