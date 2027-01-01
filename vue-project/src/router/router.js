@@ -497,6 +497,7 @@ const routes = [
           { path: "profile", name: "vendor.profile", component: () => import("@/pages/vendorDashboard/VendorProfilePage.vue") },
           { path: "team", name: "vendor.team", component: () => import("@/pages/vendorDashboard/VendorTeamPage.vue") },
           { path: "insights", name: "vendor.insights", component: () => import("@/pages/vendorDashboard/VendorInsightsPage.vue") },
+          { path: "history", name: "vendor.history", component: () => import("@/pages/vendorDashboard/VendorHistoryPage.vue") },
           // TD-12: "Plan and payment".
           { path: "plan", name: "vendor.plan", component: () => import("@/pages/vendorDashboard/VendorPlanPage.vue") },
           {

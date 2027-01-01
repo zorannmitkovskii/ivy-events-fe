@@ -72,7 +72,7 @@ describe("vendor tabs", () => {
   it("keeps the application and per-member privileges routable but out of the sidebar", () => {
     const hidden = VENDOR_TABS.filter((tab) => tab.nav === false).map((tab) => tab.name);
 
-    expect(hidden).toEqual(["vendor.application", "vendor.privileges"]);
+    expect(hidden).toEqual(["vendor.history", "vendor.application", "vendor.privileges"]);
   });
 });
 

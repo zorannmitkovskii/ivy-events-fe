@@ -13383,5 +13383,37 @@
       "OPEN": "Për arkëtim"
     },
     "export": "Shkarko për Excel"
+  },
+  "vendorHistory": {
+    "title": "Historiku i vendimeve",
+    "subtitle": "Kush çfarë vendosi për punën tuaj dhe kur.",
+    "ofOne": "Gjithçka për një kërkesë, nga ardhja deri në fund.",
+    "all": "I gjithë historiku",
+    "ownerOnly": "Historikun e sheh vetëm pronari.",
+    "kindLabel": "Shfaq",
+    "everything": "Gjithçka",
+    "kind": {
+      "REQUEST": "Kërkesa",
+      "OFFER": "Oferta",
+      "TERM": "Data",
+      "WORK": "Puna dhe kontratat",
+      "MONEY": "Pagesa",
+      "TEAM": "Ekipi",
+      "EXPORT": "Shkarkime"
+    },
+    "none": "Ende nuk ka vendime të shënuara.",
+    "side": {
+      "TEAM": "ekipi juaj",
+      "CLIENT": "klienti",
+      "IVY": "Ivy"
+    },
+    "follow": "Ndiq këtë kërkesë",
+    "more": "Shfaq më të vjetrat",
+    "fact": {
+      "version": "versioni {n}",
+      "amount": "shuma {n}",
+      "until": "deri më {when}",
+      "rows": "{n} rreshta"
+    }
   }
 }

@@ -8,6 +8,8 @@ export const vendorNumbersService = {
   priorities: (day) => asked('priorities', { day }),
   /** @param by RECEIVED by the day the request came, REALISED by the day of the work */
   path: (from, to, by) => asked('insights/path', { from, to, by }),
+  /** @param {{ inquiryId?: string, kind?: string, page?: number }} what */
+  history: (what) => asked('history', what),
   capacity: (from, to) => asked('insights/capacity', { from, to }),
   results: (from, to) => asked('insights/results', { from, to }),
   resultsFile: async (from, to) => (await api.get('/vendor-portal/insights/results.csv', { params: { from, to }, responseType: 'blob' })).data,

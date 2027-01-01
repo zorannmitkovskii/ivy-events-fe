@@ -13383,5 +13383,37 @@
       "OPEN": "To collect"
     },
     "export": "Download for Excel"
+  },
+  "vendorHistory": {
+    "title": "History of decisions",
+    "subtitle": "Who decided what about your work, and when.",
+    "ofOne": "Everything about one request, from its coming to its end.",
+    "all": "Whole history",
+    "ownerOnly": "Only the owner sees the history.",
+    "kindLabel": "Show",
+    "everything": "Everything",
+    "kind": {
+      "REQUEST": "Requests",
+      "OFFER": "Offers",
+      "TERM": "Dates",
+      "WORK": "Work and contracts",
+      "MONEY": "Payments",
+      "TEAM": "Team",
+      "EXPORT": "Downloads"
+    },
+    "none": "No decisions are written down yet.",
+    "side": {
+      "TEAM": "your team",
+      "CLIENT": "the client",
+      "IVY": "Ivy"
+    },
+    "follow": "Follow this request",
+    "more": "Show older",
+    "fact": {
+      "version": "version {n}",
+      "amount": "amount {n}",
+      "until": "until {when}",
+      "rows": "{n} rows"
+    }
   }
 }

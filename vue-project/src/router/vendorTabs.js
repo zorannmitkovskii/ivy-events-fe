@@ -39,6 +39,8 @@ export const VENDOR_TABS = [
 
   { name: "vendor.team", group: "management", privilege: "vendor:team", label: "vendorWork.nav.team", capability: null },
   { name: "vendor.insights", group: "management", privilege: "vendor:overview", label: "vendorWork.nav.insights", capability: null },
+  // Opened from the insights and from one request; the server answers the owner only (VD-65).
+  { name: "vendor.history", group: "management", privilege: "vendor:overview", label: "vendorHistory.title", capability: null, nav: false },
   // TD-12: the plan and paying for it. A hidden vendor still gets here, to pay.
   { name: "vendor.plan", group: "management", privilege: "vendor:settings", label: "vendorPlan.nav", capability: null },
 

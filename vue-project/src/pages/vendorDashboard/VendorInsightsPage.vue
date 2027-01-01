@@ -2,6 +2,7 @@
   <div class="vendor-insights">
     <PageHead :title="t('vendorWork.insights.title')" :subtitle="t('vendorWork.insights.subtitle')">
       <template #actions>
+        <RouterLink v-if="isOwner" class="btn btn-ghost btn-sm" :to="{ name: 'vendor.history' }">{{ t('vendorHistory.title') }}</RouterLink>
         <select v-model.number="windowDays" class="window" :aria-label="t('vendorWork.insights.window')">
           <option v-for="days in WINDOWS" :key="days" :value="days">{{ t('vendorWork.insights.lastDays', { n: days }) }}</option>
         </select>
@@ -95,6 +96,7 @@ import VendorNumbers from '@/components/vendor/insight/VendorNumbers.vue'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 import { INQUIRY_SOURCES } from '@/config/inquirySources.js'
 import { getErrorMessage } from '@/services/apiError'
+import { hasRole } from '@/services/auth.service'
 import { formatMoney } from '@/utils/agencyFormat.js'
 import { usePublicContent } from '@/composables/usePublicContent'
 
@@ -103,6 +105,7 @@ const SOURCES = INQUIRY_SOURCES
 const WORKFLOW = ['NEW', 'IN_CONVERSATION', 'ANSWERED', 'BOOKED', 'CLOSED']
 
 const { t, locale } = useI18n()
+const isOwner = hasRole('VENDOR')
 
 const windowDays = ref(90)
 /** Nobody can look at a profile that is not on show: no views then says nothing about interest (VS-11). */

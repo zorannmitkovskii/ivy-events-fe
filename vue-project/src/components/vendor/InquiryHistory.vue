@@ -11,6 +11,7 @@
       </li>
     </ol>
     <p v-else-if="steps">{{ t('vendorWork.inbox.history.none') }}</p>
+    <RouterLink v-if="isOwner" class="history__all" :to="{ name: 'vendor.history', query: { inquiry: inquiryId } }">{{ t('vendorHistory.follow') }}</RouterLink>
   </details>
 </template>
 
@@ -19,12 +20,14 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { momentText } from '@/composables/useAdminNames'
+import { hasRole } from '@/services/auth.service'
 import { unwrap, vendorWorkspaceService } from '@/services/vendorWorkspace.service'
 
 /** `stage` is here so a move made while the list is open reads it again. */
 const props = defineProps({ inquiryId: { type: String, required: true }, stage: { type: String, default: '' } })
 
 const { t, locale } = useI18n()
+const isOwner = hasRole('VENDOR')
 const open = ref(false)
 const steps = ref(null)
 const failed = ref(false)
@@ -51,5 +54,6 @@ watch(() => [open.value, props.inquiryId, props.stage], async () => {
 .history b { font-weight: 600; }
 .history small { color: var(--ink-3); }
 .history span { overflow-wrap: anywhere; }
+.history__all { display: inline-block; margin-top: 10px; color: inherit; }
 .history__error { color: var(--rose-ink); }
 </style>
