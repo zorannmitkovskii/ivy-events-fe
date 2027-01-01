@@ -7358,7 +7358,9 @@
         "package_chosen": "Zgjodhi paketën",
         "invitation_saved": "Ruajti ftesën",
         "gallery_saved": "Krijoi galerinë",
-        "published": "Publikoi"
+        "published": "Publikoi",
+        "signed_in": "Hyri në llogari",
+        "summary_opened": "Pa përmbledhjen"
       }
     },
     "sources": {
@@ -7397,7 +7399,9 @@
         "started": "Filluan ftesën",
         "saved": "Ruajtën",
         "checkouts": "Filluan pagesën",
-        "published": "Publikuan"
+        "published": "Publikuan",
+        "signedIn": "Me llogari",
+        "summaries": "Panë përmbledhjen"
       }
     },
     "visits": "Vizita",
@@ -7405,7 +7409,29 @@
     "previousPage": "Faqja e mëparshme",
     "previousPageHint": "Adresa që ishte hapur para faqes sonë, për çdo ngarkim. „ivyevents.mk“ do të thotë rifreskim ose kthim nga faqja jonë, jo vizitor i ri. Çfarë e solli vizitën është te „Nga vijnë dhe deri ku arrijnë“.",
     "noPreviousPage": "Nuk ka faqe të mëparshme të regjistruar.",
-    "purchasesHint": "„Blerje“ dhe „E arkëtuar“ janë të gjitha pagesat e suksesshme në periudhë, para rimbursimit, edhe të vizitorëve që nuk pranuan cookie. Në tabelën sipas burimit janë vetëm blerjet e parë nga një vizitë që pranoi cookie, prandaj shuma atje mund të jetë më e vogël. Diferenca nuk plotësohet."
+    "purchasesHint": "„Blerje“ dhe „E arkëtuar“ janë të gjitha pagesat e suksesshme në periudhë, para rimbursimit, edhe të vizitorëve që nuk pranuan cookie. Në tabelën sipas burimit janë vetëm blerjet e parë nga një vizitë që pranoi cookie, prandaj shuma atje mund të jetë më e vogël. Diferenca nuk plotësohet.",
+    "products": {
+      "GALLERY": "Galeri më vete",
+      "INVITATION": "Ftesë",
+      "COMBINATION": "Ftesë dhe galeri"
+    },
+    "buying": {
+      "title": "Në cilin hap humbasin blerësit",
+      "hint": "Vizita në periudhën e zgjedhur, vetëm ato që pranuan cookie. Përqindja është pjesë e hapit paraprak dhe shfaqet nga {min} vizita e lart.",
+      "share": "{now} nga {before} ({pct}%)",
+      "few": "Pak vizita për përqindje ({before})",
+      "earlier": "Disa erdhën nga një vizitë e mëparshme"
+    },
+    "orders": {
+      "title": "Pagesat sipas evidencës",
+      "hint": "Përpjekje për pagesë të nisura në periudhën e zgjedhur, nga të gjithë blerësit, edhe pa cookie. „Të paguara“ i konfirmon vetëm serveri, çdo pagesë një herë.",
+      "empty": "Nuk ka pagesa të nisura në këtë periudhë.",
+      "product": "Produkti",
+      "started": "Të nisura",
+      "paid": "Të paguara",
+      "refused": "Të refuzuara ose të ndërprera",
+      "waiting": "Në pritje të konfirmimit"
+    }
   },
   "eventSite": {
     "notFound": "Kjo ftesë nuk është këtu.",

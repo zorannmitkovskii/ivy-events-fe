@@ -29,7 +29,7 @@ import { useAuthUser } from "@/composables/useAuthUser";
 import { hasRole, refreshAccessToken } from "@/services/auth.service";
 import { cpayService } from "@/services/cpay.service";
 import { redirectToCpay } from "@/utils/redirectToCpay";
-import { trackCheckout } from "@/composables/useSiteAnalytics";
+import { trackCheckout, trackStep } from "@/composables/useSiteAnalytics";
 import { getErrorMessage } from "@/services/apiError";
 import publicApi from "@/services/backendApi";
 import PremiumBadge from "@/components/ui/PremiumBadge.vue";
@@ -431,6 +431,11 @@ function cartDetails() {
     packageType: cart.value.filter(item => !item.addOn).map(item => item.packageType).sort((a, b) => b.localeCompare(a)).join("+") || null,
   };
 }
+
+/** What is bought and for how much is on the screen: the step before paying (WEB-01). */
+watch(() => cart.value.length > 0 && cartDetails().packageType, (packageType) => {
+  if (packageType) trackStep("summary_opened", cartDetails());
+});
 
 /* ---- Checkout ---- */
 const checkoutLoading = ref(false);

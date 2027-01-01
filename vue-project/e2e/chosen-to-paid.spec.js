@@ -88,6 +88,6 @@ test('a new account that chose a gallery makes one gallery and no invitation', a
   await expect(page.getByTestId('top-edit-invitation')).toHaveCount(0)
   await page.locator('.cart-checkout-btn').click()
   await expect.poll(() => seen.steps.map(({ label, occasion, packageType }) => `${label} ${occasion} ${packageType}`))
-    .toEqual(['gallery_saved GALLERY GALLERY_BASIC', 'checkout_started GALLERY GALLERY_BASIC'])
+    .toEqual(['gallery_saved GALLERY GALLERY_BASIC', 'summary_opened GALLERY GALLERY_BASIC', 'checkout_started GALLERY GALLERY_BASIC'])
   expect(seen.created).toHaveLength(1)
 })

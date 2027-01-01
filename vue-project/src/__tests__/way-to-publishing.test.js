@@ -73,3 +73,13 @@ describe('the device', () => {
     expect([390, 820, 1366].map(deviceKind)).toEqual(['PHONE', 'TABLET', 'DESKTOP'])
   })
 })
+
+it('an account and the summary are one step each, and nothing is counted without consent (WEB-01)', () => {
+  const details = { occasion: 'GALLERY', packageType: 'GALLERY_BASIC' }
+  for (let load = 0; load < 2; load++) { trackStep('signed_in', details); trackStep('summary_opened', details) }
+  expect(sent().map(([label]) => label)).toEqual(['signed_in', 'summary_opened'])
+  fetch.mockClear()
+  setConsent(false)
+  trackStep('signed_in', { occasion: 'PROM', packageType: 'INV_PRO' })
+  expect(sent()).toEqual([])
+})

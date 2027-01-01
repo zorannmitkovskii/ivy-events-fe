@@ -7358,7 +7358,9 @@
         "package_chosen": "Chose a package",
         "invitation_saved": "Saved an invitation",
         "gallery_saved": "Made a gallery",
-        "published": "Published"
+        "published": "Published",
+        "signed_in": "Signed in",
+        "summary_opened": "Saw the summary"
       }
     },
     "sources": {
@@ -7397,7 +7399,9 @@
         "started": "Started an invitation",
         "saved": "Saved",
         "checkouts": "Started paying",
-        "published": "Published"
+        "published": "Published",
+        "signedIn": "With an account",
+        "summaries": "Saw the summary"
       }
     },
     "visits": "Visits",
@@ -7405,7 +7409,29 @@
     "previousPage": "Previous page",
     "previousPageHint": "The address that was open before our page, for every page load. “ivyevents.mk” means a refresh or a return from our own site, not a new visitor. What brought the visit is under “Where they come from and how far they get”.",
     "noPreviousPage": "No previous page recorded.",
-    "purchasesHint": "“Purchases” and “Charged” are all successful payments in the period, before refunds, including visitors who declined cookies. The table by source holds only the purchases seen by a visit that accepted cookies, so its sum can be lower. The difference is not filled in."
+    "purchasesHint": "“Purchases” and “Charged” are all successful payments in the period, before refunds, including visitors who declined cookies. The table by source holds only the purchases seen by a visit that accepted cookies, so its sum can be lower. The difference is not filled in.",
+    "products": {
+      "GALLERY": "Gallery on its own",
+      "INVITATION": "Invitation",
+      "COMBINATION": "Invitation and gallery"
+    },
+    "buying": {
+      "title": "At which step buyers are lost",
+      "hint": "Visits in the chosen period, only those that accepted cookies. The percentage is a share of the step before and is shown from {min} visits up.",
+      "share": "{now} of {before} ({pct}%)",
+      "few": "Too few visits for a percentage ({before})",
+      "earlier": "Some came from an earlier visit"
+    },
+    "orders": {
+      "title": "Payments on record",
+      "hint": "Attempts to pay that began in the chosen period, by all buyers, also without cookies. Only the server confirms “Paid”, each payment once.",
+      "empty": "No payments were started in this period.",
+      "product": "Product",
+      "started": "Started",
+      "paid": "Paid",
+      "refused": "Refused or stopped",
+      "waiting": "Awaiting confirmation"
+    }
   },
   "eventSite": {
     "notFound": "This invitation is not here.",

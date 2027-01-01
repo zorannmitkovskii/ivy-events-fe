@@ -19,6 +19,8 @@ export function useChosenStart() {
   function choosePackage({ packageType }, category) {
     setChosenPackage(packageType, category)
     trackStep('package_chosen', { occasion: category, packageType })
+    // Nothing to sign in to: that step is behind them (WEB-01).
+    if (isAuthenticated()) trackStep('signed_in', { occasion: category, packageType })
   }
   return { startTo, choosePackage }
 }

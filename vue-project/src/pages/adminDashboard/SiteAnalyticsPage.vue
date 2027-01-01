@@ -111,6 +111,8 @@
         </div>
       </section>
 
+      <BuyingSteps :paths="report.paths" :orders="report.orders" />
+
       <!-- From the price list to publishing, an invitation and a gallery apart. -->
       <section class="sources" data-testid="traffic-paths">
         <h2>{{ t('siteAnalytics.paths.title') }}</h2>
@@ -124,9 +126,9 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="row in report.paths" :key="row.by + row.name">
+              <tr v-for="row in cuts" :key="row.by + row.name">
                 <th scope="row">{{ pathName(row) }}</th>
-                <td v-for="col in PATH_COLS" :key="col" class="num">{{ row[col].toLocaleString() }}</td>
+                <td v-for="col in PATH_COLS" :key="col" class="num">{{ (row[col] ?? 0).toLocaleString() }}</td>
               </tr>
             </tbody>
           </table>
@@ -212,6 +214,7 @@
 <script setup>
 import StatusPill from '@/components/ui/StatusPill.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
+import BuyingSteps from '@/components/admin/analytics/BuyingSteps.vue'
 import TopTable from '@/components/admin/analytics/TopTable.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -237,7 +240,7 @@ const PERIOD_GROUPS = [
 
 const SOURCE_COLS = ['visitors', 'designs', 'editors', 'signups', 'checkouts', 'purchases', 'revenue']
 
-const PATH_COLS = ['prices', 'chosen', 'started', 'saved', 'checkouts', 'published']
+const PATH_COLS = ['prices', 'chosen', 'signedIn', 'started', 'saved', 'summaries', 'checkouts', 'published']
 
 const { t, te, locale } = useI18n()
 const { moment: time, momentDay } = useAdminNames()
@@ -255,6 +258,8 @@ function stepText(step) {
 }
 
 const report = ref(null)
+/** The products have their own place above, step by step. */
+const cuts = computed(() => (report.value?.paths || []).filter(({ by }) => by !== 'product'))
 const period = ref('THIS_MONTH')
 const error = ref('')
 const loading = ref(false)

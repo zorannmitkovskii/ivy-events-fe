@@ -4,7 +4,8 @@ import i18n from "@/i18n";
 import { api, scheduleProactiveRefresh } from "./api";
 import { baseUrl } from "./baseUrl";
 import { getRuntimeEnv, detectDefaultEnvFromLocation, computeKeycloakBaseUrl } from '@/services/env';
-import { claimOnboardingFor } from '@/store/onboarding.store';
+import { claimOnboardingFor, onboardingStore } from '@/store/onboarding.store';
+import { trackStep } from '@/composables/useSiteAnalytics';
 import { decodeJwtPayload } from '@/services/jwt';
 import { takeCodeVerifier } from '@/services/googleOAuth';
 import { refreshTokens } from '@/services/tokenRefresh';
@@ -115,6 +116,9 @@ function claimThisBrowser() {
   claimCheckInQueueFor(userId);
   resetAccountState();
   rememberAccount();
+  // Signed in on the way to a package; any other sign-in is nobody's step (WEB-01).
+  const { selectedPackageType: packageType, selectedPackageCategory: occasion } = onboardingStore;
+  if (packageType && occasion) trackStep('signed_in', { occasion, packageType });
 }
 
 // Login via BE – BE calls Keycloak token endpoint on our behalf

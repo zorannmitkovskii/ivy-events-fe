@@ -215,9 +215,11 @@ const GOOGLE_NAMES = {
   design_opened: 'view_item',
   editor_opened: 'editor_opened',
   signed_up: 'sign_up',
+  signed_in: 'login',
   invitation_saved: 'invitation_saved',
   gallery_saved: 'gallery_saved',
   published: 'published',
+  summary_opened: 'view_cart',
   checkout_started: 'begin_checkout',
   std_started: 'std_started',
   std_shared: 'std_shared',
@@ -228,7 +230,7 @@ const GOOGLE_NAMES = {
  * Counted once a visit for the same occasion and package: a reload, or coming
  * back to the page, is not a second one.
  */
-const ONCE = new Set(['prices_opened', 'package_chosen', 'editor_opened', 'invitation_saved', 'gallery_saved'])
+const ONCE = new Set(['prices_opened', 'package_chosen', 'editor_opened', 'invitation_saved', 'gallery_saved', 'signed_in', 'summary_opened'])
 const COUNTED_KEY = 'ivy_steps_counted'
 
 const PLATFORM_CURRENCY = 'MKD'
