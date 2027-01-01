@@ -195,6 +195,25 @@ export function generalValues(packagesOf, locale) {
   }
 }
 
+/** The two galleries on sale by size and sum, for the one sentence by the title (WEB-03); null when there are not two. */
+export function galleryAnswer(galleryPackages, locale, rowText) {
+  const found = forSale(galleryPackages, 'GALLERY')
+  if (found.length !== 2 || found.some((pkg) => !galleryLimits(pkg))) return null
+  const [small, large] = found
+  const size = (pkg) => rowText(galleryLimits(pkg).storage)
+  return { smallPrice: priceText(small, locale), smallStorage: size(small), largePrice: priceText(large, locale), largeStorage: size(large) }
+}
+
+/**
+ * The same gallery bought on its own and inside a wedding's package (WEB-04):
+ * `{ alone, included, storage, access }` with the packages of both, or null.
+ */
+export function galleryTwoWays(weddingPackages, galleryPackages) {
+  const included = forSale(weddingPackages, 'WEDDING').find((pkg) => galleryStatus(pkg) === 'has')
+  const alone = forSale(galleryPackages, 'GALLERY').find((pkg) => pkg.packageType === 'GALLERY_PREMIUM')
+  return included && alone && galleryLimits(alone) ? { alone, included, ...galleryLimits(alone) } : null
+}
+
 /** 100 guests with 6 photos of 5 MB each, without and with 500 MB of video. */
 const GALLERY_EXAMPLES = [0, 500].map((video) => ({ guests: 100, photos: 6, mb: 5, video }))
 

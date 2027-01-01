@@ -7,7 +7,11 @@
           <h1>{{ $t('seatingGuide.title') }}</h1>
           <p class="lead">{{ $t('seatingGuide.lead') }}</p>
           <p class="byline">{{ $t('seatingGuide.byline') }}</p>
-          <p v-if="known" class="needs" data-testid="guide-needs">{{ $t('seatingGuide.needs', values) }}</p>
+          <p v-if="known" class="needs" data-testid="guide-needs">
+            <b data-testid="guide-answer">{{ $t('seatingGuide.answer', values) }}</b>
+            {{ $t('seatingGuide.needs', values) }}
+          </p>
+          <p class="row"><router-link class="btn btn-primary" :to="`/${lang}${tm('seatingGuide.links')[0].path}`" data-testid="guide-try">{{ tm('seatingGuide.links')[0].text }}</router-link></p>
         </div>
       </section>
 
@@ -84,6 +88,7 @@ onMounted(() => ['WEDDING', 'BIRTHDAY', 'CORPORATE'].forEach((category) => loadP
 <style scoped>
 .byline {margin-top:14px;font-size:15px;color:var(--ink-2)}
 .needs {max-width:68ch;margin-top:20px;padding:16px 18px;border-left:4px solid var(--ivy);background:var(--mist);font-size:17px}
+.needs b {display:block;margin-bottom:6px;font-size:18px}
 .guide {padding-top:0}
 .guide p {max-width:68ch;margin-top:12px}
 .guide h2 {font-size:26px}

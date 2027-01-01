@@ -10411,6 +10411,13 @@
       "title": "Dy llogaritje me çmim",
       "lead": "Supozojmë 100 mysafirë, nga 6 foto prej 5 MB, dhe paketën e dasmës Pro.",
       "row": "{guests} mysafirë × {photos} foto × {mb} MB + {video} MB video = {total} MB. Mjafton galeria {gallery} për {galleryPrice}. Me {plan} për {planPrice} paguani gjithsej {price}."
+    },
+    "answer": "Galeria QR më vete kushton {smallPrice} për {smallStorage} ose {largePrice} për {largeStorage}. Mund ta blini edhe pa ftesë.",
+    "example": "Një mysafir ngarkon një foto të përgatitur dhe organizatori menjëherë sheh „1 foto“. Provojeni më poshtë. Kontrolli i fundit: 01.01.2027.",
+    "ways": {
+      "title": "Më vete ose me ftesë",
+      "alone": "Më vete: galeria {gallery} kushton {galleryPrice} dhe jep {storage} dhe qasje {access}.",
+      "included": "E përfshirë: e njëjta galeri është pjesë e paketës së dasmës {plan} për {planPrice}, bashkë me ftesën."
     }
   },
   "faqPagePrices": [
@@ -10698,8 +10705,8 @@
   "seatingGuide": {
     "title": "Të ftuar nga Excel, radhitje sipas tavolinave dhe QR në hyrje",
     "lead": "Një ngjarje provë nga fillimi deri në fund: importoni të ftuarit, i radhitni në tavolina, i ftuari e gjen tavolinën me emër dhe në hyrje e skanoni kodin e tij.",
-    "byline": "Përgatiti: ekipi i Ivy Events. Kontrolli i fundit: 31.12.2026.",
-    "needs": "Për dasmë ju duhet paketa {weddingPlan} për {weddingPlanPrice}: i përfshin të gjithë hapat. Hapat 1, 2 dhe 3 janë edhe në „{plan}“ për {planPrice} (ditëlindje, maturë, diplomim) dhe në „{companyPlan}“ për {companyPlanPrice} (ngjarje biznesi).",
+    "byline": "Përgatiti: ekipi i Ivy Events. Kontrolli i fundit: 01.01.2027.",
+    "needs": "„{weddingPlan}“ i përfshin të gjithë hapat. Hapat 1, 2 dhe 3 janë edhe në „{plan}“ për {planPrice} (ditëlindje, maturë, diplomim) dhe në „{companyPlan}“ për {companyPlanPrice} (ngjarje biznesi).",
     "example": {
       "title": "Ngjarje provë: 6 të ftuar, 2 tavolina",
       "text": "Të ftuarit janë të trilluar. Shkarkojeni tabelën për ta provuar, pastaj shënoni tuajt.",
@@ -10795,7 +10802,8 @@
       "all": "Gjithsej të ftuar",
       "beforeAlt": "Para: pesë të ftuar janë në tavolinë, Petar Test është pa vend.",
       "afterAlt": "Pas: Petar Test është në Tavolinën 2, askush nuk është pa vend."
-    }
+    },
+    "answer": "Provojeni me 6 të ftuar. Për dasmë, {weddingPlan} nga {weddingPlanPrice} e përfshin edhe radhitjen."
   },
   "agencyNoAccess": {
     "title": "Kjo faqe është për agjenci",

@@ -142,6 +142,12 @@ describe('the prices in the pages', () => {
   const body = (path) => pages.find((p) => p.segments.join('/') === path).body
   const rows = (html) => [...html.split('</table>')[0].matchAll(/<tr>(.*?)<\/tr>/g)].map(([, row]) => [...row.matchAll(/<td>(.*?)<\/td>/g)].map(([, cell]) => cell)).filter((row) => row.length)
 
+  it('answers first on the two pages people land on, from the same prices (WEB-03)', () => {
+    expect(body('mk/qr-galerija')).toMatch(/Самостојната QR галерија чини 2\.000.{0,10} за 3 GB или 3\.000.{0,10} за 5 GB\. Може да ја купите и без покана\./)
+    expect(body('mk/qr-galerija')).toContain(mk.qrGallery.example)
+    expect(body('mk/qr-galerija')).not.toMatch(/\{\w+\}/)
+  })
+
   it('lists every package with its sum and its gallery, and never a price of 0', () => {
     const all = rows(body('mk/packages')).map(([occasion, plan, , , photos]) => [occasion, plan, photos])
     // The fourth wedding package here has no price.

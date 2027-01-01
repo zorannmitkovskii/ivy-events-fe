@@ -5,6 +5,7 @@
         <div>
           <h1>{{ $t('qrGallery.title') }}</h1>
           <p class="lead">{{ $t('qrGallery.lead') }}</p>
+          <p v-if="answer" class="answer" data-testid="gallery-answer">{{ $t('qrGallery.answer', answer) }}</p>
           <div class="row">
             <router-link class="btn btn-primary" :to="pickTo" data-track="qr-gallery-pick">{{ $t('qrGallery.pick') }}</router-link>
             <router-link class="btn btn-ghost" :to="tryTo" data-testid="gallery-demo-open">{{ $t('qrGallery.demo.open') }}</router-link>
@@ -38,6 +39,7 @@
     </section>
 
     <GalleryGuestDemo :pick-to="pickTo">
+      <p class="checked" data-testid="gallery-example"><b>{{ $t('seatingGuide.example.tag') }}.</b> {{ $t('qrGallery.example') }}</p>
       <p class="who-sees" data-testid="who-sees">
         {{ $t('qrGallery.whoSees') }}
         <router-link :to="{ name: 'faq', params: { lang }, hash: '#gallery-access' }">{{ $t('qrGallery.whoSeesLink') }}</router-link>
@@ -57,6 +59,11 @@
               <div><dt>{{ $t('qrGallery.access') }}</dt><dd>{{ $t('packages.gallery.fromPayment', { access: limit(pkg, 'access') }) }}</dd></div>
             </dl>
           </article>
+        </div>
+        <div v-if="ways" class="ways" data-testid="gallery-two-ways">
+          <h3>{{ $t('qrGallery.ways.title') }}</h3>
+          <p>{{ $t('qrGallery.ways.alone', wayValues) }}</p>
+          <p>{{ $t('qrGallery.ways.included', wayValues) }}</p>
         </div>
         <p v-if="difference" class="difference" data-testid="gallery-difference">{{ $t('qrGallery.difference', difference) }}</p>
         <router-link class="btn btn-ghost" :to="`/${lang}/packages`">{{ $t('qrGallery.seePackages') }}</router-link>
@@ -97,7 +104,7 @@ import SitePage from '@/layouts/SitePage.vue'
 import GalleryGuestDemo from '@/components/landingPage/GalleryGuestDemo.vue'
 import GallerySizeEstimate from '@/components/landingPage/GallerySizeEstimate.vue'
 import { loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
-import { forSale, galleryDifference, galleryLimits, withGalleryQuestion } from '@/utils/packagePrice'
+import { forSale, galleryAnswer, galleryDifference, galleryLimits, galleryTwoWays, withGalleryQuestion } from '@/utils/packagePrice'
 
 /**
  * The guests' photo gallery on a page of its own, for somebody who searches for
@@ -113,6 +120,15 @@ function limit(pkg, key) {
   const limits = galleryLimits(pkg)
   return limits ? t(`packages.gallery.rows.${limits[key]}`) : ''
 }
+/** Said by the title, from the same catalogue as the prices below (WEB-03). */
+const answer = computed(() => galleryAnswer(packagesOf('GALLERY'), locale.value, (key) => t(`packages.gallery.rows.${key}`)))
+/** The same gallery on its own and in a wedding's package (WEB-04). */
+const ways = computed(() => galleryTwoWays(packagesOf('WEDDING'), packagesOf('GALLERY')))
+const wayValues = computed(() => ({
+  gallery: packageName(ways.value.alone, locale.value), galleryPrice: priceText(ways.value.alone, locale.value),
+  plan: packageName(ways.value.included, locale.value), planPrice: priceText(ways.value.included, locale.value),
+  storage: t(`packages.gallery.rows.${ways.value.storage}`), access: t(`packages.gallery.rows.${ways.value.access}`),
+}))
 const questions = computed(() => [
   ...(tm('qrGallery.questions') || []),
   withGalleryQuestion(tm('priceOverview.withGallery'), packagesOf('WEDDING'), packagesOf('GALLERY'), locale.value),
@@ -143,6 +159,10 @@ onMounted(() => {
 <style scoped>
 .who-sees {margin-top:10px;font-size:16px}
 .who-sees a {font-weight:600;color:var(--ivy);text-decoration:underline;text-underline-offset:3px}
+.answer {max-width:56ch;margin-top:16px;padding:14px 18px;border-left:4px solid var(--ivy);background:var(--mist);font-size:18px}
+.checked {margin-top:14px;font-size:16px}
+.ways {margin-top:28px;max-width:68ch}
+.ways p {margin-top:8px}
 .hero {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(32px,6vw,88px);align-items:center}
 .sample {margin:0;justify-self:center;max-width:290px}
 .table-card {display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 24px;border-radius:14px;background:#fff;color:#1e3d30;text-align:center;box-shadow:0 14px 40px rgba(20,32,25,.16)}

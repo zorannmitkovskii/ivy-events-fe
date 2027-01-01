@@ -21,7 +21,7 @@ import { GUIDES } from '../src/config/guides.js'
 import { exampleResult } from '../src/utils/seatingExample.js'
 import { similarDesigns } from '../src/utils/similarDesigns.js'
 import {
-  amountOf, answeredQuestions, cheapestOf, combinationName, filled, forSale, galleryDifference, galleryExamples, galleryLimits, galleryStatus, generalValues, offerValues, packageName, paymentQuestions, priceText, upgradeValues, upsellValues, weddingCombinations, whoForKeys, withGalleryQuestion,
+  amountOf, answeredQuestions, cheapestOf, combinationName, filled, forSale, galleryAnswer, galleryDifference, galleryExamples, galleryLimits, galleryStatus, galleryTwoWays, generalValues, offerValues, packageName, paymentQuestions, priceText, upgradeValues, upsellValues, weddingCombinations, whoForKeys, withGalleryQuestion,
 } from '../src/utils/packagePrice.js'
 
 export const SITE_NAME = 'Ivy Events'
@@ -177,12 +177,12 @@ export function pagesFor(lang, messages, data, baseUrl) {
 
   /** The guide as SeatingGuidePage.vue shows it. */
   function seatingGuideHtml() {
-    const { byline, needs, example, steps, result, codes, links } = messages[lang].seatingGuide
+    const { answer, byline, needs, example, steps, result, codes, links } = messages[lang].seatingGuide
     const places = exampleResult(example.rows, t('seating.unseated'))
     const sum = (key) => places.reduce((all, row) => all + row[key], 0)
     const numbers = [...places, { place: result.all, before: sum('before'), after: sum('after') }]
     return [
-      paragraph(byline), general.weddingPlanPrice && general.planPrice && general.companyPlanPrice ? paragraph(filled(needs, general)) : '',
+      paragraph(byline), general.weddingPlanPrice && general.planPrice && general.companyPlanPrice ? `${paragraph(filled(answer, general))}\n${paragraph(filled(needs, general))}` : '',
       heading2(example.title), paragraph(`${example.tag}. ${example.text}`), tableHtml(example.head, example.rows),
       ...steps.flatMap((step) => [heading2(step.title), paragraph(step.text)]),
       heading2(result.title), paragraph(result.text),
@@ -202,10 +202,19 @@ export function pagesFor(lang, messages, data, baseUrl) {
     const rows = forSale(packages.GALLERY, 'GALLERY').map((pkg) => [
       packageName(pkg, lang), priceText(pkg, lang), limitOf(pkg, 'storage'), q.uploadValue, t('packages.gallery.fromPayment', { access: limitOf(pkg, 'access') }),
     ])
+    const answer = galleryAnswer(packages.GALLERY, lang, (key) => t(`packages.gallery.rows.${key}`))
+    const ways = galleryTwoWays(packages.WEDDING, packages.GALLERY)
+    const wayValues = ways && {
+      gallery: packageName(ways.alone, lang), galleryPrice: priceText(ways.alone, lang), plan: packageName(ways.included, lang), planPrice: priceText(ways.included, lang),
+      storage: t(`packages.gallery.rows.${ways.storage}`), access: t(`packages.gallery.rows.${ways.access}`),
+    }
     return [
+      answer ? paragraph(filled(q.answer, answer)) : '',
       heading2(q.stepsTitle),
       `<ol>\n${q.steps.map((step) => `<li>${escapeHtml(`${step.title}: ${step.text}`)}</li>`).join('\n')}\n</ol>`,
       ...(rows.length ? [heading2(q.compareTitle), tableHtml([q.plan, q.price, q.storage, q.upload, q.access], rows)] : []),
+      paragraph(`${messages[lang].seatingGuide.example.tag}. ${q.example}`),
+      ...(ways ? [heading2(q.ways.title), paragraph(filled(q.ways.alone, wayValues)), paragraph(filled(q.ways.included, wayValues))] : []),
       paragraph(filled(q.difference, galleryDifference(packages.GALLERY, lang) ?? {})),
       ...qrExamples(q),
       paragraph(q.whoSees),

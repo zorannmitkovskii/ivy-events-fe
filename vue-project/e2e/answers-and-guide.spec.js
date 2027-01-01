@@ -36,7 +36,7 @@ test('the guide is reached from the weddings and the questions, and leads on', a
   await page.getByTestId('to-guide').click()
   await expect(page).toHaveURL(/\/mk\/raspored-po-masi$/)
   await expect(page.locator('h1')).toHaveText('Гости од Excel, распоред по маси и QR на влез')
-  await expect(page.getByTestId('guide-needs')).toContainText('Pro за 4.999')
+  await expect(page.getByTestId('guide-needs')).toContainText('Pro од 4.999')
   await expect(page.getByTestId('guide-needs')).toContainText('„Прослава“ за 1.490')
   await expect(page.getByTestId('guide-step')).toHaveCount(5)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)

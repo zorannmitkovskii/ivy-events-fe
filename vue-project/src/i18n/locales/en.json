@@ -10411,6 +10411,13 @@
       "title": "Two worked examples with prices",
       "lead": "We assume 100 guests with 6 photos of 5 MB each, and the Pro wedding plan.",
       "row": "{guests} guests × {photos} photos × {mb} MB + {video} MB of video = {total} MB. The {gallery} gallery for {galleryPrice} is enough. With {plan} for {planPrice} you pay {price} in total."
+    },
+    "answer": "The QR gallery on its own costs {smallPrice} for {smallStorage} or {largePrice} for {largeStorage}. You can buy it without an invitation.",
+    "example": "One guest uploads one prepared photo and the host sees “1 photo” at once. Try it below. Last checked: 1 January 2027.",
+    "ways": {
+      "title": "On its own or with an invitation",
+      "alone": "On its own: the {gallery} gallery costs {galleryPrice} and gives {storage} and {access} of access.",
+      "included": "Included: the same gallery is part of the {plan} wedding plan for {planPrice}, together with the invitation."
     }
   },
   "faqPagePrices": [
@@ -10698,8 +10705,8 @@
   "seatingGuide": {
     "title": "Guests from Excel, seating by table and QR at the door",
     "lead": "One test event from start to finish: import the guests, seat them, let a guest find the table by name, and scan their code at the door.",
-    "byline": "Prepared by the Ivy Events team. Last checked: 31 December 2026.",
-    "needs": "For a wedding you need the {weddingPlan} plan for {weddingPlanPrice}: it includes every step. Steps 1, 2 and 3 are also in “{plan}” for {planPrice} (birthday, prom, graduation) and in “{companyPlan}” for {companyPlanPrice} (corporate event).",
+    "byline": "Prepared by the Ivy Events team. Last checked: 1 January 2027.",
+    "needs": "“{weddingPlan}” includes every step. Steps 1, 2 and 3 are also in “{plan}” for {planPrice} (birthday, prom, graduation) and in “{companyPlan}” for {companyPlanPrice} (corporate event).",
     "example": {
       "title": "A test event: 6 guests, 2 tables",
       "text": "The guests are made up. Download the table to try it, then enter your own.",
@@ -10795,7 +10802,8 @@
       "all": "All guests",
       "beforeAlt": "Before: five guests are at a table, Petar Test is unseated.",
       "afterAlt": "After: Petar Test is at Table 2, nobody is unseated."
-    }
+    },
+    "answer": "Try it with 6 guests. For a wedding, {weddingPlan} from {weddingPlanPrice} includes seating."
   },
   "agencyNoAccess": {
     "title": "This page is for agencies",
