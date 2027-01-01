@@ -31,11 +31,12 @@
       <h3>{{ t('agencyPlan.payments') }}</h3>
       <ul class="papers" data-testid="agency-documents">
         <li v-for="doc in view.documents" :key="doc.paymentId">
-          <span><b>{{ doc.what }}</b><small>{{ doc.reference }} · {{ t(`vendorPlan.method.${doc.provider}`) }} · {{ t(`vendorPlan.paymentStatus.${doc.status}`) }}</small></span>
+          <span><b>{{ doc.what }}</b><small>{{ doc.invoiceNumber || doc.reference }} · {{ t(`vendorPlan.method.${doc.provider}`) }} · {{ t(`vendorPlan.paymentStatus.${doc.status}`) }}</small></span>
           <b class="sum">{{ planMoney(doc.amount) }} {{ t('vendorPlan.den') }}</b>
           <span class="files">
             <button v-if="doc.hasProforma" type="button" class="btn btn-ghost btn-sm" @click="download(doc, 'proforma')">{{ t('vendorPlan.proforma') }}</button>
             <button v-if="doc.hasInvoice" type="button" class="btn btn-ghost btn-sm" @click="download(doc, 'invoice')">{{ t('vendorPlan.invoice') }}</button>
+            <button v-if="doc.hasCreditNote" type="button" class="btn btn-ghost btn-sm" @click="download(doc, 'credit')">{{ t('agencyPlan.creditNote') }}</button>
           </span>
         </li>
       </ul>

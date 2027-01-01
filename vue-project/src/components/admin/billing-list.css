@@ -1,0 +1,6 @@
+.next { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.list { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.row small { display: block; color: var(--ink-3); overflow-wrap: anywhere; }
+.row .name { display: inline; }
+.buttons { display: flex; gap: 8px; }
