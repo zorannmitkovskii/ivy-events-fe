@@ -25,9 +25,9 @@
     <VendorChangesQueue v-if="status === 'CHANGES'" @count="waitingChanges = $event" />
     <ReportedReviews v-else-if="status === 'REVIEWS'" />
     <p v-else-if="loading" class="state">{{ t('directory.loading') }}</p>
-    <p v-else-if="!items.length" class="state">{{ t(status === 'SUBMITTED' ? 'vendorQueue.empty' : 'vendorQueue.emptyStatus') }}</p>
+    <p v-else-if="!items.length" ref="empty" class="state">{{ t(status === 'SUBMITTED' ? 'vendorQueue.empty' : 'vendorQueue.emptyStatus') }}</p>
 
-    <ul v-else class="applications">
+    <ul v-else ref="list" class="applications">
       <li v-for="vendor in items" :key="vendor.id">
         <div class="summary">
           <h2>{{ vendor.name }}</h2>
@@ -119,7 +119,8 @@
 import { getErrorMessage } from '@/services/apiError'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { useListMemory } from '@/composables/useListMemory'
+import { focusNext } from '@/utils/focusNext'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
 import AgencyClosings from '@/components/admin/AgencyClosings.vue'
 import ReportedReviews from '@/components/admin/ReportedReviews.vue'
@@ -129,8 +130,6 @@ import VendorOwnerForm from '@/components/admin/VendorOwnerForm.vue'
 import VendorOpenForm from '@/components/admin/VendorOpenForm.vue'
 
 const { t } = useI18n()
-const route = useRoute()
-const router = useRouter()
 
 const STATUSES = ['SUBMITTED', 'CHANGES', 'CHANGES_REQUESTED', 'DRAFT', 'APPROVED', 'SUSPENDED', 'REJECTED', 'REVIEWS']
 
@@ -147,11 +146,14 @@ const DECISIONS = {
   SUSPENDED: { approve: 'vendorQueue.restore', refuse: [] },
 }
 
-/** Kept in the address, so Back from another page returns to the same tab. */
-const status = ref(STATUSES.includes(route.query.status) ? route.query.status : 'SUBMITTED')
+/** In the address and for the session, so Back and the menu return to the same tab (AUI-04). */
+const { start, keep } = useListMemory(['status'])
+const status = ref(STATUSES.includes(start.status) ? start.status : 'SUBMITTED')
+const list = ref(null)
 const busy = ref(false)
 /** The vendor whose refusal is waiting for a reason. */
 const noteMissing = ref('')
+const empty = ref(null)
 const items = ref([])
 const notes = reactive({})
 /** What the owner should put right, per vendor. */
@@ -191,7 +193,7 @@ function show(next) {
   items.value = []
   noteMissing.value = ''
   error.value = ''
-  router.replace({ query: { ...route.query, status: next === 'SUBMITTED' ? undefined : next } })
+  keep({ status: next === 'SUBMITTED' ? '' : next })
   return load()
 }
 
@@ -223,6 +225,7 @@ async function decide(vendor, decision) {
     noteMissing.value = vendor.id
     return
   }
+  const at = items.value.indexOf(vendor)
   busy.value = true
   try {
     await vendorApplicationService.decide(vendor.id, decision, notes[vendor.id],
@@ -230,6 +233,7 @@ async function decide(vendor, decision) {
     delete notes[vendor.id]
     delete fixes[vendor.id]
     await load()
+    await focusNext(() => list.value?.querySelectorAll('.summary > h2'), at, () => empty.value)
   } catch (e) {
     error.value = getErrorMessage(e)
   } finally {

@@ -240,6 +240,7 @@
  */
 import { useAdminNames } from '@/composables/useAdminNames'
 import { confirmDialog } from '@/composables/useConfirm'
+import { useListMemory } from '@/composables/useListMemory'
 import { ref, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
 import AdminTable from '@/components/admin/AdminTable.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -384,9 +385,15 @@ function dropUser(id) {
 onMounted(fetchUsers)
 
 /* ---- filters ---- */
-const searchQuery = ref('')
-const roleFilter = ref('')
-const packageFilter = ref('')
+/** The roles and the package: in the address and for the session. The search: for the session only (AUI-04). */
+const { start, keep } = useListMemory(['role', 'package', 'page'])
+const searchQuery = ref(start.q)
+const roleFilter = ref(props.roleOptions.includes(start.role) ? start.role : '')
+const packageFilter = ref(packageTypeOptions.includes(start.package) ? start.package : '')
+
+function remember() {
+  keep({ role: roleFilter.value, package: packageFilter.value, page: page.value > 1 ? page.value : '' }, searchQuery.value)
+}
 
 /** Long enough to finish a word, short enough not to be noticed. */
 const SEARCH_DELAY_MS = 300
@@ -395,6 +402,7 @@ let searchTimer = null
 function reload() {
   clearTimeout(searchTimer)
   page.value = 1
+  remember()
   fetchUsers()
 }
 
@@ -406,7 +414,7 @@ watch(searchQuery, () => {
 onBeforeUnmount(() => clearTimeout(searchTimer))
 
 /* ---- pagination ---- */
-const page = ref(1)
+const page = ref(Math.max(1, Number.parseInt(start.page, 10) || 1))
 const perPage = 10
 
 /** One page past the loaded ones while the server has more: opening it loads them. */
@@ -422,6 +430,7 @@ const endIndex = computed(() =>
 )
 
 watch(page, (now) => {
+  remember()
   if (hasMore.value && !loading.value && now * perPage > users.value.length) loadUsers(nextFirst)
 })
 

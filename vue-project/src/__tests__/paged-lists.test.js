@@ -38,6 +38,7 @@ const envelope = (content, over = {}) => ({
 })
 
 beforeEach(() => {
+  sessionStorage.clear()
   vi.clearAllMocks()
   api.get.mockReset()
   route.query = {}
@@ -295,7 +296,8 @@ describe('the administrator\'s agency registry, a page at a time', () => {
     await flushPromises()
 
     expect(lastParams()).toEqual({ status: 'ACTIVE', q: 'бела', page: 0, size: 20 })
-    expect(replace).toHaveBeenLastCalledWith({ query: { status: 'ACTIVE', q: 'бела' } })
+    expect(replace).toHaveBeenLastCalledWith({ query: { status: 'ACTIVE' } })
+    expect(JSON.stringify(sessionStorage)).toContain('бела')
   })
 
   it('says so when nothing matches', async () => {

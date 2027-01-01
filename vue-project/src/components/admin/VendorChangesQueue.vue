@@ -1,8 +1,8 @@
 <template>
   <div>
     <p v-if="!loaded && !error" class="state">{{ t('directory.loading') }}</p>
-    <p v-else-if="loaded && !items.length" class="state">{{ t('vendorDraft.admin.empty') }}</p>
-    <ul class="changes">
+    <p v-else-if="loaded && !items.length" ref="empty" class="state">{{ t('vendorDraft.admin.empty') }}</p>
+    <ul ref="list" class="changes">
       <li v-for="one in items" :key="one.vendorId" data-testid="vendor-change">
         <h2>{{ one.name }} <small>{{ t('vendorDecisions.version', { n: one.version }) }}</small></h2>
         <dl>
@@ -38,11 +38,14 @@ import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { vendorApplicationService } from '@/services/vendorDirectory.service'
 import { getErrorMessage } from '@/services/apiError'
+import { focusNext } from '@/utils/focusNext'
 
 const emit = defineEmits(['count'])
 const { t, te } = useI18n()
 
 const items = ref([])
+const list = ref(null)
+const empty = ref(null)
 const loaded = ref(false)
 const busy = ref(false)
 const error = ref('')
@@ -82,6 +85,7 @@ async function decide(one, approve) {
     noteMissing.value = one.vendorId
     return
   }
+  const at = items.value.indexOf(one)
   busy.value = true
   try {
     await vendorApplicationService.decideDraft(one.vendorId, { version: one.version, approve, note: approve ? null : notes[one.vendorId] })
@@ -92,6 +96,7 @@ async function decide(one, approve) {
     busy.value = false
   }
   await load()
+  if (!error.value) await focusNext(() => list.value?.querySelectorAll('h2'), at, () => empty.value)
 }
 </script>
 

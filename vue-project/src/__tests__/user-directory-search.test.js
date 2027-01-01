@@ -32,6 +32,7 @@ async function open() {
 const type = (text) => wrapper.find('input[type="text"], input[type="search"]').setValue(text)
 
 beforeEach(() => {
+  sessionStorage.clear()
   vi.clearAllMocks()
   vi.useFakeTimers()
   svc.getAdminUsersPage.mockResolvedValue({ items: people(1, 2), nextFirst: 2, hasMore: false })

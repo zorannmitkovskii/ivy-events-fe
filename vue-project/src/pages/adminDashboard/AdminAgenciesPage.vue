@@ -50,9 +50,10 @@
       <Toolbar v-model:search="search" :search-placeholder="t('adminAgencies.search')" />
 
       <p v-if="actionError" class="load-error" role="alert">{{ actionError }}</p>
-      <p v-if="notice" class="notice" role="status">{{ notice }}</p>
+      <p v-if="notice" ref="noticeBox" class="notice" role="status">{{ notice }}</p>
 
       <DataTable
+        ref="list"
         :columns="columns"
         :rows="rows"
         row-key="id"
@@ -186,9 +187,9 @@
  * confirmed their email; the button says so instead of failing.
  */
 import { useAdminNames } from '@/composables/useAdminNames'
+import { useListMemory } from '@/composables/useListMemory'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import Toolbar from '@/components/ui/Toolbar.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
@@ -200,6 +201,7 @@ import { agencyRegistryService } from '@/services/agencyRegistry.service'
 import { agencyRegistrySource } from '@/services/pagedSources'
 import { confirmDialog } from '@/composables/useConfirm'
 import { getErrorMessage } from '@/services/apiError'
+import { focusNext } from '@/utils/focusNext'
 
 const TABS = ['PENDING', 'ACTIVE', 'SUSPENDED', 'REJECTED', 'ALL']
 const TONES = { PENDING: 'warn', ACTIVE: 'ok', SUSPENDED: 'error', REJECTED: 'neutral' }
@@ -208,20 +210,15 @@ const PAGE_SIZE = 20
 const SEARCH_DEBOUNCE_MS = 300
 
 const { t } = useI18n()
-const route = useRoute()
-const router = useRouter()
 
-/**
- * The tab, the search and the page live in the address (IVA-12.4), so a
- * reload or a shared link opens the same rows.
- */
-const queryText = (key) => (typeof route.query?.[key] === 'string' ? route.query[key] : '')
-const statusInAddress = TABS.includes(queryText('status').toUpperCase()) ? queryText('status').toUpperCase() : ''
+/** The view, the tab and the page: in the address and for the session. The search: for the session only (AUI-04). */
+const { start, keep } = useListMemory(['view', 'status', 'page'])
+const statusInAddress = TABS.includes(start.status?.toUpperCase()) ? start.status.toUpperCase() : ''
 
 const source = agencyRegistrySource()
-const view = ref('agencies')
+const view = ref(start.view === 'people' ? 'people' : 'agencies')
 const status = ref(statusInAddress || 'PENDING')
-const page = ref(Math.max(1, Number.parseInt(queryText('page'), 10) || 1))
+const page = ref(Math.max(1, Number.parseInt(start.page, 10) || 1))
 const total = ref(0)
 const totalPages = ref(1)
 const rows = ref([])
@@ -231,8 +228,10 @@ const error = ref('')
 const actionError = ref('')
 const notice = ref('')
 const busy = ref(null)
-const search = ref(queryText('q'))
+const search = ref(start.q)
 const decision = ref(null)
+const list = ref(null)
+const noticeBox = ref(null)
 const editing = ref(null)
 
 // An application has no team and no weddings yet; those two columns would be
@@ -298,15 +297,15 @@ async function load() {
   }
 }
 
-/** The address follows the screen; defaults are left out so a plain link stays plain. */
-function writeAddress() {
-  const query = { ...route.query }
-  const put = (key, value) => (value ? (query[key] = value) : delete query[key])
-  put('status', status.value === 'PENDING' ? '' : status.value)
-  put('q', search.value.trim())
-  put('page', page.value > 1 ? String(page.value) : '')
-  router.replace({ query })?.catch?.(() => {})
+/** Defaults are left out, so a plain link stays plain. */
+function remember() {
+  keep({
+    view: view.value === 'people' ? 'people' : '',
+    status: status.value === 'PENDING' ? '' : status.value,
+    page: page.value > 1 ? page.value : '',
+  }, search.value)
 }
+watch(view, remember)
 
 function selectTab(tab) {
   if (status.value === tab) return
@@ -316,7 +315,7 @@ function selectTab(tab) {
 }
 
 function reload() {
-  writeAddress()
+  remember()
   return load()
 }
 
@@ -359,6 +358,7 @@ function websiteHref(value) {
 const { momentDay: formatDate } = useAdminNames()
 
 async function act(row, work, message) {
+  const at = rows.value.findIndex((one) => one.id === row.id)
   busy.value = row.id
   actionError.value = ''
   notice.value = ''
@@ -372,6 +372,7 @@ async function act(row, work, message) {
     return false
   } finally {
     busy.value = null
+    if (notice.value) await focusNext(() => list.value?.$el.querySelectorAll('tbody tr'), at, () => noticeBox.value)
   }
 }
 
