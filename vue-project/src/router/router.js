@@ -130,6 +130,11 @@ const routes = [
       // AG-88: what a vendor of an agency has to do; its link is the key to it.
       { path: "work-order/:token", name: "workOrder", component: () => import("@/pages/WorkOrderPage.vue"), meta: { seo: "private" },
         beforeEnter: () => { window.ivyDisableAnalytics?.(); } },
+      // AG-30: answering without an invitation from Ivy.
+      { path: "rsvp/:eventId", name: "rsvpPage", component: () => import("@/pages/RsvpPage.vue"), meta: { seo: "private" } },
+      // AG-26: an agency's client pays for the event; its link is the key to it.
+      { path: "pay/:token", name: "payLink", component: () => import("@/pages/PayLinkPage.vue"), meta: { seo: "private" },
+        beforeEnter: () => { window.ivyDisableAnalytics?.(); } },
       // VD-20: an offer to a client without an account; its link is the key to it.
       { path: "offer/:token", name: "guestOffer", component: () => import("@/pages/GuestOfferPage.vue"), meta: { seo: "private" },
         beforeEnter: () => { window.ivyDisableAnalytics?.(); } },
@@ -355,7 +360,7 @@ const routes = [
           { path: "tasks", name: "agency.tasks", component: () => import("@/pages/dashboard/AgencyTasksPage.vue") },
           { path: "vendors", name: "agency.vendors", component: () => import("@/pages/dashboard/AgencyVendorsPage.vue") },
           { path: "reports", name: "agency.reports", component: () => import("@/pages/dashboard/AgencyReportsPage.vue"), meta: { requiresAgency: true } },
-          ...["requests", "team", "vendors"].map((kind) => ({
+          ...["requests", "team", "vendors", "finance"].map((kind) => ({
             path: `reports/${kind}`, name: `agency.reports.${kind}`, props: { kind },
             component: () => import("@/pages/dashboard/AgencyFiguresPage.vue"), meta: { requiresAgency: true },
           })),
@@ -423,6 +428,7 @@ const routes = [
           // Same screen as /agency/settings, reached by a second path. Redirected
           // rather than served twice, so the two cannot drift apart.
           { path: "agency", redirect: (to) => `/${to.params.lang}/agency/settings` },
+          { path: "events/finance", name: "dashboard.finance", component: () => import("@/pages/dashboard/EventFinancePage.vue") },
           { path: "events/documents", name: "dashboard.documents", component: () => import("@/pages/dashboard/EventDocumentsPage.vue") },
           { path: "events/approvals", name: "dashboard.approvals", component: () => import("@/pages/dashboard/ClientApprovalsPage.vue") },
 

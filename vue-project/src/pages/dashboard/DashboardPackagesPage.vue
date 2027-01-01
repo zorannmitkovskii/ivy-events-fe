@@ -15,6 +15,7 @@ import { useGiftOffer } from "@/composables/useGiftOffer";
 import { giftDay } from "@/utils/gift";
 import InvoiceWaiting from "@/components/dashboard/packages/InvoiceWaiting.vue";
 import { useEventInvoice } from "@/composables/useEventInvoice";
+import ClientPayLink from "@/components/dashboard/packages/ClientPayLink.vue";
 import OrderReview from "@/components/dashboard/packages/OrderReview.vue";
 import OrderBuyer from "@/components/dashboard/packages/OrderBuyer.vue";
 import AddOnsOffer from "@/components/dashboard/packages/AddOnsOffer.vue";
@@ -548,6 +549,30 @@ async function payByInvoice() {
   }
 }
 
+/* ---- AG-26: or the client pays, by a link ---- */
+const payLinkRef = ref(null);
+const payLinkOffered = ref(false);
+
+async function sendPayLink() {
+  if (!cart.value.length || checkoutLoading.value || invoiceBusy.value) return;
+  invoiceBusy.value = true;
+  checkoutError.value = null;
+  checkoutFailure.value = null;
+  publishNotice.value = "";
+  publishBlockers.value = [];
+  try {
+    const { packageTypes, addOnIds } = orderNow();
+    await payLinkRef.value.create({ packageTypes, addOnIds });
+    cart.value = [];
+    await nextTick();
+    document.querySelector('[data-testid="client-pay-link"]')?.scrollIntoView?.({ block: "center" });
+  } catch (e) {
+    await explainRefusal(e);
+  } finally {
+    invoiceBusy.value = false;
+  }
+}
+
 async function giveUpInvoice() {
   if (invoiceBusy.value) return;
   invoiceBusy.value = true;
@@ -697,7 +722,7 @@ async function lookForPendingPayment() {
   try {
     const res = await cpayService.getPaymentStatus(reference);
     const outcome = paymentCheckOutcome(res && typeof res === "object" && "data" in res ? res.data : res);
-    if (outcome === "pending") pendingPaymentRef.value = reference;
+    if (outcome === "pending" || outcome === "activating") pendingPaymentRef.value = reference;
     else if (outcome === "paid") {
       // Paid while the buyer was away from this page: show what it bought.
       forgetLastOrderRef();
@@ -876,6 +901,8 @@ onMounted(async () => {
     />
     <InvoiceWaiting v-if="invoiceWaiting" :invoice="invoiceWaiting" :busy="invoiceBusy" :error="invoiceError" @cancel="giveUpInvoice" />
 
+    <ClientPayLink ref="payLinkRef" :event-id="String(eventId || authEventId || '')" @offered="payLinkOffered = $event" />
+
     <div v-if="chosenForAnother" class="better-offer chosen-other" role="status" data-testid="chosen-for-another">
       <p>{{ t("packages.chosen.forAnother", {
         plan: localized(chosenForAnother.pkg.nameI18n, chosenForAnother.pkg.name),
@@ -975,6 +1002,14 @@ onMounted(async () => {
             data-testid="pay-by-invoice"
             @click="startPaying('INVOICE')"
           >{{ t("vendorPlan.payBank") }}</button>
+          <button
+            v-if="payLinkOffered && !invoiceWaiting && !gift"
+            type="button"
+            class="cart-invoice-btn"
+            :disabled="checkoutLoading || invoiceBusy"
+            data-testid="client-pays"
+            @click="sendPayLink"
+          >{{ t("payLink.clientPays") }}</button>
           <p v-if="checkoutError" class="cart-error" role="alert">{{ checkoutError }}</p>
           <p v-if="checkoutFailure === 'failed'" class="cart-error-hint" data-testid="checkout-retry-hint">
             {{ t("editSection.prePublish.retryHint") }}
