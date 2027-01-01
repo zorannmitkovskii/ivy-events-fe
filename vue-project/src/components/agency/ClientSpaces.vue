@@ -73,7 +73,7 @@ import { inviteLink } from '@/services/agencyInvite.service'
 import { getErrorMessage } from '@/services/apiError'
 import { clientSpacesService } from '@/services/clientSpaces.service'
 
-const KINDS = ['OFFER', 'CONTRACT', 'FILE', 'GALLERY', 'GUEST_COUNTS', 'GUEST_LIST', 'TASK']
+const KINDS = ['OFFER', 'CONTRACT', 'PAYMENTS', 'FILE', 'GALLERY', 'GUEST_COUNTS', 'GUEST_LIST', 'TASK']
 
 const props = defineProps({
   /** The client's card: people, requests and events. */

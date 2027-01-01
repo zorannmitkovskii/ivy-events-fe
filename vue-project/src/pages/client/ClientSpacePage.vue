@@ -21,7 +21,7 @@
         <template v-else-if="view">
           <h1>{{ view.title }}</h1>
           <p v-if="view.date" class="when">{{ dayText(view.date, locale) }}</p>
-          <ClientSpaceView :view="view" :busy="busy" @offer="offer" @document="document" @file="file" @ask-guest="askGuest" @withdraw-guest="withdrawGuest">
+          <ClientSpaceView :view="view" :busy="busy" @offer="offer" @document="document" @file="file" @price="acceptPrice" @invoice="invoice" @payments="payments" @ask-guest="askGuest" @withdraw-guest="withdrawGuest">
             <template #offer="{ one }"><OfferAnswer :key="one.offer.id" :one="one" :may="view.level === 'DECIDE'" :busy="busy" @accept="accept" @return="giveBack" /></template>
             <template #approval="{ one }"><ApprovalAnswer v-if="one.open" :key="one.id" :may="view.level === 'DECIDE'" :busy="busy" @answer="(yes, comment) => decide(one, yes, comment)" /></template>
             <SpaceTalks :space-id="spaceId" />
@@ -54,6 +54,7 @@ import { saveBlob } from '@/composables/useGuestImport'
 import { getErrorMessage } from '@/services/apiError'
 import { logout } from '@/services/auth.service'
 import { clientSpacesService } from '@/services/clientSpaces.service'
+import { formatMoney } from '@/utils/agencyFormat'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -140,6 +141,13 @@ const offer = (one) => take(() => clientSpacesService.offerPdf(spaceId.value, on
 const document = (paper, signed) => take(() => clientSpacesService.document(spaceId.value, paper.id, signed), signed ? paper.signedName : paper.fileName)
 
 const file = (paper) => take(() => clientSpacesService.file(spaceId.value, paper.id), paper.fileName)
+
+const invoice = (paper) => take(() => clientSpacesService.invoice(spaceId.value, paper.id), paper.fileName)
+const payments = () => take(() => clientSpacesService.exportPayments(spaceId.value), 'uplati.csv')
+async function acceptPrice(price) {
+  const total = formatMoney(price.total, price.currency, locale.value, { cents: true })
+  if (await confirmDialog(t('finance.client.confirm', { total }), { confirmLabel: t('finance.client.accept') })) await answer(() => clientSpacesService.acceptPrice(spaceId.value, price.version))
+}
 
 const askGuest = (id, wish) => run(() => clientSpacesService.askGuest(spaceId.value, id, wish), answered)
 const withdrawGuest = (id) => answer(() => clientSpacesService.withdrawGuest(spaceId.value, id))

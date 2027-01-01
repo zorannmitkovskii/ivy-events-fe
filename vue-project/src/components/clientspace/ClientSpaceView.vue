@@ -58,6 +58,8 @@
       </ul>
     </section>
 
+    <ClientMoney v-if="view.payments" :payments="view.payments" :may="!preview && view.level === 'DECIDE'" :preview="preview" :busy="busy" @accept="$emit('price', $event)" @invoice="$emit('invoice', $event)" @table="$emit('payments')" />
+
     <section v-if="view.files?.length" class="card" data-testid="space-files">
       <h2>{{ t('clientSpace.files') }}</h2>
       <ul>
@@ -97,6 +99,7 @@ import { useI18n } from 'vue-i18n'
 import AgencyMark from '@/components/agency/AgencyMark.vue'
 import ApprovalContent from '@/components/clientspace/ApprovalContent.vue'
 import ClientGuestList from '@/components/clientspace/ClientGuestList.vue'
+import ClientMoney from '@/components/clientspace/ClientMoney.vue'
 import { textOn } from '@/composables/useBrandContrast'
 import { dayText, momentText } from '@/composables/useAdminNames'
 import { formatMoney } from '@/utils/agencyFormat.js'
@@ -107,7 +110,7 @@ const props = defineProps({
   preview: { type: Boolean, default: false },
   busy: { type: Boolean, default: false },
 })
-defineEmits(['offer', 'document', 'file', 'askGuest', 'withdrawGuest'])
+defineEmits(['offer', 'document', 'file', 'price', 'invoice', 'payments', 'askGuest', 'withdrawGuest'])
 const { t, locale } = useI18n()
 
 /** The agency's colours where its plan includes them; without them the page keeps the standard look (AG-114). */
@@ -124,7 +127,7 @@ const look = computed(() => {
 const waiting = computed(() => props.view.offers.filter((one) => one.open))
 const approvals = computed(() => props.view.approvals ?? [])
 const asked = computed(() => approvals.value.filter((one) => one.open))
-const empty = computed(() => !approvals.value.length && !props.view.tasks.length && !props.view.offers.length && !props.view.documents.length && !props.view.files?.length && !props.view.guests && !props.view.gallery)
+const empty = computed(() => !approvals.value.length && !props.view.tasks.length && !props.view.offers.length && !props.view.documents.length && !props.view.files?.length && !props.view.guests && !props.view.gallery && !props.view.payments)
 /** What is ahead first, by day; what is finished last. */
 const tasks = computed(() => [...props.view.tasks].sort((a, b) => a.done - b.done || (a.date ?? '9').localeCompare(b.date ?? '9')))
 const approvalName = (one) => (one.kind === 'CONCEPT' ? `${t('approvals.kind.CONCEPT')}: ${one.title}` : one.kind ? t(`approvals.kind.${one.kind}`) : one.title)

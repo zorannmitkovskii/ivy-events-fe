@@ -26,5 +26,8 @@ export const clientSpacesService = {
   askGuest: (id, guestId, wish) => api.post(`${mine(id)}/guests/${encodeURIComponent(guestId)}/changes`, wish),
   withdrawGuest: (id, changeId) => api.del(`${mine(id)}/guest-changes/${encodeURIComponent(changeId)}`),
   file: (id, versionId) => api.get(`${mine(id)}/files/${encodeURIComponent(versionId)}`, { responseType: 'blob' }),
+  acceptPrice: (id, version) => api.post(`${mine(id)}/price/${encodeURIComponent(version)}/accept`, {}),
+  invoice: (id, invoiceId) => api.get(`${mine(id)}/invoices/${encodeURIComponent(invoiceId)}`, { responseType: 'blob' }),
+  exportPayments: (id) => api.get(`${mine(id)}/payments/export`, { responseType: 'blob' }),
   decide: (id, requestId, approve, comment) => api.post(`${mine(id)}/approvals/${encodeURIComponent(requestId)}/decision`, { approve, comment }),
 }
