@@ -19,7 +19,8 @@
     <AddOnOrdersPanel v-if="tab === 'orders'" />
     <VendorPlanPricesPanel v-if="tab === 'vendorPlans'" />
     <template v-if="tab === 'agencyPlan'"><AgencyPlanPricePanel /><AgencyDiscountPanel /></template>
-    <BillingAccountPanel v-if="tab === 'billingAccount'" />
+    <template v-if="tab === 'billingAccount'"><BillingAccountPanel /><InvoiceRulesPanel /></template>
+    <IssuedDocumentsPanel v-if="tab === 'documents'" />
 
     <template v-if="tab === 'packages'">
     <!-- Toolbar -->
@@ -260,6 +261,8 @@ import Toolbar from '@/components/ui/Toolbar.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import AddOnsPanel from '@/components/admin/AddOnsPanel.vue'
 import AddOnOrdersPanel from '@/components/admin/AddOnOrdersPanel.vue'
+import InvoiceRulesPanel from '@/components/admin/InvoiceRulesPanel.vue'
+import IssuedDocumentsPanel from '@/components/admin/IssuedDocumentsPanel.vue'
 import AgencyDiscountPanel from '@/components/admin/AgencyDiscountPanel.vue'
 import AgencyPlanPricePanel from '@/components/admin/AgencyPlanPricePanel.vue'
 import BillingAccountPanel from '@/components/admin/BillingAccountPanel.vue'
@@ -285,7 +288,7 @@ import { PackageCategoryEnum } from "@/enums/PackageCategory";
 import { PackageTypeEnum } from "@/enums/PackageType";
 
 /** The packages, the services sold on top of them, and the paid services somebody has to do. */
-const TABS = ["packages", "addOns", "orders", "vendorPlans", "agencyPlan", "billingAccount"];
+const TABS = ["packages", "addOns", "orders", "vendorPlans", "agencyPlan", "billingAccount", "documents"];
 const tab = ref("packages");
 
 const packageCategoryOptions = Object.values(PackageCategoryEnum);

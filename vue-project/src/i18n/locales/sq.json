@@ -2125,7 +2125,8 @@
     "upgradeToBody": "Me galeri QR Premium për fotot e mysafirëve. Paguani vetëm diferencën.",
     "calendar": "Kalendari",
     "moodboard": "Frymëzime",
-    "documents": "Dokumentet"
+    "documents": "Dokumentet",
+    "finance": "Financat"
   },
   "admin": {
     "sidebar": {
@@ -2874,7 +2875,8 @@
       "failed": "Pagesa nuk pati sukses ose ka skaduar. Mund të provoni përsëri.",
       "notFound": "Nuk gjetëm pagesë me këtë referencë.",
       "error": "Nuk mundëm ta kontrollojmë pagesën. Provoni përsëri.",
-      "pendingNotice": "Keni një pagesë që ende pret konfirmim (porosia {ref})."
+      "pendingNotice": "Keni një pagesë që ende pret konfirmim (porosia {ref}).",
+      "activating": "E paguar, aktivizimi është në vazhdim. Mos paguani përsëri."
     },
     "pay": "Paguaj me cPay",
     "upgrade": "Përmirëso",
@@ -2953,7 +2955,9 @@
         "empty": "Derisa askush të mos jetë përgjigjur, lista është bosh. Kjo është e pritshme dhe nuk është gabim.",
         "openGuests": "Hap listën e mysafirëve"
       },
-      "canceledTitle": "Pagesa u anulua"
+      "canceledTitle": "Pagesa u anulua",
+      "activatingTitle": "E paguar, aktivizimi është në vazhdim",
+      "activatingDesc": "Banka e konfirmoi pagesën. Shërbimi do të aktivizohet vetë për disa minuta. Mos paguani përsëri."
     }
   },
   "packages": {
@@ -5264,7 +5268,24 @@
       "AGENCY_PLAN_PRICE_CHANGED": "Çmimi i paketës për agjenci u ndryshua",
       "AGENCY_PLAN_PAID": "Paketa e agjencisë u pagua",
       "BILLING_ACCOUNT_CHANGED": "Llogaria për fatura u ndryshua",
-      "AGENCY_DISCOUNT_CHANGED": "Zbritja për agjenci u ndryshua"
+      "AGENCY_DISCOUNT_CHANGED": "Zbritja për agjenci u ndryshua",
+      "PAYMENT_ACTIVATION_RETRIED": "U riprovua aktivizimi i pagesës",
+      "RECEIPT_ADDED": "U shtua hyrje e palidhur",
+      "RECEIPT_RESOLVED": "U zgjidh hyrja e palidhur",
+      "INVOICE_RULES_CHANGED": "U ndryshuan rregullat e faturave",
+      "DOCUMENT_UPLOADED": "U bashkëngjit dokument pagese",
+      "PAYMENT_LINK_CREATED": "U krijua lidhje pagese për klientin",
+      "PAYMENT_LINK_REVOKED": "U tërhoq lidhja e pagesës së klientit",
+      "EVENT_PRICE_PROPOSED": "U vendos çmimi për klientin",
+      "EVENT_PRICE_ACCEPTED": "U pranua çmimi për klientin",
+      "CLIENT_RECEIPT_ADDED": "U regjistrua pagesë e klientit",
+      "CLIENT_REFUND_ADDED": "U regjistrua kthim te klienti",
+      "SUPPLIER_PAYOUT_ADDED": "U regjistrua pagesë furnitori",
+      "AGENCY_FINANCE_EXPORTED": "U shkarkua raporti financiar",
+      "VENDOR_MONEY_PRICE_SET": "U vendos çmimi i punës",
+      "VENDOR_MONEY_RECEIVED": "U regjistrua pagesë për punën",
+      "VENDOR_MONEY_RETURNED": "U regjistrua kthim për punën",
+      "VENDOR_MONEY_REFUND_DECIDED": "Vendim për kthim pas anulimit"
     },
     "entities": {
       "event": "Ngjarje",
@@ -6206,7 +6227,8 @@
       "orders": "Për t’u kryer",
       "vendorPlans": "Planet e furnizuesve",
       "agencyPlan": "Paketa për agjenci",
-      "billingAccount": "Llogaria për fatura"
+      "billingAccount": "Llogaria për fatura",
+      "documents": "Faturat"
     },
     "afterPayment": "Çfarë ndodh pas pagesës",
     "kinds": {
@@ -7243,7 +7265,8 @@
       "INV_PREMIUM": "Ftesë Premium",
       "GALLERY_BASIC": "Galeri Basic",
       "GALLERY_PREMIUM": "Galeri Premium",
-      "ADVANCED_CHECKIN": "Regjistrim i avancuar (QR)"
+      "ADVANCED_CHECKIN": "Regjistrim i avancuar (QR)",
+      "RSVP_PAGE": "Faqja RSVP"
     },
     "withoutPackage": "Pa paketë (plan i furnitorit)"
   },
@@ -12072,7 +12095,8 @@
       "FILE": "Dokumentet",
       "GUEST_COUNTS": "Të ftuarit: vetëm numrat",
       "GUEST_LIST": "Të ftuarit: lista me emra",
-      "GALLERY": "Fotografitë e mysafirëve"
+      "GALLERY": "Fotografitë e mysafirëve",
+      "PAYMENTS": "Çmimi, pagesat dhe faturat"
     }
   },
   "clientTalks": {
@@ -12550,6 +12574,17 @@
         "OPEN": "Në marrëveshje",
         "CANCELLED": "E anuluar"
       }
+    },
+    "finance": {
+      "tab": "Financat",
+      "subtitle": "Shitjet, shpenzimet dhe fitimi sipas eventit.",
+      "choice": "Valuta",
+      "allChoices": "Të gjitha, veçmas",
+      "event": "Eventi",
+      "open": "Hapi financat",
+      "explained": "Periudha është sipas datës së eventit. Shitja është çmimi i pranuar; te eventi i anuluar zbritet. Çfarë klienti i paguan drejtpërdrejt furnitorit nuk numërohet. Valutat nuk mblidhen. Pasqyrë pune, jo kontabilitet.",
+      "empty": "Nuk ka evente me çmim, shpenzime ose pagesa në këtë periudhë.",
+      "mixed": "Çmimi dhe shpenzimet janë në valuta të ndryshme, prandaj fitimi nuk llogaritet."
     }
   },
   "agencyData": {
@@ -13667,7 +13702,8 @@
     "giveUp": "Anulo profaturën",
     "giveUpAsk": "Nëse keni paguar tashmë, mos e anuloni. Përndryshe mund të paguani ndryshe.",
     "keep": "Jo, mbaje",
-    "ownPrice": "Çmimi për agjenci"
+    "ownPrice": "Çmimi për agjenci",
+    "creditNote": "Notë krediti"
   },
   "adminBilling": {
     "plan": {
@@ -13705,5 +13741,402 @@
     "total": "Gjithsej",
     "regular": "Çmimi i rregullt {amount}",
     "after": "Ftesa bëhet publike vetëm kur të arrijë pagesa. Nëse anuloni, drafti mbetet i ruajtur."
+  },
+  "corrections": {
+    "tab": "Korrigjime",
+    "stuck": "E paguar pa aktivizim",
+    "stuckIntro": "Paratë kanë arritur, por shërbimi nuk u aktivizua. Sistemi provon vetë çdo 10 minuta.",
+    "stuckEmpty": "Gjithçka e paguar është aktive.",
+    "kind": {
+      "SETTLEMENT": "Pagesa nuk u regjistrua",
+      "PLAN": "Paketa nuk filloi"
+    },
+    "retry": "Aktivizo tani",
+    "receipts": "Hyrje të palidhura",
+    "receiptsIntro": "Pagesa në llogari pa qëllim të njohur. Lidhini me një profaturë ose mbyllini.",
+    "receiptsEmpty": "Nuk ka hyrje të shënuara.",
+    "add": "Shto hyrje",
+    "receivedOn": "Data e ekstraktit",
+    "bankRef": "Numri nga ekstrakti",
+    "payer": "Paguesi",
+    "note": "Shënim",
+    "amount": "Shuma (den.)",
+    "match": "Lidhe",
+    "matchHint": "Shënoni numrin e profaturës. Shuma duhet të jetë e njëjtë. Shërbimi aktivizohet menjëherë.",
+    "reference": "Numri i profaturës",
+    "close": "Mbylle",
+    "returned": "Paratë iu kthyen paguesit",
+    "why": "Arsyeja",
+    "status": {
+      "OPEN": "E hapur",
+      "MATCHED": "E lidhur",
+      "RETURNED": "E kthyer",
+      "CLOSED": "E mbyllur"
+    },
+    "done": "U ruajt.",
+    "refundWarning": "Kjo nuk kthen para. Regjistrojeni pasi të kthehen paratë. Shërbimi mbetet aktiv.",
+    "refundReference": "Numri i kthimit (banka ose CPay)",
+    "reasons": {
+      "CUSTOMER": "E kërkoi blerësi",
+      "DUPLICATE": "Pagesë e dyfishtë",
+      "MISTAKE": "Gabim",
+      "OTHER": "Tjetër"
+    }
+  },
+  "adminDocs": {
+    "rulesTitle": "Rregullat për fatura",
+    "rulesIntro": "Për agjenci dhe ofrues. Aktivizojini kur t’i konfirmojë kontabilisti. Deri atëherë numri i faturës është referenca e pagesës.",
+    "active": "Lëshim automatik me numër rendor",
+    "prefix": "Prefiksi",
+    "nextNumber": "Numri i radhës",
+    "example": "Fatura e radhës do të jetë: {number}",
+    "vatPayer": "Ivy është obligues i TVSH-së",
+    "vatNumber": "Numri i TVSH-së",
+    "vatRate": "Norma e TVSH-së (%)",
+    "saveRules": "Ruaj rregullat",
+    "missing": "E paguar pa dokument",
+    "missingEmpty": "Çdo porosi e paguar e firmave ka dokument.",
+    "retry": "Lësho përsëri",
+    "issued": "Dokumentet e lëshuara",
+    "issuedEmpty": "Ende nuk ka dokumente të lëshuara.",
+    "upload": "Bashkëngjit dokument",
+    "uploadIntro": "Për faturë të bërë në program tjetër. Firma do ta shkarkojë këtë PDF.",
+    "reference": "Referenca e pagesës",
+    "number": "Numri i dokumentit",
+    "issuedOn": "Data e lëshimit",
+    "amount": "Shuma (bosh = pagesa e plotë)",
+    "kindLabel": "Lloji",
+    "kind": {
+      "INVOICE": "Faturë",
+      "CREDIT_NOTE": "Notë krediti"
+    },
+    "forInvoice": "për {number}",
+    "attached": "bashkëngjitur"
+  },
+  "payLink": {
+    "clientPays": "Paguan klienti",
+    "title": "Lidhja e pagesës",
+    "send": "Dërgojani klientit. Paguan me kartë, me çmim të rregullt dhe në emrin e vet.",
+    "copy": "Kopjo",
+    "copied": "U kopjua",
+    "copyFailed": "Nuk u kopjua. Zgjidheni lidhjen dhe kopjojeni vetë.",
+    "shownOnce": "Lidhja shfaqet vetëm kur krijohet. Nëse e humbët, krijoni të re; e vjetra nuk vlen më.",
+    "revoke": "Tërhiqe lidhjen",
+    "status": {
+      "OPEN": "Pret pagesën e klientit. Vlen deri më {day}.",
+      "PAYING": "Pagesa është në vazhdim.",
+      "PAID": "Klienti pagoi.",
+      "EXPIRED": "Lidhja skadoi. Krijoni të re.",
+      "REVOKED": "Lidhja u tërhoq."
+    },
+    "page": {
+      "unknown": "Kjo lidhje nuk ekziston",
+      "PAYING": "Po e kontrollojmë pagesën",
+      "PAYING_HINT": "Prisni pak dhe mos paguani përsëri. Faqja rifreskohet vetë.",
+      "PAID": "E paguar. Faleminderit!",
+      "PAID_HINT": "Konfirmimi po ju vjen me e-postë.",
+      "EXPIRED": "Lidhja ka skaduar",
+      "EXPIRED_HINT": "Nuk u arkëtua asgjë. Kërkoni lidhje të re nga agjencia.",
+      "REVOKED": "Lidhja nuk vlen më",
+      "REVOKED_HINT": "Nuk u arkëtua asgjë. Kontaktoni agjencinë.",
+      "notPaid": "Pagesa nuk kaloi dhe nuk u arkëtua asgjë. Mund të provoni përsëri.",
+      "total": "Gjithsej",
+      "name": "Emri dhe mbiemri",
+      "email": "E-posta për konfirmim",
+      "firm": "Më duhet faturë për firmë",
+      "company": "Emri i firmës",
+      "taxIdHint": "13 shifra",
+      "address": "Adresa",
+      "city": "Qyteti",
+      "vatPayer": "Firma është obligues i TVSH-së",
+      "pay": "Paguaj {amount}",
+      "bank": "Paguani me kartë në faqen e sigurt të bankës.",
+      "until": "Lidhja vlen deri më {day}.",
+      "priceChanged": "Çmimi ndryshoi. Kontrolloni shumën e re dhe provoni përsëri.",
+      "notReady": "Ftesa ende nuk është gati për publikim. Kontaktoni agjencinë; nuk u arkëtua asgjë."
+    }
+  },
+  "rsvpPage": {
+    "title": "Faqja RSVP",
+    "offer": "Mysafirët konfirmojnë me lidhje ose kod QR, edhe pa ftesë nga Ivy.",
+    "buy": "Shto për {amount}",
+    "link": "Lidhja për konfirmim",
+    "linkHint": "Përgjigjet shkojnë në këtë listë mysafirësh. Kush është tashmë në të, nuk shtohet përsëri.",
+    "capacity": "Vende (bosh = pa kufi)",
+    "seats": "{coming} nga {capacity} vende",
+    "coming": "Vijnë: {coming}",
+    "unknown": "Kjo faqe nuk ekziston",
+    "until": "Përgjigjuni deri më {day}.",
+    "left": "Vende të lira: {count}",
+    "closed": "Afati për përgjigje kaloi. Kontaktoni organizatorin.",
+    "full": "Nuk ka vende të mjaftueshme. Vende të lira: {count}."
+  },
+  "finance": {
+    "title": "Financat e eventit",
+    "subtitle": "Çmimi për klientin, pagesat, shpenzimet dhe fitimi. Ivy vetëm regjistron: nga këtu nuk transferohen para.",
+    "amount": "Shuma",
+    "currency": "Valuta",
+    "date": "Data",
+    "method": "Mënyra",
+    "methods": {
+      "BANK": "Bankë",
+      "CASH": "Para në dorë",
+      "CARD": "Kartelë",
+      "OTHER": "Tjetër"
+    },
+    "reference": "Referenca nga pasqyra",
+    "reason": "Arsyeja",
+    "note": "Shënim",
+    "stillOpen": "mbeten {amount}",
+    "notSpread": "Pa shpërndarë: {amount}",
+    "tooMuch": "Shpërndarë më tepër për {amount}",
+    "anotherPayment": "E kontrollova: kjo është pagesë tjetër me të njëjtën referencë",
+    "repeated": "Referencë e njëjtë me një pagesë tjetër, për kontroll",
+    "needsAmount": "Shkruani shumën.",
+    "needsDate": "Shkruani datën.",
+    "needsReason": "Shkruani arsyen.",
+    "over": "Për „{name}“ mbeten {amount}.",
+    "mustSpread": "Shpërndani saktësisht tërë shumën.",
+    "dueOn": "Afati: {date}",
+    "partly": "Paguar {paid}, mbeten {left}",
+    "states": {
+      "PENDING": "Pritet",
+      "PAID": "E paguar",
+      "CANCELLED": "E anuluar",
+      "OVERDUE": "Me vonesë"
+    },
+    "cancelledEvent": "Eventi është anuluar",
+    "figures": {
+      "title": "Përmbledhje",
+      "sold": "Shitja",
+      "calledOff": "Shitje e anuluar",
+      "cost": "Shpenzimet",
+      "margin": "Fitimi",
+      "percent": "Fitimi %",
+      "received": "E pranuar",
+      "returned": "E kthyer",
+      "paidOut": "Paguar furnitorëve",
+      "cash": "Bilanci i parave",
+      "clientDue": "Klienti vonon",
+      "clientLater": "Në vijim nga klienti",
+      "vendorsDue": "Për furnitorët, me afat të kaluar",
+      "vendorsLater": "Në vijim për furnitorët",
+      "explained": "Fitimi është çmimi i pranuar pa shpenzimet. Bilanci numëron vetëm paratë e pranuara dhe të paguara. Pasqyrë pune, jo kontabilitet."
+    },
+    "price": {
+      "title": "Çmimi për klientin",
+      "none": "Ende nuk ka çmim.",
+      "new": "Vendos çmimin",
+      "another": "Version i ri",
+      "history": "Versionet e mëparshme",
+      "services": "Shërbimet",
+      "feeKind": "Tarifa e organizimit",
+      "kinds": {
+        "FIXED": "Shumë fikse",
+        "PERCENT": "Përqindje"
+      },
+      "fee": "Shuma e tarifës",
+      "percent": "Përqindja",
+      "base": "Llogaritet mbi",
+      "baseHint": "(shërbimet, përveç nëse shkruani shumë tjetër)",
+      "sum": "Shërbimet {services} + tarifa {fee} = {total}",
+      "percentOf": "{fee} ({percent}% e {base})",
+      "needsPercent": "Shkruani përqindjen deri 100 dhe shumën mbi të cilën llogaritet.",
+      "change": "Versioni {n} është pranuar dhe vlen derisa klienti ta pranojë të riun.",
+      "states": {
+        "PROPOSED": "Pret pranimin",
+        "ACCEPTED": "I pranuar",
+        "REPLACED": "I zëvendësuar"
+      },
+      "acceptedBy": "Pranuar nga {name}, {date}",
+      "whoAccepted": "Kush e pranoi",
+      "accept": "Regjistro pranimin",
+      "confirm": "A e pranoi {name} çmimin {total}?"
+    },
+    "plan": {
+      "title": "Plani i pagesës",
+      "make": "Krijo plan",
+      "edit": "Ndrysho planin",
+      "must": "Këstet së bashku duhet të jenë saktësisht {total}.",
+      "line": "Kësti {n}",
+      "label": "Përshkrimi",
+      "due": "Afati",
+      "first": "Paradhënie",
+      "next": "Kësti {n}",
+      "paid": "Tashmë e paguar: {amount} E paguara nuk ndryshohet.",
+      "cancel": "Anulo këstin",
+      "back": "Rikthe këstin",
+      "add": "Shto këst",
+      "fits": "Shuma përputhet me çmimin.",
+      "missing": "Mungojnë {amount}",
+      "over": "Tepricë {amount}",
+      "incomplete": "Çdo këst duhet të ketë përshkrim, afat dhe shumë.",
+      "behind": "Çmimi ka ndryshuar. Përshtateni planin me të."
+    },
+    "receipts": {
+      "title": "Pagesat e klientit",
+      "none": "Nuk ka pagesa të regjistruara.",
+      "add": "Regjistro pagesë",
+      "note": "Shënoni para që kanë arritur tashmë. Kjo nuk tarifon asgjë.",
+      "for": "Për cilat këste",
+      "kinds": {
+        "RECEIVED": "E pranuar",
+        "RETURNED": "E kthyer"
+      },
+      "return": "Regjistro kthim",
+      "returnNote": "Nga kjo pagesë mund të kthehen më së shumti {amount}. Paratë i ktheni ju, jashtë Ivy."
+    },
+    "costs": {
+      "title": "Detyrimet ndaj furnitorëve",
+      "none": "Nuk ka shpenzime. Shtohen te Buxheti ose me pranimin e një oferte.",
+      "clientPays": "Klienti i paguan drejtpërdrejt furnitorit (nuk është shpenzim i agjencisë)",
+      "paper": "Dokumenti",
+      "payouts": "Pagesat",
+      "pay": "Regjistro pagesë furnitori",
+      "payNote": "Një pagesë mund të mbyllë disa detyrime. Paratë i transferoni ju, në bankën tuaj.",
+      "for": "Për cilat detyrime",
+      "add": "Shto shpenzim te Buxheti"
+    },
+    "papers": {
+      "title": "Faturat",
+      "add": "Bashkëngjit faturë",
+      "means": "Faturën e lëshoni në programin tuaj. Bashkëngjitja nuk do të thotë se është paguar.",
+      "kind": "Lloji",
+      "kinds": {
+        "INVOICE": "Faturë",
+        "CORRECTION": "Korrigjim",
+        "OTHER": "Dokument tjetër"
+      },
+      "corrects": "Korrigjon",
+      "correctionOf": "korrigjim i {number}",
+      "number": "Numri",
+      "issuer": "Lëshuesi",
+      "buyer": "Blerësi",
+      "minus": "(me minus nëse e zvogëlon)",
+      "issued": "Data e lëshimit",
+      "due": "Afati i pagesës",
+      "file": "Skedari PDF",
+      "incomplete": "Plotësoni fushat me * dhe zgjidhni PDF.",
+      "seen": "Klienti e sheh",
+      "hidden": "Vetëm për ju",
+      "share": "Trego klientit",
+      "hide": "Fshihe nga klienti",
+      "download": "Shkarko",
+      "none": "Nuk ka fatura të bashkëngjitura.",
+      "noClient": "Lidheni eventin me një klient për të bashkëngjitur faturë.",
+      "confirmDelete": "Të fshihet „{number}“ bashkë me korrigjimet e saj?"
+    },
+    "client": {
+      "title": "Çmimi dhe pagesat",
+      "proposed": "Çmimi i propozuar nga agjencia: {total}",
+      "changed": "Çmim i ri i propozuar: {total} Derisa ta pranoni, vlen ai i rënë dakord.",
+      "confirm": "A e pranoni çmimin {total}?",
+      "total": "Çmimi i rënë dakord",
+      "paid": "E paguar",
+      "returned": "E kthyer",
+      "left": "Mbetet për pagesë",
+      "table": "Shkarko si tabelë",
+      "invoices": "Faturat",
+      "accept": "Prano çmimin"
+    },
+    "refused": {
+      "total": {
+        "zero": "Çmimi duhet të jetë më i madh se zero."
+      },
+      "currency": {
+        "changed": "Valuta e çmimit të rënë dakord nuk ndryshohet."
+      },
+      "version": {
+        "replaced": "Ka version më të ri të çmimit. Hapeni përsëri faqen."
+      },
+      "plan": {
+        "noPrice": "Së pari klienti duhet ta pranojë çmimin.",
+        "changed": "Plani ka ndryshuar ndërkohë. Hapeni përsëri faqen.",
+        "paid": "E paguara nuk ndryshohet nga plani.",
+        "sum": "Këstet së bashku nuk janë të barabarta me çmimin."
+      },
+      "reference": {
+        "repeated": "Tashmë ka pagesë me këtë referencë. Kontrolloni nëse është e njëjta."
+      },
+      "parts": {
+        "unknown": "Kësti i zgjedhur nuk ekziston më ose është anuluar.",
+        "currency": "Kësti është në valutë tjetër.",
+        "over": "Është shpërndarë më shumë se sa mbetet.",
+        "sum": "Shuma e shpërndarë nuk përputhet.",
+        "clientPays": "Këtë shërbim e paguan drejtpërdrejt klienti."
+      },
+      "clientPays": {
+        "paid": "Agjencia tashmë ka paguar për këtë shërbim."
+      },
+      "amount": {
+        "over": "Kthimi është më i madh se shuma e pranuar.",
+        "sign": "Vetëm korrigjimi mund të ketë shumë me minus."
+      },
+      "on": {
+        "future": "Data nuk mund të jetë në të ardhmen."
+      },
+      "number": {
+        "taken": "Tashmë ka dokument me këtë numër nga ky lëshues."
+      },
+      "corrects": {
+        "missing": "Zgjidhni faturën që korrigjohet."
+      },
+      "dueOn": {
+        "before": "Afati është para datës së dokumentit."
+      },
+      "file": {
+        "pdf": "Zgjidhni skedar PDF."
+      },
+      "shared": {
+        "otherBuyer": "Dokumenti i është lëshuar blerësi tjetër, prandaj nuk mund t’i tregohet këtij."
+      },
+      "decision": {
+        "notCancelled": "Angazhimi nuk është anuluar."
+      },
+      "paid": {
+        "over": "Është paguar më shumë se shpenzimi."
+      }
+    }
+  },
+  "jobMoney": {
+    "title": "Paratë për këtë punë",
+    "private": "Evidenca juaj. Blerësi dhe agjencia nuk i shohin shpenzimet as rezultatin.",
+    "buyer": "Blerësi",
+    "agreed": "E dakorduar",
+    "noPrice": "pa çmim",
+    "figures": {
+      "received": "E pranuar",
+      "returned": "E kthyer",
+      "net": "E pranuar pa kthimet",
+      "left": "Mbetet për arkëtim",
+      "cost": "Shpenzimet",
+      "difference": "E dakorduar minus shpenzimet",
+      "paidOut": "Shpenzime të paguara",
+      "cash": "Paratë deri tani"
+    },
+    "apart": "Valutat e ndryshme nuk mblidhen.",
+    "reported": "Blerësi ka shënuar {amount} si të paguar, por ju nuk i keni regjistruar. Kontrolloni nëse kanë arritur.",
+    "fee": "Tarifa e dakorduar e anulimit: {fee} · Për kontroll: {amount}",
+    "terms": "Kushtet e ofertës",
+    "notAutomatic": "Anulimi nuk kthen para vetvetiu. Vendosni, pastaj regjistroni kthimin te pagesa.",
+    "decide": "Regjistro vendimin",
+    "decided": "Vendimi: kthehen {amount} ({name}, {when}).",
+    "giveBack": "Sa kthehet",
+    "why": "Pse dhe në bazë të çfarë",
+    "noPlan": "Nuk ka plan pagese.",
+    "payments": "Pagesat",
+    "costs": "Shpenzimet e punës",
+    "addCost": "Shto shpenzim",
+    "costName": "Për çfarë",
+    "costPaid": "paguar {amount}",
+    "paidOfIt": "Tashmë e paguar",
+    "dropCost": "Të fshihet shpenzimi „{name}“?",
+    "costKinds": {
+      "TRANSPORT": "Transport",
+      "PERSON": "Bashkëpunëtor i angazhuar",
+      "MATERIAL": "Materiale",
+      "RENTAL": "Qira",
+      "OTHER": "Tjetër"
+    }
   }
 }

@@ -2305,7 +2305,8 @@
     "upgradeToBody": "With a Premium QR gallery for your guests’ photos. You pay only the difference.",
     "calendar": "Calendar",
     "moodboard": "Moodboard",
-    "documents": "Documents"
+    "documents": "Documents",
+    "finance": "Finance"
   },
   "admin": {
     "sidebar": {
@@ -3054,7 +3055,8 @@
       "failed": "The payment did not succeed or has expired. You can try again.",
       "notFound": "We could not find a payment with this reference.",
       "error": "We could not check the payment. Please try again.",
-      "pendingNotice": "You have a payment that is still waiting for confirmation (order {ref})."
+      "pendingNotice": "You have a payment that is still waiting for confirmation (order {ref}).",
+      "activating": "Paid, we are switching it on. Do not pay again."
     },
     "pay": "Pay with cPay",
     "upgrade": "Upgrade",
@@ -3133,7 +3135,9 @@
         "empty": "Until someone replies, the list is empty. That is expected and not an error.",
         "openGuests": "Open the guest list"
       },
-      "canceledTitle": "The payment was cancelled"
+      "canceledTitle": "The payment was cancelled",
+      "activatingTitle": "Paid, we are switching it on",
+      "activatingDesc": "The bank confirmed your payment. The service will start by itself in a few minutes. Do not pay again."
     }
   },
   "packages": {
@@ -5264,7 +5268,24 @@
       "AGENCY_PLAN_PRICE_CHANGED": "Agency plan price changed",
       "AGENCY_PLAN_PAID": "Agency plan paid",
       "BILLING_ACCOUNT_CHANGED": "Invoice account changed",
-      "AGENCY_DISCOUNT_CHANGED": "Agency discount changed"
+      "AGENCY_DISCOUNT_CHANGED": "Agency discount changed",
+      "PAYMENT_ACTIVATION_RETRIED": "Retried switching on a payment",
+      "RECEIPT_ADDED": "Unmatched receipt added",
+      "RECEIPT_RESOLVED": "Unmatched receipt resolved",
+      "INVOICE_RULES_CHANGED": "Invoice rules changed",
+      "DOCUMENT_UPLOADED": "Payment document attached",
+      "PAYMENT_LINK_CREATED": "Client payment link created",
+      "PAYMENT_LINK_REVOKED": "Client payment link withdrawn",
+      "EVENT_PRICE_PROPOSED": "Client price set",
+      "EVENT_PRICE_ACCEPTED": "Client price accepted",
+      "CLIENT_RECEIPT_ADDED": "Client payment recorded",
+      "CLIENT_REFUND_ADDED": "Client refund recorded",
+      "SUPPLIER_PAYOUT_ADDED": "Vendor payout recorded",
+      "AGENCY_FINANCE_EXPORTED": "Finance report downloaded",
+      "VENDOR_MONEY_PRICE_SET": "Job price set",
+      "VENDOR_MONEY_RECEIVED": "Job payment recorded",
+      "VENDOR_MONEY_RETURNED": "Job refund recorded",
+      "VENDOR_MONEY_REFUND_DECIDED": "Refund decision after cancellation"
     },
     "entities": {
       "event": "Event",
@@ -6206,7 +6227,8 @@
       "orders": "To do",
       "vendorPlans": "Vendor plans",
       "agencyPlan": "Agency plan",
-      "billingAccount": "Invoice account"
+      "billingAccount": "Invoice account",
+      "documents": "Invoices"
     },
     "afterPayment": "What happens after payment",
     "kinds": {
@@ -7243,7 +7265,8 @@
       "INV_PREMIUM": "Invitation Premium",
       "GALLERY_BASIC": "Gallery Basic",
       "GALLERY_PREMIUM": "Gallery Premium",
-      "ADVANCED_CHECKIN": "Advanced check-in (QR)"
+      "ADVANCED_CHECKIN": "Advanced check-in (QR)",
+      "RSVP_PAGE": "RSVP page"
     },
     "withoutPackage": "No package (vendor plan)"
   },
@@ -12072,7 +12095,8 @@
       "FILE": "Documents",
       "GUEST_COUNTS": "Guests: numbers only",
       "GUEST_LIST": "Guests: list with names",
-      "GALLERY": "Guests' photos"
+      "GALLERY": "Guests' photos",
+      "PAYMENTS": "Price, payments and invoices"
     }
   },
   "clientTalks": {
@@ -12550,6 +12574,17 @@
         "OPEN": "In talks",
         "CANCELLED": "Cancelled"
       }
+    },
+    "finance": {
+      "tab": "Finance",
+      "subtitle": "Sales, costs and margin by event.",
+      "choice": "Currency",
+      "allChoices": "All, kept apart",
+      "event": "Event",
+      "open": "Open the finances",
+      "explained": "The period is by event date. Sales are accepted prices; for a cancelled event they are subtracted. What the client pays a vendor directly is not counted. Currencies are never added up. A working overview, not bookkeeping.",
+      "empty": "No events with a price, costs or payments in this period.",
+      "mixed": "The price and the costs are in different currencies, so no margin is counted."
     }
   },
   "agencyData": {
@@ -13667,7 +13702,8 @@
     "giveUp": "Cancel the pro-forma invoice",
     "giveUpAsk": "If you have already paid, do not cancel it. Otherwise you can pay another way.",
     "keep": "No, keep it",
-    "ownPrice": "Agency price"
+    "ownPrice": "Agency price",
+    "creditNote": "Credit note"
   },
   "adminBilling": {
     "plan": {
@@ -13705,5 +13741,402 @@
     "total": "Total",
     "regular": "Regular price {amount}",
     "after": "The invitation goes public only when the payment arrives. If you cancel, the draft stays saved."
+  },
+  "corrections": {
+    "tab": "Corrections",
+    "stuck": "Paid and not switched on",
+    "stuckIntro": "The money arrived and the service did not start. The system tries again every 10 minutes.",
+    "stuckEmpty": "Everything paid for is switched on.",
+    "kind": {
+      "SETTLEMENT": "The payment was not saved",
+      "PLAN": "The plan did not start"
+    },
+    "retry": "Switch on now",
+    "receipts": "Unmatched receipts",
+    "receiptsIntro": "Money on the account with no known purpose. Match it to a pro-forma invoice or close it.",
+    "receiptsEmpty": "No receipts entered.",
+    "add": "Add a receipt",
+    "receivedOn": "Statement date",
+    "bankRef": "Statement entry number",
+    "payer": "Payer",
+    "note": "Note",
+    "amount": "Amount (MKD)",
+    "match": "Match",
+    "matchHint": "Enter the pro-forma invoice number. The amount must be the same. The service starts at once.",
+    "reference": "Pro-forma invoice number",
+    "close": "Close",
+    "returned": "The money was returned to the payer",
+    "why": "Reason",
+    "status": {
+      "OPEN": "Open",
+      "MATCHED": "Matched",
+      "RETURNED": "Returned",
+      "CLOSED": "Closed"
+    },
+    "done": "Saved.",
+    "refundWarning": "This moves no money. Record it after the money was returned. The service stays on.",
+    "refundReference": "Refund number (bank or CPay)",
+    "reasons": {
+      "CUSTOMER": "The buyer asked",
+      "DUPLICATE": "Paid twice",
+      "MISTAKE": "A mistake",
+      "OTHER": "Other"
+    }
+  },
+  "adminDocs": {
+    "rulesTitle": "Invoice rules",
+    "rulesIntro": "For agencies and vendors. Turn them on once the accountant confirms them. Until then the payment reference is the invoice number.",
+    "active": "Issue automatically with a running number",
+    "prefix": "Prefix",
+    "nextNumber": "Next number",
+    "example": "The next invoice will be: {number}",
+    "vatPayer": "Ivy is registered for VAT",
+    "vatNumber": "VAT number",
+    "vatRate": "VAT rate (%)",
+    "saveRules": "Save rules",
+    "missing": "Paid without a document",
+    "missingEmpty": "Every paid order of a firm has its document.",
+    "retry": "Issue again",
+    "issued": "Issued documents",
+    "issuedEmpty": "No documents issued yet.",
+    "upload": "Attach a document",
+    "uploadIntro": "For an invoice made in another program. The firm will download this PDF.",
+    "reference": "Payment reference",
+    "number": "Document number",
+    "issuedOn": "Date of issue",
+    "amount": "Amount (empty = the whole payment)",
+    "kindLabel": "Kind",
+    "kind": {
+      "INVOICE": "Invoice",
+      "CREDIT_NOTE": "Credit note"
+    },
+    "forInvoice": "for {number}",
+    "attached": "attached"
+  },
+  "payLink": {
+    "clientPays": "The client pays",
+    "title": "Payment link",
+    "send": "Send it to the client. They pay by card, at the regular price and in their own name.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "It was not copied. Select the link and copy it by hand.",
+    "shownOnce": "The link is shown only when it is made. If you lost it, make a new one; the old one stops working.",
+    "revoke": "Withdraw the link",
+    "status": {
+      "OPEN": "Waiting for the client to pay. Valid until {day}.",
+      "PAYING": "A payment is in progress.",
+      "PAID": "The client has paid.",
+      "EXPIRED": "The link has expired. Make a new one.",
+      "REVOKED": "The link was withdrawn."
+    },
+    "page": {
+      "unknown": "This link does not exist",
+      "PAYING": "We are checking the payment",
+      "PAYING_HINT": "Please wait and do not pay again. The page refreshes by itself.",
+      "PAID": "Paid. Thank you!",
+      "PAID_HINT": "The confirmation is on its way to your e-mail.",
+      "EXPIRED": "The link has expired",
+      "EXPIRED_HINT": "Nothing was charged. Ask the agency for a new link.",
+      "REVOKED": "The link is no longer valid",
+      "REVOKED_HINT": "Nothing was charged. Please contact the agency.",
+      "notPaid": "The payment did not go through and nothing was charged. You can try again.",
+      "total": "Total",
+      "name": "Full name",
+      "email": "E-mail for the confirmation",
+      "firm": "I need an invoice for a company",
+      "company": "Company name",
+      "taxIdHint": "13 digits",
+      "address": "Address",
+      "city": "City",
+      "vatPayer": "The company is registered for VAT",
+      "pay": "Pay {amount}",
+      "bank": "You pay by card on the bank’s secure page.",
+      "until": "The link is valid until {day}.",
+      "priceChanged": "The price has changed. Check the new amount and try again.",
+      "notReady": "The invitation is not ready to be published yet. Contact the agency; nothing was charged."
+    }
+  },
+  "rsvpPage": {
+    "title": "RSVP page",
+    "offer": "Guests answer by a link or a QR code, also without an invitation from Ivy.",
+    "buy": "Add for {amount}",
+    "link": "Link for answering",
+    "linkHint": "Answers go on this guest list. Who is already on it is not added again.",
+    "capacity": "Seats (empty = no limit)",
+    "seats": "{coming} of {capacity} seats",
+    "coming": "Coming: {coming}",
+    "unknown": "This page does not exist",
+    "until": "Please answer by {day}.",
+    "left": "Seats left: {count}",
+    "closed": "The time for answering is over. Please contact the organizer.",
+    "full": "There are not enough seats. Seats left: {count}."
+  },
+  "finance": {
+    "title": "Event finances",
+    "subtitle": "The client’s price, payments, costs and margin. Ivy only keeps records: no money moves from here.",
+    "amount": "Amount",
+    "currency": "Currency",
+    "date": "Date",
+    "method": "Method",
+    "methods": {
+      "BANK": "Bank transfer",
+      "CASH": "Cash",
+      "CARD": "Card",
+      "OTHER": "Other"
+    },
+    "reference": "Bank reference",
+    "reason": "Reason",
+    "note": "Note",
+    "stillOpen": "{amount} left",
+    "notSpread": "Not allocated: {amount}",
+    "tooMuch": "Over-allocated by {amount}",
+    "anotherPayment": "I checked: this is another payment with the same reference",
+    "repeated": "Same reference as another payment, to be checked",
+    "needsAmount": "Enter an amount.",
+    "needsDate": "Enter a date.",
+    "needsReason": "Enter a reason.",
+    "over": "{amount} is left for “{name}”.",
+    "mustSpread": "Allocate exactly the whole amount.",
+    "dueOn": "Due: {date}",
+    "partly": "Paid {paid}, {left} left",
+    "states": {
+      "PENDING": "Expected",
+      "PAID": "Paid",
+      "CANCELLED": "Cancelled",
+      "OVERDUE": "Overdue"
+    },
+    "cancelledEvent": "The event is cancelled",
+    "figures": {
+      "title": "Overview",
+      "sold": "Sales",
+      "calledOff": "Cancelled sales",
+      "cost": "Costs",
+      "margin": "Margin",
+      "percent": "Margin %",
+      "received": "Received",
+      "returned": "Refunded",
+      "paidOut": "Paid to vendors",
+      "cash": "Cash balance",
+      "clientDue": "Overdue from client",
+      "clientLater": "Upcoming from client",
+      "vendorsDue": "Due to vendors",
+      "vendorsLater": "Upcoming to vendors",
+      "explained": "Margin is the accepted price less the costs. The balance counts only money actually received and paid. A working overview, not bookkeeping."
+    },
+    "price": {
+      "title": "Price for the client",
+      "none": "No price yet.",
+      "new": "Set a price",
+      "another": "New version",
+      "history": "Earlier versions",
+      "services": "Services",
+      "feeKind": "Organising fee",
+      "kinds": {
+        "FIXED": "Fixed amount",
+        "PERCENT": "Percent"
+      },
+      "fee": "Fee amount",
+      "percent": "Percent",
+      "base": "Counted on",
+      "baseHint": "(the services, unless you enter another amount)",
+      "sum": "Services {services} + fee {fee} = {total}",
+      "percentOf": "{fee} ({percent}% of {base})",
+      "needsPercent": "Enter a percent up to 100 and the amount it is counted on.",
+      "change": "Version {n} is accepted and holds until the client accepts the new one.",
+      "states": {
+        "PROPOSED": "Waiting for acceptance",
+        "ACCEPTED": "Accepted",
+        "REPLACED": "Replaced"
+      },
+      "acceptedBy": "Accepted by {name}, {date}",
+      "whoAccepted": "Who accepted it",
+      "accept": "Record acceptance",
+      "confirm": "Did {name} accept the price of {total}?"
+    },
+    "plan": {
+      "title": "Payment plan",
+      "make": "Make a plan",
+      "edit": "Edit plan",
+      "must": "Together the instalments must be exactly {total}.",
+      "line": "Instalment {n}",
+      "label": "Description",
+      "due": "Due date",
+      "first": "Advance",
+      "next": "Instalment {n}",
+      "paid": "Already paid: {amount} What is paid does not change.",
+      "cancel": "Cancel instalment",
+      "back": "Restore instalment",
+      "add": "Add instalment",
+      "fits": "The sum matches the price.",
+      "missing": "{amount} missing",
+      "over": "{amount} too much",
+      "incomplete": "Every instalment needs a description, a due date and an amount.",
+      "behind": "The price has changed. Bring the plan in line with it."
+    },
+    "receipts": {
+      "title": "Client payments",
+      "none": "No payments recorded.",
+      "add": "Record a payment",
+      "note": "Record money that has already arrived. This charges nothing.",
+      "for": "For which instalments",
+      "kinds": {
+        "RECEIVED": "Received",
+        "RETURNED": "Refunded"
+      },
+      "return": "Record a refund",
+      "returnNote": "At most {amount} of this payment can be refunded. You return the money yourself, outside Ivy."
+    },
+    "costs": {
+      "title": "Vendor costs",
+      "none": "No costs. Add them in Budget or by accepting a quote.",
+      "clientPays": "The client pays the vendor directly (not an agency cost)",
+      "paper": "Document",
+      "payouts": "Payouts",
+      "pay": "Record a payout",
+      "payNote": "One payout can cover several costs. You transfer the money in your own bank.",
+      "for": "For which costs",
+      "add": "Add a cost in Budget"
+    },
+    "papers": {
+      "title": "Invoices",
+      "add": "Attach an invoice",
+      "means": "You issue the invoice in your own program. Attaching it does not mark it as paid.",
+      "kind": "Type",
+      "kinds": {
+        "INVOICE": "Invoice",
+        "CORRECTION": "Correction",
+        "OTHER": "Other document"
+      },
+      "corrects": "Corrects",
+      "correctionOf": "correction of {number}",
+      "number": "Number",
+      "issuer": "Issuer",
+      "buyer": "Buyer",
+      "minus": "(negative if it reduces the invoice)",
+      "issued": "Issue date",
+      "due": "Payment due",
+      "file": "PDF file",
+      "incomplete": "Fill in the fields with * and choose a PDF.",
+      "seen": "The client can see it",
+      "hidden": "Only for you",
+      "share": "Show to the client",
+      "hide": "Hide from the client",
+      "download": "Download",
+      "none": "No invoices attached.",
+      "noClient": "Link the event to a client to attach an invoice.",
+      "confirmDelete": "Delete “{number}” together with its corrections?"
+    },
+    "client": {
+      "title": "Price and payments",
+      "proposed": "Price proposed by the agency: {total}",
+      "changed": "New price proposed: {total} Until you accept it, the agreed one holds.",
+      "confirm": "Do you accept the price of {total}?",
+      "total": "Agreed price",
+      "paid": "Paid",
+      "returned": "Refunded",
+      "left": "Left to pay",
+      "table": "Download as a table",
+      "invoices": "Invoices",
+      "accept": "Accept the price"
+    },
+    "refused": {
+      "total": {
+        "zero": "The price must be above zero."
+      },
+      "currency": {
+        "changed": "The currency of the agreed price cannot change."
+      },
+      "version": {
+        "replaced": "There is a newer version of the price. Reopen the page."
+      },
+      "plan": {
+        "noPrice": "The client must accept the price first.",
+        "changed": "The plan has changed meanwhile. Reopen the page.",
+        "paid": "What is paid cannot be changed in the plan.",
+        "sum": "Together the instalments do not equal the agreed price."
+      },
+      "reference": {
+        "repeated": "There is already a payment with this reference. Check whether it is the same one."
+      },
+      "parts": {
+        "unknown": "The chosen instalment no longer exists or is cancelled.",
+        "currency": "The instalment is in another currency.",
+        "over": "More is allocated than is left.",
+        "sum": "The allocated amount does not match.",
+        "clientPays": "The client pays for this service directly."
+      },
+      "clientPays": {
+        "paid": "The agency has already paid for this service."
+      },
+      "amount": {
+        "over": "The refund is larger than the amount received.",
+        "sign": "Only a correction can have a negative amount."
+      },
+      "on": {
+        "future": "The date cannot be in the future."
+      },
+      "number": {
+        "taken": "There is already a document with this number from this issuer."
+      },
+      "corrects": {
+        "missing": "Choose the invoice being corrected."
+      },
+      "dueOn": {
+        "before": "The due date is before the document date."
+      },
+      "file": {
+        "pdf": "Choose a PDF file."
+      },
+      "shared": {
+        "otherBuyer": "The document is issued to another buyer, so it cannot be shown to this one."
+      },
+      "decision": {
+        "notCancelled": "The job is not cancelled."
+      },
+      "paid": {
+        "over": "More is paid than the cost."
+      }
+    }
+  },
+  "jobMoney": {
+    "title": "Money for this job",
+    "private": "Your own records. The customer and the agency do not see the costs or the result.",
+    "buyer": "Customer",
+    "agreed": "Agreed",
+    "noPrice": "no price",
+    "figures": {
+      "received": "Received",
+      "returned": "Refunded",
+      "net": "Received less refunds",
+      "left": "Left to collect",
+      "cost": "Costs",
+      "difference": "Agreed less costs",
+      "paidOut": "Costs paid",
+      "cash": "Cash so far"
+    },
+    "apart": "Different currencies are not added up.",
+    "reported": "The customer marked {amount} as paid, but you have not recorded it. Check whether it arrived.",
+    "fee": "Agreed cancellation fee: {fee} · To review: {amount}",
+    "terms": "Terms of the offer",
+    "notAutomatic": "Cancelling does not refund anything by itself. Decide, then record the refund on the payment.",
+    "decide": "Record a decision",
+    "decided": "Decision: refund {amount} ({name}, {when}).",
+    "giveBack": "How much is refunded",
+    "why": "Why and on what basis",
+    "noPlan": "No payment plan.",
+    "payments": "Payments",
+    "costs": "Job costs",
+    "addCost": "Add a cost",
+    "costName": "What for",
+    "costPaid": "paid {amount}",
+    "paidOfIt": "Already paid",
+    "dropCost": "Delete the cost “{name}”?",
+    "costKinds": {
+      "TRANSPORT": "Transport",
+      "PERSON": "Hired help",
+      "MATERIAL": "Materials",
+      "RENTAL": "Rental",
+      "OTHER": "Other"
+    }
   }
 }
