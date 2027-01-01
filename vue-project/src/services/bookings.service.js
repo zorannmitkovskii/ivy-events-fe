@@ -49,6 +49,11 @@ export const bookingsService = {
     return api.post(`/bookings/${at(bookingId)}/date-changes/decline`, { note })
   },
 
+  /** What the vendor shows the client from the day (VD-54). */
+  progress(bookingId) {
+    return api.get(`/bookings/${at(bookingId)}/progress`)
+  },
+
   schedule(bookingId) {
     return api.get(`/bookings/${at(bookingId)}/schedule`)
   },

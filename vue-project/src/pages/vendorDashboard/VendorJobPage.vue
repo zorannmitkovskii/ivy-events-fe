@@ -1,6 +1,6 @@
 <template>
   <div class="job">
-    <button type="button" class="btn btn-ghost btn-sm back" @click="back">← {{ t('common.back') }}</button>
+    <button type="button" class="btn btn-ghost btn-sm back" @click="back">← {{ t('job.back') }}</button>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <button v-if="error && !job" type="button" class="btn btn-ghost btn-sm" @click="load">{{ t('directory.retry') }}</button>
     <p v-else-if="!job" class="muted">{{ t('common.loading') }}</p>
@@ -13,6 +13,7 @@
         <p>{{ t('job.otherTerm', { when: momentText(job.agency.otherTerm, locale) }) }}</p>
         <button v-if="job.manages" type="button" class="btn btn-primary btn-sm" :disabled="busy" @click="run(() => vendorJobsService.followTerm(id))">{{ t('job.followTerm') }}</button>
       </div>
+      <JobDay v-if="onTheDay" :key="id" :booking-id="id" :open="!job.cancelled" :agency="!!job.agency" />
       <JobCard :job="job" :busy="busy" @edit="editing = true" @attach="(file) => run(() => vendorJobsService.attach(id, file))"
         @detach="detach" @download="download" @confirm="run(() => vendorJobsService.confirm(id, job.stamp), true)" />
       <JobTasks v-if="job.firm || job.cancelled" :booking-id="id" :manages="job.manages" :open="!job.cancelled" :vendor-type="vendorType" />
@@ -28,6 +29,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import PageHead from '@/components/dashboard/shell/PageHead.vue'
 import JobCard from '@/components/vendor/job/JobCard.vue'
+import JobDay from '@/components/vendor/job/JobDay.vue'
 import JobForm from '@/components/vendor/job/JobForm.vue'
 import JobTasks from '@/components/vendor/job/JobTasks.vue'
 import { momentText } from '@/composables/useAdminNames'
@@ -49,6 +51,10 @@ const editing = ref(false)
 /** Which ready list of work is offered first. */
 const vendorType = ref('')
 vendorPortalService.me().then((me) => { vendorType.value = (me?.data ?? me)?.type ?? '' }).catch(() => {})
+
+/** From two days before, as on the server; afterwards it stays to be read. */
+const EARLY = 2 * 24 * 3600 * 1000
+const onTheDay = computed(() => job.value?.firm && new Date(job.value.startsAt) - Date.now() < EARLY)
 
 watch(id, load, { immediate: true })
 

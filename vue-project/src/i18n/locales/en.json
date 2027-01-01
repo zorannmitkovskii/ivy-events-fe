@@ -13118,6 +13118,7 @@
     "tasks": "Open tasks: {n}"
   },
   "job": {
+    "back": "Back",
     "open": "Work order",
     "card": "Work order",
     "notWritten": "The order is not written yet. Below is what the agreement already says.",
@@ -13229,5 +13230,34 @@
         "clear": "Clear up and collect the equipment"
       }
     }
+  },
+  "jobDay": {
+    "title": "On the day",
+    "kind": {
+      "ARRIVED": "Arrived",
+      "STARTED": "Started",
+      "DONE": "Done",
+      "LATE": "Running late",
+      "PROBLEM": "Problem"
+    },
+    "shareClient": "Show the client what I write next",
+    "shareAgency": "Show the agency what I write next",
+    "minutes": "How many minutes",
+    "min": "{n} min",
+    "why": "Reason (optional)",
+    "what": "What the problem is",
+    "write": "Write it down",
+    "unsent": "Kept only on this phone, waiting for a connection: {n}",
+    "sendNow": "Send now",
+    "notKept": "This browser cannot keep the entry. Do not close the page until it is sent.",
+    "waiting": "waiting for a connection",
+    "shared": "shown",
+    "solved": "solved",
+    "solve": "Solved",
+    "notSolved": "Not solved",
+    "show": "Show",
+    "hide": "Hide",
+    "undo": "Take back",
+    "undoSure": "Take back “{what}”?"
   }
 }

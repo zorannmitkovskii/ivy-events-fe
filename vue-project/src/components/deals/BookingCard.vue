@@ -41,6 +41,8 @@
 
     <BookingPlan v-if="side === 'vendor' && !ended && can('vendor:calendar')" :booking-id="booking.id" />
 
+    <SharedProgress v-if="side === 'client'" :progress="progress" />
+
     <BookingAmounts v-if="booking.clientConfirmedAt && !ended" :booking-id="booking.id" :side="side" />
 
     <BookingPapers v-if="booking.clientConfirmedAt && (side === 'client' || can('vendor:quotes'))" :booking-id="booking.id" :side="side" />
@@ -86,6 +88,7 @@ import { useI18n } from 'vue-i18n'
 import BookingAmounts from '@/components/deals/BookingAmounts.vue'
 import BookingPapers from '@/components/deals/BookingPapers.vue'
 import DateChanges from '@/components/deals/DateChanges.vue'
+import SharedProgress from '@/components/deals/SharedProgress.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BookingPlan from '@/components/vendor/resources/BookingPlan.vue'
 import { usePrivileges } from '@/composables/usePrivileges'
@@ -155,6 +158,15 @@ async function loadChanges() {
   }
 }
 
+const progress = ref([])
+
+/** Beside the booking: without it the card still says what was agreed. */
+async function loadProgress() {
+  progress.value = []
+  if (props.side !== 'client' || !props.booking.vendorConfirmedAt) return
+  progress.value = rowsOf(await bookingsService.progress?.(props.booking.id)?.catch(() => null))
+}
+
 async function askDate(change) {
   if (await run(() => bookingsService.askDate(props.booking.id, change), { reload: false })) await loadChanges()
 }
@@ -206,7 +218,7 @@ async function cancel() {
   cancelling.value = false
 }
 
-watch(() => [props.booking.id, props.booking.stage], () => { loadPlan(); loadChanges() }, { immediate: true })
+watch(() => [props.booking.id, props.booking.stage], () => { loadPlan(); loadChanges(); loadProgress() }, { immediate: true })
 </script>
 
 <style scoped src="./deals.css"></style>

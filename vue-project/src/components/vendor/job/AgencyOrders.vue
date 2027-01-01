@@ -68,9 +68,9 @@ async function start(order) {
   const day = new Date(`${order.date}T00:00:00`)
   const next = new Date(day)
   next.setDate(next.getDate() + 1)
-  const there = await vendorPortalService.calendar(day.toISOString(), next.toISOString()).catch(() => null)
+  const there = await vendorPortalService.listBookings(day.toISOString(), next.toISOString()).catch(() => null)
   const taken = new Set(orders.value.map((one) => one.bookingId))
-  const found = [there?.data, there?.bookings, there].find(Array.isArray) ?? []
+  const found = [there?.data, there].find(Array.isArray) ?? []
   sameDay.value = found.filter((one) => one.status === 'CONFIRMED' && !taken.has(one.id))
 }
 

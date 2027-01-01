@@ -36,6 +36,12 @@ export const vendorJobsService = {
   saveTemplate: (name, lines) => list(api.post('/vendor-portal/job-templates', { name, lines })),
   removeTemplate: (id) => list(api.del(`/vendor-portal/job-templates/${at(id)}`)),
 
+  marks: (bookingId) => list(api.get(`${job(bookingId)}/marks`)),
+  /** `mark.id` comes from the phone, so the same press sent twice is written once. */
+  mark: (bookingId, mark) => list(api.post(`${job(bookingId)}/marks`, mark)),
+  changeMark: (bookingId, id, { shared, solved }) => list(api.put(`${job(bookingId)}/marks/${at(id)}`, { shared, solved })),
+  removeMark: (bookingId, id) => list(api.del(`${job(bookingId)}/marks/${at(id)}`)),
+
   /** Orders agencies sent, in the calendar or not yet. */
   agencyOrders: () => list(api.get('/vendor-portal/agency-orders')),
   receive: (serviceId, form) => one(api.post(`/vendor-portal/agency-orders/${at(serviceId)}`, form)),

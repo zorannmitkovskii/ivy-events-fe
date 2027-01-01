@@ -13118,6 +13118,7 @@
     "tasks": "Detyra të papërfunduara: {n}"
   },
   "job": {
+    "back": "Prapa",
     "open": "Urdhri i punës",
     "card": "Urdhri i punës",
     "notWritten": "Urdhri nuk është shkruar ende. Më poshtë është ajo që dihet nga marrëveshja.",
@@ -13229,5 +13230,34 @@
         "clear": "Pastro dhe mblidh pajisjet"
       }
     }
+  },
+  "jobDay": {
+    "title": "Në ditën",
+    "kind": {
+      "ARRIVED": "Mbërriti",
+      "STARTED": "Në vazhdim",
+      "DONE": "Përfundoi",
+      "LATE": "Vonohemi",
+      "PROBLEM": "Problem"
+    },
+    "shareClient": "Tregoja klientit atë që shkruaj më tej",
+    "shareAgency": "Tregoja agjencisë atë që shkruaj më tej",
+    "minutes": "Sa minuta",
+    "min": "{n} min",
+    "why": "Arsyeja (jo e detyrueshme)",
+    "what": "Cili është problemi",
+    "write": "Shënoje",
+    "unsent": "Ruajtur vetëm në këtë telefon, në pritje të lidhjes: {n}",
+    "sendNow": "Dërgoje tani",
+    "notKept": "Ky shfletues nuk mund ta ruajë shënimin. Mos e mbyll faqen derisa të dërgohet.",
+    "waiting": "në pritje të lidhjes",
+    "shared": "e treguar",
+    "solved": "e zgjidhur",
+    "solve": "U zgjidh",
+    "notSolved": "Nuk u zgjidh",
+    "show": "Trego",
+    "hide": "Fshih",
+    "undo": "Hiqe",
+    "undoSure": "Të hiqet shënimi „{what}“?"
   }
 }
