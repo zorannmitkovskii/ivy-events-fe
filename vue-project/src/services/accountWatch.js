@@ -1,4 +1,5 @@
 import { resetAccountState } from '@/services/accountState'
+import { interruptImport } from '@/services/importGuard'
 import { decodeJwtPayload } from '@/services/jwt'
 import { clearOnboarding } from '@/store/onboarding.store'
 
@@ -46,6 +47,7 @@ export function checkAccount() {
 
   const [, lang] = PRIVATE.exec(window.location.pathname) || []
   if (!lang) return false
+  interruptImport()
   // The sign-in page sends whoever is signed in to their own home.
   goTo.replace(`/${lang}/auth/login`)
   return true

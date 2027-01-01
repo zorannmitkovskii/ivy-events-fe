@@ -56,7 +56,7 @@
 
 <script setup>
 /** Clients from a file (AG-73): what it would do is shown first, and who may be there already is asked about. */
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GuestImportColumns from '@/components/dashboard/guests/GuestImportColumns.vue'
 import ButtonMain from '@/components/generic/ButtonMain.vue'
@@ -64,6 +64,7 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import { IMPORT_MAX_BYTES, saveBlob } from '@/composables/useGuestImport'
 import { getErrorMessage } from '@/services/apiError'
 import { clientFilesService } from '@/services/clientFiles.service'
+import { holdPreview, importOwner } from '@/services/importGuard'
 
 const FIELDS = ['CLIENT', 'KIND', 'CONTACT', 'ROLE', 'EMAIL', 'PHONE', 'NOTES']
 const PAGE = 50
@@ -83,6 +84,8 @@ const result = ref(null)
 const busy = ref('')
 const error = ref('')
 const limit = ref(PAGE)
+/** Who read the preview: another account or agency must not confirm it (AST-01). */
+let reader = ''
 
 const rows = computed(() => preview.value?.rows ?? [])
 const ordered = computed(() => [...rows.value].sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.row - b.row))
@@ -99,6 +102,14 @@ function reset() {
   decisions.value = {}
   busy.value = error.value = ''
   limit.value = PAGE
+  holdPreview(null)
+}
+onBeforeUnmount(() => holdPreview(null))
+
+/** Nothing of the old preview stays on the screen of the new account. */
+function otherAgency() {
+  reset()
+  error.value = t('clientFiles.errors.CONTEXT_CHANGED')
 }
 
 function close() {
@@ -129,6 +140,8 @@ async function read(picked, named) {
     columns.value = named
     decisions.value = {}
     preview.value = response?.data ?? null
+    reader = importOwner()
+    holdPreview(reader)
   } catch (failure) {
     error.value = why(failure)
   } finally {
@@ -147,13 +160,16 @@ function linkAll() {
 }
 
 async function confirm() {
+  if (importOwner() !== reader) return otherAgency()
   busy.value = 'saving'
   error.value = ''
   try {
-    const response = await clientFilesService.confirm(file.value, locale.value, columns.value, decisions.value)
+    const response = await clientFilesService.confirm(file.value, locale.value, columns.value, decisions.value, preview.value.context)
     result.value = response?.data ?? null
+    holdPreview(null)
     emit('imported')
   } catch (failure) {
+    if (failure?.errorCode === 'CONFLICT_IMPORT_CHANGED') return otherAgency()
     error.value = why(failure)
   } finally {
     busy.value = ''

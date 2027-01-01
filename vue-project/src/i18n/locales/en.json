@@ -9251,7 +9251,8 @@
       "BR_SCHEDULE_OVERLAP": "The time overlaps with another one. Choose another time or write why it stays.",
       "BR_TASK_CIRCLE": "The tasks would wait for each other. Remove one of the links.",
       "BR_TASK_BLOCKED": "To be finished first: {tasks}.",
-      "CONFLICT_TERM_TAKEN": "That time is already taken."
+      "CONFLICT_TERM_TAKEN": "That time is already taken.",
+      "CONFLICT_IMPORT_CHANGED": "The agency has changed and the import was stopped. Nothing was added. Open the import again."
     },
     "BR_SAVE_THE_DATE_LIMIT": "You already have 3 active pages. Delete one of them to make a new one.",
     "SAVE_THE_DATE_GONE": "This page is no longer available.",
@@ -9524,7 +9525,8 @@
       "BR_AGENCY_EVENT_ARCHIVED": "The event is archived. Bring it back first.",
       "TOO_MANY_PEOPLE": "The guests and their companions are more than 5,000 people. Split the file into parts.",
       "MANY_SHEETS": "The file has several sheets with data. Keep only the one with your guests and upload it again.",
-      "BR_AGENCY_PLANNING_PAUSED": "New events without an invitation and new guest imports are paused for your agency for now. Your existing events and guests stay available."
+      "BR_AGENCY_PLANNING_PAUSED": "New events without an invitation and new guest imports are paused for your agency for now. Your existing events and guests stay available.",
+      "CONTEXT_CHANGED": "The agency has changed. Open the import again for the chosen event."
     },
     "downloadErrors": "Download the rows with errors",
     "errorsFile": "guests-with-errors",
@@ -12113,7 +12115,8 @@
       "NO_NAME_COLUMN": "A column with the client or the contact person is needed. See the sample table.",
       "MANY_SHEETS": "The file has several sheets with data. Leave only one.",
       "TOO_MANY_ROWS": "The file has more than 5,000 rows. Split it.",
-      "NO_ROWS": "The file has only headers."
+      "NO_ROWS": "The file has only headers.",
+      "CONTEXT_CHANGED": "The agency has changed. Open the client import again."
     },
     "columns": {
       "title": "Unrecognised columns",

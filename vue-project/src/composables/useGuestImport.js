@@ -1,5 +1,6 @@
 import { computed, ref } from "vue";
 import { guestImportService } from "@/services/guestImport.service";
+import { holdPreview, importOwner } from "@/services/importGuard";
 
 export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -42,6 +43,8 @@ export function useGuestImport(eventId, lang) {
   const decisions = ref({});
   /** One confirmation, however many times it is sent. */
   let importId = "";
+  /** Who read the preview: another account or agency must not confirm it (AST-01). */
+  let reader = "";
   /** "" | "reading" | "importing" | "template" | "errors" */
   const busy = ref("");
   /** A code of `guestImport.errors`, or "". */
@@ -67,6 +70,8 @@ export function useGuestImport(eventId, lang) {
 
   function show(result) {
     preview.value = result;
+    reader = importOwner();
+    holdPreview(reader);
     decisions.value = {};
     importId = newId();
   }
@@ -81,6 +86,7 @@ export function useGuestImport(eventId, lang) {
 
   function reset() {
     attempt += 1;
+    holdPreview(null);
     file.value = null;
     preview.value = null;
     columns.value = {};
@@ -137,14 +143,23 @@ export function useGuestImport(eventId, lang) {
     }
   }
 
+  /** Nothing of the old preview stays on the screen of the new account. */
+  function otherAgency() {
+    reset();
+    errorCode.value = "CONTEXT_CHANGED";
+    return null;
+  }
+
   /** @returns the counts of what was written, or null when it failed (nothing was written then). */
   async function confirm() {
     if (busy.value || !file.value || !importable.value) return null;
+    if (importOwner() !== reader) return otherAgency();
     busy.value = "importing";
     errorCode.value = "";
     try {
-      return await guestImportService.confirm(eventId.value, file.value, lang.value, columns.value, decisions.value, importId);
+      return await guestImportService.confirm(eventId.value, file.value, lang.value, columns.value, decisions.value, importId, preview.value.context);
     } catch (failure) {
+      if (failure?.errorCode === "CONFLICT_IMPORT_CHANGED") return otherAgency();
       failed(failure, "IMPORT_FAILED");
       return null;
     } finally {

@@ -9251,7 +9251,8 @@
       "BR_SCHEDULE_OVERLAP": "Orari mbivendoset me një tjetër. Zgjidhni një orar tjetër ose shkruani pse mbetet.",
       "BR_TASK_CIRCLE": "Detyrat do të prisnin njëra-tjetrën. Hiqni një nga lidhjet.",
       "BR_TASK_BLOCKED": "Duhet përfunduar më parë: {tasks}.",
-      "CONFLICT_TERM_TAKEN": "Ky termin është i zënë."
+      "CONFLICT_TERM_TAKEN": "Ky termin është i zënë.",
+      "CONFLICT_IMPORT_CHANGED": "Agjencia ka ndryshuar dhe importi u ndal. Asgjë nuk u shtua. Hapni përsëri importin."
     },
     "BR_SAVE_THE_DATE_LIMIT": "Tashmë keni 3 faqe aktive. Për një të re, fshini njërën prej tyre.",
     "SAVE_THE_DATE_GONE": "Kjo faqe nuk është më në dispozicion.",
@@ -9524,7 +9525,8 @@
       "BR_AGENCY_EVENT_ARCHIVED": "Ngjarja është e arkivuar. Së pari kthejeni nga arkivi.",
       "TOO_MANY_PEOPLE": "Të ftuarit bashkë me shoqëruesit janë më shumë se 5.000 persona. Ndajeni skedarin në disa pjesë.",
       "MANY_SHEETS": "Skedari ka disa fletë me të dhëna. Lini vetëm fletën me të ftuarit dhe ngarkojeni përsëri.",
-      "BR_AGENCY_PLANNING_PAUSED": "Ngjarjet e reja pa ftesë dhe importet e reja të mysafirëve janë ndalur përkohësisht për agjencinë tuaj. Ngjarjet dhe mysafirët ekzistues mbeten të qasshëm."
+      "BR_AGENCY_PLANNING_PAUSED": "Ngjarjet e reja pa ftesë dhe importet e reja të mysafirëve janë ndalur përkohësisht për agjencinë tuaj. Ngjarjet dhe mysafirët ekzistues mbeten të qasshëm.",
+      "CONTEXT_CHANGED": "Agjencia ka ndryshuar. Hapni përsëri importin për ngjarjen e zgjedhur."
     },
     "downloadErrors": "Shkarko rreshtat me gabim",
     "errorsFile": "te-ftuarit-me-gabim",
@@ -12113,7 +12115,8 @@
       "NO_NAME_COLUMN": "Duhet një kolonë me klientin ose personin e kontaktit. Shihni tabelën shembull.",
       "MANY_SHEETS": "Skedari ka disa fletë me të dhëna. Lini vetëm një.",
       "TOO_MANY_ROWS": "Skedari ka më shumë se 5.000 rreshta. Ndajeni.",
-      "NO_ROWS": "Skedari ka vetëm tituj."
+      "NO_ROWS": "Skedari ka vetëm tituj.",
+      "CONTEXT_CHANGED": "Agjencia ka ndryshuar. Hapni përsëri importin e klientëve."
     },
     "columns": {
       "title": "Kolona të panjohura",

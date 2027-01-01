@@ -83,7 +83,7 @@
 <script setup>
 import PlanningNotice from "@/components/dashboard/packages/PlanningNotice.vue";
 import { planningLocked } from "@/store/eventPackages.store";
-import { computed, ref, toRef, watch } from "vue";
+import { computed, onBeforeUnmount, ref, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import BaseModal from "@/components/ui/BaseModal.vue";
 import ButtonMain from "@/components/generic/ButtonMain.vue";
@@ -110,6 +110,7 @@ const {
 const currentStep = computed(() => (busy.value === "importing" ? "import" : step.value));
 
 watch(() => props.open, (open) => { if (open) reset(); });
+onBeforeUnmount(reset);
 
 function close() {
   // The server finishes what it started; closing now would hide the outcome.

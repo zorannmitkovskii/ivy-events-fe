@@ -34,9 +34,10 @@ export const guestImportService = {
   /**
    * @param {object} decisions what to do with each possible duplicate: {12: "LINK"}
    * @param {string} importId the same for every try of one confirmation, so that it is written once
+   * @param {string} context whose preview it was, as the server named it (AST-01)
    */
-  confirm(eventId, file, lang, columns, decisions, importId) {
-    const fields = { importId, decision: Object.entries(decisions ?? {}).map(([row, choice]) => `${row}:${choice}`).join(",") };
+  confirm(eventId, file, lang, columns, decisions, importId, context) {
+    const fields = { importId, context, decision: Object.entries(decisions ?? {}).map(([row, choice]) => `${row}:${choice}`).join(",") };
     return withPlanningActivation((params) => send(eventId, "confirm", file, lang, columns, { params, fields })).then(unwrap);
   },
 
