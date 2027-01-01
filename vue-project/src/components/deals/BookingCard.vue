@@ -51,6 +51,8 @@
 
     <BookingPapers v-if="booking.clientConfirmedAt && (side === 'client' || can('vendor:quotes'))" :booking-id="booking.id" :side="side" />
 
+    <SharedInvoices v-if="side === 'client' && booking.vendorConfirmedAt" :booking-id="booking.id" />
+
     <DateChanges v-if="booking.clientConfirmedAt && !ended && booking.stage !== 'COMPLETED'" :changes="changes" :side="side" :term="booking" can-ask :busy="busy" @ask="askDate" @answer="answerDate" />
 
     <p v-if="error" class="booking__error" role="alert">{{ error }}</p>
@@ -94,6 +96,7 @@ import BookingPapers from '@/components/deals/BookingPapers.vue'
 import ClientDelivery from '@/components/deals/ClientDelivery.vue'
 import ClientReview from '@/components/deals/ClientReview.vue'
 import DateChanges from '@/components/deals/DateChanges.vue'
+import SharedInvoices from '@/components/deals/SharedInvoices.vue'
 import SharedProgress from '@/components/deals/SharedProgress.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BookingPlan from '@/components/vendor/resources/BookingPlan.vue'
