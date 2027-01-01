@@ -6,6 +6,8 @@
     </form>
     <template v-if="from && to && from <= to">
       <RequestPath :from="from" :to="to" />
+      <CapacityUse v-if="can('vendor:calendar')" :from="from" :to="to" />
+      <MoneyResults v-if="can('vendor:bookings')" :from="from" :to="to" />
     </template>
   </div>
 </template>
@@ -14,10 +16,14 @@
 /** The vendor's figures for one period, all read by the same two days. */
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import CapacityUse from '@/components/vendor/insight/CapacityUse.vue'
+import MoneyResults from '@/components/vendor/insight/MoneyResults.vue'
 import RequestPath from '@/components/vendor/insight/RequestPath.vue'
+import { usePrivileges } from '@/composables/usePrivileges'
 import { daysFrom, skopjeDay } from '@/utils/skopjeDay'
 
 const { t } = useI18n()
+const { can } = usePrivileges()
 const to = ref(skopjeDay())
 const from = ref(daysFrom(to.value, -89))
 </script>

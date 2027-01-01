@@ -5215,7 +5215,9 @@
       "VENDOR_JOB_CALLED_OFF": "Agency order called off",
       "VENDOR_JOB_DELIVERED": "Result handed over",
       "VENDOR_JOB_CLOSED": "Job closed",
-      "VENDOR_JOB_REOPENED": "Job reopened"
+      "VENDOR_JOB_REOPENED": "Job reopened",
+      "VENDOR_BOOKING_EXPIRED": "Booking expired",
+      "VENDOR_RESULTS_EXPORTED": "Vendor amounts downloaded"
     },
     "entities": {
       "event": "Event",
@@ -13360,5 +13362,26 @@
     "hours": "{n} h",
     "byHand": "Besides these, {n} confirmed dates were entered by hand, without a request. They are not in the percentage.",
     "note": "Several versions of one offer count as one request with an offer. Cancelled ones are not agreed."
+  },
+  "capacityUse": {
+    "title": "How full you are",
+    "hint": "Confirmed hours against working hours, without days off and blocked days.",
+    "noHours": "Without working hours there is nothing to compare with.",
+    "setHours": "Set working hours",
+    "confirmed": "{n} h confirmed",
+    "ofHours": "{n} of {all} h",
+    "held": "{n} h only held",
+    "noJobs": "No work in this period."
+  },
+  "moneyResults": {
+    "title": "Agreed and received",
+    "hint": "Agreed amounts go by the day of the event, received by the day they were paid, open ones by the deadline. Currencies are not added together.",
+    "month": "Month",
+    "what": {
+      "AGREED": "Agreed",
+      "RECEIVED": "Received",
+      "OPEN": "To collect"
+    },
+    "export": "Download for Excel"
   }
 }

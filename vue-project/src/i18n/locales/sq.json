@@ -5215,7 +5215,9 @@
       "VENDOR_JOB_CALLED_OFF": "U anulua urdhri i agjencisë",
       "VENDOR_JOB_DELIVERED": "U dorëzua rezultati",
       "VENDOR_JOB_CLOSED": "U mbyll angazhimi",
-      "VENDOR_JOB_REOPENED": "U rihap angazhimi"
+      "VENDOR_JOB_REOPENED": "U rihap angazhimi",
+      "VENDOR_BOOKING_EXPIRED": "Rezervim i skaduar",
+      "VENDOR_RESULTS_EXPORTED": "U shkarkuan shumat e ofruesit"
     },
     "entities": {
       "event": "Ngjarje",
@@ -13360,5 +13362,26 @@
     "hours": "{n} orë",
     "byHand": "Përveç këtyre, {n} data të konfirmuara janë shënuar me dorë, pa kërkesë. Nuk hyjnë në përqindje.",
     "note": "Disa versione të së njëjtës ofertë numërohen si një kërkesë me ofertë. Të anuluarat nuk janë të dakorduara."
+  },
+  "capacityUse": {
+    "title": "Ngarkesa",
+    "hint": "Orët e konfirmuara ndaj orarit të punës, pa ditët e lira dhe të bllokuara.",
+    "noHours": "Pa orar pune nuk ka me çfarë të krahasohet.",
+    "setHours": "Vendos orarin e punës",
+    "confirmed": "{n} orë të konfirmuara",
+    "ofHours": "{n} nga {all} orë",
+    "held": "{n} orë vetëm të mbajtura",
+    "noJobs": "Nuk ka punë në këtë periudhë."
+  },
+  "moneyResults": {
+    "title": "Të dakorduara dhe të pranuara",
+    "hint": "Të dakorduarat sipas ditës së ngjarjes, të pranuarat sipas ditës së pagesës, të hapurat sipas afatit. Valutat nuk mblidhen bashkë.",
+    "month": "Muaji",
+    "what": {
+      "AGREED": "Të dakorduara",
+      "RECEIVED": "Të pranuara",
+      "OPEN": "Për arkëtim"
+    },
+    "export": "Shkarko për Excel"
   }
 }
