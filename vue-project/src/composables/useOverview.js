@@ -25,8 +25,11 @@ export function useOverview() {
   const may = ref({ guests: true, addGuests: true, seating: true, budget: true, editInvitation: true });
 
   async function loadEvent() {
+    const id = eventId.value;
     try {
-      const ev = await eventsService.getById(eventId.value);
+      const ev = await eventsService.getById(id);
+      // Another event was chosen meanwhile: this one's category and status are not its (ST-02).
+      if (id !== eventId.value) return;
       event.value.name = ev.name || ev.title || "";
       event.value.status = ev.status || "PLANNING";
       event.value.loaded = true;

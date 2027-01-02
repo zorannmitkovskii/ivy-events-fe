@@ -56,7 +56,13 @@
 
         <div v-if="loading" class="empty loading" role="status">{{ t('designs.loading') }}</div>
 
-        <p v-else-if="error" class="empty" role="alert">{{ error }}</p>
+        <div v-else-if="error" class="empty" role="alert" data-testid="designs-error">
+          <p>{{ error }}</p>
+          <button type="button" class="btn btn-ghost" @click="load">{{ t('animated.retry') }}</button>
+        </div>
+
+        <!-- Answered, and there is none: not a filter to clear. -->
+        <p v-else-if="!designs.length" class="empty" data-testid="designs-none">{{ t('designs.none') }}</p>
 
         <template v-else>
           <div class="list-head">
@@ -302,7 +308,8 @@ const filters = computed(() => {
 watch(
   [designs, category],
   () => {
-    if (category.value !== ALL && !filters.value.some((f) => f.value === category.value)) {
+    // Before the list is here nothing is known to be missing (ST-02).
+    if (designs.value.length && category.value !== ALL && !filters.value.some((f) => f.value === category.value)) {
       category.value = ALL
     }
   },
@@ -502,7 +509,9 @@ function presetOf(design) {
   return Object.hasOwn(DESIGN_PRESETS, id) ? id : ''
 }
 
-onMounted(async () => {
+async function load() {
+  error.value = ''
+  loading.value = !designs.value.length
   try {
     const response = await invitationTemplateService.listAllActive()
     designs.value = inRankOrder(response?.data ?? response ?? [])
@@ -512,7 +521,8 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+onMounted(load)
 </script>
 
 <script>

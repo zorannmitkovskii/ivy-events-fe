@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import { packageService } from '@/services/package.service'
-import { cheapestOf } from '@/utils/packagePrice'
+import { amountOf, cheapestOf } from '@/utils/packagePrice'
 
 export { amountOf, packageName, priceText } from '@/utils/packagePrice'
 
@@ -18,8 +18,10 @@ export function loadPackages(category) {
     .then((res) => {
       const list = Array.isArray(res) ? res : res?.data
       if (!Array.isArray(list)) throw new Error('no package list')
-      lists[category] = list
-      return list
+      // A package without a price is not sold for "0 денари": it is left out (ST-02).
+      const priced = list.filter((pkg) => (pkg.currentPrice ?? pkg.price) != null && Number.isFinite(amountOf(pkg)))
+      lists[category] = priced
+      return priced
     })
     .finally(() => { delete inFlight[category] })
   return inFlight[category]

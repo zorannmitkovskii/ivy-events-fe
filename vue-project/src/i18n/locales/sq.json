@@ -6678,6 +6678,7 @@
     "price": "Publikim nga {price} · {plan}",
     "more": "Shfaq edhe {n}",
     "emptyChoice": "Nuk ka dizajne për këtë zgjedhje.",
+    "none": "Për momentin nuk ka dizajne. Ju lutemi kthehuni së shpejti.",
     "emptySaved": "Nuk keni dizajne të ruajtura për këtë zgjedhje.",
     "showAll": {
       "kids": "Shfaq të gjitha ftesat për fëmijë",

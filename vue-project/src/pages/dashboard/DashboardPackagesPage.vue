@@ -291,6 +291,8 @@ async function fetchAddOns() {
   if (!id) return;
   try {
     const res = await addOnsService.forEvent(id);
+    // Another event was chosen meanwhile: its menu must not get this one's packages (ST-03).
+    if (id !== (eventId.value || authEventId.value)) return;
     addOns.value = { ...NO_ADD_ONS, ...(res?.data ?? res) };
     // The menu follows a package paid for just now.
     setEventPackages(id, addOns.value.packages, res?.data ?? res);
@@ -853,18 +855,23 @@ async function refreshPackagePrices() {
     });
 }
 
+/** Only the newest answer counts: the other tab's slow one must not take its place. */
+let packagesAsked = 0;
 async function fetchPackages() {
+  const turn = ++packagesAsked;
   loading.value = true;
   error.value = null;
   try {
     const res = await packageService.listByCategory(tabCategory.value);
+    if (turn !== packagesAsked) return;
     packages.value = Array.isArray(res) ? res : (res.data ?? []);
     if (activeTab.value === "invitation") soldInvitations.value = packages.value;
   } catch {
+    if (turn !== packagesAsked) return;
     error.value = t("packages.loadError");
     packages.value = [];
   } finally {
-    loading.value = false;
+    if (turn === packagesAsked) loading.value = false;
   }
 }
 
@@ -1087,7 +1094,7 @@ onMounted(async () => {
     </div>
 
     <!-- Error -->
-    <div v-else-if="error" class="error-msg">{{ error }}</div>
+    <div v-else-if="error" class="error-msg" role="alert">{{ error }} <button type="button" class="btn btn-ghost btn-sm" @click="fetchPackages">{{ t("packages.retry") }}</button></div>
 
     <!-- Empty state -->
     <div v-else-if="!packages.length" class="empty-card">

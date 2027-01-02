@@ -330,7 +330,8 @@ async function loadEvent() {
       return;
     }
 
-    const res = await eventsService.getById(eventId.value);
+    const id = eventId.value;
+    const res = await eventsService.getById(id);
     const data = res?.data || res;
     const inv = data?.invitation || {};
     event.value = {
@@ -341,8 +342,9 @@ async function loadEvent() {
       invitationName: inv.invitationName || '',
     };
     // Best effort: without it the ordinary invitation address is shown, which still works.
-    address.value = await eventAddressService.get(eventId.value).catch(() => null);
-    galleryLink.value = await galleryLinkService.get(eventId.value).catch(() => null);
+    address.value = await eventAddressService.get(id).catch(() => null);
+    galleryLink.value = await galleryLinkService.get(id).catch(() => null);
+    if (id !== eventId.value) return; // another event was chosen meanwhile (ST-02)
 
     const cat = data?.categoryType || data?.category || "";
     if (cat) {

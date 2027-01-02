@@ -453,12 +453,15 @@ async function loadMetrics() {
 const refresh = () => Promise.all([loadList({ keepPages: true }), loadMetrics()])
 
 async function loadThread() {
+  const id = selectedId.value
   thread.value = []
-  if (!selectedId.value) return
+  if (!id) return
   try {
-    thread.value = unwrap(await vendorWorkspaceService.thread(selectedId.value)) ?? []
+    const messages = unwrap(await vendorWorkspaceService.thread(id)) ?? []
+    // Another request was opened meanwhile: these are not its messages (ST-02).
+    if (id === selectedId.value) thread.value = messages
   } catch {
-    thread.value = []
+    if (id === selectedId.value) thread.value = []
   }
 }
 

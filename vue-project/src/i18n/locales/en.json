@@ -6678,6 +6678,7 @@
     "price": "Publish from {price} · {plan}",
     "more": "Show {n} more",
     "emptyChoice": "No designs for this choice.",
+    "none": "There are no designs right now. Please check back soon.",
     "emptySaved": "You have no saved designs for this choice.",
     "showAll": {
       "kids": "Show all children’s invitations",

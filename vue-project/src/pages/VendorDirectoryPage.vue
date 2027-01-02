@@ -273,7 +273,11 @@ async function loadTags() {
   }
 }
 
+/** Only the newest answer counts: a slow one for the filters before must not take its place (ST-02). */
+let asked = 0
+
 async function load() {
+  const turn = ++asked
   status.value = 'loading'
   without.value = []
   try {
@@ -284,6 +288,7 @@ async function load() {
       // A paid place says nothing about the budget or the day, so it is not put over them.
       page.value === 0 && (type || city) && !filters.budget && !filters.date ? loadFeatured({ type, city, q, tag }) : [],
     ])
+    if (turn !== asked) return
     const body = response?.data ?? response
     featured.value = onTop
     // Whoever is on top is not repeated below.
@@ -295,9 +300,11 @@ async function load() {
     else if (!isFiltered()) baseHasVendors.value = page.value > 0
     // Nothing for these filters: is it the filters, or is the base still empty?
     else if (baseHasVendors.value === null) baseHasVendors.value = await anybodyListed()
+    if (turn !== asked) return
     status.value = hasResults.value ? 'ready' : baseHasVendors.value ? 'no-match' : 'empty'
-    if (status.value === 'no-match') suggest(wanted)
+    if (status.value === 'no-match') suggest(wanted, turn)
   } catch {
+    if (turn !== asked) return
     results.value = []
     featured.value = []
     status.value = 'error'
@@ -308,7 +315,7 @@ const isFiltered = () => Boolean(filters.type || filters.city || filters.q || fi
 
 /** What is found with one criterion less; the day leaves nobody out, so it is never the reason. */
 const without = ref([])
-async function suggest(wanted) {
+async function suggest(wanted, turn) {
   const set = ['budget', 'city', 'q', 'tag', 'type'].filter((key) => wanted[key])
   if (set.length < 2) return
   const labels = {
@@ -323,7 +330,7 @@ async function suggest(wanted) {
       return { key, count: 0 }
     }
   }))
-  if (status.value === 'no-match') without.value = found.filter((one) => one.count > 0)
+  if (turn === asked && status.value === 'no-match') without.value = found.filter((one) => one.count > 0)
 }
 
 function drop(key) {

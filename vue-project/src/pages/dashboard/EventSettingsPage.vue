@@ -160,7 +160,9 @@ async function loadEvent() {
       return;
     }
 
-    const data = await eventsService.getById(eventId.value);
+    const id = eventId.value;
+    const data = await eventsService.getById(id);
+    if (id !== eventId.value) return; // another event was chosen meanwhile (ST-02)
     event.value = data;
     form.value = buildForm(data);
 
