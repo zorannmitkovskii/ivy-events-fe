@@ -1,6 +1,7 @@
 <template>
   <div
     v-if="visible"
+    ref="bar"
     class="cookie-consent"
     role="dialog"
     aria-modal="false"
@@ -8,14 +9,17 @@
   >
     <div class="cc-body">
       <p class="cc-title">{{ t('cookieConsent.title') }}</p>
-      <p class="cc-text">{{ t('cookieConsent.text') }}</p>
+      <p class="cc-text">
+        {{ t('cookieConsent.text') }}
+        <router-link class="cc-more" :to="{ name: 'privacy', params: { lang }, hash: '#cookies' }">{{ t('cookieConsent.details') }}</router-link>
+      </p>
     </div>
 
     <div class="cc-actions">
-      <button type="button" class="cc-btn cc-ghost" data-track="cookie-decline" @click="decline">
+      <button type="button" class="cc-btn" data-track="cookie-decline" @click="decline">
         {{ t('cookieConsent.decline') }}
       </button>
-      <button type="button" class="cc-btn cc-solid" data-track="cookie-accept" @click="accept">
+      <button type="button" class="cc-btn" data-track="cookie-accept" @click="accept">
         {{ t('cookieConsent.accept') }}
       </button>
     </div>
@@ -33,12 +37,29 @@
  * <p>Deliberately not a modal that traps focus or blocks the page. Nothing here
  * is required to read the site, so nothing here should stand in front of it.
  */
-import { onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { consentState, setConsent } from '@/composables/useSiteAnalytics'
 
 const { t } = useI18n()
 const visible = ref(false)
+const route = useRoute()
+const lang = computed(() => route.params?.lang || 'mk')
+
+/** How much of the screen it takes, so what has the focus is brought above it, not behind it (UI-05). */
+const bar = ref(null)
+let size = null
+watch(visible, async () => {
+  size?.disconnect()
+  await nextTick()
+  if (!bar.value || typeof ResizeObserver !== 'function') return
+  size = new ResizeObserver(() => {
+    if (bar.value) document.documentElement.style.setProperty('--consent-height', `${bar.value.offsetHeight}px`)
+  })
+  size.observe(bar.value)
+})
+onBeforeUnmount(() => size?.disconnect())
 
 onMounted(() => {
   // A visitor who already answered is never asked again. A browser that
@@ -108,32 +129,28 @@ function decline() {
   flex: 0 0 auto;
 }
 
+/* One look for both answers: neither is the easier one. */
 .cc-btn {
   font: inherit;
-  padding: 8px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.cc-solid {
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 20px;
   border: 1px solid var(--ivy, #1e3d30);
-  background: var(--ivy, #1e3d30);
-  color: var(--on-ivy, #ffffff);
-}
-
-.cc-solid:hover {
-  background: var(--ivy-soft, #2b5240);
-}
-
-.cc-ghost {
-  border: 1px solid var(--line, #d6ded4);
+  border-radius: 8px;
   background: transparent;
-  color: var(--ink, #142019);
+  color: var(--ivy, #1e3d30);
+  cursor: pointer;
 }
 
-.cc-ghost:hover {
+.cc-btn:hover {
   background: var(--mist-2, #f0f4ee);
+}
+
+.cc-more {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .cc-btn:focus-visible {
@@ -143,10 +160,23 @@ function decline() {
 
 @media (max-width: 520px) {
   .cookie-consent {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 10px;
     align-items: stretch;
+    padding: 12px;
+    /* Large letters or a zoomed page: it scrolls, and both answers stay in reach. */
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .cc-body {
+    flex-basis: 100%;
   }
 
   .cc-actions {
+    flex-wrap: wrap;
     width: 100%;
   }
 
@@ -188,12 +218,11 @@ function decline() {
 
 /* Room to scroll the end of a page clear of it (a form's "Continue"). */
 :global(body:has(.cookie-consent):not(:has(.inv-layout, .category-page, .basics-page, .invitations-page))) {
-  padding-bottom: 130px;
+  padding-bottom: calc(var(--consent-height, 90px) + 40px);
 }
 
-@media (max-width: 760px) {
-  :global(body:has(.cookie-consent):not(:has(.inv-layout, .category-page, .basics-page, .invitations-page))) {
-    padding-bottom: 270px;
-  }
+/* What gets the focus comes to rest above it. */
+:global(html:has(.cookie-consent):not(:has(.inv-layout, .category-page, .basics-page, .invitations-page))) {
+  scroll-padding-bottom: calc(var(--consent-height, 90px) + 28px);
 }
 </style>

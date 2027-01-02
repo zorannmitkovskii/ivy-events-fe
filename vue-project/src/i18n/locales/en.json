@@ -7357,7 +7357,8 @@
   },
   "cookieConsent": {
     "title": "Analytics cookies",
-    "text": "We count visits and clicks to learn what is useful on the site. If you accept, we also use Google Analytics. No name, no email.",
+    "text": "With your consent we count visits and clicks, also with Google Analytics. No name, no email.",
+    "details": "Details",
     "accept": "Accept",
     "decline": "Decline"
   },

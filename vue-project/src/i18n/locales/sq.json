@@ -7357,7 +7357,8 @@
   },
   "cookieConsent": {
     "title": "Cookie për statistika",
-    "text": "Numërojmë vizitat dhe klikimet për të kuptuar çfarë është e dobishme në faqe. Nëse pranoni, përdorim edhe Google Analytics. Pa emër, pa email.",
+    "text": "Me pëlqimin tuaj numërojmë vizitat dhe klikimet, edhe me Google Analytics. Pa emër, pa email.",
+    "details": "Detaje",
     "accept": "Pranoj",
     "decline": "Refuzoj"
   },
