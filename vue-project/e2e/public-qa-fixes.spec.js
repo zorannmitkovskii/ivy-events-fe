@@ -94,7 +94,7 @@ test('the privacy policy exists in every language and the footer links it', asyn
 
 test('the home page opens a real design for every occasion, never a demo that is not there', async ({ page }) => {
   await page.goto('/mk')
-  await expect(page.getByTestId('hero-example')).toHaveAttribute('href', '/mk/invitations/elegant-chateau')
+  await expect(page.getByTestId('hero-example')).toHaveAttribute('href', '/mk/invitations/gatefold-seal')
   const hrefs = await page.locator('#examples a[href*="/invitations/"]')
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
   expect(hrefs).toHaveLength(5)

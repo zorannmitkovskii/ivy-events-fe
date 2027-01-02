@@ -314,7 +314,7 @@ describe('what a page asks for first', () => {
     expect(firstParts('mk', ['mk', 'invitations', 'garden-gate'])).toEqual(['virtual:guest-texts/mk', 'UnifiedWeddingInvitation'])
     expect(withPreloads('<head></head>', ['assets/mk-1.js'])).toContain('<link rel="modulepreload" crossorigin href="/assets/mk-1.js">')
     expect(withPreloads('<head></head>', [])).toBe('<head></head>')
-    expect(withPreloads('<head></head>', [], firstPicture(['mk']))).toContain('as="image" href="/thumbnails/elegant-chateau.webp"')
+    expect(withPreloads('<head></head>', [], firstPicture(['mk']))).toContain('as="image" href="/thumbnails/gatefold-seal.webp"')
     expect(firstPicture(['mk', 'faq'])).toBeNull()
   })
 })
