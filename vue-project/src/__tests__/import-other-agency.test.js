@@ -4,7 +4,7 @@ import { createI18n } from 'vue-i18n'
 import mk from '@/i18n/locales/mk.json'
 
 /** A file read for one agency is not written for another (AST-01). */
-const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
+const api = vi.hoisted(() => ({ get: vi.fn(async () => ({ data: {} })), post: vi.fn() }))
 vi.mock('@/services/api', () => ({ api, default: api }))
 
 import GuestImportModal from '@/components/dashboard/guests/GuestImportModal.vue'
