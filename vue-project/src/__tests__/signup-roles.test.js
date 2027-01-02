@@ -112,7 +112,10 @@ describe('the role on sign-up', () => {
     const business = testid(wrapper, 'signup-part-business')
     const contact = testid(wrapper, 'signup-part-contact')
     expect(contact.classes()).toContain('waiting')
-    expect(testid(wrapper, 'signup-next').element.disabled).toBe(true)
+    await testid(wrapper, 'signup-next').trigger('click')
+    await flushPromises()
+    expect(contact.classes()).toContain('waiting')
+    expect(wrapper.get('input[autocomplete="organization"]').attributes('aria-invalid')).toBe('true')
 
     await wrapper.get('input[autocomplete="organization"]').setValue('Ивена')
     await wrapper.get('input[autocomplete="address-level2"]').setValue('Скопје')

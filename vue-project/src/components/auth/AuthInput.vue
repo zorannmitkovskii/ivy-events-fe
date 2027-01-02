@@ -24,6 +24,7 @@
         :autocomplete="autocomplete"
         :inputmode="inputmode || null"
         :autocapitalize="autocapitalize || null"
+        :aria-required="required ? 'true' : null"
         :aria-invalid="invalid ? 'true' : null"
         :aria-describedby="describedBy || null"
       />
@@ -46,6 +47,7 @@ defineProps({
   inputmode: { type: String, default: "" },
   autocapitalize: { type: String, default: "" },
   // Ties an error line under the field to the input, for screen readers.
+  required: { type: Boolean, default: false },
   invalid: { type: Boolean, default: false },
   describedBy: { type: String, default: "" }
 });

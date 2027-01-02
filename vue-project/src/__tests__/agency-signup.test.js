@@ -180,10 +180,13 @@ describe('the last name', () => {
       await fill(wrapper, details)
       const submit = wrapper.find('button[type="submit"]')
       const lastName = wrapper.findAll('input').find((input) => input.element.value === 'Ристеска')
-      expect(submit.element.disabled).toBe(false)
-
       await lastName.setValue('   ')
-      expect(submit.element.disabled).toBe(true)
+      auth.register.mockClear()
+      await submit.trigger('submit')
+      await flushPromises()
+      expect(auth.register).not.toHaveBeenCalled()
+      expect(lastName.attributes('aria-invalid')).toBe('true')
+      expect(wrapper.find(`#${lastName.attributes('aria-describedby')}`).exists()).toBe(true)
     }
   })
 })

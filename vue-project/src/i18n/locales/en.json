@@ -737,6 +737,8 @@
       "draftTitle": "Save your invitation",
       "draftSubtitle": "Create an account to continue from another device.",
       "businessToggle": "Business sign-up",
+      "required": "Fill in this field.",
+      "chooseType": "Choose what you do.",
       "googleAgency": "Google opens a personal account only. For an agency, fill in the form below, because our team reviews the request.",
       "googleVendor": "With Google you sign in first, then fill in the business details.",
       "partBusiness": "Business details",

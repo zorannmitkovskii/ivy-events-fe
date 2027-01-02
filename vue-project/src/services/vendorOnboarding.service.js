@@ -31,10 +31,17 @@ export function cleanPhone(typed) {
 
 export const isPhone = (typed) => PHONE.test(cleanPhone(typed));
 
-export function vendorBasicsComplete(basics) {
-  return VENDOR_BASICS.every((key) => String(basics?.[key] ?? "").trim())
-    && isPhone(basics.phone);
+/** What is still missing or wrong, by field: the key of the text to say under it. */
+export function vendorBasicsProblems(basics) {
+  const problems = {};
+  for (const key of VENDOR_BASICS) {
+    if (!String(basics?.[key] ?? "").trim()) problems[key] = key === "type" ? "auth.signup.chooseType" : "auth.signup.required";
+  }
+  if (!problems.phone && !isPhone(basics.phone)) problems.phone = "vendorJoin.badPhone";
+  return problems;
 }
+
+export const vendorBasicsComplete = (basics) => !Object.keys(vendorBasicsProblems(basics)).length;
 
 /** @param email null while it is not known: the person is on their way to Google */
 export function stashVendorDraft(basics, email, lang) {

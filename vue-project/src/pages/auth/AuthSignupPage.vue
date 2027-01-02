@@ -70,7 +70,7 @@
       <AuthDivider :label="t('register.divider')" />
     </template>
 
-    <form class="signup-form" @submit.prevent="onRegister">
+    <form ref="form" class="signup-form" novalidate @submit.prevent="onRegister">
       <!-- A business is asked for two things. On a wide screen both are there;
            on a phone they are two short parts, one after the other. -->
       <section v-if="business" class="part" :class="{ waiting: part !== 1 }" data-testid="signup-part-business">
@@ -89,6 +89,7 @@
           :label="t('register.organizationName')"
           autocomplete="organization"
           required
+          v-bind="wrong('organizationName')"
         >
           <template #icon>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -98,7 +99,9 @@
           </template>
         </AuthInput>
 
-        <AuthInput v-model="agencyCity" :label="t('register.agencyCity')" autocomplete="address-level2" autocapitalize="words" required>
+        <FieldError id="signup-organizationName-error" :text="errors.organizationName" />
+
+        <AuthInput v-model="agencyCity" :label="t('register.agencyCity')" autocomplete="address-level2" autocapitalize="words" required v-bind="wrong('agencyCity')">
           <template #icon>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -107,6 +110,8 @@
           </template>
         </AuthInput>
 
+        <FieldError id="signup-agencyCity-error" :text="errors.agencyCity" />
+
         <label class="country-field">
           <span>{{ t('register.agencyCountry') }}</span>
           <select v-model="agencyCountry" data-testid="agency-country">
@@ -114,7 +119,7 @@
           </select>
         </label>
 
-        <AuthInput v-model="agencyPhone" :label="t('register.agencyPhone')" type="tel" autocomplete="tel" required>
+        <AuthInput v-model="agencyPhone" :label="t('register.agencyPhone')" type="tel" autocomplete="tel" required v-bind="wrong('agencyPhone')">
           <template #icon>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -122,6 +127,8 @@
             </svg>
           </template>
         </AuthInput>
+
+        <FieldError id="signup-agencyPhone-error" :text="errors.agencyPhone" />
 
         <AuthInput v-model="agencyWebsite" :label="t('register.agencyWebsite')" inputmode="url" autocapitalize="none">
           <template #icon>
@@ -137,7 +144,7 @@
       <!-- A vendor's business. It waits in this browser until the address is
            confirmed; then the profile is opened and the portal with it. -->
       <template v-if="accountType === VENDOR">
-        <VendorBasicsFields v-model="vendorBasics" />
+        <VendorBasicsFields v-model="vendorBasics" :checked="businessChecked" />
       </template>
 
         <ButtonMain
@@ -146,8 +153,7 @@
           class="cta part-step"
           type="button"
           data-testid="signup-next"
-          :disabled="!businessReady"
-          @click="goToPart(2)"
+          @click="toContact"
         />
       </section>
 
@@ -158,7 +164,7 @@
         <button type="button" class="part-back part-step" data-testid="signup-back" @click="goToPart(1)">{{ $t('auth.signup.back') }}</button>
       </template>
 
-      <AuthInput v-model="firstName" :label="t('register.firstName')" autocomplete="given-name" autocapitalize="words" required>
+      <AuthInput v-model="firstName" :label="t('register.firstName')" autocomplete="given-name" autocapitalize="words" required v-bind="wrong('firstName')">
         <template #icon>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -167,7 +173,9 @@
         </template>
       </AuthInput>
 
-      <AuthInput v-model="lastName" :label="t('register.lastName')" autocomplete="family-name" autocapitalize="words" required>
+      <FieldError id="signup-firstName-error" :text="errors.firstName" />
+
+      <AuthInput v-model="lastName" :label="t('register.lastName')" autocomplete="family-name" autocapitalize="words" required v-bind="wrong('lastName')">
         <template #icon>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -175,6 +183,8 @@
           </svg>
         </template>
       </AuthInput>
+
+      <FieldError id="signup-lastName-error" :text="errors.lastName" />
 
       <AuthInput
         v-model="email"
@@ -182,8 +192,7 @@
         type="email"
         autocomplete="email"
         required
-        :invalid="showEmailError"
-        :described-by="showEmailError ? 'signup-email-error' : ''"
+        v-bind="wrong('email')"
         @focusout="emailTouched = true"
       >
         <template #icon>
@@ -194,9 +203,7 @@
         </template>
       </AuthInput>
 
-      <p v-if="showEmailError" id="signup-email-error" class="warning" data-testid="signup-email-error" role="alert">
-        {{ t('register.error.invalidEmail') }}
-      </p>
+      <FieldError id="signup-email-error" :text="errors.email" />
 
       <AuthInput
         v-model="password"
@@ -204,6 +211,7 @@
         type="password"
         autocomplete="new-password"
         required
+        v-bind="wrong('password')"
         @blur="validatePassword"
       >
         <template #icon>
@@ -213,6 +221,8 @@
           </svg>
         </template>
       </AuthInput>
+
+      <FieldError id="signup-password-error" :text="errors.password" />
 
       <!-- Password strength indicator -->
       <div v-if="password && passwordErrors.length > 0" class="password-hints">
@@ -242,6 +252,7 @@
         type="password"
         autocomplete="new-password"
         required
+        v-bind="wrong('confirmPassword')"
         @blur="checkPasswordMatch"
       >
         <template #icon>
@@ -252,17 +263,16 @@
         </template>
       </AuthInput>
 
-      <!-- Password mismatch warning -->
-      <p v-if="confirmPassword && !passwordsMatch" class="warning">
-        {{ t('register.passwordMismatch') }}
-      </p>
+      <FieldError id="signup-confirmPassword-error" :text="errors.confirmPassword" />
 
-      <AuthCheckbox v-model="agree">
+      <AuthCheckbox v-model="agree" v-bind="wrong('agree')">
         {{ t('register.agreeText') }}
         <RouterLink :to="{ name: 'terms', params: { lang } }" target="_blank">{{ t('register.terms') }}</RouterLink>
         {{ t('register.and') }}
         <RouterLink :to="{ name: 'privacy', params: { lang } }" target="_blank">{{ t('register.privacy') }}</RouterLink>
       </AuthCheckbox>
+
+      <FieldError id="signup-agree-error" :text="errors.agree" />
 
       <!-- Error message -->
       <p v-if="formError" class="error" role="alert">{{ formError }}</p>
@@ -273,7 +283,7 @@
         class="cta"
         type="submit"
         :loading="isLoading"
-        :disabled="!canSubmit"
+        :disabled="isLoading"
       />
       </section>
 
@@ -325,6 +335,8 @@ import GoogleButton from "@/components/auth/GoogleButton.vue";
 import DraftAuthNotice from "@/components/auth/DraftAuthNotice.vue";
 import ChosenPlan from "@/components/landingPage/ChosenPlan.vue";
 import { packageInAddress, signupQuery } from "@/utils/packageLink";
+import FieldError from "@/components/auth/FieldError.vue";
+import { focusFirstWrong } from "@/utils/focusFirstWrong";
 import BusinessIntro from "@/components/auth/BusinessIntro.vue";
 
 const router = useRouter();
@@ -439,7 +451,6 @@ const emailTouched = ref(false);
 // top-level part of two letters or more. The server still has the last word.
 const EMAIL_PATTERN = /^[^\s@]+@(?!.*\.\.)[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/;
 const isEmailValid = computed(() => EMAIL_PATTERN.test(email.value.trim()));
-const showEmailError = computed(() => emailTouched.value && email.value.trim().length > 0 && !isEmailValid.value);
 
 const isLoading = ref(false);
 const formError = ref("");
@@ -621,10 +632,6 @@ watch(password, () => {
   }
 });
 
-const isPasswordValid = computed(() => {
-  return password.value && passwordErrors.value.length === 0;
-});
-
 // Check if passwords match
 const checkPasswordMatch = () => {
   return password.value === confirmPassword.value;
@@ -635,33 +642,63 @@ const passwordsMatch = computed(() => {
   return password.value === confirmPassword.value;
 });
 
-// An agency without a name cannot be created, and the server refuses it. The
-// button says so first rather than letting somebody fill in a whole form to
-// be told at the end.
-const businessReady = computed(() => {
-  if (accountType.value === VENDOR) return vendorBasicsComplete(vendorBasics.value);
-  if (accountType.value !== AGENCY) return true;
-  return organizationName.value.trim().length > 0
-    && agencyCity.value.trim().length > 0
-    && agencyPhone.value.trim().length >= 6;
-});
+/*
+  What is wrong, by field (UI-07). The buttons are never grey: pressed on with
+  something missing, each field says what it needs and the first has the keyboard.
+*/
+const form = ref(null);
+/** Pressed on from the business part, and from the whole form: from then on the empty fields say so too. */
+const businessChecked = ref(false);
+const checked = ref(false);
+/** What the server refused, until that field is changed. */
+const refused = ref({});
+const fields = { firstName, lastName, email, password };
+for (const [name, value] of Object.entries(fields)) watch(value, () => { delete refused.value[name]; });
+watch(accountType, () => { businessChecked.value = false; checked.value = false; });
 
-// Enable submit button only when all validations pass
-const canSubmit = computed(() => {
-  return (
-    businessReady.value &&
-    firstName.value.trim().length > 0 &&
-    // Keycloak refuses the sign-in of an account without a last name.
-    lastName.value.trim().length > 0 &&
-    isEmailValid.value &&
-    password.value.length >= 8 &&
-    isPasswordValid.value &&
-    confirmPassword.value.length >= 8 &&
-    passwordsMatch.value &&
-    agree.value &&
-    !isLoading.value
-  );
-});
+const needed = (value) => (value.trim() ? "" : tApp("auth.signup.required"));
+const businessProblems = computed(() => (accountType.value !== AGENCY ? {} : {
+  organizationName: needed(organizationName.value),
+  agencyCity: needed(agencyCity.value),
+  agencyPhone: needed(agencyPhone.value) || (agencyPhone.value.trim().length < 6 ? tApp("vendorJoin.badPhone") : ""),
+}));
+const businessReady = computed(() => (accountType.value === VENDOR
+  ? vendorBasicsComplete(vendorBasics.value)
+  : !Object.values(businessProblems.value).some(Boolean)));
+const contactProblems = computed(() => ({
+  firstName: needed(firstName.value),
+  // Keycloak refuses the sign-in of an account without a last name.
+  lastName: needed(lastName.value),
+  email: needed(email.value) || (isEmailValid.value ? "" : t("register.error.invalidEmail")),
+  password: needed(password.value) || (passwordProblems(password.value).length ? t("register.error.invalidPassword") : ""),
+  confirmPassword: needed(confirmPassword.value) || (passwordsMatch.value ? "" : t("register.error.passwordMismatch")),
+  agree: agree.value ? "" : t("register.error.termsRequired"),
+}));
+const errors = computed(() => ({
+  ...(businessChecked.value ? businessProblems.value : {}),
+  // Before that only what was typed wrong, once they have left it.
+  ...(checked.value ? contactProblems.value : {
+    email: emailTouched.value && email.value.trim() ? contactProblems.value.email : "",
+    confirmPassword: confirmPassword.value ? contactProblems.value.confirmPassword : "",
+  }),
+  ...refused.value,
+}));
+const wrong = (name) => (errors.value[name] ? { invalid: true, describedBy: `signup-${name}-error` } : {});
+
+/** True when the business part is filled in; otherwise it is shown, with what it still needs. */
+async function businessChecks() {
+  businessChecked.value = true;
+  if (businessReady.value) return true;
+  part.value = 1;
+  await focusFirstWrong(form.value);
+  return false;
+}
+async function toContact() {
+  if (await businessChecks()) await goToPart(2);
+}
+/** A phone shows one part at a time: Enter in the first goes on to the second, it does not send. */
+const contactIsHidden = () => !!business.value && part.value === 1
+  && getComputedStyle(form.value.querySelector('[data-testid="signup-part-contact"]')).display === "none";
 
 
 function usernameFromEmail(emailStr) {
@@ -671,23 +708,14 @@ function usernameFromEmail(emailStr) {
 }
 
 async function onRegister() {
+  if (isLoading.value) return;
   formError.value = "";
-
-  // Validate terms acceptance
-  if (!agree.value) {
-    formError.value = t('register.error.termsRequired');
-    return;
-  }
-
-  // Validate password match
-  if (password.value !== confirmPassword.value) {
-    formError.value = t('register.error.passwordMismatch');
-    return;
-  }
-
-  // Validate password requirements
-  if (!validatePassword()) {
-    formError.value = t('register.error.invalidPassword');
+  if (contactIsHidden()) return toContact();
+  checked.value = true;
+  validatePassword();
+  if (business.value && !(await businessChecks())) return;
+  if (Object.values(contactProblems.value).some(Boolean)) {
+    await focusFirstWrong(form.value);
     return;
   }
 
@@ -745,13 +773,17 @@ async function onRegister() {
     console.error('Registration error:', e);
     if (e instanceof ApiError) {
       if (e.errorCode === 'VAL_REQUEST_BODY_INVALID' && e.validationErrors) {
-        // Show field-level errors as a list
-        const fields = Object.entries(e.validationErrors)
-          .map(([field, msg]) => `${field}: ${msg}`)
-          .join('\n');
-        formError.value = fields;
+        // Under its own field; what has no field here is listed above the button.
+        const own = Object.entries(e.validationErrors).filter(([field]) => field in fields);
+        refused.value = Object.fromEntries(own);
+        formError.value = Object.entries(e.validationErrors).filter(([field]) => !(field in fields))
+          .map(([field, msg]) => `${field}: ${msg}`).join('\n');
+        focusFirstWrong(form.value);
+      } else if (e.status === 409) {
+        refused.value = { email: t('register.error.alreadyExists') };
+        focusFirstWrong(form.value);
       } else {
-        formError.value = getErrorMessage(e, { 409: t('register.error.alreadyExists') });
+        formError.value = getErrorMessage(e);
       }
     } else {
       formError.value = getErrorMessage(e);
@@ -867,16 +899,6 @@ function onGoogle(kept) {
   background: var(--error-pale);
   font-size: 14.5px;
   color: var(--error);
-}
-
-.warning {
-  margin: -8px 0 0;
-  padding: 9px 12px;
-  border: 1px solid var(--warning);
-  border-radius: var(--radius-control);
-  background: var(--warning-pale);
-  font-size: 14px;
-  color: var(--warning);
 }
 
 .password-hints {

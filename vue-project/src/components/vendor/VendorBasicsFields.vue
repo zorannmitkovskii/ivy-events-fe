@@ -1,6 +1,7 @@
 <template>
   <div class="vendor-basics">
-    <AuthInput v-model="basics.name" :label="t('vendorJoin.businessName')" autocomplete="organization">
+    <AuthInput v-model="basics.name" :label="t('vendorJoin.businessName')" autocomplete="organization" required
+               :invalid="!!problems.name" :described-by="problems.name ? 'vendor-name-error' : ''">
       <template #icon>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -9,15 +10,19 @@
       </template>
     </AuthInput>
 
+    <FieldError id="vendor-name-error" :text="problems.name && t(problems.name)" />
+
     <label class="select-field">
       <span>{{ t('vendorJoin.type') }}</span>
-      <select v-model="basics.type" data-testid="vendor-type">
+      <select v-model="basics.type" data-testid="vendor-type" aria-required="true" :aria-invalid="problems.type ? 'true' : null" :aria-describedby="problems.type ? 'vendor-type-error' : null">
         <option value="" disabled>{{ t('vendorJoin.choose') }}</option>
         <option v-for="type in sortedTypes" :key="type.code" :value="type.code">{{ type.label }}</option>
       </select>
     </label>
+    <FieldError id="vendor-type-error" :text="problems.type && t(problems.type)" />
 
-    <AuthInput v-model="basics.city" :label="t('vendorJoin.city')" autocomplete="address-level2">
+    <AuthInput v-model="basics.city" :label="t('vendorJoin.city')" autocomplete="address-level2" required
+               :invalid="!!problems.city" :described-by="problems.city ? 'vendor-city-error' : ''">
       <template #icon>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -25,7 +30,8 @@
         </svg>
       </template>
     </AuthInput>
-    <AuthInput v-model="basics.phone" :label="t('vendorJoin.phone')" type="tel" autocomplete="tel"
+    <FieldError id="vendor-city-error" :text="problems.city && t(problems.city)" />
+    <AuthInput v-model="basics.phone" :label="t('vendorJoin.phone')" type="tel" autocomplete="tel" required
                :invalid="badPhone" described-by="vendor-phone-help" @focusout="left = true">
       <template #icon>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -35,7 +41,7 @@
       </template>
     </AuthInput>
     <p id="vendor-phone-help" :class="{ bad: badPhone }" :role="badPhone ? 'alert' : undefined">
-      {{ t(badPhone ? 'vendorJoin.badPhone' : 'vendorJoin.phoneHelp') }}
+      {{ t(problems.phone || (badPhone ? 'vendorJoin.badPhone' : 'vendorJoin.phoneHelp')) }}
     </p>
     <p class="known" data-testid="vendor-basics-public">{{ t('vendorJoin.whatIsPublic') }}</p>
   </div>
@@ -49,16 +55,21 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AuthInput from '@/components/auth/AuthInput.vue'
+import FieldError from '@/components/auth/FieldError.vue'
 import { useVendorTypes } from '@/composables/usePublicCatalog'
-import { isPhone } from '@/services/vendorOnboarding.service'
+import { isPhone, vendorBasicsProblems } from '@/services/vendorOnboarding.service'
 
 /** { name, type, city, phone }, edited in place. */
 const basics = defineModel({ type: Object, required: true })
 
+/** Pressed on without everything filled in: every field says what it still needs. */
+const props = defineProps({ checked: { type: Boolean, default: false } })
+const problems = computed(() => (props.checked ? vendorBasicsProblems(basics.value) : {}))
+
 const { t, locale } = useI18n()
 /** Said under the field, once they have left it. */
 const left = ref(false)
-const badPhone = computed(() => left.value && Boolean(basics.value.phone?.trim()) && !isPhone(basics.value.phone))
+const badPhone = computed(() => Boolean(problems.value.phone) || (left.value && Boolean(basics.value.phone?.trim()) && !isPhone(basics.value.phone)))
 const { codes, load } = useVendorTypes()
 load()
 

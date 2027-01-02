@@ -557,6 +557,8 @@
       "draftTitle": "Ruani ftesën tuaj",
       "draftSubtitle": "Krijoni llogari për të vazhduar nga një pajisje tjetër.",
       "businessToggle": "Regjistrim për biznes",
+      "required": "Plotësoni këtë fushë.",
+      "chooseType": "Zgjidhni çfarë punoni.",
       "googleAgency": "Google hap vetëm llogari personale. Për agjenci plotësoni formularin më poshtë, sepse kërkesën e kontrollon ekipi ynë.",
       "googleVendor": "Me Google fillimisht hyni, pastaj plotësoni të dhënat e biznesit.",
       "partBusiness": "Të dhënat e biznesit",

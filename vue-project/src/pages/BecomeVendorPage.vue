@@ -21,16 +21,16 @@
 
     <BusinessIntro role="vendor" signed-in />
 
-    <form class="become-form" @submit.prevent="submit">
+    <form ref="form" class="become-form" novalidate @submit.prevent="submit">
       <h2>{{ t('auth.signup.partBusiness') }}</h2>
-      <VendorBasicsFields v-model="basics" />
+      <VendorBasicsFields v-model="basics" :checked="checked" />
       <ButtonMain
         :label="t('vendorJoin.start')"
         variant="main"
         class="cta"
         type="submit"
         :loading="busy"
-        :disabled="busy || !vendorBasicsComplete(basics)"
+        :disabled="busy"
       />
     </form>
 
@@ -56,6 +56,7 @@ import { usePublicContent } from '@/composables/usePublicContent'
 import { useVendorProfile } from '@/composables/useVendorProfile'
 import { homeForCurrentUser } from '@/router/landing'
 import { hasRole } from '@/services/auth.service'
+import { focusFirstWrong } from '@/utils/focusFirstWrong'
 import { getErrorMessage } from '@/services/apiError'
 import {
   clearVendorDraft, emptyVendorBasics, pendingVendorDraft, startVendor, vendorBasicsComplete,
@@ -69,6 +70,8 @@ const lang = route.params.lang || 'mk'
 const { name, type, city, phone } = pendingVendorDraft() ?? emptyVendorBasics()
 const basics = ref({ name, type, city, phone })
 const busy = ref(false)
+const form = ref(null)
+const checked = ref(false)
 const error = ref(route.query.retry ? t('vendorJoin.retry') : '')
 
 const worksForAVendor = () => hasRole('VENDOR') || hasRole('VENDOR_MEMBER')
@@ -98,6 +101,11 @@ async function findExisting() {
 
 async function submit() {
   if (busy.value) return
+  checked.value = true
+  if (!vendorBasicsComplete(basics.value)) {
+    focusFirstWrong(form.value)
+    return
+  }
   busy.value = true
   error.value = ''
   try {

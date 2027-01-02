@@ -139,7 +139,7 @@ for (const lang of ['mk', 'en', 'sq']) {
       await page.goto(`/${lang}/packages?category=gallery`)
       await page.goto(`/${lang}/auth/signup?product=gallery&plan=${plan}&utm_source=test&email=a%40b.mk`)
       await expect(page.getByTestId('chosen-plan')).toBeVisible()
-      await page.locator(`input[type="radio"][value="${role}"]`).check({ force: true })
+      await page.locator('.segment', { has: page.locator(`input[value="${role}"]`) }).click()
       await expect(page).toHaveURL(new RegExp(`/${lang}/auth/signup\\?utm_source=test&type=${type}$`))
       await expect(page.getByTestId('chosen-plan')).toHaveCount(0)
       const shown = await title()
@@ -156,7 +156,7 @@ for (const lang of ['mk', 'en', 'sq']) {
       await clean.context().close()
 
       // Back to a personal account: the package is picked again, not brought back.
-      await page.locator('input[type="radio"][value="PERSONAL"]').check({ force: true })
+      await page.locator('.segment', { has: page.locator('input[value="PERSONAL"]') }).click()
       await expect(page).toHaveURL(new RegExp(`/${lang}/auth/signup\\?utm_source=test$`))
       await expect(page.getByTestId('chosen-plan')).toHaveCount(0)
       await page.goBack()
