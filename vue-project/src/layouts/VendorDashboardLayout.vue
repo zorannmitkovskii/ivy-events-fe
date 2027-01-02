@@ -50,6 +50,7 @@
           </RouterLink>
         </template>
       </DashTopBar>
+      <WorkspaceStrip kind="vendor" :vendor="vendorName" :status="statusBadge" />
     </template>
 
     <p v-if="notLinked && route.name !== 'account'" class="empty">{{ t('vendorPortal.notLinked') }}</p>
@@ -71,6 +72,7 @@ import DashShell from '@/components/dashboard/shell/DashShell.vue'
 import DashSide from '@/components/dashboard/shell/DashSide.vue'
 import DashNavItem from '@/components/dashboard/shell/DashNavItem.vue'
 import DashTopBar from '@/components/dashboard/shell/DashTopBar.vue'
+import WorkspaceStrip from '@/components/dashboard/shell/WorkspaceStrip.vue'
 import TransferOffer from '@/components/agency/TransferOffer.vue'
 import WorkspaceSearch from '@/components/dashboard/shell/WorkspaceSearch.vue'
 import { unwrapHits, workspaceSearchService } from '@/services/workspaceSearch.service'

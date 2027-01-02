@@ -11324,6 +11324,8 @@
   },
   "workspaceStrip": {
     "agency": "Agency",
+    "vendor": "Vendor",
+    "nextEvent": "Next event",
     "personal": "Personal event",
     "back": "All events",
     "lead": "Lead: {name}",

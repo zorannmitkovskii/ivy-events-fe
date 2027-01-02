@@ -11324,6 +11324,8 @@
   },
   "workspaceStrip": {
     "agency": "Агенција",
+    "vendor": "Добавувач",
+    "nextEvent": "Следен настан",
     "personal": "Личен настан",
     "back": "Сите настани",
     "lead": "Одговорен: {name}",

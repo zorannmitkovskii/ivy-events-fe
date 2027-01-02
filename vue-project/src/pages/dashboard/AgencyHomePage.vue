@@ -10,6 +10,13 @@
       </template>
     </PageHead>
 
+    <!-- A phone shows the figures first; whose event is next, when and who leads it comes before them (UI-08). -->
+    <button v-if="nextEvent" type="button" class="card next-event" data-testid="next-event" @click="openEvent(nextEvent)">
+      <small>{{ t('workspaceStrip.nextEvent') }}</small>
+      <b>{{ nextEvent.client || nextEvent.name }}</b>
+      <span>{{ formatDay(nextEvent.date, locale) }} · {{ nextEvent.lead?.name ? t('workspaceStrip.lead', { name: nextEvent.lead.name }) : t('workspaceStrip.noLead') }}</span>
+    </button>
+
     <TransferOffer v-if="!isOwner" />
     <DraftImportCard :for-agency="mayCreateEvents" />
     <NewAgencyEventDialog v-if="mayCreateEvents" :open="creating" @close="creating = false" />
@@ -145,11 +152,12 @@ import AgencyBudgetPanel from '@/components/agency/AgencyBudgetPanel.vue'
 import AgencyAwaitingGuests from '@/components/agency/AgencyAwaitingGuests.vue'
 import { agencyWorkspaceService } from '@/services/agencyWorkspace.service'
 import { boardLinks } from '@/utils/agencyBoardLinks'
+import { formatDay } from '@/utils/agencyFormat'
 import { getErrorMessage } from '@/services/apiError'
 import { useOpenAgencyEvent } from '@/composables/useOpenAgencyEvent'
 import { useAgencyRole } from '@/composables/useAgencyRole'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { openEvent } = useOpenAgencyEvent()
@@ -189,6 +197,9 @@ const isEmpty = computed(() => {
   const { events: known = 0, drafts = 0 } = home.value.kpis
   return drafts > 0 || (!known && !home.value.deadlines.length)
 })
+
+/** The rows come nearest first; one without a date or already over is not next. */
+const nextEvent = computed(() => home.value?.events.find((row) => row.date && row.daysUntil >= 0))
 
 const overdueFigure = computed(() =>
   isOwner.value ? home.value.kpis.overdueTasks : home.value.kpis.myOverdueTasks ?? 0,
@@ -240,6 +251,31 @@ function scrollTo(id) {
 </script>
 
 <style scoped>
+.next-event {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .next-event {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    color: var(--ink);
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .next-event small,
+  .next-event span {
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+}
+
 /* `.kpis`, `.kpi`, `.card` and `.card-head` are the design's, in `ivy/dash.css`. */
 .kpi {
   border: 1px solid var(--line);

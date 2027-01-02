@@ -2,13 +2,15 @@
   <div class="hero-banner">
     <div class="orb2"></div>
     <div class="hero-left">
-      <div class="hero-eyebrow">{{ eventType }} · {{ event.location || '' }}</div>
+      <div class="hero-eyebrow">{{ [eventType, event.location].filter(Boolean).join(' · ') }}</div>
       <div class="hero-title"><em>{{ firstName }}</em> {{ separator }} {{ secondName }}</div>
       <div class="hero-meta">
-        <div class="hero-meta-item">{{ event.date }}</div>
-        <div class="hero-meta-dot">&middot;</div>
-        <div class="hero-meta-item">{{ countdownStarted ? countdown.days : event.daysLeft }} {{ t("overview.daysToGo") }}</div>
-        <div class="hero-meta-dot">&middot;</div>
+        <template v-if="event.rawDate">
+          <div class="hero-meta-item">{{ event.date }}</div>
+          <div class="hero-meta-dot">&middot;</div>
+          <div class="hero-meta-item">{{ countdownStarted ? countdown.days : event.daysLeft }} {{ t("overview.daysToGo") }}</div>
+          <div class="hero-meta-dot">&middot;</div>
+        </template>
         <span v-if="event.withoutInvitation" class="pill-status" data-testid="overview-without">{{ t("agencyWork.invitation.NONE") }}</span>
         <span v-else-if="event.status" class="pill-status">{{ statusLabel }}</span>
       </div>
@@ -58,7 +60,7 @@ const { t, te } = useI18n();
 /** "Нацрт", not the server's DRAFT. */
 const statusLabel = computed(() => {
   const s = String(props.event.status || "").toUpperCase();
-  return te(`adminOverview.status.${s}`) ? t(`adminOverview.status.${s}`) : props.event.status;
+  return te(`organizerOverview.statuses.${s}`) ? t(`organizerOverview.statuses.${s}`) : props.event.status;
 });
 
 const props = defineProps({
