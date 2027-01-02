@@ -9876,6 +9876,7 @@
     "emptyHint": "Shtojeni në redaktuesin e ftesës."
   },
   "animated": {
+    "toDesigns": "Kthehu te dizajnet",
     "colours": "Ngjyra e dizajnit",
     "noIntro": "Pa animacion",
     "introHint": "I ftuari prek një herë: animacioni nis dhe hap ftesën.",

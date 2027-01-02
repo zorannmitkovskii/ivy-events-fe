@@ -4,10 +4,10 @@ import router, { SHOWS_NO_DESIGN, SITE_PAGES } from './router/router.js'
 import { designSeoCopy } from '@/utils/designSeo'
 import i18n, { initialLocale, loadGuestMessages, loadLocaleMessages, loadSiteMessages, setLocale } from '@/i18n'
 import { loadAllLooks, loadLook } from '@/animated/designs.js'
-import { isGuestPage } from '@/utils/invitationPageKey'
+import { isGuestPage, isInvitationView } from '@/utils/invitationPageKey'
 import { isVideoVisit } from '@/utils/videoVisit'
 import { resolveVendorHost } from '@/services/vendorHost'
-import { installChunkReload } from '@/utils/chunkReload'
+import { installChunkReload, partDidNotLoad } from '@/utils/chunkReload'
 import './services/auth.service'
 import './services/events.service'
 import { registerServiceWorkerWhenSignedIn, showUpdatePrompt } from '@/services/pwa'
@@ -104,6 +104,8 @@ async function bootstrap() {
   app.config.errorHandler = (err) => {
     trackClientError(err);
     console.error(err);
+    // An invitation with a part missing is not an invitation (ST-01). Elsewhere, and in the editor, the page stays.
+    if (isInvitationView(router.currentRoute.value)) partDidNotLoad(err);
   };
   app.mount('#app');
 

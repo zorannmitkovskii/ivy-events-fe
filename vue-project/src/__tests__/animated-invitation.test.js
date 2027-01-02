@@ -87,10 +87,10 @@ describe('an animated invitation', () => {
     expect(wrapper.emitted('enter')).toBeUndefined()
   })
 
-  it('says the invitation did not load, and loads it again', async () => {
+  it('says the invitation did not load, and the editor loads it again', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     loadDesignPage.mockRejectedValueOnce(new Error('offline'))
-    await open({ intro: '' })
+    await open({ intro: '', isEditMode: true })
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
     await wrapper.find('[role="alert"] button').trigger('click')
     await flushPromises()

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { installChunkReload, isChunkLoadError, reloadOnce } from '@/utils/chunkReload'
+import { failedPage, installChunkReload, isChunkLoadError, reloadOnce } from '@/utils/chunkReload'
 
 function memoryStorage() {
   const map = new Map()
@@ -10,6 +10,7 @@ describe('reload once after a deploy removed a chunk (IVA-16.2)', () => {
   let storage
   let reload
   beforeEach(() => {
+    failedPage.value = ''
     storage = memoryStorage()
     reload = vi.fn()
   })
@@ -59,5 +60,20 @@ describe('reload once after a deploy removed a chunk (IVA-16.2)', () => {
     installChunkReload({ onError: (fn) => { onError = fn } }, { storage, reload })
     onError(new Error('Navigation aborted'))
     expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('names the page that did not open when a reload no longer helps, until another opens (ST-01)', () => {
+    let onError, after
+    installChunkReload({ onError: (fn) => { onError = fn }, afterEach: (fn) => { after = fn } }, { storage, reload })
+    const lost = new TypeError('Failed to fetch dynamically imported module: /assets/B.js')
+    onError(lost, { fullPath: '/mk/invitations/garden-gate' })
+    expect(failedPage.value).toBe('')
+    onError(lost, { fullPath: '/mk/invitations/garden-gate' })
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(failedPage.value).toBe('/mk/invitations/garden-gate')
+    after({}, {}, new Error('aborted'))
+    expect(failedPage.value).not.toBe('')
+    after({}, {})
+    expect(failedPage.value).toBe('')
   })
 })

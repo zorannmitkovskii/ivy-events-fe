@@ -7,6 +7,7 @@
   <router-view v-slot="{ Component, route: shown }">
     <component :is="Component" :key="invitationPageKey(shown)" />
   </router-view>
+  <LoadFailed />
   <AppToast />
   <AppConfirm />
   <EmailVerifyDialog />
@@ -17,6 +18,7 @@ import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import RouteLoader from "@/components/ui/RouteLoader.vue";
+import LoadFailed from "@/components/ui/LoadFailed.vue";
 import AppToast from "@/components/generic/AppToast.vue";
 import AppConfirm from "@/components/generic/AppConfirm.vue";
 import EmailVerifyDialog from "@/components/auth/EmailVerifyDialog.vue";

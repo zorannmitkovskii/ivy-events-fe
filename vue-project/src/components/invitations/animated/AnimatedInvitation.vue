@@ -9,7 +9,8 @@
     </div>
     <p v-if="failed" class="animated__failed" role="alert">
       {{ t('animated.failed') }}
-      <button type="button" @click="drawAll">{{ t('animated.retry') }}</button>
+      <button type="button" @click="tryAgain">{{ t('animated.retry') }}</button>
+      <a v-if="isExample" :href="`/${lang}/designs`">{{ t('animated.toDesigns') }}</a>
     </p>
   </div>
 </template>
@@ -27,7 +28,8 @@
  * is loaded, and talk back with messages. In the editor a change draws the page
  * again behind the one on screen and swaps them, at the same scroll place.
  */
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SectionEditButton from '@/components/invitations/shared/SectionEditButton.vue';
 import { loadDesignPage, loadIntroPage } from '@/animated/pages.js';
@@ -81,6 +83,7 @@ const props = defineProps({
   note: { type: Object, default: null },
 });
 const emit = defineEmits(['tap', 'enter', 'edit', 'date-seen', 'drawn']);
+const route = useRoute();
 const { t } = useI18n();
 
 // An intro that does not come up in this time never blocks the invitation.
@@ -159,6 +162,14 @@ async function sendReply(payload) {
     throw Object.assign(new Error('rsvp'), { pkText: t(key) });
   }
 }
+
+/** A browser remembers a failed import, so it takes a new document; the editor keeps what is being written. */
+function tryAgain() {
+  if (props.isEditMode) drawAll();
+  else window.location.reload();
+}
+/** The design's public example: its visitor has the other designs to go back to. */
+const isExample = computed(() => route?.name === 'weddingInvitation' && !props.isEditMode && !['eventId', 'embed', 'preview'].some((key) => route.query[key]));
 
 async function drawPage() {
   const run = ++pageRun;
@@ -485,6 +496,7 @@ onBeforeUnmount(() => clearTimeout(introRedrawTimer));
   text-align: center;
   color: var(--theme-text, #1f2937);
 }
+.animated__failed a { color: inherit; min-height: 44px; display: grid; align-items: center; }
 .animated__failed button {
   min-height: 44px;
   padding: 0 20px;

@@ -37,6 +37,40 @@
         })();
     </script>
 
+    <!--
+      The app's own first file did not come (a deploy, a server hiccup): reload
+      once, then say so. Inline, because nothing else of the app is there to do
+      it. The same key and the same ten minutes as utils/chunkReload.js.
+    -->
+    <script>
+        window.addEventListener("error", function (e) {
+            var s = e.target;
+            if (!s || s.tagName !== "SCRIPT" || s.type !== "module") return;
+            try {
+                var now = Date.now(), last = Number(sessionStorage.getItem("ivy-chunk-reload-at")) || 0;
+                if (navigator.onLine !== false && now - last > 600000) {
+                    sessionStorage.setItem("ivy-chunk-reload-at", String(now));
+                    location.reload();
+                    return;
+                }
+            } catch (err) { /* no storage: no automatic reload */ }
+            var words = {
+                en: ["The page did not load.", "Try again"],
+                sq: ["Faqja nuk u ngarkua.", "Provo përsëri"]
+            }[location.pathname.split("/")[1]] || ["Страницата не се вчита.", "Обиди се повторно"];
+            var bar = document.createElement("div"), again = document.createElement("button");
+            bar.id = "ivy-no-app";
+            bar.setAttribute("role", "alert");
+            bar.style.cssText = "position:sticky;top:0;z-index:9;padding:20px;text-align:center;background:#fafaf5;color:#142019;font:18px/1.5 sans-serif";
+            bar.textContent = words[0] + " ";
+            again.textContent = words[1];
+            again.style.cssText = "min-height:48px;padding:0 22px;margin-left:8px;border:0;border-radius:999px;background:#1e3d30;color:#fff;font:inherit";
+            again.onclick = function () { location.reload(); };
+            bar.appendChild(again);
+            document.body.insertBefore(bar, document.body.firstChild);
+        }, true);
+    </script>
+
     <title>Ivy Events</title>
     <meta name="description" content="Plan your perfect event with Ivy Events - digital invitations, RSVP tracking, guest management, and more.">
     <!-- Browser chrome follows the theme: --paper light, --paper dark. -->

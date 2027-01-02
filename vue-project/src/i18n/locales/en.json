@@ -9876,6 +9876,7 @@
     "emptyHint": "Add it in the invitation editor."
   },
   "animated": {
+    "toDesigns": "Back to the designs",
     "colours": "The design's colours",
     "noIntro": "No animation",
     "introHint": "The guest taps once: the animation plays and opens the invitation.",
