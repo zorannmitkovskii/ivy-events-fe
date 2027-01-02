@@ -324,7 +324,7 @@ import ButtonMain from "@/components/generic/ButtonMain.vue";
 import GoogleButton from "@/components/auth/GoogleButton.vue";
 import DraftAuthNotice from "@/components/auth/DraftAuthNotice.vue";
 import ChosenPlan from "@/components/landingPage/ChosenPlan.vue";
-import { packageInAddress } from "@/utils/packageLink";
+import { packageInAddress, signupQuery } from "@/utils/packageLink";
 import BusinessIntro from "@/components/auth/BusinessIntro.vue";
 
 const router = useRouter();
@@ -363,9 +363,11 @@ const typeHint = (type) => (type === VENDOR ? tApp("vendorJoin.optionHint") : t(
 
 // "Become a vendor" links here with the choice already made; otherwise what
 // was chosen before in this tab (a trip to Google, "Change email").
-const TYPE_FROM_LINK = { vendor: VENDOR, agency: AGENCY };
+const TYPE_FROM_LINK = { vendor: VENDOR, agency: AGENCY, personal: "PERSONAL" };
+/** What the address asks for; a couple's package is a personal account's. Undefined when it says nothing. */
+const typeInAddress = (query) => TYPE_FROM_LINK[query.type] ?? (packageInAddress(query) ? "PERSONAL" : undefined);
 const before = rememberedSignupForm();
-const accountType = ref(TYPE_FROM_LINK[route.query.type]
+const accountType = ref(typeInAddress(route.query)
   ?? (ACCOUNT_TYPES.includes(before.accountType) ? before.accountType : "PERSONAL"));
 /** What the business components call it; empty for a personal account. */
 const business = computed(() => ({ [VENDOR]: "vendor", [AGENCY]: "agency" }[accountType.value] ?? ""));
@@ -408,11 +410,18 @@ watch(
 const part = ref(1);
 const contactTitle = ref(null);
 watch(accountType, () => { part.value = 1; });
-// A business account is not buying a couple's package; back to a personal one, the address still names it (NEW-01).
+// A business account is not buying a couple's package. The address says the same as the form, so a copied
+// one opens the same form; back to a personal account the package is picked again, knowingly (NEW-01).
 watch(business, (now) => {
-  const named = now ? {} : packageInAddress(route.query);
-  if (named) setChosenPackage(named.packageType, named.category);
+  if (now) setChosenPackage("", "");
+  if ((route.query.type ?? "") === now && !(now && packageInAddress(route.query))) return;
+  router.replace({ query: signupQuery(route.query, now) });
 }, { immediate: !!business.value });
+// Back, Forward or a link to this page with another kind of account in it.
+watch(() => [route.query.type, route.query.product, route.query.plan], () => {
+  const asked = route.name === "signup" && typeInAddress(route.query);
+  if (asked) accountType.value = asked;
+});
 
 async function goToPart(n) {
   part.value = n;

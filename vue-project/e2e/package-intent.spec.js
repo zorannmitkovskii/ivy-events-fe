@@ -129,3 +129,42 @@ test('a package that is not there says so and leads to the choice; an agency is 
   await expect.poll(kept).toBe('')
   await expect(page.getByTestId('chosen-plan')).toHaveCount(0)
 })
+
+for (const lang of ['mk', 'en', 'sq']) {
+  test(`${lang}: the address follows the kind of account, and a copy of it opens the same form (NEW-01)`, async ({ page, browser }) => {
+    test.setTimeout(90000)
+    const title = () => page.locator('h1').innerText()
+    for (const [plan, role, type] of [['basic', 'ORGANIZER', 'agency'], ['premium', 'VENDOR', 'vendor']]) {
+      await visitor(page, { draft: false })
+      await page.goto(`/${lang}/packages?category=gallery`)
+      await page.goto(`/${lang}/auth/signup?product=gallery&plan=${plan}&utm_source=test&email=a%40b.mk`)
+      await expect(page.getByTestId('chosen-plan')).toBeVisible()
+      await page.locator(`input[type="radio"][value="${role}"]`).check({ force: true })
+      await expect(page).toHaveURL(new RegExp(`/${lang}/auth/signup\\?utm_source=test&type=${type}$`))
+      await expect(page.getByTestId('chosen-plan')).toHaveCount(0)
+      const shown = await title()
+
+      const clean = await (await browser.newContext({ baseURL: new URL(page.url()).origin })).newPage()
+      await visitor(clean, { draft: false })
+      await clean.goto(page.url())
+      await expect(clean.locator('h1')).toHaveText(shown)
+      await clean.reload()
+      await expect(clean.locator('h1')).toHaveText(shown)
+      await expect(clean.getByTestId(`business-intro-${type}`)).toBeVisible()
+      await expect(clean.getByTestId('chosen-plan')).toHaveCount(0)
+      await expect(clean.locator('form')).not.toContainText(/3[.,]000|2[.,]000/)
+      await clean.context().close()
+
+      // Back to a personal account: the package is picked again, not brought back.
+      await page.locator('input[type="radio"][value="PERSONAL"]').check({ force: true })
+      await expect(page).toHaveURL(new RegExp(`/${lang}/auth/signup\\?utm_source=test$`))
+      await expect(page.getByTestId('chosen-plan')).toHaveCount(0)
+      await page.goBack()
+      await expect(page).toHaveURL(/packages\?category=gallery/)
+      // The link of a package is a personal one, whatever was chosen before in this tab.
+      await page.goto(`/${lang}/auth/signup?type=${type}`)
+      await page.goto(`/${lang}/auth/signup?product=gallery&plan=${plan}`)
+      await expect(page.getByTestId('chosen-plan')).toContainText(plan === 'basic' ? /2[.,]000/ : /3[.,]000/)
+    }
+  })
+}
