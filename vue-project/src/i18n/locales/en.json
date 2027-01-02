@@ -614,6 +614,16 @@
     "tooManyAttempts": "Too many attempts. Try again in about 15 minutes.",
     "passwordResetDone": "Your password has been changed and you were signed out on every device. Sign in with the new password.",
     "brand": "Ivy Events",
+    "inApp": {
+      "title": "Google does not allow signing in from the {app} browser. Open this page in your phone's browser, or continue here with e-mail.",
+      "titleAny": "Google does not allow signing in from a browser inside another app. Open this page in your phone's browser, or continue here with e-mail.",
+      "draft": "The invitation you started is saved only here. To keep it, continue with e-mail.",
+      "open": "Open in browser",
+      "copy": "Copy the address",
+      "copiedIos": "The address is copied. Open Safari and paste it.",
+      "copiedAndroid": "The address is copied. Open your browser and paste it.",
+      "byHand": "Copy the address and open it in your browser:"
+    },
     "common": {
       "orContinue": "or continue with",
       "continueWithGoogle": "Continue with Google",

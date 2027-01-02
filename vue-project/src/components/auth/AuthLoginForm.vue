@@ -80,7 +80,8 @@ const route = useRoute();
 const router = useRouter();
 const lang = computed(() => route.params.lang || 'mk');
 
-const email = ref(route.query.email || '');
+// Brought by the page before, not in the address: that is kept in history and sent to statistics (ST-04).
+const email = ref(window.history.state?.email || '');
 const password = ref('');
 const isLoading = ref(false);
 const formError = ref('');

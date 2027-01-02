@@ -45,7 +45,20 @@ export function sourceFrom(search, referrer, ownHost = '') {
   return host.replace(/^(www|l|m|lm)\./, '')
 }
 
+/** The campaign of this visit as tags for a link of ours: the address itself loses them as soon as another page opens. */
+export function landingTags() {
+  return { ...tags }
+}
+
+function readTags() {
+  const params = new URLSearchParams(window.location.search)
+  const found = Object.fromEntries(TAGS.map((tag) => [tag, clean(params.get(tag))]).filter(([, value]) => value))
+  const clicked = Object.keys(CLICK_IDS).find((id) => params.has(id))
+  return Object.keys(found).length || !clicked ? found : { utm_source: CLICK_IDS[clicked] }
+}
+
 let landed = readLanding()
+let tags = readTags()
 
 function readLanding() {
   try {
@@ -97,4 +110,5 @@ export function forgetVisitSource() {
 /** Test seam: as if the page had just been opened. */
 export function readLandingAgain() {
   landed = readLanding()
+  tags = readTags()
 }

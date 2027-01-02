@@ -434,6 +434,16 @@
     "tooManyAttempts": "Shumë përpjekje. Provoni përsëri pas rreth 15 minutash.",
     "passwordResetDone": "Fjalëkalimi u ndryshua dhe u çkyçët nga të gjitha pajisjet. Hyni me fjalëkalimin e ri.",
     "brand": "Ivy Events",
+    "inApp": {
+      "title": "Google nuk lejon hyrjen nga shfletuesi i {app}. Hapeni faqen në shfletuesin e telefonit ose vazhdoni këtu me e-mail.",
+      "titleAny": "Google nuk lejon hyrjen nga shfletuesi brenda një aplikacioni tjetër. Hapeni faqen në shfletuesin e telefonit ose vazhdoni këtu me e-mail.",
+      "draft": "Ftesa që keni filluar është ruajtur vetëm këtu. Për ta mbajtur, vazhdoni me e-mail.",
+      "open": "Hape në shfletues",
+      "copy": "Kopjo adresën",
+      "copiedIos": "Adresa u kopjua. Hapni Safari dhe ngjiteni.",
+      "copiedAndroid": "Adresa u kopjua. Hapni shfletuesin dhe ngjiteni.",
+      "byHand": "Kopjoni adresën dhe hapeni në shfletues:"
+    },
     "common": {
       "orContinue": "ose vazhdo me",
       "continueWithGoogle": "Vazhdo me Google",

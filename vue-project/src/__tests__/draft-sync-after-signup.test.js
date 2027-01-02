@@ -293,7 +293,7 @@ describe('the verify-email page', () => {
 
     expect(getAll).not.toHaveBeenCalled()
     expect(createFull).not.toHaveBeenCalled()
-    expect(push).toHaveBeenCalledWith({ name: 'login', params: { lang: 'en' }, query: { email: 'ana@example.com' } })
+    expect(push).toHaveBeenCalledWith({ name: 'login', params: { lang: 'en' }, query: {}, state: { email: 'ana@example.com' } })
     expect(draft.getDraftFullPayload()).toMatchObject(payload)
   })
 

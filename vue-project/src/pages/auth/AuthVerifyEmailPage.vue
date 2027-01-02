@@ -240,7 +240,7 @@ async function onVerify() {
     // If we have no token (auto-login failed or credentials were lost),
     // send user to login page so they can authenticate before onboarding
     if (!isAuthenticated()) {
-      await router.push({ name: "login", params: { lang: lang.value }, query: { email: email.value, ...internalRedirect(route.query) } });
+      await router.push({ name: "login", params: { lang: lang.value }, query: internalRedirect(route.query), state: { email: email.value } });
       return;
     }
 
