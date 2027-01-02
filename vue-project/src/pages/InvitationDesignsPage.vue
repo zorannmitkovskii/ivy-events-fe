@@ -85,7 +85,7 @@
                 </template>
 
                 <PremiumBadge v-if="isPremiumDesign(designSlug(design.path))" class="on-picture" />
-                <router-link class="btn btn-light btn-sm" :to="previewTo(design)">
+                <router-link class="btn btn-light btn-sm" :to="previewTo(design)" :data-opens="design.id" @click="noteOpened(design)">
                   {{ t('eventCategories.openExample') }}
                 </router-link>
               </div>
@@ -413,6 +413,21 @@ const listed = computed(() => ordered.value.slice(0, parts.value * AT_ONCE))
 const listTitle = computed(() => (category.value === ALL ? t('designs.allDesigns') : categoryLabel(category.value)))
 
 const byName = computed(() => [...inCategory.value].sort((a, b) => nameOf(a).localeCompare(nameOf(b), locale.value)))
+
+/*
+  Which example was opened is kept with this step of the browser's history: Back
+  puts the keyboard on the same card again (UI-06). The place is the router's.
+*/
+function noteOpened(design) {
+  window.history.replaceState({ ...window.history.state, opened: String(design.id) }, '')
+}
+const openedBefore = window.history.state?.opened
+const stopLooking = watch(() => listed.value.length, async (there) => {
+  if (!there) return
+  await nextTick()
+  stopLooking()
+  if (openedBefore) grid.value?.querySelector(`[data-opens="${CSS.escape(openedBefore)}"]`)?.focus({ preventScroll: true })
+}, { immediate: true, flush: 'post' })
 
 const categoryBar = ref(null)
 useChosenInSight(categoryBar, '[aria-current="page"]', [filters, category])

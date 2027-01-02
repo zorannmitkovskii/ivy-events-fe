@@ -6680,7 +6680,7 @@
     "showAll": {
       "kids": "Show all children’s invitations",
       "adult": "Show all adults’ invitations",
-      "any": "Show all designs"
+      "any": "Clear filters"
     },
     "other": "Show another 10",
     "offer": "Publishing from {price} per event: RSVP and a guest list. Editing is free.",
