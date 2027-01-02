@@ -99,7 +99,7 @@ describe('the gallery tried as a guest', () => {
     await at('gallery-demo-send').trigger('click')
     expect(at('gallery-demo-host').findAll('img')).toHaveLength(2)
     expect(at('gallery-demo-count').text()).toBe('2 фотографии')
-    expect(at('gallery-demo-host').text()).toContain('Додадени се 2 примерни фотографии. Ништо не е зачувано.')
+    expect(at('gallery-demo-said').text()).toContain('Додадени се 2 примерни фотографии. Ништо не е зачувано.')
     expect(wrapper.get('a').attributes('href')).toContain('category=gallery')
     await at('gallery-demo-again').trigger('click')
     expect(wrapper.findAll('[aria-pressed="true"]')).toHaveLength(0)

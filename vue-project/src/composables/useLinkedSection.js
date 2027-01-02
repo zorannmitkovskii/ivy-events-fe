@@ -23,9 +23,12 @@ export function holdPlace(land, parts, until = Promise.resolve()) {
     held = false
     clearTimeout(timer)
     observer?.disconnect()
+    window.removeEventListener('scrollend', land)
     TAKEN_OVER.forEach((event) => window.removeEventListener(event, stop))
   }
   TAKEN_OVER.forEach((event) => window.addEventListener(event, stop, { passive: true }))
+  // A smooth way somewhere else that was still going on when we landed.
+  window.addEventListener('scrollend', land)
   until.finally(() => { if (held) timer = setTimeout(stop, SETTLE_MS) })
   land()
   for (const part of parts) observer?.observe(part)

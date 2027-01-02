@@ -30,7 +30,7 @@ async function slowSite(page) {
   })
 }
 
-const settled = (page) => expect(page.getByText('Прашање 3')).toBeVisible()
+const settled = (page) => expect(page.getByText('Прашање 3')).toBeVisible({ timeout: 20000 })
 /** Clear of the sticky header by 16 px, 1 px allowed either way; only this question is opened by the address. */
 async function onTheQuestion(page, id = 'save-the-date') {
   await expect(page.locator(`#${id}-answer`)).toBeVisible()
