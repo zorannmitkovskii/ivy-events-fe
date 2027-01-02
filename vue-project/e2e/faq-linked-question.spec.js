@@ -31,54 +31,77 @@ async function slowSite(page) {
 }
 
 const settled = (page) => expect(page.getByText('Прашање 3')).toBeVisible()
-/** Under the sticky header and in the upper half of the screen. */
-async function onTheQuestion(page) {
-  await expect(page.locator('#save-the-date-answer')).toBeVisible()
-  await expect.poll(() => page.evaluate(() => {
-    const top = document.getElementById('save-the-date').getBoundingClientRect().top
-    return top >= document.querySelector('header').getBoundingClientRect().bottom - 1 && top < innerHeight / 2
-  }), { timeout: 5000 }).toBe(true)
+/** Clear of the sticky header by 16 px, 1 px allowed either way; only this question is opened by the address. */
+async function onTheQuestion(page, id = 'save-the-date') {
+  await expect(page.locator(`#${id}-answer`)).toBeVisible()
+  const gap = () => page.evaluate((at) => Math.round(
+    document.getElementById(at).getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom), id)
+  await expect.poll(gap, { timeout: 5000 }).toBeGreaterThanOrEqual(15)
+  const atEnd = await page.evaluate(() => window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2)
+  if (!atEnd) expect(await gap()).toBeLessThanOrEqual(17)
+  await expect(page.locator(`#${id} .faq-question`)).toBeFocused()
+  expect(await page.locator('.faq-question[aria-expanded="true"]').count()).toBe(1)
 }
 
-for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['computer', { width: 1366, height: 768 }]]) {
-  test(`${name}: five times opened from the address, each time on the question`, async ({ browser }) => {
-    test.setTimeout(90000)
-    for (let time = 0; time < 5; time++) {
-      const context = await browser.newContext({ viewport })
-      const page = await context.newPage()
-      await slowSite(page)
-      await page.goto('/mk/faq#save-the-date')
-      await settled(page)
-      await page.waitForTimeout(700)
-      await onTheQuestion(page)
-      await context.close()
-    }
-  })
-
-  test(`${name}: from a link, back, forward and in another language`, async ({ page }) => {
-    await page.setViewportSize(viewport)
-    await slowSite(page)
-    await page.goto('/mk/save-the-date')
-    await page.evaluate(() => {
-      const link = document.querySelector('a[href="/mk/faq#save-the-date"]')
-      link?.scrollIntoView()
+const SIZES = [[360, 740], [390, 844], [1366, 768], [1440, 844]]
+for (const [width, height] of SIZES) {
+  for (const id of ['save-the-date', 'gallery-access']) {
+    test(`${width}px: five times opened on #${id}, and after a refresh`, async ({ browser }) => {
+      test.setTimeout(90000)
+      // Each in a browser with nothing kept.
+      await Promise.all(Array.from({ length: 5 }, async (_, time) => {
+        const context = await browser.newContext({ viewport: { width, height } })
+        const page = await context.newPage()
+        await slowSite(page)
+        await page.goto(`/mk/faq#${id}`)
+        await settled(page)
+        await page.waitForTimeout(700)
+        await onTheQuestion(page, id)
+        if (time === 0) {
+          await page.reload()
+          await settled(page)
+          await page.waitForTimeout(700)
+          await onTheQuestion(page, id)
+        }
+        await context.close()
+      }))
     })
-    const link = page.locator('a[href="/mk/faq#save-the-date"]')
-    if (await link.count()) await link.first().click()
-    else await page.goto('/mk/faq#save-the-date')
+  }
+}
+
+for (const lang of ['mk', 'en', 'sq']) {
+  test(`${lang}: from a link, and Back returns to where the reader was`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 844 })
+    await slowSite(page)
+    await page.goto(`/${lang}/qr-galerija`)
+    const link = page.getByTestId('who-sees').getByRole('link')
+    await link.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(1800)
+    const before = await page.evaluate(() => window.scrollY)
+    await link.click()
     await settled(page)
-    await onTheQuestion(page)
-    await page.goBack()
-    await expect(page).toHaveURL(/save-the-date$/)
-    await page.goForward()
-    await expect(page).toHaveURL(/faq#save-the-date$/)
     await page.waitForTimeout(700)
-    await onTheQuestion(page)
-    await page.goto('/sq/faq#save-the-date')
-    await page.waitForTimeout(2200)
-    await onTheQuestion(page)
+    await onTheQuestion(page, 'gallery-access')
+    // Read on, leave, and come back: the place it was left at, not the question again.
+    await page.mouse.move(600, 500)
+    await page.mouse.wheel(0, -500)
+    await page.waitForTimeout(400)
+    const left = await page.evaluate(() => window.scrollY)
+    await page.goBack()
+    await expect(page).toHaveURL(/qr-galerija$/)
+    await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - before)).toBeLessThan(120)
+    await page.goForward()
+    await settled(page)
+    await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - left)).toBeLessThan(5)
   })
 }
+
+test('an address with a question that is not ours starts at the top', async ({ page }) => {
+  await slowSite(page)
+  await page.goto('/mk/faq#nema-takvo')
+  await settled(page)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
 
 test('a reader who scrolls is not pulled back', async ({ page }) => {
   await slowSite(page)

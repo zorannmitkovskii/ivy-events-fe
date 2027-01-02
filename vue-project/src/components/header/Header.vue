@@ -1,5 +1,5 @@
 <template>
-  <header class="header" :class="{ scrolled }">
+  <header ref="bar" class="header" :class="{ scrolled }">
     <div class="wrap">
       <router-link :to="`/${lang}`" class="brand" :aria-label="$t('header.logo')">
         <span class="ivy-logo" role="img" :aria-label="$t('header.logo')"></span>
@@ -153,16 +153,29 @@ function onScroll() {
   scrolled.value = window.scrollY > 8
 }
 
+/** Its real height, for what must stop under it (QA-FAQ). The open menu is not counted: it closes on the way. */
+const bar = ref(null)
+let barSize = null
+function measure() {
+  if (bar.value && !isMenuOpen.value) document.documentElement.style.setProperty('--header-height', `${bar.value.offsetHeight}px`)
+}
+
 watch(() => route.fullPath, closeMenu)
 watch(lang, load)
 
 onMounted(() => {
   load(lang.value)
   onScroll()
+  measure()
+  if (typeof ResizeObserver === 'function') {
+    barSize = new ResizeObserver(measure)
+    barSize.observe(bar.value)
+  }
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('scroll', onScroll, { passive: true })
 })
 onBeforeUnmount(() => {
+  barSize?.disconnect()
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', onScroll)
 })

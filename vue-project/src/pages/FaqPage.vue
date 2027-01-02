@@ -66,12 +66,14 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SitePage from '@/layouts/SitePage.vue'
 import Breadcrumb from '@/components/ui/Breadcrumb.vue'
 import FaqItem from '@/components/cards/FaqItem.vue'
+import { holdPlace } from '@/composables/useLinkedSection'
+import { placeLeft } from '@/utils/arrival'
 import { usePageSchema } from '@/composables/usePageSchema'
 import { faqSchema } from '@/utils/pageSchemas'
 import { faqService } from '@/services/faq.service'
@@ -190,21 +192,41 @@ function toggle(id) {
 }
 
 let mounted = false
+let release = () => {}
+/** The prices and the admin's questions, which can stand above the one that is opened. */
+let reading = Promise.resolve()
+
 async function showLinked() {
-  if (!linked.value || (mounted && opened.value.has(linked.value))) return
-  opened.value = new Set([...opened.value, linked.value])
+  const id = linked.value
+  if (!id) {
+    // The router leaves an address with a question to this page; one that is not ours starts at the top.
+    if (!mounted && route.hash) window.scrollTo(0, 0)
+    return
+  }
+  if (mounted && opened.value.has(id) && window.history.state?.keepPlace) return
+  opened.value = new Set([...opened.value, id])
   await nextTick()
-  // Honours the question's scroll-margin-top, so the sticky header is clear of it.
-  document.getElementById(linked.value)?.scrollIntoView?.({ block: 'start' })
+  release()
+  const question = document.getElementById(id)
+  if (!question) return
+  // Back to this page: where it was left, not the question again. The router says so a moment after this.
+  // Otherwise the question's scroll-margin-top keeps it clear of the sticky header.
+  const land = () => {
+    if (placeLeft()) window.scrollTo({ ...placeLeft(), behavior: 'instant' })
+    else document.getElementById(id)?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+  }
+  release = holdPlace(land, document.querySelectorAll('#main > *, .header'), reading)
+  question.querySelector('.faq-question')?.focus({ preventScroll: true })
 }
+onBeforeUnmount(() => release())
 
 watch(linked, showLinked)
 watch(lang, loadAdminItems)
 onMounted(() => {
+  // Without a price the link still leads to the packages.
+  reading = Promise.allSettled([loadAdminItems(), ...priced.value.map(loadPackages)]).then(() => { settled.value = true })
   showLinked()
   mounted = true
-  // Without a price the link still leads to the packages.
-  Promise.allSettled([loadAdminItems(), ...priced.value.map(loadPackages)]).then(() => { settled.value = true })
 })
 </script>
 

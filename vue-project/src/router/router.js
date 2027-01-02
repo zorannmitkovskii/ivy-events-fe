@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHistory, START_LOCATION } from "vue-router";
 import { setLocale } from "@/i18n";
 import { isAuthenticated, hasRole } from "@/services/auth.service";
 import { onboardingStore, setChosenPackage } from "@/store/onboarding.store";
@@ -22,6 +22,7 @@ import { loadInvitationEditor } from "@/components/invitations/editor/loadEditor
 import { isGuestPage, isInvitationEditor } from "@/utils/invitationPageKey";
 import { categoryOfSlug, hasCategoryPage } from "@/utils/designSeo";
 import { packageInAddress } from "@/utils/packageLink";
+import { notePlaceLeft } from "@/utils/arrival";
 
 const NotFoundPage = () => import("@/pages/NotFoundPage.vue");
 const DEFAULT_LANG = "mk";
@@ -154,7 +155,7 @@ const routes = [
       { path: ":pathMatch(.*)*", name: "notFound", component: NotFoundPage, meta: { seo: "private" } },
       { path: "contact", name: "contact", component: () => import("@/pages/ContactPage.vue") },
       { path: "feedback", name: "feedback", component: () => import("@/pages/FeedbackPage.vue") },
-      { path: "faq", name: "faq", component: () => import("@/pages/FaqPage.vue") },
+      { path: "faq", name: "faq", component: () => import("@/pages/FaqPage.vue"), meta: { landsItself: true } },
 
       // ONBOARDING
       // INV-104: the event comes first and needs no account — category, then
@@ -606,6 +607,10 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   scrollBehavior(to, from, savedPosition) {
+    // One place scrolls it, and that is the page: what stands above the question comes late (QA-FAQ).
+    // A reload opens the question again; Back returns to where it was left.
+    notePlaceLeft(from === START_LOCATION ? null : savedPosition);
+    if (to.meta.landsItself && to.hash) return false;
     if (savedPosition) return savedPosition;
     // An in-page link (the admin dashboard's "Извештаи" tile → #charts) goes to
     // its section. Always returning the top made those links do nothing.

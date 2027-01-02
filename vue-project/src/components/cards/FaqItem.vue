@@ -77,7 +77,7 @@ async function copyLink() {
 .faq-item {
   border-top: 1px solid var(--line);
   /* Room for the sticky header when a link leads here. */
-  scroll-margin-top: 92px;
+  scroll-margin-top: calc(var(--header-height) + 16px);
 }
 
 .faq-item:last-of-type {
