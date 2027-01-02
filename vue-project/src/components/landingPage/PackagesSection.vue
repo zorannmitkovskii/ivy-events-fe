@@ -60,7 +60,7 @@
 
           <p class="adds">{{ i === 0 ? $t('packages.youGet') : $t(isGallery ? 'packages.gallery.over' : 'packages.extra', { price: extraOver(i), plan: packageName(packages[i - 1], locale) }) }}</p>
           <ul>
-            <PricingFeature v-for="text in cardLines(pkg, packages[i - 1])" :key="text">{{ text }}</PricingFeature>
+            <PricingFeature v-for="text in cardLines(pkg, packages[i - 1])" :key="text" :class="{ 'wide-only': !phoneLines(pkg, packages[i - 1]).includes(text) }">{{ text }}</PricingFeature>
           </ul>
           <p v-if="pkg.gallery" class="gallery-terms" data-testid="gallery-terms">{{ $t('packages.gallery.termsNote') }}</p>
           <p v-if="isGallery && i > 0 && allFrom(i)" class="all-from" data-testid="gallery-all-from">{{ allFrom(i) }}</p>
@@ -90,7 +90,7 @@ import { useI18n } from 'vue-i18n'
 import { ALL_FEATURES, pairSlug, usePackageCategory } from '@/composables/usePackageCategory'
 import { useChosenInSight } from '@/composables/useChosenInSight'
 import { amountOf, cheapestPackage, loadPackages, packageName, packagesOf, priceText } from '@/composables/usePackagePrices'
-import { highlightedFeatures } from '@/utils/packageFeatures'
+import { highlightedFeatures, phoneFeatures } from '@/utils/packageFeatures'
 import { formatMoney } from '@/utils/agencyFormat'
 import { galleryLimits, partsOf, PARTY_CATEGORIES, whoForKeys } from '@/utils/packagePrice'
 import { categoryLabelKey } from '@/helper/CategoryMapping.helper.js'
@@ -131,6 +131,11 @@ function cardLines(pkg, below) {
     t('packages.gallery.card.storage', { storage: row(limits.storage) }), t('packages.gallery.card.access', { access: row(limits.access) }),
     t('packages.gallery.card.qr'), t('packages.gallery.card.zip'),
   ]
+}
+
+/** The card is shorter on a phone; what it leaves out is behind "See all features" (UI-PRICE-01). */
+function phoneLines(pkg, below) {
+  return isGallery.value && galleryLimits(pkg) ? cardLines(pkg, below).slice(0, 3) : phoneFeatures(pkg, below, category.value, locale.value)
 }
 
 const isParty = computed(() => PARTY_CATEGORIES.includes(category.value))
@@ -265,12 +270,18 @@ onMounted(() => {
 }
 @media (max-width:767px) {
   .plans.of-2 {grid-template-columns:1fr}
+  .plan .wide-only {display:none}
+  .ivy-site .plan {padding:20px}
+  .ivy-site .plan .price {margin:8px 0 6px}
+  .ivy-site .plan .btn {margin-top:12px}
+  .plan .adds {margin-top:12px;padding-top:12px}
+  .ivy-site .plan ul {margin:12px 0 0}
+  .gallery-terms, .all-from {margin:12px 0 0}
 }
 @media (max-width:760px) {
   .pkg-tabs {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(50% - 50vw);padding:3px calc(50vw - 50%)}
   .pkg-tabs::-webkit-scrollbar {display:none}
   .pkg-tabs button {flex:none}
-  .ivy-site .plan {padding:24px 20px}
   .plan-terms {flex-direction:column}
 }
 </style>

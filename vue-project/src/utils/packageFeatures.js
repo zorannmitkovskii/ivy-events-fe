@@ -52,6 +52,24 @@ export function highlightedFeatures(pkg, below, category, locale) {
   return [...new Set([...first, ...added])].slice(0, lines).map((feature) => textOf(feature, locale))
 }
 
+/** What a phone's card says: the three that tell a package from the one before it (UI-PRICE-01), by the Macedonian text. */
+const PHONE_LINES = 3
+const PHONE_HIGHLIGHTS = {
+  INV_BASIC: [/^(дигитална покана|сите .*дизајни)/i, /^потврда на/i, /^(неограничен број|мапа, програма)/i],
+  INV_PRO: [/^увоз /i, /^распоред на .* по маси/i, /^(qr евиденција|буџет)/i],
+  INV_PREMIUM: [/^(вклучена )?qr галерија/i, /^(буџет|пристап до галеријата)/i, /^(задачи|преземање)/i],
+}
+
+/** Of the lines on the card, those a phone shows too; one renamed in the admin gives its place to the next. */
+export function phoneFeatures(pkg, below, category, locale) {
+  const lines = highlightedFeatures(pkg, below, category, locale)
+  if (category === 'GALLERY') return lines.slice(0, PHONE_LINES)
+  const shown = addedOf(pkg, below).filter((feature) => lines.includes(textOf(feature, locale)))
+  const first = (PHONE_HIGHLIGHTS[pkg.packageType] || []).map((pattern) => shown.find((feature) => pattern.test(mkOf(feature)))).filter(Boolean)
+    .map((feature) => textOf(feature, locale))
+  return [...new Set([...first, ...lines])].slice(0, PHONE_LINES)
+}
+
 /** The parts of the wedding comparison, in order; a row goes to the first whose pattern its text matches. */
 const SECTIONS = [
   ['hall', /маса|маси|мапа на салата|qr евиденција/i],
